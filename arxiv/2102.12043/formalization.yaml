@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2102_12043"
+  description: "Lean 4 formalization of \"Instance Independence of Single Layer Quantum Approximate Optimization Algorithm on Mixed-Spin Models at Infinite Size\" (arXiv:2102.12043v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Instance Independence of Single Layer Quantum Approximate Optimization Algorithm on Mixed-Spin Models at Infinite Size"
+    authors:
+      - "Jahan Claes"
+      - "Wim van Dam"
+    id: "arxiv:2102.12043"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2102.12043v2"
+    source_category: "arxiv"
+    arxiv: "2102.12043"
+    arxiv_version: "v2"
+    doi: "10.22331/q-2021-09-15-542"
+    language: "en"
+    note: "arXiv open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/); Quantum-accepted manuscript (accepted 2021-08-24, published in Quantum 5, 542 (2021))."
+
+classification:
+  arxiv:
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

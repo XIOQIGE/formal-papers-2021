@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2104.02596"
+  description: "Lean 4 formalization of \"Accelerated Gradient Tracking over Time-varying Graphs for Decentralized Optimization\" (arXiv:2104.02596)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Accelerated Gradient Tracking over Time-varying Graphs for Decentralized Optimization"
+    authors:
+      - "Huan Li"
+      - "Zhouchen Lin"
+    id: "https://arxiv.org/abs/2104.02596"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2104.02596"
+    source_category: "arxiv"
+    arxiv: "2104.02596"
+    arxiv_version: "v5"
+    submitted_date: "2021-04-06"
+    updated_date: "2024-12-05"
+    venue: "Journal of Machine Learning Research (JMLR), 25(274):1-52, 2024"
+    note: "source_tarball_sha256=b427e57a8b534a7824187c4a66b5c2588cadb4ed8988afded07a0a8391e59553"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.LG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

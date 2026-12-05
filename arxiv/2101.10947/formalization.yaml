@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2101.10947"
+  description: "Lean 4 formalization of \"Least Squares Monte Carlo applied to Dynamic Monetary Utility Functions\" (arXiv:2101.10947)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Least Squares Monte Carlo applied to Dynamic Monetary Utility Functions"
+    authors:
+      - "Hampus Engsner"
+    id: "https://arxiv.org/abs/2101.10947"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2101.10947"
+    source_category: "arxiv"
+    arxiv: "2101.10947"
+    arxiv_version: "v1"
+    submitted_date: "2021-01-15"
+    updated_date: "2021-04-12"
+
+classification:
+  arxiv:
+    - "q-fin.CP"
+    - "math.PR"
+    - "q-fin.PR"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Four repaired source discrepancies in Section 3.2 (quantile-level shift signs in Lemma 6 / Theorem 2, continuity target in Lemma 7, omitted domain/continuity hypotheses in Corollary 1 / Theorem 2, and strict monotonicity in Remark 4); see README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

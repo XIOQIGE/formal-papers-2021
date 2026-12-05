@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2105.14098"
+  description: "Lean 4 formalization of \"Ray-based inversion accounting for scattering for biomedical ultrasound computed tomography\" (arXiv:2105.14098)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Ray-based inversion accounting for scattering for biomedical ultrasound computed tomography"
+    authors:
+      - "Ashkan Javaherian"
+      - "Ben Cox"
+    id: "https://arxiv.org/abs/2105.14098"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2105.14098"
+    source_category: "arxiv"
+    arxiv: "2105.14098"
+    arxiv_version: "v2"
+    submitted_date: "2021-05-28"
+    updated_date: "2021-06-04"
+    doi: "10.1088/1361-6420/ac28ed"
+    note: "source_tarball_sha256=8292006cfd2ab7493d0c616b2084e3383f12afdff5872e66d2d0e427776f4bf1"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

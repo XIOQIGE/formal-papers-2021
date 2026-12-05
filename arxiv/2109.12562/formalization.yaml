@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2109.12562"
+  description: "Lean 4 formalization of \"Deep Reinforcement Learning for Wireless Scheduling in Distributed Networked Control\" (arXiv:2109.12562)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Deep Reinforcement Learning for Wireless Scheduling in Distributed Networked Control"
+    authors:
+      - "Gaoyang Pang"
+      - "Kang Huang"
+      - "Daniel E. Quevedo"
+      - "Branka Vucetic"
+      - "Yonghui Li"
+      - "Wanchun Liu"
+    id: "https://arxiv.org/abs/2109.12562"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2109.12562"
+    source_category: "arxiv"
+    arxiv: "2109.12562"
+    arxiv_version: "v5"
+    submitted_date: "2025-05-18"
+    updated_date: "2025-05-20"
+    venue: "arXiv eess.SY (2025)"
+    note: "source_tarball_sha256=aff797037498a3c0434c1d6ecaffa4b0b4cd2e24e1c886413e5cac55e903c45a"
+
+classification:
+  arxiv:
+    - "eess.SY"
+    - "cs.AI"
+    - "cs.IT"
+    - "cs.SY"
+    - "eess.SP"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

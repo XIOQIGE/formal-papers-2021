@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2105.03597"
+  description: "Lean 4 formalization of \"Sufficient conditions for a pseudosymmetric spacetime to be a perfect fluid spacetime\" (arXiv:2105.03597)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Sufficient conditions for a pseudosymmetric spacetime to be a perfect fluid spacetime"
+    authors:
+      - "Peibiao Zhao"
+      - "Uday Chand De"
+      - "Bülent Ünal"
+      - "Krishnendu De"
+    id: "https://arxiv.org/abs/2105.03597"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2105.03597"
+    source_category: "arxiv"
+    arxiv: "2105.03597"
+    arxiv_version: "v1"
+    submitted_date: "2021-05-08"
+    updated_date: "2021-05-08"
+    doi: "10.1142/S0219887821502170"
+    venue: "Int. J. Geom. Methods Mod. Phys. 18, no. 13, (2021), 2150217 (12 pages)"
+
+classification:
+  arxiv:
+    - "gr-qc"
+    - "math.DG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2108.06381"
+  description: "Lean 4 formalization of \"Political districting without geography\" (arXiv:2108.06381)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Political districting without geography"
+    authors:
+      - "Gerdus Benade"
+      - "Nam Ho-Nguyen"
+      - "J. N. Hooker"
+    id: "https://arxiv.org/abs/2108.06381"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2108.06381"
+    source_category: "arxiv"
+    arxiv: "2108.06381"
+    arxiv_version: "v1"
+    submitted_date: "2021-08-13"
+    updated_date: "2022-02-03"
+
+classification:
+  arxiv:
+    - "physics.soc-ph"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Two minor source-statement discrepancies documented in README.md (## Formalization Notes): (1) Proposition 3 strict-majority control threshold (e.g., n = 10, beta = 0.26 yields a 5-seat tie rather than strict majority); (2) Proposition 8 subtraction-order typo (m - n vs. n - m, formalized with k <= min m (n - m))."
+
+review:
+  status: "agent-reviewed"

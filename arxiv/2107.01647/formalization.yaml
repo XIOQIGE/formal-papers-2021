@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2107.01647"
+  description: "Formalization in Lean 4 of Andronikos Paliathanasis and P. G. L. Leach, *\"Symmetry analysis for the $2+1$ generalized quantum Zakharov-Kuznetsov equation\"* (`arXiv:2107.01647v1`), establishing every Lie point symmetry classification, Lie algebra structure and non-isomorphism theorem, adjoint representation table, one-dimensional optimal system, similarity reduction, Hamiltonian quadrature periodic-wave theorem, planar equilibrium stability result, and time-varying symmetry classification under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Symmetry analysis for the $2+1$ generalized quantum Zakharov-Kuznetsov equation"
+    authors:
+      - "Andronikos Paliathanasis"
+      - "P. G. L. Leach"
+    id: "https://arxiv.org/abs/2107.01647"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2107.01647"
+    source_category: "arxiv"
+    arxiv: "2107.01647"
+    arxiv_version: "v1"
+    language: "en"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "Autonomous Lean 4 formalization verified by independent kernel and static faithfulness gates."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and axioms checks."

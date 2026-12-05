@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2107.03535"
+  description: "Lean 4 formalization of \"Material-separating regularizer for multi-energy X-ray tomography\" (arXiv:2107.03535)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Material-separating regularizer for multi-energy X-ray tomography"
+    authors:
+      - "Jacek Gondzio"
+      - "Matti Lassas"
+      - "Salla-Maaria Latva-Äijö"
+      - "Samuli Siltanen"
+      - "Filippo Zanetti"
+    id: "https://arxiv.org/abs/2107.03535"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2107.03535"
+    source_category: "arxiv"
+    arxiv: "2107.03535"
+    submitted_date: "2021-06-28"
+    doi: "10.1088/1361-6420/ac4427"
+    venue: "Inverse Problems 38.2 (2022): 025013"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+    - "physics.med-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

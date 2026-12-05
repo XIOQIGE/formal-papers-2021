@@ -1,0 +1,46 @@
+# Formalization of `arXiv:2106.13481v1`
+
+## Source & Attribution
+
+- **Title**: *A study on properties of degenerate and zero-truncated degenerate Poisson random variables*
+- **Author(s)**: Taekyun Kim, Dae San Kim, Hyunseok Lee, SeongHo Park, Jongkyum Kwon
+- **Copyright**: Copyright © 2021 Taekyun Kim, Dae San Kim, Hyunseok Lee, SeongHo Park, Jongkyum Kwon (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2106.13481 (`arXiv:2106.13481v1`); arXiv math.NT (2021)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview & Scope
+
+This directory contains a complete, `sorry`-free Lean 4 formalization of `arXiv:2106.13481v1`, proven entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2106_13481`.
+
+All 11 numbered results in the paper (**Theorem 1**, **Corollary 2**, **Theorem 3**, **Theorem 4**, **Theorem 5**, **Theorem 6**, **Theorem 7**, **Corollary 8**, **Theorem 9**, **Theorem 10**, and **Theorem 11**) and all supporting generating-function, series, and moment identities (`(1)`–`(34)`) are formalized over canonical `Mathlib` and `TauCeti` carriers (`PMF ℕ`, `MeasureTheory.Measure ℕ`, `ProbabilityTheory.HasLaw`, `ProbabilityTheory.cond`, `PowerSeries`, `Nat.stirlingFirst`, `Nat.stirlingSecond`, `Nat.descFactorial`, `Nat.ascFactorial`).
+
+## Formalization Notes
+
+- **Parameter admissibility (`IsDegeneratePoissonParam lam α`)**: For the probability mass functions in equations `(7)` and `(28)` to define non-negative normalized distributions on `ℕ` with $e_\lambda(\alpha) > 1$, the parameters $(\lambda, \alpha) \in \mathbb{R}^2$ must satisfy $\alpha > 0$, convergence of $e_\lambda(\alpha) = \sum_{k=0}^\infty (1)_{k,\lambda} \alpha^k / k!$ with $(1)_{k,\lambda} \ge 0$ for all $k \ge 0$, and $e_\lambda(\alpha) > 1$. This holds for $\lambda = 0$ with $\alpha > 0$ (the classical Poisson limit, `isDegeneratePoissonParam_zero`), for $\lambda < 0$ with $\alpha > 0$ and $1 + \lambda\alpha > 0$ (i.e., $0 < \alpha < -1/\lambda$, `isDegeneratePoissonParam_neg`), and for $\lambda = 1/m$ ($m \in \mathbb{N}_{>0}$) with $\alpha > 0$ (`isDegeneratePoissonParam_inv_nat`). Moreover, `IsDegeneratePoissonParam.one_add_mul_pos` proves unconditionally that $1 + \lambda\alpha > 0$ whenever $(\lambda, \alpha)$ is admissible.
+- **Positive-integer indexing and notation in Section 3**: In Section 3, the paper uses the positive-integer convention $\mathbb{N} = \{1, 2, 3, \dots\}$ for the order $n$ in **Theorem 7**, **Theorem 9**, **Theorem 10**, and **Theorem 11** (splitting off the $n = 0$ constant term $+1$ in equations `(31)`–`(34)`). In Lean (`0 ∈ ℕ`), **Theorem 7** (`zeroTruncDegLahBellPoly_eq_of_pos`) carries the explicit hypotheses `IsDegeneratePoissonParam lam α` and `(hn : 1 ≤ n)` (with companion `zeroTruncDegLahBellPoly_zero` for $n = 0$), while **Theorems 9–11** carry `(hn : n ≠ 0)` alongside companion `*_zero` lemmas (`expectation_descFactorial_zero_zeroTrunc` and `expectation_degDescFactorial_zero_zeroTrunc`) recording the $n = 0$ boundary value `1`. In addition, **Theorems 9–11** correct the source paper's missing $\lambda$ subscript typo ($\mathrm{Poi}^*(\alpha) \to \mathrm{Poi}_\lambda^*(\alpha)$).
+
+## Module & Theorem Mapping
+
+| Paper Reference | Mathematical Statement | Lean Module & Declarations |
+| --- | --- | --- |
+| Eqs. `(1)`–`(3)` | $\lambda$-falling factorial $(x)_{n,\lambda}$, falling/rising factorials $(x)_n, \langle x \rangle_n$ | `DegeneratePolynomials`: `degDescFactorial`, `degDescFactorial_one_eq_descFactorial`, `degDescFactorial_neg_one_eq_ascFactorial` |
+| Eqs. `(4)`–`(6)` | Degenerate Stirling numbers $S_{1,\lambda}(n,l), S_{2,\lambda}(n,l)$, inversion & orthogonality | `DegeneratePolynomials`: `degStirlingFirst`, `degStirlingSecond`, `descFactorial_eq_sum_degStirlingFirst`, `degDescFactorial_eq_sum_degStirlingSecond`, `sum_degStirlingFirst_mul_degStirlingSecond`, `sum_degStirlingSecond_mul_degStirlingFirst`, `degLogOnePlusSeries_pow`, `degExpOneSeries_sub_one_pow` |
+| Eqs. `(13)`–`(15)` | Lah numbers $L(n,k)$ and Lah-Bell polynomials $B_n^L(x)$ | `DegeneratePolynomials`: `lahNumber`, `ascFactorial_eq_sum_lahNumber_mul_descFactorial`, `lahBellPoly` |
+| Eq. `(17)` | Fully degenerate Bell polynomials $\beta_{n,\lambda}(x)$ and generating function | `DegeneratePolynomials`: `fullyDegBellPoly`, `degExpSeries_subst_degExpOneSeries_sub_one` |
+| **Theorem 1** | $(x)_{n,\lambda} = \sum_{k=0}^n \beta_{k,\lambda}(x) S_{1,\lambda}(n, k)$ | `DegeneratePolynomials`: `degDescFactorial_eq_sum_fullyDegBellPoly` |
+| **Corollary 2** | $\beta_{n,\lambda}(x) = \sum_{k=0}^n S_{2,\lambda}(n, k) (x)_{k,\lambda}$ | `DegeneratePolynomials`: `fullyDegBellPoly_eq_sum_degStirlingSecond` |
+| Eqs. `(1), (10), (16), (25), (30)` | Real series $e_\lambda^x(\alpha)$, degenerate Bell $\mathrm{Bel}_{n,\lambda}(\alpha)$, dimorphic Bell $B_{n,\lambda}(\alpha)$, degenerate Lah-Bell $B_{n,\lambda}^L(\alpha)$, zero-truncated Lah-Bell $B_{n,\lambda}^{(L,0)}(\alpha)$ | `DegenerateSeriesAndBell`: `degExp`, `degExpOne`, `IsDegeneratePoissonParam`, `degExp_sub_nsmul_eq`, `degBellPoly`, `degBellPoly_eq_sum_degStirlingSecond`, `dimorphicDegBellPoly`, `dimorphicDegBellPoly_eq_sum_stirlingSecond`, `degLahBellPoly`, `degLahBellPoly_eq_sum_lahNumber`, `zeroTruncDegLahBellPoly` |
+| **Theorem 7** | $B_{n,\lambda}^{(L,0)}(x) = \frac{1}{1 - e_\lambda^{-1}(x)} B_{n,\lambda}^L(x)$ ($n \ge 1$) and $B_{0,\lambda}^{(L,0)}(x) = 1$ | `DegenerateSeriesAndBell`: `zeroTruncDegLahBellPoly_eq_of_pos`, `zeroTruncDegLahBellPoly_zero` |
+| Eqs. `(7), (8), (12)` | Degenerate Poisson law $\mathrm{Poi}_\lambda(\alpha)$ and $\mathbb{E}[(X)_{n,\lambda}] = \mathrm{Bel}_{n,\lambda}(\alpha)$ | `DegeneratePoissonMoments`: `degeneratePoissonPMF`, `degeneratePoissonMeasure`, `expectation_eq_tsum_degeneratePoisson`, `expectation_degDescFactorial_eq_degBellPoly` |
+| **Theorem 3** | $\mathbb{E}[(X)_n] = \sum_{k=0}^n \mathrm{Bel}_{k,\lambda}(\alpha) S_{1,\lambda}(n, k)$ | `DegeneratePoissonMoments`: `expectation_descFactorial_eq_sum_degBellPoly` |
+| **Theorem 4** | $\mathbb{E}[(X)_m] = \alpha^m (1)_{m,\lambda} (1 + \lambda\alpha)^{-m}$ and $(1+\lambda\alpha)^m \sum_{k=0}^m \mathrm{Bel}_{k,\lambda}(\alpha) S_{1,\lambda}(m, k) = \alpha^m (1)_{m,\lambda}$ | `DegeneratePoissonMoments`: `expectation_descFactorial_eq`, `degBellPoly_stirlingFirst_sum_eq` |
+| **Theorem 5** | $\mathbb{E}[\langle X \rangle_n] = B_{n,\lambda}^L(\alpha)$ and $\mathbb{E}\!\left[\binom{X+n-1}{n}\right] = \frac{1}{n!} B_{n,\lambda}^L(\alpha)$ | `DegeneratePoissonMoments`: `expectation_ascFactorial_eq_degLahBellPoly`, `expectation_choose_add_sub_one_eq_degLahBellPoly` |
+| Eq. `(26)` | $\mathbb{E}[X^n] = B_{n,\lambda}(\alpha)$ | `DegeneratePoissonMoments`: `expectation_pow_eq_dimorphicDegBellPoly` |
+| **Theorem 6** | $\mathbb{E}[\langle X \rangle_n] = \sum_{k=0}^n B_{k,\lambda}(\alpha) |S_1(n, k)|$ and $B_{n,\lambda}^L(\alpha) = \sum_{k=0}^n B_{k,\lambda}(\alpha) |S_1(n, k)|$ | `DegeneratePoissonMoments`: `expectation_ascFactorial_eq_sum_dimorphicDegBellPoly`; `DegenerateSeriesAndBell`: `degLahBellPoly_eq_sum_dimorphicDegBellPoly` |
+| Eq. `(28)` | Zero-truncated degenerate Poisson law $\mathrm{Poi}_\lambda^*(\alpha)$ and conditioning identity $\mathrm{Poi}_\lambda^*(\alpha) = \mathrm{Poi}_\lambda(\alpha)[\,\cdot \mid \{0\}^c]$ | `ZeroTruncatedDegeneratePoisson`: `zeroTruncDegeneratePoissonPMF`, `zeroTruncDegeneratePoissonMeasure`, `zeroTruncDegeneratePoissonMeasure_eq_cond` |
+| **Corollary 8** | $\mathbb{E}[\langle X \rangle_n] = B_{n,\lambda}^{(L,0)}(\alpha)$ and $\mathbb{E}\!\left[\binom{X+n-1}{n}\right] = \frac{1}{n!} B_{n,\lambda}^{(L,0)}(\alpha)$ for $X \sim \mathrm{Poi}_\lambda^*(\alpha)$ | `ZeroTruncatedDegeneratePoisson`: `expectation_ascFactorial_eq_zeroTruncDegLahBellPoly`, `expectation_choose_add_sub_one_eq_zeroTruncDegLahBellPoly` |
+| **Theorem 9** | $\mathbb{E}[(X)_n] = \frac{\alpha^n (1)_{n,\lambda}}{1 - e_\lambda^{-1}(\alpha)} \frac{1}{(1 + \lambda\alpha)^n}$ ($n \ge 1$) for $X \sim \mathrm{Poi}_\lambda^*(\alpha)$ | `ZeroTruncatedDegeneratePoisson`: `expectation_descFactorial_eq_zeroTrunc`, `expectation_descFactorial_zero_zeroTrunc` |
+| **Theorem 10** | $\mathbb{E}[(X)_{n,\lambda}] = \frac{1}{1 - e_\lambda^{-1}(\alpha)} \mathrm{Bel}_{n,\lambda}(\alpha)$ ($n \ge 1$) for $X \sim \mathrm{Poi}_\lambda^*(\alpha)$ | `ZeroTruncatedDegeneratePoisson`: `expectation_degDescFactorial_eq_zeroTrunc`, `expectation_degDescFactorial_zero_zeroTrunc` |
+| **Theorem 11** | $\mathbb{E}[(X)_n] = \frac{1}{1 - e_\lambda^{-1}(\alpha)} \sum_{k=1}^n \mathrm{Bel}_{k,\lambda}(\alpha) S_{1,\lambda}(n, k)$ ($n \ge 1$) for $X \sim \mathrm{Poi}_\lambda^*(\alpha)$ | `ZeroTruncatedDegeneratePoisson`: `expectation_descFactorial_eq_sum_zeroTrunc` |

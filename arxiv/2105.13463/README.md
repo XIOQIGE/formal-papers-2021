@@ -1,0 +1,69 @@
+# On the solution of monotone nested variational inequalities (`arXiv:2105.13463v1`)
+
+Formalization in Lean 4 of Lorenzo Lampariello, Gianluca Priori, and Simone Sagratella,
+*On the solution of monotone nested variational inequalities* (`arXiv:2105.13463v1`), proved
+under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Source & Attribution
+
+- **Title**: *On the solution of monotone nested variational inequalities*
+- **Author(s)**: Lorenzo Lampariello, Gianluca Priori, Simone Sagratella
+- **Copyright**: Copyright © 2021 Lorenzo Lampariello, Gianluca Priori, Simone Sagratella (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2105.13463 (`arXiv:2105.13463v1`); arXiv math.OC (2021)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Overview
+
+The paper studies purely hierarchical nested variational inequalities $\mathrm{VI}(G, \mathrm{SOL}(F, Y))$, where $Y$ is a nonempty compact convex subset of a real Euclidean space and $F, G$ are monotone and Lipschitz continuous on $Y$ (without requiring $G$ to be monotone plus). It introduces the Projected Averaging Tikhonov Algorithm (PATA), establishes global subsequential convergence of its outer sequence $\{w^i\}$ to solutions of $\mathrm{VI}(G, \mathrm{SOL}(F, Y))$, and derives finite-termination iteration complexity bounds for both primal and dual approximate optimality criteria.
+
+All definitions, algorithms, propositions, lemmas, theorems, and analytical numerical examples from `Tikhonov2_29-11-2021.tex` (`arXiv:2105.13463v1`) are formalized under standard Lean axioms. Proof-bound repairs in `th:ftermination`, a missing diameter factor in `th:ftermination easy` (witnessed by a compiling counterexample), and a lower-bound hypothesis in Lemma `th:boundsforgamma` are documented and proved in sharpened form under [`## Formalization Notes`](#formalization-notes) below. Empirical simulation tables and plots (`Table 1` and `Figure 1`) are outside the scope of theorem formalization.
+
+## Module Structure
+
+- [`Papers/arxiv-2105.13463.lean`](Papers/arxiv_2105_13463/): root module re-exporting all five submodules.
+- [`Papers/arxiv-2105.13463/Defs.lean`](Papers/arxiv_2105_13463/Defs.lean): lower-level solution set `solSet`, nested VI predicate `IsNestedVISol`, monotone-plus predicate `IsMonotonePlusOn`, Tikhonov operator `tikhonovOp`, uniform norm bound `opSupNorm`, approximate primal/dual VI predicates `IsApproxVISol` and `IsApproxDualVISol`, natural residual merit function `naturalResidual`, and PATA state sequence (`PataIterate`, `pataSeq`, `pataOuterSeq`).
+- [`Papers/arxiv-2105.13463/OptimalityAndMerit.lean`](Papers/arxiv_2105_13463/OptimalityAndMerit.lean): Tikhonov optimality/feasibility transfer (`approxVISol_tikhonov_imp_upper`, `approxVISol_tikhonov_imp_lower`, `approxDualVISol_tikhonov_imp_upper`, `approxDualVISol_tikhonov_imp_lower`), natural-residual comparison inequalities (`isApproxVISol_imp_naturalResidual_le`, `naturalResidual_le_imp_isApproxVISol`, `naturalResidual_lower_le`, `approxDualVISol_imp_naturalResidual_le`), and inner-cycle Fejér averaging bounds (`innerAvgSeq_dual_gap_bound`, `innerAvgSeq_isApproxDualVISol`, `pataSeq_inner_cycle_eq`).
+- [`Papers/arxiv-2105.13463/StepsizeBounds.lean`](Papers/arxiv_2105_13463/StepsizeBounds.lean): polynomial stepsize bounds (`sum_polyStepsize_ge_of_ne_one`, `sum_polyStepsize_ge_of_eq_one`, `sum_polyStepsize_sq_le_of_ne_half`, `sum_polyStepsize_sq_le_of_eq_half`), half-power complexity specialization (`sum_polyStepsize_half_ge`, `sum_polyStepsize_half_sq_le`), and divergence/ratio limits (`tendsto_sum_polyStepsize_atTop`, `tendsto_sum_sq_div_sum_polyStepsize_zero`).
+- [`Papers/arxiv-2105.13463/Convergence.lean`](Papers/arxiv_2105_13463/Convergence.lean): outer-counter divergence (`pata_outerIdx_tendsto_atTop`), subsequential convergence (`pata_clusterPt_isNestedVISol`, `pata_exists_clusterPt_isNestedVISol`), and finite-termination complexity theorems (`pata_finite_termination`, `pata_dual_finite_termination`).
+- [`Papers/arxiv-2105.13463/ExamplesAndErrata.lean`](Papers/arxiv_2105_13463/ExamplesAndErrata.lean): unit-ball projection and linear minimization formulas (`hilbertProjection_closedBall_unit`, `closedBall_unit_linear_min`), practical unit-ball PATA equivalence (`practicalPataBallRun_equiv_pataSeq`), two-dimensional skew-symmetric non-monotone-plus example (`example2D_not_isMonotonePlusOn_G`, `example2D_isNestedVISol_iff`, `example2D_y_norm_eq_one`), matrix test family (`antiDiagSkewMatrix`, `antiDiagRankOneMatrix`), proof-bound illustration (`counterexample_theorem2_paper_bound`), and counterexample (`counterexample_theorem3_paper_bound`).
+
+## Source-to-Lean Correspondence
+
+| Compiled Source Item (`Tikhonov2_29-11-2021.tex`) | Lean Declaration(s) (`namespace Papers.arxiv_2105_13463`) |
+| :--- | :--- |
+| Section 2 (`eq:VIbasic`, `eq:pureh`, monotone plus) | `solSet`, `IsNestedVISol`, `IsMonotonePlusOn` |
+| Section 3 (`\Phi_\tau`, $H, R, D$, `eq: inexact optimality`, `eq:meritU`, `eq:meritV`) | `tikhonovOp`, `opSupNorm`, `IsApproxVISol`, `IsApproxDualVISol`, `naturalResidual` |
+| Proposition 1 (`th: upper level optimality`) | `approxVISol_tikhonov_imp_upper`, `approxVISol_tikhonov_imp_lower` |
+| Algorithm 1 (`al:algo`, PATA) | `PataIterate`, `pataInit`, `pataNext`, `pataSeq`, `pataOuterSeq` |
+| Theorem 1 (`th:conv2`) & Section 4 limit-point remark | `pata_outerIdx_tendsto_atTop`, `pata_clusterPt_isNestedVISol`, `pata_exists_clusterPt_isNestedVISol` |
+| Theorem 2 (`th:ftermination`, `eq: constants C1 and C2`) | `pataC1`, `pataC2`, `pataImax`, `pataSigma`, `pata_finite_termination` |
+| Proposition 2 (`th: upper level optimality dual`) | `approxDualVISol_tikhonov_imp_upper`, `approxDualVISol_tikhonov_imp_lower` |
+| Theorem 3 (`th:ftermination easy`) | `pataEasyImax`, `pataEasySigma`, `pata_dual_finite_termination` |
+| Section 5 example 1, incremental average, unit ball & Algorithm 2 (`al:algoexample`) | `example2D_not_isMonotonePlusOn_G`, `example2D_isNestedVISol_iff`, `example2D_y_norm_eq_one`, `incremental_weighted_average`, `hilbertProjection_closedBall_unit`, `closedBall_unit_linear_min`, `practicalPataBallRun_equiv_pataSeq` |
+| Section 5 matrix construction | `antiDiagSkewMatrix`, `antiDiagRankOneMatrix`, `matrixEuclideanOp` |
+| Appendix Proposition 3 (`th: inexact feasibility relations`) | `isApproxVISol_imp_naturalResidual_le`, `naturalResidual_le_imp_isApproxVISol` |
+| Appendix Lemma 1 (`th:boundsforgamma`) | `sum_polyStepsize_ge_of_ne_one`, `sum_polyStepsize_ge_of_eq_one`, `sum_polyStepsize_sq_le_of_ne_half`, `sum_polyStepsize_sq_le_of_eq_half` |
+| Appendix Proposition 4 (`th: sequence complies with theorem`) | `tendsto_sum_polyStepsize_atTop`, `tendsto_sum_sq_div_sum_polyStepsize_zero` |
+| Appendix Lemma 2 (`th:stopmeasure`, `eq:Vuppbound`) | `naturalResidual_lower_le` |
+
+## Formalization Notes
+
+During formalization of `Tikhonov2_29-11-2021.tex` (`arXiv:2105.13463v1`), the following proof-bound repairs, diameter-factor refutation, and stepsize-bound specifications were recorded under standard Lean axioms:
+
+1. **Proof-bound repairs in the primal complexity bound (`th:ftermination`, `Tikhonov2_29-11-2021.tex:366-381`, `eq: primal subproblem inexact optimality` at line 442, `arXiv:2105.13463v1`)**:
+   - When applying Proposition `th: inexact feasibility relations` to the Tikhonov operator $\Phi_\tau = F + \tau^{-1} G$ ($\tau \ge 1$), the uniform norm bound $\Xi = \max_{y \in Y} \|\Phi_\tau(y)\|_2$ is bounded above by $R + H$ rather than $R$, where $R = \max_{y \in Y} \|F(y)\|_2$ and $H = \max_{y \in Y} \|G(y)\|_2$. Accordingly, the factor $D + R$ in `eq: primal subproblem inexact optimality` and in $\sigma$ is repaired to $D + R + H$.
+   - Because the outer counter $i$ in Algorithm `al:algo` starts at $0$, reaching $i \ge I_{\max}$ requires $I_{\max} + 1$ outer stages ($i = 0, 1, \dots, I_{\max}$), yielding an outer multiplier of $I_{\max} + 1$ rather than $I_{\max}$.
+   - In addition, the small parameter $\eta > 0$ requires $\eta < \frac{1}{2}$ so that $1 - 2\eta > 0$ in the exponents and denominators of $C_{2,\eta}$ and $\sigma$, and the data satisfy $0 < D + R + H$ (excluding the degenerate singleton-zero case $D = R = H = 0$, where $\sigma = 0$).
+   - **Proof-bound illustration**: `Papers.arxiv_2105_13463.counterexample_theorem2_paper_bound` in [`ExamplesAndErrata.lean`](Papers/arxiv_2105_13463/ExamplesAndErrata.lean) constructs a one-dimensional instance on $Y = [0, 10^{-6}] \subset \mathbb{R}$ with $F(x) = 0$, $G(x) = \frac{9}{10}$, $y^0 = 10^{-6}$, $\delta_{\mathrm{up}} = \frac{9}{10}$, $\widehat{\delta}_{\mathrm{low}} = \frac{99}{100}$, and $\eta = \frac{1}{4}$, where $I_{\max} = 2$ and $\sigma_{\mathrm{paper}} = 2$, and proves $i_k < 2 = I_{\max}$ for every $k < 2$ (a consequence of $i_k \le k$). This illustrates why the proof step $i_k \ge I_{\max}$ requires the $(I_{\max} + 1)$ outer-stage factor, though it is not a counterexample to `th:ftermination`'s optimality or termination conclusions (which already hold at $k = 0, 1$ in that 1D instance).
+   - **Formalized statement**: `Papers.arxiv_2105_13463.pataSigma` and `Papers.arxiv_2105_13463.pata_finite_termination` in [`Convergence.lean`](Papers/arxiv_2105_13463/Convergence.lean) use $D + R + H$ and $(I_{\max} + 1)$ with $\eta \in (0, \frac{1}{2})$ and $0 < D + R + H$.
+
+2. **Diameter factor in the dual complexity bound (`th:ftermination easy`, `Tikhonov2_29-11-2021.tex:495-507`, proof lines 515–518, `arXiv:2105.13463v1`)**:
+   - By Proposition `th: upper level optimality dual` (`Tikhonov2_29-11-2021.tex:473`), the lower-level dual residual bound is $\varepsilon_{\mathrm{low\_dual}} \le \varepsilon_{\mathrm{sub\_dual}} + \tau^{-1} H D$, which includes the feasible-set diameter factor $D = \max_{v, y \in Y} \|v - y\|_2$. Theorem `th:ftermination easy` omits $D$ in defining $\bar{I}_{\max} \triangleq \lceil (H + 1) / \delta \rceil$ instead of $\bar{I}_{\max} \triangleq \lceil (H D + 1) / \delta \rceil$ (and also requires $\eta \in (0, \frac{1}{2})$ so that $1 - 2\eta > 0$).
+   - **Counterexample**: `Papers.arxiv_2105_13463.counterexample_theorem3_paper_bound` in [`ExamplesAndErrata.lean`](Papers/arxiv_2105_13463/ExamplesAndErrata.lean) constructs a one-dimensional instance on $Y = [0, 10] \subset \mathbb{R}$ ($D = 10$) with $F(x) = \frac{1}{4}$ ($R = \frac{1}{4}$), $G(x) = -1$ ($H = 1$), $y^0 = 10$, and $\delta = \frac{1}{2}$. All standing hypotheses hold and the unadjusted formula gives $\bar{I}_{\max} = 4$ and $z^{k+1} = 10$ for every $k \in \mathbb{N}$, yet at $y = 0 \in Y$ the lower-level dual gap satisfies $F(0)(0 - 10) = -\frac{5}{2} < -\frac{1}{2} = -\delta$ for every $k \in \mathbb{N}$.
+   - **Formalized statement**: `Papers.arxiv_2105_13463.pataEasyImax` and `Papers.arxiv_2105_13463.pata_dual_finite_termination` in [`Convergence.lean`](Papers/arxiv_2105_13463/Convergence.lean) define $\bar{I}_{\max} = \lceil (H D + 1) / \delta \rceil$ with $\eta \in (0, \frac{1}{2})$.
+
+3. **Initial stepsize convention and summation lower bound in Lemma 1 (`th:boundsforgamma`, Appendix, `arXiv:2105.13463v1`)**:
+   - **Convention $\gamma^0 = 1$**: In the source paper, $\gamma^k = \min\{1, a / k^\alpha\}$ is evaluated at $k = 0$ (where $a / 0^\alpha$ is undefined) with the implicit convention $\gamma^0 = 1$, matching the split $\sum_{k=0}^K \gamma^k = \lceil a^{1/\alpha} \rceil + \sum_{k=\lceil a^{1/\alpha} \rceil}^K a / k^\alpha$ in the proof. `Papers.arxiv_2105_13463.polyStepsize` in [`StepsizeBounds.lean`](Papers/arxiv_2105_13463/StepsizeBounds.lean) makes this explicit by setting `polyStepsize a α 0 = 1`.
+   - **Added hypothesis $\lceil a^{1/\alpha} \rceil \le K$**: The paper states bounds `(i)`–`(iv)` of Lemma `th:boundsforgamma` for all $K \in \mathbb{N}$, but the proof splits the sum at $N = \lceil a^{1/\alpha} \rceil$ (and bounds `(iii)`–`(iv)` fail when $1 \le K < \lceil a^{1/\alpha} \rceil$, e.g., $a = 10, \alpha = 1/2, K = 1$, or at $K = 0$). Accordingly, `sum_polyStepsize_ge_of_ne_one`, `sum_polyStepsize_ge_of_eq_one`, `sum_polyStepsize_sq_le_of_ne_half`, and `sum_polyStepsize_sq_le_of_eq_half` in [`StepsizeBounds.lean`](Papers/arxiv_2105_13463/StepsizeBounds.lean) include the hypothesis `⌈a ^ α⁻¹⌉₊ ≤ K` (specialized to `⌈a⌉₊ ≤ K` for $\alpha = 1$ and `⌈a ^ (2 : ℝ)⌉₊ ≤ K` for $\alpha = 1/2$). All downstream uses in Proposition 4 (`th: sequence complies with theorem`, as $K \to \infty$) and Theorems `th:ftermination` and `th:ftermination easy` ($a = \alpha = 1/2$, where $\lceil (1/2)^2 \rceil = 1 \le K$) satisfy this condition.

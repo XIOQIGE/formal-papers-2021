@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2102.09240"
+  description: "Lean 4 formalization of \"On PNDP-manifold\" (arXiv:2102.09240v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On PNDP-manifold"
+    authors:
+      - "Alexander Pigazzini"
+      - "Cenap Ozel"
+      - "Patrick Linker"
+      - "Saeid Jafari"
+    id: "https://arxiv.org/abs/2102.09240"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2102.09240"
+    source_category: "arxiv"
+    arxiv: "2102.09240"
+    arxiv_version: "v1"
+    submitted_date: "2021-02-18"
+    updated_date: "2021-09-01"
+    doi: "10.33786/pjaa.2021.v08i01(i).011"
+    venue: "Poincar\\'e J. Anal. App., Vol. 8, No. 1(I) (2021), Special issue, 111-125"
+
+classification:
+  arxiv:
+    - "math.DG"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

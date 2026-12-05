@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2107.11998"
+  description: "Lean 4 formalization of \"A Novel Bivariate Generalized Weibull Distribution with Properties and Applications\" (arXiv:2107.11998)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Novel Bivariate Generalized Weibull Distribution with Properties and Applications"
+    authors:
+      - "Ashok Kumar Pathak"
+      - "Mohd. Arshad"
+      - "Qazi J. Azhad"
+      - "Mukti Khetan"
+      - "Arvind Pandey"
+    id: "https://arxiv.org/abs/2107.11998"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2107.11998"
+    source_category: "arxiv"
+    arxiv: "2107.11998"
+    arxiv_version: "v1"
+    submitted_date: "2021-07-26"
+    doi: "10.1080/01966324.2023.2239963"
+    venue: "American Journal of Mathematical and Management Sciences Volume 42, 2023 - Issue 4"
+
+classification:
+  arxiv:
+    - "stat.ME"
+    - "math.ST"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

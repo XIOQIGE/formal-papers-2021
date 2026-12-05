@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2103.14881"
+  description: "Lean 4 formalization of \"On the packing/covering conjecture of infinite matroids\" (arXiv:2103.14881)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the packing/covering conjecture of infinite matroids"
+    authors:
+      - "Attila Joó"
+    id: "https://arxiv.org/abs/2103.14881"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021 # arXiv preprint submitted 2021; journal version published 2023-12-18 (Israel J. Math.)
+    url: "https://arxiv.org/abs/2103.14881"
+    source_category: "arxiv"
+    arxiv: "2103.14881"
+    arxiv_version: "v1"
+    doi: "10.1007/s11856-023-2595-4"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

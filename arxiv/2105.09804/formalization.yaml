@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2105.09804"
+  description: "Lean 4 formalization of \"Non-existence of measurable solutions of certain functional equations via probabilistic approaches\" (arXiv:2105.09804)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Non-existence of measurable solutions of certain functional equations via probabilistic approaches"
+    authors:
+      - "Kazuki Okamura"
+    id: "https://arxiv.org/abs/2105.09804"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2105.09804"
+    source_category: "arxiv"
+    arxiv: "2105.09804"
+    arxiv_version: "v1"
+    submitted_date: "2021-05-20"
+    updated_date: "2026-04-23"
+    doi: "10.1007/s00010-021-00811-z"
+    venue: "Aequationes mathematicae, Volume 95, pages 629-637, (2021)"
+    note: "source_tarball_sha256=48da8120a1984d728909e6b48558a882fc893fd6f13ea7dcef48d7207bfcf592"
+
+classification:
+  arxiv:
+    - "math.CA"
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms."

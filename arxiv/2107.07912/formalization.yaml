@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2107.07912"
+  description: "Lean 4 formalization of \"The equivalence of linear codes implies semi-linear equivalence\" (arXiv:2107.07912)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The equivalence of linear codes implies semi-linear equivalence"
+    authors:
+      - "Simeon Ball"
+      - "James Dixon"
+    id: "https://arxiv.org/abs/2107.07912"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2107.07912"
+    source_category: "arxiv"
+    arxiv: "2107.07912"
+    arxiv_version: "v1"
+    submitted_date: "2021-07-16"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.CO"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Case-2 formal refutations and sharp repaired statements for Lemma 2 (additivelemma) and Theorem 1 (mainthm), plus the printed (1,3)-entry of G_2 in Example 5, are documented in README.md under Refuted Key Results and Formalization Notes."
+
+review:
+  status: "agent-reviewed"

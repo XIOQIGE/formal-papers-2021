@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2104.03585"
+  description: "Lean 4 formalization of \"An alternative approach to sharp $L^1$ estimates for the dyadic maximal operator\" (arXiv:2104.03585)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "An alternative approach to sharp $L^1$ estimates for the dyadic maximal operator"
+    authors:
+      - "Eleftherios N. Nikolidakis"
+      - "Andreas G. Tolias"
+    id: "https://arxiv.org/abs/2104.03585"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2104.03585"
+    source_category: "arxiv"
+    arxiv: "2104.03585"
+    arxiv_version: "v2"
+    submitted_date: "2021-04-08"
+    updated_date: "2022-03-08"
+    note: "source_tarball_sha256=bb11b6bce70a557f647786eb639447a1f7a02652416c4eae45333ebd0dc2f884"
+
+classification:
+  arxiv:
+    - "math.CA"
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md ## Formalization Notes (boundary condition M_1 = f > M_2 >= 0 in Theorem 1.1, Proposition 3.1, and Proposition 3.2; left-continuity hypothesis in Theorem 2.4; disjointification and null-overlap exclusion in the Section 4 tree-truncation Remark)"
+
+review:
+  status: "agent-reviewed"

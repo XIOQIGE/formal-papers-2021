@@ -1,0 +1,500 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Ismaël Jecker, "A Ramsey Theorem for Finite
+   Monoids", arXiv:2101.05895, https://arxiv.org/abs/2101.05895. Original paper copyright (c)
+   2021 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
+-/
+
+public import Papers.arxiv_2101_05895.GroupAndMax
+
+import Mathlib.Algebra.BigOperators.Group.List.Basic
+import Mathlib.Algebra.Group.Submonoid.Basic
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.List.OfFn
+import Mathlib.Data.Nat.Basic
+
+/-!
+# General Bounds for the Ramsey Function of a Finite Monoid
+
+Formalization of Section 3.3 and Theorem 1 (`theorem:general_valram`, `main.tex:488–498`) of
+Ismaël Jecker's *A Ramsey Theorem for Finite Monoids* (`arXiv:2101.05895`):
+
+- `absorbing_decomp`: auxiliary algorithm `Alg_3` (`main.tex:1330–1392`), decomposing any word of
+  length `m |M|^2` into `x y_1 ⋯ y_m z` where `x` and `z` absorb every `y_i`.
+- `ramseyDecomp_or_maxMonoidEmbedding`: main algorithm `Alg_4` (`main.tex:1496–1673`), proving
+  that every word of length `(k |M|^4)^n` either admits a Ramsey `k`-decomposition or yields an
+  embedding `H_{n+1} ↪ M`.
+- `ramseyFun_bounds`: **Theorem 1** (`theorem:general_valram`), proving
+  `k^{L(M)} ≤ R_M(k) ≤ (k |M|^4)^{L(M)}` for every finite monoid `M` and `k ∈ ℕ`.
+- `isLeast_ramseyFun`, `ramseyFun_le_iff`, `lt_ramseyFun_iff`: exact characterization of
+  `ramseyFun M k`.
+-/
+
+public section
+
+namespace Papers.arxiv_2101_05895
+
+/-- **Auxiliary algorithm `Alg_3`** (`main.tex:1330–1392`): every word `u : List M` of length
+`m * |M|^2` over a finite monoid `M` admits an `m`-decomposition `u = x ++ y_1 ++ ⋯ ++ y_m ++ z`
+with each `y_i ≠ []` such that `x` and `z` absorb every `y_i` (`x.prod * (y_i).prod = x.prod`,
+`(y_i).prod * z.prod = z.prod`) and `u.prod = x.prod * z.prod`. -/
+theorem absorbing_decomp {M : Type*} [Monoid M] [Finite M] (m : ℕ)
+    {u : List M} (hu : u.length = m * Nat.card M ^ 2) :
+    ∃ (x z : List M) (y : Fin m → List M),
+      u = x ++ (List.ofFn y).flatten ++ z ∧
+      (∀ i : Fin m, y i ≠ []) ∧
+      (∀ i : Fin m, x.prod * (y i).prod = x.prod) ∧
+      (∀ i : Fin m, (y i).prod * z.prod = z.prod) ∧
+      u.prod = x.prod * z.prod := by
+  have hcard_prod : Nat.card (M × M) = Nat.card M ^ 2 := by
+    rw [Nat.card_prod, sq]
+  let f : Fin (m * Nat.card (M × M) + 1) → M × M :=
+    fun i ↦ ((u.take i.val).prod, (u.drop i.val).prod)
+  obtain ⟨⟨p, q⟩, s, hs_strict, hs_le, hs_eq⟩ := exists_strictMono_fiber m f
+  have hs_le_u : ∀ i : Fin (m + 1), s i ≤ u.length := fun i ↦ by
+    rw [hu, ← hcard_prod]
+    exact hs_le i
+  have hs_pref : ∀ i : Fin (m + 1), (u.take (s i)).prod = p := fun i ↦ by
+    obtain ⟨hi, hfi⟩ := hs_eq i
+    exact congrArg Prod.fst hfi
+  have hs_suf : ∀ i : Fin (m + 1), (u.drop (s i)).prod = q := fun i ↦ by
+    obtain ⟨hi, hfi⟩ := hs_eq i
+    exact congrArg Prod.snd hfi
+  refine ⟨u.take (s 0), u.drop (s (Fin.last m)),
+    fun i ↦ wordSlice u (s i.castSucc) (s i.succ),
+    eq_append_wordSlice_of_monotone u s hs_strict.monotone, ?_, ?_, ?_, ?_⟩
+  · intro i
+    exact wordSlice_ne_nil (hs_strict Fin.castSucc_lt_succ) (hs_le_u i.succ)
+  · intro i
+    calc
+      (u.take (s 0)).prod * (wordSlice u (s i.castSucc) (s i.succ)).prod
+          = (u.take (s i.castSucc)).prod * (wordSlice u (s i.castSucc) (s i.succ)).prod := by
+            rw [hs_pref 0, hs_pref i.castSucc]
+      _ = (u.take (s i.castSucc) ++ wordSlice u (s i.castSucc) (s i.succ)).prod :=
+            List.prod_append.symm
+      _ = (u.take (s i.succ)).prod := by
+            rw [take_append_wordSlice u (hs_strict.monotone (Fin.castSucc_le_succ i))]
+      _ = (u.take (s 0)).prod := by rw [hs_pref i.succ, hs_pref 0]
+  · intro i
+    calc
+      (wordSlice u (s i.castSucc) (s i.succ)).prod * (u.drop (s (Fin.last m))).prod
+          = (wordSlice u (s i.castSucc) (s i.succ)).prod * (u.drop (s i.succ)).prod := by
+            rw [hs_suf (Fin.last m), hs_suf i.succ]
+      _ = (wordSlice u (s i.castSucc) (s i.succ) ++ u.drop (s i.succ)).prod :=
+            List.prod_append.symm
+      _ = (u.drop (s i.castSucc)).prod := by
+            rw [wordSlice_append_drop u (hs_strict.monotone (Fin.castSucc_le_succ i))
+              (hs_le_u i.succ)]
+      _ = (u.drop (s (Fin.last m))).prod := by rw [hs_suf i.castSucc, hs_suf (Fin.last m)]
+  · calc
+      u.prod = (u.take (s 0) ++ u.drop (s 0)).prod := by rw [List.take_append_drop]
+      _ = (u.take (s 0)).prod * (u.drop (s 0)).prod := List.prod_append
+      _ = (u.take (s 0)).prod * (u.drop (s (Fin.last m))).prod := by
+        rw [hs_suf 0, hs_suf (Fin.last m)]
+
+/-- The submonoid generated by the reductions of all contiguous factors of `u`. -/
+private def factorClosure {M : Type*} [Monoid M] (u : List M) : Submonoid M :=
+  Submonoid.closure { a : M | ∃ p q r : List M, u = p ++ q ++ r ∧ q.prod = a }
+
+private lemma prod_mem_factorClosure_of_factor {M : Type*} [Monoid M] {u p q r : List M}
+    (h : u = p ++ q ++ r) : q.prod ∈ factorClosure u :=
+  Submonoid.subset_closure ⟨p, q, r, h, rfl⟩
+
+private lemma factorClosure_le_of_factor {M : Type*} [Monoid M] {u p v r : List M}
+    (h : u = p ++ v ++ r) : factorClosure v ≤ factorClosure u := by
+  apply Submonoid.closure_le.mpr
+  rintro _ ⟨a, b, c, rfl, rfl⟩
+  exact prod_mem_factorClosure_of_factor (p := p ++ a) (q := b) (r := c ++ r) (by
+    rw [h]; simp only [List.append_assoc])
+
+private lemma factorClosure_map_prod_le {M : Type*} [Monoid M] {u x z : List M}
+    {blocks : List (List M)} (h : u = x ++ blocks.flatten ++ z) :
+    factorClosure (blocks.map List.prod) ≤ factorClosure u := by
+  apply Submonoid.closure_le.mpr
+  rintro _ ⟨a, b, c, habc, rfl⟩
+  have htake : blocks = blocks.take a.length ++
+      (blocks.drop a.length).take b.length ++ blocks.drop (a.length + b.length) := by
+    have h1 := List.take_append_drop a.length blocks
+    have h2 := List.take_append_drop b.length (blocks.drop a.length)
+    rw [List.drop_drop] at h2
+    calc
+      blocks = blocks.take a.length ++ blocks.drop a.length := h1.symm
+      _ = blocks.take a.length ++
+          ((blocks.drop a.length).take b.length ++ blocks.drop (a.length + b.length)) := by
+        rw [h2]
+      _ = blocks.take a.length ++ (blocks.drop a.length).take b.length ++
+          blocks.drop (a.length + b.length) := by
+        simp only [List.append_assoc]
+  have hb_eq : ((blocks.drop a.length).take b.length).map List.prod = b := by
+    rw [List.map_take, List.map_drop, habc]
+    rw [List.append_assoc, List.drop_left, List.take_left]
+  have hb_prod : ((blocks.drop a.length).take b.length).flatten.prod = b.prod := by
+    rw [List.prod_flatten, hb_eq]
+  rw [← hb_prod]
+  refine prod_mem_factorClosure_of_factor
+    (p := x ++ (blocks.take a.length).flatten)
+    (q := ((blocks.drop a.length).take b.length).flatten)
+    (r := (blocks.drop (a.length + b.length)).flatten ++ z) ?_
+  rw [h]
+  conv_lhs => rw [htake]
+  simp only [List.flatten_append, List.append_assoc]
+
+private lemma mul_left_eq_of_mem_factorClosure {M : Type*} [Monoid M] {v : List M} {p : M}
+    (h : ∀ a ∈ v, p * a = p) {b : M} (hb : b ∈ factorClosure v) : p * b = p := by
+  let S : Submonoid M :=
+    { carrier := { m : M | p * m = p }
+      one_mem' := mul_one p
+      mul_mem' := fun {a c} ha hc ↦ by
+        change p * (a * c) = p
+        rw [← mul_assoc, ha, hc] }
+  have hsub : factorClosure v ≤ S := by
+    refine Submonoid.closure_le.mpr ?_
+    rintro _ ⟨x, y, z, hxyz, rfl⟩
+    have hy : ∀ a ∈ y, p * a = p := fun a ha ↦ by
+      apply h
+      rw [hxyz]
+      simp [ha]
+    clear hxyz x z
+    change p * y.prod = p
+    induction y with
+    | nil => simp
+    | cons a t ih =>
+      rw [List.prod_cons, ← mul_assoc, hy a (List.mem_cons_self ..)]
+      exact ih (fun c hc ↦ hy c (List.mem_cons_of_mem a hc))
+  exact hsub hb
+
+private lemma mul_right_eq_of_mem_factorClosure {M : Type*} [Monoid M] {v : List M} {q : M}
+    (h : ∀ a ∈ v, a * q = q) {b : M} (hb : b ∈ factorClosure v) : b * q = q := by
+  let S : Submonoid M :=
+    { carrier := { m : M | m * q = q }
+      one_mem' := one_mul q
+      mul_mem' := fun {a c} ha hc ↦ by
+        change a * c * q = q
+        rw [mul_assoc, hc, ha] }
+  have hsub : factorClosure v ≤ S := by
+    refine Submonoid.closure_le.mpr ?_
+    rintro _ ⟨x, y, z, hxyz, rfl⟩
+    have hy : ∀ a ∈ y, a * q = q := fun a ha ↦ by
+      apply h
+      rw [hxyz]
+      simp [ha]
+    clear hxyz x z
+    change y.prod * q = q
+    induction y with
+    | nil => simp
+    | cons a t ih =>
+      rw [List.prod_cons, mul_assoc, ih (fun c hc ↦ hy c (List.mem_cons_of_mem a hc))]
+      exact hy a (List.mem_cons_self ..)
+  exact hsub hb
+
+private lemma list_eq_flatten_blocks' {α : Type*} (k m : ℕ) (u : List α) (hu : u.length = k * m) :
+    ∃ bs : Fin k → List α,
+      (∀ i : Fin k, (bs i).length = m) ∧ u = (List.ofFn bs).flatten := by
+  let s : Fin (k + 1) → ℕ := fun i ↦ i.val * m
+  have hs_mono : Monotone s := fun a b hab ↦ Nat.mul_le_mul_right m hab
+  refine ⟨fun i ↦ wordSlice u (s i.castSucc) (s i.succ), ?_, ?_⟩
+  · intro i
+    rw [wordSlice_length (hs_mono (Fin.castSucc_le_succ i))]
+    · dsimp only [s]
+      rw [Fin.val_succ, Fin.val_castSucc, Nat.add_mul, Nat.one_mul, Nat.add_sub_cancel_left]
+    · rw [hu]
+      exact Nat.mul_le_mul_right m (Nat.succ_le_of_lt i.isLt)
+  · have hde := eq_append_wordSlice_of_monotone u s hs_mono
+    have hs0 : u.take (s 0) = [] := by simp [s]
+    have hslast : u.drop (s (Fin.last k)) = [] := by
+      rw [List.drop_eq_nil_iff, hu]
+      simp [s]
+    simpa [hs0, hslast] using hde
+
+/-- Core inductive invariant for **Main algorithm `Alg_4`** (`main.tex:1496–1673`). -/
+private theorem alg4_invariant {M : Type*} [Monoid M] [Finite M] {k : ℕ} (hk : 1 ≤ k) :
+    ∀ (n : ℕ) (u : List M),
+      u.length = (k * Nat.card M ^ 4) ^ n →
+      ¬ HasRamseyDecomp k u →
+      ∃ (e : Fin (n + 1) → M) (px pz : M),
+        e 0 = 1 ∧
+        (∀ i j : Fin (n + 1), i ≤ j → e j * e i = e j ∧ e i * e j = e j) ∧
+        Function.Injective e ∧
+        (∀ i : Fin (n + 1), e i ∈ factorClosure u) ∧
+        px ∈ factorClosure u ∧ pz ∈ factorClosure u ∧
+        u.prod = px * e (Fin.last n) * pz
+  | 0, u, _, _ => by
+    refine ⟨fun _ ↦ 1, u.prod, 1, rfl, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · intro _ _ _; simp
+    · intro a b _; exact Fin.ext (by omega)
+    · intro _; exact Submonoid.one_mem _
+    · exact prod_mem_factorClosure_of_factor (p := []) (q := u) (r := []) (by simp)
+    · exact Submonoid.one_mem _
+    · simp
+  | n + 1, u, hu, hno => by
+    have hcard_pos : 0 < Nat.card M := Nat.card_pos_iff.mpr ⟨⟨1⟩, inferInstance⟩
+    set B := k * Nat.card M ^ 4
+    have hB_pos : 0 < B := Nat.mul_pos hk (Nat.pow_pos hcard_pos)
+    -- Step 1 (`algo::gen_first`): call `Alg_3` on `u` with `m = k * |M|^2 * B^n`.
+    set m := k * Nat.card M ^ 2 * B ^ n
+    have hu_len1 : u.length = m * Nat.card M ^ 2 := by
+      rw [hu, pow_succ']
+      dsimp only [m, B]
+      have h4 : Nat.card M ^ 4 = Nat.card M ^ 2 * Nat.card M ^ 2 := by
+        rw [← pow_add]
+      calc
+        k * Nat.card M ^ 4 * (k * Nat.card M ^ 4) ^ n
+            = k * (Nat.card M ^ 2 * Nat.card M ^ 2) * (k * Nat.card M ^ 4) ^ n := by rw [h4]
+        _ = k * Nat.card M ^ 2 * (k * Nat.card M ^ 4) ^ n * Nat.card M ^ 2 := by
+            simp only [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm]
+    obtain ⟨x, z, y, hu_eq, hy_ne, hx_abs, hz_abs, hu_prod_xz⟩ := absorbing_decomp m hu_len1
+    let v : List M := (List.ofFn y).map List.prod
+    have hv_len : v.length = m := by simp [v]
+    have hv_fc : factorClosure v ≤ factorClosure u := factorClosure_map_prod_le hu_eq
+    have hx_fc : x.prod ∈ factorClosure u :=
+      prod_mem_factorClosure_of_factor (p := []) (q := x) (r := (List.ofFn y).flatten ++ z)
+        (by simpa [List.append_assoc] using hu_eq)
+    have hz_fc : z.prod ∈ factorClosure u :=
+      prod_mem_factorClosure_of_factor (p := x ++ (List.ofFn y).flatten) (q := z) (r := [])
+        (by simpa [List.append_assoc] using hu_eq)
+    have hno_v : ¬ HasRamseyDecomp k v := by
+      intro hv_dec
+      apply hno
+      rw [hu_eq]
+      refine (HasRamseyDecomp.of_map_prod ?_ hv_dec).append_left_right x z
+      intro b hb
+      obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hb
+      exact hy_ne i
+    have hx_abs_v : ∀ a ∈ factorClosure v, x.prod * a = x.prod := by
+      intro a ha
+      refine mul_left_eq_of_mem_factorClosure ?_ ha
+      intro c hc
+      obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hc
+      obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hb
+      exact hx_abs i
+    -- Step 2 (`algo::gen_second`): call `Alg_3` on `v` with `m' = k * B^n`.
+    set m' := k * B ^ n
+    have hv_len2 : v.length = m' * Nat.card M ^ 2 := by
+      rw [hv_len]
+      dsimp only [m, m']
+      simp only [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm]
+    obtain ⟨x', z', y', hv_eq, hy'_ne, hx'_abs, hz'_abs, _⟩ := absorbing_decomp m' hv_len2
+    let w : List M := (List.ofFn y').map List.prod
+    have hw_len : w.length = k * B ^ n := by simp [w, m']
+    have hw_fc : factorClosure w ≤ factorClosure v := factorClosure_map_prod_le hv_eq
+    have hno_w : ¬ HasRamseyDecomp k w := by
+      intro hw_dec
+      apply hno_v
+      rw [hv_eq]
+      refine (HasRamseyDecomp.of_map_prod ?_ hw_dec).append_left_right x' z'
+      intro b hb
+      obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hb
+      exact hy'_ne i
+    set eTop : M := idempotentPower (z'.prod * x'.prod)
+    have heTop_idem : IsIdempotentElem eTop := isIdempotentElem_idempotentPower _
+    obtain ⟨pExp, hpExp_pos, hpExp_eq0⟩ := exists_pos_pow_eq_idempotentPower (z'.prod * x'.prod)
+    have hpExp_eq : (z'.prod * x'.prod) ^ pExp = eTop := hpExp_eq0
+    have hx'_fc : x'.prod ∈ factorClosure v :=
+      prod_mem_factorClosure_of_factor (p := []) (q := x') (r := (List.ofFn y').flatten ++ z')
+        (by simpa [List.append_assoc] using hv_eq)
+    have hz'_fc : z'.prod ∈ factorClosure v :=
+      prod_mem_factorClosure_of_factor (p := x' ++ (List.ofFn y').flatten) (q := z') (r := [])
+        (by simpa [List.append_assoc] using hv_eq)
+    have heTop_fc_v : eTop ∈ factorClosure v := by
+      rw [← hpExp_eq]
+      exact Submonoid.pow_mem (factorClosure v) (Submonoid.mul_mem _ hz'_fc hx'_fc) pExp
+    have heTop_fc_u : eTop ∈ factorClosure u := hv_fc heTop_fc_v
+    -- Equation (`equ::uJe`): `u.prod = x.prod * eTop * z.prod`.
+    have hu_prod_eTop : u.prod = x.prod * eTop * z.prod := by
+      rw [hx_abs_v eTop heTop_fc_v, hu_prod_xz]
+    -- Equation (`equ::eHu`): `eTop` absorbs every element of `factorClosure w` on both sides.
+    have hx'_abs_w : ∀ a ∈ factorClosure w, x'.prod * a = x'.prod := by
+      intro a ha
+      refine mul_left_eq_of_mem_factorClosure ?_ ha
+      intro c hc
+      obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hc
+      obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hb
+      exact hx'_abs i
+    have hz'_abs_w : ∀ a ∈ factorClosure w, a * z'.prod = z'.prod := by
+      intro a ha
+      refine mul_right_eq_of_mem_factorClosure ?_ ha
+      intro c hc
+      obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hc
+      obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hb
+      exact hz'_abs i
+    have heTop_abs_w : ∀ a ∈ factorClosure w, eTop * a = eTop ∧ a * eTop = eTop := by
+      intro a ha
+      obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hpExp_pos.ne'
+      constructor
+      · rw [← hpExp_eq, pow_succ, mul_assoc, mul_assoc, hx'_abs_w a ha]
+      · rw [← hpExp_eq, pow_succ', ← mul_assoc, ← mul_assoc, hz'_abs_w a ha]
+    -- Step 3 (`algo::gen_third`): split `w` into `k` blocks of length `B^n`.
+    obtain ⟨bs, hbs_len, hw_eq⟩ := list_eq_flatten_blocks' k (B ^ n) w hw_len
+    have hex_ne : ∃ i : Fin k, (bs i).prod ≠ eTop := by
+      by_contra hall
+      push Not at hall
+      apply hno_w
+      exact HasRamseyDecomp.of_decomp {
+        prefixWord := []
+        factors := bs
+        suffixWord := []
+        idem := eTop
+        isIdempotent := heTop_idem
+        factors_ne_nil := fun i ↦ by
+          rw [← List.length_pos_iff, hbs_len i]
+          exact Nat.pow_pos hB_pos
+        factors_prod := hall
+        eq_append := by simpa using hw_eq }
+    obtain ⟨idx, hidx_ne⟩ := hex_ne
+    set u' := bs idx
+    have hw_split : w = ((List.ofFn bs).take idx.val).flatten ++ u' ++
+        ((List.ofFn bs).drop (idx.val + 1)).flatten := by
+      have hlist : List.ofFn bs =
+          (List.ofFn bs).take idx.val ++ [u'] ++ (List.ofFn bs).drop (idx.val + 1) := by
+        have hi_lt : idx.val < (List.ofFn bs).length := by simp
+        have hdrop := List.cons_getElem_drop_succ (h := hi_lt)
+        have hget : (List.ofFn bs)[idx.val]'hi_lt = u' := by simp [u']
+        rw [hget] at hdrop
+        calc
+          List.ofFn bs = (List.ofFn bs).take idx.val ++ (List.ofFn bs).drop idx.val :=
+            (List.take_append_drop idx.val _).symm
+          _ = (List.ofFn bs).take idx.val ++ (u' :: (List.ofFn bs).drop (idx.val + 1)) := by
+            rw [← hdrop]
+          _ = (List.ofFn bs).take idx.val ++ [u'] ++ (List.ofFn bs).drop (idx.val + 1) := by
+            simp [List.append_assoc]
+      calc
+        w = (List.ofFn bs).flatten := hw_eq
+        _ = ((List.ofFn bs).take idx.val ++ [u'] ++
+            (List.ofFn bs).drop (idx.val + 1)).flatten := by rw [← hlist]
+        _ = ((List.ofFn bs).take idx.val).flatten ++ u' ++
+            ((List.ofFn bs).drop (idx.val + 1)).flatten := by
+          simp only [List.flatten_append, List.flatten_singleton]
+    have hu'_fc_w : factorClosure u' ≤ factorClosure w := factorClosure_le_of_factor hw_split
+    have hno_u' : ¬ HasRamseyDecomp k u' := fun hdec ↦ by
+      apply hno_w
+      rw [hw_split]
+      exact hdec.append_left_right _ _
+    -- Apply inductive hypothesis to `u'`.
+    obtain ⟨e', px', pz', he'0, he'_mul, he'_inj, he'_fc, hpx'_fc, hpz'_fc, hu'_prod⟩ :=
+      alg4_invariant hk n u' (hbs_len idx) hno_u'
+    -- Extend `e'` with `eTop` at `Fin.last (n + 1)`.
+    let e : Fin (n + 2) → M := Fin.snoc e' eTop
+    have he_castSucc : ∀ i : Fin (n + 1), e i.castSucc = e' i := fun i ↦ by simp [e]
+    have he_last : e (Fin.last (n + 1)) = eTop := by simp [e]
+    refine ⟨e, x.prod, z.prod, ?_, ?_, ?_, ?_, hx_fc, hz_fc, ?_⟩
+    · change e (0 : Fin (n + 1)).castSucc = 1
+      rw [he_castSucc, he'0]
+    · intro i j
+      induction i using Fin.lastCases with
+      | last =>
+        intro hij
+        have hj_last : j = Fin.last (n + 1) := le_antisymm (Fin.le_last j) hij
+        subst hj_last
+        rw [he_last]
+        exact ⟨heTop_idem.eq, heTop_idem.eq⟩
+      | cast i' =>
+        induction j using Fin.lastCases with
+        | last =>
+          intro _
+          rw [he_last, he_castSucc]
+          exact heTop_abs_w (e' i') (hu'_fc_w (he'_fc i'))
+        | cast j' =>
+          intro hij
+          rw [he_castSucc, he_castSucc]
+          exact he'_mul i' j' (Fin.castSucc_le_castSucc_iff.mp hij)
+    · -- Injectivity of `e`: `e'` is injective, and no `e' i` equals `eTop`.
+      have hne_top : ∀ i : Fin (n + 1), e' i ≠ eTop := by
+        intro i hi
+        have hlast_eq : e' (Fin.last n) = eTop := by
+          have h1 := (he'_mul i (Fin.last n) (Fin.le_last i)).1
+          have h2 := (heTop_abs_w (e' (Fin.last n)) (hu'_fc_w (he'_fc (Fin.last n)))).2
+          rw [← h1, hi, h2]
+        have hu'_eq_top : u'.prod = eTop := by
+          rw [hu'_prod, hlast_eq, (heTop_abs_w px' (hu'_fc_w hpx'_fc)).2,
+            (heTop_abs_w pz' (hu'_fc_w hpz'_fc)).1]
+        exact hidx_ne hu'_eq_top
+      intro a b
+      induction a using Fin.lastCases with
+      | last =>
+        induction b using Fin.lastCases with
+        | last => intro _; rfl
+        | cast b' =>
+          intro hab
+          rw [he_last, he_castSucc] at hab
+          exact absurd hab.symm (hne_top b')
+      | cast a' =>
+        induction b using Fin.lastCases with
+        | last =>
+          intro hab
+          rw [he_last, he_castSucc] at hab
+          exact absurd hab (hne_top a')
+        | cast b' =>
+          intro hab
+          rw [he_castSucc, he_castSucc] at hab
+          exact congrArg Fin.castSucc (he'_inj hab)
+    · intro i
+      induction i using Fin.lastCases with
+      | last => rw [he_last]; exact heTop_fc_u
+      | cast i' => rw [he_castSucc]; exact hv_fc (hw_fc (hu'_fc_w (he'_fc i')))
+    · rw [he_last]
+      exact hu_prod_eTop
+
+/-- **Main algorithm `Alg_4`** (`main.tex:1496–1673`): on any word `u : List M` of length
+`(k |M|^4)^n` (`k ≥ 1`), either `u` admits a Ramsey `k`-decomposition or `M` embeds `H_{n+1}`. -/
+theorem ramseyDecomp_or_maxMonoidEmbedding {M : Type*} [Monoid M] [Finite M]
+    {k : ℕ} (hk : 1 ≤ k) (n : ℕ) {u : List M} (hu : u.length = (k * Nat.card M ^ 4) ^ n) :
+    HasRamseyDecomp k u ∨ HasMaxMonoidEmbedding M (n + 1) := by
+  by_cases hdec : HasRamseyDecomp k u
+  · exact Or.inl hdec
+  · right
+    obtain ⟨e, _, _, he0, hmul, hinj, _, _, _, _⟩ := alg4_invariant hk n u hu hdec
+    exact HasMaxMonoidEmbedding.of_hom (MaxMonoid.monoidHomOfChain e he0 hmul)
+      (MaxMonoid.monoidHomOfChain_injective he0 hmul hinj)
+
+/-- Upper-bound existence for `ramseyFun`: every word of length `(k |M|^4)^{L(M)}` over a finite
+monoid `M` admits a Ramsey `k`-decomposition. -/
+theorem hasRamseyDecomp_of_length_bound (M : Type*) [Monoid M] [Finite M] (k : ℕ)
+    {u : List M} (hu : u.length = (k * Nat.card M ^ 4) ^ regularDLength M) :
+    HasRamseyDecomp k u := by
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · exact hasRamseyDecomp_zero u
+  rcases ramseyDecomp_or_maxMonoidEmbedding hk (regularDLength M) hu with hdec | hemb
+  · exact hdec
+  · exact absurd hemb (not_hasMaxMonoidEmbedding_regularDLength_succ M)
+
+/-- The defining set of `ramseyFun M k` is nonempty for every finite monoid `M` and `k ∈ ℕ`. -/
+theorem ramseyFun_set_nonempty (M : Type*) [Monoid M] [Finite M] (k : ℕ) :
+    { N : ℕ | ∀ u : List M, u.length = N → HasRamseyDecomp k u }.Nonempty :=
+  ⟨(k * Nat.card M ^ 4) ^ regularDLength M,
+    fun _ hu ↦ hasRamseyDecomp_of_length_bound M k hu⟩
+
+/-- `ramseyFun M k` is the least `N ∈ ℕ` such that every word of length `N` over `M` admits a
+Ramsey `k`-decomposition. -/
+theorem isLeast_ramseyFun (M : Type*) [Monoid M] [Finite M] (k : ℕ) :
+    IsLeast { N : ℕ | ∀ u : List M, u.length = N → HasRamseyDecomp k u } (ramseyFun M k) :=
+  ⟨ramseyFun_mem (ramseyFun_set_nonempty M k), fun _ h ↦ ramseyFun_le h⟩
+
+/-- Characterization of `ramseyFun M k ≤ N`. -/
+theorem ramseyFun_le_iff (M : Type*) [Monoid M] [Finite M] (k N : ℕ) :
+    ramseyFun M k ≤ N ↔ ∀ u : List M, u.length = N → HasRamseyDecomp k u :=
+  ⟨fun hle _ hu ↦ hasRamseyDecomp_of_ramseyFun_le (ramseyFun_set_nonempty M k) (hu ▸ hle),
+   ramseyFun_le⟩
+
+/-- Characterization of `N < ramseyFun M k`. -/
+theorem lt_ramseyFun_iff (M : Type*) [Monoid M] [Finite M] (k N : ℕ) :
+    N < ramseyFun M k ↔ ∃ u : List M, u.length = N ∧ ¬ HasRamseyDecomp k u := by
+  rw [← not_le, ramseyFun_le_iff]
+  push Not
+  rfl
+
+/-- **Theorem 1 (`theorem:general_valram`, `main.tex:488–498`)**: every finite monoid `M` of
+regular `𝒟`-length `L = L(M)` satisfies `k ^ L ≤ R_M(k) ≤ (k |M|^4) ^ L` for all `k ∈ ℕ`. -/
+theorem ramseyFun_bounds (M : Type*) [Monoid M] [Finite M] (k : ℕ) :
+    k ^ regularDLength M ≤ ramseyFun M k ∧
+    ramseyFun M k ≤ (k * Nat.card M ^ 4) ^ regularDLength M := by
+  constructor
+  · obtain ⟨hL, φ, hφ⟩ := (hasMaxMonoidEmbedding_regularDLength M).exists_hom
+    have hle := ramseyFun_le_of_injective hφ k (ramseyFun_set_nonempty M k)
+    rwa [ramseyFun_maxMonoid (regularDLength M) k] at hle
+  · exact ramseyFun_le (fun _ hu ↦ hasRamseyDecomp_of_length_bound M k hu)
+
+end Papers.arxiv_2101_05895

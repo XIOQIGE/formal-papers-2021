@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2101.04148"
+  description: "Lean 4 formalization of \"Convex $(0,1)$-Matrices and Their Epitopes\" (arXiv:2101.04148)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Convex $(0,1)$-Matrices and Their Epitopes"
+    authors:
+      - "Richard A. Brualdi"
+      - "Geir Dahl"
+    id: "https://arxiv.org/abs/2101.04148"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2101.04148"
+    source_category: "arxiv"
+    arxiv: "2101.04148"
+    submitted_date: "2021-01-11"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See Papers/arxiv-2101.04148/README.md (## Formalization Notes and ## Refuted Key Results): includes sharp repaired theorems with compiling counterexamples for minor slips in thm:2-S-char, pr:convex-k-e, ex:Ferrers2, ex:Ferrers, ex:genpoly1, ex:nonconvex, and main.tex L250/L811/L940/L1089, plus standard-Lean-axioms disproofs of unrestricted Theorem th:all (main.tex:1094) and the unrestricted upward-chain claim (main.tex:1046-1052) paired with sharp polyomino theorems."
+
+review:
+  status: "agent-reviewed"

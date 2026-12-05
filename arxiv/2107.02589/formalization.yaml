@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2107.02589"
+  description: "Lean 4 formalization of \"Connections between two classes of generalized Fibonacci numbers squared and permanents of (0,1) Toeplitz matrices\" (arXiv:2107.02589)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Connections between two classes of generalized Fibonacci numbers squared and permanents of (0,1) Toeplitz matrices"
+    authors:
+      - "Michael A. Allen"
+      - "Kenneth Edwards"
+    id: "https://arxiv.org/abs/2107.02589"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2107.02589v1"
+    source_category: "arxiv"
+    arxiv: "2107.02589"
+    arxiv_version: "v1"
+    doi: "10.1080/03081087.2022.2107979"
+    venue: "Linear and Multilinear Algebra, vol. 72 (2024), no.13, pp.2091-2103"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

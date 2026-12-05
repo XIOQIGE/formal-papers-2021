@@ -1,0 +1,83 @@
+# Optimal Control for Parameter Estimation in Partially Observed Hypoelliptic SDEs
+
+Lean 4 formalization of Quentin Clairon and Adeline Samson, *Optimal control for parameter estimation in partially observed hypoelliptic stochastic differential equations* (`arXiv:2108.05775v1`).
+
+## Formalization Notes
+
+The notes below record five grouped mathematical statement discrepancies in Quentin Clairon and Adeline Samson, *Optimal control for parameter estimation in partially observed hypoelliptic stochastic differential equations* (`arXiv:2108.05775v1`, `Manuscript.tex`), together with the corresponding Lean 4 counterexample witnesses and sharp amended formulations in `namespace Papers.arxiv_2108_05775`.
+
+### 1. Pointwise Connexity Implication Without Local Jacobian Non-Degeneracy (`Section 2.2`, Proposition 1)
+
+- **Source location**: `Manuscript.tex`, Section 2.2, Proposition 1 (``, lines 238–247).
+- **Note**: Proposition 1 states pointwise that if the split SDE is hypoelliptic (satisfies the weak Hörmander condition), then at $(Z_t, t)$ there exists a chain $(q_1, \dots, q_{m_l})$ and rough index $j$ such that the first-order partial derivative product
+  $$\frac{\partial g_{\theta,l}(Z_t,t)}{\partial V_{q_1}} \frac{\partial g_{\theta,q_1}(Z_t,t)}{\partial V_{q_2}} \cdots \frac{\partial g_{\theta,q_{m_l}}(Z_t,t)}{\partial U_j} \neq 0.$$
+  Without an open-neighborhood non-degeneracy hypothesis (such as `HasJacobianDichotomyOn`, requiring each partial derivative of $g_\theta$ on an open set containing $Z_t$ to be either identically zero or nowhere zero), higher-order brackets can generate $\mathbb{R}^d$ at points where all first-order partial derivatives of $g_\theta$ vanish.
+- **Counterexample witness**: `dichotomyCounterexample_weakHormander_and_connexityProd_zero` (`HypoellipticModel.lean`) exhibits the smooth split SDE with $d_V = d_U = 1$, $g(V, U, t) = U^2 / 2$, $h(V, U, t) = 0$, and $B(Z, t) = I_1$, which satisfies the weak Hörmander condition at depth $k = 2$ everywhere on $\mathbb{R}^2$, yet `connexityProd` vanishes for every chain at $Z_0 = (0, 0)$.
+- **Formalized statement**: `exists_connexityProd_ne_zero_of_weakHormander` (`HypoellipticModel.lean`) establishes the connexity product on any open set $U$ satisfying `HasJacobianDichotomyOn`.
+
+### 2. Unrestricted Full-Rank Condition in Assumption 1 (H1) When $d_o > d_U$ (`Section 2.3` & `Section 3.1`)
+
+- **Source location**: `Manuscript.tex`, Section 2.3, Assumption 1 (H1) (lines 301–308), and Section 3.1 (lines 391–393).
+- **Note**: Assumption 1 requires the $d_o \times d_U$ matrix $M = C (\prod_{l=1}^{m_B} \mathbf{A}_{\theta, i+l}) \Gamma_\sigma(z_i, t_i)$ to have "full rank", and Section 3.1 concludes that $\Sigma_{i:i+m_B} = \sum_{r=0}^{m_B} G_{i+r:i+m_B} G_{i+r:i+m_B}^\top$ is nonsingular. When $d_o > d_U$, standard full matrix rank $\mathrm{rank}(M) = \min(d_o, d_U) = d_U$ (full column rank) does not imply nonsingularity of the $d_o \times d_o$ matrix $\Sigma_{i:i+m_B}$, which has rank at most $d_U < d_o$. (Note also the convention shift in Sections 2.3, 3.2.2, and 5.2: when $C \Gamma_\sigma = 0$, the estimation lag is $m_B = 1 + \max_l m_l$ rather than $\max_l m_l$ at line 297, and line 316 writes $\partial g_\theta / \partial V$ instead of $\partial g_\theta / \partial U$.)
+- **Counterexample witness**: `overdeterminedObsCounterexample_rank_and_singular` (`LaggedContrast.lean`) constructs a genuine hypoelliptic split SDE with $d_V = 2$, $d_U = 1$, $d_o = 2$, observation $Y_t = V_t$, and estimation lag $m_B = 1 + \max_l m_l = 1$ (since $m_0 = m_1 = 0$) for which `laggedObsDiffMat` has rank $1 = \min(2, 1)$, yet $\det \Sigma_{i:i+1} = 0$, `laggedCovMat` is not positive definite, and the resulting Gaussian law has no Lebesgue density on $\mathbb{R}^2$.
+- **Formalized statement**: `SatisfiesAssumptionH1Step` (`LaggedContrast.lean`) defines Assumption (H1) as surjectivity / full row rank $\mathrm{rank}(M) = d_o$ (which implies $d_o \le d_U$ via `SatisfiesAssumptionH1Step.card_le`), under which `posDef_laggedCovMat` and `hasPDF_laggedInnovation` hold unconditionally.
+
+### 3. Missing Transpose and $\Delta$ vs. $\Delta^3$ Scaling in the $1$-Step Hypoelliptic Covariance (`Section 3.2.2`)
+
+- **Source location**: `Manuscript.tex`, Section 3.2.2, line 439.
+- **Note**: For $m_B = 1$ with $C \Gamma_\sigma = 0$, the displayed formula writes
+  $$\Sigma_{i:i+1} = \Delta \, C A_\theta(\tilde{Z}_{i+1}, t_{i+1}) \Gamma_\sigma(\tilde{Z}_i, t_i) \Gamma_\sigma(\tilde{Z}_i, t_i)^\top A_\theta(\tilde{Z}_{i+1}, t_{i+1}) C^\top,$$
+  which omits the transpose on the second factor $A_\theta(\tilde{Z}_{i+1}, t_{i+1})$ and carries a prefactor $\Delta$ instead of $\Delta^3$. Because $\mathbf{A}_{\theta, i+1} = I_d + \Delta A_\theta(\tilde{Z}_{i+1}, t_{i+1})$ and $C \Gamma_\sigma = 0$, the noise gain is $G_{i:i+1} = \sqrt{\Delta} \, C \mathbf{A}_{\theta, i+1} \Gamma_\sigma = \Delta^{3/2} C A_\theta \Gamma_\sigma$, so $G_{i:i+1} G_{i:i+1}^\top = \Delta^3 C A_\theta \Gamma_\sigma \Gamma_\sigma^\top A_\theta^\top C^\top$.
+- **Counterexample witness**: On the paper's FitzHugh–Nagumo parameters ($\varepsilon = 0.1, \gamma = 1.5, \sigma = 0.3, \Delta = 0.01, V = 0$), `paperDisplayedOneStepCov_fhn_neg` and `not_posSemidef_paperDisplayedOneStepCov_fhn` (`LaggedContrast.lean`) show that the literal displayed expression evaluates to $(-27 / 2000) I_1$ (not positive semidefinite), and `smul_oneStepCov_ne_laggedCovMat` proves that even with $A_\theta^\top$ restored, the $\Delta$ scaling differs from `laggedCovMat` whenever $\Delta > 0$, $\Delta \neq 1$, and $C A_\theta \Gamma_\sigma \neq 0$.
+- **Formalized statement**: `laggedCovMat_one` (`LaggedContrast.lean`) establishes $\Sigma_{i:i+1} = \Delta^3 C A_{\theta, i+1} \Gamma_{\sigma, i} \Gamma_{\sigma, i}^\top A_{\theta, i+1}^\top C^\top$.
+
+### 4. Summation Index, Matrix Dimension, and Riccati Range in the Tikhonov Control Problem (`Sections 4.1–4.2`)
+
+- **Source location**: `Manuscript.tex`, Section 4.1 (lines 478 & 484, ``), Section 4.2.1 (lines 540 & 548), and Section 4.2.2 (line 570, ``).
+- **Note**:
+  1. The displayed cost sums at lines 478, 484, and 570 write $\sum_{j=1}^{n-1}$ (with summand indexed by $i$), omitting the $i = 0$ stage error and $u_0$ penalty, whereas lines 466 & 474 sum over $i = 0, \dots, n-1$ and line 554 uses $E_0, h_0$ (which requires running the backward Riccati recursion down to $i = 0$, whereas line 540 states $i = n-1, \dots, 1$).
+  2. Line 548 writes $G(E_{i+1}) = [\frac{1}{w} I_d + \Delta \Gamma(t_i)^\top E_{i+1} \Gamma(t_i)]^{-1}$ with $I_d$ instead of $I_{d_U}$, whereas $\Gamma(t_i)^\top E_{i+1} \Gamma(t_i)$ has dimension $d_U \times d_U$.
+- **Counterexample witness**: `truncatedTikhonovControlCost_one_indep` (`OptimalControlPredictor.lean`) proves that omitting $i = 0$ leaves $u_0$ unpenalized (making every $u_0$ a minimizer at $n = 1$ when $C \Gamma_0 = 0$), and `truncatedTikhonovControlCost_profile_ne_initialStateEstimator` (`OptimalControlSelection.lean`) exhibits a concrete $n = 1$ instance where the minimizer of the truncated cost differs from $-E_0^{-1} h_0$.
+- **Formalized statement**: `tikhonovControlCost`, `riccatiGainInv`, `riccatiMatE`, `riccatiVecH` (`OptimalControlPredictor.lean`), and `initialStateEstimator` (`OptimalControlSelection.lean`) include $i = 0$ and use $I_{d_U}$ in $G(E_{i+1})$.
+
+### 5. Weight Criterion Minimization vs. Maximization and Cyclic Benchmark Expressions (`Sections 4.3–4.4` & `5.2.1`)
+
+- **Source location**: `Manuscript.tex`, Section 4.3 (line 617) vs. line 611, Section 4.4 (line 628), and Section 5.2.1 (lines 687 & 694–697).
+- **Note**:
+  1. Section 4.3 (line 611) defines $\widehat{w}$ as maximizing $K(w) = \prod_i \|\overline{u}_{w,i}\|_2^{2(d_U/2 - 1)} e^{-\|\overline{u}_{w,i}\|_2^2 / 2}$, whereas line 617 ("minimization of an outer criteria $K$") and Section 4.4 (line 628, $\widehat{w} := \arg\min_{w \in W} K(w)$) write minimization. For $d_U > 2$, $K(w) \ge 0$ vanishes whenever any control step $\overline{u}_{w,i} = 0$, so minimizing $K(w)$ selects degenerate zero-norm controls rather than the $\chi^2(d_U)$ mode $d_U - 2$.
+  2. In Section 5.2.1 (line 687), for the monotone cyclic feedback system with $A_\theta = \begin{pmatrix}-\nu & 1 & 0 \\ 0 & -\nu & 1 \\ 0 & 0 & -\nu\end{pmatrix}$ and $L_1 = (0, -c, \nu c)^\top$, the text displays $L_2 = [f_\theta(Z), L_1]^\top = (c, 0, \nu c^2)^\top$, whereas $[f_\theta(Z), L_1] = -A_\theta L_1 = (c, -2\nu c, \nu^2 c)^\top$.
+  3. In Section 5.2.1 (lines 694–697), for $m_B = 2$ (where $(m_0, m_1) = (1, 0)$ gives $m_B = 1 + \max_l m_l = 2$), the text writes $G_{i:i+m_B} = \sqrt{\Delta} c$ and states that $X_{i:i+m_B}$ depends only on $u_i$. Because $\mathbf{A}_{\theta, i} = I_3 + \Delta A_\nu$, the actual leading noise gain is $G_{i:i+2} = \sqrt{\Delta} C \mathbf{A}_{\theta, i+2} \mathbf{A}_{\theta, i+1} \Gamma_\sigma = \Delta^2 \sqrt{\Delta} c$, the innovation index is $X_{i:i+3} = \Delta^2 \sqrt{\Delta} c (u_i)_0$, and the variance is $\Sigma_{i:i+2} = \Delta^5 c^2 I_1$.
+- **Counterexample witness**: `chiSqKernel_lt_mode` and `exists_optimalControl_argmin_weightSelectionCriterion_degenerate` (`OptimalControlSelection.lean`) witness the degenerate minimization of $K(w)$ for $d_U > 2$; `cyclicLieBracket_two_ne_prose_display` (`NeuronalDynamics.lean`) witnesses the line 687 $L_2$ discrepancy at $(\nu, c) = (0.2, 0.15)$ while `det_cyclicBracketMatrix` confirms $\det(L_0\, L_1\, L_2) = c^3 \neq 0$; `laggedNoiseGain_cyclic_two_zero_ne_sqrt_mul` and `laggedNoiseGain_cyclic_two_zero_ne_sqrt_mul_benchmark` (`BenchmarkEstimation.lean`) witness that $G_{i:i+2} \neq \sqrt{\Delta} c$ whenever $\Delta > 0$, $\Delta \neq 1$, and $c \neq 0$, including every tested Table 1 cyclic benchmark horizon $(T, n)$.
+- **Formalized statement**: `isMaxOn_weightSelectionCriterion_iff_isMinOn_neg_log` (`OptimalControlSelection.lean`) establishes equivalence between maximizing $K(w)$ and minimizing $-\log K(w)$; `cyclicLieBracket_two` (`NeuronalDynamics.lean`) establishes $L_2 = (c, -2\nu c, \nu^2 c)^\top$; and `laggedNoiseGain_cyclic_two_zero`, `laggedInnovation_cyclic_two_eq_noise`, and `laggedCovMat_cyclic_two` (`BenchmarkEstimation.lean`) establish the exact $\Delta^2 \sqrt{\Delta} c$ gain, $X_{i:i+3}$ innovation, and $\Delta^5 c^2 I_1$ covariance.
+
+## Source & Attribution
+
+- **Title**: *Optimal control for parameter estimation in partially observed hypoelliptic stochastic differential equations*
+- **Author(s)**: Quentin Clairon, Adeline Samson
+- **Copyright**: Copyright © 2021 Quentin Clairon, Adeline Samson (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2108.05775 (`arXiv:2108.05775v1`, submitted `2021-08-12`; `arXiv math.OC`)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Mathematical Overview & Scope
+
+This development formalizes the mathematical framework and results of the compiled source manuscript `Manuscript.tex` (Sections 1–5, lines 1–943 ending at `\end{document}`) in Lean 4 (`v4.36.0`) **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms. All declarations live inside `namespace Papers.arxiv_2108_05775` and are built directly on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`EuclideanSpace ℝ ·`, `Matrix`, `VectorField.lieBracket`, `ProbabilityTheory.iteratedBracketSpanAt`, `ProbabilityTheory.multivariateGaussian`, `TauCeti.Probability.multivariateGaussianPDFReal`, `ProbabilityTheory.chiSquaredMeasure`, `ProbabilityTheory.iIndepFun`, and finite-horizon discrete LQR Riccati recursions).
+
+Specifically, the formalization covers:
+- **Continuous and discretized hypoelliptic split SDEs** (`Section 2`): weak Hörmander bracket condition on `EuclideanSpace ℝ (Fin dV ⊕ Fin dU)`, necessity of smooth-to-rough connexity chains under local Jacobian non-degeneracy, quadratic Lyapunov generator bound under drift dissipativity, minimal propagation delay $m_B + 1$ in the Euler–Maruyama discretization, and the lagged pseudo-linear rollout expansion.
+- **Lagged observability Assumption (H1) and Gaussian contrast** (`Section 2.3` & `Section 3`): full row-rank characterization of `laggedObsDiffMat` ($d_o \le d_U$), positive definiteness of the moving-average covariance $\Sigma_{i:i+m_B}$, multivariate Gaussian law and Lebesgue density of the lagged innovation $X_{i:i+m_B+1}$, minimizer equivalence between negative Gaussian log-likelihood and the quadratic-plus-log-determinant contrast $H^{m_B}$, mutual independence (`iIndepFun`) under single-step noise support, and specializations to elliptic ($m_B = 0$) and $1$-step hypoelliptic ($m_B = 1$) systems.
+- **Optimal control state predictor, SDRE scheme, and weight selection** (`Section 4`): Tikhonov-regularized discrete tracking problem, extended state-space (`ι ⊕ Unit`) block Riccati decomposition into $(E_i, h_i, \alpha_i)$, exact completion-of-squares global optimality and uniqueness without rank assumptions on $\Gamma_\sigma$, profiled initial-state estimator $\widehat{Z}_0 = -E_0^{-1} h_0$, continuity in parameters and observations, iterative pseudo-linear (SDRE) optimal control for nonlinear SDEs, $\chi^2(d_U)$ norm-squared law and density proportionality for $K(w)$, and the three-level nested estimation optimality predicate `IsNestedEstimatorTriple`.
+- **Simulation design and neuronal benchmark models** (`Section 5`): uniform simulation time grid $\Delta = T / (n - 1)$, Monte Carlo empirical bias, variance, and MSE bias–variance decomposition, and full structural, observability, Gaussian-law, independence, and joint intended-domain parameter verifications for the monotone cyclic feedback model, the cubic hypoelliptic FitzHugh–Nagumo model, and the synaptic-conductance model.
+
+Empirical Monte Carlo summary tables, CPU execution times, and illustrative simulation trajectory plots (`Tables 1–4`, `Figures 1–2`) are outside symbolic proof scope.
+
+## Module Map
+
+- `Papers/arxiv_2108_05775.lean`: Top-level umbrella importing and re-exporting all six formalization modules.
+- `Papers/arxiv_2108_05775/HypoellipticModel.lean`: Split state spaces `Fin dV ⊕ Fin dU`, weak Hörmander condition, connexity chains (`Proposition 1`), Lyapunov dissipativity, Euler–Maruyama minimal propagation delay (`Proposition 2`), and lagged pseudo-linear expansion (`Proposition 3`).
+- `Papers/arxiv_2108_05775/OptimalControlPredictor.lean`: Discrete affine rollout, Tikhonov-regularized tracking cost, extended state-space block Riccati recursion, completion of squares, global optimality, and closed-loop state predictor (`Sections 4.1–4.2.1`).
+- `Papers/arxiv_2108_05775/OptimalControlSelection.lean`: Profiled initial-state estimator $\widehat{Z}_0 = -E_0^{-1} h_0$, continuity in parameters and observations, iterative pseudo-linear (SDRE) algorithm (`Section 4.2.2`), $\chi^2(d_U)$ weight selection criterion $K(w)$ (`Section 4.3`), and three-level nested estimator optimality (`Section 4.4`).
+- `Papers/arxiv_2108_05775/LaggedContrast.lean`: Lagged observability Assumption (H1) (`Section 2.3`), lagged innovation and covariance positive definiteness, Gaussian law and density, contrast minimizer equivalence, mutual independence, and elliptic / $1$-step hypoelliptic formulas (`Section 3`).
+- `Papers/arxiv_2108_05775/NeuronalDynamics.lean`: Lie brackets, weak Hörmander hypoellipticity, connexity chains, dissipativity, and Riccati initial-state observability for the neuronal monotone cyclic feedback model (`Section 5.2.1`), the hypoelliptic FitzHugh–Nagumo model (`Section 5.2.2`), and the synaptic-conductance model (`Section 5.2.3`).
+- `Papers/arxiv_2108_05775/BenchmarkEstimation.lean`: Uniform time grid $\Delta = T / (n - 1)$, Monte Carlo sample mean, bias, variance, and bias–variance MSE decomposition (`Section 5.1`), plus lagged Assumption (H1), Gaussian contrast covariance, innovation independence, and joint intended-domain parameter verifications for all three neuronal models (`Section 5.2`).

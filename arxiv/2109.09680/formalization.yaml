@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2109.09680"
+  description: "Lean 4 formalization of \"A Quantization of the Loday-Ronco Hopf Algebra\" (arXiv:2109.09680)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Quantization of the Loday-Ronco Hopf Algebra"
+    authors:
+      - "João N. Esteves"
+    id: "https://arxiv.org/abs/2109.09680"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2109.09680"
+    source_category: "arxiv"
+    arxiv: "2109.09680"
+    arxiv_version: "v2"
+    submitted_date: "2021-09-20"
+    updated_date: "2024-01-20"
+    doi: "10.1007/s10468-024-10253-1"
+    venue: "Esteves, J.N. A Quantization of the Loday-Ronco Hopf Algebra. Algebr Represent Theor (2024)"
+    note: "source_tarball_sha256=ba3cc4262a8718cea071411098c61547400e5fc0cda39beb0a4f61c52bb1558c"
+
+classification:
+  arxiv:
+    - "math.QA"
+    - "math-ph"
+    - "math.CO"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

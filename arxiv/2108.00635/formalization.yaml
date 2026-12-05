@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2108.00635"
+  description: "Lean 4 formalization of \"The number of distinguishing colorings of a Cartesian product graph\" (arXiv:2108.00635)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The number of distinguishing colorings of a Cartesian product graph"
+    authors:
+      - "Saeid Alikhani"
+      - "Mohammad Hadi Shekarriz"
+    id: "https://arxiv.org/abs/2108.00635"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2108.00635"
+    source_category: "arxiv"
+    arxiv: "2108.00635"
+    arxiv_version: "v2"
+    submitted_date: "2021-08-02"
+    updated_date: "2024-02-08"
+    doi: "10.2989/16073606.2023.2274580"
+    venue: "Quaestiones Mathematicae"
+    note: "source_tarball_sha256=e4a7ec2183969a0dc4c6a58fe3936f47f4fe2911f30a03ad4cecc9602cb5f3c3"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

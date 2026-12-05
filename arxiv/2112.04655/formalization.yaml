@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2112.04655"
+  description: "Lean 4 formalization of \"Cutoff Phenomenon and Limiting Profile of a Random Walk on the Symmetric Group\" (arXiv:2112.04655)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Cutoff Phenomenon and Limiting Profile of a Random Walk on the Symmetric Group"
+    authors:
+      - "Ahmed Farah"
+    id: "https://arxiv.org/abs/2112.04655"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2112.04655"
+    source_category: "arxiv"
+    arxiv: "2112.04655"
+    arxiv_version: "v1"
+    submitted_date: "2021-12-08"
+
+classification:
+  arxiv:
+    - "math.PR"
+    - "math.RT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Four localized statement discrepancies in the preprint (missing complex conjugation in Plancherel's formula, omitted unit-mass hypothesis and mixed step indices in Lemma 7, display typos in the Frobenius character-ratio formula, and an off-by-one factor in the Lemma 10 intermediate cardinality bound) are documented with machine-checked counterexamples and repaired statements in README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

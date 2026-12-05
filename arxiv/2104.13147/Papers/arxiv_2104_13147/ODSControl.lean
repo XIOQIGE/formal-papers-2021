@@ -1,0 +1,852 @@
+module
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Alireza Mohammadi, Mark W. Spong,
+   "Quadratic Optimization-Based Nonlinear Control for Protein Conformation Prediction",
+   arXiv:2104.13147 (v1), https://arxiv.org/abs/2104.13147. Original paper copyright (c) 2021
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
+-/
+
+public import PaperLib.Optimization.Control.BoxQuadraticProgram
+public import Papers.arxiv_2104_13147.Defs
+import TauCeti.Analysis.Matrix.EuclideanLin
+
+/-!
+# ODS Quadratic-Program Synthesis, Slater Margin, and Lipschitz Feedback Control
+
+Formalizes optimal decision strategy (ODS) quadratic-program synthesis for protein folding,
+velocity-tracking equivalence, the Slater linear program for input bounds, uniqueness and
+Lipschitz regularity of state feedback and closed-loop dynamics, large-bound KCM recovery, and
+simulation-regime coordinatewise saturation under standard Lean axioms.
+
+## Main declarations
+
+* `controlConstraintBox`, `permissibleVelocitySet`, `permissibleTangentFiber`,
+  `deriv_mem_permissibleTangentFiber`: input box, permissible velocities, and tangent fibers.
+* `odsVelocityObjective`, `odsLinearCost`, `odsLinearCostLiteral`, `odsFeedback`,
+  `odsFeedbackLiteral`, `odsClosedLoopField`,
+  `odsVelocityObjective_minimizer_iff_isBoxQPMinimizer`,
+  `odsLinearCostLiteral_counterexample`: ODS QP synthesis, equivalence, and sign counterexample.
+* `slaterMatrix`, `slaterBoundVec`, `IsSlaterLPFeasible`, `slaterOptimalWidth`,
+  `isSlaterLPFeasible_iff`, `existsUnique_slaterLP_maximizer_iff`,
+  `slaterLP_nonunique_maximizer_witness`: Slater LP and Chebyshev margin characterization.
+* `prop_LipCont_unique`, `norm_kcmRefField_sub_le`, `prop_LipCont_pointwise`,
+  `prop_LipCont_pointwise_literal`, `prop_LipCont_local`,
+  `prop_LipCont_zero_torque_counterexample`: uniqueness, repaired Lipschitz regularity, and
+  genuine-carrier equilibrium discontinuity counterexample.
+* `odsFeedback_eq_kcmFeedback_of_bounds`, `tendsto_odsFeedback_atTop`, `simWeightMatrix`,
+  `simControlBound`, `existsUnique_odsQP_simControlBound`, `odsFeedback_sim_apply`: KCM recovery
+  and simulation saturation formula.
+
+## Source correspondence
+
+* `section/prot_ODSQP.tex` (`\label{eq:cont_bounds}`–
+  `\label{eq:unique}`, `\label{prop:LipCont}`, Remark 4.2), `section/Supp.tex` (Section C), and
+  `section/prot_simStudies.tex` (`\label{eq:Q_c}`).
+
+## Formalization notes
+
+* **Linear cost sign (`\label{eq:ODS2}`)**: Expanding `\label{eq:permissible2}` yields
+  $+\mathbf{Q}(\mathcal{J}^\top\mathcal{F} - \dot{\boldsymbol{\theta}}^{\mathrm{KCM}})$
+  (`odsLinearCost`); the printed minus sign fails (`odsLinearCostLiteral_counterexample`).
+* **Equilibrium discontinuity and LP argmax (`\label{prop:LipCont}`)**: At zero torque,
+  $\ell_\infty$ normalization makes `odsFeedback` and `odsFeedbackLiteral` discontinuous under all
+  stated hypotheses (`prop_LipCont_zero_torque_counterexample`); `kcmTorque J F θ₀ ≠ 0` restores
+  Lipschitz regularity (`prop_LipCont_pointwise`, `prop_LipCont_local`), and the LP maximizing
+  pair is unique iff all $c_i$ coincide (`existsUnique_slaterLP_maximizer_iff`).
+* **Simulation feasibility (`\label{eq:Q_c}`)**: For $c_0 > 0$ and all $\rho > 0$ (including
+  $\rho = 2$), $\omega = c_0 \rho / \sqrt{2N} > 0$ and `\label{eq:ODS}` has a unique feasible
+  minimizer at every conformation (`existsUnique_odsQP_simControlBound`).
+-/
+
+public section
+
+namespace Papers.arxiv_2104_13147
+
+open Filter Set Topology
+open scoped InnerProductSpace Matrix NNReal
+
+/-! ### 1. Input Bounds, Permissible Velocity Set, and ODS Quadratic Programs -/
+
+/-- Symmetric box of admissible dihedral control inputs satisfying $|u_{c,i}| \le c_i$. -/
+def controlConstraintBox {N : ℕ} (c : Fin (2 * N) → ℝ) : Set (Conformation N) :=
+  {uc : Conformation N | ∀ i, (-c) i ≤ uc i ∧ uc i ≤ c i}
+/-- Definitional expansion of `controlConstraintBox`. -/
+theorem controlConstraintBox_def {N : ℕ} (c : Fin (2 * N) → ℝ) :
+    controlConstraintBox c = {uc : Conformation N | ∀ i, (-c) i ≤ uc i ∧ uc i ≤ c i} := by rfl
+/-- Membership in `controlConstraintBox c` holds iff $|u_i| \le c_i$ for every `i`. -/
+@[simp, grind =] theorem mem_controlConstraintBox_iff {N : ℕ} {c : Fin (2 * N) → ℝ}
+    {uc : Conformation N} : uc ∈ controlConstraintBox c ↔ ∀ i, |uc i| ≤ c i := by
+  rw [controlConstraintBox_def, Set.mem_ofPred_eq]
+  exact forall_congr' fun i ↦ by simp [abs_le]
+
+section ODSFormulation
+variable {N : ℕ} (J : Conformation N → Matrix (Fin (6 * N)) (Fin (2 * N)) ℝ)
+  (F : Conformation N → GeneralizedForce N) (c : Fin (2 * N) → ℝ)
+  (Q : Matrix (Fin (2 * N)) (Fin (2 * N)) ℝ)
+
+/-- Permissible free velocity vectors generated by admissible control inputs at `θ`. -/
+def permissibleVelocitySet (θ : Conformation N) : Set (Conformation N) :=
+  {v | ∃ uc ∈ controlConstraintBox c, v = kcmControlAffineRHS J F θ uc}
+/-- Definitional expansion of `permissibleVelocitySet`. -/
+theorem permissibleVelocitySet_def (θ : Conformation N) : permissibleVelocitySet J F c θ =
+    {v | ∃ uc ∈ controlConstraintBox c, v = kcmControlAffineRHS J F θ uc} := by rfl
+/-- Membership characterization for `permissibleVelocitySet`. -/
+@[simp, grind =] theorem mem_permissibleVelocitySet_iff {c : Fin (2 * N) → ℝ}
+    {θ v : Conformation N} : v ∈ permissibleVelocitySet J F c θ ↔
+      ∃ uc ∈ controlConstraintBox c, v = kcmControlAffineRHS J F θ uc := by rfl
+/-- Permissible tangent fiber `{θ} ×ˢ permissibleVelocitySet J F c θ` anchored at `θ`. -/
+def permissibleTangentFiber (θ : Conformation N) : Set (Conformation N × Conformation N) :=
+  ({θ} : Set (Conformation N)) ×ˢ permissibleVelocitySet J F c θ
+/-- Definitional expansion of `permissibleTangentFiber`. -/
+theorem permissibleTangentFiber_def (θ : Conformation N) : permissibleTangentFiber J F c θ =
+    ({θ} : Set (Conformation N)) ×ˢ permissibleVelocitySet J F c θ := by rfl
+/-- Membership characterization for `permissibleTangentFiber`. -/
+@[simp, grind =] theorem mem_permissibleTangentFiber_iff {c : Fin (2 * N) → ℝ}
+    {θ : Conformation N} {p : Conformation N × Conformation N} :
+    p ∈ permissibleTangentFiber J F c θ ↔ p.1 = θ ∧ p.2 ∈ permissibleVelocitySet J F c θ := by
+  simp [permissibleTangentFiber_def]
+/-- Trajectory pair `(θ t, deriv θ t)` with admissible input lies in `permissibleTangentFiber`. -/
+theorem deriv_mem_permissibleTangentFiber {c : Fin (2 * N) → ℝ} {θ uc : ℝ → Conformation N}
+    {t : ℝ} (hode : HasDerivAt θ (kcmControlAffineRHS J F (θ t) (uc t)) t)
+    (huc : uc t ∈ controlConstraintBox c) :
+    (θ t, deriv θ t) ∈ permissibleTangentFiber J F c (θ t) := by
+  rw [mem_permissibleTangentFiber_iff, hode.deriv]; exact ⟨rfl, uc t, huc, rfl⟩
+/-- Weighted quadratic velocity deviation from `kcmRefField J F θ`. -/
+noncomputable def odsVelocityObjective (θ v : Conformation N) : ℝ :=
+  inner ℝ (v - kcmRefField J F θ) (Q.toEuclideanLin (v - kcmRefField J F θ))
+/-- Unapplied definitional expansion of `odsVelocityObjective`. -/
+theorem odsVelocityObjective_def (θ : Conformation N) : odsVelocityObjective J F Q θ = fun v ↦
+    inner ℝ (v - kcmRefField J F θ) (Q.toEuclideanLin (v - kcmRefField J F θ)) := by rfl
+/-- Pointwise evaluation of `odsVelocityObjective`. -/
+@[simp, grind =] theorem odsVelocityObjective_apply (θ v : Conformation N) :
+    odsVelocityObjective J F Q θ v =
+      inner ℝ (v - kcmRefField J F θ) (Q.toEuclideanLin (v - kcmRefField J F θ)) := by rfl
+/-- Repaired linear cost vector `Q.toEuclideanLin (kcmTorque J F θ - kcmRefField J F θ)`. -/
+noncomputable def odsLinearCost (θ : Conformation N) : Conformation N :=
+  Q.toEuclideanLin (kcmTorque J F θ - kcmRefField J F θ)
+/-- Definitional expansion of `odsLinearCost`. -/
+theorem odsLinearCost_def (θ : Conformation N) :
+    odsLinearCost J F Q θ = Q.toEuclideanLin (kcmTorque J F θ - kcmRefField J F θ) := by rfl
+/-- Literal printed linear cost `-Q.toEuclideanLin (kcmTorque J F θ - kcmRefField J F θ)`. -/
+noncomputable def odsLinearCostLiteral (θ : Conformation N) : Conformation N :=
+  -Q.toEuclideanLin (kcmTorque J F θ - kcmRefField J F θ)
+/-- Definitional expansion of `odsLinearCostLiteral`. -/
+theorem odsLinearCostLiteral_def (θ : Conformation N) : odsLinearCostLiteral J F Q θ =
+    -Q.toEuclideanLin (kcmTorque J F θ - kcmRefField J F θ) := by rfl
+/-- `odsLinearCostLiteral` equals the negation of `odsLinearCost`. -/
+@[simp, grind =] theorem odsLinearCostLiteral_eq_neg (θ : Conformation N) :
+    odsLinearCostLiteral J F Q θ = -odsLinearCost J F Q θ := by rfl
+/-- Repaired ODS optimal state feedback control law minimizing the box QP with `odsLinearCost`. -/
+noncomputable def odsFeedback (θ : Conformation N) : Conformation N :=
+  Optimization.boxQPMinimizer (-c) c Q (odsLinearCost J F Q θ)
+/-- Definitional expansion of `odsFeedback`. -/
+theorem odsFeedback_def (θ : Conformation N) :
+    odsFeedback J F c Q θ = Optimization.boxQPMinimizer (-c) c Q (odsLinearCost J F Q θ) := by rfl
+/-- Literal ODS state feedback control law obtained from `odsLinearCostLiteral`. -/
+noncomputable def odsFeedbackLiteral (θ : Conformation N) : Conformation N :=
+  Optimization.boxQPMinimizer (-c) c Q (odsLinearCostLiteral J F Q θ)
+/-- Definitional expansion of `odsFeedbackLiteral`. -/
+theorem odsFeedbackLiteral_def (θ : Conformation N) : odsFeedbackLiteral J F c Q θ =
+    Optimization.boxQPMinimizer (-c) c Q (odsLinearCostLiteral J F Q θ) := by rfl
+/-- Closed-loop ODS conformational vector field `kcmControlAffineRHS J F θ (odsFeedback ...)`. -/
+noncomputable def odsClosedLoopField (θ : Conformation N) : Conformation N :=
+  kcmControlAffineRHS J F θ (odsFeedback J F c Q θ)
+/-- Definitional expansion of `odsClosedLoopField`. -/
+theorem odsClosedLoopField_def (θ : Conformation N) :
+    odsClosedLoopField J F c Q θ = kcmControlAffineRHS J F θ (odsFeedback J F c Q θ) := by rfl
+/-- Exact identity relating `odsVelocityObjective` along `kcmControlAffineRHS` to
+`Optimization.quadProgObjective` with `odsLinearCost` for symmetric `Q`. -/
+theorem odsVelocityObjective_kcmControlAffineRHS_eq {Q : Matrix (Fin (2 * N)) (Fin (2 * N)) ℝ}
+    (hQ : Q.IsSymm) (θ uc : Conformation N) :
+    odsVelocityObjective J F Q θ (kcmControlAffineRHS J F θ uc) =
+      2 * Optimization.quadProgObjective Q (odsLinearCost J F Q θ) uc + inner ℝ
+        (kcmTorque J F θ - kcmRefField J F θ)
+        (Q.toEuclideanLin (kcmTorque J F θ - kcmRefField J F θ)) := by
+  rw [odsVelocityObjective_apply, show kcmControlAffineRHS J F θ uc - kcmRefField J F θ =
+    uc + (kcmTorque J F θ - kcmRefField J F θ) by rw [kcmControlAffineRHS_def]; abel,
+    odsLinearCost_def]
+  exact Optimization.quadTracking_eq_two_mul_quadProgObjective_add hQ _ uc
+/-- Minimizing `odsVelocityObjective` in `uc` over `controlConstraintBox c` is equivalent to
+`Optimization.IsBoxQPMinimizer` with `odsLinearCost` when `Q` is symmetric. -/
+theorem odsVelocityObjective_minimizer_iff_isBoxQPMinimizer
+    {Q : Matrix (Fin (2 * N)) (Fin (2 * N)) ℝ} (hQ : Q.IsSymm) (θ uc : Conformation N) :
+    (uc ∈ controlConstraintBox c ∧
+      IsMinOn (fun u ↦ odsVelocityObjective J F Q θ (kcmControlAffineRHS J F θ u))
+        (controlConstraintBox c) uc) ↔
+      Optimization.IsBoxQPMinimizer (-c) c Q (odsLinearCost J F Q θ) uc := by
+  rw [controlConstraintBox_def, Optimization.isBoxQPMinimizer_iff, odsLinearCost_def,
+    show (fun u ↦ odsVelocityObjective J F Q θ (kcmControlAffineRHS J F θ u)) =
+      fun u ↦ inner ℝ (u + (kcmTorque J F θ - kcmRefField J F θ))
+        (Q.toEuclideanLin (u + (kcmTorque J F θ - kcmRefField J F θ))) from
+      funext fun u ↦ by rw [odsVelocityObjective_apply, kcmControlAffineRHS_def,
+        show kcmTorque J F θ + u - kcmRefField J F θ =
+          u + (kcmTorque J F θ - kcmRefField J F θ) by abel]]
+  exact and_congr_right fun _ ↦ Optimization.isMinOn_quadTracking_iff hQ _ _ uc
+/-- Velocity-space minimization of `odsVelocityObjective` over `permissibleVelocitySet` is
+equivalent to box-QP minimization in `uc` with `odsLinearCost` when `Q` is symmetric. -/
+theorem permissibleVelocitySet_minimizer_iff_exists_isBoxQPMinimizer
+    {Q : Matrix (Fin (2 * N)) (Fin (2 * N)) ℝ} (hQ : Q.IsSymm) (θ v : Conformation N) :
+    (v ∈ permissibleVelocitySet J F c θ ∧
+      IsMinOn (odsVelocityObjective J F Q θ) (permissibleVelocitySet J F c θ) v) ↔
+      ∃ uc, Optimization.IsBoxQPMinimizer (-c) c Q (odsLinearCost J F Q θ) uc ∧
+        v = kcmControlAffineRHS J F θ uc := by
+  refine ⟨fun ⟨⟨uc, huc, hv⟩, hmin⟩ ↦ ⟨uc, ?_, hv⟩, fun ⟨uc, hqp, hv⟩ ↦ ?_⟩
+  · rw [← odsVelocityObjective_minimizer_iff_isBoxQPMinimizer J F c hQ θ uc]
+    exact ⟨huc, fun u hu ↦ by simpa [hv] using hmin ⟨u, hu, rfl⟩⟩
+  · obtain ⟨huc, hmin⟩ :=
+      (odsVelocityObjective_minimizer_iff_isBoxQPMinimizer J F c hQ θ uc).mpr hqp
+    exact ⟨⟨uc, huc, hv⟩, fun w ⟨u, hu, hw⟩ ↦ by simpa [hv, hw] using hmin hu⟩
+end ODSFormulation
+
+private theorem posDef_smul_one {n : ℕ} {α : ℝ} (hα : 0 < α) :
+    (α • (1 : Matrix (Fin n) (Fin n) ℝ)).PosDef := by
+  refine Matrix.posDef_iff_dotProduct_mulVec.mpr
+    ⟨by ext i j; by_cases h : i = j <;> simp [h, Ne.symm], fun x hx ↦ ?_⟩
+  obtain ⟨i, hi⟩ := Function.ne_iff.mp hx
+  rw [Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_smul, smul_eq_mul]
+  simp only [dotProduct, Pi.star_apply, star_trivial]
+  exact mul_pos hα (Finset.sum_pos' (fun j _ ↦ mul_self_nonneg (x j))
+    ⟨i, Finset.mem_univ i, mul_self_pos.mpr hi⟩)
+private theorem posDef_one_fin {n : ℕ} : (1 : Matrix (Fin n) (Fin n) ℝ).PosDef := by
+  simpa using posDef_smul_one (n := n) zero_lt_one
+private def firstJointJacobian : Conformation 2 → Matrix (Fin (6 * 2)) (Fin (2 * 2)) ℝ :=
+  fun _ ↦ Matrix.of fun r j ↦ if r = 0 ∧ j = 0 then 1 else 0
+private noncomputable def firstJointForce (α : Conformation 2 → ℝ) :
+    Conformation 2 → GeneralizedForce 2 :=
+  fun θ ↦ WithLp.toLp 2 (fun r ↦ if r = 0 then α θ else 0)
+private theorem kcmTorque_firstJoint (α : Conformation 2 → ℝ) (θ : Conformation 2) :
+    kcmTorque firstJointJacobian (firstJointForce α) θ = WithLp.toLp 2 ![α θ, 0, 0, 0] := by
+  rw [kcmTorque_def]; ext j
+  rw [show ((firstJointJacobian θ)ᵀ.toEuclideanLin (firstJointForce α θ)) j =
+    ∑ r : Fin 12, firstJointJacobian θ r j * firstJointForce α θ r from rfl,
+    Finset.sum_eq_single 0 (fun r _ hr ↦ by simp [firstJointForce, hr]) (by simp)]
+  fin_cases j <;> simp [firstJointJacobian, firstJointForce]
+
+private theorem firstJoint_feedback_pos {α : Conformation 2 → ℝ} {b : ℝ} {θ : Conformation 2}
+    (hα : 0 < α θ) (hb : |1 - α θ| ≤ b) :
+    let J := firstJointJacobian; let F := firstJointForce α; let c : Fin 4 → ℝ := fun _ ↦ b
+    kcmTorque J F θ = WithLp.toLp 2 ![α θ, 0, 0, 0] ∧
+      kcmFeedback J F θ = WithLp.toLp 2 ![1 - α θ, 0, 0, 0] ∧
+      odsFeedback J F c 1 θ = WithLp.toLp 2 ![1 - α θ, 0, 0, 0] ∧
+      odsFeedbackLiteral J F c 1 θ = WithLp.toLp 2 ![α θ - 1, 0, 0, 0] := by
+  intro J F c; have hτ := kcmTorque_firstJoint α θ
+  have hτ_ne : kcmTorque J F θ ≠ 0 := fun h0 ↦ by
+    have hc0 : α θ = 0 := by
+      simpa using congrArg (fun v : Conformation 2 ↦ v 0) (hτ.symm.trans h0)
+    linarith
+  have hm : maxNorm (kcmTorque J F θ) = α θ := le_antisymm
+    (by rw [maxNorm_le_iff hα.le, hτ]; intro i; fin_cases i <;> simp [abs_of_pos hα, hα.le])
+    (by have h0 := abs_apply_le_maxNorm (kcmTorque J F θ) 0
+        rw [hτ] at h0 ⊢; simpa [abs_of_pos hα] using h0)
+  have href : kcmRefField J F θ = WithLp.toLp 2 ![1, 0, 0, 0] := by
+    rw [kcmRefField_def, hm, hτ]; ext i; fin_cases i <;> simp [inv_mul_cancel₀ hα.ne']
+  have hkcm : kcmFeedback J F θ = WithLp.toLp 2 ![1 - α θ, 0, 0, 0] := by
+    rw [kcmFeedback_eq_kcmRefField_sub_kcmTorque J F hτ_ne, href, hτ]; ext i; fin_cases i <;> simp
+  have hg : odsLinearCost J F 1 θ = WithLp.toLp 2 ![α θ - 1, 0, 0, 0] := by
+    rw [odsLinearCost_def, show ∀ v : Conformation 2,
+      (1 : Matrix (Fin 4) (Fin 4) ℝ).toEuclideanLin v = v from fun v ↦ by ext i; simp, hτ, href]
+    ext i; fin_cases i <;> simp
+  have hbox : ∀ s : ℝ, |s| ≤ b → Optimization.boxQPMinimizer (-c) c 1
+      (WithLp.toLp 2 ![-s, 0, 0, 0]) = WithLp.toLp 2 ![s, 0, 0, 0] := fun s hs ↦
+    Optimization.boxQPMinimizer_symm_eq_of_abs_le posDef_one_fin (by ext i; fin_cases i <;> simp)
+      fun i ↦ by have hb0 := (abs_nonneg s).trans hs; fin_cases i <;> simp [c, hs, hb0]
+  exact ⟨hτ, hkcm, by rw [odsFeedback_def, show odsLinearCost J F 1 θ =
+      WithLp.toLp 2 ![-(1 - α θ), 0, 0, 0] by rw [hg]; ext i; fin_cases i <;> simp]
+                      exact hbox (1 - α θ) hb,
+    by rw [odsFeedbackLiteral_def, show odsLinearCostLiteral J F 1 θ =
+      WithLp.toLp 2 ![-(α θ - 1), 0, 0, 0] by
+      rw [odsLinearCostLiteral_eq_neg, hg]; ext i; fin_cases i <;> simp]
+       exact hbox (α θ - 1) (by rwa [abs_sub_comm])⟩
+
+/-- Genuine-carrier counterexample on `Conformation 2` ($2N = 4$) showing `odsFeedback` matches
+`kcmFeedback` and minimizes `odsVelocityObjective`, whereas `odsFeedbackLiteral` does neither. -/
+theorem odsLinearCostLiteral_counterexample :
+    ∃ (J : Conformation 2 → Matrix (Fin (6 * 2)) (Fin (2 * 2)) ℝ)
+      (F : Conformation 2 → GeneralizedForce 2),
+      let Q : Matrix (Fin (2 * 2)) (Fin (2 * 2)) ℝ := 1; let c : Fin (2 * 2) → ℝ := fun _ ↦ 10
+      Q.PosDef ∧ kcmTorque J F 0 = WithLp.toLp 2 ![2, 0, 0, 0] ∧
+      odsFeedback J F c Q 0 = kcmFeedback J F 0 ∧
+      IsMinOn (fun u ↦ odsVelocityObjective J F Q 0 (kcmControlAffineRHS J F 0 u))
+        (controlConstraintBox c) (odsFeedback J F c Q 0) ∧
+      odsFeedbackLiteral J F c Q 0 ≠ kcmFeedback J F 0 ∧
+      ¬ IsMinOn (fun u ↦ odsVelocityObjective J F Q 0 (kcmControlAffineRHS J F 0 u))
+        (controlConstraintBox c) (odsFeedbackLiteral J F c Q 0) := by
+  refine ⟨firstJointJacobian, firstJointForce (fun _ ↦ 2), ?_⟩; intro Q c
+  set J := firstJointJacobian; set F := firstJointForce (fun _ ↦ 2)
+  have hQ : Q.PosDef := posDef_one_fin
+  have hlu : ∀ i : Fin 4, (-c) i ≤ c i := fun _ ↦ by norm_num [c]
+  obtain ⟨hτ, hkcm, hfb1, hfb_lit1⟩ :=
+    firstJoint_feedback_pos (α := fun _ ↦ 2) (b := 10) (θ := 0) (by norm_num) (by norm_num)
+  have hfb : odsFeedback J F c Q 0 = kcmFeedback J F 0 := hfb1.trans hkcm.symm
+  have hne : odsFeedbackLiteral J F c Q 0 ≠ kcmFeedback J F 0 := fun h ↦ by
+    have hc0 := congrArg (fun v : Conformation 2 ↦ v 0) (hfb_lit1.symm.trans h |>.trans hkcm)
+    norm_num at hc0
+  refine ⟨hQ, hτ, hfb, ((odsVelocityObjective_minimizer_iff_isBoxQPMinimizer J F c
+    Matrix.isSymm_one 0 _).mpr (by rw [odsFeedback_def]; exact
+      Optimization.isBoxQPMinimizer_boxQPMinimizer hlu hQ _)).2, hne, fun hmin_lit ↦ hne ?_⟩
+  have hmem_lit : odsFeedbackLiteral J F c Q 0 ∈ controlConstraintBox c := by
+    rw [controlConstraintBox_def, odsFeedbackLiteral_def]
+    exact Optimization.boxQPMinimizer_mem_boxSet hlu hQ _
+  exact ((Optimization.eq_boxQPMinimizer_iff hlu hQ).mpr
+    ((odsVelocityObjective_minimizer_iff_isBoxQPMinimizer J F c Matrix.isSymm_one 0 _).mp
+      ⟨hmem_lit, hmin_lit⟩)).trans (by rw [← odsFeedback_def, hfb])
+
+/-! ### 2. Slater Linear Program and Chebyshev Margin Characterization -/
+
+/-- Interleaved $4N \times 2N$ sign matrix $\mathbf{A}$ extracting $+u_{c,i}$ and $-u_{c,i}$. -/
+def slaterMatrix (N : ℕ) : Matrix (Fin (4 * N)) (Fin (2 * N)) ℝ :=
+  Matrix.of fun r i ↦ if r.val / 2 = i.val then (if r.val % 2 = 0 then 1 else -1) else 0
+/-- Definitional expansion of `slaterMatrix`. -/
+theorem slaterMatrix_def (N : ℕ) : slaterMatrix N = Matrix.of fun r i ↦
+    if r.val / 2 = i.val then (if r.val % 2 = 0 then 1 else -1) else 0 := by rfl
+/-- Entrywise evaluation of `slaterMatrix`. -/
+@[simp, grind =] theorem slaterMatrix_apply (N : ℕ) (r : Fin (4 * N)) (i : Fin (2 * N)) :
+    slaterMatrix N r i =
+      if r.val / 2 = i.val then (if r.val % 2 = 0 then 1 else -1) else 0 := by rfl
+
+section SlaterLP
+variable {N : ℕ}
+
+private theorem slaterMatrix_toEuclideanLin_apply (uc : Conformation N) (r : Fin (4 * N)) :
+    (slaterMatrix N).toEuclideanLin uc r =
+      if r.val % 2 = 0 then uc ⟨r.val / 2, by omega⟩ else -uc ⟨r.val / 2, by omega⟩ := by
+  let i₀ : Fin (2 * N) := ⟨r.val / 2, by omega⟩
+  change ∑ j : Fin (2 * N), slaterMatrix N r j * uc j = _; rw [Finset.sum_eq_single i₀]
+  · simp only [slaterMatrix_apply, i₀, ↓reduceIte]; split_ifs <;> ring
+  · intro j _ hj
+    simp [slaterMatrix_apply, show r.val / 2 ≠ j.val from fun h ↦ hj (Fin.ext h.symm)]
+  · exact fun h0 ↦ absurd (Finset.mem_univ i₀) h0
+
+/-- Duplicated $4N$-dimensional bound vector $[c_1, c_1, \dots, c_{2N}, c_{2N}]^\top$. -/
+noncomputable def slaterBoundVec (c : Fin (2 * N) → ℝ) : EuclideanSpace ℝ (Fin (4 * N)) :=
+  WithLp.toLp 2 (fun r ↦ c ⟨r.val / 2, by omega⟩)
+/-- Definitional expansion of `slaterBoundVec`. -/
+theorem slaterBoundVec_def (c : Fin (2 * N) → ℝ) :
+    slaterBoundVec c = WithLp.toLp 2 (fun r ↦ c ⟨r.val / 2, by omega⟩) := by rfl
+/-- Coordinatewise evaluation of `slaterBoundVec`. -/
+@[simp, grind =] theorem slaterBoundVec_apply (c : Fin (2 * N) → ℝ) (r : Fin (4 * N)) :
+    slaterBoundVec c r = c ⟨r.val / 2, by omega⟩ := by rfl
+/-- Feasibility predicate $\mathbf{A}\mathbf{u}_c + w\mathbf{e}_{4N} \le \mathbf{c}$ of the LP. -/
+def IsSlaterLPFeasible (c : Fin (2 * N) → ℝ) (uc : Conformation N) (w : ℝ) : Prop :=
+  ∀ r : Fin (4 * N),
+    (slaterMatrix N).toEuclideanLin uc r + w * onesVec (4 * N) r ≤ slaterBoundVec c r
+/-- Definitional expansion of `IsSlaterLPFeasible`. -/
+theorem isSlaterLPFeasible_def (c : Fin (2 * N) → ℝ) (uc : Conformation N) (w : ℝ) :
+    IsSlaterLPFeasible c uc w = (∀ r : Fin (4 * N),
+      (slaterMatrix N).toEuclideanLin uc r + w * onesVec (4 * N) r ≤ slaterBoundVec c r) := by rfl
+/-- `IsSlaterLPFeasible c uc w` holds iff `uc i + w ≤ c i` and `-uc i + w ≤ c i` for all `i`. -/
+theorem isSlaterLPFeasible_iff {c : Fin (2 * N) → ℝ} {uc : Conformation N} {w : ℝ} :
+    IsSlaterLPFeasible c uc w ↔ ∀ i : Fin (2 * N), uc i + w ≤ c i ∧ -uc i + w ≤ c i := by
+  rw [isSlaterLPFeasible_def]; refine ⟨fun h i ↦ ⟨?_, ?_⟩, fun h r ↦ ?_⟩
+  · have he := h ⟨2 * i.val, by omega⟩
+    rw [slaterMatrix_toEuclideanLin_apply, onesVec_apply, mul_one, slaterBoundVec_apply] at he
+    dsimp only at he
+    rwa [ite_eq_left_iff.mpr fun hm ↦ absurd (by omega : (2 * i.val) % 2 = 0) hm,
+      show (⟨(2 * i.val) / 2, by omega⟩ : Fin (2 * N)) = i from Fin.ext (by dsimp; omega)] at he
+  · have ho := h ⟨2 * i.val + 1, by omega⟩
+    rw [slaterMatrix_toEuclideanLin_apply, onesVec_apply, mul_one, slaterBoundVec_apply] at ho
+    dsimp only at ho; have hi : (⟨(2 * i.val + 1) / 2, by omega⟩ : Fin (2 * N)) = i :=
+      Fin.ext (by dsimp; omega)
+    rwa [ite_eq_right_iff.mpr fun hm ↦ absurd hm (by omega : (2 * i.val + 1) % 2 ≠ 0), hi] at ho
+  · rw [slaterMatrix_toEuclideanLin_apply, onesVec_apply, mul_one, slaterBoundVec_apply]
+    split_ifs <;> [exact (h ⟨r.val / 2, by omega⟩).1; exact (h ⟨r.val / 2, by omega⟩).2]
+
+/-- Optimal Chebyshev/Slater margin $\omega = \min_i c_i$ of the Slater linear program. -/
+def slaterOptimalWidth [NeZero N] (c : Fin (2 * N) → ℝ) : ℝ :=
+  Optimization.symmetricBoxSlaterMargin c
+/-- Definitional expansion of `slaterOptimalWidth`. -/
+theorem slaterOptimalWidth_def [NeZero N] (c : Fin (2 * N) → ℝ) :
+    slaterOptimalWidth c = Optimization.symmetricBoxSlaterMargin c := by rfl
+/-- The centered pair `(0, slaterOptimalWidth c)` is feasible for the Slater linear program. -/
+theorem zero_isSlaterLPFeasible_slaterOptimalWidth [NeZero N] (c : Fin (2 * N) → ℝ) :
+    IsSlaterLPFeasible c 0 (slaterOptimalWidth c) := by
+  rw [isSlaterLPFeasible_iff, slaterOptimalWidth_def]
+  exact Optimization.zero_feasible_symmetricBoxSlaterMargin c
+/-- Every feasible pair `(uc, w)` satisfies `w ≤ slaterOptimalWidth c`. -/
+theorem le_slaterOptimalWidth_of_isSlaterLPFeasible [NeZero N] {c : Fin (2 * N) → ℝ}
+    {uc : Conformation N} {w : ℝ} (hfeas : IsSlaterLPFeasible c uc w) :
+    w ≤ slaterOptimalWidth c := by
+  rw [slaterOptimalWidth_def]
+  exact Optimization.le_symmetricBoxSlaterMargin_of_feasible (isSlaterLPFeasible_iff.mp hfeas)
+/-- `slaterOptimalWidth c` is strictly positive iff every bound `c i` is strictly positive. -/
+theorem slaterOptimalWidth_pos_iff [NeZero N] {c : Fin (2 * N) → ℝ} :
+    0 < slaterOptimalWidth c ↔ ∀ i, 0 < c i := by
+  rw [slaterOptimalWidth_def]; exact Optimization.symmetricBoxSlaterMargin_pos_iff
+
+private theorem isSlaterLPMaximizer_iff [NeZero N] (c : Fin (2 * N) → ℝ) (uc : Conformation N)
+    (w : ℝ) : (IsSlaterLPFeasible c uc w ∧
+      ∀ q : Conformation N × ℝ, IsSlaterLPFeasible c q.1 q.2 → q.2 ≤ w) ↔
+      IsSlaterLPFeasible c uc w ∧ w = slaterOptimalWidth c :=
+  ⟨fun ⟨hfeas, hmax⟩ ↦ ⟨hfeas, le_antisymm (le_slaterOptimalWidth_of_isSlaterLPFeasible hfeas)
+    (hmax (0, slaterOptimalWidth c) (zero_isSlaterLPFeasible_slaterOptimalWidth c))⟩,
+   fun ⟨hfeas, heq⟩ ↦ ⟨hfeas, fun _ hq ↦ heq ▸ le_slaterOptimalWidth_of_isSlaterLPFeasible hq⟩⟩
+
+/-- The Slater LP admits a unique maximizing pair `(uc, w)` iff all bounds `c i` coincide. -/
+theorem existsUnique_slaterLP_maximizer_iff [NeZero N] {c : Fin (2 * N) → ℝ} :
+    (∃! p : Conformation N × ℝ, IsSlaterLPFeasible c p.1 p.2 ∧
+      ∀ q : Conformation N × ℝ, IsSlaterLPFeasible c q.1 q.2 → q.2 ≤ p.2) ↔
+      ∀ i j : Fin (2 * N), c i = c j := by
+  rw [← Optimization.unique_maximizer_symmetricBoxSlaterMargin_iff]
+  have h0 := (isSlaterLPMaximizer_iff c 0 (slaterOptimalWidth c)).mpr
+    ⟨zero_isSlaterLPFeasible_slaterOptimalWidth c, rfl⟩
+  refine ⟨fun ⟨p₀, _, huniq₀⟩ u w hfeas hw ↦ ?_, fun huniq ↦ ExistsUnique.intro
+    ((0 : Conformation N), slaterOptimalWidth c) h0 fun p hp ↦ ?_⟩
+  · have hp := (isSlaterLPMaximizer_iff c u w).mpr
+      ⟨isSlaterLPFeasible_iff.mpr hfeas, by rwa [slaterOptimalWidth_def]⟩
+    exact ⟨congrArg Prod.fst
+      ((huniq₀ (u, w) hp).trans (huniq₀ (0, slaterOptimalWidth c) h0).symm), hw⟩
+  · obtain ⟨hfeas, hw⟩ := (isSlaterLPMaximizer_iff c p.1 p.2).mp hp
+    exact Prod.ext (huniq p.1 p.2 (isSlaterLPFeasible_iff.mp hfeas)
+      (by rwa [← slaterOptimalWidth_def])).1 hw
+end SlaterLP
+
+/-- Witness on `Conformation 2` with `c = ![1, 2, 2, 2]` where `slaterOptimalWidth c = 1 > 0`,
+yet distinct pairs `(0, 1)` and `(![0, 1, 0, 0], 1)` both maximize the Slater LP. -/
+theorem slaterLP_nonunique_maximizer_witness :
+    let c : Fin (2 * 2) → ℝ := ![1, 2, 2, 2]; let p₁ : Conformation 2 × ℝ := (0, 1)
+    let p₂ : Conformation 2 × ℝ := (WithLp.toLp 2 ![0, 1, 0, 0], 1)
+    slaterOptimalWidth c = 1 ∧ 0 < slaterOptimalWidth c ∧ p₁ ≠ p₂ ∧
+      (IsSlaterLPFeasible c p₁.1 p₁.2 ∧
+        ∀ q : Conformation 2 × ℝ, IsSlaterLPFeasible c q.1 q.2 → q.2 ≤ p₁.2) ∧
+      (IsSlaterLPFeasible c p₂.1 p₂.2 ∧
+        ∀ q : Conformation 2 × ℝ, IsSlaterLPFeasible c q.1 q.2 → q.2 ≤ p₂.2) ∧
+      ¬ ∃! p : Conformation 2 × ℝ, IsSlaterLPFeasible c p.1 p.2 ∧
+        ∀ q : Conformation 2 × ℝ, IsSlaterLPFeasible c q.1 q.2 → q.2 ≤ p.2 := by
+  intro c p₁ p₂
+  have hfeas₂ : IsSlaterLPFeasible c p₂.1 1 := by
+    rw [isSlaterLPFeasible_iff]; intro i; fin_cases i <;> (dsimp [c, p₂]; norm_num)
+  have hw : slaterOptimalWidth c = 1 := le_antisymm
+    (by rw [slaterOptimalWidth_def, Optimization.symmetricBoxSlaterMargin_apply]
+        exact (Finset.inf'_le c (Finset.mem_univ (0 : Fin 4))).trans_eq (by simp [c]))
+    (le_slaterOptimalWidth_of_isSlaterLPFeasible hfeas₂)
+  have hp₁ := (isSlaterLPMaximizer_iff c p₁.1 p₁.2).mpr
+    ⟨by simpa [p₁, hw] using zero_isSlaterLPFeasible_slaterOptimalWidth c, hw.symm⟩
+  have hp₂ := (isSlaterLPMaximizer_iff c p₂.1 p₂.2).mpr ⟨hfeas₂, hw.symm⟩
+  have hne : p₁ ≠ p₂ := fun h ↦ by
+    have hc1 := congrArg (fun p : Conformation 2 × ℝ ↦ p.1 1) h; simp [p₁, p₂] at hc1
+  exact ⟨hw, by linarith, hne, hp₁, hp₂, fun hex ↦ hne (hex.unique hp₁ hp₂)⟩
+
+/-! ### 3. Uniqueness, Repaired Lipschitz Regularity, and Equilibrium Counterexample -/
+
+section LipCont
+variable {N : ℕ} [NeZero N] (J : Conformation N → Matrix (Fin (6 * N)) (Fin (2 * N)) ℝ)
+  (F : Conformation N → GeneralizedForce N)
+
+omit [NeZero N] in
+/-- Perturbation bound for `kcmRefField` anchored at any `θ₀` with `kcmTorque J F θ₀ ≠ 0`. -/
+theorem norm_kcmRefField_sub_le {θ₀ : Conformation N} (hτ₀ : kcmTorque J F θ₀ ≠ 0)
+    (θ : Conformation N) : ‖kcmRefField J F θ - kcmRefField J F θ₀‖ ≤
+      ((1 + Real.sqrt (2 * N)) / maxNorm (kcmTorque J F θ₀)) *
+        ‖kcmTorque J F θ - kcmTorque J F θ₀‖ := by
+  set τ := kcmTorque J F θ; set τ₀ := kcmTorque J F θ₀; set m₀ := maxNorm τ₀
+  have hm₀ : 0 < m₀ := maxNorm_pos_iff.mpr hτ₀
+  by_cases hτ : τ = 0
+  · have href0 : kcmRefField J F θ = 0 := by rw [kcmRefField_def]; simp [τ, hτ]
+    have hge : 1 ≤ ‖τ - τ₀‖ / m₀ :=
+      (one_le_div hm₀).mpr (by simpa [τ, hτ] using maxNorm_le_norm τ₀)
+    rw [href0, zero_sub, norm_neg]
+    have h1 : Real.sqrt (2 * N) ≤ (1 + Real.sqrt (2 * N)) * (‖τ - τ₀‖ / m₀) :=
+      (le_mul_of_one_le_right (Real.sqrt_nonneg _) hge).trans
+        (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left zero_le_one)
+          (div_nonneg (norm_nonneg _) hm₀.le))
+    exact ((norm_kcmRefField_le J F θ₀).trans h1).trans_eq (by ring)
+  · set m := maxNorm τ; have hm : 0 < m := maxNorm_pos_iff.mpr hτ
+    have hdecomp : kcmRefField J F θ - kcmRefField J F θ₀ =
+        m₀⁻¹ • (τ - τ₀) + ((m₀ - m) / m₀) • kcmRefField J F θ := by
+      rw [kcmRefField_def, kcmRefField_def]; ext i
+      change m⁻¹ * τ i - m₀⁻¹ * τ₀ i = m₀⁻¹ * (τ i - τ₀ i) + ((m₀ - m) / m₀) * (m⁻¹ * τ i)
+      field_simp [hm₀.ne', hm.ne']; ring
+    have habs : |m₀ - m| ≤ ‖τ - τ₀‖ := (abs_sub_maxNorm_le τ₀ τ).trans
+      (by rw [show τ₀ - τ = -(τ - τ₀) by abel, maxNorm_neg]; exact maxNorm_le_norm _)
+    rw [hdecomp]
+    exact ((norm_add_le _ _).trans ((by rw [norm_smul, norm_smul, Real.norm_eq_abs,
+      Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hm₀), abs_div, abs_of_pos hm₀] : _ = _).trans_le
+      (add_le_add le_rfl (mul_le_mul (div_le_div_of_nonneg_right habs hm₀.le)
+        (norm_kcmRefField_le J F θ) (norm_nonneg _)
+        (div_nonneg (norm_nonneg _) hm₀.le))))).trans_eq (by ring)
+
+omit [NeZero N] in
+private theorem norm_odsLinearCost_sub_le (Q : Matrix (Fin (2 * N)) (Fin (2 * N)) ℝ)
+    {θ₀ : Conformation N} (hτ₀ : kcmTorque J F θ₀ ≠ 0) (θ : Conformation N) :
+    ‖odsLinearCost J F Q θ - odsLinearCost J F Q θ₀‖ ≤ ‖Matrix.toEuclideanCLM (𝕜 := ℝ) Q‖ *
+      (1 + (1 + Real.sqrt (2 * N)) / maxNorm (kcmTorque J F θ₀)) *
+      ‖kcmTorque J F θ - kcmTorque J F θ₀‖ := by
+  let Qclm := Matrix.toEuclideanCLM (𝕜 := ℝ) Q
+  rw [show odsLinearCost J F Q θ - odsLinearCost J F Q θ₀ =
+    Qclm ((kcmTorque J F θ - kcmTorque J F θ₀) - (kcmRefField J F θ - kcmRefField J F θ₀)) by
+    rw [odsLinearCost_def, odsLinearCost_def, ← Matrix.toEuclideanCLM_apply,
+      ← Matrix.toEuclideanCLM_apply, ← map_sub]; congr 1; abel]
+  exact ((Qclm.le_opNorm _).trans (mul_le_mul_of_nonneg_left
+    ((norm_sub_le _ _).trans (add_le_add le_rfl (norm_kcmRefField_sub_le J F hτ₀ θ)))
+    (norm_nonneg Qclm))).trans_eq (by ring)
+
+/-- When `0 < slaterOptimalWidth c` and `Q.PosDef`, the ODS box-constrained QP has a unique
+minimizer at every conformation `θ₀` (both for `odsLinearCost` and `odsLinearCostLiteral`). -/
+theorem prop_LipCont_unique {c : Fin (2 * N) → ℝ} (hω : 0 < slaterOptimalWidth c)
+    {Q : Matrix (Fin (2 * N)) (Fin (2 * N)) ℝ} (hQ : Q.PosDef) (θ₀ : Conformation N) :
+    (∃! uc, Optimization.IsBoxQPMinimizer (-c) c Q (odsLinearCost J F Q θ₀) uc) ∧
+      (∃! uc, Optimization.IsBoxQPMinimizer (-c) c Q (odsLinearCostLiteral J F Q θ₀) uc) := by
+  have hlu : ∀ i, (-c) i ≤ c i := fun i ↦ by
+    simp only [Pi.neg_apply]; linarith [slaterOptimalWidth_pos_iff.mp hω i]
+  exact ⟨Optimization.existsUnique_isBoxQPMinimizer hlu hQ _,
+    Optimization.existsUnique_isBoxQPMinimizer hlu hQ _⟩
+
+private theorem exists_pointwise_lip_boxQP {c : Fin (2 * N) → ℝ} {θ₀ : Conformation N}
+    (hω : 0 < slaterOptimalWidth c) {Q : Matrix (Fin (2 * N)) (Fin (2 * N)) ℝ} (hQ : Q.PosDef)
+    (hτ₀ : kcmTorque J F θ₀ ≠ 0) {G : Conformation N → Conformation N}
+    (hG_norm : ∀ θ, ‖G θ - G θ₀‖ = ‖odsLinearCost J F Q θ - odsLinearCost J F Q θ₀‖)
+    (hLip : ∃ L₀ ≥ 0, ∀ᶠ θ in 𝓝 θ₀, ‖kcmTorque J F θ - kcmTorque J F θ₀‖ ≤ L₀ * ‖θ - θ₀‖) :
+    ∃ K ≥ 0, ∀ᶠ θ in 𝓝 θ₀, ‖Optimization.boxQPMinimizer (-c) c Q (G θ) -
+      Optimization.boxQPMinimizer (-c) c Q (G θ₀)‖ ≤ K * ‖θ - θ₀‖ := by
+  have hlu : ∀ i, (-c) i ≤ c i := fun i ↦ by
+    simp only [Pi.neg_apply]; linarith [slaterOptimalWidth_pos_iff.mp hω i]
+  rcases hLip with ⟨L₀, hL₀, hEv⟩
+  set Cg : ℝ := ‖Matrix.toEuclideanCLM (𝕜 := ℝ) Q‖ *
+    (1 + (1 + Real.sqrt (2 * N)) / maxNorm (kcmTorque J F θ₀))
+  have hCg : 0 ≤ Cg := mul_nonneg (norm_nonneg _)
+    (add_nonneg zero_le_one (div_nonneg (by positivity) (maxNorm_pos_iff.mpr hτ₀).le))
+  have hG_ev : ∀ᶠ θ in 𝓝 θ₀, ‖G θ - G θ₀‖ ≤ (Cg * L₀) * ‖θ - θ₀‖ := by
+    filter_upwards [hEv] with θ hθ; rw [hG_norm θ]
+    exact (norm_odsLinearCost_sub_le J F Q hτ₀ θ).trans
+      ((mul_le_mul_of_nonneg_left hθ hCg).trans_eq (mul_assoc _ _ _).symm)
+  exact ⟨hQ.isHermitian.minEigenvalue⁻¹ * (Cg * L₀),
+    mul_nonneg (inv_nonneg.mpr hQ.minEigenvalue_pos.le) (mul_nonneg hCg hL₀),
+    Optimization.eventually_norm_boxQPMinimizer_comp_sub_le hlu hQ hG_ev⟩
+
+/-- Repaired pointwise uniqueness and Lipschitz regularity of `odsFeedback` away from 0 torque. -/
+theorem prop_LipCont_pointwise {c : Fin (2 * N) → ℝ} {θ₀ : Conformation N}
+    (hω : 0 < slaterOptimalWidth c) {Q : Matrix (Fin (2 * N)) (Fin (2 * N)) ℝ} (hQ : Q.PosDef)
+    (hτ₀ : kcmTorque J F θ₀ ≠ 0)
+    (hLip : ∃ L₀ ≥ 0, ∀ᶠ θ in 𝓝 θ₀, ‖kcmTorque J F θ - kcmTorque J F θ₀‖ ≤ L₀ * ‖θ - θ₀‖) :
+    (∃! uc, Optimization.IsBoxQPMinimizer (-c) c Q (odsLinearCost J F Q θ₀) uc) ∧ (∃ K ≥ 0,
+      ∀ᶠ θ in 𝓝 θ₀, ‖odsFeedback J F c Q θ - odsFeedback J F c Q θ₀‖ ≤ K * ‖θ - θ₀‖) :=
+  ⟨(prop_LipCont_unique J F hω hQ θ₀).1, by
+    simpa only [odsFeedback_def] using
+      exists_pointwise_lip_boxQP J F hω hQ hτ₀ (fun _ ↦ rfl) hLip⟩
+
+/-- Repaired pointwise uniqueness and Lipschitz continuity for `odsFeedbackLiteral` at `θ₀`. -/
+theorem prop_LipCont_pointwise_literal {c : Fin (2 * N) → ℝ} {θ₀ : Conformation N}
+    (hω : 0 < slaterOptimalWidth c) {Q : Matrix (Fin (2 * N)) (Fin (2 * N)) ℝ} (hQ : Q.PosDef)
+    (hτ₀ : kcmTorque J F θ₀ ≠ 0)
+    (hLip : ∃ L₀ ≥ 0, ∀ᶠ θ in 𝓝 θ₀, ‖kcmTorque J F θ - kcmTorque J F θ₀‖ ≤ L₀ * ‖θ - θ₀‖) :
+    (∃! uc, Optimization.IsBoxQPMinimizer (-c) c Q (odsLinearCostLiteral J F Q θ₀) uc) ∧
+      (∃ K ≥ 0, ∀ᶠ θ in 𝓝 θ₀,
+        ‖odsFeedbackLiteral J F c Q θ - odsFeedbackLiteral J F c Q θ₀‖ ≤ K * ‖θ - θ₀‖) := by
+  refine ⟨(prop_LipCont_unique J F hω hQ θ₀).2, ?_⟩
+  simpa only [odsFeedbackLiteral_def] using exists_pointwise_lip_boxQP J F hω hQ hτ₀ (fun θ ↦ by
+    rw [show odsLinearCostLiteral J F Q θ - odsLinearCostLiteral J F Q θ₀ =
+      -(odsLinearCost J F Q θ - odsLinearCost J F Q θ₀) by
+      rw [odsLinearCostLiteral_eq_neg, odsLinearCostLiteral_eq_neg]; abel, norm_neg]) hLip
+
+/-- Repaired local neighborhood `LipschitzOnWith` regularity of `odsFeedback` and
+`odsClosedLoopField` around any non-equilibrium conformation `θ₀` (`kcmTorque J F θ₀ ≠ 0`). -/
+theorem prop_LipCont_local {c : Fin (2 * N) → ℝ} {θ₀ : Conformation N}
+    (hω : 0 < slaterOptimalWidth c) {Q : Matrix (Fin (2 * N)) (Fin (2 * N)) ℝ} (hQ : Q.PosDef)
+    (hτ₀ : kcmTorque J F θ₀ ≠ 0)
+    (hLip : ∃ U ∈ 𝓝 θ₀, ∃ L₀, LipschitzOnWith L₀ (kcmTorque J F) U) :
+    ∃ V ∈ 𝓝 θ₀, ∃ K, LipschitzOnWith K (odsFeedback J F c Q) V ∧
+      ∃ K_cl, LipschitzOnWith K_cl (odsClosedLoopField J F c Q) V := by
+  have hlu : ∀ i, (-c) i ≤ c i := fun i ↦ by
+    simp only [Pi.neg_apply]; linarith [slaterOptimalWidth_pos_iff.mp hω i]
+  rcases hLip with ⟨U, hU, L₀, hL₀⟩
+  set m₀ := maxNorm (kcmTorque J F θ₀); have hm₀ : 0 < m₀ := maxNorm_pos_iff.mpr hτ₀
+  let W : Set (Conformation N) := {θ | ‖kcmTorque J F θ - kcmTorque J F θ₀‖ ≤ m₀ / 2}
+  have hW : W ∈ 𝓝 θ₀ := Filter.mem_of_superset
+    ((hL₀.continuousOn.continuousAt hU) (Metric.closedBall_mem_nhds _ (half_pos hm₀)))
+    fun θ hθ ↦ by
+      change ‖kcmTorque J F θ - kcmTorque J F θ₀‖ ≤ m₀ / 2
+      simpa only [Set.mem_preimage, Metric.mem_closedBall, dist_eq_norm] using hθ
+  let V : Set (Conformation N) := U ∩ W
+  set Cg : ℝ := ‖Matrix.toEuclideanCLM (𝕜 := ℝ) Q‖ * (1 + 2 * (1 + Real.sqrt (2 * N)) / m₀)
+  have hCg : 0 ≤ Cg := mul_nonneg (norm_nonneg _)
+    (add_nonneg zero_le_one (div_nonneg (by positivity) hm₀.le))
+  let Lg : ℝ≥0 := Real.toNNReal Cg * L₀
+  have hLip_G : LipschitzOnWith Lg (odsLinearCost J F Q) V := by
+    rw [lipschitzOnWith_iff_norm_sub_le]; intro θ₁ hθ₁ θ₂ hθ₂
+    have hm₁_sub : |m₀ - maxNorm (kcmTorque J F θ₁)| ≤ m₀ / 2 := (abs_sub_maxNorm_le _ _).trans
+      (by rw [show kcmTorque J F θ₀ - kcmTorque J F θ₁ =
+            -(kcmTorque J F θ₁ - kcmTorque J F θ₀) by abel, maxNorm_neg]
+          exact (maxNorm_le_norm _).trans hθ₁.2)
+    have hm₁_ge : m₀ / 2 ≤ maxNorm (kcmTorque J F θ₁) := by linarith [(abs_le.mp hm₁_sub).2]
+    have hτ₁_ne := maxNorm_pos_iff.mp (lt_of_lt_of_le (half_pos hm₀) hm₁_ge)
+    have hfac : ‖Matrix.toEuclideanCLM (𝕜 := ℝ) Q‖ *
+        (1 + (1 + Real.sqrt (2 * N)) / maxNorm (kcmTorque J F θ₁)) ≤ Cg :=
+      mul_le_mul_of_nonneg_left (add_le_add le_rfl ((div_le_div_of_nonneg_left (by positivity)
+        (half_pos hm₀) hm₁_ge).trans_eq (by ring))) (norm_nonneg _)
+    rw [norm_sub_rev (odsLinearCost J F Q θ₁), NNReal.coe_mul, Real.coe_toNNReal _ hCg, mul_assoc]
+    exact (norm_odsLinearCost_sub_le J F Q hτ₁_ne θ₂).trans
+      ((mul_le_mul_of_nonneg_right hfac (norm_nonneg _)).trans
+        ((by rw [norm_sub_rev (kcmTorque J F θ₂)] : _ = _).trans_le
+          (mul_le_mul_of_nonneg_left (lipschitzOnWith_iff_norm_sub_le.mp hL₀ hθ₁.1 hθ₂.1) hCg)))
+  set K : ℝ≥0 := Real.toNNReal hQ.isHermitian.minEigenvalue⁻¹ * Lg
+  have hLip_fb : LipschitzOnWith K (odsFeedback J F c Q) V := by
+    rw [show odsFeedback J F c Q = fun x ↦
+      Optimization.boxQPMinimizer (-c) c Q (odsLinearCost J F Q x) from
+      funext (odsFeedback_def J F c Q)]
+    exact Optimization.lipschitzOnWith_boxQPMinimizer_comp hlu hQ hLip_G
+  refine ⟨V, Filter.inter_mem hU hW, K, hLip_fb, L₀ + K, ?_⟩
+  rw [show odsClosedLoopField J F c Q = fun x ↦ kcmTorque J F x + odsFeedback J F c Q x from
+    funext fun x ↦ by rw [odsClosedLoopField_def, kcmControlAffineRHS_def]]
+  exact (hL₀.mono Set.inter_subset_left).add hLip_fb
+end LipCont
+
+private def identityTorqueJacobian : Conformation 2 → Matrix (Fin (6 * 2)) (Fin (2 * 2)) ℝ :=
+  fun _ ↦ Matrix.of fun r j ↦ if r.val = j.val then 1 else 0
+private noncomputable def identityTorqueForce : Conformation 2 → GeneralizedForce 2 :=
+  fun θ ↦ WithLp.toLp 2 (fun r ↦ if h : r.val < 4 then θ ⟨r.val, h⟩ else 0)
+private theorem kcmTorque_identityTorque (θ : Conformation 2) :
+    kcmTorque identityTorqueJacobian identityTorqueForce θ = θ := by
+  rw [kcmTorque_def]; ext j
+  let r₀ : Fin 12 := ⟨j.val, by omega⟩
+  rw [show ((identityTorqueJacobian θ)ᵀ.toEuclideanLin (identityTorqueForce θ)) j =
+    ∑ r : Fin 12, identityTorqueJacobian θ r j * identityTorqueForce θ r from rfl,
+    Finset.sum_eq_single r₀ (fun r _ hr ↦ by
+      have hne : r.val ≠ j.val := fun h ↦ hr (Fin.ext h)
+      simp [identityTorqueJacobian, hne]) (by simp)]
+  simp [identityTorqueJacobian, identityTorqueForce, r₀]
+
+private theorem identityTorque_axis_feedback {s : ℝ} (hb : |s - s / (|s|)| ≤ 2) :
+    let J := identityTorqueJacobian; let F := identityTorqueForce; let c : Fin 4 → ℝ := fun _ ↦ 2
+    let θ : Conformation 2 := WithLp.toLp 2 ![s, 0, 0, 0]
+    odsFeedback J F c 1 θ = WithLp.toLp 2 ![s / |s| - s, 0, 0, 0] ∧
+      odsFeedbackLiteral J F c 1 θ = WithLp.toLp 2 ![s - s / |s|, 0, 0, 0] := by
+  intro J F c θ; have hτ : kcmTorque J F θ = θ := kcmTorque_identityTorque θ
+  have hm : maxNorm (kcmTorque J F θ) = |s| := le_antisymm
+    (by rw [maxNorm_le_iff (abs_nonneg s), hτ]; intro i; fin_cases i <;> simp [θ])
+    (by have h0 := abs_apply_le_maxNorm (kcmTorque J F θ) 0; rw [hτ] at h0 ⊢; simpa [θ] using h0)
+  have href : kcmRefField J F θ = WithLp.toLp 2 ![s / |s|, 0, 0, 0] := by
+    rw [kcmRefField_def, hm, hτ]; ext i; fin_cases i <;> simp [θ, div_eq_inv_mul]
+  have hg : odsLinearCost J F 1 θ = WithLp.toLp 2 ![s - s / |s|, 0, 0, 0] := by
+    rw [odsLinearCost_def, show ∀ v : Conformation 2,
+      (1 : Matrix (Fin 4) (Fin 4) ℝ).toEuclideanLin v = v from fun v ↦ by ext i; simp, hτ, href]
+    ext i; fin_cases i <;> simp [θ]
+  have hbox : ∀ a : ℝ, |a| ≤ 2 → Optimization.boxQPMinimizer (-c) c 1
+      (WithLp.toLp 2 ![-a, 0, 0, 0]) = WithLp.toLp 2 ![a, 0, 0, 0] := fun a ha ↦
+    Optimization.boxQPMinimizer_symm_eq_of_abs_le posDef_one_fin (by ext i; fin_cases i <;> simp)
+      fun i ↦ by fin_cases i <;> simp [c, ha]
+  exact ⟨by rw [odsFeedback_def, show odsLinearCost J F 1 θ =
+      WithLp.toLp 2 ![-(s / |s| - s), 0, 0, 0] by rw [hg]; ext i; fin_cases i <;> simp]
+            exact hbox (s / |s| - s) (by rwa [abs_sub_comm]),
+    by rw [odsFeedbackLiteral_def, show odsLinearCostLiteral J F 1 θ =
+      WithLp.toLp 2 ![-(s - s / |s|), 0, 0, 0] by
+      rw [odsLinearCostLiteral_eq_neg, hg]; ext i; fin_cases i <;> simp]
+       exact hbox (s - s / |s|) hb⟩
+
+private theorem no_punctured_limit_of_opposite_rays {g : Conformation 2 → Conformation 2}
+    (hjump : ∀ t : ℝ, 0 < t → t ≤ 1 / 2 →
+      1 ≤ |(g (WithLp.toLp 2 ![t, 0, 0, 0])) 0 - (g (WithLp.toLp 2 ![-t, 0, 0, 0])) 0|) :
+    ¬ (∃ L, Tendsto g (𝓝[≠] (0 : Conformation 2)) (𝓝 L)) ∧
+      (∀ v₀, ¬ ContinuousAt (Function.update g 0 v₀) 0) ∧
+      ¬ ContinuousAt g 0 ∧
+      ¬ (∃ K ≥ 0, ∀ᶠ θ in 𝓝 (0 : Conformation 2), ‖g θ - g 0‖ ≤ K * ‖θ - 0‖) := by
+  have hlim : ¬ ∃ L, Tendsto g (𝓝[≠] (0 : Conformation 2)) (𝓝 L) := fun ⟨L, hL⟩ ↦ by
+    obtain ⟨δ, hδ, hball⟩ := Metric.tendsto_nhdsWithin_nhds.mp hL (1 / 2) (by norm_num)
+    set t : ℝ := min (δ / 2) (1 / 2); have ht0 : 0 < t := lt_min (half_pos hδ) (by norm_num)
+    let θp : Conformation 2 := WithLp.toLp 2 ![t, 0, 0, 0]
+    let θm : Conformation 2 := WithLp.toLp 2 ![-t, 0, 0, 0]
+    have hθp_ne : θp ≠ 0 := fun h ↦ ht0.ne' (by simpa [θp] using congrArg (fun v ↦ v 0) h)
+    have hθm_ne : θm ≠ 0 := fun h ↦
+      (neg_ne_zero.mpr ht0.ne') (by simpa [θm] using congrArg (fun v ↦ v 0) h)
+    have hnorm_p : ‖θp‖ = t := by
+      rw [EuclideanSpace.norm_eq, Fin.sum_univ_four]
+      simp [θp, Real.norm_eq_abs, Real.sqrt_sq ht0.le]
+    have hnorm_m : ‖θm‖ = t := by
+      rw [EuclideanSpace.norm_eq, Fin.sum_univ_four]
+      simp [θm, Real.norm_eq_abs, Real.sqrt_sq ht0.le]
+    have ht_lt : t < δ := (min_le_left (δ / 2) (1 / 2)).trans_lt (half_lt_self hδ)
+    have hp : dist (g θp) L < 1 / 2 := hball hθp_ne (by rwa [dist_zero_right, hnorm_p])
+    have hm : dist (g θm) L < 1 / 2 := hball hθm_ne (by rwa [dist_zero_right, hnorm_m])
+    have hlt : ‖g θp - g θm‖ < 1 := by
+      rw [← dist_eq_norm]; exact (dist_triangle_right (g θp) (g θm) L).trans_lt (by linarith)
+    have hge : 1 ≤ ‖g θp - g θm‖ := (hjump t ht0 (min_le_right _ _)).trans
+      ((abs_apply_le_maxNorm (g θp - g θm) 0).trans (maxNorm_le_norm (g θp - g θm)))
+    linarith
+  have hnc_upd : ∀ v₀ : Conformation 2, ¬ ContinuousAt (Function.update g 0 v₀) 0 := fun v₀ hc ↦ by
+    have ht1 : Tendsto (Function.update g 0 v₀) (𝓝[≠] (0 : Conformation 2)) (𝓝 v₀) := by
+      simpa [Function.update_self] using hc.tendsto.mono_left nhdsWithin_le_nhds
+    have hcongr : (Function.update g 0 v₀) =ᶠ[𝓝[≠] (0 : Conformation 2)] g :=
+      Filter.eventually_of_mem self_mem_nhdsWithin fun θ hθ ↦ Function.update_of_ne hθ v₀ g
+    exact hlim ⟨v₀, ht1.congr' hcongr⟩
+  have hnc : ¬ ContinuousAt g 0 := by simpa [Function.update_eq_self] using hnc_upd (g 0)
+  refine ⟨hlim, hnc_upd, hnc, fun ⟨K, _, hev⟩ ↦ hnc (Metric.continuousAt_iff.mpr fun ε hε ↦ ?_)⟩
+  obtain ⟨δ₀, hδ₀, hball⟩ := Metric.eventually_nhds_iff.mp hev
+  refine ⟨min δ₀ (ε / (K + 1)), lt_min hδ₀ (div_pos hε (by positivity)), fun {θ} hθ ↦ ?_⟩
+  have h1 := hball (lt_of_lt_of_le hθ (min_le_left _ _))
+  have h2 : ‖θ - 0‖ < ε / (K + 1) := by
+    simpa [dist_eq_norm] using lt_of_lt_of_le hθ (min_le_right _ _)
+  rw [dist_eq_norm]; exact (h1.trans (mul_le_mul_of_nonneg_right (by linarith)
+    (norm_nonneg _))).trans_lt ((mul_lt_mul_of_pos_left h2 (by positivity)).trans_eq
+    (mul_div_cancel₀ ε (by positivity)))
+
+/-- Genuine-carrier counterexample on `Conformation 2` ($2N = 4$) at `θ₀ = 0` showing all three
+hypotheses of the ODS regularity proposition hold strictly (`ω = 2 > 0` with unique LP argmax
+`(0, 2)`, `Q = 1` positive definite, and `1`-Lipschitz `kcmTorque` with `kcmTorque J F θ ≠ 0` for
+all `θ ≠ 0`), yet neither `odsFeedback` nor `odsFeedbackLiteral` admits a punctured limit as
+`θ → 0`, so every possible value assignment at `0` (independent of totalization) is discontinuous
+and fails pointwise Lipschitz continuity at `0`. -/
+theorem prop_LipCont_zero_torque_counterexample :
+    ∃ (J : Conformation 2 → Matrix (Fin (6 * 2)) (Fin (2 * 2)) ℝ)
+      (F : Conformation 2 → GeneralizedForce 2),
+      let Q : Matrix (Fin (2 * 2)) (Fin (2 * 2)) ℝ := 1; let c : Fin (2 * 2) → ℝ := fun _ ↦ 2
+      let θ₀ : Conformation 2 := 0
+      (∃! p : Conformation 2 × ℝ, IsSlaterLPFeasible c p.1 p.2 ∧
+        ∀ q : Conformation 2 × ℝ, IsSlaterLPFeasible c q.1 q.2 → q.2 ≤ p.2) ∧
+      slaterOptimalWidth c = 2 ∧ 0 < slaterOptimalWidth c ∧ Q.PosDef ∧
+      LipschitzWith 1 (kcmTorque J F) ∧ (∀ θ, θ ≠ θ₀ → kcmTorque J F θ ≠ 0) ∧
+      ¬ (∃ L, Tendsto (odsFeedback J F c Q) (𝓝[≠] θ₀) (𝓝 L)) ∧
+      ¬ (∃ L, Tendsto (odsFeedbackLiteral J F c Q) (𝓝[≠] θ₀) (𝓝 L)) ∧
+      (∀ v₀, ¬ ContinuousAt (Function.update (odsFeedback J F c Q) θ₀ v₀) θ₀) ∧
+      (∀ v₀, ¬ ContinuousAt (Function.update (odsFeedbackLiteral J F c Q) θ₀ v₀) θ₀) ∧
+      ¬ ContinuousAt (odsFeedback J F c Q) θ₀ ∧
+      ¬ ContinuousAt (odsFeedbackLiteral J F c Q) θ₀ ∧
+      ¬ (∃ K ≥ 0, ∀ᶠ θ in 𝓝 θ₀, ‖odsFeedback J F c Q θ - odsFeedback J F c Q θ₀‖ ≤ K * ‖θ - θ₀‖) ∧
+      ¬ (∃ K ≥ 0, ∀ᶠ θ in 𝓝 θ₀,
+          ‖odsFeedbackLiteral J F c Q θ - odsFeedbackLiteral J F c Q θ₀‖ ≤ K * ‖θ - θ₀‖) := by
+  refine ⟨identityTorqueJacobian, identityTorqueForce, ?_⟩; intro Q c θ₀
+  set J := identityTorqueJacobian; set F := identityTorqueForce
+  have hw : slaterOptimalWidth c = 2 := by
+    rw [slaterOptimalWidth_def, Optimization.symmetricBoxSlaterMargin_apply]
+    exact le_antisymm ((Finset.inf'_le c (Finset.mem_univ (0 : Fin 4))).trans_eq rfl)
+      (Finset.le_inf' Finset.univ_nonempty c fun _ _ ↦ le_rfl)
+  have hQ : Q.PosDef := posDef_one_fin
+  have hLip_τ : LipschitzWith 1 (kcmTorque J F) := by
+    simpa only [show kcmTorque J F = id from funext kcmTorque_identityTorque] using LipschitzWith.id
+  have hτ_ne : ∀ θ, θ ≠ θ₀ → kcmTorque J F θ ≠ 0 := fun θ hθ ↦ by
+    rwa [kcmTorque_identityTorque]
+  have hpos_eval : ∀ t : ℝ, 0 < t → t ≤ 1 / 2 →
+      odsFeedback J F c Q (WithLp.toLp 2 ![t, 0, 0, 0]) 0 = 1 - t ∧
+      odsFeedbackLiteral J F c Q (WithLp.toLp 2 ![t, 0, 0, 0]) 0 = t - 1 := fun t ht0 ht1 ↦ by
+    have hdiv : t / |t| = 1 := by rw [abs_of_pos ht0, div_self ht0.ne']
+    have hb : |t - t / (|t|)| ≤ 2 := by rw [hdiv, abs_le]; constructor <;> linarith
+    obtain ⟨h1, h2⟩ := identityTorque_axis_feedback hb
+    exact ⟨by rw [h1]; simp [hdiv], by rw [h2]; simp [hdiv]⟩
+  have hneg_eval : ∀ t : ℝ, 0 < t → t ≤ 1 / 2 →
+      odsFeedback J F c Q (WithLp.toLp 2 ![-t, 0, 0, 0]) 0 = t - 1 ∧
+      odsFeedbackLiteral J F c Q (WithLp.toLp 2 ![-t, 0, 0, 0]) 0 = 1 - t := fun t ht0 ht1 ↦ by
+    have hdiv : (-t) / |-t| = -1 := by rw [abs_neg, abs_of_pos ht0, neg_div, div_self ht0.ne']
+    have hb : |-t - (-t) / (|-t|)| ≤ 2 := by rw [hdiv, abs_le]; constructor <;> linarith
+    obtain ⟨h1, h2⟩ := identityTorque_axis_feedback hb
+    exact ⟨by rw [h1]; change (-t) / |-t| - (-t) = t - 1; rw [hdiv]; ring,
+      by rw [h2]; change (-t) - (-t) / |-t| = 1 - t; rw [hdiv]; ring⟩
+  obtain ⟨hlim, hnc_upd, hnc, hnl⟩ := no_punctured_limit_of_opposite_rays fun t ht0 ht1 ↦ by
+    rw [(hpos_eval t ht0 ht1).1, (hneg_eval t ht0 ht1).1,
+      show (1 - t) - (t - 1) = 2 - 2 * t by ring, abs_of_nonneg (by linarith)]; linarith
+  obtain ⟨hlim_l, hnc_upd_l, hnc_l, hnl_l⟩ := no_punctured_limit_of_opposite_rays fun t ht0 ht1 ↦ by
+    rw [(hpos_eval t ht0 ht1).2, (hneg_eval t ht0 ht1).2,
+      show (t - 1) - (1 - t) = -(2 - 2 * t) by ring, abs_neg, abs_of_nonneg (by linarith)]
+    linarith
+  exact ⟨existsUnique_slaterLP_maximizer_iff.mpr fun _ _ ↦ rfl, hw, by linarith, hQ, hLip_τ,
+    hτ_ne, hlim, hlim_l, hnc_upd, hnc_upd_l, hnc, hnc_l, hnl, hnl_l⟩
+
+/-! ### 4. Large-Bound KCM Recovery and Isotropic Simulation Regime -/
+
+section LargeBounds
+variable {N : ℕ} (J : Conformation N → Matrix (Fin (6 * N)) (Fin (2 * N)) ℝ)
+  (F : Conformation N → GeneralizedForce N)
+
+private theorem kcmFeedback_unconstrained_eq_zero (Q : Matrix (Fin (2 * N)) (Fin (2 * N)) ℝ)
+    {θ : Conformation N} (hτ : kcmTorque J F θ ≠ 0) :
+    Q.toEuclideanLin (kcmFeedback J F θ) + odsLinearCost J F Q θ = 0 := by
+  rw [show kcmFeedback J F θ = -(kcmTorque J F θ - kcmRefField J F θ) by
+    rw [kcmFeedback_eq_kcmRefField_sub_kcmTorque J F hτ]; abel,
+    odsLinearCost_def, map_neg, neg_add_cancel]
+/-- Under bounds dominating `|kcmFeedback J F θ i|` away from zero torque, `odsFeedback` equals
+`kcmFeedback`. -/
+theorem odsFeedback_eq_kcmFeedback_of_bounds {c : Fin (2 * N) → ℝ}
+    {Q : Matrix (Fin (2 * N)) (Fin (2 * N)) ℝ} (hQ : Q.PosDef) {θ : Conformation N}
+    (hτ : kcmTorque J F θ ≠ 0) (hc : ∀ i, |kcmFeedback J F θ i| ≤ c i) :
+    odsFeedback J F c Q θ = kcmFeedback J F θ := by
+  rw [odsFeedback_def]; exact Optimization.boxQPMinimizer_symm_eq_of_abs_le hQ
+    (kcmFeedback_unconstrained_eq_zero J F Q hτ) hc
+/-- Under bounds dominating `|kcmFeedback J F θ i|` away from zero torque, `odsClosedLoopField`
+equals `kcmRefField`. -/
+theorem odsClosedLoopField_eq_kcmRefField_of_bounds {c : Fin (2 * N) → ℝ}
+    {Q : Matrix (Fin (2 * N)) (Fin (2 * N)) ℝ} (hQ : Q.PosDef) {θ : Conformation N}
+    (hτ : kcmTorque J F θ ≠ 0) (hc : ∀ i, |kcmFeedback J F θ i| ≤ c i) :
+    odsClosedLoopField J F c Q θ = kcmRefField J F θ := by
+  rw [odsClosedLoopField_def, odsFeedback_eq_kcmFeedback_of_bounds J F hQ hτ hc,
+    kcmControlAffineRHS_kcmFeedback J F hτ]
+/-- Uniform large-bound limit: `odsFeedback J F (fun _ ↦ B) Q θ → kcmFeedback J F θ`. -/
+theorem tendsto_odsFeedback_atTop {Q : Matrix (Fin (2 * N)) (Fin (2 * N)) ℝ} (hQ : Q.PosDef)
+    {θ : Conformation N} (hτ : kcmTorque J F θ ≠ 0) :
+    Tendsto (fun B : ℝ ↦ odsFeedback J F (fun _ ↦ B) Q θ) atTop (𝓝 (kcmFeedback J F θ)) := by
+  simpa only [odsFeedback_def, Pi.neg_def] using
+    Optimization.tendsto_boxQPMinimizer_symm_atTop hQ (kcmFeedback_unconstrained_eq_zero J F Q hτ)
+end LargeBounds
+
+/-- Isotropic quadratic weight matrix $\sqrt{2N}\,\mathbf{I}_{2N}$ for folding simulations. -/
+noncomputable def simWeightMatrix (N : ℕ) : Matrix (Fin (2 * N)) (Fin (2 * N)) ℝ :=
+  Real.sqrt (2 * N) • 1
+/-- Definitional expansion of `simWeightMatrix`. -/
+theorem simWeightMatrix_def (N : ℕ) :
+    simWeightMatrix N = Real.sqrt (2 * N) • (1 : Matrix (Fin (2 * N)) (Fin (2 * N)) ℝ) := by rfl
+/-- Uniform simulation torque bound $c_i = c_0 \rho / \sqrt{2N}$. -/
+noncomputable def simControlBound (N : ℕ) (c₀ ρ : ℝ) : Fin (2 * N) → ℝ :=
+  fun _ ↦ c₀ * ρ / Real.sqrt (2 * N)
+/-- Unapplied definitional expansion of `simControlBound`. -/
+theorem simControlBound_def (N : ℕ) (c₀ ρ : ℝ) :
+    simControlBound N c₀ ρ = fun _ ↦ c₀ * ρ / Real.sqrt (2 * N) := by rfl
+/-- Coordinatewise evaluation of `simControlBound`. -/
+@[simp, grind =] theorem simControlBound_apply (N : ℕ) (c₀ ρ : ℝ) (i : Fin (2 * N)) :
+    simControlBound N c₀ ρ i = c₀ * ρ / Real.sqrt (2 * N) := by rfl
+private theorem sqrt_two_mul_pos (N : ℕ) [NeZero N] : 0 < Real.sqrt (2 * N) :=
+  Real.sqrt_pos.mpr (by have : (0 : ℝ) < N := Nat.cast_pos.mpr (NeZero.pos N); linarith)
+/-- For `[NeZero N]`, `simWeightMatrix N` is positive definite. -/
+theorem posDef_simWeightMatrix (N : ℕ) [NeZero N] : (simWeightMatrix N).PosDef := by
+  rw [simWeightMatrix_def]; exact posDef_smul_one (sqrt_two_mul_pos N)
+/-- Exact evaluation of `slaterOptimalWidth` for `simControlBound N c₀ ρ`. -/
+theorem slaterOptimalWidth_simControlBound (N : ℕ) [NeZero N] (c₀ ρ : ℝ) :
+    slaterOptimalWidth (simControlBound N c₀ ρ) = c₀ * ρ / Real.sqrt (2 * N) := by
+  rw [slaterOptimalWidth_def, Optimization.symmetricBoxSlaterMargin_apply]
+  have i₀ : Fin (2 * N) := ⟨0, Nat.mul_pos Nat.two_pos (NeZero.pos N)⟩
+  exact le_antisymm ((Finset.inf'_le (simControlBound N c₀ ρ) (Finset.mem_univ i₀)).trans_eq rfl)
+    (Finset.le_inf' Finset.univ_nonempty _ fun _ _ ↦ le_rfl)
+/-- For `[NeZero N]`, `0 < c₀`, and `0 < ρ`, `slaterOptimalWidth (simControlBound N c₀ ρ) > 0`. -/
+theorem slaterOptimalWidth_simControlBound_pos (N : ℕ) [NeZero N] {c₀ ρ : ℝ} (hc₀ : 0 < c₀)
+    (hρ : 0 < ρ) : 0 < slaterOptimalWidth (simControlBound N c₀ ρ) := by
+  rw [slaterOptimalWidth_simControlBound]; exact div_pos (mul_pos hc₀ hρ) (sqrt_two_mul_pos N)
+/-- `(0, c₀ * ρ / √(2N))` uniquely maximizes the Slater LP for `simControlBound N c₀ ρ`. -/
+theorem existsUnique_slaterLP_maximizer_simControlBound (N : ℕ) [NeZero N] (c₀ ρ : ℝ) :
+    ∃! p : Conformation N × ℝ, IsSlaterLPFeasible (simControlBound N c₀ ρ) p.1 p.2 ∧
+      ∀ q : Conformation N × ℝ, IsSlaterLPFeasible (simControlBound N c₀ ρ) q.1 q.2 → q.2 ≤ p.2 :=
+  existsUnique_slaterLP_maximizer_iff.mpr fun _ _ ↦ rfl
+/-- For `[NeZero N]`, `0 < c₀`, and every `0 < ρ` (including `ρ = 2`), the simulation ODS QP
+admits a unique feasible minimizer at every conformation `θ`. -/
+theorem existsUnique_odsQP_simControlBound {N : ℕ} [NeZero N]
+    (J : Conformation N → Matrix (Fin (6 * N)) (Fin (2 * N)) ℝ)
+    (F : Conformation N → GeneralizedForce N) {c₀ ρ : ℝ} (hc₀ : 0 < c₀) (hρ : 0 < ρ)
+    (θ : Conformation N) :
+    ∃! uc, Optimization.IsBoxQPMinimizer (-simControlBound N c₀ ρ) (simControlBound N c₀ ρ)
+      (simWeightMatrix N) (odsLinearCost J F (simWeightMatrix N) θ) uc :=
+  (prop_LipCont_unique J F (slaterOptimalWidth_simControlBound_pos N hc₀ hρ)
+    (posDef_simWeightMatrix N) θ).1
+/-- Closed-form coordinatewise saturation law in the simulation regime: away from zero torque,
+`odsFeedback` projects `kcmFeedback J F θ i` onto `[-(c₀ * ρ / √(2N)), c₀ * ρ / √(2N)]`. -/
+theorem odsFeedback_sim_apply {N : ℕ} [NeZero N]
+    (J : Conformation N → Matrix (Fin (6 * N)) (Fin (2 * N)) ℝ)
+    (F : Conformation N → GeneralizedForce N) {c₀ ρ : ℝ} (hc₀ : 0 < c₀) (hρ : 0 < ρ)
+    {θ : Conformation N} (hτ : kcmTorque J F θ ≠ 0) (i : Fin (2 * N)) :
+    odsFeedback J F (simControlBound N c₀ ρ) (simWeightMatrix N) θ i =
+      Set.projIcc (-(c₀ * ρ / Real.sqrt (2 * N))) (c₀ * ρ / Real.sqrt (2 * N))
+        (neg_le_self (by positivity)) (kcmFeedback J F θ i) := by
+  have hα : 0 < Real.sqrt (2 * N) := sqrt_two_mul_pos N
+  have hb : 0 < c₀ * ρ / Real.sqrt (2 * N) := div_pos (mul_pos hc₀ hρ) hα
+  have hlu : ∀ j : Fin (2 * N), (-simControlBound N c₀ ρ) j ≤ simControlBound N c₀ ρ j :=
+    fun _ ↦ by simp only [Pi.neg_apply, simControlBound_apply]; linarith
+  rw [odsFeedback_def, simWeightMatrix_def, Optimization.boxQPMinimizer_smul_one_apply hlu hα _ i,
+    show -(odsLinearCost J F (Real.sqrt (2 * N) • 1) θ i) / Real.sqrt (2 * N) =
+      kcmFeedback J F θ i by
+      have hkcm : kcmTorque J F θ - kcmRefField J F θ = -kcmFeedback J F θ := by
+        rw [kcmFeedback_eq_kcmRefField_sub_kcmTorque J F hτ]; abel
+      have hcoord : odsLinearCost J F (Real.sqrt (2 * N) • 1) θ i =
+          -Real.sqrt (2 * N) * kcmFeedback J F θ i := by
+        rw [odsLinearCost_def, hkcm, ← Matrix.toEuclideanCLM_apply]
+        change ((Real.sqrt (2 * N) • (1 : Matrix (Fin (2 * N)) (Fin (2 * N)) ℝ)) *ᵥ
+          (-kcmFeedback J F θ).ofLp) i = _
+        rw [Matrix.smul_mulVec, Matrix.one_mulVec]; simp
+      rw [hcoord]; field_simp [hα.ne']]; rfl
+
+end Papers.arxiv_2104_13147

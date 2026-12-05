@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2104.09736"
+  description: "Lean 4 formalization of \"Hypervolume-Optimal $\\mu$-Distributions on Line/Plane-based Pareto Fronts in Three Dimensions\" (arXiv:2104.09736)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Hypervolume-Optimal $\\mu$-Distributions on Line/Plane-based Pareto Fronts in Three Dimensions"
+    authors:
+      - "Ke Shang"
+      - "Hisao Ishibuchi"
+      - "Weiyu Chen"
+      - "Yang Nan"
+      - "Weiduo Liao"
+    id: "https://arxiv.org/abs/2104.09736"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2104.09736"
+    source_category: "arxiv"
+    arxiv: "2104.09736"
+    arxiv_version: "v1"
+    submitted_date: "2021-04-19"
+    updated_date: "2021-04-19"
+    doi: "10.1109/TEVC.2021.3093114"
+    venue: "arXiv cs.NE (2021)"
+
+classification:
+  arxiv:
+    - "cs.NE"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "AI-authored Lean 4 formalization verified by the Lean 4 kernel and automated lint and axiom-hygiene checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms and allowlisted megatheorems."

@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2102.07699"
+  description: "Lean 4 formalization of \"Anti-concentration of random variables from zero-free regions\" (arXiv:2102.07699)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Anti-concentration of random variables from zero-free regions"
+    authors:
+      - "Marcus Michelen"
+      - "Julian Sahasrabudhe"
+    id: "https://arxiv.org/abs/2102.07699"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2102.07699"
+    source_category: "arxiv"
+    arxiv: "2102.07699"
+    doi: "10.19086/da.38590"
+    venue: "Discrete Analysis 2022:13"
+    note: "Staged source michelen2022.tex is the published Discrete Analysis 2022:13 version (published 7 October 2022, DOI 10.19086/da.38590); the arXiv revision suffix (vN) is unrecorded in the archived source metadata."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

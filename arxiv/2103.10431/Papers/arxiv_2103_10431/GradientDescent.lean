@@ -1,0 +1,935 @@
+module
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: M. V. Klibanov, V. A. Khoa, A. V. Smirnov,
+   L. H. Nguyen, G. W. Bidney, L. H. Nguyen, A. J. Sullivan, V. N. Astratov, "Convexification
+   inversion method for nonlinear SAR imaging with experimentally collected data",
+   arXiv:2103.10431 (v1), https://arxiv.org/abs/2103.10431. Original paper copyright (c) 2021
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
+-/
+
+public import Papers.arxiv_2103_10431.AccuracyEstimate
+
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
+
+/-!
+# Global Convergence of Gradient Descent and Joint Non-Vacuity (Theorems 4.6 and 4.7)
+
+This module formalizes Section 4.3 of `arXiv:2103.10431v1` under standard Lean axioms: the gradient
+descent operator `Z(V) = V - \varkappa J'_{\lambda,\gamma}(V)` (`\eqref{Z}`), the gradient
+descent sequence `V^{(n)}` (`\eqref{gradient}`), contraction on `\overline{B(M, q_0, q_1)}`,
+vanishing of `J'_{\lambda,\gamma}` at interior minimizers in `B(\vartheta M, q_0, q_1)`
+(`\eqref{newVstar}`), global convergence Theorem 4.6 (``, `\eqref{conv}`), the
+combined accuracy-and-convergence Theorem 4.7 (``), and a joint intended-domain
+non-vacuity witness verifying all hypotheses of Theorems 4.2–4.7 simultaneously.
+
+## Main declarations
+
+* `Papers.arxiv_2103_10431.gradDescentStep`, `Papers.arxiv_2103_10431.gradDescentSeq`:
+  gradient descent step `\eqref{Z}` and iteration `\eqref{gradient}`.
+* `Papers.arxiv_2103_10431.gradDescentStepThreshold`,
+  `Papers.arxiv_2103_10431.gradDescentContractionFactor`: explicit step-size threshold
+  `\varkappa_0 \in (0, 1)` and contraction factor `\theta(\varkappa) \in (0, 1)`.
+* `Papers.arxiv_2103_10431.tikhonovGrad_eq_zero_of_mem_admBall`: vanishing of the `H_0^4(R)`
+  Riesz gradient at any minimizer in the interior ball `B(\vartheta M, q_0, q_1)`.
+* `Papers.arxiv_2103_10431.gradDescentStep_lipschitzOn_admClosedBall`: global contraction
+  `\eqref{ZZ}` of `Z` on `\overline{B(M, q_0, q_1)}`.
+* `Papers.arxiv_2103_10431.global_gradient_descent_convergence`: Theorem 4.6 (``,
+  `\eqref{conv}`), invariance of `B(M, q_0, q_1)` and linear `H^4(R)` convergence from any
+  `V^{(0)} \in B(\vartheta M, q_0, q_1)` for `\vartheta \in (0, 1/3)`.
+* `Papers.arxiv_2103_10431.global_gradient_descent_accuracy`: Theorem 4.7 (``),
+  joint `H^1(R_{\beta,\mu,b})` and `L^2(0, 2\beta b - \mu)` convergence estimate for `V^{(n)}`
+  and `p^{(n)}`.
+* `Papers.arxiv_2103_10431.sar_convexification_joint_nonvacuity_witness`: nontrivial domain
+  witness instantiating Theorems 4.2–4.7 jointly with nonzero PDE solution, strictly noisy data,
+  and non-stationary gradient descent initialization.
+
+## Source correspondence
+
+* `ex_article.tex` (`arXiv:2103.10431v1`), Section 4.3
+  (``, `\eqref{gradient}`–`\eqref{newVstar}`, Theorem 4.6 ``,
+  `\eqref{conv}`, `\eqref{Z}`, `\eqref{ZZ}`, Theorem 4.7 ``,
+  lines 1031–1234).
+
+## Formalization notes
+
+None in the mathematical content of Section 4.3 (`ex_article.tex` lines 1178–1179 and 1211 write
+`\alpha` in `R_{\alpha,\mu,b}` and `2\alpha b - \mu` as a symbol slip for `\beta`; line 1170
+writes `\partial_y V_y^{(n)}` for `\partial_y V^{(n)} = V_y^{(n)}`). Note also that Theorem 4.6
+is labeled `` and Theorem 4.7 `` in the source TeX.
+-/
+
+public section
+noncomputable section
+
+namespace Papers.arxiv_2103_10431
+
+open Filter MeasureTheory Metric Set TopologicalSpace
+open scoped ContDiff Distributions ENNReal InnerProductSpace NNReal Topology
+
+local notation "Plane2" => WithLp 2 (ℝ × ℝ)
+local notation "shVal(" Ω ", " k ")" => WkpHilbert.valueCLM Ω k
+local notation "rectH(" b ", " T ", " k ")" => WkpHilbert (rectOpens b T) k
+local notation "rectCl(" b ", " T ")" => closure (rectOpens b T : Set Plane2)
+local notation "shCast(" k1 ", " k2 ")" => WkpHilbert.castOrderLECLM (by decide : k1 ≤ k2)
+local notation "edgeLp(" c ")" => Lp ℝ 2 (volume.restrict (Ioo 0 c))
+
+/-! ### Gradient descent step `Z`, sequence `V^{(n)}`, and step-size / contraction parameters -/
+
+/-- Gradient descent operator `Z(V) = V - κ • tikhonovGrad hb hT β lam γ V` from `\eqref{Z}`. -/
+def gradDescentStep {b Ttilde : ℝ} (hb : 0 < b) (hT : 0 < Ttilde) (β lam γ kappa : ℝ)
+    (V : rectH(b, Ttilde, 4)) : rectH(b, Ttilde, 4) :=
+  V - kappa • tikhonovGrad hb hT β lam γ V
+
+/-- Unfolded formula for `gradDescentStep`. -/
+theorem gradDescentStep_def {b Ttilde : ℝ} (hb : 0 < b) (hT : 0 < Ttilde) (β lam γ kappa : ℝ)
+    (V : rectH(b, Ttilde, 4)) :
+    gradDescentStep hb hT β lam γ kappa V = V - kappa • tikhonovGrad hb hT β lam γ V := by rfl
+
+/-- Gradient descent sequence `V^{(n)}` generated by `\eqref{gradient}` from `V₀`. -/
+def gradDescentSeq {b Ttilde : ℝ} (hb : 0 < b) (hT : 0 < Ttilde) (β lam γ kappa : ℝ)
+    (V₀ : rectH(b, Ttilde, 4)) : ℕ → rectH(b, Ttilde, 4)
+  | 0 => V₀
+  | n + 1 => gradDescentStep hb hT β lam γ kappa (gradDescentSeq hb hT β lam γ kappa V₀ n)
+
+@[simp] theorem gradDescentSeq_zero {b Ttilde : ℝ} (hb : 0 < b) (hT : 0 < Ttilde)
+    (β lam γ kappa : ℝ) (V₀ : rectH(b, Ttilde, 4)) :
+    gradDescentSeq hb hT β lam γ kappa V₀ 0 = V₀ := by rfl
+
+@[simp] theorem gradDescentSeq_succ {b Ttilde : ℝ} (hb : 0 < b) (hT : 0 < Ttilde)
+    (β lam γ kappa : ℝ) (V₀ : rectH(b, Ttilde, 4)) (n : ℕ) :
+    gradDescentSeq hb hT β lam γ kappa V₀ (n + 1) =
+      gradDescentStep hb hT β lam γ kappa (gradDescentSeq hb hT β lam γ kappa V₀ n) := by rfl
+
+/-- Explicit step-size threshold `κ₀ = min (1 / 2) (2 γ / Ctilde ^ 2) ∈ (0, 1)`. -/
+def gradDescentStepThreshold {b Ttilde : ℝ} (hb : 0 < b) (hT : 0 < Ttilde)
+    (β lam γ M : ℝ) : ℝ :=
+  min (1 / 2) (2 * γ / (tikhonovGradLipConst hb hT β lam γ M) ^ 2)
+
+/-- Unfolded formula for `gradDescentStepThreshold`. -/
+theorem gradDescentStepThreshold_def {b Ttilde : ℝ} (hb : 0 < b) (hT : 0 < Ttilde)
+    (β lam γ M : ℝ) :
+    gradDescentStepThreshold hb hT β lam γ M =
+      min (1 / 2) (2 * γ / (tikhonovGradLipConst hb hT β lam γ M) ^ 2) := by rfl
+
+/-- `gradDescentStepThreshold ∈ Ioo 0 1` whenever `0 < γ` and `0 < M`. -/
+theorem gradDescentStepThreshold_mem_Ioo {b Ttilde β lam γ M : ℝ} (hb : 0 < b) (hT : 0 < Ttilde)
+    (hγ : 0 < γ) (hM : 0 < M) : gradDescentStepThreshold hb hT β lam γ M ∈ Ioo 0 1 := by
+  have hL := tikhonovGradLipConst_pos hb hT β lam hγ hM
+  rw [gradDescentStepThreshold_def]
+  exact ⟨lt_min (by norm_num) (by positivity), (min_le_left _ _).trans_lt (by norm_num)⟩
+
+/-- Explicit contraction factor `θ(κ) = √(1 - 2 κ γ + κ ^ 2 Ctilde ^ 2)` for `Z`. -/
+def gradDescentContractionFactor {b Ttilde : ℝ} (hb : 0 < b) (hT : 0 < Ttilde)
+    (β lam γ M kappa : ℝ) : ℝ :=
+  Real.sqrt (1 - 2 * kappa * γ + kappa ^ 2 * (tikhonovGradLipConst hb hT β lam γ M) ^ 2)
+
+/-- Unfolded formula for `gradDescentContractionFactor`. -/
+theorem gradDescentContractionFactor_def {b Ttilde : ℝ} (hb : 0 < b) (hT : 0 < Ttilde)
+    (β lam γ M kappa : ℝ) :
+    gradDescentContractionFactor hb hT β lam γ M kappa =
+      Real.sqrt (1 - 2 * kappa * γ + kappa ^ 2 * (tikhonovGradLipConst hb hT β lam γ M) ^ 2) := by
+  rfl
+
+private theorem two_mul_gamma_le_tikhonovGradLipConst {b Ttilde : ℝ} (hb : 0 < b)
+    (hT : 0 < Ttilde) (β lam γ M : ℝ) (hM : 0 ≤ M) :
+    2 * γ ≤ tikhonovGradLipConst hb hT β lam γ M := by
+  have hC := (c2EmbedConst_pos hb hT).le
+  rw [tikhonovGradLipConst_def]
+  dsimp only
+  have hnonneg : 0 ≤ 2 * b * Ttilde * Real.exp (2 * lam * (b + |β| * Ttilde)) *
+      ((3 * c2EmbedConst hb hT + 8 * c2EmbedConst hb hT ^ 2 * M) ^ 2 +
+        8 * c2EmbedConst hb hT ^ 2 *
+          (3 * c2EmbedConst hb hT + 4 * c2EmbedConst hb hT ^ 2 * M) * M) := by
+    positivity
+  linarith
+
+/-- Membership `gradDescentContractionFactor ∈ Ioo 0 1` for `κ ∈ Ioo 0 κ₀`. -/
+theorem gradDescentContractionFactor_mem_Ioo {b Ttilde β lam γ M kappa : ℝ}
+    (hb : 0 < b) (hT : 0 < Ttilde) (hγ : 0 < γ) (hM : 0 < M)
+    (hκ : kappa ∈ Ioo 0 (gradDescentStepThreshold hb hT β lam γ M)) :
+    gradDescentContractionFactor hb hT β lam γ M kappa ∈ Ioo 0 1 := by
+  set Ctilde := tikhonovGradLipConst hb hT β lam γ M
+  have hC_ge : 2 * γ ≤ Ctilde := two_mul_gamma_le_tikhonovGradLipConst hb hT β lam γ M hM.le
+  have hC_pos : 0 < Ctilde := by linarith
+  have hrad_pos : 0 < 1 - 2 * kappa * γ + kappa ^ 2 * Ctilde ^ 2 := by
+    have hdiff : Ctilde ^ 2 - γ ^ 2 > 0 := by nlinarith
+    have hsq : (1 - kappa * γ) ^ 2 ≥ 0 := sq_nonneg _
+    have h1 : 1 - 2 * kappa * γ + kappa ^ 2 * Ctilde ^ 2 =
+        (1 - kappa * γ) ^ 2 + kappa ^ 2 * (Ctilde ^ 2 - γ ^ 2) := by ring
+    rw [h1]
+    have hterm : 0 < kappa ^ 2 * (Ctilde ^ 2 - γ ^ 2) := mul_pos (sq_pos_of_pos hκ.1) hdiff
+    linarith
+  have hrad_lt1 : 1 - 2 * kappa * γ + kappa ^ 2 * Ctilde ^ 2 < 1 := by
+    have hκ_lt : kappa < 2 * γ / Ctilde ^ 2 :=
+      hκ.2.trans_le (by rw [gradDescentStepThreshold_def]; exact min_le_right _ _)
+    have hmul : kappa * Ctilde ^ 2 < 2 * γ := (lt_div_iff₀ (sq_pos_of_pos hC_pos)).1 hκ_lt
+    have hκ_mul : kappa ^ 2 * Ctilde ^ 2 < 2 * kappa * γ := by
+      rw [sq, mul_assoc]; exact (mul_lt_mul_of_pos_left hmul hκ.1).trans_eq (by ring)
+    linarith
+  rw [gradDescentContractionFactor_def]
+  exact ⟨Real.sqrt_pos.2 hrad_pos, (Real.sqrt_lt' (by norm_num : (0 : ℝ) < 1)).2
+    (by simpa using hrad_lt1)⟩
+
+/-! ### Interior optimality and global contraction of `Z` -/
+
+/-- If `Vmin ∈ admBall hb hT (ϑ * M) q₀ q₁` (`ϑ ∈ Ioo 0 (1 / 3)`) satisfies the variational
+inequality `\eqref{3.20}` on `admClosedBall hb hT M q₀ q₁`, then `tikhonovGrad Vmin = 0` and
+`Z(Vmin) = Vmin`. -/
+theorem tikhonovGrad_eq_zero_of_mem_admBall {b Ttilde β lam γ ϑ M : ℝ}
+    (hb : 0 < b) (hT : 0 < Ttilde) (hM : 0 < M) (hϑ : ϑ ∈ Ioo 0 (1 / 3))
+    {q₀ q₁ : edgeLp(Ttilde)} {Vmin : rectH(b, Ttilde, 4)}
+    (hVmin : Vmin ∈ admBall hb hT (ϑ * M) q₀ q₁)
+    (hvar : ∀ V ∈ admClosedBall hb hT M q₀ q₁,
+      0 ≤ tikhonovFDeriv hb hT β lam γ Vmin (V - Vmin)) :
+    tikhonovGrad hb hT β lam γ Vmin = 0 := by
+  set g := tikhonovGrad hb hT β lam γ Vmin
+  have hg_mem : g ∈ h04Submodule hb hT := tikhonovGrad_mem_h04Submodule hb hT β lam γ Vmin
+  by_contra hg0
+  have hg_pos : 0 < ‖g‖ := norm_pos_iff.2 hg0
+  have hVmin_lt : ‖Vmin‖ < ϑ * M := ((mem_admBall_iff hb hT (ϑ * M) q₀ q₁).1 hVmin).2.2.2
+  have hϑ_lt1 : ϑ * M < M := by nlinarith [hϑ.2]
+  have hgap : 0 < M - ‖Vmin‖ := by linarith
+  let ε := (M - ‖Vmin‖) / (2 * ‖g‖)
+  have hε_pos : 0 < ε := by positivity
+  let V := Vmin + (-ε) • g
+  have hVmin_cl : Vmin ∈ admClosedBall hb hT (ϑ * M) q₀ q₁ :=
+    admBall_subset_admClosedBall hb hT (ϑ * M) q₀ q₁ hVmin
+  have hε_norm : ‖(-ε) • g‖ = (M - ‖Vmin‖) / 2 := by
+    rw [norm_smul, Real.norm_eq_abs, abs_neg, abs_of_pos hε_pos]
+    dsimp only [ε]; field_simp [hg_pos.ne']
+  have hV_norm : ‖V‖ ≤ M := (norm_add_le Vmin ((-ε) • g)).trans (by linarith)
+  have hV_mem : V ∈ admClosedBall hb hT M q₀ q₁ :=
+    add_mem_admClosedBall_of_mem_h04Submodule hb hT hVmin_cl
+      ((h04Submodule hb hT).smul_mem (-ε) hg_mem) hV_norm
+  have hdiff_h04 : V - Vmin ∈ h04Submodule hb hT := by
+    rw [show V - Vmin = (-ε) • g by dsimp only [V]; abel]
+    exact (h04Submodule hb hT).smul_mem (-ε) hg_mem
+  have hv := hvar V hV_mem
+  rw [← inner_tikhonovGrad_eq hb hT β lam γ Vmin hdiff_h04,
+    show V - Vmin = (-ε) • g by dsimp only [V]; abel, real_inner_smul_right,
+    real_inner_self_eq_norm_sq] at hv
+  have hneg : (-ε) * ‖g‖ ^ 2 < 0 := by
+    have : 0 < ε * ‖g‖ ^ 2 := mul_pos hε_pos (sq_pos_of_pos hg_pos)
+    linarith
+  linarith
+
+/-- Fixed-point identity `Z(Vmin) = Vmin` for any interior minimizer in `B(ϑ M, q₀, q₁)`. -/
+theorem gradDescentStep_tikhonovMinimizer {b Ttilde β μ ϑ M lam γ kappa : ℝ}
+    (hb : 0 < b) (hT : 0 < Ttilde) (hT_ge : 2 * b ≤ Ttilde) (hβ0 : 0 < β) (hβ : β < 1 / 2)
+    (hμ0 : 0 < μ) (hμ : μ < 2 * β * b) (hM : 0 < M) (hϑ : ϑ ∈ Ioo 0 (1 / 3))
+    (hlam : strictConvexityThreshold hb hT M β ≤ lam)
+    (hγ : γ ∈ Ico (2 * Real.exp (-lam * β * Ttilde)) 1) {q₀ q₁ : edgeLp(Ttilde)}
+    (hne : (admClosedBall hb hT M q₀ q₁).Nonempty)
+    (hVmin_int : tikhonovMinimizer hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hne ∈
+      admBall hb hT (ϑ * M) q₀ q₁) :
+    gradDescentStep hb hT β lam γ kappa
+      (tikhonovMinimizer hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hne) =
+      tikhonovMinimizer hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hne := by
+  rw [gradDescentStep_def, tikhonovGrad_eq_zero_of_mem_admBall hb hT hM hϑ hVmin_int
+    (fun _ hV ↦ tikhonovMinimizer_variational_ineq hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hne hV),
+    smul_zero, sub_zero]
+
+/-- Monotonicity inequality `γ ‖V₁ - V₂‖² ≤ ⟪∇J(V₁) - ∇J(V₂), V₁ - V₂⟫` on
+`\overline{B(M, q₀, q₁)}`. -/
+theorem gamma_norm_sq_le_inner_tikhonovGrad_sub {b Ttilde β μ M lam γ : ℝ}
+    (hb : 0 < b) (hT : 0 < Ttilde) (hT_ge : 2 * b ≤ Ttilde) (hβ0 : 0 < β) (hβ : β < 1 / 2)
+    (hμ0 : 0 < μ) (hμ : μ < 2 * β * b) (hM : 0 < M)
+    (hlam : strictConvexityThreshold hb hT M β ≤ lam)
+    (hγ : γ ∈ Ico (2 * Real.exp (-lam * β * Ttilde)) 1) {q₀ q₁ : edgeLp(Ttilde)}
+    {V₁ V₂ : rectH(b, Ttilde, 4)}
+    (hV₁ : V₁ ∈ admClosedBall hb hT M q₀ q₁)
+    (hV₂ : V₂ ∈ admClosedBall hb hT M q₀ q₁) :
+    γ * ‖V₁ - V₂‖ ^ 2 ≤
+      ⟪tikhonovGrad hb hT β lam γ V₁ - tikhonovGrad hb hT β lam γ V₂, V₁ - V₂⟫_ℝ := by
+  have hb1 := strictConvexity_bregman_bound hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hV₁ hV₂
+  have hb2 := strictConvexity_bregman_bound hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hV₂ hV₁
+  have hK := (strictConvexityConst_pos hβ0 hβ hμ).le
+  have h1 : (γ / 2) * ‖V₂ - V₁‖ ^ 2 ≤
+      tikhonovCost hb hT β lam γ V₂ - tikhonovCost hb hT β lam γ V₁ -
+        ⟪tikhonovGrad hb hT β lam γ V₁, V₂ - V₁⟫_ℝ :=
+    (le_add_of_nonneg_left (add_nonneg (by positivity) (by positivity))).trans hb1
+  have h2 : (γ / 2) * ‖V₁ - V₂‖ ^ 2 ≤
+      tikhonovCost hb hT β lam γ V₁ - tikhonovCost hb hT β lam γ V₂ -
+        ⟪tikhonovGrad hb hT β lam γ V₂, V₁ - V₂⟫_ℝ :=
+    (le_add_of_nonneg_left (add_nonneg (by positivity) (by positivity))).trans hb2
+  rw [norm_sub_rev V₂ V₁] at h1
+  have hinn : -(⟪tikhonovGrad hb hT β lam γ V₁, V₂ - V₁⟫_ℝ +
+        ⟪tikhonovGrad hb hT β lam γ V₂, V₁ - V₂⟫_ℝ) =
+      ⟪tikhonovGrad hb hT β lam γ V₁ - tikhonovGrad hb hT β lam γ V₂, V₁ - V₂⟫_ℝ := by
+    rw [show V₂ - V₁ = -(V₁ - V₂) by abel, inner_neg_right, inner_sub_left]; ring
+  linarith
+
+/-- Global contraction `\eqref{ZZ}` of `Z(V) = V - κ ∇J(V)` on `\overline{B(M, q₀, q₁)}` with
+explicit constant `θ = gradDescentContractionFactor hb hT β lam γ M κ ∈ Ioo 0 1`. -/
+theorem gradDescentStep_lipschitzOn_admClosedBall {b Ttilde β μ M lam γ kappa : ℝ}
+    (hb : 0 < b) (hT : 0 < Ttilde) (hT_ge : 2 * b ≤ Ttilde) (hβ0 : 0 < β) (hβ : β < 1 / 2)
+    (hμ0 : 0 < μ) (hμ : μ < 2 * β * b) (hM : 0 < M)
+    (hlam : strictConvexityThreshold hb hT M β ≤ lam)
+    (hγ : γ ∈ Ico (2 * Real.exp (-lam * β * Ttilde)) 1)
+    (hκ : kappa ∈ Ioo 0 (gradDescentStepThreshold hb hT β lam γ M))
+    {q₀ q₁ : edgeLp(Ttilde)} {V₁ V₂ : rectH(b, Ttilde, 4)}
+    (hV₁ : V₁ ∈ admClosedBall hb hT M q₀ q₁)
+    (hV₂ : V₂ ∈ admClosedBall hb hT M q₀ q₁) :
+    ‖gradDescentStep hb hT β lam γ kappa V₁ - gradDescentStep hb hT β lam γ kappa V₂‖ ≤
+      gradDescentContractionFactor hb hT β lam γ M kappa * ‖V₁ - V₂‖ := by
+  have hγ_pos : 0 < γ := lt_of_lt_of_le (by positivity) hγ.1
+  have hlam_nn : 0 ≤ lam := (one_le_strictConvexityThreshold hb hT M β).trans hlam |>.trans'
+    (by norm_num : (0 : ℝ) ≤ 1)
+  have hθ_mem := gradDescentContractionFactor_mem_Ioo hb hT hγ_pos hM hκ
+  set θ := gradDescentContractionFactor hb hT β lam γ M kappa
+  set Ctilde := tikhonovGradLipConst hb hT β lam γ M
+  refine (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hθ_mem.1.le (norm_nonneg _))).1 ?_
+  have hdiff : gradDescentStep hb hT β lam γ kappa V₁ - gradDescentStep hb hT β lam γ kappa V₂ =
+      (V₁ - V₂) - kappa • (tikhonovGrad hb hT β lam γ V₁ - tikhonovGrad hb hT β lam γ V₂) := by
+    rw [gradDescentStep_def, gradDescentStep_def, smul_sub]; abel
+  have hmono := gamma_norm_sq_le_inner_tikhonovGrad_sub hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ
+    hV₁ hV₂
+  have hlip := norm_tikhonovGrad_sub_le hb hT β hlam_nn hγ_pos.le hV₁ hV₂
+  have hlip_sq : ‖tikhonovGrad hb hT β lam γ V₁ - tikhonovGrad hb hT β lam γ V₂‖ ^ 2 ≤
+      Ctilde ^ 2 * ‖V₁ - V₂‖ ^ 2 := by
+    have hC_nn : 0 ≤ Ctilde := (tikhonovGradLipConst_pos hb hT β lam hγ_pos hM).le
+    exact ((sq_le_sq₀ (norm_nonneg _) (mul_nonneg hC_nn (norm_nonneg _))).2 hlip).trans_eq
+      (by ring)
+  have hnorm_sq : ‖gradDescentStep hb hT β lam γ kappa V₁ -
+        gradDescentStep hb hT β lam γ kappa V₂‖ ^ 2 ≤
+      (1 - 2 * kappa * γ + kappa ^ 2 * Ctilde ^ 2) * ‖V₁ - V₂‖ ^ 2 := by
+    rw [hdiff, norm_sub_sq_real, norm_smul, Real.norm_of_nonneg hκ.1.le,
+      real_inner_smul_right, real_inner_comm]
+    have hterm1 := mul_le_mul_of_nonneg_left hmono (by linarith [hκ.1] : 0 ≤ 2 * kappa)
+    have hterm2 := mul_le_mul_of_nonneg_left hlip_sq (sq_nonneg kappa)
+    linarith
+  have hθ_sq : θ ^ 2 = 1 - 2 * kappa * γ + kappa ^ 2 * Ctilde ^ 2 := by
+    have hC_ge : 2 * γ ≤ Ctilde := two_mul_gamma_le_tikhonovGradLipConst hb hT β lam γ M hM.le
+    have hdiff_sq : 0 ≤ Ctilde ^ 2 - γ ^ 2 := by nlinarith [hγ_pos]
+    dsimp only [θ]; rw [gradDescentContractionFactor_def, Real.sq_sqrt]
+    rw [show 1 - 2 * kappa * γ + kappa ^ 2 * Ctilde ^ 2 =
+      (1 - kappa * γ) ^ 2 + kappa ^ 2 * (Ctilde ^ 2 - γ ^ 2) by ring]
+    positivity
+  rw [mul_pow, hθ_sq]
+  exact hnorm_sq
+
+/-! ### Theorem 4.6 (``) and Theorem 4.7 (``) -/
+
+/-- Explicit induction core for Theorem 4.6 (``) showing `V^{(n)} ∈ B(M, q₀, q₁)`
+and `\eqref{conv}` for all `n : ℕ` with explicit threshold `gradDescentStepThreshold` and factor
+`gradDescentContractionFactor`. -/
+theorem global_gradient_descent_convergence_explicit {b Ttilde β μ ϑ M lam γ kappa : ℝ}
+    (hb : 0 < b) (hT : 0 < Ttilde) (hT_ge : 2 * b ≤ Ttilde) (hβ0 : 0 < β) (hβ : β < 1 / 2)
+    (hμ0 : 0 < μ) (hμ : μ < 2 * β * b) (hM : 0 < M) (hϑ : ϑ ∈ Ioo 0 (1 / 3))
+    (hlam : strictConvexityThreshold hb hT M β ≤ lam)
+    (hγ : γ ∈ Ico (2 * Real.exp (-lam * β * Ttilde)) 1)
+    (hκ : kappa ∈ Ioo 0 (gradDescentStepThreshold hb hT β lam γ M))
+    {q₀ q₁ : edgeLp(Ttilde)} (hne : (admClosedBall hb hT M q₀ q₁).Nonempty)
+    (hVmin_int : tikhonovMinimizer hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hne ∈
+      admBall hb hT (ϑ * M) q₀ q₁)
+    {V₀ : rectH(b, Ttilde, 4)} (hV₀ : V₀ ∈ admBall hb hT (ϑ * M) q₀ q₁) (n : ℕ) :
+    gradDescentSeq hb hT β lam γ kappa V₀ n ∈ admBall hb hT M q₀ q₁ ∧
+      ‖tikhonovMinimizer hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hne -
+          gradDescentSeq hb hT β lam γ kappa V₀ n‖ ≤
+        gradDescentContractionFactor hb hT β lam γ M kappa ^ n *
+          ‖tikhonovMinimizer hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hne - V₀‖ := by
+  set Vmin := tikhonovMinimizer hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hne
+  set θ := gradDescentContractionFactor hb hT β lam γ M kappa
+  have hγ_pos : 0 < γ := lt_of_lt_of_le (by positivity) hγ.1
+  have hθ_mem : θ ∈ Ioo 0 1 := gradDescentContractionFactor_mem_Ioo hb hT hγ_pos hM hκ
+  have hVmin_lt : ‖Vmin‖ < ϑ * M := ((mem_admBall_iff hb hT (ϑ * M) q₀ q₁).1 hVmin_int).2.2.2
+  have hV₀_lt : ‖V₀‖ < ϑ * M := ((mem_admBall_iff hb hT (ϑ * M) q₀ q₁).1 hV₀).2.2.2
+  have hVmin_mem : Vmin ∈ admClosedBall hb hT M q₀ q₁ :=
+    admClosedBall_mono_radius hb hT (by nlinarith [hϑ.2] : ϑ * M ≤ M) q₀ q₁
+      (admBall_subset_admClosedBall hb hT (ϑ * M) q₀ q₁ hVmin_int)
+  have hfix : gradDescentStep hb hT β lam γ kappa Vmin = Vmin :=
+    gradDescentStep_tikhonovMinimizer hb hT hT_ge hβ0 hβ hμ0 hμ hM hϑ hlam hγ hne hVmin_int
+  induction n with
+  | zero =>
+      rw [gradDescentSeq_zero, pow_zero, one_mul]
+      exact ⟨admBall_mono_radius hb hT (by nlinarith [hϑ.2] : ϑ * M ≤ M) q₀ q₁ hV₀, le_rfl⟩
+  | succ k ih =>
+      rcases ih with ⟨hk_ball, hk_dist⟩
+      have hk_cl : gradDescentSeq hb hT β lam γ kappa V₀ k ∈ admClosedBall hb hT M q₀ q₁ :=
+        admBall_subset_admClosedBall hb hT M q₀ q₁ hk_ball
+      have hcontract := gradDescentStep_lipschitzOn_admClosedBall hb hT hT_ge hβ0 hβ hμ0 hμ hM
+        hlam hγ hκ hVmin_mem hk_cl
+      rw [hfix] at hcontract
+      have hdist_succ : ‖Vmin - gradDescentSeq hb hT β lam γ kappa V₀ (k + 1)‖ ≤
+          θ ^ (k + 1) * ‖Vmin - V₀‖ := by
+        rw [gradDescentSeq_succ]
+        refine hcontract.trans ?_
+        calc θ * ‖Vmin - gradDescentSeq hb hT β lam γ kappa V₀ k‖
+            ≤ θ * (θ ^ k * ‖Vmin - V₀‖) := mul_le_mul_of_nonneg_left hk_dist hθ_mem.1.le
+          _ = θ ^ (k + 1) * ‖Vmin - V₀‖ := by rw [pow_succ]; ring
+      have hθ_pow_le : θ ^ (k + 1) ≤ 1 := pow_le_one₀ hθ_mem.1.le hθ_mem.2.le
+      have hdiff_lt : ‖Vmin - V₀‖ < 2 * (ϑ * M) :=
+        ((norm_sub_le Vmin V₀).trans_lt (add_lt_add hVmin_lt hV₀_lt)).trans_eq (by ring)
+      have hnorm_succ : ‖gradDescentSeq hb hT β lam γ kappa V₀ (k + 1)‖ < M := by
+        have htri : ‖gradDescentSeq hb hT β lam γ kappa V₀ (k + 1)‖ ≤
+            ‖Vmin‖ + ‖Vmin - gradDescentSeq hb hT β lam γ kappa V₀ (k + 1)‖ := by
+          calc ‖gradDescentSeq hb hT β lam γ kappa V₀ (k + 1)‖
+              = ‖Vmin - (Vmin - gradDescentSeq hb hT β lam γ kappa V₀ (k + 1))‖ := by
+                congr 1; abel
+            _ ≤ ‖Vmin‖ + ‖Vmin - gradDescentSeq hb hT β lam γ kappa V₀ (k + 1)‖ :=
+                norm_sub_le _ _
+        have h1 : θ ^ (k + 1) * ‖Vmin - V₀‖ ≤ 1 * ‖Vmin - V₀‖ :=
+          mul_le_mul_of_nonneg_right hθ_pow_le (norm_nonneg _)
+        have hbound : ‖Vmin‖ + ‖Vmin - gradDescentSeq hb hT β lam γ kappa V₀ (k + 1)‖ <
+            3 * (ϑ * M) := by linarith [hVmin_lt, hdiff_lt, hdist_succ, h1]
+        have h3M : 3 * (ϑ * M) < M := by
+          have : 3 * ϑ < 1 := by linarith [hϑ.2]
+          calc 3 * (ϑ * M) = (3 * ϑ) * M := by ring
+            _ < 1 * M := mul_lt_mul_of_pos_right this hM
+            _ = M := one_mul M
+        exact htri.trans_lt (hbound.trans h3M)
+      have hmem_succ : gradDescentSeq hb hT β lam γ kappa V₀ (k + 1) ∈ admBall hb hT M q₀ q₁ := by
+        have h_eq : gradDescentSeq hb hT β lam γ kappa V₀ (k + 1) =
+            gradDescentSeq hb hT β lam γ kappa V₀ k +
+              (-kappa) • tikhonovGrad hb hT β lam γ (gradDescentSeq hb hT β lam γ kappa V₀ k) := by
+          rw [gradDescentSeq_succ, gradDescentStep_def, sub_eq_add_neg, neg_smul]
+        rw [h_eq]
+        exact add_mem_admBall_of_mem_h04Submodule hb hT hk_cl
+          ((h04Submodule hb hT).smul_mem (-kappa) (tikhonovGrad_mem_h04Submodule hb hT β lam γ _))
+          (h_eq ▸ hnorm_succ)
+      exact ⟨hmem_succ, hdist_succ⟩
+
+/-- **Theorem 4.6 (``, Global convergence of the gradient method)**: for any
+`ϑ ∈ Ioo 0 (1 / 3)` assuming `Vmin ∈ admBall (ϑ * M) q₀ q₁` (`\eqref{newVstar}`), there
+exists `κ₀ ∈ Ioo 0 1` such that for every `κ ∈ Ioo 0 κ₀` there exists `θ ∈ Ioo 0 1` for which
+any sequence `V^{(n)}` started at `V^{(0)} ∈ admBall (ϑ * M) q₀ q₁` stays in `admBall M q₀ q₁`
+and satisfies `\eqref{conv}` for all `n : ℕ`. -/
+theorem global_gradient_descent_convergence {b Ttilde β μ ϑ M lam γ : ℝ}
+    (hb : 0 < b) (hT : 0 < Ttilde) (hT_ge : 2 * b ≤ Ttilde) (hβ0 : 0 < β) (hβ : β < 1 / 2)
+    (hμ0 : 0 < μ) (hμ : μ < 2 * β * b) (hM : 0 < M) (hϑ : ϑ ∈ Ioo 0 (1 / 3))
+    (hlam : strictConvexityThreshold hb hT M β ≤ lam)
+    (hγ : γ ∈ Ico (2 * Real.exp (-lam * β * Ttilde)) 1) {q₀ q₁ : edgeLp(Ttilde)}
+    (hne : (admClosedBall hb hT M q₀ q₁).Nonempty)
+    (hVmin_int : tikhonovMinimizer hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hne ∈
+      admBall hb hT (ϑ * M) q₀ q₁) :
+    ∃ kappa0 ∈ Ioo (0 : ℝ) 1, ∀ ⦃kappa : ℝ⦄, kappa ∈ Ioo 0 kappa0 →
+      ∃ θ ∈ Ioo (0 : ℝ) 1, ∀ {V₀ : rectH(b, Ttilde, 4)},
+        V₀ ∈ admBall hb hT (ϑ * M) q₀ q₁ → ∀ n : ℕ,
+          gradDescentSeq hb hT β lam γ kappa V₀ n ∈ admBall hb hT M q₀ q₁ ∧
+            ‖tikhonovMinimizer hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hne -
+                gradDescentSeq hb hT β lam γ kappa V₀ n‖ ≤
+              θ ^ n * ‖tikhonovMinimizer hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hne - V₀‖ := by
+  have hγ_pos : 0 < γ := lt_of_lt_of_le (by positivity) hγ.1
+  refine ⟨gradDescentStepThreshold hb hT β lam γ M,
+    gradDescentStepThreshold_mem_Ioo hb hT hγ_pos hM, fun kappa hκ ↦ ?_⟩
+  refine ⟨gradDescentContractionFactor hb hT β lam γ M kappa,
+    gradDescentContractionFactor_mem_Ioo hb hT hγ_pos hM hκ, fun {V₀} hV₀ n ↦ ?_⟩
+  exact global_gradient_descent_convergence_explicit hb hT hT_ge hβ0 hβ hμ0 hμ hM hϑ hlam hγ hκ
+    hne hVmin_int hV₀ n
+
+private theorem gradDescent_accuracy_combine {b Ttilde β μ M σ lam γ kappa : ℝ}
+    (hb : 0 < b) (hT : 0 < Ttilde) (hT_ge : 2 * b ≤ Ttilde) (hβ0 : 0 < β) (hβ : β < 1 / 2)
+    (hμ0 : 0 < μ) {Vs Vmin V₀ : rectH(b, Ttilde, 4)} (n : ℕ)
+    (hacc_tri :
+      ‖WkpHilbert.restrictCLM (triangleOpens_le_rectOpens hβ0 hβ hμ0 hT_ge) 1
+          (shCast(1, 4) (Vmin - Vs))‖ ≤
+        accuracyConst hb hT β μ M * σ ^ accuracyExponent b Ttilde β μ)
+    (hacc_pot :
+      ‖restrictEdgeLpCLM (c := 2 * β * b - μ) (b := b) (by nlinarith)
+          (recoveredPotential hb hT Vmin - recoveredPotential hb hT Vs)‖ ≤
+        accuracyConst hb hT β μ M * σ ^ accuracyExponent b Ttilde β μ)
+    (hgd_dist :
+      ‖Vmin - gradDescentSeq hb hT β lam γ kappa V₀ n‖ ≤
+        gradDescentContractionFactor hb hT β lam γ M kappa ^ n * ‖Vmin - V₀‖) :
+    ‖WkpHilbert.restrictCLM (triangleOpens_le_rectOpens hβ0 hβ hμ0 hT_ge) 1
+        (shCast(1, 4) (Vs - gradDescentSeq hb hT β lam γ kappa V₀ n))‖ +
+      ‖restrictEdgeLpCLM (c := 2 * β * b - μ) (b := b) (by nlinarith)
+          (recoveredPotential hb hT Vs -
+            recoveredPotential hb hT (gradDescentSeq hb hT β lam γ kappa V₀ n))‖ ≤
+        2 * accuracyConst hb hT β μ M * σ ^ accuracyExponent b Ttilde β μ +
+          4 * (Real.sqrt (Ttilde⁻¹ + 1) + 1 / 4) *
+            gradDescentContractionFactor hb hT β lam γ M kappa ^ n * ‖Vmin - V₀‖ := by
+  set Vn := gradDescentSeq hb hT β lam γ kappa V₀ n
+  set θ := gradDescentContractionFactor hb hT β lam γ M kappa
+  have htri_eq : Vs - Vn = -(Vmin - Vs) + (Vmin - Vn) := by abel
+  have htri_Vn :
+      ‖WkpHilbert.restrictCLM (triangleOpens_le_rectOpens hβ0 hβ hμ0 hT_ge) 1
+          (shCast(1, 4) (Vs - Vn))‖ ≤
+        accuracyConst hb hT β μ M * σ ^ accuracyExponent b Ttilde β μ +
+          θ ^ n * ‖Vmin - V₀‖ := by
+    rw [htri_eq, map_add, map_neg, map_add, map_neg]
+    have hrest :
+        ‖WkpHilbert.restrictCLM (triangleOpens_le_rectOpens hβ0 hβ hμ0 hT_ge) 1
+            (shCast(1, 4) (Vmin - Vn))‖ ≤ θ ^ n * ‖Vmin - V₀‖ :=
+      ((WkpHilbert.norm_restrictCLM_le _ 1 _).trans
+        (WkpHilbert.norm_castOrderLECLM_le _ _)).trans hgd_dist
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_neg]
+    exact add_le_add hacc_tri hrest
+  have hcb : 2 * β * b - μ ≤ b := by nlinarith
+  have hpot_Vn :
+      ‖restrictEdgeLpCLM hcb (recoveredPotential hb hT Vs - recoveredPotential hb hT Vn)‖ ≤
+        accuracyConst hb hT β μ M * σ ^ accuracyExponent b Ttilde β μ +
+          4 * Real.sqrt (Ttilde⁻¹ + 1) * (θ ^ n * ‖Vmin - V₀‖) := by
+    rw [← recoveredPotential_sub, htri_eq, recoveredPotential_add,
+      ← neg_one_smul ℝ (Vmin - Vs), recoveredPotential_smul, neg_one_smul,
+      map_add, map_neg]
+    have h1 : ‖restrictEdgeLpCLM hcb (recoveredPotential hb hT (Vmin - Vs))‖ ≤
+        accuracyConst hb hT β μ M * σ ^ accuracyExponent b Ttilde β μ := by
+      rw [recoveredPotential_sub]
+      exact hacc_pot
+    have h2 : ‖restrictEdgeLpCLM hcb (recoveredPotential hb hT (Vmin - Vn))‖ ≤
+        4 * Real.sqrt (Ttilde⁻¹ + 1) * (θ ^ n * ‖Vmin - V₀‖) :=
+      (norm_restrictEdgeLpCLM_recoveredPotential_le hb hT hcb _).trans
+        (mul_le_mul_of_nonneg_left hgd_dist (by positivity))
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_neg]
+    exact add_le_add h1 h2
+  exact (add_le_add htri_Vn hpot_Vn).trans_eq (by ring)
+
+/-- **Theorem 4.7 (``, Global convergence and accuracy estimate for `V^{(n)}`
+and `p^{(n)}`)**: combining Theorems 4.4 and 4.6 with explicit constants
+`K = accuracyConst hb hT β μ M` and `C = √(Ttilde⁻¹ + 1) + 1 / 4` (depending only on `R`). -/
+theorem global_gradient_descent_accuracy {b Ttilde β μ ϑ M : ℝ}
+    (hb : 0 < b) (hT4 : 4 * b ≤ Ttilde) (hβ0 : 0 < β) (hβ : β < 1 / 2)
+    (hμ0 : 0 < μ) (hμ : μ < 2 * β * b) (hM : 0 < M) (hϑ : ϑ ∈ Ioo 0 (1 / 3)) :
+    let hT : 0 < Ttilde := by linarith
+    let hT_ge : 2 * b ≤ Ttilde := by linarith
+    ∃ K > (0 : ℝ), ∃ C > (0 : ℝ),
+      ∀ {q₀s q₁s : edgeLp(Ttilde)} {Vs : rectH(b, Ttilde, 4)},
+        Vs ∈ admBall hb hT M q₀s q₁s →
+        (∀ x ∈ rectOpens b Ttilde, nonlinearDiffOp hb hT Vs x = 0) →
+        ∃ σ₀ ∈ Ioo (0 : ℝ) 1,
+          strictConvexityThreshold hb hT (3 * M) β ≤ sigmaLam b β μ σ₀ ∧
+          ∀ ⦃σ : ℝ⦄, σ ∈ Ioo 0 σ₀ →
+            ∀ {q₀ q₁ : edgeLp(Ttilde)} {F Fs : rectH(b, Ttilde, 4)},
+              F ∈ admBall hb hT M q₀ q₁ →
+              Fs ∈ admBall hb hT M q₀s q₁s →
+              ‖F - Fs‖ < σ →
+              let lam := sigmaLam b β μ σ
+              let γ := sigmaGamma b Ttilde β μ σ
+              ∀ (hlam : strictConvexityThreshold hb hT M β ≤ lam)
+                (hγ : γ ∈ Ico (2 * Real.exp (-lam * β * Ttilde)) 1)
+                (hne : (admClosedBall hb hT M q₀ q₁).Nonempty),
+                let Vmin := tikhonovMinimizer hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hne
+                Vmin ∈ admBall hb hT (ϑ * M) q₀ q₁ →
+                ∃ kappa0 ∈ Ioo (0 : ℝ) 1, ∀ ⦃kappa : ℝ⦄, kappa ∈ Ioo 0 kappa0 →
+                  ∃ θ ∈ Ioo (0 : ℝ) 1, ∀ {V₀ : rectH(b, Ttilde, 4)},
+                    V₀ ∈ admBall hb hT (ϑ * M) q₀ q₁ → ∀ n : ℕ,
+                      let Vn := gradDescentSeq hb hT β lam γ kappa V₀ n
+                      Vn ∈ admBall hb hT M q₀ q₁ ∧
+                      ‖WkpHilbert.restrictCLM (triangleOpens_le_rectOpens hβ0 hβ hμ0 hT_ge) 1
+                          (shCast(1, 4) (Vs - Vn))‖ +
+                        ‖restrictEdgeLpCLM (c := 2 * β * b - μ) (b := b) (by nlinarith)
+                            (recoveredPotential hb hT Vs - recoveredPotential hb hT Vn)‖ ≤
+                          2 * K * σ ^ accuracyExponent b Ttilde β μ +
+                            4 * C * θ ^ n * ‖Vmin - V₀‖ := by
+  intro hT hT_ge
+  refine ⟨accuracyConst hb hT β μ M, accuracyConst_pos hb hT β μ M,
+    Real.sqrt (Ttilde⁻¹ + 1) + 1 / 4, by positivity, fun {q₀s q₁s Vs} hVs hVs_pde ↦ ?_⟩
+  let σ₀ := min (accuracyExpThreshold hb hT β μ M / 2) (M - ‖Vs‖)
+  have hσ₀_pos : 0 < σ₀ := lt_min (half_pos (accuracyExpThreshold_pos hb hT β μ M))
+    (sub_pos.2 (((mem_admBall_iff hb hT M q₀s q₁s).1 hVs).2.2.2))
+  have hσ₀_lt_exp : σ₀ < accuracyExpThreshold hb hT β μ M :=
+    (min_le_left _ _).trans_lt (half_lt_self (accuracyExpThreshold_pos hb hT β μ M))
+  have hσ₀_lt1 : σ₀ < 1 :=
+    hσ₀_lt_exp.trans_le ((accuracyExpThreshold_le_half hb hT β μ M).trans (by norm_num))
+  have hlam_σ₀ : strictConvexityThreshold hb hT (3 * M) β ≤ sigmaLam b β μ σ₀ :=
+    (strictConvexityThreshold_lt_sigmaLam_of_mem_Ioo hb hT hμ ⟨hσ₀_pos, hσ₀_lt_exp⟩).le
+  refine ⟨σ₀, ⟨hσ₀_pos, hσ₀_lt1⟩, hlam_σ₀, ?_⟩
+  intro σ hσ q₀ q₁ F Fs hF hFs hdist lam γ hlam hγ hne Vmin hVmin_int
+  have hσ_min : σ ∈ Ioo 0 (min (accuracyExpThreshold hb hT β μ M) (M - ‖Vs‖)) :=
+    ⟨hσ.1, lt_min (hσ.2.trans hσ₀_lt_exp) (hσ.2.trans_le (min_le_right _ _))⟩
+  have hacc := tikhonovMinimizer_accuracy_estimate_explicit hb hT hT4 hβ0 hβ hμ0 hμ hM
+    hF hFs hVs hVs_pde hσ_min hdist
+  have hγ_pos : 0 < γ := lt_of_lt_of_le (by positivity) hγ.1
+  refine ⟨gradDescentStepThreshold hb hT β lam γ M,
+    gradDescentStepThreshold_mem_Ioo hb hT hγ_pos hM, fun kappa hκ ↦ ?_⟩
+  refine ⟨gradDescentContractionFactor hb hT β lam γ M kappa,
+    gradDescentContractionFactor_mem_Ioo hb hT hγ_pos hM hκ, fun {V₀} hV₀ n ↦ ?_⟩
+  have hgd := global_gradient_descent_convergence_explicit hb hT hT_ge hβ0 hβ hμ0 hμ hM hϑ
+    hlam hγ hκ hne hVmin_int hV₀ n
+  exact ⟨hgd.1, gradDescent_accuracy_combine hb hT hT_ge hβ0 hβ hμ0 n hacc.1 hacc.2 hgd.2⟩
+
+/-! ### Joint intended-domain non-vacuity witness across Theorems 4.2–4.7 -/
+
+private def witnessFstCLM : Plane2 →L[ℝ] ℝ :=
+  (ContinuousLinearMap.fst ℝ ℝ ℝ).comp
+    (WithLp.prodContinuousLinearEquiv 2 ℝ ℝ ℝ).toContinuousLinearMap
+
+private def witnessSndCLM : Plane2 →L[ℝ] ℝ :=
+  (ContinuousLinearMap.snd ℝ ℝ ℝ).comp
+    (WithLp.prodContinuousLinearEquiv 2 ℝ ℝ ℝ).toContinuousLinearMap
+
+private def witnessSolFun : Plane2 → ℝ := witnessSndCLM
+
+private def witnessTestFun : Plane2 → ℝ :=
+  fun x ↦ (witnessFstCLM x) ^ 2 * (1 - witnessFstCLM x) ^ 2
+
+private def witnessTestFunDy : Plane2 → ℝ :=
+  fun x ↦ 2 * witnessFstCLM x * (1 - witnessFstCLM x) * (1 - 2 * witnessFstCLM x)
+
+private theorem contDiff_witnessSolFun : ContDiff ℝ ∞ witnessSolFun :=
+  witnessSndCLM.contDiff
+
+private theorem contDiff_witnessTestFun : ContDiff ℝ ∞ witnessTestFun :=
+  (witnessFstCLM.contDiff.pow 2).mul ((contDiff_const.sub witnessFstCLM.contDiff).pow 2)
+
+private theorem contDiff_witnessTestFunDy : ContDiff ℝ ∞ witnessTestFunDy :=
+  (((contDiff_const.mul witnessFstCLM.contDiff).mul
+    (contDiff_const.sub witnessFstCLM.contDiff)).mul
+    (contDiff_const.sub (contDiff_const.mul witnessFstCLM.contDiff)))
+
+private theorem fderiv_witnessSolFun_eY (x : Plane2) :
+    fderiv ℝ witnessSolFun x eY = 0 := by
+  change fderiv ℝ witnessSndCLM x eY = 0
+  rw [witnessSndCLM.hasFDerivAt.fderiv]
+  rfl
+
+private theorem hasLineDerivAt_witnessTestFun_eY (x : Plane2) :
+    HasLineDerivAt ℝ witnessTestFun (witnessTestFunDy x) x eY := by
+  have hfst : ∀ r : ℝ, witnessFstCLM (x + r • eY) = witnessFstCLM x + r := fun r ↦ by
+    rw [map_add, map_smul, show witnessFstCLM eY = 1 from rfl, smul_eq_mul, mul_one]
+  change HasDerivAt (fun r : ℝ ↦ witnessTestFun (x + r • eY)) (witnessTestFunDy x) 0
+  have heq : (fun r : ℝ ↦ witnessTestFun (x + r • eY)) =
+      fun r : ℝ ↦ (witnessFstCLM x + r) ^ 2 * (1 - (witnessFstCLM x + r)) ^ 2 := by
+    ext r; dsimp only [witnessTestFun]; rw [hfst]
+  rw [heq]
+  have hlin : HasDerivAt (fun r : ℝ ↦ witnessFstCLM x + r) 1 0 := by
+    simpa using (hasDerivAt_id (0 : ℝ)).const_add (witnessFstCLM x)
+  have h1 := hlin.pow 2
+  have h2 := (hlin.const_sub 1).pow 2
+  exact (h1.mul h2).congr_deriv (by dsimp only [witnessTestFunDy]; simp; ring)
+
+private theorem ofRectSmooth_ne_zero_of_ball {b Ttilde : ℝ}
+    {f : Plane2 → ℝ} (hf : ContDiff ℝ ∞ f) {x₀ : Plane2} {r : ℝ} (hr : 0 < r)
+    (hball : Metric.ball x₀ r ⊆ rectOpens b Ttilde)
+    (hne : ∀ x ∈ Metric.ball x₀ r, f x ≠ 0) :
+    ofRectSmooth b Ttilde 4 f hf ≠ 0 := by
+  intro hzero
+  have hae : (0 : Plane2 → ℝ) =ᵐ[(volume : Measure Plane2).restrict (rectOpens b Ttilde)] f := by
+    have hv := value_ofRectSmooth_ae b Ttilde 4 f hf
+    rw [hzero, map_zero] at hv
+    exact (Lp.coeFn_zero ℝ 2 _).symm.trans hv
+  have hsub : Metric.ball x₀ r ⊆ {x | ¬ (0 : ℝ) = f x} := fun x hx h0 ↦ hne x hx h0.symm
+  have hnull : volume (Metric.ball x₀ r) = 0 := by
+    have hae_ball : volume (rectOpens b Ttilde ∩ {x | ¬ (0 : ℝ) = f x}) = 0 := by
+      change ∀ᵐ x ∂(volume : Measure Plane2).restrict (rectOpens b Ttilde), (0 : ℝ) = f x at hae
+      rwa [ae_iff, Measure.restrict_apply' (rectOpens b Ttilde).isOpen.measurableSet,
+        inter_comm] at hae
+    exact measure_mono_null (subset_inter (fun x hx ↦ hball hx) hsub) hae_ball
+  exact (Metric.measure_ball_pos volume x₀ hr).ne' hnull
+
+private theorem ofRectSmooth_zero {b Ttilde : ℝ} (k : ℕ) :
+    ofRectSmooth b Ttilde k (fun _ : Plane2 ↦ (0 : ℝ)) contDiff_const = 0 := by
+  apply WkpHilbert.valueCLM_injective (rectOpens b Ttilde) k
+  rw [map_zero]
+  apply Lp.ext
+  exact (value_ofRectSmooth_ae b Ttilde k (fun _ ↦ (0 : ℝ)) contDiff_const).trans
+    (Lp.coeFn_zero ℝ 2 _).symm
+
+private theorem norm_tikhonovMinimizer_le_of_pde {b Ttilde β μ M lam γ : ℝ}
+    (hb : 0 < b) (hT : 0 < Ttilde) (hT_ge : 2 * b ≤ Ttilde) (hβ0 : 0 < β) (hβ : β < 1 / 2)
+    (hμ0 : 0 < μ) (hμ : μ < 2 * β * b) (hM : 0 < M)
+    (hlam : strictConvexityThreshold hb hT M β ≤ lam)
+    (hγ : γ ∈ Ico (2 * Real.exp (-lam * β * Ttilde)) 1) {q₀ q₁ : edgeLp(Ttilde)}
+    {F : rectH(b, Ttilde, 4)} (hF_ball : F ∈ admBall hb hT M q₀ q₁)
+    (hF_pde : ∀ x ∈ rectOpens b Ttilde, nonlinearDiffOp hb hT F x = 0)
+    (hne : (admClosedBall hb hT M q₀ q₁).Nonempty) :
+    ‖tikhonovMinimizer hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hne‖ ≤ ‖F‖ := by
+  have hγ_pos : 0 < γ := lt_of_lt_of_le (by positivity) hγ.1
+  have hJ_min_le := tikhonovMinimizer_le hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hne
+    (admBall_subset_admClosedBall hb hT M q₀ q₁ hF_ball)
+  have hJ_F : tikhonovCost hb hT β lam γ F = γ * ‖F‖ ^ 2 :=
+    tikhonovCost_eq_gamma_norm_sq_of_nonlinearDiffOp_eq_zero hb hT β lam γ hF_pde
+  have hJ_Vmin_lb : γ * ‖tikhonovMinimizer hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hne‖ ^ 2 ≤
+      tikhonovCost hb hT β lam γ (tikhonovMinimizer hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hne) := by
+    rw [tikhonovCost_def]
+    exact le_add_of_nonneg_left (setIntegral_nonneg (rectOpens b Ttilde).isOpen.measurableSet
+      fun _ _ ↦ mul_nonneg (sq_nonneg _) (carlemanWeight_pos _ _ _).le)
+  have hsq : ‖tikhonovMinimizer hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hne‖ ^ 2 ≤ ‖F‖ ^ 2 := by
+    nlinarith
+  exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).1 hsq
+
+private theorem mem_ball_planePt_coords {y₀ t₀ r : ℝ} (hr : 0 ≤ r) {x : Plane2}
+    (hx : x ∈ Metric.ball (planePt y₀ t₀) r) :
+    |(WithLp.ofLp x).1 - y₀| < r ∧ |(WithLp.ofLp x).2 - t₀| < r := by
+  have hd : ‖x - planePt y₀ t₀‖ < r := by simpa [Metric.mem_ball, dist_eq_norm] using hx
+  have hsq : ‖x - planePt y₀ t₀‖ ^ 2 < r ^ 2 := by nlinarith [norm_nonneg (x - planePt y₀ t₀)]
+  rw [WithLp.prod_norm_sq_eq_of_L2] at hsq
+  change ‖(WithLp.ofLp (x - planePt y₀ t₀)).1‖ ^ 2 +
+      ‖(WithLp.ofLp (x - planePt y₀ t₀)).2‖ ^ 2 < r ^ 2 at hsq
+  rw [WithLp.ofLp_sub, Prod.fst_sub, Prod.snd_sub, ofLp_planePt_fst, ofLp_planePt_snd,
+    Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs] at hsq
+  exact ⟨abs_lt.2 (abs_lt_of_sq_lt_sq' (by linarith [sq_nonneg ((WithLp.ofLp x).2 - t₀)]) hr),
+    abs_lt.2 (abs_lt_of_sq_lt_sq' (by linarith [sq_nonneg ((WithLp.ofLp x).1 - y₀)]) hr)⟩
+
+private theorem mem_ball_planePt_rectOpens {y₀ t₀ r : ℝ} (hr : 0 ≤ r)
+    (hy : r ≤ y₀ ∧ y₀ + r ≤ 1) (ht : r ≤ t₀ ∧ t₀ + r ≤ 4) {x : Plane2}
+    (hx : x ∈ Metric.ball (planePt y₀ t₀) r) : x ∈ (rectOpens 1 4 : Set Plane2) := by
+  obtain ⟨h1, h2⟩ := mem_ball_planePt_coords hr hx
+  rw [abs_lt] at h1 h2
+  exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
+
+/-- Joint non-vacuity witness instantiating the full pipeline (Theorems 4.2–4.7) on `(b, Ttilde,
+β, μ, ϑ) = (1, 4, 1 / 4, 1 / 4, 1 / 6)` with a nonzero classical solution `Vs`, strictly distinct
+noisy vs noiseless data `F ≠ Fs` (`0 < ‖F - Fs‖ < σ`), `Vmin ∈ admBall (ϑ * M) q₀ q₁`, and
+non-stationary initial iterate `V₀ ≠ Vmin`. -/
+theorem sar_convexification_joint_nonvacuity_witness :
+    let b : ℝ := 1
+    let Ttilde : ℝ := 4
+    let β : ℝ := 1 / 4
+    let μ : ℝ := 1 / 4
+    let ϑ : ℝ := 1 / 6
+    ∃ (hb : 0 < b) (hT4 : 4 * b ≤ Ttilde) (hβ0 : 0 < β) (hβ : β < 1 / 2)
+      (hμ0 : 0 < μ) (hμ : μ < 2 * β * b) (M : ℝ) (hM : 0 < M),
+      ϑ ∈ Ioo 0 (1 / 3) ∧
+      ∃ (q₀ q₁ q₀s q₁s : edgeLp(Ttilde)) (Vs F Fs : rectH(b, Ttilde, 4)),
+        let hT : 0 < Ttilde := by linarith
+        let hT_ge : 2 * b ≤ Ttilde := by linarith
+        Vs ≠ 0 ∧ F ≠ Fs ∧
+        Vs ∈ admBall hb hT M q₀s q₁s ∧
+        (∀ x ∈ rectOpens b Ttilde, nonlinearDiffOp hb hT Vs x = 0) ∧
+        ∃ σ ∈ Ioo (0 : ℝ) (min (accuracyExpThreshold hb hT β μ M) (M - ‖Vs‖)),
+          0 < ‖F - Fs‖ ∧ ‖F - Fs‖ < σ ∧
+          F ∈ admBall hb hT M q₀ q₁ ∧ Fs ∈ admBall hb hT M q₀s q₁s ∧
+          let lam := sigmaLam b β μ σ
+          let γ := sigmaGamma b Ttilde β μ σ
+          ∃ (hlam : strictConvexityThreshold hb hT M β ≤ lam)
+            (hγ : γ ∈ Ico (2 * Real.exp (-lam * β * Ttilde)) 1)
+            (hne : (admClosedBall hb hT M q₀ q₁).Nonempty),
+            let Vmin := tikhonovMinimizer hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hne
+            Vmin ∈ admBall hb hT (ϑ * M) q₀ q₁ ∧
+            ∃ kappa0 ∈ Ioo (0 : ℝ) 1,
+              ∀ ⦃kappa : ℝ⦄, kappa ∈ Ioo 0 kappa0 →
+                ∃ θ ∈ Ioo (0 : ℝ) 1, ∃ V₀ ∈ admBall hb hT (ϑ * M) q₀ q₁,
+                V₀ ≠ Vmin ∧
+                ∀ n : ℕ,
+                  let Vn := gradDescentSeq hb hT β lam γ kappa V₀ n
+                  Vn ∈ admBall hb hT M q₀ q₁ ∧
+                  ‖WkpHilbert.restrictCLM (triangleOpens_le_rectOpens hβ0 hβ hμ0 hT_ge) 1
+                      (shCast(1, 4) (Vs - Vn))‖ +
+                    ‖restrictEdgeLpCLM (c := 2 * β * b - μ) (b := b)
+                        (by dsimp only [b, β, μ]; norm_num)
+                        (recoveredPotential hb hT Vs - recoveredPotential hb hT Vn)‖ ≤
+                      2 * accuracyConst hb hT β μ M * σ ^ accuracyExponent b Ttilde β μ +
+                        4 * (Real.sqrt (Ttilde⁻¹ + 1) + 1 / 4) * θ ^ n * ‖Vmin - V₀‖ := by
+  have hb : (0 : ℝ) < 1 := by norm_num
+  have hT : (0 : ℝ) < 4 := by norm_num
+  have hT4 : 4 * (1 : ℝ) ≤ 4 := by norm_num
+  have hT_ge : 2 * (1 : ℝ) ≤ 4 := by norm_num
+  have hβ0 : (0 : ℝ) < 1 / 4 := by norm_num
+  have hβ : (1 / 4 : ℝ) < 1 / 2 := by norm_num
+  have hμ0 : (0 : ℝ) < 1 / 4 := by norm_num
+  have hμ : (1 / 4 : ℝ) < 2 * (1 / 4) * 1 := by norm_num
+  have hϑ : (1 / 6 : ℝ) ∈ Ioo (0 : ℝ) (1 / 3) := ⟨by norm_num, by norm_num⟩
+  let V_unit : rectH(1, 4, 4) := ofRectSmooth 1 4 4 witnessSolFun contDiff_witnessSolFun
+  have hV_unit_ne0 : V_unit ≠ 0 := by
+    refine ofRectSmooth_ne_zero_of_ball contDiff_witnessSolFun (x₀ := planePt (1 / 2) 2)
+      (r := 1 / 4) (by norm_num)
+      (fun _ hx ↦ mem_ball_planePt_rectOpens (by norm_num) ⟨by norm_num, by norm_num⟩
+        ⟨by norm_num, by norm_num⟩ hx)
+      fun x hx ↦ ?_
+    have h2 := (mem_ball_planePt_coords (by norm_num) hx).2
+    rw [abs_lt] at h2
+    change (WithLp.ofLp x).2 ≠ 0
+    linarith
+  have hpy_Vunit : partialYCLM (rectOpens 1 4) 3 V_unit = 0 := by
+    have hp := partialYCLM_ofRectSmooth 1 4 3 witnessSolFun contDiff_witnessSolFun
+    have hsm0 : ofRectSmooth 1 4 3 (fun x ↦ fderiv ℝ witnessSolFun x eY)
+        (((contDiff_infty_iff_fderiv.1 contDiff_witnessSolFun).2).clm_apply contDiff_const) =
+        ofRectSmooth 1 4 3 (fun _ : Plane2 ↦ (0 : ℝ)) contDiff_const := by
+      apply WkpHilbert.valueCLM_injective (rectOpens 1 4) 3
+      apply Lp.ext
+      filter_upwards [value_ofRectSmooth_ae 1 4 3 _ _,
+        value_ofRectSmooth_ae 1 4 3 (fun _ : Plane2 ↦ (0 : ℝ)) contDiff_const] with x hx1 hx2
+      rw [hx1, hx2, fderiv_witnessSolFun_eY]
+    dsimp only [V_unit]
+    rw [hp, hsm0, ofRectSmooth_zero 3]
+  have hpde_scale : ∀ (r : ℝ) (x : Plane2), x ∈ rectOpens 1 4 →
+      nonlinearDiffOp hb hT (r • V_unit) x = 0 := fun r x hx ↦ by
+    have hz := subset_closure hx
+    have hpy_r : partialYCLM (rectOpens 1 4) 3 (r • V_unit) = 0 := by
+      rw [map_smul, hpy_Vunit, smul_zero]
+    have hyy_r : h4EvalYYCLM hb hT (r • V_unit) ⟨x, hz⟩ = 0 := by
+      rw [h4EvalYYCLM_def, ContinuousLinearMap.comp_apply, partialYYCLM_apply, hpy_r, map_zero,
+        map_zero]; rfl
+    have hyt_r : h4EvalYTCLM hb hT (r • V_unit) ⟨x, hz⟩ = 0 := by
+      rw [h4EvalYTCLM_def, ContinuousLinearMap.comp_apply, partialYTCLM_apply, hpy_r, map_zero,
+        map_zero]; rfl
+    have hy_r : h4EvalYCLM hb hT (r • V_unit) (bottomClosurePt hb hT ⟨x, hz⟩) = 0 := by
+      rw [h4EvalYCLM_def, ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, hpy_r,
+        map_zero, map_zero]; rfl
+    rw [nonlinearDiffOp_of_mem hb hT (r • V_unit) hz, nonlinearDiffOpOnClosure_def,
+      hyy_r, hyt_r, hy_r]
+    ring
+  have hright_scale : ∀ (r : ℝ),
+      traceRightCLM hb hT (shCast(1, 3) (partialYCLM (rectOpens 1 4) 3 (r • V_unit))) = 0 :=
+    fun r ↦ by rw [map_smul, hpy_Vunit, smul_zero, map_zero, map_zero]
+  let h₀ : rectH(1, 4, 4) := ofRectSmooth 1 4 4 witnessTestFun contDiff_witnessTestFun
+  have hh₀_ne0 : h₀ ≠ 0 := by
+    refine ofRectSmooth_ne_zero_of_ball contDiff_witnessTestFun (x₀ := planePt (1 / 2) 2)
+      (r := 1 / 4) (by norm_num)
+      (fun _ hx ↦ mem_ball_planePt_rectOpens (by norm_num) ⟨by norm_num, by norm_num⟩
+        ⟨by norm_num, by norm_num⟩ hx)
+      fun x hx ↦ ?_
+    have h1 := (mem_ball_planePt_coords (by norm_num) hx).1
+    rw [abs_lt] at h1
+    change (WithLp.ofLp x).1 ^ 2 * (1 - (WithLp.ofLp x).1) ^ 2 ≠ 0
+    exact mul_ne_zero (pow_ne_zero 2 (by linarith)) (pow_ne_zero 2 (by linarith))
+  have hh₀_mem : h₀ ∈ h04Submodule hb hT := by
+    rw [mem_h04Submodule_iff, mem_h02Submodule_iff]
+    have hc14 : WkpHilbert.castOrderLECLM (by decide : 1 ≤ 2) (shCast(2, 4) h₀) =
+        shCast(1, 4) h₀ := by
+      simpa [ContinuousLinearMap.comp_apply] using congrArg (fun T ↦ T h₀)
+        (WkpHilbert.castOrderLECLM_trans (Ω := rectOpens 1 4)
+          (by decide : 1 ≤ 2) (by decide : 2 ≤ 4))
+    have hc41 : shCast(1, 4) h₀ = ofRectContDiffOn 1 4 1 witnessTestFun
+        ((contDiff_witnessTestFun.of_le (by simp)).contDiffOn) := by
+      apply WkpHilbert.valueCLM_injective (rectOpens 1 4) 1
+      rw [WkpHilbert.valueCLM_castOrderLECLM]
+      exact Lp.ext ((value_ofRectSmooth_ae 1 4 4 _ _).trans
+        (value_ofRectContDiffOn_ae 1 4 1 _ _).symm)
+    have hpy2 : partialYCLM (rectOpens 1 4) 1 (shCast(2, 4) h₀) =
+        ofRectContDiffOn 1 4 1 witnessTestFunDy
+          ((contDiff_witnessTestFunDy.of_le (by simp)).contDiffOn) := by
+      have hc24 : shCast(2, 4) h₀ = ofRectContDiffOn 1 4 2 witnessTestFun
+          ((contDiff_witnessTestFun.of_le (by simp)).contDiffOn) := by
+        apply WkpHilbert.valueCLM_injective (rectOpens 1 4) 2
+        rw [WkpHilbert.valueCLM_castOrderLECLM]
+        exact Lp.ext ((value_ofRectSmooth_ae 1 4 4 _ _).trans
+          (value_ofRectContDiffOn_ae 1 4 2 _ _).symm)
+      rw [hc24]
+      exact partialYCLM_ofRectContDiffOn 1 4 1 _ _
+        (fun x _ ↦ hasLineDerivAt_witnessTestFun_eY x)
+    refine ⟨?_, ?_, ?_⟩
+    · rw [hc14, hc41]; apply Lp.ext
+      filter_upwards [traceLeftCLM_ofRectContDiffOn_ae hb hT _, Lp.coeFn_zero ℝ 2 _] with t ht hz
+      rw [ht, hz]; change (witnessFstCLM (planePt 0 t)) ^ 2 * _ = 0
+      simp [witnessFstCLM]
+    · rw [hpy2]; apply Lp.ext
+      filter_upwards [traceLeftCLM_ofRectContDiffOn_ae hb hT _, Lp.coeFn_zero ℝ 2 _] with t ht hz
+      rw [ht, hz]; change 2 * witnessFstCLM (planePt 0 t) * _ * _ = 0
+      simp [witnessFstCLM]
+    · rw [hpy2]; apply Lp.ext
+      filter_upwards [traceRightCLM_ofRectContDiffOn_ae hb hT _, Lp.coeFn_zero ℝ 2 _] with t ht hz
+      rw [ht, hz]; change 2 * witnessFstCLM (planePt 1 t) * _ * _ = 0
+      simp [witnessFstCLM]
+  let M : ℝ := 10 * (‖V_unit‖ + 1)
+  have hM : 0 < M := by positivity
+  let Vs : rectH(1, 4, 4) := (1 : ℝ) • V_unit
+  let Fs : rectH(1, 4, 4) := Vs
+  have hVs_eq : Vs = V_unit := one_smul ℝ V_unit
+  let σ₀ : ℝ := min (accuracyExpThreshold hb hT (1 / 4) (1 / 4) M) (M - ‖Vs‖)
+  have hVs_lt_M : ‖Vs‖ < M := by dsimp only [M]; rw [hVs_eq]; linarith [norm_nonneg V_unit]
+  have hσ₀_pos : 0 < σ₀ := lt_min (accuracyExpThreshold_pos hb hT (1 / 4) (1 / 4) M)
+    (sub_pos.2 hVs_lt_M)
+  let σ : ℝ := σ₀ / 2
+  have hσ_mem : σ ∈ Ioo 0 σ₀ := ⟨half_pos hσ₀_pos, half_lt_self hσ₀_pos⟩
+  have hσ_lt_half : σ < 1 / 2 := by
+    have hle1 : σ₀ ≤ 1 / 2 := (min_le_left _ _).trans
+      (accuracyExpThreshold_le_half hb hT (1 / 4) (1 / 4) M)
+    linarith [hσ_mem.2]
+  let δ : ℝ := σ / (2 * (‖V_unit‖ + 1))
+  have hδ_pos : 0 < δ := by positivity
+  have hδ_lt : δ < 1 / 4 := by
+    have hden : (2 : ℝ) ≤ 2 * (‖V_unit‖ + 1) := by linarith [norm_nonneg V_unit]
+    have hdiv1 : σ / (2 * (‖V_unit‖ + 1)) ≤ σ / 2 :=
+      div_le_div_of_nonneg_left hσ_mem.1.le (by norm_num) hden
+    linarith
+  let F : rectH(1, 4, 4) := (1 + δ) • V_unit
+  let q₀s : edgeLp((4 : ℝ)) := traceLeftCLM hb hT (shCast(1, 4) Vs)
+  let q₁s : edgeLp((4 : ℝ)) :=
+    traceLeftCLM hb hT (shCast(1, 3) (partialYCLM (rectOpens 1 4) 3 Vs))
+  let q₀ : edgeLp((4 : ℝ)) := traceLeftCLM hb hT (shCast(1, 4) F)
+  let q₁ : edgeLp((4 : ℝ)) :=
+    traceLeftCLM hb hT (shCast(1, 3) (partialYCLM (rectOpens 1 4) 3 F))
+  have hF_norm_ϑ : ‖F‖ < (1 / 6 : ℝ) * M := by
+    have hFn : ‖F‖ = (1 + δ) * ‖V_unit‖ := by
+      dsimp only [F]; rw [norm_smul, Real.norm_of_nonneg (by linarith)]
+    rw [hFn]; dsimp only [M]; nlinarith [norm_nonneg V_unit]
+  have hVs_ball : Vs ∈ admBall hb hT M q₀s q₁s :=
+    (mem_admBall_iff hb hT M q₀s q₁s).2 ⟨rfl, rfl, hright_scale 1, hVs_lt_M⟩
+  have hFs_ball : Fs ∈ admBall hb hT M q₀s q₁s := hVs_ball
+  have hF_ball_ϑ : F ∈ admBall hb hT ((1 / 6 : ℝ) * M) q₀ q₁ :=
+    (mem_admBall_iff hb hT ((1 / 6 : ℝ) * M) q₀ q₁).2 ⟨rfl, rfl, hright_scale (1 + δ), hF_norm_ϑ⟩
+  have hF_ball : F ∈ admBall hb hT M q₀ q₁ :=
+    admBall_mono_radius hb hT (by nlinarith : (1 / 6 : ℝ) * M ≤ M) q₀ q₁ hF_ball_ϑ
+  have hdiff_F : F - Fs = δ • V_unit := by
+    dsimp only [F, Fs, Vs]; rw [add_smul, one_smul]; abel
+  have hdist_pos : 0 < ‖F - Fs‖ := by
+    rw [hdiff_F, norm_smul, Real.norm_of_nonneg hδ_pos.le]
+    exact mul_pos hδ_pos (norm_pos_iff.2 hV_unit_ne0)
+  have hF_ne_Fs : F ≠ Fs := sub_ne_zero.1 (norm_pos_iff.1 hdist_pos)
+  have hdist_lt : ‖F - Fs‖ < σ := by
+    rw [hdiff_F, norm_smul, Real.norm_of_nonneg hδ_pos.le]
+    have hrat : ‖V_unit‖ / (2 * (‖V_unit‖ + 1)) < 1 := by
+      rw [div_lt_one (by positivity)]; linarith [norm_nonneg V_unit]
+    calc δ * ‖V_unit‖ = σ * (‖V_unit‖ / (2 * (‖V_unit‖ + 1))) := by dsimp only [δ]; ring
+      _ < σ * 1 := mul_lt_mul_of_pos_left hrat hσ_mem.1
+      _ = σ := mul_one σ
+  have hσ_exp : σ ∈ Ioo 0 (accuracyExpThreshold hb hT (1 / 4) (1 / 4) M) :=
+    ⟨hσ_mem.1, hσ_mem.2.trans_le (min_le_left _ _)⟩
+  have hlam₂ := strictConvexityThreshold_lt_sigmaLam_of_mem_Ioo hb hT hμ hσ_exp
+  have hlam : strictConvexityThreshold hb hT M (1 / 4) ≤ sigmaLam 1 (1 / 4) (1 / 4) σ :=
+    (strictConvexityThreshold_mono_radius hb hT hβ0 hβ (by linarith : M ≤ 3 * M)).trans hlam₂.le
+  have hγ : sigmaGamma 1 4 (1 / 4) (1 / 4) σ ∈
+      Ico (2 * Real.exp (-sigmaLam 1 (1 / 4) (1 / 4) σ * (1 / 4) * 4)) 1 :=
+    sigmaGamma_mem_Ico hb hT hβ0 hlam
+  have hne : (admClosedBall hb hT M q₀ q₁).Nonempty :=
+    ⟨F, admBall_subset_admClosedBall hb hT M q₀ q₁ hF_ball⟩
+  set lam := sigmaLam 1 (1 / 4) (1 / 4) σ
+  set γ := sigmaGamma 1 4 (1 / 4) (1 / 4) σ
+  set Vmin := tikhonovMinimizer hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hne
+  have hγ_pos : 0 < γ := lt_of_lt_of_le (by positivity) hγ.1
+  have hVmin_le_F : ‖Vmin‖ ≤ ‖F‖ :=
+    norm_tikhonovMinimizer_le_of_pde hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hF_ball
+      (hpde_scale (1 + δ)) hne
+  have hVmin_mem := tikhonovMinimizer_mem hb hT hT_ge hβ0 hβ hμ0 hμ hM hlam hγ hne
+  have hVmin_tr := (mem_admClosedBall_iff hb hT M q₀ q₁).1 hVmin_mem
+  have hVmin_int : Vmin ∈ admBall hb hT ((1 / 6 : ℝ) * M) q₀ q₁ :=
+    (mem_admBall_iff hb hT ((1 / 6 : ℝ) * M) q₀ q₁).2
+      ⟨hVmin_tr.1, hVmin_tr.2.1, hVmin_tr.2.2.1, hVmin_le_F.trans_lt hF_norm_ϑ⟩
+  have hF_cl := admBall_subset_admClosedBall hb hT ((1 / 6 : ℝ) * M) q₀ q₁ hF_ball_ϑ
+  let ε₀ : ℝ := ((1 / 6 : ℝ) * M - ‖F‖) / (2 * (‖h₀‖ + 1))
+  have hε₀_pos : 0 < ε₀ := by positivity
+  let V₀_alt : rectH(1, 4, 4) := F + ε₀ • h₀
+  have hV₀_alt_norm : ‖V₀_alt‖ < (1 / 6 : ℝ) * M := by
+    have hsm : ‖ε₀ • h₀‖ < ((1 / 6 : ℝ) * M - ‖F‖) / 2 := by
+      rw [norm_smul, Real.norm_of_nonneg hε₀_pos.le]
+      have hrat : ‖h₀‖ / (2 * (‖h₀‖ + 1)) < 1 / 2 := by
+        rw [div_lt_div_iff₀ (by positivity) (by norm_num)]; linarith [norm_nonneg h₀]
+      calc ε₀ * ‖h₀‖ = ((1 / 6 : ℝ) * M - ‖F‖) * (‖h₀‖ / (2 * (‖h₀‖ + 1))) := by
+            dsimp only [ε₀]; ring
+        _ < ((1 / 6 : ℝ) * M - ‖F‖) * (1 / 2) :=
+            mul_lt_mul_of_pos_left hrat (sub_pos.2 hF_norm_ϑ)
+        _ = ((1 / 6 : ℝ) * M - ‖F‖) / 2 := by ring
+    exact (norm_add_le F (ε₀ • h₀)).trans_lt (by linarith)
+  have hV₀_alt_ball : V₀_alt ∈ admBall hb hT ((1 / 6 : ℝ) * M) q₀ q₁ :=
+    add_mem_admBall_of_mem_h04Submodule hb hT hF_cl ((h04Submodule hb hT).smul_mem ε₀ hh₀_mem)
+      hV₀_alt_norm
+  have hV₀_alt_ne_F : V₀_alt ≠ F := by
+    intro heq
+    have hs : ε₀ • h₀ = 0 := by
+      have : V₀_alt - F = 0 := sub_eq_zero.2 heq
+      simpa [V₀_alt] using this
+    exact hh₀_ne0 ((smul_eq_zero.1 hs).resolve_left hε₀_pos.ne')
+  classical
+  let V₀ : rectH(1, 4, 4) := if Vmin = F then V₀_alt else F
+  have hV₀_ball : V₀ ∈ admBall hb hT ((1 / 6 : ℝ) * M) q₀ q₁ := by
+    dsimp only [V₀]; split_ifs
+    · exact hV₀_alt_ball
+    · exact hF_ball_ϑ
+  have hV₀_ne : V₀ ≠ Vmin := by
+    dsimp only [V₀]; split_ifs with hVF
+    · exact hVF ▸ hV₀_alt_ne_F
+    · exact Ne.symm hVF
+  have hacc := tikhonovMinimizer_accuracy_estimate_explicit hb hT hT4 hβ0 hβ hμ0 hμ hM
+    hF_ball hFs_ball hVs_ball (hpde_scale 1) hσ_mem hdist_lt
+  refine ⟨hb, hT4, hβ0, hβ, hμ0, hμ, M, hM, hϑ, q₀, q₁, q₀s, q₁s, Vs, F, Fs,
+    hVs_eq.symm ▸ hV_unit_ne0, hF_ne_Fs, hVs_ball, hpde_scale 1, σ, hσ_mem, hdist_pos,
+    hdist_lt, hF_ball, hFs_ball, hlam, hγ, hne, hVmin_int,
+    gradDescentStepThreshold hb hT (1 / 4) lam γ M,
+    gradDescentStepThreshold_mem_Ioo hb hT hγ_pos hM, fun kappa hκ ↦ ?_⟩
+  refine ⟨gradDescentContractionFactor hb hT (1 / 4) lam γ M kappa,
+    gradDescentContractionFactor_mem_Ioo hb hT hγ_pos hM hκ, V₀, hV₀_ball, hV₀_ne, fun n ↦ ?_⟩
+  have hgd := global_gradient_descent_convergence_explicit hb hT hT_ge hβ0 hβ hμ0 hμ hM hϑ
+    hlam hγ hκ hne hVmin_int hV₀_ball n
+  exact ⟨hgd.1, gradDescent_accuracy_combine hb hT hT_ge hβ0 hβ hμ0 n hacc.1 hacc.2 hgd.2⟩
+
+end Papers.arxiv_2103_10431

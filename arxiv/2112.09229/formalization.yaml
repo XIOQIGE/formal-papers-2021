@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2112.09229"
+  description: "Lean 4 formalization of \"Generation of Wheel Lockup Attacks on Nonlinear Dynamics of Vehicle Traction\" (arXiv:2112.09229)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Generation of Wheel Lockup Attacks on Nonlinear Dynamics of Vehicle Traction"
+    authors:
+      - "Alireza Mohammadi"
+      - "Hafiz Malik"
+      - "Masoud Abbaszadeh"
+    id: "https://arxiv.org/abs/2112.09229"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2112.09229"
+    source_category: "arxiv"
+    arxiv: "2112.09229"
+    arxiv_version: "v2"
+    submitted_date: "2021-12-16"
+    updated_date: "2022-01-05"
+    note: "source_tarball_sha256=93178223ea1c2421450ebe9dc68d93395837bf7eef9089e67aa4cc1caf9dc967"
+
+classification:
+  arxiv:
+    - "eess.SY"
+    - "cs.SY"
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

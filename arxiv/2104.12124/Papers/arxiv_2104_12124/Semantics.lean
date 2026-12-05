@@ -1,0 +1,1353 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Melissa Antonelli, Ugo Dal Lago, Paolo
+   Pistone, "On Measure Quantifiers in First-Order Arithmetic (Long Version)", arXiv:2104.12124
+   (v1), https://arxiv.org/abs/2104.12124. Original paper copyright (c) 2021 the author(s),
+   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
+   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original authors is implied. See README.md.
+-/
+
+public import PaperLib.Computability.AlgorithmicRandomness.Basic
+
+/-!
+# Measure-Quantified Peano Arithmetic: Syntax, Semantics, and Measure Properties
+
+This module formalizes Section 2 (`Semantics.tex`) of Antonelli, Dal Lago, and Pistone,
+*On Measure Quantifiers in First-Order Arithmetic (Long Version)* (`arXiv:2104.12124v1`):
+
+- **Standard probabilistic model**: Cantor space `ℕ → Bool`, finite-word $n$-cylinders
+  `wordCylinderOfFinset`, single-bit thin cylinders `bitCylinder` and `flipSet`, and the fair-coin
+  product probability measure `Computability.fairCoinMeasure`.
+- **Syntax of `MQPA`**: first-order arithmetic terms `Term`, formulas `Formula` with `FLIP(t)` and
+  measure quantifiers `C^{t/s} F` and `D^{t/s} F`, syntactic hierarchy predicates
+  (`IsArithmeticFormula`, `IsQuantifierFree`, `IsDelta0Formula`, `IsMeasureQuantifierFree`,
+  `IsSigma10Formula`, `IsSigma10QFFormula`), free variables, and capture-free closed-term
+  substitution (`substTerm`, `substFormula`, `substNumerals`).
+- **Quantitative semantics**: environments `Env`, term evaluation `evalTerm`, measurable formula
+  evaluation `evalFormula` (`measurableSet_evalFormula`), definability of every $n$-cylinder in
+  `MQPA` (`exists_formula_evalFormula_eq_wordCylinderOfFinset`), validity `Valid`, and logical
+  equivalence `LogEquiv`.
+- **Inter-definability and Example 1**: equivalence `C^{t/s} F ≡ ¬ D^{t/s} F`
+  (`box_logEquiv_neg_dia`) and validity of `C^{1/1} ∃ x. FLIP(x)` (`valid_example1`).
+  (Pure-arithmetic $\beta$-coding and Example 2 are formalized in `ArithmeticCoding.lean`.)
+
+## Main declarations
+
+- `Papers.arxiv_2104_12124.CantorSpace`, `Papers.arxiv_2104_12124.wordCylinderOfFinset`,
+  `Papers.arxiv_2104_12124.bitCylinder`, `Papers.arxiv_2104_12124.flipSet`: Cantor space and
+  cylinder events with exact fair-coin measure formulas.
+- `Papers.arxiv_2104_12124.Term`, `Papers.arxiv_2104_12124.Formula`,
+  `Papers.arxiv_2104_12124.numeral`, `Papers.arxiv_2104_12124.IsArithmeticFormula`,
+  `Papers.arxiv_2104_12124.IsQuantifierFree`, `Papers.arxiv_2104_12124.IsDelta0Formula`,
+  `Papers.arxiv_2104_12124.IsMeasureQuantifierFree`,
+  `Papers.arxiv_2104_12124.IsSigma10Formula`, `Papers.arxiv_2104_12124.IsSigma10QFFormula`:
+  the syntax of `MQPA` terms, formulas, and syntactic fragments.
+- `Papers.arxiv_2104_12124.Env`, `Papers.arxiv_2104_12124.evalTerm`,
+  `Papers.arxiv_2104_12124.evalFormula`, `Papers.arxiv_2104_12124.measurableSet_evalFormula`,
+  `Papers.arxiv_2104_12124.exists_formula_evalFormula_eq_wordCylinderOfFinset`:
+  quantitative semantics, measurability, and cylinder definability.
+- `Papers.arxiv_2104_12124.Valid`, `Papers.arxiv_2104_12124.LogEquiv`,
+  `Papers.arxiv_2104_12124.box_logEquiv_neg_dia`, `Papers.arxiv_2104_12124.valid_example1`:
+  validity, logical equivalence, quantifier duality, and Example 1.
+
+## Source correspondence
+
+Corresponds to `Semantics.tex` (`arXiv:2104.12124v1`):
+
+- Preliminaries (`Semantics.tex`, lines 9–49): `CantorSpace`, `wordCylinderOfFinset`,
+  `fairCoinMeasure_wordCylinderOfFinset`, `bitCylinder`, `flipSet`, `fairCoinMeasure_bitCylinder`,
+  `fairCoinMeasure_flipSet`, `bitCylinder_eq_biUnion_wordsOfLength`.
+- Definition 1 (`Terms and Formulas of MQPA`, `Semantics.tex`, lines 69–81): `Term`, `Formula`.
+- Definition 2 (`Semantics for Terms of MQPA`, `Semantics.tex`, lines 93–117): `Env`, `envUpdate`,
+  `evalTerm`.
+- Definition 3 (`Semantics for Formulas of MQPA`, ``, `Semantics.tex`, lines
+  125–161): `evalFormula`, `measurableSet_evalFormula`,
+  `exists_formula_evalFormula_eq_wordCylinderOfFinset`.
+- Definition 4 (`Validity and Logical Equivalence`, `Semantics.tex`, lines 173–177): `Valid`,
+  `LogEquiv`.
+- Lemma 1 (`Semantics.tex`, lines 188–208): `box_logEquiv_neg_dia`.
+- Example 1 (`Semantics.tex`, lines 212–214): `example1Formula`, `valid_example1`.
+
+## Formalization notes
+
+None in this module (see `ArithmeticCoding.lean` and `Papers/arxiv_2104_12124/README.md`
+`## Formalization Notes` for Example 2).
+-/
+
+public section
+
+namespace Papers.arxiv_2104_12124
+
+open scoped ENNReal
+
+section MeasurePreliminaries
+
+/-- Infinite binary Cantor space `ℕ → Bool`, serving as the sample space of `MQPA`. -/
+abbrev CantorSpace : Type := ℕ → Bool
+
+/-- Finite-word $n$-cylinder `⋃ s ∈ X, PiNat.wordCylinder s` generated by
+`X : Finset (List Bool)`. -/
+def wordCylinderOfFinset (X : Finset (List Bool)) : Set CantorSpace :=
+  ⋃ s ∈ X, PiNat.wordCylinder s
+
+/-- Definitional characterization of `wordCylinderOfFinset`. -/
+lemma wordCylinderOfFinset_def (X : Finset (List Bool)) :
+    wordCylinderOfFinset X = ⋃ s ∈ X, PiNat.wordCylinder s := by rfl
+
+/-- Membership in `wordCylinderOfFinset X` holds iff `ω` extends some word `s ∈ X`. -/
+@[simp, grind =] lemma mem_wordCylinderOfFinset_iff {X : Finset (List Bool)} {ω : CantorSpace} :
+    ω ∈ wordCylinderOfFinset X ↔ ∃ s ∈ X, ω ∈ PiNat.wordCylinder s := by
+  simp [wordCylinderOfFinset]
+
+/-- Every finite-word cylinder union `wordCylinderOfFinset X` is measurable in Cantor space. -/
+lemma measurableSet_wordCylinderOfFinset (X : Finset (List Bool)) :
+    MeasurableSet (wordCylinderOfFinset X) :=
+  MeasurableSet.biUnion X.countable_toSet fun s _ ↦ PiNat.measurableSet_wordCylinder s
+
+/-- An $n$-cylinder generated by `X : Finset (List Bool)` of length-`n` words has fair-coin
+measure `X.card * 2⁻¹ ^ n`. -/
+theorem fairCoinMeasure_wordCylinderOfFinset {n : ℕ} {X : Finset (List Bool)}
+    (hX : ∀ s ∈ X, s.length = n) :
+    Computability.fairCoinMeasure (wordCylinderOfFinset X) =
+      (X.card : ℝ≥0∞) * (2 : ℝ≥0∞)⁻¹ ^ n := by
+  have hpf : InformationTheory.IsPrefixFree (X : Set (List Bool)) :=
+    InformationTheory.IsPrefixFree.of_length_eq n fun s hs ↦ hX s hs
+  have hunion : wordCylinderOfFinset X = ⋃ s ∈ (X : Set (List Bool)), PiNat.wordCylinder s :=
+    rfl
+  rw [hunion, Computability.fairCoinMeasure_biUnion_of_isPrefixFree hpf]
+  have htsum : (∑' s : (X : Set (List Bool)), (2 : ℝ≥0∞)⁻¹ ^ s.1.length) =
+      ∑' _s : (X : Set (List Bool)), (2 : ℝ≥0∞)⁻¹ ^ n := by
+    refine tsum_congr fun s ↦ ?_
+    rw [hX s.1 s.2]
+  rw [htsum, tsum_fintype]
+  simp [nsmul_eq_mul]
+
+/-- Thin cylinder `{ω : CantorSpace | ω n = b}` fixing the `n`-th bit to `b : Bool`. -/
+def bitCylinder (n : ℕ) (b : Bool) : Set CantorSpace :=
+  {ω : CantorSpace | ω n = b}
+
+/-- Thin cylinder `flipSet n = {ω : CantorSpace | ω n = true}` interpreting `FLIP(n)`. -/
+def flipSet (n : ℕ) : Set CantorSpace :=
+  bitCylinder n true
+
+/-- Membership characterization for `bitCylinder n b`. -/
+@[simp, grind =] lemma mem_bitCylinder_iff {n : ℕ} {b : Bool} {ω : CantorSpace} :
+    ω ∈ bitCylinder n b ↔ ω n = b := Iff.rfl
+
+/-- Membership characterization for `flipSet n`. -/
+@[simp, grind =] lemma mem_flipSet_iff {n : ℕ} {ω : CantorSpace} :
+    ω ∈ flipSet n ↔ ω n = true := Iff.rfl
+
+/-- `bitCylinder n b` is the single-coordinate cylinder `Set.pi {n} (fun _ ↦ {b})`. -/
+lemma bitCylinder_eq_setPi (n : ℕ) (b : Bool) :
+    bitCylinder n b = Set.pi ({n} : Set ℕ) (fun _ ↦ {b}) := by
+  ext ω; simp
+
+/-- Every thin cylinder `bitCylinder n b` is measurable in Cantor space. -/
+lemma measurableSet_bitCylinder (n : ℕ) (b : Bool) : MeasurableSet (bitCylinder n b) := by
+  rw [bitCylinder_eq_setPi]
+  exact MeasurableSet.pi (Set.to_countable _) fun _ _ ↦ MeasurableSet.of_discrete
+
+/-- Every thin cylinder `flipSet n` is measurable in Cantor space. -/
+lemma measurableSet_flipSet (n : ℕ) : MeasurableSet (flipSet n) :=
+  measurableSet_bitCylinder n true
+
+/-- Each thin cylinder `bitCylinder n b` has fair-coin measure `2⁻¹`. -/
+@[simp] theorem fairCoinMeasure_bitCylinder (n : ℕ) (b : Bool) :
+    Computability.fairCoinMeasure (bitCylinder n b) = (2 : ℝ≥0∞)⁻¹ := by
+  have hpi : bitCylinder n b = Set.pi (({n} : Finset ℕ) : Set ℕ) (fun _ ↦ {b}) := by
+    ext ω; simp
+  rw [hpi, Computability.fairCoinMeasure_def, MeasureTheory.Measure.infinitePi_pi]
+  · simp
+  · exact fun _ _ ↦ MeasurableSet.of_discrete
+
+/-- Each thin cylinder `flipSet n` has fair-coin measure `2⁻¹`. -/
+@[simp] theorem fairCoinMeasure_flipSet (n : ℕ) :
+    Computability.fairCoinMeasure (flipSet n) = (2 : ℝ≥0∞)⁻¹ :=
+  fairCoinMeasure_bitCylinder n true
+
+/-- Each thin cylinder `flipSet n` has real fair-coin measure `1 / 2`. -/
+@[simp] theorem fairCoinMeasure_real_flipSet (n : ℕ) :
+    Computability.fairCoinMeasure.real (flipSet n) = 1 / 2 := by
+  rw [MeasureTheory.measureReal_def, fairCoinMeasure_flipSet, ENNReal.toReal_inv,
+    ENNReal.toReal_ofNat, one_div]
+
+/-- `bitCylinder n b` decomposes as the union of word cylinders `s ++ [b]` over all `s` of length
+`n`, matching $\mathsf{C}_{X_n^b}$. -/
+theorem bitCylinder_eq_biUnion_wordsOfLength (n : ℕ) (b : Bool) :
+    bitCylinder n b = ⋃ s ∈ Computability.wordsOfLength n, PiNat.wordCylinder (s ++ [b]) := by
+  ext ω
+  simp only [mem_bitCylinder_iff, Set.mem_iUnion, exists_prop, Computability.mem_wordsOfLength,
+    Computability.mem_wordCylinder_iff_prefixWord, List.length_append, List.length_singleton]
+  refine ⟨fun h ↦ ⟨Computability.prefixWord ω n, Computability.length_prefixWord ω n, ?_⟩,
+    fun ⟨s, hs, heq⟩ ↦ ?_⟩
+  · simp [Computability.prefixWord_succ, h]
+  · subst hs
+    have hget := congr_arg (fun l : List Bool ↦ l[s.length]?) heq
+    have hlt : s.length < (Computability.prefixWord ω (s.length + 1)).length := by
+      rw [Computability.length_prefixWord]; exact Nat.lt_succ_self s.length
+    rw [List.getElem?_eq_getElem hlt, Computability.getElem_prefixWord,
+      List.getElem?_append_right le_rfl, Nat.sub_self] at hget
+    simpa using hget
+
+/-- The intersection of thin cylinders `{ω | ∀ i < n, ω i = true}` equals the word cylinder of
+`List.replicate n true`. -/
+theorem iInter_lt_flipSet_eq_wordCylinder (n : ℕ) :
+    (⋂ i : ℕ, ⋂ (_ : i < n), flipSet i) = PiNat.wordCylinder (List.replicate n true) := by
+  ext ω
+  simp only [Set.mem_iInter, mem_flipSet_iff, PiNat.mem_wordCylinder_iff, List.length_replicate,
+    List.getElem_replicate]
+
+/-- The probability that the first `n` random bits are all `true` is `2⁻¹ ^ n`. -/
+theorem fairCoinMeasure_iInter_lt_flipSet (n : ℕ) :
+    Computability.fairCoinMeasure (⋂ i : ℕ, ⋂ (_ : i < n), flipSet i) = (2 : ℝ≥0∞)⁻¹ ^ n := by
+  rw [iInter_lt_flipSet_eq_wordCylinder, Computability.fairCoinMeasure_wordCylinder,
+    List.length_replicate]
+
+/-- The real probability that the first `n` random bits are all `true` is `(1 / 2) ^ n`. -/
+theorem fairCoinMeasure_real_iInter_lt_flipSet (n : ℕ) :
+    Computability.fairCoinMeasure.real (⋂ i : ℕ, ⋂ (_ : i < n), flipSet i) = (1 / 2 : ℝ) ^ n := by
+  rw [MeasureTheory.measureReal_def, fairCoinMeasure_iInter_lt_flipSet, ENNReal.toReal_pow,
+    ENNReal.toReal_inv, ENNReal.toReal_ofNat, one_div]
+
+end MeasurePreliminaries
+
+section Syntax
+
+/-- First-order arithmetic terms of `MQPA`, generated from ground variables (`ℕ`), `0`, successor,
+addition, and multiplication. -/
+inductive Term : Type
+  /-- Ground variable `x ∈ ℕ`. -/
+  | var : ℕ → Term
+  /-- Constant zero `0`. -/
+  | zero : Term
+  /-- Successor `S(t)`. -/
+  | succ : Term → Term
+  /-- Addition `t + s`. -/
+  | add : Term → Term → Term
+  /-- Multiplication `t × s`. -/
+  | mul : Term → Term → Term
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Closed numeral term representing `n : ℕ`. -/
+def numeral : ℕ → Term
+  | 0 => .zero
+  | n + 1 => .succ (numeral n)
+
+@[simp] lemma numeral_zero : numeral 0 = .zero := by rfl
+@[simp] lemma numeral_succ (n : ℕ) : numeral (n + 1) = .succ (numeral n) := by rfl
+
+/-- Formulas of Measure-Quantified Peano Arithmetic (`MQPA`). -/
+inductive Formula : Type
+  /-- Random coin-flip predicate `FLIP(t)`. -/
+  | flip : Term → Formula
+  /-- Arithmetic equality `t = s`. -/
+  | eq : Term → Term → Formula
+  /-- Negation `¬ F`. -/
+  | neg : Formula → Formula
+  /-- Disjunction `F ∨ G`. -/
+  | or : Formula → Formula → Formula
+  /-- Conjunction `F ∧ G`. -/
+  | and : Formula → Formula → Formula
+  /-- First-order existential quantification `∃ x. F`. -/
+  | exists : ℕ → Formula → Formula
+  /-- First-order universal quantification `∀ x. F`. -/
+  | forall : ℕ → Formula → Formula
+  /-- Upper-threshold measure quantification `C^{t/s} F`. -/
+  | box : Term → Term → Formula → Formula
+  /-- Strict-lower-threshold measure quantification `D^{t/s} F`. -/
+  | dia : Term → Term → Formula → Formula
+  deriving DecidableEq, Repr, Inhabited
+
+namespace Formula
+
+/-- Material implication `F → G`, defined as `(¬ F) ∨ G`. -/
+def imp (F G : Formula) : Formula := .or (.neg F) G
+
+lemma imp_def (F G : Formula) : imp F G = .or (.neg F) G := by rfl
+
+/-- Logical biconditional `F ↔ G`, defined as `(F → G) ∧ (G → F)`. -/
+def iff (F G : Formula) : Formula := .and (imp F G) (imp G F)
+
+lemma iff_def (F G : Formula) : iff F G = .and (imp F G) (imp G F) := by rfl
+
+/-- Canonical truth formula `0 = 0`. -/
+def top : Formula := .eq .zero .zero
+
+lemma top_def : top = .eq .zero .zero := by rfl
+
+/-- Canonical falsity formula `¬ (0 = 0)`. -/
+def bot : Formula := .neg top
+
+lemma bot_def : bot = .neg top := by rfl
+
+/-- Order comparison `t ≤ s` expressed in Peano arithmetic as `∃ w. t + w = s`. -/
+def leTerm (t s : Term) (w : ℕ) : Formula := .exists w (.eq (.add t (.var w)) s)
+
+lemma leTerm_def (t s : Term) (w : ℕ) :
+    leTerm t s w = .exists w (.eq (.add t (.var w)) s) := by rfl
+
+/-- Strict order comparison `t < s` expressed in Peano arithmetic as `∃ w. t + S(w) = s`. -/
+def ltTerm (t s : Term) (w : ℕ) : Formula := .exists w (.eq (.add t (.succ (.var w))) s)
+
+lemma ltTerm_def (t s : Term) (w : ℕ) :
+    ltTerm t s w = .exists w (.eq (.add t (.succ (.var w))) s) := by rfl
+
+end Formula
+
+/-- Iterated first-order existential quantification `∃ x₁ … ∃ xₖ. F`. -/
+def existsMany : List ℕ → Formula → Formula
+  | [], F => F
+  | x :: xs, F => .exists x (existsMany xs F)
+
+@[simp] lemma existsMany_nil (F : Formula) : existsMany [] F = F := by rfl
+@[simp] lemma existsMany_cons (x : ℕ) (xs : List ℕ) (F : Formula) :
+    existsMany (x :: xs) F = .exists x (existsMany xs F) := by rfl
+
+/-- Predicate characterizing pure first-order arithmetic formulas (containing no `FLIP`, `C`, or
+`D` constructors). -/
+def IsArithmeticFormula : Formula → Prop
+  | .flip _ => False
+  | .eq _ _ => True
+  | .neg F => IsArithmeticFormula F
+  | .or F G => IsArithmeticFormula F ∧ IsArithmeticFormula G
+  | .and F G => IsArithmeticFormula F ∧ IsArithmeticFormula G
+  | .exists _ F => IsArithmeticFormula F
+  | .forall _ F => IsArithmeticFormula F
+  | .box _ _ _ => False
+  | .dia _ _ _ => False
+
+@[simp] lemma isArithmeticFormula_flip (t : Term) : ¬ IsArithmeticFormula (.flip t) := id
+@[simp] lemma isArithmeticFormula_eq (t s : Term) : IsArithmeticFormula (.eq t s) := trivial
+@[simp] lemma isArithmeticFormula_neg (F : Formula) :
+    IsArithmeticFormula (.neg F) ↔ IsArithmeticFormula F := Iff.rfl
+@[simp] lemma isArithmeticFormula_or (F G : Formula) :
+    IsArithmeticFormula (.or F G) ↔ IsArithmeticFormula F ∧ IsArithmeticFormula G := Iff.rfl
+@[simp] lemma isArithmeticFormula_and (F G : Formula) :
+    IsArithmeticFormula (.and F G) ↔ IsArithmeticFormula F ∧ IsArithmeticFormula G := Iff.rfl
+@[simp] lemma isArithmeticFormula_exists (x : ℕ) (F : Formula) :
+    IsArithmeticFormula (.exists x F) ↔ IsArithmeticFormula F := Iff.rfl
+@[simp] lemma isArithmeticFormula_forall (x : ℕ) (F : Formula) :
+    IsArithmeticFormula (.forall x F) ↔ IsArithmeticFormula F := Iff.rfl
+@[simp] lemma isArithmeticFormula_box (t s : Term) (F : Formula) :
+    ¬ IsArithmeticFormula (.box t s F) := id
+@[simp] lemma isArithmeticFormula_dia (t s : Term) (F : Formula) :
+    ¬ IsArithmeticFormula (.dia t s F) := id
+@[simp] lemma isArithmeticFormula_imp (F G : Formula) :
+    IsArithmeticFormula (Formula.imp F G) ↔ IsArithmeticFormula F ∧ IsArithmeticFormula G := Iff.rfl
+@[simp] lemma isArithmeticFormula_iff (F G : Formula) :
+    IsArithmeticFormula (Formula.iff F G) ↔
+      (IsArithmeticFormula F ∧ IsArithmeticFormula G) ∧
+        (IsArithmeticFormula G ∧ IsArithmeticFormula F) := Iff.rfl
+@[simp] lemma isArithmeticFormula_top : IsArithmeticFormula Formula.top := trivial
+@[simp] lemma isArithmeticFormula_bot : IsArithmeticFormula Formula.bot := trivial
+@[simp] lemma isArithmeticFormula_leTerm (t s : Term) (w : ℕ) :
+    IsArithmeticFormula (Formula.leTerm t s w) := trivial
+@[simp] lemma isArithmeticFormula_ltTerm (t s : Term) (w : ℕ) :
+    IsArithmeticFormula (Formula.ltTerm t s w) := trivial
+
+/-- Predicate characterizing formulas without measure quantifiers `C` and `D` (allowing first-order
+quantifiers and `FLIP`). -/
+def IsMeasureQuantifierFree : Formula → Prop
+  | .flip _ => True
+  | .eq _ _ => True
+  | .neg F => IsMeasureQuantifierFree F
+  | .or F G => IsMeasureQuantifierFree F ∧ IsMeasureQuantifierFree G
+  | .and F G => IsMeasureQuantifierFree F ∧ IsMeasureQuantifierFree G
+  | .exists _ F => IsMeasureQuantifierFree F
+  | .forall _ F => IsMeasureQuantifierFree F
+  | .box _ _ _ => False
+  | .dia _ _ _ => False
+
+@[simp] lemma isMeasureQuantifierFree_flip (t : Term) : IsMeasureQuantifierFree (.flip t) := trivial
+@[simp] lemma isMeasureQuantifierFree_eq (t s : Term) : IsMeasureQuantifierFree (.eq t s) := trivial
+@[simp] lemma isMeasureQuantifierFree_neg (F : Formula) :
+    IsMeasureQuantifierFree (.neg F) ↔ IsMeasureQuantifierFree F := Iff.rfl
+@[simp] lemma isMeasureQuantifierFree_or (F G : Formula) :
+    IsMeasureQuantifierFree (.or F G) ↔
+      IsMeasureQuantifierFree F ∧ IsMeasureQuantifierFree G := Iff.rfl
+@[simp] lemma isMeasureQuantifierFree_and (F G : Formula) :
+    IsMeasureQuantifierFree (.and F G) ↔
+      IsMeasureQuantifierFree F ∧ IsMeasureQuantifierFree G := Iff.rfl
+@[simp] lemma isMeasureQuantifierFree_exists (x : ℕ) (F : Formula) :
+    IsMeasureQuantifierFree (.exists x F) ↔ IsMeasureQuantifierFree F := Iff.rfl
+@[simp] lemma isMeasureQuantifierFree_forall (x : ℕ) (F : Formula) :
+    IsMeasureQuantifierFree (.forall x F) ↔ IsMeasureQuantifierFree F := Iff.rfl
+@[simp] lemma isMeasureQuantifierFree_box (t s : Term) (F : Formula) :
+    ¬ IsMeasureQuantifierFree (.box t s F) := id
+@[simp] lemma isMeasureQuantifierFree_dia (t s : Term) (F : Formula) :
+    ¬ IsMeasureQuantifierFree (.dia t s F) := id
+@[simp] lemma isMeasureQuantifierFree_imp (F G : Formula) :
+    IsMeasureQuantifierFree (Formula.imp F G) ↔
+      IsMeasureQuantifierFree F ∧ IsMeasureQuantifierFree G := Iff.rfl
+
+/-- Predicate characterizing quantifier-free `MQPA` formulas (containing neither first-order
+quantifiers `∃`, `∀` nor measure quantifiers `C`, `D`). -/
+def IsQuantifierFree : Formula → Prop
+  | .flip _ => True
+  | .eq _ _ => True
+  | .neg F => IsQuantifierFree F
+  | .or F G => IsQuantifierFree F ∧ IsQuantifierFree G
+  | .and F G => IsQuantifierFree F ∧ IsQuantifierFree G
+  | .exists _ _ => False
+  | .forall _ _ => False
+  | .box _ _ _ => False
+  | .dia _ _ _ => False
+
+@[simp] lemma isQuantifierFree_flip (t : Term) : IsQuantifierFree (.flip t) := trivial
+@[simp] lemma isQuantifierFree_eq (t s : Term) : IsQuantifierFree (.eq t s) := trivial
+@[simp] lemma isQuantifierFree_neg (F : Formula) :
+    IsQuantifierFree (.neg F) ↔ IsQuantifierFree F := Iff.rfl
+@[simp] lemma isQuantifierFree_or (F G : Formula) :
+    IsQuantifierFree (.or F G) ↔ IsQuantifierFree F ∧ IsQuantifierFree G := Iff.rfl
+@[simp] lemma isQuantifierFree_and (F G : Formula) :
+    IsQuantifierFree (.and F G) ↔ IsQuantifierFree F ∧ IsQuantifierFree G := Iff.rfl
+@[simp] lemma isQuantifierFree_exists (x : ℕ) (F : Formula) :
+    ¬ IsQuantifierFree (.exists x F) := id
+@[simp] lemma isQuantifierFree_forall (x : ℕ) (F : Formula) :
+    ¬ IsQuantifierFree (.forall x F) := id
+@[simp] lemma isQuantifierFree_box (t s : Term) (F : Formula) :
+    ¬ IsQuantifierFree (.box t s F) := id
+@[simp] lemma isQuantifierFree_dia (t s : Term) (F : Formula) :
+    ¬ IsQuantifierFree (.dia t s F) := id
+@[simp] lemma isQuantifierFree_imp (F G : Formula) :
+    IsQuantifierFree (Formula.imp F G) ↔ IsQuantifierFree F ∧ IsQuantifierFree G := Iff.rfl
+@[simp] lemma isQuantifierFree_top : IsQuantifierFree Formula.top := trivial
+@[simp] lemma isQuantifierFree_bot : IsQuantifierFree Formula.bot := trivial
+
+/-- Set of free ground variables occurring in a `Term`. -/
+def freeVarsTerm : Term → Finset ℕ
+  | .var x => {x}
+  | .zero => ∅
+  | .succ t => freeVarsTerm t
+  | .add t s => freeVarsTerm t ∪ freeVarsTerm s
+  | .mul t s => freeVarsTerm t ∪ freeVarsTerm s
+
+@[simp] lemma freeVarsTerm_var (x : ℕ) : freeVarsTerm (.var x) = {x} := by rfl
+@[simp] lemma freeVarsTerm_zero : freeVarsTerm .zero = ∅ := by rfl
+@[simp] lemma freeVarsTerm_succ (t : Term) : freeVarsTerm (.succ t) = freeVarsTerm t := by rfl
+@[simp] lemma freeVarsTerm_add (t s : Term) :
+    freeVarsTerm (.add t s) = freeVarsTerm t ∪ freeVarsTerm s := by rfl
+@[simp] lemma freeVarsTerm_mul (t s : Term) :
+    freeVarsTerm (.mul t s) = freeVarsTerm t ∪ freeVarsTerm s := by rfl
+
+@[simp] lemma freeVarsTerm_numeral (n : ℕ) : freeVarsTerm (numeral n) = ∅ := by
+  induction n with
+  | zero => simp [numeral]
+  | succ n ih => simpa using ih
+
+/-- Predicate characterizing $\Delta_0$ (bounded-quantifier, measure-quantifier-free) `MQPA`
+formulas, where every quantifier is bounded by a witness equation `x + w = t` or `x + S(w) = t`. -/
+inductive IsDelta0Formula : Formula → Prop
+  | flip (t : Term) : IsDelta0Formula (.flip t)
+  | eq (t s : Term) : IsDelta0Formula (.eq t s)
+  | neg {F : Formula} : IsDelta0Formula F → IsDelta0Formula (.neg F)
+  | or {F G : Formula} : IsDelta0Formula F → IsDelta0Formula G → IsDelta0Formula (.or F G)
+  | and {F G : Formula} : IsDelta0Formula F → IsDelta0Formula G → IsDelta0Formula (.and F G)
+  | existsLe (x w : ℕ) (t : Term) {F : Formula} :
+      x ≠ w → x ∉ freeVarsTerm t → w ∉ freeVarsTerm t → IsDelta0Formula F →
+      IsDelta0Formula (.exists x (.and (.exists w (.eq (.add (.var x) (.var w)) t)) F))
+  | existsLt (x w : ℕ) (t : Term) {F : Formula} :
+      x ≠ w → x ∉ freeVarsTerm t → w ∉ freeVarsTerm t → IsDelta0Formula F →
+      IsDelta0Formula (.exists x (.and (.exists w (.eq (.add (.var x) (.succ (.var w))) t)) F))
+  | forallLe (x w : ℕ) (t : Term) {F : Formula} :
+      x ≠ w → x ∉ freeVarsTerm t → w ∉ freeVarsTerm t → IsDelta0Formula F →
+      IsDelta0Formula (.forall x (.or (.neg (.exists w (.eq (.add (.var x) (.var w)) t))) F))
+  | forallLt (x w : ℕ) (t : Term) {F : Formula} :
+      x ≠ w → x ∉ freeVarsTerm t → w ∉ freeVarsTerm t → IsDelta0Formula F →
+      IsDelta0Formula
+        (.forall x (.or (.neg (.exists w (.eq (.add (.var x) (.succ (.var w))) t))) F))
+
+/-- Every quantifier-free formula is a $\Delta_0$ formula. -/
+lemma IsQuantifierFree.isDelta0Formula {F : Formula} (hF : IsQuantifierFree F) :
+    IsDelta0Formula F := by
+  induction F with
+  | flip t => exact .flip t
+  | eq t s => exact .eq t s
+  | neg F ih => exact .neg (ih hF)
+  | or F G ihF ihG => exact .or (ihF hF.1) (ihG hF.2)
+  | and F G ihF ihG => exact .and (ihF hF.1) (ihG hF.2)
+  | «exists» _ _ | «forall» _ _ | box _ _ _ | dia _ _ _ => exact False.elim hF
+
+/-- Every $\Delta_0$ formula is measure-quantifier-free. -/
+lemma IsDelta0Formula.isMeasureQuantifierFree {F : Formula} (hF : IsDelta0Formula F) :
+    IsMeasureQuantifierFree F := by
+  induction hF with
+  | flip _ | eq _ _ => trivial
+  | neg _ ih => exact ih
+  | or _ _ ihF ihG => exact ⟨ihF, ihG⟩
+  | and _ _ ihF ihG => exact ⟨ihF, ihG⟩
+  | existsLe _ _ _ _ _ _ _ ih | existsLt _ _ _ _ _ _ _ ih | forallLe _ _ _ _ _ _ _ ih
+  | forallLt _ _ _ _ _ _ _ ih => simp [ih]
+
+end Syntax
+
+section Semantics
+
+/-- Environment assigning natural-number values to ground variables. -/
+abbrev Env : Type := ℕ → ℕ
+
+/-- Environment update `ξ{x ← n}` setting variable `x` to `n`. -/
+def envUpdate (ξ : Env) (x n : ℕ) : Env :=
+  Function.update ξ x n
+
+@[simp] lemma envUpdate_same (ξ : Env) (x n : ℕ) : envUpdate ξ x n x = n := by
+  simp [envUpdate]
+
+@[simp] lemma envUpdate_of_ne (ξ : Env) {x y : ℕ} (n : ℕ) (h : y ≠ x) :
+    envUpdate ξ x n y = ξ y := by
+  simp [envUpdate, h]
+
+lemma envUpdate_idem (ξ : Env) (x m n : ℕ) :
+    envUpdate (envUpdate ξ x m) x n = envUpdate ξ x n := by
+  simp [envUpdate]
+
+lemma envUpdate_comm (ξ : Env) {x y : ℕ} (h : x ≠ y) (m n : ℕ) :
+    envUpdate (envUpdate ξ x m) y n = envUpdate (envUpdate ξ y n) x m := by
+  exact Function.update_comm h m n ξ
+
+/-- Evaluation of `MQPA` terms in an environment `ξ`. -/
+def evalTerm (ξ : Env) : Term → ℕ
+  | .var x => ξ x
+  | .zero => 0
+  | .succ t => evalTerm ξ t + 1
+  | .add t s => evalTerm ξ t + evalTerm ξ s
+  | .mul t s => evalTerm ξ t * evalTerm ξ s
+
+@[simp] lemma evalTerm_var (ξ : Env) (x : ℕ) : evalTerm ξ (.var x) = ξ x := by rfl
+@[simp] lemma evalTerm_zero (ξ : Env) : evalTerm ξ .zero = 0 := by rfl
+@[simp] lemma evalTerm_succ (ξ : Env) (t : Term) :
+    evalTerm ξ (.succ t) = evalTerm ξ t + 1 := by rfl
+@[simp] lemma evalTerm_add (ξ : Env) (t s : Term) :
+    evalTerm ξ (.add t s) = evalTerm ξ t + evalTerm ξ s := by rfl
+@[simp] lemma evalTerm_mul (ξ : Env) (t s : Term) :
+    evalTerm ξ (.mul t s) = evalTerm ξ t * evalTerm ξ s := by rfl
+
+/-- Evaluating `numeral n` in any environment produces `n`. -/
+@[simp] lemma evalTerm_numeral (ξ : Env) (n : ℕ) : evalTerm ξ (numeral n) = n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp [numeral, ih]
+
+/-- Quantitative semantics `⟦F⟧_ξ ⊆ CantorSpace` of an `MQPA` formula `F` in environment `ξ`. -/
+noncomputable def evalFormula (ξ : Env) : Formula → Set CantorSpace
+  | .flip t => flipSet (evalTerm ξ t)
+  | .eq t s => if evalTerm ξ t = evalTerm ξ s then Set.univ else ∅
+  | .neg F => (evalFormula ξ F)ᶜ
+  | .or F G => evalFormula ξ F ∪ evalFormula ξ G
+  | .and F G => evalFormula ξ F ∩ evalFormula ξ G
+  | .exists x F => ⋃ i : ℕ, evalFormula (envUpdate ξ x i) F
+  | .forall x F => ⋂ i : ℕ, evalFormula (envUpdate ξ x i) F
+  | .box t s F =>
+      if 0 < evalTerm ξ s ∧
+          (evalTerm ξ t : ℝ) / (evalTerm ξ s : ℝ) ≤
+            Computability.fairCoinMeasure.real (evalFormula ξ F) then
+        Set.univ
+      else ∅
+  | .dia t s F =>
+      if evalTerm ξ s = 0 ∨
+          Computability.fairCoinMeasure.real (evalFormula ξ F) <
+            (evalTerm ξ t : ℝ) / (evalTerm ξ s : ℝ) then
+        Set.univ
+      else ∅
+
+@[simp] lemma evalFormula_flip (ξ : Env) (t : Term) :
+    evalFormula ξ (.flip t) = flipSet (evalTerm ξ t) := by rfl
+@[simp] lemma evalFormula_eq (ξ : Env) (t s : Term) :
+    evalFormula ξ (.eq t s) = if evalTerm ξ t = evalTerm ξ s then Set.univ else ∅ := by rfl
+@[simp] lemma evalFormula_neg (ξ : Env) (F : Formula) :
+    evalFormula ξ (.neg F) = (evalFormula ξ F)ᶜ := by rfl
+@[simp] lemma evalFormula_or (ξ : Env) (F G : Formula) :
+    evalFormula ξ (.or F G) = evalFormula ξ F ∪ evalFormula ξ G := by rfl
+@[simp] lemma evalFormula_and (ξ : Env) (F G : Formula) :
+    evalFormula ξ (.and F G) = evalFormula ξ F ∩ evalFormula ξ G := by rfl
+@[simp] lemma evalFormula_exists (ξ : Env) (x : ℕ) (F : Formula) :
+    evalFormula ξ (.exists x F) = ⋃ i : ℕ, evalFormula (envUpdate ξ x i) F := by rfl
+@[simp] lemma evalFormula_forall (ξ : Env) (x : ℕ) (F : Formula) :
+    evalFormula ξ (.forall x F) = ⋂ i : ℕ, evalFormula (envUpdate ξ x i) F := by rfl
+@[simp] lemma evalFormula_box (ξ : Env) (t s : Term) (F : Formula) :
+    evalFormula ξ (.box t s F) =
+      if 0 < evalTerm ξ s ∧ (evalTerm ξ t : ℝ) / (evalTerm ξ s : ℝ) ≤
+          Computability.fairCoinMeasure.real (evalFormula ξ F) then Set.univ else ∅ := by rfl
+@[simp] lemma evalFormula_dia (ξ : Env) (t s : Term) (F : Formula) :
+    evalFormula ξ (.dia t s F) =
+      if evalTerm ξ s = 0 ∨ Computability.fairCoinMeasure.real (evalFormula ξ F) <
+          (evalTerm ξ t : ℝ) / (evalTerm ξ s : ℝ) then Set.univ else ∅ := by rfl
+@[simp] lemma evalFormula_imp (ξ : Env) (F G : Formula) :
+    evalFormula ξ (Formula.imp F G) = (evalFormula ξ F)ᶜ ∪ evalFormula ξ G := by rfl
+@[simp] lemma evalFormula_iff (ξ : Env) (F G : Formula) :
+    evalFormula ξ (Formula.iff F G) =
+      ((evalFormula ξ F)ᶜ ∪ evalFormula ξ G) ∩ ((evalFormula ξ G)ᶜ ∪ evalFormula ξ F) := by rfl
+@[simp] lemma evalFormula_top (ξ : Env) : evalFormula ξ Formula.top = Set.univ := by
+  simp [Formula.top]
+@[simp] lemma evalFormula_bot (ξ : Env) : evalFormula ξ Formula.bot = ∅ := by
+  simp [Formula.bot]
+
+lemma mem_evalFormula_imp_iff {ξ : Env} {F G : Formula} {ω : CantorSpace} :
+    ω ∈ evalFormula ξ (Formula.imp F G) ↔ (ω ∈ evalFormula ξ F → ω ∈ evalFormula ξ G) := by
+  simp [evalFormula_imp, imp_iff_not_or]
+
+lemma mem_evalFormula_iff_iff {ξ : Env} {F G : Formula} {ω : CantorSpace} :
+    ω ∈ evalFormula ξ (Formula.iff F G) ↔ (ω ∈ evalFormula ξ F ↔ ω ∈ evalFormula ξ G) := by
+  simp only [Formula.iff_def, evalFormula_and, Set.mem_inter_iff, mem_evalFormula_imp_iff]
+  exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h1, h2⟩, fun h ↦ ⟨h.mp, h.mpr⟩⟩
+
+/-- Every `MQPA` formula `F` denotes a measurable subset of Cantor space in every environment
+`ξ`. -/
+theorem measurableSet_evalFormula (F : Formula) (ξ : Env) :
+    MeasurableSet (evalFormula ξ F) := by
+  induction F generalizing ξ with
+  | flip t => exact measurableSet_flipSet (evalTerm ξ t)
+  | eq t s => rw [evalFormula_eq]; split_ifs <;> [exact .univ; exact .empty]
+  | neg F ih => exact (ih ξ).compl
+  | or F G ihF ihG => exact (ihF ξ).union (ihG ξ)
+  | and F G ihF ihG => exact (ihF ξ).inter (ihG ξ)
+  | «exists» x F ih => exact MeasurableSet.iUnion fun i ↦ ih (envUpdate ξ x i)
+  | «forall» x F ih => exact MeasurableSet.iInter fun i ↦ ih (envUpdate ξ x i)
+  | box t s F _ => rw [evalFormula_box]; split_ifs <;> [exact .univ; exact .empty]
+  | dia t s F _ => rw [evalFormula_dia]; split_ifs <;> [exact .univ; exact .empty]
+
+/-- Helper formula expressing that `ω` matches word `s : List Bool` starting at bit index `k`. -/
+private def wordAtFormula (k : ℕ) : List Bool → Formula
+  | [] => Formula.top
+  | true :: bs => .and (.flip (numeral k)) (wordAtFormula (k + 1) bs)
+  | false :: bs => .and (.neg (.flip (numeral k))) (wordAtFormula (k + 1) bs)
+
+private lemma isQuantifierFree_wordAtFormula (k : ℕ) (s : List Bool) :
+    IsQuantifierFree (wordAtFormula k s) := by
+  induction s generalizing k with
+  | nil => trivial
+  | cons b bs ih => cases b <;> exact ⟨trivial, ih (k + 1)⟩
+
+private lemma evalFormula_wordAtFormula (ξ : Env) (k : ℕ) (s : List Bool) :
+    evalFormula ξ (wordAtFormula k s) =
+      {ω : CantorSpace | ∀ i : Fin s.length, ω (k + i.1) = s[i]} := by
+  induction s generalizing k with
+  | nil =>
+    ext ω
+    simp [wordAtFormula]
+  | cons b bs ih =>
+    cases b <;>
+    · ext ω
+      simp only [wordAtFormula, evalFormula_and, evalFormula_neg, evalFormula_flip,
+        evalTerm_numeral, mem_flipSet_iff, ih (k + 1), Set.mem_inter_iff, Set.mem_compl_iff,
+        Set.mem_ofPred_eq, Bool.not_eq_true, List.length_cons]
+      refine ⟨fun ⟨h0, hrest⟩ i ↦ ?_, fun hall ↦ ⟨?_, fun i ↦ ?_⟩⟩
+      · refine Fin.cases ?_ (fun j ↦ ?_) i
+        · simpa using h0
+        · simpa [Nat.add_right_comm, Nat.add_assoc] using hrest j
+      · simpa using hall 0
+      · simpa [Nat.add_right_comm, Nat.add_assoc] using hall i.succ
+
+/-- Definition 3 remark (`Semantics.tex`, lines 155–161): every finite-word cylinder union
+`wordCylinderOfFinset X` is the semantics of a quantifier-free `MQPA` formula. -/
+theorem exists_formula_evalFormula_eq_wordCylinderOfFinset (X : Finset (List Bool)) :
+    ∃ F : Formula, IsQuantifierFree F ∧ ∀ ξ : Env, evalFormula ξ F = wordCylinderOfFinset X := by
+  classical
+  refine Finset.induction_on X ⟨Formula.bot, trivial, fun ξ ↦ by simp [wordCylinderOfFinset]⟩ ?_
+  intro s Y _ ⟨FY, hqf, heval⟩
+  refine ⟨.or (wordAtFormula 0 s) FY, ⟨isQuantifierFree_wordAtFormula 0 s, hqf⟩, fun ξ ↦ ?_⟩
+  have hs : evalFormula ξ (wordAtFormula 0 s) = PiNat.wordCylinder s := by
+    rw [evalFormula_wordAtFormula]
+    ext ω
+    simp [PiNat.mem_wordCylinder_iff, Fin.forall_iff]
+  simp [wordCylinderOfFinset, hs, heval ξ]
+
+/-- Characterization of when `⟦C^{t/s} F⟧_ξ = Set.univ`. -/
+theorem evalFormula_box_eq_univ_iff (ξ : Env) (t s : Term) (F : Formula) :
+    evalFormula ξ (.box t s F) = Set.univ ↔
+      0 < evalTerm ξ s ∧ (evalTerm ξ t : ℝ) / (evalTerm ξ s : ℝ) ≤
+        Computability.fairCoinMeasure.real (evalFormula ξ F) := by
+  rw [evalFormula_box]; split_ifs with h
+  · exact ⟨fun _ ↦ h, fun _ ↦ rfl⟩
+  · exact ⟨fun h' ↦ False.elim (Set.empty_ne_univ h'), fun h' ↦ False.elim (h h')⟩
+
+/-- `ℝ≥0∞`-product characterization of `⟦C^{t/s} F⟧_ξ = Set.univ` avoiding division. -/
+theorem evalFormula_box_eq_univ_iff_ennreal (ξ : Env) (t s : Term) (F : Formula) :
+    evalFormula ξ (.box t s F) = Set.univ ↔
+      0 < evalTerm ξ s ∧ (evalTerm ξ t : ℝ≥0∞) ≤
+        Computability.fairCoinMeasure (evalFormula ξ F) * (evalTerm ξ s : ℝ≥0∞) := by
+  rw [evalFormula_box_eq_univ_iff]; refine and_congr_right fun hs ↦ ?_
+  have hs_real : (0 : ℝ) < (evalTerm ξ s : ℝ) := Nat.cast_pos.mpr hs
+  have hprod_fin : Computability.fairCoinMeasure (evalFormula ξ F) * (evalTerm ξ s : ℝ≥0∞) ≠ ⊤ :=
+    ENNReal.mul_ne_top (MeasureTheory.measure_ne_top _ _) (ENNReal.natCast_ne_top _)
+  rw [div_le_iff₀ hs_real, MeasureTheory.measureReal_def,
+    ← ENNReal.toReal_natCast (evalTerm ξ t), ← ENNReal.toReal_natCast (evalTerm ξ s),
+    ← ENNReal.toReal_mul, ENNReal.toReal_le_toReal (ENNReal.natCast_ne_top _) hprod_fin]
+
+/-- Characterization of when `⟦D^{t/s} F⟧_ξ = Set.univ`. -/
+theorem evalFormula_dia_eq_univ_iff (ξ : Env) (t s : Term) (F : Formula) :
+    evalFormula ξ (.dia t s F) = Set.univ ↔
+      evalTerm ξ s = 0 ∨ Computability.fairCoinMeasure.real (evalFormula ξ F) <
+        (evalTerm ξ t : ℝ) / (evalTerm ξ s : ℝ) := by
+  rw [evalFormula_dia]; split_ifs with h
+  · exact ⟨fun _ ↦ h, fun _ ↦ rfl⟩
+  · exact ⟨fun h' ↦ False.elim (Set.empty_ne_univ h'), fun h' ↦ False.elim (h h')⟩
+
+/-- `ℝ≥0∞`-product characterization of `⟦D^{t/s} F⟧_ξ = Set.univ` avoiding division. -/
+theorem evalFormula_dia_eq_univ_iff_ennreal (ξ : Env) (t s : Term) (F : Formula) :
+    evalFormula ξ (.dia t s F) = Set.univ ↔
+      evalTerm ξ s = 0 ∨
+        Computability.fairCoinMeasure (evalFormula ξ F) * (evalTerm ξ s : ℝ≥0∞) <
+          (evalTerm ξ t : ℝ≥0∞) := by
+  rw [evalFormula_dia_eq_univ_iff]
+  by_cases hs : evalTerm ξ s = 0
+  · simp [hs]
+  · have hs_pos : 0 < evalTerm ξ s := Nat.pos_of_ne_zero hs
+    have hs_real : (0 : ℝ) < (evalTerm ξ s : ℝ) := Nat.cast_pos.mpr hs_pos
+    have hfin : Computability.fairCoinMeasure (evalFormula ξ F) ≠ ⊤ :=
+      MeasureTheory.measure_ne_top _ _
+    have hprod_fin :
+        Computability.fairCoinMeasure (evalFormula ξ F) * (evalTerm ξ s : ℝ≥0∞) ≠ ⊤ :=
+      ENNReal.mul_ne_top hfin (ENNReal.natCast_ne_top _)
+    simp only [hs, false_or]
+    rw [lt_div_iff₀ hs_real, MeasureTheory.measureReal_def,
+      ← ENNReal.toReal_natCast (evalTerm ξ t), ← ENNReal.toReal_natCast (evalTerm ξ s),
+      ← ENNReal.toReal_mul, ENNReal.toReal_lt_toReal hprod_fin (ENNReal.natCast_ne_top _)]
+
+/-- Every pure arithmetic formula evaluates to either `Set.univ` or `∅` (independent of `ω`). -/
+theorem evalFormula_eq_univ_or_empty_of_isArithmetic {F : Formula}
+    (hF : IsArithmeticFormula F) (ξ : Env) :
+    evalFormula ξ F = Set.univ ∨ evalFormula ξ F = ∅ := by
+  induction F generalizing ξ with
+  | flip _ | box _ _ _ | dia _ _ _ => exact False.elim hF
+  | eq t s =>
+    rw [evalFormula_eq]
+    split_ifs <;> simp
+  | neg F ih =>
+    rcases ih hF ξ with h | h <;> simp [h]
+  | or F G ihF ihG =>
+    rcases ihF hF.1 ξ with h1 | h1 <;> rcases ihG hF.2 ξ with h2 | h2 <;> simp [h1, h2]
+  | and F G ihF ihG =>
+    rcases ihF hF.1 ξ with h1 | h1 <;> rcases ihG hF.2 ξ with h2 | h2 <;> simp [h1, h2]
+  | «exists» x F ih =>
+    by_cases hex : ∃ i : ℕ, evalFormula (envUpdate ξ x i) F = Set.univ
+    · left
+      obtain ⟨i, hi⟩ := hex
+      exact Set.eq_univ_of_forall fun ω ↦ Set.mem_iUnion.mpr ⟨i, hi ▸ Set.mem_univ ω⟩
+    · right
+      push Not at hex
+      ext ω
+      simp only [evalFormula_exists, Set.mem_iUnion, Set.mem_empty_iff_false, iff_false, not_exists]
+      intro i
+      have hi : evalFormula (envUpdate ξ x i) F = ∅ :=
+        (ih hF (envUpdate ξ x i)).resolve_left (hex i)
+      simp [hi]
+  | «forall» x F ih =>
+    by_cases hall : ∀ i : ℕ, evalFormula (envUpdate ξ x i) F = Set.univ
+    · left
+      ext ω
+      simp [hall]
+    · right
+      push Not at hall
+      obtain ⟨i, hi⟩ := hall
+      have hi0 : evalFormula (envUpdate ξ x i) F = ∅ :=
+        (ih hF (envUpdate ξ x i)).resolve_left hi
+      ext ω
+      simp only [evalFormula_forall, Set.mem_iInter, Set.mem_empty_iff_false, iff_false, not_forall]
+      exact ⟨i, by simp [hi0]⟩
+
+/-- Converting `evalFormula ξ F = Set.univ ↔ P` into `evalFormula ξ F = if P then Set.univ else ∅`
+for pure arithmetic formulas `F`. -/
+lemma evalFormula_eq_ite_of_isArithmetic {F : Formula} (hF : IsArithmeticFormula F) (ξ : Env)
+    {P : Prop} [Decidable P] (hiff : evalFormula ξ F = Set.univ ↔ P) :
+    evalFormula ξ F = if P then Set.univ else ∅ := by
+  by_cases hP : P
+  · simp [hP, hiff.mpr hP]
+  · simp only [hP, ↓reduceIte]
+    exact (evalFormula_eq_univ_or_empty_of_isArithmetic hF ξ).resolve_left (mt hiff.mp hP)
+
+lemma evalFormula_eq_eq_univ_iff (ξ : Env) (t s : Term) :
+    evalFormula ξ (.eq t s) = Set.univ ↔ evalTerm ξ t = evalTerm ξ s := by
+  rw [evalFormula_eq]; split_ifs with h
+  · simp [h]
+  · exact ⟨fun h' ↦ False.elim (Set.empty_ne_univ h'), fun h' ↦ False.elim (h h')⟩
+
+lemma evalFormula_neg_eq_univ_iff {F : Formula} (hF : IsArithmeticFormula F) (ξ : Env) :
+    evalFormula ξ (.neg F) = Set.univ ↔ ¬ evalFormula ξ F = Set.univ := by
+  rcases evalFormula_eq_univ_or_empty_of_isArithmetic hF ξ with h | h <;>
+    simp [h, Set.empty_ne_univ]
+
+lemma evalFormula_and_eq_univ_iff (F G : Formula) (ξ : Env) :
+    evalFormula ξ (.and F G) = Set.univ ↔
+      evalFormula ξ F = Set.univ ∧ evalFormula ξ G = Set.univ := by
+  refine ⟨fun h ↦ ⟨Set.eq_univ_of_forall fun ω ↦ (h ▸ Set.mem_univ ω).1,
+    Set.eq_univ_of_forall fun ω ↦ (h ▸ Set.mem_univ ω).2⟩, fun ⟨h1, h2⟩ ↦ ?_⟩
+  simp [evalFormula_and, h1, h2]
+
+lemma evalFormula_or_eq_univ_iff {F G : Formula}
+    (hF : IsArithmeticFormula F) (hG : IsArithmeticFormula G) (ξ : Env) :
+    evalFormula ξ (.or F G) = Set.univ ↔
+      evalFormula ξ F = Set.univ ∨ evalFormula ξ G = Set.univ := by
+  rcases evalFormula_eq_univ_or_empty_of_isArithmetic hF ξ with h1 | h1 <;>
+    rcases evalFormula_eq_univ_or_empty_of_isArithmetic hG ξ with h2 | h2 <;> simp [h1, h2]
+
+lemma evalFormula_imp_eq_univ_iff {F G : Formula}
+    (hF : IsArithmeticFormula F) (hG : IsArithmeticFormula G) (ξ : Env) :
+    evalFormula ξ (Formula.imp F G) = Set.univ ↔
+      (evalFormula ξ F = Set.univ → evalFormula ξ G = Set.univ) := by
+  rw [Formula.imp, evalFormula_or_eq_univ_iff (F := F.neg) (G := G) hF hG,
+    evalFormula_neg_eq_univ_iff hF]; tauto
+
+lemma evalFormula_exists_eq_univ_iff {F : Formula}
+    (hF : IsArithmeticFormula F) (ξ : Env) (x : ℕ) :
+    evalFormula ξ (.exists x F) = Set.univ ↔
+      ∃ i : ℕ, evalFormula (envUpdate ξ x i) F = Set.univ := by
+  refine ⟨fun h ↦ ?_, fun ⟨i, hi⟩ ↦ Set.eq_univ_of_forall fun ω ↦
+    Set.mem_iUnion.mpr ⟨i, hi ▸ Set.mem_univ ω⟩⟩
+  have hmem : (fun _ : ℕ ↦ false) ∈ evalFormula ξ (.exists x F) := h ▸ Set.mem_univ _
+  rw [evalFormula_exists, Set.mem_iUnion] at hmem
+  obtain ⟨i, hi⟩ := hmem
+  exact ⟨i, (evalFormula_eq_univ_or_empty_of_isArithmetic hF _).resolve_right fun hemp ↦
+    by rw [hemp] at hi; exact hi⟩
+
+lemma evalFormula_forall_eq_univ_iff (F : Formula) (ξ : Env) (x : ℕ) :
+    evalFormula ξ (.forall x F) = Set.univ ↔
+      ∀ i : ℕ, evalFormula (envUpdate ξ x i) F = Set.univ := by simp [evalFormula_forall]
+
+/-- Set of free ground variables occurring in a `Formula`. -/
+def freeVars : Formula → Finset ℕ
+  | .flip t => freeVarsTerm t
+  | .eq t s => freeVarsTerm t ∪ freeVarsTerm s
+  | .neg F => freeVars F
+  | .or F G => freeVars F ∪ freeVars G
+  | .and F G => freeVars F ∪ freeVars G
+  | .exists x F => (freeVars F).erase x
+  | .forall x F => (freeVars F).erase x
+  | .box t s F => freeVarsTerm t ∪ freeVarsTerm s ∪ freeVars F
+  | .dia t s F => freeVarsTerm t ∪ freeVarsTerm s ∪ freeVars F
+
+private lemma finset_erase_union (s t : Finset ℕ) (x : ℕ) :
+    (s ∪ t).erase x = s.erase x ∪ t.erase x := by
+  ext z
+  simp only [Finset.mem_erase, Finset.mem_union]
+  tauto
+
+@[simp] lemma freeVars_flip (t : Term) : freeVars (.flip t) = freeVarsTerm t := by rfl
+@[simp] lemma freeVars_eq (t s : Term) :
+    freeVars (.eq t s) = freeVarsTerm t ∪ freeVarsTerm s := by rfl
+@[simp] lemma freeVars_neg (F : Formula) : freeVars (.neg F) = freeVars F := by rfl
+@[simp] lemma freeVars_or (F G : Formula) : freeVars (.or F G) = freeVars F ∪ freeVars G := by rfl
+@[simp] lemma freeVars_and (F G : Formula) :
+    freeVars (.and F G) = freeVars F ∪ freeVars G := by rfl
+@[simp] lemma freeVars_exists (x : ℕ) (F : Formula) :
+    freeVars (.exists x F) = (freeVars F).erase x := by rfl
+@[simp] lemma freeVars_forall (x : ℕ) (F : Formula) :
+    freeVars (.forall x F) = (freeVars F).erase x := by rfl
+@[simp] lemma freeVars_box (t s : Term) (F : Formula) :
+    freeVars (.box t s F) = freeVarsTerm t ∪ freeVarsTerm s ∪ freeVars F := by rfl
+@[simp] lemma freeVars_dia (t s : Term) (F : Formula) :
+    freeVars (.dia t s F) = freeVarsTerm t ∪ freeVarsTerm s ∪ freeVars F := by rfl
+@[simp] lemma freeVars_imp (F G : Formula) :
+    freeVars (Formula.imp F G) = freeVars F ∪ freeVars G := by rfl
+@[simp] lemma freeVars_top : freeVars Formula.top = ∅ := by simp [Formula.top]
+@[simp] lemma freeVars_bot : freeVars Formula.bot = ∅ := by simp [Formula.bot]
+@[simp] lemma freeVars_leTerm (t s : Term) (w : ℕ) :
+    freeVars (Formula.leTerm t s w) = (freeVarsTerm t ∪ freeVarsTerm s).erase w := by
+  simp [Formula.leTerm, finset_erase_union]
+@[simp] lemma freeVars_ltTerm (t s : Term) (w : ℕ) :
+    freeVars (Formula.ltTerm t s w) = (freeVarsTerm t ∪ freeVarsTerm s).erase w := by
+  simp [Formula.ltTerm, finset_erase_union]
+
+/-- A formula is closed if it has no free ground variables. -/
+def IsClosedFormula (F : Formula) : Prop :=
+  freeVars F = ∅
+
+lemma isClosedFormula_def (F : Formula) : IsClosedFormula F ↔ freeVars F = ∅ := Iff.rfl
+
+/-- Term evaluation depends only on the values of `ξ` on `freeVarsTerm t`. -/
+theorem evalTerm_congr_env {ξ₁ ξ₂ : Env} {t : Term}
+    (h : ∀ x ∈ freeVarsTerm t, ξ₁ x = ξ₂ x) :
+    evalTerm ξ₁ t = evalTerm ξ₂ t := by
+  induction t with
+  | var x => exact h x (by simp)
+  | zero => rfl
+  | succ t ih => exact congrArg (· + 1) (ih h)
+  | add t s iht ihs =>
+    exact congrArg₂ (· + ·)
+      (iht fun x hx ↦ h x (by simp [hx]))
+      (ihs fun x hx ↦ h x (by simp [hx]))
+  | mul t s iht ihs =>
+    exact congrArg₂ (· * ·)
+      (iht fun x hx ↦ h x (by simp [hx]))
+      (ihs fun x hx ↦ h x (by simp [hx]))
+
+/-- Formula evaluation depends only on the values of `ξ` on `freeVars F`. -/
+theorem evalFormula_congr_env {ξ₁ ξ₂ : Env} {F : Formula}
+    (h : ∀ x ∈ freeVars F, ξ₁ x = ξ₂ x) :
+    evalFormula ξ₁ F = evalFormula ξ₂ F := by
+  induction F generalizing ξ₁ ξ₂ with
+  | flip t =>
+    simp only [evalFormula_flip]
+    rw [evalTerm_congr_env (by simpa using h)]
+  | eq t s =>
+    simp only [evalFormula_eq]
+    rw [evalTerm_congr_env fun x hx ↦ h x (by simp [hx]),
+      evalTerm_congr_env fun x hx ↦ h x (by simp [hx])]
+  | neg F ih =>
+    simp only [evalFormula_neg]
+    rw [ih (by simpa using h)]
+  | or F G ihF ihG =>
+    simp only [evalFormula_or]
+    rw [ihF fun x hx ↦ h x (by simp [hx]),
+      ihG fun x hx ↦ h x (by simp [hx])]
+  | and F G ihF ihG =>
+    simp only [evalFormula_and]
+    rw [ihF fun x hx ↦ h x (by simp [hx]),
+      ihG fun x hx ↦ h x (by simp [hx])]
+  | «exists» x F ih =>
+    simp only [evalFormula_exists]
+    refine Set.iUnion_congr fun i ↦ ih fun y hy ↦ ?_
+    by_cases hyx : y = x
+    · subst hyx; simp
+    · simp only [envUpdate_of_ne _ _ hyx]
+      exact h y (by simp [hyx, hy])
+  | «forall» x F ih =>
+    simp only [evalFormula_forall]
+    refine Set.iInter_congr fun i ↦ ih fun y hy ↦ ?_
+    by_cases hyx : y = x
+    · subst hyx; simp
+    · simp only [envUpdate_of_ne _ _ hyx]
+      exact h y (by simp [hyx, hy])
+  | box t s F ih =>
+    simp only [evalFormula_box]
+    rw [evalTerm_congr_env fun x hx ↦ h x (by simp [hx]),
+      evalTerm_congr_env fun x hx ↦ h x (by simp [hx]),
+      ih fun x hx ↦ h x (by simp [hx])]
+  | dia t s F ih =>
+    simp only [evalFormula_dia]
+    rw [evalTerm_congr_env fun x hx ↦ h x (by simp [hx]),
+      evalTerm_congr_env fun x hx ↦ h x (by simp [hx]),
+      ih fun x hx ↦ h x (by simp [hx])]
+
+/-- Closed formulas have environment-independent denotations. -/
+theorem evalFormula_of_isClosed {F : Formula} (hF : IsClosedFormula F) (ξ₁ ξ₂ : Env) :
+    evalFormula ξ₁ F = evalFormula ξ₂ F :=
+  evalFormula_congr_env fun x hx ↦ by
+    rw [isClosedFormula_def] at hF
+    rw [hF] at hx
+    exact absurd hx (Finset.notMem_empty x)
+
+/-- Substitute term `u` for free occurrences of variable `x` in a `Term`. -/
+def substTerm (x : ℕ) (u : Term) : Term → Term
+  | .var y => if y = x then u else .var y
+  | .zero => .zero
+  | .succ t => .succ (substTerm x u t)
+  | .add t s => .add (substTerm x u t) (substTerm x u s)
+  | .mul t s => .mul (substTerm x u t) (substTerm x u s)
+
+@[simp] lemma substTerm_var (x y : ℕ) (u : Term) :
+    substTerm x u (.var y) = if y = x then u else .var y := by rfl
+@[simp] lemma substTerm_zero (x : ℕ) (u : Term) : substTerm x u .zero = .zero := by rfl
+@[simp] lemma substTerm_succ (x : ℕ) (u t : Term) :
+    substTerm x u (.succ t) = .succ (substTerm x u t) := by rfl
+@[simp] lemma substTerm_add (x : ℕ) (u t s : Term) :
+    substTerm x u (.add t s) = .add (substTerm x u t) (substTerm x u s) := by rfl
+@[simp] lemma substTerm_mul (x : ℕ) (u t s : Term) :
+    substTerm x u (.mul t s) = .mul (substTerm x u t) (substTerm x u s) := by rfl
+
+/-- Substitute term `u` for free occurrences of variable `x` in a `Formula` (capture-free when `u`
+is closed). -/
+def substFormula (x : ℕ) (u : Term) : Formula → Formula
+  | .flip t => .flip (substTerm x u t)
+  | .eq t s => .eq (substTerm x u t) (substTerm x u s)
+  | .neg F => .neg (substFormula x u F)
+  | .or F G => .or (substFormula x u F) (substFormula x u G)
+  | .and F G => .and (substFormula x u F) (substFormula x u G)
+  | .exists y F => if y = x then .exists y F else .exists y (substFormula x u F)
+  | .forall y F => if y = x then .forall y F else .forall y (substFormula x u F)
+  | .box t s F => .box (substTerm x u t) (substTerm x u s) (substFormula x u F)
+  | .dia t s F => .dia (substTerm x u t) (substTerm x u s) (substFormula x u F)
+
+@[simp] lemma substFormula_flip (x : ℕ) (u t : Term) :
+    substFormula x u (.flip t) = .flip (substTerm x u t) := by rfl
+@[simp] lemma substFormula_eq (x : ℕ) (u t s : Term) :
+    substFormula x u (.eq t s) = .eq (substTerm x u t) (substTerm x u s) := by rfl
+@[simp] lemma substFormula_neg (x : ℕ) (u : Term) (F : Formula) :
+    substFormula x u (.neg F) = .neg (substFormula x u F) := by rfl
+@[simp] lemma substFormula_or (x : ℕ) (u : Term) (F G : Formula) :
+    substFormula x u (.or F G) = .or (substFormula x u F) (substFormula x u G) := by rfl
+@[simp] lemma substFormula_and (x : ℕ) (u : Term) (F G : Formula) :
+    substFormula x u (.and F G) = .and (substFormula x u F) (substFormula x u G) := by rfl
+@[simp] lemma substFormula_exists (x y : ℕ) (u : Term) (F : Formula) :
+    substFormula x u (.exists y F) =
+      if y = x then .exists y F else .exists y (substFormula x u F) := by rfl
+@[simp] lemma substFormula_forall (x y : ℕ) (u : Term) (F : Formula) :
+    substFormula x u (.forall y F) =
+      if y = x then .forall y F else .forall y (substFormula x u F) := by rfl
+@[simp] lemma substFormula_box (x : ℕ) (u t s : Term) (F : Formula) :
+    substFormula x u (.box t s F) =
+      .box (substTerm x u t) (substTerm x u s) (substFormula x u F) := by rfl
+@[simp] lemma substFormula_dia (x : ℕ) (u t s : Term) (F : Formula) :
+    substFormula x u (.dia t s F) =
+      .dia (substTerm x u t) (substTerm x u s) (substFormula x u F) := by rfl
+
+/-- Substituting a closed term `u` removes `x` from `freeVarsTerm`. -/
+theorem freeVarsTerm_substTerm_of_closed {x : ℕ} {u : Term} (hu : freeVarsTerm u = ∅) (t : Term) :
+    freeVarsTerm (substTerm x u t) = (freeVarsTerm t).erase x := by
+  induction t with
+  | var y =>
+    by_cases hyx : y = x
+    · subst hyx; simp [hu]
+    · simp [hyx, Finset.erase_eq_of_notMem (Finset.notMem_singleton.mpr (Ne.symm hyx))]
+  | zero => simp
+  | succ t ih => simpa using ih
+  | add t s iht ihs => simp [iht, ihs, finset_erase_union]
+  | mul t s iht ihs => simp [iht, ihs, finset_erase_union]
+
+/-- Substituting a closed term `u` removes `x` from `freeVars`. -/
+theorem freeVars_substFormula_of_closed {x : ℕ} {u : Term} (hu : freeVarsTerm u = ∅)
+    (F : Formula) :
+    freeVars (substFormula x u F) = (freeVars F).erase x := by
+  induction F with
+  | flip t =>
+    simpa using freeVarsTerm_substTerm_of_closed hu t
+  | eq t s =>
+    simp [freeVarsTerm_substTerm_of_closed hu t,
+      freeVarsTerm_substTerm_of_closed hu s, finset_erase_union]
+  | neg F ih => simpa using ih
+  | or F G ihF ihG => simp [ihF, ihG, finset_erase_union]
+  | and F G ihF ihG => simp [ihF, ihG, finset_erase_union]
+  | «exists» y F ih =>
+    by_cases hyx : y = x
+    · subst hyx; simp
+    · simp [hyx, ih, Finset.erase_right_comm]
+  | «forall» y F ih =>
+    by_cases hyx : y = x
+    · subst hyx; simp
+    · simp [hyx, ih, Finset.erase_right_comm]
+  | box t s F ih =>
+    simp [freeVarsTerm_substTerm_of_closed hu t,
+      freeVarsTerm_substTerm_of_closed hu s, ih, finset_erase_union]
+  | dia t s F ih =>
+    simp [freeVarsTerm_substTerm_of_closed hu t,
+      freeVarsTerm_substTerm_of_closed hu s, ih, finset_erase_union]
+
+/-- Term substitution lemma:
+`evalTerm ξ (substTerm x u t) = evalTerm (envUpdate ξ x (evalTerm ξ u)) t`. -/
+theorem evalTerm_substTerm (ξ : Env) (x : ℕ) (u t : Term) :
+    evalTerm ξ (substTerm x u t) = evalTerm (envUpdate ξ x (evalTerm ξ u)) t := by
+  induction t with
+  | var y =>
+    by_cases hyx : y = x
+    · subst hyx; simp
+    · simp [hyx]
+  | zero => simp
+  | succ t ih => simp [ih]
+  | add t s iht ihs => simp [iht, ihs]
+  | mul t s iht ihs => simp [iht, ihs]
+
+/-- Closed-term formula substitution lemma. -/
+theorem evalFormula_substFormula_of_closed {ξ : Env} {x : ℕ} {u : Term}
+    (hu : freeVarsTerm u = ∅) (F : Formula) :
+    evalFormula ξ (substFormula x u F) = evalFormula (envUpdate ξ x (evalTerm ξ u)) F := by
+  induction F generalizing ξ with
+  | flip t => simp [evalTerm_substTerm]
+  | eq t s => simp [evalTerm_substTerm]
+  | neg F ih => simp [ih]
+  | or F G ihF ihG => simp [ihF, ihG]
+  | and F G ihF ihG => simp [ihF, ihG]
+  | «exists» y F ih =>
+    by_cases hyx : y = x
+    · subst hyx
+      simp only [substFormula_exists, ite_true, evalFormula_exists]
+      refine Set.iUnion_congr fun i ↦ evalFormula_congr_env fun z _ ↦ ?_
+      by_cases hzy : z = y
+      · rw [hzy]; simp
+      · simp [hzy]
+    · simp only [substFormula_exists, hyx, ite_false, evalFormula_exists]
+      refine Set.iUnion_congr fun i ↦ ?_
+      rw [ih (ξ := envUpdate ξ y i)]
+      have hu_val : evalTerm (envUpdate ξ y i) u = evalTerm ξ u :=
+        evalTerm_congr_env fun z hz ↦ by rw [hu] at hz; simp at hz
+      rw [hu_val]
+      refine evalFormula_congr_env fun z _ ↦ ?_
+      by_cases hzy : z = y
+      · rw [hzy]; simp [hyx]
+      · by_cases hzx : z = x
+        · rw [hzx]; simp [Ne.symm hyx]
+        · simp [hzy, hzx]
+  | «forall» y F ih =>
+    by_cases hyx : y = x
+    · subst hyx
+      simp only [substFormula_forall, ite_true, evalFormula_forall]
+      refine Set.iInter_congr fun i ↦ evalFormula_congr_env fun z _ ↦ ?_
+      by_cases hzy : z = y
+      · rw [hzy]; simp
+      · simp [hzy]
+    · simp only [substFormula_forall, hyx, ite_false, evalFormula_forall]
+      refine Set.iInter_congr fun i ↦ ?_
+      rw [ih (ξ := envUpdate ξ y i)]
+      have hu_val : evalTerm (envUpdate ξ y i) u = evalTerm ξ u :=
+        evalTerm_congr_env fun z hz ↦ by rw [hu] at hz; simp at hz
+      rw [hu_val]
+      refine evalFormula_congr_env fun z _ ↦ ?_
+      by_cases hzy : z = y
+      · rw [hzy]; simp [hyx]
+      · by_cases hzx : z = x
+        · rw [hzx]; simp [Ne.symm hyx]
+        · simp [hzy, hzx]
+  | box t s F ih => simp [evalTerm_substTerm, ih]
+  | dia t s F ih => simp [evalTerm_substTerm, ih]
+
+/-- Substituting `numeral n` for `x` evaluates identically to updating `ξ{x ← n}`. -/
+theorem evalFormula_subst_numeral (ξ : Env) (x n : ℕ) (F : Formula) :
+    evalFormula ξ (substFormula x (numeral n) F) = evalFormula (envUpdate ξ x n) F := by
+  rw [evalFormula_substFormula_of_closed (freeVarsTerm_numeral n), evalTerm_numeral]
+
+/-- Closed-term substitution preserves `IsArithmeticFormula`. -/
+lemma isArithmeticFormula_substFormula {x : ℕ} {u : Term} {F : Formula}
+    (hF : IsArithmeticFormula F) :
+    IsArithmeticFormula (substFormula x u F) := by
+  induction F with
+  | flip _ | box _ _ _ | dia _ _ _ => exact False.elim hF
+  | eq _ _ => trivial
+  | neg F ih => exact ih hF
+  | or F G ihF ihG => exact ⟨ihF hF.1, ihG hF.2⟩
+  | and F G ihF ihG => exact ⟨ihF hF.1, ihG hF.2⟩
+  | «exists» y F ih =>
+    simp only [substFormula_exists]
+    split_ifs
+    · exact hF
+    · exact ih hF
+  | «forall» y F ih =>
+    simp only [substFormula_forall]
+    split_ifs
+    · exact hF
+    · exact ih hF
+
+/-- Closed-term substitution preserves `IsQuantifierFree`. -/
+lemma isQuantifierFree_substFormula {x : ℕ} {u : Term} {F : Formula}
+    (hF : IsQuantifierFree F) :
+    IsQuantifierFree (substFormula x u F) := by
+  induction F with
+  | flip _ | eq _ _ => trivial
+  | neg F ih => exact ih hF
+  | or F G ihF ihG => exact ⟨ihF hF.1, ihG hF.2⟩
+  | and F G ihF ihG => exact ⟨ihF hF.1, ihG hF.2⟩
+  | «exists» _ _ | «forall» _ _ | box _ _ _ | dia _ _ _ => exact False.elim hF
+
+/-- Closed-term substitution preserves `IsDelta0Formula`. -/
+lemma IsDelta0Formula.substFormula {y : ℕ} {u : Term} (hu : freeVarsTerm u = ∅) {F : Formula}
+    (hF : IsDelta0Formula F) :
+    IsDelta0Formula (Papers.arxiv_2104_12124.substFormula y u F) := by
+  have hnotmem : ∀ {z : ℕ} {t : Term}, z ∉ freeVarsTerm t → z ∉ freeVarsTerm (substTerm y u t) := by
+    intro z t hzt hz
+    rw [freeVarsTerm_substTerm_of_closed hu] at hz
+    exact hzt (Finset.mem_erase.mp hz).2
+  induction hF with
+  | flip t => exact .flip (substTerm y u t)
+  | eq t s => exact .eq (substTerm y u t) (substTerm y u s)
+  | neg _ ih => exact .neg ih
+  | or _ _ ihF ihG => exact .or ihF ihG
+  | and _ _ ihF ihG => exact .and ihF ihG
+  | existsLe x w t hxw hxt hwt hbody ih =>
+    by_cases hxy : x = y
+    · subst hxy; simpa using IsDelta0Formula.existsLe x w t hxw hxt hwt hbody
+    · by_cases hwy : w = y
+      · subst hwy
+        simpa [hxy] using IsDelta0Formula.existsLe x w t hxw hxt hwt ih
+      · simpa [hxy, hwy] using
+          IsDelta0Formula.existsLe x w (substTerm y u t) hxw (hnotmem hxt) (hnotmem hwt) ih
+  | existsLt x w t hxw hxt hwt hbody ih =>
+    by_cases hxy : x = y
+    · subst hxy; simpa using IsDelta0Formula.existsLt x w t hxw hxt hwt hbody
+    · by_cases hwy : w = y
+      · subst hwy
+        simpa [hxy] using IsDelta0Formula.existsLt x w t hxw hxt hwt ih
+      · simpa [hxy, hwy] using
+          IsDelta0Formula.existsLt x w (substTerm y u t) hxw (hnotmem hxt) (hnotmem hwt) ih
+  | forallLe x w t hxw hxt hwt hbody ih =>
+    by_cases hxy : x = y
+    · subst hxy; simpa using IsDelta0Formula.forallLe x w t hxw hxt hwt hbody
+    · by_cases hwy : w = y
+      · subst hwy
+        simpa [hxy] using IsDelta0Formula.forallLe x w t hxw hxt hwt ih
+      · simpa [hxy, hwy] using
+          IsDelta0Formula.forallLe x w (substTerm y u t) hxw (hnotmem hxt) (hnotmem hwt) ih
+  | forallLt x w t hxw hxt hwt hbody ih =>
+    by_cases hxy : x = y
+    · subst hxy; simpa using IsDelta0Formula.forallLt x w t hxw hxt hwt hbody
+    · by_cases hwy : w = y
+      · subst hwy
+        simpa [hxy] using IsDelta0Formula.forallLt x w t hxw hxt hwt ih
+      · simpa [hxy, hwy] using
+          IsDelta0Formula.forallLt x w (substTerm y u t) hxw (hnotmem hxt) (hnotmem hwt) ih
+
+/-- Sequentially substitute closed numerals `vals 0, …, vals (k - 1)` for variables
+`0, …, k - 1` in `F`. -/
+def substNumerals : {k : ℕ} → (Fin k → ℕ) → Formula → Formula
+  | 0, _, F => F
+  | k + 1, vals, F =>
+      substNumerals (fun i : Fin k ↦ vals i.castSucc)
+        (substFormula k (numeral (vals (.last k))) F)
+
+@[simp] lemma substNumerals_zero (vals : Fin 0 → ℕ) (F : Formula) :
+    substNumerals vals F = F := by rfl
+
+@[simp] lemma substNumerals_succ {k : ℕ} (vals : Fin (k + 1) → ℕ) (F : Formula) :
+    substNumerals vals F =
+      substNumerals (fun i : Fin k ↦ vals i.castSucc)
+        (substFormula k (numeral (vals (.last k))) F) := by rfl
+
+/-- Free variables of `substNumerals vals F` are `(freeVars F) \ Finset.range k`. -/
+theorem freeVars_substNumerals {k : ℕ} (vals : Fin k → ℕ) (F : Formula) :
+    freeVars (substNumerals vals F) = freeVars F \ Finset.range k := by
+  induction k generalizing F with
+  | zero => simp
+  | succ k ih =>
+    rw [substNumerals_succ, ih, freeVars_substFormula_of_closed (freeVarsTerm_numeral _)]
+    ext v
+    simp only [Finset.mem_sdiff, Finset.mem_erase, Finset.mem_range]
+    exact ⟨fun ⟨⟨hvk, hvF⟩, hlt⟩ ↦ ⟨hvF, by omega⟩,
+      fun ⟨hvF, hlt⟩ ↦ ⟨⟨by omega, hvF⟩, by omega⟩⟩
+
+/-- If `freeVars F ⊆ Finset.range k`, then `substNumerals vals F` is closed. -/
+theorem isClosedFormula_substNumerals {k : ℕ} (vals : Fin k → ℕ) {F : Formula}
+    (hF : freeVars F ⊆ Finset.range k) :
+    IsClosedFormula (substNumerals vals F) := by
+  rw [isClosedFormula_def, freeVars_substNumerals]
+  exact Finset.sdiff_eq_empty_iff_subset.mpr hF
+
+/-- Semantic evaluation of `substNumerals vals F` sets variables `0, …, k - 1` to `vals`. -/
+theorem evalFormula_substNumerals {k : ℕ} (ξ : Env) (vals : Fin k → ℕ) (F : Formula) :
+    evalFormula ξ (substNumerals vals F) =
+      evalFormula (fun v ↦ if hv : v < k then vals ⟨v, hv⟩ else ξ v) F := by
+  induction k generalizing F with
+  | zero =>
+    simp
+  | succ k ih =>
+    rw [substNumerals_succ, ih, evalFormula_subst_numeral]
+    refine evalFormula_congr_env fun v _ ↦ ?_
+    by_cases hvk : v = k
+    · subst hvk
+      simp [Fin.last]
+    · rw [envUpdate_of_ne _ _ hvk]
+      by_cases hlt : v < k
+      · have hlt' : v < k + 1 := Nat.lt_succ_of_lt hlt
+        simp [hlt, hlt', Fin.castSucc]
+      · have hlt' : ¬ v < k + 1 := by omega
+        simp [hlt, hlt']
+
+end Semantics
+
+section ValidityAndEquivalence
+
+/-- An `MQPA` formula `F` is valid iff `⟦F⟧_ξ = CantorSpace` for every environment `ξ`. -/
+def Valid (F : Formula) : Prop :=
+  ∀ ξ : Env, evalFormula ξ F = Set.univ
+
+lemma valid_def (F : Formula) : Valid F ↔ ∀ ξ : Env, evalFormula ξ F = Set.univ := Iff.rfl
+
+/-- Two `MQPA` formulas `F` and `G` are logically equivalent (`F ≡ G`) iff `⟦F⟧_ξ = ⟦G⟧_ξ` for
+every environment `ξ`. -/
+def LogEquiv (F G : Formula) : Prop :=
+  ∀ ξ : Env, evalFormula ξ F = evalFormula ξ G
+
+lemma logEquiv_def (F G : Formula) :
+    LogEquiv F G ↔ ∀ ξ : Env, evalFormula ξ F = evalFormula ξ G := Iff.rfl
+
+/-- Logical equivalence `LogEquiv` is an equivalence relation on `Formula`. -/
+theorem logEquiv_equivalence : Equivalence LogEquiv where
+  refl _ _ := rfl
+  symm h ξ := (h ξ).symm
+  trans h₁ h₂ ξ := (h₁ ξ).trans (h₂ ξ)
+
+/-- Lemma 1 (`Semantics.tex`): the measure quantifiers `C^{t/s}` and `D^{t/s}` satisfy
+`C^{t/s} F ≡ ¬ D^{t/s} F` unconditionally for all terms `t, s` and formulas `F`. -/
+theorem box_logEquiv_neg_dia (t s : Term) (F : Formula) :
+    LogEquiv (.box t s F) (.neg (.dia t s F)) := by
+  intro ξ
+  simp only [evalFormula_box, evalFormula_neg, evalFormula_dia]
+  by_cases hs : 0 < evalTerm ξ s
+  · have hs0 : evalTerm ξ s ≠ 0 := Nat.ne_of_gt hs
+    by_cases hle :
+        (evalTerm ξ t : ℝ) / (evalTerm ξ s : ℝ) ≤
+          Computability.fairCoinMeasure.real (evalFormula ξ F)
+    · have hnotlt :
+          ¬ (Computability.fairCoinMeasure.real (evalFormula ξ F) <
+              (evalTerm ξ t : ℝ) / (evalTerm ξ s : ℝ)) := not_lt.mpr hle
+      simp [hs, hs0, hle, hnotlt]
+    · have hlt :
+          Computability.fairCoinMeasure.real (evalFormula ξ F) <
+            (evalTerm ξ t : ℝ) / (evalTerm ξ s : ℝ) := lt_of_not_ge hle
+      simp [hs, hs0, hle, hlt]
+  · have hs0 : evalTerm ξ s = 0 := Nat.eq_zero_of_not_pos hs
+    simp [hs0]
+
+/-- Dual form of Lemma 1: `D^{t/s} F ≡ ¬ C^{t/s} F`. -/
+theorem dia_logEquiv_neg_box (t s : Term) (F : Formula) :
+    LogEquiv (.dia t s F) (.neg (.box t s F)) := by
+  intro ξ
+  rw [evalFormula_neg, box_logEquiv_neg_dia t s F ξ, evalFormula_neg, compl_compl]
+
+/-- Example 1 (`Semantics.tex`): the formula `C^{1/1} ∃ x. FLIP(x)`. -/
+def example1Formula : Formula :=
+  .box (numeral 1) (numeral 1) (.exists 0 (.flip (.var 0)))
+
+/-- Example 1 (`Semantics.tex`): `C^{1/1} ∃ x. FLIP(x)` is valid in `MQPA`. -/
+theorem valid_example1 : Valid example1Formula := by
+  intro ξ
+  rw [example1Formula, evalFormula_box_eq_univ_iff_ennreal]
+  refine ⟨by simp, ?_⟩
+  simp only [evalTerm_numeral, Nat.cast_one, mul_one]
+  have huniv :
+      (⋃ i : ℕ, evalFormula (envUpdate ξ 0 i) (.flip (.var 0))) ∪
+        {(fun _ : ℕ ↦ false)} = Set.univ := by
+    ext ω
+    simp only [Set.mem_union, Set.mem_iUnion, evalFormula_flip, evalTerm_var, envUpdate,
+      Function.update_self, mem_flipSet_iff, Set.mem_singleton_iff, Set.mem_univ, iff_true]
+    by_cases hall : ∀ i : ℕ, ω i = false
+    · exact Or.inr (funext hall)
+    · push Not at hall
+      obtain ⟨i, hi⟩ := hall
+      exact Or.inl ⟨i, Bool.eq_true_of_not_eq_false hi⟩
+  have hle :
+      (1 : ℝ≥0∞) ≤
+        Computability.fairCoinMeasure
+          (⋃ i : ℕ, evalFormula (envUpdate ξ 0 i) (.flip (.var 0))) := by
+    calc (1 : ℝ≥0∞)
+        = Computability.fairCoinMeasure Set.univ := Computability.fairCoinMeasure_univ.symm
+      _ = Computability.fairCoinMeasure
+            ((⋃ i : ℕ, evalFormula (envUpdate ξ 0 i) (.flip (.var 0))) ∪
+              {(fun _ : ℕ ↦ false)}) := by rw [huniv]
+      _ ≤ Computability.fairCoinMeasure
+            (⋃ i : ℕ, evalFormula (envUpdate ξ 0 i) (.flip (.var 0))) +
+            Computability.fairCoinMeasure {(fun _ : ℕ ↦ false)} :=
+          MeasureTheory.measure_union_le _ _
+      _ = Computability.fairCoinMeasure
+            (⋃ i : ℕ, evalFormula (envUpdate ξ 0 i) (.flip (.var 0))) := by
+          rw [Computability.fairCoinMeasure_singleton, add_zero]
+  simpa using hle
+
+/-- Standard $\Sigma_1^0$ formula of `MQPA`: logically equivalent to `∃ x₁ … ∃ xₖ. G` for some
+$\Delta_0$ (bounded-quantifier, measure-quantifier-free) formula `G`. -/
+def IsSigma10Formula (F : Formula) : Prop :=
+  ∃ (xs : List ℕ) (G : Formula), IsDelta0Formula G ∧ LogEquiv F (existsMany xs G)
+
+lemma isSigma10Formula_def (F : Formula) :
+    IsSigma10Formula F ↔
+      ∃ (xs : List ℕ) (G : Formula), IsDelta0Formula G ∧ LogEquiv F (existsMany xs G) := Iff.rfl
+
+/-- Strict quantifier-free $\Sigma_1^0$ predicate literally stated in `Arit.tex`, lines 149–150:
+logically equivalent to `∃ x₁ … ∃ xₖ. G` where `G` contains neither first-order nor measure
+quantifiers (`IsQuantifierFree G`). -/
+def IsSigma10QFFormula (F : Formula) : Prop :=
+  ∃ (xs : List ℕ) (G : Formula), IsQuantifierFree G ∧ LogEquiv F (existsMany xs G)
+
+lemma isSigma10QFFormula_def (F : Formula) :
+    IsSigma10QFFormula F ↔
+      ∃ (xs : List ℕ) (G : Formula), IsQuantifierFree G ∧ LogEquiv F (existsMany xs G) := Iff.rfl
+
+/-- Every `IsSigma10QFFormula` is an `IsSigma10Formula`. -/
+lemma IsSigma10QFFormula.isSigma10Formula {F : Formula} (hF : IsSigma10QFFormula F) :
+    IsSigma10Formula F := by
+  obtain ⟨xs, G, hG, heq⟩ := hF
+  exact ⟨xs, G, hG.isDelta0Formula, heq⟩
+
+end ValidityAndEquivalence
+
+end Papers.arxiv_2104_12124

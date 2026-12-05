@@ -1,0 +1,51 @@
+# Verifying Global Optimality of Candidate Solutions to Polynomial Optimization Problems using a Determinant Relaxation Hierarchy
+
+Lean 4 formalization of Sikun Xu, Ruoyi Ma, Daniel K. Molzahn, Hassan Hijazi, and Cédric Josz, *Verifying Global Optimality of Candidate Solutions to Polynomial Optimization Problems using a Determinant Relaxation Hierarchy* (`arXiv:2101.00621v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Source & Attribution
+
+- **Title**: *Verifying Global Optimality of Candidate Solutions to Polynomial Optimization Problems using a Determinant Relaxation Hierarchy*
+- **Author(s)**: Sikun Xu, Ruoyi Ma, Daniel K. Molzahn, Hassan Hijazi, Cédric Josz
+- **Copyright**: Copyright © 2021 Sikun Xu, Ruoyi Ma, Daniel K. Molzahn, Hassan Hijazi, Cédric Josz (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2101.00621 (`arXiv:2101.00621v1`); arXiv math.OC (2021)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Mathematical Content
+
+All mathematical definitions, constructions, and theorems across Sections I–III of `arXiv:2101.00621v1` (`cdc.tex`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) without additional axioms or unproved hypotheses. Empirical solver tolerances and Matlab CPU runtime measurements in Tables I–IV (`cdc.tex:520-533, 577-591, 662-698`) are experimental evaluations outside formal deductive scope; for each of the three numerical benchmarks in Section III, we formalize the exact algebraic problem, exact analytical global and local minimizers, exact dual multiplier certificates of global optimality, and proofs of linear KKT infeasibility at the suboptimal local minimizers.
+
+## Module Map
+
+- [`Papers/arxiv_2101_00621.lean`](Papers/arxiv_2101_00621/) — Umbrella module importing all components below.
+- [`Papers/arxiv_2101_00621/Defs.lean`](Papers/arxiv_2101_00621/Defs.lean) — Section I polynomial optimization problems (eq. `(1)`) and Lasserre's inverse POP (eq. `(2)`), including zero-gap optimality characterization (`inversePOPBoundedVal_eq_zero_iff_isGlobalMin`); Section II order-`d` Lasserre moment hierarchy (eq. `(3)`) and determinant relaxation hierarchy (eq. `(5)`), binomial/factorial matrix size formulas, Sylvester principal-minor equivalence (`isLasserrePSDFeasible_iff_isLasserreDetFeasible`), convexity of the determinant-relaxed feasible set (`convex_lasserreDetFeasibleSet`), and rank-one candidate moment lifting (`candidateMomentVec`).
+- [`Papers/arxiv_2101_00621/BasisAndJacobi.lean`](Papers/arxiv_2101_00621/BasisAndJacobi.lean) — Symmetric moment and localizing basis matrices `B_α` and `C_{i, α}` (`lasserreMomentMatrix_eq_sum_basis`, `lasserreLocalizingMatrix_eq_sum_basis`), counterexample to the degree-`2(d - k_i)` truncation in printed equation `(8)` (`not_exists_localizing_basis_truncated_univariate`), principal submatrices and comatrices (`principalComatrix`), Euler trace identity (`trace_principalComatrix_mul_self_of_isSymm`), and Jacobi directional/coordinate derivatives of principal minors (`fderiv_principalMinor_lasserreMomentMatrix_single`, `fderiv_principalMinor_lasserreLocalizingMatrix_single`).
+- [`Papers/arxiv_2101_00621/KKTCertification.lean`](Papers/arxiv_2101_00621/KKTCertification.lean) — Nonlinear and linear determinant KKT systems (eqs. `(9)`–`(10)`), rank-one minor/comatrix vanishing at `|I| ≥ 2` and `|I| ≥ 3`, reduction of nonlinear KKT at `ŷ = candidateMomentVec d xHat` to linear KKT (`satisfiesNonlinDetKKT_candidate_iff_satisfiesLinearDetKKT`), Euler multiplier identity `λ = f(x̂)`, Lasserre's non-convex representation KKT sufficiency theorem (`isMinOn_of_convex_set_kkt`), and the global optimality certification theorem (`isGlobalMin_of_satisfiesLinearDetKKT`, `certify_globalMin_of_exists_linearDetKKT`).
+- [`Papers/arxiv_2101_00621/CofactorBridge.lean`](Papers/arxiv_2101_00621/CofactorBridge.lean) — Closed-form `1 × 1` and `2 × 2` moment/localizing cofactor trace polynomials (`momCofactorPoly_singleton`, `momCofactorPoly_pair`, `locCofactorPoly_singleton`, `locCofactorPoly_pair`) and sparse polynomial certificate bridge (`satisfiesLinearDetKKT_iff_poly_eq`, `satisfiesLinearDetKKT_of_poly_eq`).
+- [`Papers/arxiv_2101_00621/Univariate.lean`](Papers/arxiv_2101_00621/Univariate.lean) — Section III-A univariate quartic benchmark (`d = 2`, eqs. `(11)`–`(16)`), explicit 11-inequality minor formulation (eq. `(14)`, `isLasserreDetFeasible_univariatePop_two_iff`), counterexample to printed stationarity equation `(16)` (`not_printedUniEq16Stationarity_univariateCertMultipliers`), exact 4-multiplier linear KKT certificate at the global minimizer `x = 2` (`univariateGlobalMin_isGlobalMin`), and local optimality plus linear KKT infeasibility at `x = -2` (`univariateLocalMin_isLocalMin`, `not_satisfiesLinearDetKKT_univariateLocalMin`).
+- [`Papers/arxiv_2101_00621/Bivariate.lean`](Papers/arxiv_2101_00621/Bivariate.lean) — Section III-B bivariate cubic benchmark on the unit disk (`d = 2`, eq. `(17)`), closed-form 6-multiplier boundary KKT certificate (`satisfiesLinearDetKKT_bivariateCertMultipliers`), existence of a certified boundary global minimizer (`exists_certified_bivariate_globalMin`), and exact analytical interior local minimizer `((-63 + √2433) / 384, 1 / 4 - (-63 + √2433) / 3072)` with linear KKT infeasibility for all `d ≥ 2` (`not_satisfiesLinearDetKKT_bivariateLocalMin`).
+- [`Papers/arxiv_2101_00621/Trivariate.lean`](Papers/arxiv_2101_00621/Trivariate.lean) — Section III-C trivariate WB2 two-bus AC-OPF benchmark (eqs. `(18)`–`(19)`), algebraic reduction proving global lower bound `7900 / 9` (`trivariateWB2_feasible_identities`), exact analytical global minimizer `(√159985 / 420, 4557 / (20 √159985), -1764 / (5 √159985))` with 5-multiplier linear KKT certificate for all `d ≥ 1` (`satisfiesLinearDetKKT_trivariateCertMultipliers`, `trivariateGlobalMin_isGlobalMin`), and exact analytical local minimizer `(19 / 20, (361 - √2193) / 760, -84 / 95)` with linear KKT infeasibility for all `d ≥ 1` (`not_satisfiesLinearDetKKT_trivariateLocalMin`).
+
+## Formalization Notes
+
+All references below are to the compiled LaTeX source `cdc.tex` of Sikun Xu, Ruoyi Ma, Daniel K. Molzahn, Hassan Hijazi, and Cédric Josz, *Verifying Global Optimality of Candidate Solutions to Polynomial Optimization Problems using a Determinant Relaxation Hierarchy* (`arXiv:2101.00621v1`).
+
+1. **Localizing Matrix Basis Summation Range in Section II, Equation `(8)` (`cdc.tex:199`)**:
+   - **Source statement**: In Section II (`cdc.tex:199`), the basis expansion of the order-`d` localizing matrix `M_{d - k_i}(g_i y)` is written as
+     $$M_{d-k_i}(g_i y) = \sum_{|\alpha| \leqslant 2(d-k_i)} C_{i,\alpha}\, y_{\alpha}.$$
+   - **Discrepancy**: By the definition of the localizing matrix (`cdc.tex:156`), the `(β, γ)` entry for `|β|, |γ| ≤ d - k_i` is $\sum_{\delta} g_{i,\delta} y_{\beta + \gamma + \delta}$, which involves moments $y_\alpha$ of multi-index degree up to $2(d - k_i) + \deg(g_i) \le 2d$ rather than $2(d - k_i)$.
+   - **Formalization & Counterexample**:
+     - `Papers.arxiv_2101_00621.lasserreLocalizingMatrix_eq_sum_basis` in [BasisAndJacobi.lean](Papers/arxiv_2101_00621/BasisAndJacobi.lean) proves the exact expansion over $|\alpha| \le 2d$.
+     - `Papers.arxiv_2101_00621.not_exists_localizing_basis_truncated_univariate` in [BasisAndJacobi.lean](Papers/arxiv_2101_00621/BasisAndJacobi.lean) proves on the Section III-A univariate constraint $g_1(x) = -x^2 + 5$ at relaxation order $d = 2$ ($k_1 = 1$, $2(d - k_1) = 2 < 4 = 2d$) that no family of matrices $(C_\alpha)_{|\alpha| \le 2}$ can represent $M_1(g_1 y)$ for all moment vectors $y$.
+
+2. **KKT Stationarity Equations in Section III-A, Equation `(16)` (`cdc.tex:460, 464`)**:
+   - **Source statement**: Differentiating the Section III-A Lagrangian (`(15)`, `cdc.tex:404-415`) at relaxation order $d = 2$, equation `(16)` (`cdc.tex:457-474`; full display `cdc.tex:457-493`) prints:
+     1. In the first stationarity equation ($\partial \mathcal{L} / \partial y_0 = 0$, `cdc.tex:460`):
+        $$7 - \lambda - \lambda_{0,\{1\}} - y_2 \lambda_{0,\{1,2\}} - y_4 \lambda_{0,\{1,3\}} - (y_2 y_4 - y_3^2) \lambda_{0,\{1,2,3\}} = 0,$$
+        omitting the localizing constraint derivatives $-5\lambda_{1,\{1\}} + 5(y_4 - 5 y_2)\lambda_{1,\{1,2\}}$ coming from $-\lambda_{1,\{1\}}(-y_2 + 5 y_0) - \lambda_{1,\{1,2\}}((-y_2 + 5 y_0)(-y_4 + 5 y_2) - (-y_3 + 5 y_1)^2)$.
+     2. In the third stationarity equation ($\partial \mathcal{L} / \partial y_2 = 0$, `cdc.tex:464`):
+        $+ 2 y_2^2 \lambda_{0,\{1,3\}}$ instead of $+ 2 y_2 \lambda_{0,\{1,3\}}$ when differentiating $-(y_0 y_4 - y_2^2)\lambda_{0,\{1,3\}}$ with respect to $y_2$.
+   - **Formalization & Counterexample**:
+     - `Papers.arxiv_2101_00621.detStationarityResidual` and `Papers.arxiv_2101_00621.fderiv_lasserreDetLagrangian_apply` in [KKTCertification.lean](Papers/arxiv_2101_00621/KKTCertification.lean) formalize the exact partial derivatives of the Lagrangian, and `Papers.arxiv_2101_00621.satisfiesLinearDetKKT_univariateCertMultipliers` in [Univariate.lean](Papers/arxiv_2101_00621/Univariate.lean) proves that the exact multiplier bundle `univariateCertMultipliers` ($\lambda = 1$, $\lambda_{0,\{1,2\}} = 7/32$, $\lambda_{0,\{1,3\}} = 9/32$, $\lambda_{1,\{1,2\}} = 1/32$) satisfies the true KKT system at $x = 2$.
+     - `Papers.arxiv_2101_00621.not_printedUniEq16Stationarity_univariateCertMultipliers` in [Univariate.lean](Papers/arxiv_2101_00621/Univariate.lean) proves that at $\hat{y} = (1, 2, 4, 8, 16)$ ($x = 2$), `univariateCertMultipliers` violates the printed stationarity system `PrintedUniEq16Stationarity` (`7 - 1 - 4(7/32) - 16(9/32) = 5/8 ≠ 0`).

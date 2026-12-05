@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2102.02739"
+  description: "Lean 4 formalization of \"On the number of fixed points of the map $\\gamma$\" (arXiv:2102.02739)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the number of fixed points of the map $\\gamma$"
+    authors:
+      - "Niccolò Castronuovo"
+    id: "https://arxiv.org/abs/2102.02739"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2102.02739"
+    source_category: "arxiv"
+    arxiv: "2102.02739"
+    arxiv_version: "v4"
+    submitted_date: "2021-02-04"
+    updated_date: "2023-10-25"
+    note: "source_tarball_sha256=748569079485007b576abd4a5e89fbb91b847fe867ca5e0c0aad84f561c4292c"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

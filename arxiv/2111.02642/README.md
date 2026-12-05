@@ -1,0 +1,104 @@
+# Formalization of *On the Secrecy Design of STAR-RIS assisted Uplink NOMA Networks* (`arXiv:2111.02642v1`)
+
+## Formalization Notes
+
+The notes below record mathematical statement discrepancies found while formalizing `arXiv:2111.02642v1` (`STAR_NOMA_PLS_arxiv.tex`), together with verified counterexamples and adjusted formulations in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+---
+
+### 1. Missing Complex Conjugation in the Wiretap Hadamard Vector (`eq. (11)`)
+
+- **Source location**: `STAR_NOMA_PLS_arxiv.tex:221, 235-236` (`arXiv:2111.02642v1`, Section III-A, eq. `(11)`).
+- **Source statement**: Defines $\mathbf{q}_{\mathrm{E},\rho} = \mathbf{h}_{\mathrm{E},\mathrm{S}} \odot \mathbf{h}_{\rho,\mathrm{S}}$ ($\rho \in \{\mathrm{I}, \mathrm{O}\}$) and writes $\gamma_{\mathrm{E},\mathrm{I}} = P_{\mathrm{I}} \mathrm{Tr}(\mathbf{q}_{\mathrm{E},\mathrm{I}}\mathbf{q}_{\mathrm{E},\mathrm{I}}^H \mathbf{U}_{\mathrm{t}}) / \sigma^2$ and $\gamma_{\mathrm{E},\mathrm{O}} = P_{\mathrm{O}} \mathrm{Tr}(\mathbf{q}_{\mathrm{E},\mathrm{O}}\mathbf{q}_{\mathrm{E},\mathrm{O}}^H \mathbf{U}_{\mathrm{r}}) / \sigma^2$.
+- **Note**: Expanding the quadratic form gives $\mathrm{Tr}(\mathbf{q}_{\mathrm{E},\mathrm{I}}\mathbf{q}_{\mathrm{E},\mathrm{I}}^H \mathbf{u}_{\mathrm{t}}\mathbf{u}_{\mathrm{t}}^H) = |\sum_{n=1}^N (q_{\mathrm{E},\mathrm{I}})_n^* u_{\mathrm{t},n}|^2$, whereas $|\mathbf{h}_{\mathrm{E},\mathrm{S}}^H \bm{\Theta}^{\mathrm{t}} \mathbf{h}_{\mathrm{I},\mathrm{S}}|^2 = |\sum_{n=1}^N h_{\mathrm{E},\mathrm{S},n}^* u_{\mathrm{t},n} h_{\mathrm{I},\mathrm{S},n}|^2$. When $\mathbf{h}_{\rho,\mathrm{S}}$ has non-real entries, matching the two magnitudes requires $(q_{\mathrm{E},\rho})_n^* = h_{\mathrm{E},\mathrm{S},n}^* h_{\rho,\mathrm{S},n}$, i.e., $\mathbf{q}_{\mathrm{E},\rho} = \mathbf{h}_{\mathrm{E},\mathrm{S}} \odot \mathbf{h}_{\rho,\mathrm{S}}^*$.
+- **Counterexample**: [`Papers.arxiv_2111_02642.unconjCascadedEveVecI_counterexample`](Papers/arxiv_2111_02642/BeamformingLift.lean) evaluates the unconjugated Hadamard vector on `sampleChannel` and `sampleSurface`, giving trace $1/16$ in place of `eveGainI sampleChannel sampleSurface = 9/16`.
+- **Formalization**: `cascadedEveVecI`, `cascadedEveVecO`, `trace_cascadedEveVecI_surfaceLiftT`, and `trace_cascadedEveVecO_surfaceLiftR` in [`BeamformingLift.lean`](Papers/arxiv_2111_02642/BeamformingLift.lean) conjugate $\mathbf{h}_{\rho,\mathrm{S}}$ and verify exact equality with `eveGainI` and `eveGainO`.
+
+---
+
+### 2. Sign Hypothesis in Lemma 1 (`\varpi \neq 0` vs. `0 < \varpi`)
+
+- **Source location**: `STAR_NOMA_PLS_arxiv.tex:303-316` (`arXiv:2111.02642v1`, Section III-A, Lemma 1).
+- **Source statement**: Claims that for an arbitrary parameter $\varpi_{\rho,\mathrm{t}/\mathrm{r}} \neq 0$, the surrogate $\widehat{H}(\mathfrak{T}_{\rho,\mathrm{t}/\mathrm{r}}^{\mathrm{upper}}, \varphi, \varpi_{\rho,\mathrm{t}/\mathrm{r}}) = \frac{1}{2}\bigl(\varpi_{\rho,\mathrm{t}/\mathrm{r}}(P_\rho \mathfrak{T}_{\rho,\mathrm{t}/\mathrm{r}}^{\mathrm{upper}} + \sigma^2)^2 + \varphi^2 / \varpi_{\rho,\mathrm{t}/\mathrm{r}}\bigr)$ majorizes $H(\mathfrak{T}_{\rho,\mathrm{t}/\mathrm{r}}^{\mathrm{upper}}, \varphi) = (P_\rho \mathfrak{T}_{\rho,\mathrm{t}/\mathrm{r}}^{\mathrm{upper}} + \sigma^2)\varphi$.
+- **Note**: For any $\varpi < 0$, both terms inside $\widehat{H}$ are nonpositive, so $\widehat{H} \le 0 < H$ whenever $\varphi > 0$ and $P_\rho \mathfrak{T}_{\rho,\mathrm{t}/\mathrm{r}}^{\mathrm{upper}} + \sigma^2 > 0$. The majorization and joint convexity of $\widehat{H}$ require $0 < \varpi_{\rho,\mathrm{t}/\mathrm{r}}$.
+- **Counterexample**: [`Papers.arxiv_2111_02642.beckUpperApprox_lt_bilinearTerm_counterexample`](Papers/arxiv_2111_02642/BeamformingLift.lean) sets $P = \sigma^2 = \mathfrak{T}^{\mathrm{upper}} = \varphi = 1$ and $\varpi = -1 \neq 0$, obtaining $\widehat{H} = -5/2 < 2 = H$.
+- **Formalization**: `bilinearTerm_le_beckUpperApprox`, `convexOn_beckUpperApprox`, `isStrongSinrSlackFeasible_of_beckSlack`, and `exists_beck_tight_parameter` in [`BeamformingLift.lean`](Papers/arxiv_2111_02642/BeamformingLift.lean) formalize majorization, joint convexity, and first-order tightness under $0 < \varpi$.
+
+---
+
+### 3. Appendix A Dual Matrix Dimensions and Multiplicity Condition in Lemma 2 (`eqs. (A-3)`–`(A-4)`)
+
+- **Source location**: `STAR_NOMA_PLS_arxiv.tex:364-366, 911-921` (`arXiv:2111.02642v1`, Section III-A Lemma 2 and Appendix A eqs. `(A-3)`–`(A-4)`).
+- **Source statement**: Eq. `(A-3)` writes $\mathbf{Y}^* = \lambda \mathbf{I} - \bm{\Lambda}$ where the first summand of each group in $\bm{\Lambda}$ appears as $2(\mathbf{q}_\rho^H \widetilde{\mathbf{W}}\mathbf{q}_\rho \pm \widetilde{\mathbf{U}}_{\mathrm{t}/\mathrm{r}})^H$ without outer $\mathbf{q}_\rho(\cdot)\mathbf{q}_\rho^H$ factors. Lemma 2 and Appendix A deduce from $\rho_{\max}(\bm{\Lambda}) = \lambda$ that $M > \mathrm{rank}(\mathbf{Y}^*) \ge M - 1$ and hence every optimal $\mathbf{W}^*$ of `(24)` has $\mathrm{rank}(\mathbf{W}^*) = 1$.
+- **Note**:
+  1. Without outer $\mathbf{q}_\rho(\cdot)\mathbf{q}_\rho^H$ conjugation on the $2(\mathbf{q}_\rho^H \widetilde{\mathbf{W}}\mathbf{q}_\rho \pm \widetilde{\mathbf{U}}_{\mathrm{t}/\mathrm{r}})^H$ terms, $\bm{\Lambda}$ adds an $N \times N$ matrix to an $M \times M$ matrix whenever $M \neq N$.
+  2. The equality $\rho_{\max}(\bm{\Lambda}) = \lambda$ (`kkt_max_eigenvalue_eq`) shows $\mathrm{rank}(\mathbf{Y}^*) < M$ (`kkt_rank_lt_dim`), not $M - 1 \le \mathrm{rank}(\mathbf{Y}^*)$: when the maximum eigenvalue $\lambda$ of $\bm{\Lambda}$ has multiplicity $k \ge 2$, $\mathrm{rank}(\mathbf{Y}^*) = M - k \le M - 2$, allowing $\mathrm{rank}(\mathbf{W}^*) \ge 2$ at KKT points and even at global optima of `(24)`.
+- **Counterexamples**:
+  - [`Papers.arxiv_2111_02642.kkt_multiplicity_counterexample`](Papers/arxiv_2111_02642/KktRankAnalysis.lean): on $M = 2$, $\bm{\Lambda} = \mathbf{I}_2$, $\lambda = 1$, $\mathbf{Y} = \mathbf{0}$, and $\mathbf{W} = \frac{1}{2}\mathbf{I}_2$ satisfy `KktDualStationarity` with $\mathrm{rank}(\mathbf{W}) = 2 \neq 1$.
+  - [`Papers.arxiv_2111_02642.rankRelaxed_counterexample_rank_two`](Papers/arxiv_2111_02642/KktRankAnalysis.lean): on the $M = 2, N = 2$ instance `counterexampleFullProblem` with `counterexamplePoint` and powers $(3/2, 1)$, a rank-$2$ feasible solution of `(24)` achieves objective value $3/2$, whereas every feasible solution with $\mathrm{rank}(\mathbf{W}) \le 1$ has strictly smaller objective $< 3/2$.
+- **Formalization**: `kktLagrangianMatrix` and `kktLagrangianMatrix_isHermitian` restore the well-typed $M \times M$ Hermitian form of `(A-3)`, and `kkt_rank_one_of_corank_one` proves $\mathrm{rank}(\mathbf{Y}^*) = M - 1$, $\mathrm{rank}(\mathbf{W}^*) = 1$, and $\mathbf{W}^* = \mathbf{w}\mathbf{w}^H$ `(A-4)` under the explicit corank-one hypothesis $M - 1 \le \mathrm{rank}(\mathbf{Y}^*)$ (i.e., simple top eigenvalue of $\bm{\Lambda}$).
+
+---
+
+### 4. Codeword-Rate Threshold Exponent in `(37)` and Proposition 3 `(40)`
+
+- **Source location**: `STAR_NOMA_PLS_arxiv.tex:621-628, 651-670` (`arXiv:2111.02642v1`, Section IV-B, eq. `(37)` and Proposition 3 eq. `(40)`).
+- **Source statement**: Replaces the constant codeword-rate constraint $\gamma_\rho \ge 2^{R_{\mathrm{c},\rho}} - 1$ (`(10c)` and `(36c)`) by $\gamma_\rho \ge 2^{R_{\mathrm{c},\rho} - R_{\mathrm{s},\rho}} - 1$ in `(37)`, and inserts $2^{R_{\mathrm{c},\rho} - R_{\mathrm{s},\rho}} - 1$ into the closed-form transmit power formula `(40)`.
+- **Note**: For any positive target secrecy rate $R_{\mathrm{s},\rho} > 0$, $2^{R_{\mathrm{c},\rho} - R_{\mathrm{s},\rho}} - 1 < 2^{R_{\mathrm{c},\rho}} - 1$, so setting the transmit power using $2^{R_{\mathrm{c},\rho} - R_{\mathrm{s},\rho}} - 1$ fails the codeword-rate constraint `(10c)` (`R_{\mathrm{c},\rho} \le \log_2(1 + \gamma_\rho)`).
+- **Counterexample**: [`Papers.arxiv_2111_02642.literalEq40Power_not_feasible_sampleStatProblem`](Papers/arxiv_2111_02642/StatisticalOptimization.lean) shows that on the feasible instance `sampleStatProblem` ($R_{\mathrm{c},\mathrm{I}} = R_{\mathrm{c},\mathrm{O}} = 2$, $R_{\mathrm{s},\mathrm{I}} = R_{\mathrm{s},\mathrm{O}} = 1$), the literal formula `literalEq40Power` gives outdoor achievable rate $1 < 2 = R_{\mathrm{c},\mathrm{O}}$ and is infeasible for `(10)`.
+- **Formalization**: `IsSlackRateFeasible`, `slack_constraints_imply_rate_and_sic`, `statOptimalPowerPolicy`, and `statOptimalPowerPolicy_isOptimal` in [`StatisticalOptimization.lean`](Papers/arxiv_2111_02642/StatisticalOptimization.lean) restore the exponent $2^{R_{\mathrm{c},\rho}} - 1$ from `(10c)`/`(36c)`, establishing both feasibility and global optimality for the surrogate objective and exact worst-case SOP.
+
+---
+
+### 5. Penalty Sign in the Statistical-CSI Minimization Objective `(38a)`
+
+- **Source location**: `STAR_NOMA_PLS_arxiv.tex:633-637` (`arXiv:2111.02642v1`, Section IV-B.(1), eq. `(38a)`).
+- **Source statement**: Formulates the rank-relaxed statistical-CSI beamforming subproblem as $\min \max_{\rho \in \{\mathrm{I},\mathrm{O}\}} \varsigma_\rho - \tau(\varrho_{\mathrm{t}} + \varrho_{\mathrm{r}})$ subject to `(23)` ($\mathrm{Re}(\mathrm{Tr}(\mathbf{U}_{\mathrm{t}/\mathrm{r}}^H (\mathbf{I} - \mathbf{u}_{\mathrm{t}/\mathrm{r},1}\mathbf{u}_{\mathrm{t}/\mathrm{r},1}^H))) \le \varrho_{\mathrm{t}/\mathrm{r}}$) with $\tau > 0$.
+- **Note**: Because `(23)` only constrains $\varrho_{\mathrm{t}}$ and $\varrho_{\mathrm{r}}$ from below, subtracting $\tau(\varrho_{\mathrm{t}} + \varrho_{\mathrm{r}})$ (carried over from the maximization problem `(24a)`) makes the minimization objective unbounded below as $\varrho_{\mathrm{t}}, \varrho_{\mathrm{r}} \to +\infty$, rather than penalizing violations of the rank-one constraint.
+- **Counterexample**: [`Papers.arxiv_2111_02642.literalEq38Obj_unbounded_below`](Papers/arxiv_2111_02642/StatisticalOptimization.lean) proves that for any $\varsigma_{\mathrm{I}}, \varsigma_{\mathrm{O}}$, any $\tau > 0$, any lower bound $B$, and any DC floor $p$, there exist $\varrho_{\mathrm{t}}, \varrho_{\mathrm{r}} \ge \max(0, p)$ such that `literalEq38Obj sI sO τ ϱt ϱr < B`.
+- **Formalization**: `repairedEq38Obj` and `repairedEq38Obj_ge_of_nonneg` in [`StatisticalOptimization.lean`](Papers/arxiv_2111_02642/StatisticalOptimization.lean) use $+\tau(\varrho_{\mathrm{t}} + \varrho_{\mathrm{r}})$ so that the penalized objective majorizes $\max(\varsigma_{\mathrm{I}}, \varsigma_{\mathrm{O}})$ for $\tau, \varrho_{\mathrm{t}}, \varrho_{\mathrm{r}} \ge 0$.
+
+## Source & Attribution
+
+- **Title**: *On the Secrecy Design of STAR-RIS assisted Uplink NOMA Networks*
+- **Author(s)**: Zheng Zhang, Jian Chen, Yuanwei Liu, Qingqing Wu, Bingtao He, Long Yang
+- **Copyright**: Copyright © 2021 Zheng Zhang, Jian Chen, Yuanwei Liu, Qingqing Wu, Bingtao He, Long Yang (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2111.02642 (`arXiv:2111.02642v1`); arXiv cs.IT (2021)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview and Formalization Scope
+
+This directory contains a formalization in Lean 4 of the mathematical model, optimization reformulations, KKT spectral analysis, exact closed-form transmit power policies, statistical secrecy outage probability (SOP) derivation, and alternating hybrid beamforming (AHB) convergence proofs from `arXiv:2111.02642v1` (`STAR_NOMA_PLS_arxiv.tex`), covering Sections II–IV and Appendices A–B (together with the path-loss formula and $q$-bit quantization sets of Section V).
+
+All Lean 4 declarations live strictly inside `namespace Papers.arxiv_2111_02642` and are verified with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), without external megatheorem axioms or open-conjecture hypotheses.
+
+Where the literal compiled source text admits counterexamples or typographical mismatches, the formalization provides explicit counterexamples on genuine multi-antenna, multi-element network instances alongside the sharp repaired mathematical statements (see `## Formalization Notes`):
+
+- Eq. `(11)` (`cascadedEveVecI`, `cascadedEveVecO`): wiretap Hadamard lifting conjugates $\mathbf{h}_{\rho,\mathrm{S}}$ (`unconjCascadedEveVecI_counterexample`).
+- Lemma 1 (`bilinearTerm_le_beckUpperApprox`): convex majorization requires $0 < \varpi$ rather than $\varpi \neq 0$ (`beckUpperApprox_lt_bilinearTerm_counterexample`).
+- Lemma 2 and Appendix A `(A-3)`–`(A-4)` (`kktLagrangianMatrix`, `kkt_rank_one_of_corank_one`): `(A-3)` restores the outer $\mathbf{q}_\rho(\cdot)\mathbf{q}_\rho^H$ factors, and rank-one recovery requires simplicity of the dual top eigenvalue ($M - 1 \le \mathrm{rank}(\mathbf{Y}^*)$), as shown by the rank-$2$ counterexamples `kkt_multiplicity_counterexample` and `rankRelaxed_counterexample_rank_two`.
+- Eq. `(37)` and Proposition 3 eq. `(40)` (`IsSlackRateFeasible`, `statOptimalPowerPolicy_isOptimal`): the codeword-rate threshold is $2^{R_{\mathrm{c},\rho}} - 1$ rather than $2^{R_{\mathrm{c},\rho} - R_{\mathrm{s},\rho}} - 1$ (`literalEq40Power_not_feasible_sampleStatProblem`).
+- Eq. `(38a)` (`repairedEq38Obj`, `repairedEq38Obj_ge_of_nonneg`): the rank-one penalty term in the minimization objective carries a positive sign $+\tau(\varrho_{\mathrm{t}} + \varrho_{\mathrm{r}})$ (`literalEq38Obj_unbounded_below`).
+
+Additional minor printing notes recorded in the source correspondence:
+
+- Eq. `(14)` (`polarizationUpperRhs`, `polarizationUpperPrintedRhs`): the tight Taylor upper bound uses $-\widetilde{\mathbf{U}}_{\mathrm{t}/\mathrm{r}}$, while the printed $+\widetilde{\mathbf{U}}_{\mathrm{t}/\mathrm{r}}$ expression remains a valid (looser) upper bound for positive semidefinite expansion matrices (`polarizationUpperRhs_le_printed`).
+- Eqs. `(21)` and `(24d)`: the indoor lower-bound gain slack $\mathfrak{T}_{\mathrm{I},\mathrm{t}}^{\mathrm{lower}}$ is printed with subscript $\mathrm{r}$ instead of $\mathrm{t}$ and is formalized as `sol.tLowI`.
+- Section V empirical simulation plots (Figs. 4–11) and numerical CVX/Monte-Carlo runtime benchmarks are empirical experiments outside theorem-proving scope; the path-loss formula `largeScalePathLoss` and quantization sets `quantizedPhaseSet`, `quantizedAmplitudeSet` are formalized in `Defs.lean`.
+
+## Module Map
+
+- [`Papers/arxiv_2111_02642.lean`](Papers/arxiv_2111_02642/): root export module re-exporting all 11 components.
+- [`Defs.lean`](Papers/arxiv_2111_02642/Defs.lean): `SicOrder`, energy-splitting `StarRisSurface` (including `[0, 2\pi]` vs. `(0, 2\pi]` phase equivalence `exists_Ioc_two_pi_exp_eq`), `quantizedPhaseSet`, `quantizedAmplitudeSet`, `StarRisChannel`, `ricianChannel`, `largeScalePathLoss`, and unit-norm `ReceiveBeamformer`.
+- [`Signals.lean`](Papers/arxiv_2111_02642/Signals.lean): effective channels, received signals `(1)`–`(3)`, legitimate/wiretap gains with uniform Cauchy–Schwarz bounds, SINRs/SNRs `(4)`–`(6)`, and secrecy capacities `(7)`.
+- [`Problems.lean`](Papers/arxiv_2111_02642/Problems.lean): `IsSicFeasible`, full-CSI problem `(8)` (`FullCsiProblem`, `IsFullCsiFeasible`, `IsFullCsiOptimal`, `IsJointOrderFullCsiOptimal`), uniform upper bound `fullCsiUpperBound`, statistical-CSI SOP problem `(9)`–`(10)` (`StatCsiProblem`, `sopI`, `sopO`, `maxSop`, `IsStatCsiFeasible`), and strict positivity of feasible powers and fading weights.
+- [`SampleNetwork.lean`](Papers/arxiv_2111_02642/SampleNetwork.lean): concrete $M = 2, N = 2$ non-degenerate network instantiation (`sampleSurface`, `sampleChannel`, `sampleBeamformer`, `sampleFullProblem`, `sampleCandidate`, `sampleStatProblem` with $\mathcal{CN}(\mathbf{0}, \mathbf{I}_2)$ wiretap law) witnessing joint feasibility and strictly positive secrecy capacity.
+- [`BeamformingLift.lean`](Papers/arxiv_2111_02642/BeamformingLift.lean): matrix lifting `(11)`, rank-$\le 1$ recovery, Frobenius polarization `(12)`–`(14)`, conservative SIC/SINR slack inequalities `(15)`–`(18)`, Beck convex upper surrogate `(19)`–`(22)` and Lemma 1, plus `unconjCascadedEveVecI_counterexample` and `beckUpperApprox_lt_bilinearTerm_counterexample`.
+- [`RankRelaxation.lean`](Papers/arxiv_2111_02642/RankRelaxation.lean): DC spectral-norm rank-one characterization `(23)`, Dinkelbach convex subproblem `(21)`–`(24d)`, rank-one extraction back to full-CSI feasibility (`dinkelbach_rank_one_feasible_to_fullCsi`), and Remark 2 joint convexity (`convex_isRankRelaxedFeasible`, `concaveOn_rankRelaxedObjective`).
+- [`KktRankAnalysis.lean`](Papers/arxiv_2111_02642/KktRankAnalysis.lean): Appendix A KKT stationarity `(A-1)`–`(A-4)`, `kktLagrangianMatrix`, spectral equality `kkt_max_eigenvalue_eq`, amended Lemma 2 `kkt_rank_one_of_corank_one` under $M - 1 \le \mathrm{rank}(\mathbf{Y}^*)$, and rank-two counterexamples `kkt_multiplicity_counterexample` and `rankRelaxed_counterexample_rank_two`.
+- [`FullCsiPower.lean`](Papers/arxiv_2111_02642/FullCsiPower.lean): fixed-beamforming power optimization `(25)`–`(31)`, partial derivatives and strict monotonicity/antitonicity of `powerRatioI` and `powerRatioO`, quadratic root uniqueness (`positiveRootO_pos_and_unique`), and Proposition 1 global optimality (`optimalPowerPolicy_isOptimal`).
+- [`FullCsiConvergence.lean`](Papers/arxiv_2111_02642/FullCsiConvergence.lean): positive secrecy capacity gain ordering (`eveGain_lt_legGain_of_minSecrecyCapacity_pos`), Weierstrass compactness and existence of global fixed-order and joint-order optima for `(8)` (`exists_isFullCsiOptimal`, `exists_isJointOrderFullCsiOptimal`), and Proposition 2 / Appendix B convergence and finite-step stopping of the AHB algorithm (`AhbSequence`, `AhbSequence.exists_tendsto_minSecrecy`, `AhbSequence.exists_stopping_step`, `sampleAhbSequence`).
+- [`StatisticalSop.lean`](Papers/arxiv_2111_02642/StatisticalSop.lean): rotated Gaussian coordinates `(32)`–`(34)` (`coord_mul_eq_gaussAB`, `linear_comb_gaussAB`, `integral_gaussA_mul_gaussB`), conjugation invariance `map_star_properComplexGaussianMeasure_one`, complex Gaussian and exponential laws of $\xi_{\mathrm{E},\rho}$ and $|\xi_{\mathrm{E},\rho}|^2$, exact integral and closed-form SOP formulas `(35)` (`sopI_eq_integral`, `sopI_eq_exp`, `sopO_eq_integral`, `sopO_eq_exp`), and the order-isomorphism with `sopSurrogateI`/`sopSurrogateO` (`maxSop_le_maxSop_iff_surrogate`).
+- [`StatisticalOptimization.lean`](Papers/arxiv_2111_02642/StatisticalOptimization.lean): linear codeword-rate slack constraints `(36)`–`(37)`, `(38a)` penalty sign analysis (`literalEq38Obj_unbounded_below`, `repairedEq38Obj_ge_of_nonneg`), literal `(40)` counterexample `literalEq40Power_not_feasible_sampleStatProblem`, amended Proposition 3 closed-form global power policy (`statOptimalPowerPolicy_isOptimal`), and extended AHB convergence (`ExtendedAhbSequence`, `ExtendedAhbSequence.exists_tendsto_sop`, `ExtendedAhbSequence.exists_stopping_step`, `sampleExtendedAhbSequence`).

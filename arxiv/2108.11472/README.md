@@ -1,0 +1,67 @@
+# Bandwidth Allocation and Service Differentiation in D2D Wireless Networks
+
+Lean 4 formalization of François Baccelli and Sanket S. Kalamkar, *Bandwidth Allocation and Service Differentiation in D2D Wireless Networks* (`arXiv:2108.11472v1`, `Bandwidth_part_infocom_2020_Camera_Ready6.tex`).
+
+## Module Map
+
+All declarations live in `namespace Papers.arxiv_2108_11472` and are exported through [`Papers/arxiv_2108_11472.lean`](Papers/arxiv_2108_11472/):
+
+- [`BandwidthAllocation.lean`](Papers/arxiv_2108_11472/BandwidthAllocation.lean) (Section II-B & Theorem 1): $K$-chunk user-type probability mass functions (`TypePMF`), Random BA subset families $\mathcal{T}_k$ and hypergeometric overlap probabilities $p_{k,i}^{(t)}$ (`randomOverlapProb`, `sum_mul_randomOverlapProb_eq`), Contiguous BA interval families and piecewise overlap probabilities (`contiguousOverlapProb`, `card_contiguousOverlapPairs_eq`), and unified `BAAllocationScheme`.
+- [`RadialIntegrals.lean`](Papers/arxiv_2108_11472/RadialIntegrals.lean) (Sections IV-A & V-A): Polar-coordinate reduction on $\mathbb{C} \cong \mathbb{R}^2$ (`integral_radial_complex`) and exact Mellin–Beta–Gamma integrals for the singular power-law kernel $\|x\|^{-\alpha}$ (`integral_complex_powerLaw_kernel`), bounded path-loss kernel $(c_0 + \|x\|^\alpha)^{-1}$ (`integral_complex_boundedPathLoss_kernel`), and Campbell mean kernel (`integral_complex_inv_const_add_rpow`).
+- [`NetworkModel.lean`](Papers/arxiv_2108_11472/NetworkModel.lean) (Sections II-A, II-C & III): Poisson bipolar D2D network parameters (`D2DNetworkParams`), singular and bounded path-loss models (`powerLawPathLoss`, `boundedPathLoss`), independent thinning of the marked interferer PPP into $\Phi_{i,t}$ (`isPoissonRandomMeasure_thinnedProcess`, `iIndepFun_thinnedProcess`), shot-noise interference (`totalInterference`, `typeInterference`), power cancellation in $\mathsf{SIR}_o^{(k)}$ (`sir_eq_power_free`), and Definitions 1–3 (`perTypeSuccessProb`, `condSuccessProb`, `metaDistribution`, `perTypeShannonThroughput`, `perTypeShannonThroughputPerJoule`).
+- [`SuccessProbability.lean`](Papers/arxiv_2108_11472/SuccessProbability.lean) (Section IV-A & Appendices A–B): Product factorization of per-type success probability across interferer types (Lemma 1, `lemma1_perTypeSuccessProb_eq_prod`), closed-form power-law success probabilities for Random BA and Contiguous BA (Theorem 1, `theorem1_powerLaw_typeOnlySuccessProb`, `theorem1_randomBA_typeOnlySuccessProb`, `theorem1_contiguousBA_typeOnlySuccessProb`, `overallSuccessProb_powerLaw_eq`), bounded path-loss success probability (`boundedPathLoss_typeOnlySuccessProb`), and the $c_0 \to 0^+$ limit (`tendsto_boundedPathLoss_typeOnlySuccessProb_zero`).
+- [`MetaAndShannon.lean`](Papers/arxiv_2108_11472/MetaAndShannon.lean) (Sections IV-B, IV-C & Appendix C): Conditional success probability product (`condSuccessProb_finset_eq_prod`), complex and real $b$-th moments of $P_{\mathrm{s}}^{(k)}(\theta, \Phi)$ with the polar Jacobian factor $r\,dr$ (Theorem 2, `theorem2_metaDistMoment_eq`), first-moment identity $M_1^{(k)} = p_{\mathrm{s}}^{(k)}(\theta)$ (`metaDistMoment_one_eq_perTypeSuccessProb`), explicit counterexample to the missing polar Jacobian factor in the printed Theorem 2 formula (`erratum_Mb_k_missing_polar_jacobian`), Shannon throughput integral representation (Theorem 3, `theorem3_shannonThroughput_eq_expectation`), and proportionality between Shannon throughput per Joule and per Hertz with factor $1/(KP)$, reducing to $1/P$ when $K = 1$ (Remark 1, `remark1_shannonPerJoule_eq_inv_KP_mul_perHertz`, `remark1_shannonPerJoule_eq_inv_P_mul_perHertz`).
+- [`MeanModel.lean`](Papers/arxiv_2108_11472/MeanModel.lean) (Sections V & VI): Mean signal power and power equalization (`meanSignalPower`, `powerForEqualMeanSignal`), Campbell mean interference power and intensity equalization (`expectation_totalInterference_boundedPathLoss`, `intensityForEqualMeanInterference`), egalitarian per-Hertz and linear aggregate service differentiation under Random BA (Proposition 1, `proposition1_randomBA_service_differentiation`), Section VI type-$1$ vs. type-$K$ interference ordering (`randomBA_type1_le_typeK_interference_factor`), and Section VI benchmark parameter witness (`sectionVIBenchmarkParams`).
+
+## Scope & Verification
+
+Every numbered definition, lemma, proposition, theorem, remark, and appendix derivation in `arXiv:2108.11472v1` is formalized and proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Numerical simulation curves in Section VI (Figures 1–6) are empirical plots rather than theorem statements; the analytical ordering properties and parameter regimes discussed in Section VI are formalized in [`MeanModel.lean`](Papers/arxiv_2108_11472/MeanModel.lean).
+
+## Formalization Notes
+
+The notes below record mathematical adjustments and modeling conventions made during the formalization of François Baccelli and Sanket S. Kalamkar, *Bandwidth Allocation and Service Differentiation in D2D Wireless Networks* (`arXiv:2108.11472v1`, `Bandwidth_part_infocom_2020_Camera_Ready6.tex`).
+
+### 1. Missing Polar Jacobian Factor $r$ in Theorem 2 and Appendix C
+
+- **Location in `arXiv:2108.11472v1`**: Section IV-B (Theorem 2) and Appendix C.
+- **Printed statement**: The $b$-th moment $M_b^{(k)}$ of the conditional link success probability $P_{\mathrm{s}}^{(k)}(\theta, \Phi)$ is written as
+  $$M_b^{(k)} = \exp\!\left(-2\pi\lambda \int_0^\infty \left[1 - \left(\sum_{i=1}^K p_i \sum_{t = 0 \vee (i+k-K)}^{k \wedge i} \frac{p_{k,i}^{(t)}}{1 + \theta \frac{t}{k} \frac{\ell(r)}{\ell(x_0)}}\right)^b\right] \mathrm{d}r\right),$$
+  omitting the polar Jacobian factor $r$ from the two-dimensional area element $\mathrm{d}x = r\,\mathrm{d}r\,\mathrm{d}\phi$ on $\mathbb{R}^2$.
+- **Counterexample**: For $b = 1$, Section III-B notes that $M_1^{(k)} = \mathbb{E}_o^![P_{\mathrm{s}}^{(k)}(\theta, \Phi)] = p_{\mathrm{s}}^{(k)}(\theta)$. Evaluating at the valid network parameters $K = 1$, $\alpha = 4$ ($\delta = 1/2$), $R = 1$, $\lambda = 1$, $\theta = 1$ with power-law path loss $\ell(r) = r^{-4}$:
+  - With the polar Jacobian factor $r\,\mathrm{d}r$, the radial integral is $\int_0^\infty \frac{r}{1 + r^4}\,\mathrm{d}r = \frac{\pi}{4}$, yielding $M_1^{(1)} = \exp(-2\pi \cdot \frac{\pi}{4}) = \exp(-\pi^2/2)$, which agrees with Theorem 1.
+  - Without the polar Jacobian factor $r$, the radial integral is $\int_0^\infty \frac{1}{1 + r^4}\,\mathrm{d}r = \frac{\pi\sqrt{2}}{4}$, yielding $\exp(-2\pi \cdot \frac{\pi\sqrt{2}}{4}) = \exp(-\pi^2/\sqrt{2}) \neq \exp(-\pi^2/2)$.
+- **Formalization**: Both the corrected Theorem 2 (`theorem2_metaDistMoment_eq`, including the polar Jacobian factor $r$), the first-moment consistency identity $M_1^{(k)} = p_{\mathrm{s}}^{(k)}(\theta)$ (`metaDistMoment_one_eq_perTypeSuccessProb`), and the explicit counterexample (`erratumCounterexampleParams`, `erratum_Mb_k_missing_polar_jacobian`) are formalized in [`MetaAndShannon.lean`](Papers/arxiv_2108_11472/MetaAndShannon.lean).
+
+### 2. Domain of the Moment Exponent $b$ in Theorem 2
+
+- **Location in `arXiv:2108.11472v1`**: Section IV-B (Theorem 2).
+- **Observation**: The discussion preceding Theorem 2 mentions general complex exponents $b \in \mathbb{C}$. However, for the unbounded power-law path-loss model $\ell(r) = r^{-\alpha}$ ($\alpha > 2$, $\delta = 2/\alpha$), when positive chunk overlap occurs with positive probability, the inner expectation behaves like $O(r^\alpha)$ as $r \to 0^+$. Raising it to the power $b$ yields an integrand of order $r^{1 + \alpha \operatorname{Re}(b)}$ near $r = 0$, so the radial integral diverges at $r \to 0^+$ whenever $\operatorname{Re}(b) \le -\delta$.
+- **Formalization**: `theorem2_metaDistMoment_eq` in [`MetaAndShannon.lean`](Papers/arxiv_2108_11472/MetaAndShannon.lean) is proved for all $b \in \mathbb{C}$ with $\operatorname{Re}(b) \ge 0$ under the unified radial integrability condition $r \mapsto r \min(\ell(r), 1) \in L^1(0, \infty)$. This covers all positive moments (including the first and second moments used for Beta-distribution matching) as well as the entire imaginary axis $\operatorname{Re}(b) = 0$ used in Gil–Pelaez inversion.
+
+### 3. Boundary Guard $0 < t$ in Contiguous BA Overlap Probabilities (Theorem 1)
+
+- **Location in `arXiv:2108.11472v1`**: Section IV-A (Theorem 1, piecewise formula for $p_{k,i}^{(t)}$ in the contiguous BA case).
+- **Observation**: In the printed piecewise definition of $p_{k,i}^{(t)}$ for Contiguous BA, the first branch is stated for $t < k \wedge i$ and $K \ge k + i - t$ without the lower guard $0 < t$, which collides with the fifth branch ($t = 0$ and $K \ge k + i$) at $t = 0$. For instance, at $K = 4, k = 1, i = 1, t = 0$, the first branch gives $\frac{2(4 + 0 - 1 - 1 + 1)}{4 \cdot 4} = \frac{3}{8}$, whereas the fifth branch gives the exact combinatorial probability $\frac{(4 - 1 - 1 + 1)(4 - 1 - 1 + 2)}{4 \cdot 4} = \frac{3}{4}$ ($12$ disjoint block pairs out of $16$).
+- **Formalization**: `contiguousOverlapProb` in [`BandwidthAllocation.lean`](Papers/arxiv_2108_11472/BandwidthAllocation.lean) includes the explicit guard $0 < t$ in the first branch (routing $t = 0$ to the fifth branch), and `card_contiguousOverlapPairs_eq` and `contiguousOverlapProb_eq_card_div` verify exact agreement with the combinatorial count of contiguous block pairs for all $1 \le k, i \le K$.
+
+### 4. Proportionality Constant $1/(KP)$ in Remark 1
+
+- **Location in `arXiv:2108.11472v1`**: Section IV-C (Remark 1).
+- **Observation**: Because a type-$k$ user is allocated bandwidth $B_k = k/K$ Hz and spends transmit power $kP$, the per-type Shannon throughput per Hertz is $\mathcal{R}^{(k)} / (k/K) = \int_0^\infty p_{\mathrm{s}}^{(k)}(2^y - 1)\,\mathrm{d}y$, whereas the Shannon throughput per Joule is $\mathcal{R}_J^{(k)} = \mathcal{R}^{(k)} / (kP) = \frac{1}{KP}\int_0^\infty p_{\mathrm{s}}^{(k)}(2^y - 1)\,\mathrm{d}y$. Thus the two quantities differ by the multiplicative factor $KP$, which reduces to $P$ only when $K = 1$. Since $KP$ is independent of the user type $k$, Remark 1's qualitative conclusion—that normalizing by transmit power is equivalent to normalizing by allocated bandwidth up to a type-independent constant—remains valid.
+- **Formalization**: [`MetaAndShannon.lean`](Papers/arxiv_2108_11472/MetaAndShannon.lean) proves the exact general proportionality with factor $(KP)^{-1}$ (`remark1_shannonPerJoule_eq_inv_KP_mul_perHertz`), the $K = 1$ specialization with factor $P^{-1}$ (`remark1_shannonPerJoule_eq_inv_P_mul_perHertz`), and the corresponding overall identity (`overallShannonThroughputPerJoule_eq_inv_KP_mul_sum`).
+
+### 5. Independent-Thinning Marked PPP Model for Interferers
+
+- **Location in `arXiv:2108.11472v1`**: Section II-C and Appendix B.
+- **Modeling convention**: Following the paper's Section II-C and Appendix B formulation, the interferer process seen by a typical transmitter of type $k$ is formalized as a marked PPP in which interferer marks $(i, t)$ are assigned independently with marginal overlap probabilities $p_{k,i}^{(t)}$, yielding independent thinned PPPs $\Phi_{i,t}$ of intensities $\lambda p_i p_{k,i}^{(t)}$. For Random BA this independent-thinning model is exact by chunk symmetry; for Contiguous BA it captures the paper's marginal-overlap thinning model (marginalizing the typical transmitter's block position into $p_{k,i}^{(t)}$).
+
+## Source & Attribution
+
+- **Title**: Bandwidth Allocation and Service Differentiation in D2D Wireless Networks
+- **Authors**: Francois Baccelli, Sanket S. Kalamkar
+- **Source**: [https://arxiv.org/abs/2108.11472](https://arxiv.org/abs/2108.11472) (`arXiv:2108.11472v1`), DOI: [https://doi.org/10.1109/INFOCOM41043.2020.9155469](https://doi.org/10.1109/INFOCOM41043.2020.9155469)
+- **Copyright**: Copyright © 2021 Francois Baccelli, Sanket S. Kalamkar
+- **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
+- **Warranty Disclaimer**: Provided without warranties of any kind, as set forth in CC BY 4.0 Section 5.
+- **Adaptation Notice**: This Lean 4 formalization and accompanying documentation are an AI-generated adaptation of the mathematical definitions, statements, and proofs of `arXiv:2108.11472v1`.
+- **Non-Endorsement**: No endorsement of this formalization by the original authors or copyright holders is implied.

@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2107.13051"
+  description: "Lean 4 formalization of \"A combinatorial approach to counting primitive periodic and primitive pseudo orbits on circulant graphs\" (arXiv:2107.13051)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A combinatorial approach to counting primitive periodic and primitive pseudo orbits on circulant graphs"
+    authors:
+      - "Lauren Engelthaler"
+      - "Isaac Hellerman"
+      - "Tori Hudgins"
+    id: "https://arxiv.org/abs/2107.13051"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2107.13051"
+    source_category: "arxiv"
+    arxiv: "2107.13051"
+    arxiv_version: "v2"
+    submitted_date: "2021-07-27"
+    updated_date: "2021-09-28"
+    note: "source_tarball_sha256=3b0175e5ba508560e5fbd7df77e61cd97fcd94c5c34276877f885cd7970c91a8"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2109.01089"
+  description: "Lean 4 formalization of \"Adaptive Uncertainty-Weighted ADMM for Distributed Optimization\" (arXiv:2109.01089v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Adaptive Uncertainty-Weighted ADMM for Distributed Optimization"
+    authors:
+      - "Jianping Ye"
+      - "Caleb Wan"
+      - "Samy Wu Fung"
+    id: "https://arxiv.org/abs/2109.01089"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2109.01089"
+    source_category: "arxiv"
+    arxiv: "2109.01089"
+    arxiv_version: "v2"
+    submitted_date: "2021-09-02"
+    updated_date: "2022-04-19"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.NA"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Theorem A.1 makes explicit saddle-point existence (IsSaddleOptimal) and convexity of g referenced via the unprinted Assumption 1 of Xu et al. [2017]; affineScale guards constant vectors by mapping them to the lower endpoint a; Eq. (2.1)'s constant-term typo does not affect the ADMM updates (Eqs. (2.2)–(2.6)). See Formalization Notes in README.md."
+
+review:
+  status: "agent-reviewed"

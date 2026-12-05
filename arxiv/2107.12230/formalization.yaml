@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2107.12230"
+  description: "Lean 4 formalization of \"Belief Propagation as Diffusion\" (arXiv:2107.12230)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Belief Propagation as Diffusion"
+    authors:
+      - "Olivier Peltre"
+    id: "https://arxiv.org/abs/2107.12230"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2107.12230"
+    source_category: "arxiv"
+    arxiv: "2107.12230"
+    arxiv_version: "v1"
+    submitted_date: "2021-07-26"
+    doi: "10.1007/978-3-030-80209-7"
+    venue: "Geometric Science of Information, 5th International Conference GSI 2021 Paris France July 21-23 2021 Proceedings, Frank Nielsen and Frederic Barbaresco, Springer International Publishing"
+
+classification:
+  arxiv:
+    - "math.AT"
+    - "cs.AI"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2102.00506"
+  description: "Lean 4 formalization of \"Kraus operators and symmetric groups\" (arXiv:2102.00506)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Kraus operators and symmetric groups"
+    authors:
+      - "Alessia Cattabriga"
+      - "Elisa Ercolessi"
+      - "Riccardo Gozzi"
+      - "Erika Meucci"
+    id: "https://arxiv.org/abs/2102.00506"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2102.00506"
+    source_category: "arxiv"
+    arxiv: "2102.00506"
+    submitted_date: "2021-01-31"
+    doi: "10.1142/S0219887821501425"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Seven compiled-source discrepancies (Kraus trace-preservation factor order, diagonal permutation conjugation index, subgroup Kraus identity double-counting, Proposition 1 intermediate order-equality claim, Remark 2 conjugation of initial state, Section 3 degenerate-spectrum stabilizer subpartition characterization, and Section 4 qutrit equilateral triangle vertex coordinates) are documented with counterexamples and repaired statements in Papers/arxiv-2102.00506/README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2109.06512"
+  description: "Lean 4 formalization of \"Integrable Abel equation and asymptotics of symmetry solutions of Korteweg-de Vries equation\" (arXiv:2109.06512)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Integrable Abel equation and asymptotics of symmetry solutions of Korteweg-de Vries equation"
+    authors:
+      - "B. I. Suleimanov"
+      - "A. M. Shavlukov"
+    id: "https://arxiv.org/abs/2109.06512"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2109.06512"
+    source_category: "arxiv"
+    arxiv: "2109.06512"
+    arxiv_version: "v1"
+    submitted_date: "2021-09-14"
+    doi: "10.13108/2021-13-2-99"
+    venue: "Ufimskji Matem. Zhurn. 13:3, 104-111 (2021). [Ufa Math. J. 13:3, 99-106 (2021)]"
+
+classification:
+  arxiv:
+    - "nlin.SI"
+    - "math-ph"
+    - "math.CA"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

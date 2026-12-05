@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2103_08602"
+  description: "Lean 4 formalization of \"Graph Optimization Perspective for Low-Depth Trotter-Suzuki Decomposition\" (arxiv:2103.08602)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Graph Optimization Perspective for Low-Depth Trotter-Suzuki Decomposition"
+    authors:
+      - "Albert T. Schmitz"
+      - "Nicolas P. D. Sawaya"
+      - "Sonika Johri"
+      - "A. Y. Matsuura"
+    id: "arxiv:2103.08602"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2103.08602"
+    source_category: "arxiv"
+    arxiv: "2103.08602"
+    arxiv_version: "v1"
+    submitted_date: "2021-03-15"
+    updated_date: "2023-05-26"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cond-mat.mtrl-sci"
+    - "math-ph"
+    - "math.MP"
+    - "physics.comp-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

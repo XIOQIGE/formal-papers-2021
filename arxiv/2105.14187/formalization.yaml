@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2105.14187"
+  description: "Lean 4 formalization of \"Prediction error quantification through probabilistic scaling -- EXTENDED VERSION\" (arXiv:2105.14187)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Prediction error quantification through probabilistic scaling -- EXTENDED VERSION"
+    authors:
+      - "Victor Mirasierra"
+      - "Martina Mammarella"
+      - "Fabrizio Dabbene"
+      - "Teodoro Alamo"
+    id: "https://arxiv.org/abs/2105.14187"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2105.14187"
+    source_category: "arxiv"
+    arxiv: "2105.14187"
+    arxiv_version: "v1"
+    submitted_date: "2021-05-25"
+    updated_date: "2021-06-03"
+
+classification:
+  arxiv:
+    - "math.ST"
+    - "cs.SY"
+    - "eess.SY"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

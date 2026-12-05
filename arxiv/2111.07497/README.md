@@ -1,0 +1,67 @@
+# The Limit of Mesoscopic One-Way Fluxes in a Nonequilibrium Chemical Reaction with Complex Mechanism
+
+Lean 4 formalization of Yong Chen, Wu-Jun Gao, Lu-Yao Qiao, and Ying Sheng,
+*The limit of mesoscopic one-way fluxes in a nonequilibrium chemical reaction with complex mechanism*
+([`arXiv:2111.07497v1`](https://arxiv.org/abs/2111.07497), submitted November 14, 2021).
+
+## Formalization Notes
+
+Notes on `main.tex` (`arXiv:2111.07497v1`) recorded during formalization. Each mathematical statement discrepancy below has a compiling counterexample on genuine `ChemicalReactionNetwork` and `MassActionKinetics` carriers in [`ErrataCounterexamples.lean`](Papers/arxiv_2111_07497/ErrataCounterexamples.lean) and an amended theorem in the formalization.
+
+### 1. Non-degeneracy of the macroscopic cycle-flux denominator $D(\hat{Q}) \neq 0$ in Theorem 3.6 (Section 3 Main Theorem)
+
+- **Source location**: `main.tex`, Theorem 3.6 (Section 3 Main Theorem, lines 597–633) and proof (lines 687–796, specifically lines 691–693 and 733).
+- **Note**: Hypothesis 2.1(i) (line 263) assumes that the mesoscopic CME Markov chain is irreducible at finite reactor volume $V$, which does not guarantee that the limiting macroscopic rate matrix $\hat{Q}$ (denoted $\tilde{Q}$ in line 679) has nonzero cycle-flux denominator $D(\hat{Q}) = \sum_{j \in S} |\hat{Q}(\{j\}^{\mathrm{c}})| \neq 0$. In the proof (lines 691–693 and 733), the paper divides by $\sum_{j \in S} |\hat{Q}(\{j\}^{\mathrm{c}})|$. When boundary external concentrations vanish ($\alpha_i = 0$) while finite-volume external molecule counts remain positive ($n_i^X(V) = 1$, so $n_i^X(V)/(V N_A) = O(V^{-1}) \to 0$), the finite-volume CME generator $Q(V)$ can be irreducible for every $V > 0$ even though $\hat{Q}$ has two or more absorbing states and hence $D(\hat{Q}) = 0$.
+- **Counterexample**: `Papers.arxiv_2111_07497.exists_irreducible_cme_with_vanishing_macro_denominator` in [`ErrataCounterexamples.lean`](Papers/arxiv_2111_07497/ErrataCounterexamples.lean) constructs an open single-input/output reaction network ($N_1 = 2, N_2 = 3, M = 2$, $R_1 : X_1 + Y_1 \rightleftharpoons Y_2$, $R_2 : Y_2 \rightleftharpoons Y_3 + X_2$) with distinct signed internal columns, positive rate constants, and constant external counts $n^X(V) = (1, 1)$ converging to $\alpha = (0, 0)$ at rate $O(V^{-1})$, for which $Q(V)$ is irreducible for every $V > 0$ while $D(\hat{Q}) = 0$.
+- **Amended formalization**: `MassActionKinetics.tendsto_scaledReactionCycleFlux_div_vol` in [`ReactionCycleFlux.lean`](Papers/arxiv_2111_07497/ReactionCycleFlux.lean) explicitly includes `(hD : (kin.macroGenerator S α β).cycleFluxDenominator ≠ 0)` (which holds automatically whenever $\hat{Q}$ is an irreducible Markov generator, as verified for `catalyticThreeCycleCRN` in `isIrreducible_macroGenerator_catalyticThreeCycle`).
+
+### 2. Internal signed-column uniqueness vs. full-matrix column distinctness
+
+- **Source location**: `main.tex`, Hypothesis 2.1(ii) (line 265), transition rate formulas (Equations (2.7)–(2.8), lines 306–320), Lemma 3.1 (lines 418–420), Remark 3.4(2) (line 516), and Lemma 3.5 (lines 538–594).
+- **Note**: Hypothesis 2.1(ii) states that no two columns of the full stoichiometric matrix $\Xi = \binom{\Xi^X}{\Xi^Y}$ are identical. However, internal state transitions $y \mapsto y \pm \Xi_\ell^Y$ and the reaction-counting indicators $\mathbbm{1}_{\{y_{h+1} = y_h \pm \Xi_\ell^Y\}}$ depend only on the internal stoichiometric matrix $\Xi^Y$. Two reactions $R_1, R_2$ can have distinct columns in $\Xi$ (differing in $\Xi^X$) while sharing the same internal column $\Xi_1^Y = \Xi_2^Y$ (or opposite columns $\Xi_1^Y = -\Xi_2^Y$). Along a cycle traversing $y \to y + \Xi_1^Y$, both reactions trigger the indicator, causing $\sum_{\ell=1}^M (c_\ell^+ + c_\ell^-)$ to exceed the cycle length $s$.
+- **Counterexample**: `Papers.arxiv_2111_07497.exists_distinctStoichColumns_counterexample_remarkc` in [`ErrataCounterexamples.lean`](Papers/arxiv_2111_07497/ErrataCounterexamples.lean) constructs the two-reaction network $R_1 : X_1 + Y_1 \rightleftharpoons Y_2$ and $R_2 : Y_1 \rightleftharpoons Y_2$, which satisfies `HasDistinctStoichColumns` (literal Hypothesis 2.1(ii)) while along the simple 2-cycle $c = [(1, 0), (0, 1)]$ of length $2$ one has $\sum_{\ell=1}^2 (c_\ell^+ + c_\ell^-) = 4 \neq 2$.
+- **Amended formalization**: `ChemicalReactionNetwork.HasDistinctSignedInternalColumns` in [`ReactionNetwork.lean`](Papers/arxiv_2111_07497/ReactionNetwork.lean) requires all internal columns $\Xi_\ell^Y$ to be nonzero, pairwise distinct, and sign-disjoint ($\Xi_{\ell_1}^Y \neq -\Xi_{\ell_2}^Y$), under which `sum_forward_add_backward_eq_length`, `stoichY_mulVec_netCycleCount_eq_zero`, and `cycleEdgeProd_macroGenerator_eq_macroCycleFactor` hold unconditionally.
+
+### 3. Avogadro factor $N_A^{n_{\pm\ell} - 1}$ in the mesoscopic rate constant definition
+
+- **Source location**: `main.tex`, Section 2.2 (line 299) vs. Section 3 proof of Lemma 3.2 (lines 452 and 483).
+- **Note**: Line 299 writes $k_{\pm\ell} = \tilde{k}_{\pm\ell} V^{n_{\pm\ell} - 1}$ (omitting $N_A^{n_{\pm\ell} - 1}$), whereas the proof of Lemma 3.2 (lines 452 and 483) divides by $(V N_A)^{n_{\pm\ell} - 1}$ so that substituting $n_j^y = \beta_j (V N_A)$ produces a leading factor $V N_A \tilde{k}_{\pm\ell}$. With the literal formula from line 299 and $N_A \neq 1$, $r_{\pm\ell}/V$ converges to $\tilde{k}_{\pm\ell} N_A^{n_{\pm\ell}} \prod \cdots$ rather than $\tilde{k}_{\pm\ell} N_A \prod \cdots$.
+- **Counterexample**: `Papers.arxiv_2111_07497.exists_mesoscopicRateLiteral_limit_discrepancy` in [`ErrataCounterexamples.lean`](Papers/arxiv_2111_07497/ErrataCounterexamples.lean) exhibits the bimolecular reaction $2 Y_1 \rightleftharpoons Y_2$ with $\tilde{k}_{+1} = 1$, $N_A = 2$, and $\beta = (1, 0)$, where the literal formula from line 299 yields limit $4$ while $a_{+1} = \tilde{k}_{+1} N_A \beta_1^2 = 2$.
+- **Amended formalization**: `MassActionKinetics.mesoscopicRatePos` and `MassActionKinetics.mesoscopicRateNeg` in [`ReactionNetwork.lean`](Papers/arxiv_2111_07497/ReactionNetwork.lean) include the factor $(V N_A)^{n_{\pm\ell}-1}$ matching lines 452 and 483 (while `mesoscopicRateLiteralPos` and `mesoscopicRateLiteralNeg` retain the literal line-299 formula for comparison).
+
+### 4. Minor typographical notes
+
+- **Line 245**: Reads "only the first and the last row have nonzero entries" for $\Xi^X$ ($N_1 \times M$), where "first and the last column" ($R_1$ and $R_M$) is meant.
+- **Equation (2.5) (line 288)**: Prints $(n_i^x - \Xi_{-M}^{i,X} - M)$ and $(n_j^y - \Xi_{-M}^{j,Y} - M)$ where $(n_i^x - \Xi_{-M}^{i,X} + 1)$ and $(n_j^y - \Xi_{-M}^{j,Y} + 1)$ are meant (matching lines 277, 283, 294, and 484–489).
+- **Theorem 3.6 (Main Theorem, lines 603, 738, 752, 766)**: Writes the outer cycle-length sum starting at $s = 1$ ($\sum_{s=1}^N$) rather than $s = 2$ ($\sum_{s=2}^N$); directed simple cycles in $[S]$ have length $s \ge 2$ as in Lemma 3.1 (line 410).
+
+## Source & Attribution
+
+- **Title**: *The limit of mesoscopic one-way fluxes in a nonequilibrium chemical reaction with complex mechanism*
+- **Author(s)**: Yong Chen, Wu-Jun Gao, Lu-Yao Qiao, Ying Sheng
+- **Copyright**: Copyright © 2021 Yong Chen, Wu-Jun Gao, Lu-Yao Qiao, Ying Sheng (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2111.07497 (`arXiv:2111.07497v1`); arXiv math.PR (2021)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+- **Mathematical scope**: The formalization covers all definitions, structural conditions, intermediate lemmas, remarks, and Theorem 3.6 (the Main Theorem) in Sections 2–3 of `main.tex` (`arXiv:2111.07497v1`):
+  - Chemical reaction network stoichiometry ($\Xi^X$, $\Xi^Y$, $\Xi$), single-input/output chemostated exchange, signed internal-column uniqueness, mass-action propensity functions ($r_{+\ell}, r_{-\ell}$), and the chemical master equation (CME) generator $Q(V)$.
+  - Large-volume $O(V^{-1})$ propensity asymptotics $r_{\pm\ell}(V) = V(a_{\pm\ell} + O(V^{-1}))$ for concentration-approximating particle counts (including both exact real counts and integer floor counts $\lfloor V N_A c \rfloor$).
+  - Sample-path cycle-flux ergodicity for finite-state irreducible continuous-time Markov chains ($\lim_{t \to \infty} w_{c,t}/t = \omega_c$ almost surely) via the Qian–Qian–Qian loop-erased derived chain and spanning-forest matrix-tree identities.
+  - Forward, backward, and net reaction-cycle maps ($\phi^+, \phi^-, \phi$), stoichiometric balance $\Xi^Y \tilde{c} = 0$, length-stratified expansion of $\omega_{\tilde{c}}$, cycle-edge product asymptotics (Lemma 3.5), and the large-volume limit $\lim_{V \to \infty} \omega_{\tilde{c}}(V)/V = \mathcal{J}_{\tilde{c}}$ (Theorem 3.6), repaired with the explicit non-degeneracy hypothesis $D(\hat{Q}) \neq 0$ and signed internal-column uniqueness (see `## Formalization Notes`).
+  - Concrete non-degenerate instantiation on an open catalytic three-cycle network (`catalyticThreeCycleCRN`) with integer floor particle counts.
+
+## Section-to-Module Mapping
+
+| Source location (`main.tex`) | Topic | Lean module (`Papers.arxiv_2111_07497.*`) | Key declarations |
+|:--- |:--- |:--- |:--- |
+| Section 2.1 (lines 215–251) | CRN stoichiometry $\Xi^X, \Xi^Y, \Xi$ and single-input/output exchange | [`ReactionNetwork.lean`](Papers/arxiv_2111_07497/ReactionNetwork.lean) | `ChemicalReactionNetwork`, `IsSingleInputOutput`, `stoichX`, `stoichY`, `stoichMatrix` |
+| Section 2.2 (Hypothesis 2.1, Equations (2.3)–(2.8), lines 252–335) | Column uniqueness, mass-action rates, CME generator, and CME equation | [`ReactionNetwork.lean`](Papers/arxiv_2111_07497/ReactionNetwork.lean) | `HasDistinctSignedInternalColumns`, `forwardRate`, `backwardRate`, `cmeGenerator`, `isMarkovGenerator_cmeGenerator`, `cmeRHS_eq_vecMul_cmeGenerator` |
+| Section 3 (Lemma 3.2, Remark 3.7, lines 429–502, 649–676) | Macroscopic rate constants $a_{\pm\ell}$ and $O(V^{-1})$ propensity scaling | [`PropensityAsymptotics.lean`](Papers/arxiv_2111_07497/PropensityAsymptotics.lean) | `macroForwardRate`, `macroBackwardRate`, `forwardRate_div_vol_sub_isBigO`, `backwardRate_div_vol_sub_isBigO`, `forwardRate_floor_div_vol_sub_isBigO` |
+| Section 2.3 (Definition 2.2, lines 356–387) | CME sample-path cycle-flux ergodic theorem $\lim_{t \to \infty} w_{c,t}/t = \omega_c$ | [`ReactionCycleMap.lean`](Papers/arxiv_2111_07497/ReactionCycleMap.lean) | `MassActionKinetics.ae_tendsto_cmeSampleCycleCount_div` |
+| Section 2.4 (Definition 2.3, lines 389–400) & Section 3 (Lemma 3.1, Definition 3.3, Remark 3.4, lines 406–427, 504–518) | Forward/backward/net reaction-cycle maps, $\Xi^Y \tilde{c} = 0$, and length decomposition of $\omega_{\tilde{c}}$ | [`ReactionCycleMap.lean`](Papers/arxiv_2111_07497/ReactionCycleMap.lean) | `forwardCycleCount`, `backwardCycleCount`, `netCycleCount`, `IsReactionGraphCycle`, `stoichY_mulVec_netCycleCount_eq_zero`, `reactionCycleFlux`, `reactionCycleFlux_eq_sum_length` |
+| Section 3 (Lemma 3.5, Theorem 3.6, Remark 3.7, lines 520–796) | Macroscopic generator $\hat{Q}$, cycle-edge product asymptotics, $\mathcal{J}_{\tilde{c}}$, and catalytic 3-cycle witness | [`ReactionCycleFlux.lean`](Papers/arxiv_2111_07497/ReactionCycleFlux.lean) | `macroGenerator`, `tendsto_inv_smul_scaledCMEGenerator`, `macroCycleFactor`, `cycleEdgeProd_scaledCMEGenerator_div_pow_sub_isBigO`, `macroReactionCycleFlux`, `tendsto_scaledReactionCycleFlux_div_vol`, `tendsto_reactionCycleFlux_div_vol_catalyticThreeCycle` |
+| Sections 2.2 & 3 | Compiling counterexamples for source statement discrepancies | [`ErrataCounterexamples.lean`](Papers/arxiv_2111_07497/ErrataCounterexamples.lean) | `exists_irreducible_cme_with_vanishing_macro_denominator`, `exists_distinctStoichColumns_counterexample_remarkc`, `exists_mesoscopicRateLiteral_limit_discrepancy` |

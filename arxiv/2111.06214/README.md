@@ -1,0 +1,37 @@
+# A simplified proof of the Johansson-Molloy Theorem using the Rosenfeld counting method
+
+## Overview
+
+Complete, unconditional Lean 4 formalization of Anders Martinsson, *A simplified proof of the Johansson-Molloy Theorem using the Rosenfeld counting method* (`arXiv:2111.06214`, 2021), on Mathlib's `SimpleGraph`. The formalization covers the entire Rosenfeld inductive counting argument, the exact coupon-collector expectation and negative-correlation variance bounds on triangle-free closed-neighborhood fibers, Claim 1.2, Theorem 1.1, the full list-chromatic (`χ_ℓ(G)`) strengthening, quantitative high-probability concentration of available colors, the `Ω(ln ln Δ / ln Δ)` quantitative error-term refinement from the first concluding remark (`main.tex:172`), a uniform explicit `O(Δ / ln Δ)` list-chromatic bound valid for all `Δ ≥ 2`, and concrete non-bipartite triangle-free witnesses.
+
+## Source & Attribution
+
+- **Title**: *A simplified proof of the Johansson-Molloy Theorem using the Rosenfeld counting method*
+- **Author(s)**: Anders Martinsson
+- **Copyright**: Copyright © 2021 Anders Martinsson (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2111.06214 (`arXiv:2111.06214`)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Module Structure
+
+- `Papers/arxiv_2111_06214.lean`: Root umbrella module re-exporting all five submodules.
+- `Papers/arxiv_2111_06214/Defs.lean`: Core definitions under `namespace Papers.arxiv_2111_06214`, including `numColors`, `defaultGrowthFactor`, `properColorings`, induced subgraphs `deleteVertex` (`G - v`, aliasing `SimpleGraph.deleteVertex` from `PaperLib.Combinatorics.Domination.Contraction`), `deleteTwoVertices` (`G - v - u`), and `deleteClosedNeighborhood` (`G₀ = G - v - N(v)`, aliasing `SimpleGraph.deleteClosedNeighborhood` from `PaperLib.Combinatorics.Domination.Contraction`), available-color palettes `availableColors` (`L_c(u)`), list-coloring predicates `IsProperListColoring` and `IsChoosable`, list chromatic number `listChromaticNumber` (`χ_ℓ(G)` in `ℕ∞`), the comparison `chromaticNumber_le_listChromaticNumber` (`χ(G) ≤ χ_ℓ(G)`), subset list-coloring combinatorics (`properListColoringsOn`, `availableListColorsOn`), and finite uniform probability / expectation / variance (`uniformProb`, `uniformExpect`, `uniformVar`) with Markov, Chebyshev, and fiberwise total expectation.
+- `Papers/arxiv_2111_06214/CouponCollector.lean`: Product probability spaces over neighbor lists, unblocked color sets `unblockedColors` (`𝐗 = K \ {X_i}`), negative correlation of color-avoidance events (`unblocked_events_negatively_correlated`), coupon-collector variance bound `var_card_unblockedColors_le_expect` (`Var(|𝐗|) ≤ 𝔼[|𝐗|]`), Chebyshev tail bound `prob_card_unblockedColors_le_half_expect`, and the weighted AM-GM + exponential convexity lower bound `expect_card_unblockedColors_ge` (`main.tex:166-170`).
+- `Papers/arxiv_2111_06214/RosenfeldCounting.lean`: One-vertex extension bijection and counting identity `expect_card_availableColors_eq_ratio` (`main.tex:149`), two-step Markov inequality `prob_availableColors_le` (`main.tex:153`), triangle-free neighborhood independence `not_adj_of_adj_of_cliqueFree_three` and conditional independence on `G₀`-fibers `fiber_deleteClosedNeighborhood_expect_eq` (`main.tex:158`), master list-coloring inductive step `rosenfeld_list_inductive_step` and induction `rosenfeld_list_counting_on_finset`, parameterized Claim 1.2 `rosenfeld_counting_claim`, choosability criterion `isChoosable_of_rosenfeld_bounds`, and quantitative WHP bound `prob_availableColors_le_half_bound`.
+- `Papers/arxiv_2111_06214/JohanssonMolloy.lean`: Explicit closed-form degree threshold `deltaZero ε` and parameter verification `rosenfeld_params_of_ge_deltaZero`, proving **Claim 1.2** (`claim_counting_growth`, `main.tex:139, 142`), **Theorem 1.1** (`johansson_molloy_colorable` and `johansson_molloy_exists_deltaZero`, `main.tex:132`), list-chromatic Johansson-Molloy (`johansson_molloy_isChoosable` and `johansson_molloy_listChromaticNumber_le`, `main.tex:130`), quantitative WHP concentration (`johansson_molloy_whp_availableColors`, `main.tex:150, 162`), the first concluding remark (`johansson_molloy_loglog_error`, `main.tex:172` with `ε(Δ) = 12 * ln(ln Δ) / ln Δ`), greedy `(Δ + 1)`-choosability (`isChoosable_maxDegree_succ`), and the uniform all-`Δ ≥ 2` bound (`johansson_molloy_explicit_all_delta`).
+- `Papers/arxiv_2111_06214/Witnesses.lean`: Concrete unconditional producers and exact evaluations `χ(C₅) = χ_ℓ(C₅) = 3` on `SimpleGraph.cycleGraph 5`, degree and triangle-freeness proofs for `completeEquipartiteGraph 2 m` (`K_{m,m}`) and `cycleDisjointUnionBipartite m` (`C₅ ⊔ K_{m,m}`), and joint non-vacuity witnesses (`johansson_molloy_bipartite_joint_witness`, `johansson_molloy_nonbipartite_joint_witness`, `johansson_molloy_ground_witness`, `johansson_molloy_loglog_ground_witness`).
+
+## Formalization Notes
+
+### Ordinary Coloring and List Coloring Synthesis
+
+- While Section 1 (Introduction) of `main.tex` (`main.tex:135-171`) presents the proof on constant palettes of `k = ⌈(1 + ε) Δ / ln Δ⌉₊` colors for readability (noting at `main.tex:130` the list-coloring extension of Hurley and Pirot), `RosenfeldCounting.lean` proves the inductive step directly for arbitrary vertex list assignments on finite subsets `S : Finset V` (`properListColoringsOn G L S`) and recovers ordinary `SimpleGraph.Coloring (Fin k)` statements on `G`, `G - v`, and `G - v - u` via the canonical equivalence `properListColoringsOnConstEquiv`.
+- For `G : SimpleGraph V` with `V : Type u`, list choosability `IsChoosable G k` (`Defs.lean:232-234`) quantifies universally over all color types `{α : Type u} [DecidableEq α]` and list assignments `L : V → Finset α` satisfying `∀ v, k ≤ #(L v)`. The lifting lemma `IsChoosable.properListColoring_of_finite` (`Defs.lean:257-260`) transfers this to arbitrary color types `β : Type*` (without requiring `DecidableEq β` or matching universe `u`) on finite vertex types `V`.
+
+### Explicit Quantitative Constants and High-Probability Concentration
+
+- Rather than leaving asymptotic `o(1)` or "for sufficiently large `Δ`" thresholds implicit, `JohanssonMolloy.lean` defines explicit closed-form thresholds `jmLogThreshold ε` and `deltaZero ε` using elementary convexity (`(x / 5) ^ 5 ≤ exp x` from `y + 1 ≤ exp y`) so that zero external asymptotic or Stirling/Taylor libraries are needed.
+- Setting `ℓ(Δ) = (ln Δ)²`, `t = √(ln Δ)`, and `b = (ε / (4 (1 + ε))) k` simultaneously yields Claim 1.2, Theorem 1.1, list choosability, and the quantitative high-probability concentration bound `ℙ(|L_𝐜(v)| ≤ (ln Δ)³) ≤ (4 / ε + 2) / √(ln Δ)` discussed at `main.tex:150, 162, 172`.
+- The first concluding remark (`main.tex:172`) is formalized (`johansson_molloy_loglog_error`) with explicit schedule `logLogEpsilon Δ = 12 * ln(ln Δ) / ln Δ` and threshold `deltaZeroLogLog = ⌈exp(exp 20)⌉₊` via `ℓ = (ln Δ)³`, `b = Δ / (ln Δ)²`, and `t = (ln Δ) / 2`.

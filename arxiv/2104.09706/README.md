@@ -1,0 +1,40 @@
+# Several consequences of adding or removing an edge from an electric network (`arXiv:2104.09706v1`)
+
+## Source & Attribution
+
+- **Title**: *Several consequences of adding or removing an edge from an electric network*
+- **Author(s)**: Greg Markowsky, José Palacios
+- **Copyright**: Copyright © 2021 Greg Markowsky, José Palacios (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2104.09706 (`arXiv:2104.09706v1`); arXiv math.CO (2021)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Faithfulness
+
+This formalization covers every compiled theorem, corollary, identity, remark, and worked network example in `main.tex` (Sections 2–3, lines 258–417):
+- Section 2 (``, ``, ``, ``): expected return-time identity `E_z T_z^+ = C / C_z` and simple random walk specialization `E_z T_z^+ = 2m / deg(z)` for finite irreducible networks, together with the infinite-network extension for locally finite networks with finite total conductance (`C < ∞`, `main.tex:295`).
+- Section 3 (``, ``, ``, Corollary 1, ``, ``, L358–363, L403–408): walk-regularity of vertex-transitive, distance-regular, and regular edge-transitive graphs; hitting-time symmetry `E_a T_b = E_b T_a` and `E_a T_b = |E| R_{ab}`; Kirchhoff index `R(G) = ∑_{a < b} R_{ab}` and Rayleigh monotonicity `R'_{xy} ≥ R_{xy}`, `R(G) ≤ R(G')`; parallel conductance splitting and edge-deletion effective resistance `R'_{ab} = R_{ab} / (1 - R_{ab})`; extremal increment bounds `4 / (n(n - 2)) ≤ R'_{ab} - R_{ab} ≤ (n - 1)^2 / n` attained on `K_n` and `C_n`; rank-one Sherman–Morrison Laplacian pseudoinverse update and strict post-deletion hitting-time increase `E_a T_b < E_a T_b^{G'} = ((|E| - 1) R_{ab}) / (1 - R_{ab}) = (E_a T_b - R_{ab}) / (1 - R_{ab})`; and explicit evaluations for regular edge-transitive graphs, `C_n`, `K_n`, `Q_3`, and `Cay(ℤ_n, U_n)`.
+
+## Module Overview
+
+| Module | Source Section (`main.tex`) | Key Declarations |
+| :--- | :--- | :--- |
+| `Papers.arxiv_2104_09706.ReturnTimes` | Section 2 (``, ``, ``, ``) | `attachedConductance`, `effectiveResistance_attachedConductance_some_none_eq_one`, `meanHittingTime_attachedConductance_some_none_toReal`, `meanHittingTime_attachedConductance_eq_mul_meanReturnTime_add_one`, `meanReturnTime_conductanceKernel_toReal`, `meanReturnTime_resistorNetwork_toReal`, `meanReturnTime_randomWalkKernel_toReal`, `meanReturnTime_weighted_fin_three_witness`, `meanReturnTime_top_fin_three_witness` |
+| `Papers.arxiv_2104_09706.InfiniteReturnTimes` | Section 2 (`main.tex:295`) | `meanReturnTime_infConductanceKernel_eq`, `meanReturnTime_infConductanceKernel`, `exists_infinite_network_meanReturnTime_witness` |
+| `Papers.arxiv_2104_09706.WalkRegularSymmetry` | Section 3 (``, ``, L343–357) | `isWalkRegular_iff_forall_two_le`, `isWalkRegular_of_isVertexTransitive`, `isWalkRegular_of_isDistanceRegular`, `isWalkRegular_of_isRegularOfDegree_of_isEdgeTransitive`, `toReal_meanHittingTime_eq_hermitianPseudoInverse`, `IsWalkRegular.laplacianMatrix_hermitianPseudoInverse_diag_eq`, `IsWalkRegular.toReal_meanHittingTime_comm`, `commuteTime_eq_two_mul_card_edges_mul_effectiveResistance`, `IsWalkRegular.meanHittingTime_eq_card_edges_mul_effectiveResistance` |
+| `Papers.arxiv_2104_09706.EdgeDeletionResistance` | Section 3 (``, Corollary 1, ``, L358–363) | `resistorNetworkDeleteEdge`, `effectiveConductance_eq_deleteEdge_add_conductance`, `resistorNetworkDeleteEdge_effectiveResistance_eq`, `resistorNetworkDeleteEdge_effectiveResistance_sub_eq`, `effectiveResistance_deleteEdges_eq`, `effectiveResistance_deleteEdges_sub_eq`, `kirchhoffIndex_eq_sum_lt`, `effectiveResistance_le_effectiveResistance_deleteEdges`, `kirchhoffIndex_le_kirchhoffIndex_deleteEdges`, `three_le_card_of_adj_of_not_isBridge`, `effectiveResistance_deleteEdges_sub_cycleGraph`, `effectiveResistance_deleteEdges_sub_top`, `effectiveResistance_deleteEdges_sub_bounds` |
+| `Papers.arxiv_2104_09706.EdgeDeletionHitting` | Section 3 (``, L403–408) | `laplacianMatrix_deleteEdges_hermitianPseudoInverse_eq`, `IsWalkRegular.toReal_meanHittingTime_deleteEdges_comm`, `IsWalkRegular.toReal_meanHittingTime_deleteEdges_eq`, `IsWalkRegular.toReal_meanHittingTime_lt_deleteEdges`, `isWalkRegular_deleteEdges_nonvacuity_witness`, `toReal_meanHittingTime_of_isRegularOfDegree_of_isEdgeTransitive`, `toReal_meanHittingTime_deleteEdges_of_isRegularOfDegree_of_isEdgeTransitive`, `toReal_meanHittingTime_cycleGraph`, `toReal_meanHittingTime_top`, `toReal_meanHittingTime_hypercubeGraph_three`, `toReal_meanHittingTime_unitaryCayleyGraph`, `unitaryCayleyGraph_four_witness` |
+
+## Formalization Notes
+
+All references below are to the compiled LaTeX source `main.tex` (lines 1–417, before `\end{document}`) of `arXiv:2104.09706v1`.
+
+1. **Positive-conductance irreducibility in Theorem 2 (``, `main.tex:286, 297--302`, `arXiv:2104.09706v1`)**:
+   The source prose allows nonnegative edge conductances `C_{yz} ≥ 0` on a connected underlying graph `G` and concludes `E_z T_z^+ = C / C_z`. However, zero-conductance edges can disconnect the positive-conductance subgraph even when `C_y > 0` at every vertex: on the connected path graph `pathGraph 4` (`Fin 4`), assigning `c(0, 1) = c(2, 3) = 1` and `c(1, 2) = 0` yields `C_y = 1 > 0` everywhere and `C = 4`, while the induced random walk starting at `0` oscillates between `0` and `1` with `E_0 T_0^+ = 2 ≠ 4 = C / C_0`. This counterexample is proved under standard Lean axioms in `Papers.arxiv_2104_09706.exists_connected_graph_nonirreducible_conductance_counterexample`, and the weighted return-time theorems `Papers.arxiv_2104_09706.meanReturnTime_conductanceKernel_toReal`, `Papers.arxiv_2104_09706.meanReturnTime_resistorNetwork_toReal`, and `Papers.arxiv_2104_09706.meanReturnTime_infConductanceKernel` state the sharp condition that the induced conductance kernel is irreducible (equivalently, the positive-conductance support graph is connected) with `C_z > 0`.
+
+2. **Rayleigh monotonicity direction in the proof of Corollary 2 (``, `main.tex:388`, `arXiv:2104.09706v1`)**:
+   In the proof of Corollary 2, for an edge `ab` lying in a shortest cycle of length `n' ≤ n`, the text writes that `R_{ab}` is "bounded below" by `(n' - 1) / n'`. Because `C_{n'}` is a subgraph of `G`, Rayleigh's monotonicity law instead bounds `R_{ab}(G)` *above* by `(n' - 1) / n' ≤ (n - 1) / n` (for example, in `K_4`, `R_{01}(K_4) = 1/2 < 2/3 = (3 - 1)/3`, recorded in `Papers.arxiv_2104_09706.exists_completeGraph_four_cycle_resistance_bound_witness`). Corollary 2 itself holds as stated and is proved in `Papers.arxiv_2104_09706.effectiveResistance_deleteEdges_sub_bounds`.
+
+3. **Transition-probability rescaling in the proof of Theorem 4 (``, `main.tex:400--401`, `arXiv:2104.09706v1`)**:
+   The proof of Theorem 4 argues that deleting edge `(a, b)` removes single-step jumps between `a` and `b` while leaving all remaining path probabilities unchanged. In fact, deleting `(a, b)` reduces the degrees of `a` and `b` from `d` to `d - 1`, rescaling exit probabilities at `a` and `b` from `1 / d` to `1 / (d - 1)` (witnessed on `cycleGraph 4` in `Papers.arxiv_2104_09706.exists_cycleGraph_four_step_prob_change`). Theorem 4 holds as stated; we prove `E_a T_b^{G'} = E_b T_a^{G'}` (`Papers.arxiv_2104_09706.IsWalkRegular.toReal_meanHittingTime_deleteEdges_comm`) and the full formula (`Papers.arxiv_2104_09706.IsWalkRegular.toReal_meanHittingTime_deleteEdges_eq`) via the rank-one Sherman–Morrison Laplacian pseudoinverse update `Papers.arxiv_2104_09706.laplacianMatrix_deleteEdges_hermitianPseudoInverse_eq`.

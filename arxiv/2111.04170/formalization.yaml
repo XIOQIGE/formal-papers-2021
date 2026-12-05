@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2111.04170"
+  description: "Lean 4 formalization of \"Periodic Solutions in $\\mathbb R^n$ for Stationary Anisotropic Stokes and Navier-Stokes Systems\" (arXiv:2111.04170)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Periodic Solutions in $\\mathbb R^n$ for Stationary Anisotropic Stokes and Navier-Stokes Systems"
+    authors:
+      - "Sergey E. Mikhailov"
+    id: "https://arxiv.org/abs/2111.04170"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2111.04170"
+    source_category: "arxiv"
+    arxiv: "2111.04170"
+    doi: "10.1007/978-3-031-07171-3_16"
+    venue: "In: C. Constanda et al. (eds.), Integral Methods in Science and Engineering, Springer Nature Switzerland, 2022, 227-243"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

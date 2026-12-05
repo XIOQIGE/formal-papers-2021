@@ -1,0 +1,49 @@
+# Analytical Computation of Boundary Integrals for the Helmholtz Equation in Three Dimensions
+
+Lean 4 formalization of Nail A. Gumerov and Ramani Duraiswami, *"Analytical computation of boundary integrals for the Helmholtz equation in three dimensions"*, `arXiv:2103.17196v1` (`BEM_Helmholtz_integrals.tex`).
+
+## Source & Attribution
+
+- **Title**: *Analytical computation of boundary integrals for the Helmholtz equation in three dimensions*
+- **Author(s)**: Nail A. Gumerov, Ramani Duraiswami
+- **Copyright**: Copyright © 2021 Nail A. Gumerov, Ramani Duraiswami (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2103.17196 (`arXiv:2103.17196v1`)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview
+
+This formalization covers the entire mathematical content of `arXiv:2103.17196v1`:
+
+1. **Elementary Radial & Angular-Radial Integrals (Appendices A.1 & A.2)**:
+   - Radial indefinite integrals $i_m(x; a) = \int (x^2 + a^2)^{m/2}\,dx$ for all $m \in \mathbb{Z}$, closed forms `(23)`, two-step recurrence `(24)`–`(25)`, even binomial formula `(26)`, odd factorial-logarithmic expansion `(27)`–`(28)`, and the singular $a = 0$ formulas `(29)`.
+   - Angular-radial line integrals $k_m(x; y', z') = z' \int \frac{r^m}{x^2 + z'^2}\,dx$, the $y' = 0$ reduction `(31)`, two-step recurrence `(32)`, closed forms `(33)`–`(34)` for $k_0, k_1, k_{-1}$, and uniform boundedness of $y' k_{-1}(x; y', z')$.
+2. **Surface Divergence Reduction & 3D Flat-Polygon Layer Potentials**:
+   - Reuses canonical shared carriers (`BoundaryElement.FlatPolygonPatch`, `BoundaryElement.RightHandedFrame3D`, `BoundaryElement.polygonalLoop`) and the planar surface divergence theorem from `PaperLib/NumericalAnalysis/BoundaryElement/FlatPolygonIntegral.lean`.
+   - Defines true 3D surface and normal-derivative integrals (`patchSingleLayer`, `patchDoubleLayer`, `patchGradSingleLayer`, `patchGradDoubleLayer`), proves the planar surface divergence identity `(5)` and Gauss/Green edge reduction `(6)`–`(7)`, establishes $C^\infty$ regularity off the patch closure and the exact identity $M_{k\Delta}(\mathbf{r}) = -\mathbf{n} \cdot \nabla L_{k\Delta}(\mathbf{r})$, and proves the full 3D Eqs. `(8)`–`(11)` decompositions in both half-spaces ($h > 0$ and $h < 0$) together with non-vacuous unit-square witnesses.
+3. **Exact Primitives, Regularity Across $z' = 0$, and Laplace ($k \to 0$) Limits**:
+   - Proves all six partial derivative formulas $\partial H / \partial x$, $\partial H / \partial y'$, $\partial H / \partial z'$, $\partial^2 H / \partial x \partial y'$, $\partial^2 H / \partial y'^2$, $\partial^2 H / \partial z' \partial y'$ (`ExactPrimitiveDerivatives.lean`), constructs the Feynman integral representation to prove $C^2$/$C^1$ regularity on $y' > 0$ across $z' = 0$ (`ExactPrimitiveRegularity.lean`), and proves the $k \to 0$ Laplace limits `(21)` for both the exact primitives (`ExactPrimitiveLaplaceLimits.lean`) and truncated series (`PrimitivesAndDerivatives.lean`).
+4. **Truncated Series Approximations, Quantitative Error Bounds & Convergence**:
+   - Proves the triangle-inequality phase bound `(12)`, exponential Taylor expansion with factorial remainder `(13)`, binomial coefficient re-indexing `(14)`–`(15)`, exact segment-difference remainder identities and quantitative $O((|k| l_j)^p / p!)$ factorial error bounds, unconditional $p \to \infty$ convergence for all four patch layer potentials (`SeriesApproximation.lean`, `PatchSeriesConvergence.lean`, `PatchSeriesErrorBounds.lean`), in-plane vanishing `(20)` at $z' = 0$, and limiting closed forms at $x = 0$, $y' = 0$ `(31)`, and $z' = 0, y' = 0, x \ne 0$ `(29)`.
+
+## Module Structure
+
+- `Papers/arxiv_2103_17196/AppendixA1.lean`: Radial integrals $i_m(x; a)$ (Eqs. `(22)`–`(29)`).
+- `Papers/arxiv_2103_17196/AppendixA2.lean`: Angular-radial integrals $k_m(x; y', z')$ (Eqs. `(30)`–`(34)`).
+- `Papers/arxiv_2103_17196/GeometryAndReduction.lean`: Local coordinates, Green's function Eq. `(2)`, center-panel collocation Eq. `(3)`, planar divergence Eq. `(5)`, and segment operators Eqs. `(8)`–`(11)`.
+- `Papers/arxiv_2103_17196/PrimitivesAndDerivatives.lean`: Phase Taylor re-indexing Eqs. `(12)`–`(13)` and `(14)`–`(15)`, series primitives Eqs. `(17)`–`(18)` and `(20)`, and series Laplace limits Eq. `(21)`.
+- `Papers/arxiv_2103_17196/ExactPrimitiveDerivatives.lean`: Exact Helmholtz primitive $H$ (Eq. `(7)`) and all six partial derivatives on $z' \ne 0$.
+- `Papers/arxiv_2103_17196/ExactPrimitiveRegularity.lean`: Feynman representation and $C^2$/$C^1$ regularity on $y' > 0$ across $z' = 0$.
+- `Papers/arxiv_2103_17196/ExactPrimitiveLaplaceLimits.lean`: $k \to 0$ Laplace limits Eq. `(21)` of the exact Helmholtz primitives.
+- `Papers/arxiv_2103_17196/LayerPotentials.lean`: True 3D patch layer potentials Eqs. `(1)`, `(3)`, and `(4)`, Gauss/Green reduction Eqs. `(5)`–`(7)`, $C^\infty$ smoothness, and $M_{k\Delta} = -\mathbf{n} \cdot \nabla L_{k\Delta}$.
+- `Papers/arxiv_2103_17196/LayerPotentialDerivatives.lean`: Full 3D Eqs. `(8)`–`(11)` decompositions for $h > 0$ and $h < 0$ with unit-square witnesses.
+- `Papers/arxiv_2103_17196/SeriesApproximation.lean`: Segment-difference remainder identities, factorial error bounds, $p \to \infty$ segment convergence, limiting forms, and the Eq. `(21)` counterexample.
+- `Papers/arxiv_2103_17196/PatchSeriesConvergence.lean`: Truncated $p$-term series patch layer potentials and unconditional $p \to \infty$ convergence.
+- `Papers/arxiv_2103_17196/PatchSeriesErrorBounds.lean`: Quantitative factorial error bounds for all four patch series and unit-square convergence witness.
+
+## Formalization Notes
+
+- **Eqs. `(8)`–`(9)` strict $h > 0$ domain for derivative potentials (`BEM_Helmholtz_integrals.tex:169`, `arXiv:2103.17196v1`)**: While the paper states $h \ge 0$ for Eqs. `(8)`–`(9)`, the edge-sum formulas for the derivative layer potentials $\mathbf{L}'_{k\Delta}$, $M_{k\Delta}$, and $\mathbf{M}'_{k\Delta}$ (`patchGradSingleLayer_eq_sum_pos`, `patchDoubleLayer_eq_sum_pos`, and `patchGradDoubleLayer_eq_sum_pos` in `LayerPotentialDerivatives.lean`) are formalized under the strict hypothesis $h > 0$ (`0 < patchHeight P r`). This restriction is mathematically necessary on the patch interior at $h = 0$ because the double-layer potential $M_{k\Delta}$ exhibits a $\tfrac{1}{2}$ jump discontinuity across the flat patch (the direct surface integral vanishes on the patch plane, whereas the $h \to 0^+$ limit of the contour sum equals $\tfrac{1}{2}$). By contrast, the single-layer potential $L_{k\Delta}$ is continuous across the patch and its Gauss/Green edge reduction is proved unconditionally for all $\mathbf{r} \in \mathbb{R}^3$, including $h = 0$ and self-panel evaluation points (`patchSingleLayer_eq_sum_exactPrimitiveH` in `LayerPotentials.lean`).
+- **Eq. `(21)` sign correction (`BEM_Helmholtz_integrals.tex:310`, `arXiv:2103.17196v1`)**: The printed Laplace ($k \to 0$) formula writes $H(x, y', z') = \frac{y' k_0 + k_1}{4\pi}$ with a plus sign, whereas expanding $\lim_{k \to 0} \frac{e^{ikr} - e^{iky'}}{4\pi i k} = \frac{r - y'}{4\pi} = \frac{(x^2 + z'^2) + y'^2 - y' r}{4\pi r}$ in Eq. `(7)` yields $H(x, y', z') = \frac{y' k_0 - k_1}{4\pi}$ with a minus sign (which satisfies $\partial H / \partial y' = \frac{k_0 - y' k_{-1}}{4\pi}$, consistent with the printed expression for $\partial H / \partial y'$ in Eq. `(21)`). The formalization defines `laplaceH x y' z' = (y' * integralK 0 x y' z' - integralK 1 x y' z') / (4 * Real.pi)` (`PrimitivesAndDerivatives.lean`), proves convergence to this repaired limit (`tendsto_seriesH_zero` in `PrimitivesAndDerivatives.lean` and `tendsto_exactPrimitiveH_sub_zero` / `tendsto_exactPrimitiveH_zero` in `ExactPrimitiveLaplaceLimits.lean`), and proves the explicit counterexamples `erratum_H9_plus_sign_false` (`PrimitivesAndDerivatives.lean`) and `erratum_H9_plus_sign_diff_false` (`SeriesApproximation.lean`) showing that the printed plus-sign formula disagrees with `laplaceH 1 1 1` and `laplaceH 1 1 1 - laplaceH 0 1 1`.
+- **Eq. `(32)` integrand notation (`BEM_Helmholtz_integrals.tex:408-412`, `arXiv:2103.17196v1`)**: In the intermediate step of the recurrence for $k_{m+2}$, the factor multiplying $\frac{(x^2 + z'^2) + y'^2}{x^2 + z'^2}$ is written $\rho^m\,dx$ where $\rho$ stands for the 3D radial distance $r = \sqrt{x^2 + y'^2 + z'^2}$ of Eq. `(30)` rather than the planar distance $\rho = \sqrt{x^2 + z'^2}$ of Eq. `(5)`. The resulting recurrence $k_{m+2}(x; y', z') = z' i_m(x; \sqrt{y'^2 + z'^2}) + y'^2 k_m(x; y', z')$ is exact as printed and is formalized in `integralK_add_two` (`AppendixA2.lean`).

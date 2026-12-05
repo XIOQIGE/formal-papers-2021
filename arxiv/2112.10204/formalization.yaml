@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2112.10204"
+  description: "Lean 4 formalization of \"New Fixed Figure Results with the Notion of $k$-Ellipse\" (arXiv:2112.10204)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "New Fixed Figure Results with the Notion of $k$-Ellipse"
+    authors:
+      - "Nihal Taş"
+      - "Hülya Aytimur"
+      - "Şaban Güvenç"
+    id: "https://arxiv.org/abs/2112.10204"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2112.10204"
+    source_category: "arxiv"
+    arxiv: "2112.10204"
+    submitted_date: "2021-12-19"
+    doi: "10.5937/MatMor2301037A"
+    venue: "Mathematica Moravica, vol. 27, no. 1, pp. 37-52, Jan. 2023"
+
+classification:
+  arxiv:
+    - "math.MG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

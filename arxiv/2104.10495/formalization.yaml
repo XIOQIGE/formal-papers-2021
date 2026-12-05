@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2104.10495"
+  description: "Lean 4 formalization of \"Most Cantor sets in $\\mathbb R^N$ are in general position with respect to all projections\" (arXiv:2104.10495)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Most Cantor sets in $\\mathbb R^N$ are in general position with respect to all projections"
+    authors:
+      - "Olga Frolkina"
+    id: "https://arxiv.org/abs/2104.10495"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2104.10495"
+    source_category: "arxiv"
+    arxiv: "2104.10495"
+    arxiv_version: "v2"
+    submitted_date: "2021-04-21"
+    updated_date: "2022-11-06"
+    doi: "10.4064/ba221106-7-11"
+    venue: "Bulletin Polish Acad. Sci. Math. 2022"
+    note: "source_tarball_sha256=9e741bc24451f1e0892a323576f998f081ba3b54e3309c1a6b2b2f65b155fccf"
+
+classification:
+  arxiv:
+    - "math.GN"
+    - "math.GT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

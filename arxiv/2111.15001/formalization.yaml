@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2111.15001"
+  description: "Lean 4 formalization of \"Impact of dissipation ratio on vanishing viscosity solutions of the Riemann problem for chemical flooding model\" (arXiv:2111.15001)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Impact of dissipation ratio on vanishing viscosity solutions of the Riemann problem for chemical flooding model"
+    authors:
+      - "F. Bakharev"
+      - "A. Enin"
+      - "Yu. Petrova"
+      - "N. Rastegaev"
+    id: "https://arxiv.org/abs/2111.15001"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2111.15001"
+    source_category: "arxiv"
+    arxiv: "2111.15001"
+    arxiv_version: "v1"
+    submitted_date: "2021-11-29"
+    doi: "10.1142/S0219891623500121"
+    venue: "J. Hyperbolic Differ. Equ., 20(2):407-432, 2023"
+
+classification:
+  arxiv:
+    - "math.AP"
+    - "math.CA"
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

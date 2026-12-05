@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2106.13481"
+  description: "Lean 4 formalization of \"A study on properties of degenerate and zero-truncated degenerate Poisson random variables\" (arXiv:2106.13481)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A study on properties of degenerate and zero-truncated degenerate Poisson random variables"
+    authors:
+      - "Taekyun Kim"
+      - "Dae san Kim"
+      - "Hyunseok Lee"
+      - "Seong Ho Park"
+      - "Jongkyum Kwon"
+    id: "https://arxiv.org/abs/2106.13481"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2106.13481"
+    source_category: "arxiv"
+    arxiv: "2106.13481"
+    submitted_date: "2021-06-25"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Explicit parameter admissibility guard (IsDegeneratePoissonParam), Section 3 positive-integer indexing guards (1 ≤ n / n ≠ 0), and missing λ subscript typo fix in Theorems 9–11; see README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

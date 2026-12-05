@@ -1,0 +1,79 @@
+# Phase Retrieval for $L^2([-\pi,\pi])$ via the Provably Accurate and Noise Robust Numerical Inversion of Spectrogram Measurements
+
+Lean 4 formalization of the mathematical definitions, algorithms, lemmas, propositions, theorems, and corollaries in `arXiv_main.tex` (`arXiv:2106.02517v1`). All declarations reside in `namespace Papers.arxiv_2106_02517` and every proof is verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Source & Attribution
+
+- **Title**: *Phase Retrieval for $L^2([-\pi,\pi])$ via the Provably Accurate and Noise Robust Numerical Inversion of Spectrogram Measurements*
+- **Author(s)**: Mark Iwen, Michael Perlmutter, Nada Sissouno, Aditya Viswanathan
+- **Copyright**: Copyright © 2022 Mark Iwen, Michael Perlmutter, Nada Sissouno, Aditya Viswanathan (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2106.02517 (`arXiv:2106.02517v1`, 2021 preprint); published in *Journal of Fourier Analysis and Applications* (2022-12-28), DOI: https://doi.org/10.1007/s00041-022-09988-6
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion documentation files are an AI-generated mathematical formalization adapted from the source paper. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Module Map
+
+- [Papers/arxiv_2106_02517.lean](Papers/arxiv_2106_02517/) — top-level umbrella importing all submodules below.
+- [Notation.lean](Papers/arxiv_2106_02517/Notation.lean) — centered integer index sets `[n]_c`, centered modular reduction `modCentered`, circular shifts, centered discrete Fourier matrices and transforms, Frobenius and entrywise supremum norms, subsampling, Hermitianization, and band restriction.
+- [FourierMasks.lean](Papers/arxiv_2106_02517/FourierMasks.lean) — Fourier coefficients on `[-\pi, \pi]`, truncated Fourier projections `P_A`, `L^2([-\pi, \pi])` energy, `\beta` Fourier decay (`Definition 1`, `Remark 1`), trigonometric polynomial masks (`Assumption 1`), and `2\pi`-periodized compactly supported masks (`Assumption 2`).
+- [Discretization.lean](Papers/arxiv_2106_02517/Discretization.lean) — continuous STFT spectrogram measurements `Z`, truncated trigonometric polynomial integrals `T`, discrete DFT measurements `T'`, and discretization bounds (`Lemmas 1–4` and Appendix A).
+- [DoubleAliasing.lean](Papers/arxiv_2106_02517/DoubleAliasing.lean) — discrete Wigner transform `F_L M^T F_K^T`, initial Wigner error bounds, the Switchback Lemma (`Lemma 5`), and double aliasing identities in space and Fourier domains.
+- [SharpWignerBound.lean](Papers/arxiv_2106_02517/SharpWignerBound.lean) — sharp `\ell^2`-averaged Wigner discretization bound of order `(1/s)^k + (1/r)^k` under compactly supported `C^k` (`k \geq 2`) masks.
+- [WignerTrigPoly.lean](Papers/arxiv_2106_02517/WignerTrigPoly.lean) — Wigner distribution deconvolution under trigonometric polynomial masks (Section 3.1), mask-dependent constant `\mu_1`, and Proposition 1 (Appendix B).
+- [WignerCompactMask.lean](Papers/arxiv_2106_02517/WignerCompactMask.lean) — Wigner distribution deconvolution under compactly supported masks (Section 3.2), Moore–Penrose pseudoinverse of partial Fourier matrices, mask-dependent constant `\mu_2`, Proposition 2 (Appendix B), and both `k - 1` and sharp order-`k` noise bounds.
+- [AngularSynchronization.lean](Papers/arxiv_2106_02517/AngularSynchronization.lean) — greedy frequency-path selection (`Algorithm 3`), phase accumulation, `Lemma 6`, `Lemma 7`, `Lemma 8` (Appendix C), and `Theorem 3`.
+- [Algorithms.lean](Papers/arxiv_2106_02517/Algorithms.lean) — complete phase retrieval algorithms (`Algorithm 1`, `Algorithm 2`) and convergence/noise-robustness guarantees (`Corollary 1`, `Corollary 2`, repaired `Theorem 1`, `Theorem 2`).
+- [CompactInformalCounterexample.lean](Papers/arxiv_2106_02517/CompactInformalCounterexample.lean) — `C^5` counterexample signal and formal disproofs of the unguarded literal statement of `Theorem 1`, together with a joint non-vacuity witness for the repaired statement.
+- [MainTheoremsNonvacuity.lean](Papers/arxiv_2106_02517/MainTheoremsNonvacuity.lean) — unconditional non-degenerate joint non-vacuity witnesses for `Theorem 2` (`thm_ptycmainres`), `Corollary 2` (`cor_compact_part1`, `cor_compact_part2`), `Corollary 1` (`cor_trigpoly_part1`), and `Theorem 3` (`intervalL2Sq_sub_trigPolyEstimate_le`).
+
+## Paper-to-Lean Correspondence
+
+| Paper Reference (`arXiv_main.tex`) | Lean Declaration (`Papers.arxiv_2106_02517`) | Module |
+| --- | --- | --- |
+| Section 1.2 & Section 3 (`[n]_c`, `S_k`, `F_d`, `\widehat{x}`, `\|M\|_F`, `\|M\|_\infty`, `M_{K,L}`, `T_\gamma`) | `centeredRange`, `modCentered`, `circShift`, `fourierMatrix`, `dftVec`, `idftVec`, `frobNorm`, `entrySupNorm`, `subsampleMatrix`, `hermitianize`, `bandRestrict`, `bandDiag` | `Notation.lean` |
+| Definition 1 | `fourierWindow`, `fourierDecaySup`, `hasFourierDecay` | `FourierMasks.lean` |
+| Remark 1 | `exists_mem_fourierWindow_ge_of_hasFourierDecay` | `FourierMasks.lean` |
+| Assumption 1 | `trigPolyMask` | `FourierMasks.lean` |
+| Assumption 2 | `periodizeMask` | `FourierMasks.lean` |
+| Eqs. (1), (3), (7), (8), (10) | `measZFull`, `measZ`, `measT`, `sampleGrid`, `vecX`, `vecY`, `vecZ`, `measTPrime` | `Discretization.lean` |
+| Lemma 1 | `measZ_sub_measT_trigPoly_le`, `measZ_sub_measT_compact_le` | `Discretization.lean` |
+| Lemma 2 | `fourierProj_uniform_bound` | `Discretization.lean` |
+| Lemmas 3–4 | `integral_fourierProj_mul_eq_sum`, `measT_eq_measTPrime`, `measT_sub_measTPrime_compact_le` | `Discretization.lean` |
+| Section 3 (`F_L M^T F_K^T`, initial Wigner bounds) | `wignerTransform`, `frobNorm_wignerTransform_sub_le_of_trigPoly`, `frobNorm_wignerTransform_sub_le_of_compact` | `DoubleAliasing.lean` |
+| Lemma 5 | `dftVec_mul_circShift_conj`, `dftVec_mul_circShift_conj_neg` | `DoubleAliasing.lean` |
+| Section 3.2 (Double aliasing identities, Eqs. (13)–(14)) | `wignerTransform_subsampleMatrix_eq_space_add_error`, `wignerTransform_subsampleMatrix_eq_fourier_add_error` | `DoubleAliasing.lean` |
+| Section 3.2 (Sharp `\ell^2`-averaged Wigner bound) | `frobNorm_wignerTransform_sub_le_of_compact_sharp` | `SharpWignerBound.lean` |
+| Section 3.1 (`\mu_1`, Wigner deconvolution for trig polynomials) | `mu1`, `trigPolyWignerMatrix`, `trigPolyApproxMatrix`, `trigPolyNoiseMatrix`, `bandRestrict_dftAutocorr_eq_trigPolyApprox_add_noise`, `frobNorm_trigPolyNoiseMatrix_le` | `WignerTrigPoly.lean` |
+| Proposition 1 (Appendix B) | `mu1_ge_of_decreasing`, `exists_trigPolyMask_coeffs_lower_bound` | `WignerTrigPoly.lean` |
+| Section 3.2 (`\mu_2`, `\mathbf{W}`, Wigner deconvolution for compact masks) | `mu2`, `compactMatB`, `compactMatC`, `compactMatD`, `compactMatV`, `partialFourierMatrix`, `partialFourierMatrix_injective`, `sigmaMinPartialFourier`, `partialFourierPinv`, `liftBand`, `compactApproxMatrix`, `compactNoiseMatrix`, `bandRestrict_dftAutocorr_eq_compactApprox_add_compactNoise`, `frobNorm_compactNoiseMatrix_le`, `frobNorm_compactNoiseMatrix_le_sharp` | `WignerCompactMask.lean` |
+| Proposition 2 (Appendix B) | `mu2_ge_of_decreasing_block`, `exists_smooth_compact_mask_mu2_pos` | `WignerCompactMask.lean` |
+| Algorithm 3 | `estAmp`, `greedyEntrySelection`, `alphaEst`, `tauTrue`, `trigPolyEstimate` | `AngularSynchronization.lean` |
+| Lemma 8 (Appendix C) | `largeCoeffSet`, `norm_fourierCoeffPi_greedy_ge` | `AngularSynchronization.lean` |
+| Lemma 7 (Appendix C) | `norm_cexp_tauTrue_sub_cexp_alphaEst_le` | `AngularSynchronization.lean` |
+| Lemma 6 | `intervalL2Sq_fourierProj_sub_trigPolyEstimate_le` | `AngularSynchronization.lean` |
+| Theorem 3 | `intervalL2Sq_sub_trigPolyEstimate_le` | `AngularSynchronization.lean` |
+| Algorithm 1 | `trigPolyPhaseRetrieval` | `Algorithms.lean` |
+| Algorithm 2 | `compactMaskPhaseRetrieval` | `Algorithms.lean` |
+| Corollary 1 | `cor_trigpoly_part1`, `cor_trigpoly_part2` | `Algorithms.lean` |
+| Theorem 1 (repaired with `2\beta \leq L - \rho` and odd `s`) | `thm_compact_informal` | `Algorithms.lean` |
+| Theorem 1 (literal counterexample & non-vacuity) | `counterexampleSignal`, `thm_compact_informal_literal_false`, `thm_compact_informal_unrestricted_beta_false`, `thm_compact_informal_nonvacuous` | `CompactInformalCounterexample.lean` |
+| Corollary 2 | `cor_compact_part1`, `cor_compact_part2` | `Algorithms.lean` |
+| Theorem 2 | `thm_ptycmainres` | `Algorithms.lean` |
+| Non-vacuity witnesses (Theorem 2, Corollary 2, Corollary 1, Theorem 3) | `ptycNonvacuousSignal`, `thm_ptycmainres_nonvacuous`, `cor_compact_nonvacuous`, `cor_trigpoly_part1_nonvacuous`, `thm_angular_synch_nonvacuous` | `MainTheoremsNonvacuity.lean` |
+
+## Formalization Notes
+
+1. **Fourier-decay window condition and truncation-parameter parity in Theorem 1 (`arXiv:2106.02517v1`, Section 1.1)**:
+   - *Fourier-decay window condition*: The literal Introduction statement of Theorem 1 asks for $f \in \mathcal{C}^k_{\rho/2}$ (i.e., $\rho/2$-Fourier decay) with odd $K = d \ge 2\rho + 6$ and $L \mid d$ satisfying $\rho + 2 \le L \le 2\rho$. However, its proof applies Corollary 1 with $\kappa = L - \rho$, which requires $\beta < \kappa / 2$ (or the sharp form $2\beta \le \kappa$ proved in `AngularSynchronization.lean`). Because $d$ is odd and $L \mid d$, $L$ is also odd, so $L \le 2\rho - 1$ and $\kappa = L - \rho \le \rho - 1 < \rho = 2(\rho/2)$. Thus the Corollary 1 constraint $2\beta \le L - \rho$ is omitted in the literal statement and cannot hold for $\beta = \rho/2$ across the interior regime $L \in [\rho + 2, 2\rho)$. At $k = 5$, $\rho = 6$, $\beta = 3$, and $L = 9$, the compactly supported $C^5$ function `counterexampleSignal` ($\cos^6(x/2)(100(1+i) + e^{3ix} + i e^{-3ix})$ on $[-\pi, \pi]$) refutes the unguarded statement uniformly over all mask coefficients $c$, truncation parameters $s$, and sufficiently large $d = 9(2M + 1)$ (`thm_compact_informal_literal_false`, `thm_compact_informal_unrestricted_beta_false` in `CompactInformalCounterexample.lean`). Restoring the Corollary 1 condition $2\beta \le L - \rho$ yields the repaired theorem `thm_compact_informal` (`Algorithms.lean`), which is jointly inhabited at $k = 5, \rho = 6, \beta = 1, L = 9, d = 27$ (`thm_compact_informal_nonvacuous`).
+   - *Truncation-parameter parity*: The proof of Theorem 1 sets $s = \lceil (d + 1) / 2 \rceil$ and $r = d - s - 1$, which makes $s$ even whenever $d \equiv 3 \pmod 4$, whereas Corollary 1 requires $s$ (and $r$) to be odd. In `thm_compact_informal`, the formalization selects the odd truncation parameter $s = (d + 1) / 2$ when $(d + 1) / 2$ is odd ($d \equiv 1 \pmod 4$) and $s = (d + 3) / 2$ otherwise ($d \equiv 3 \pmod 4$), keeping both $s$ and $r = d - s - 1$ odd with $r + s < d$ and $\rho \le r - 1$.
+2. **Explicit `Odd s` hypothesis in Theorem 2 (`Algorithms.lean`)**: Section 2 standing hypotheses assume that the frequency truncation parameter $s$ is odd, but in Theorem 2 the conditions $3 \mid d$ and $d$ odd do not force $s = \lceil 3d / (8\pi) \rceil$ to be odd (for example, $d = 381$ yields $s = 46$). Accordingly, `thm_ptycmainres` carries an explicit `Odd s` guard (together with $0 < a$, $1 \le \beta$ from Definition 1, and $\kappa = K - \delta$) and is jointly witnessed at $d = 369, s = 45, K = 123, \kappa = 35, \beta = 3, k = 4$ (`thm_ptycmainres_nonvacuous`).
+3. **Sharp order-$k$ Wigner discretization in Corollary 2 and Theorem 2**: In `cor_compact_part2` and `thm_ptycmainres`, the literal $b^{k - 1} d^k$ and $d^k$ denominators are proved via the sharp $\ell^2$-averaged $O((1 / s)^k + (1 / r)^k)$ Wigner discretization bound in `SharpWignerBound.lean` (`frobNorm_wignerTransform_sub_le_of_compact_sharp`) and `WignerCompactMask.lean` (`frobNorm_compactNoiseMatrix_le_sharp`), while `frobNorm_compactNoiseMatrix_le` and `cor_compact_part1` retain the explicit $(1 / s)^{k - 1} + (1 / r)^{k - 1}$ bound from Eq. (36) and the first bound of Corollary 2.
+4. **Non-wrap support guard in Proposition 2 (`WignerCompactMask.lean`)**: The formalization `mu2_ge_of_decreasing_block` adds the explicit non-wrap condition $\tilde{\delta} + \kappa \le d + 1$, which is not stated in the standalone statement of Proposition 2 (though it holds automatically in Section 3.2 where $K = \delta + \kappa \mid d$ and $\tilde{\delta} \le \delta + 1$). This guard prevents modular wrap-around in $[d]_c$ from creating extra overlaps in $z_q \overline{z_{p+q}}$.
+5. **Amplitude modulus and sharp decay bound in Theorem 3 and Lemma 6 (`AngularSynchronization.lean`)**: The statements of Theorem 3 and Lemma 6 print $a_n = \sqrt{A_{n,n}}$ without absolute value bars, whereas Section 4 defines $a_n := \sqrt{|A_{n,n}|}$ so that the estimated amplitudes remain real and non-negative in the presence of noise. The formalization (`estAmp`) uses the intended modulus $a_n = \sqrt{|A_{n,n}|}$ and also slightly generalizes the strict decay hypothesis $\beta < \gamma / 2$ to the sharp integer condition $2\beta \le \gamma$.
+6. **Normalization factor in Algorithms 1 and 2**: Steps 4 and 3 of Algorithms 1 and 2 reference Eq. (21) and Eq. (32), which carry the prefactor $(4\pi^2 d)^{-1}$ consistent with the Section 1.2 DFT matrix normalization $(F_d)_{j,k} = d^{-1} e^{-2\pi i j k / d}$ and the single-aliasing identities Eq. (15) and Eq. (28). The formalization uses this exact $(4\pi^2 d)^{-1}$ normalization (`trigPolyWignerMatrix`, `compactMatC`) rather than the $(4\pi^2 L d^2)^{-1}$ and $(4\pi^2 K d^2)^{-1}$ prefactors printed in the Step 2 display lines.
+
+## Scope
+
+- Every mathematical definition, algorithm, lemma, proposition, theorem, corollary, counterexample, and non-vacuity witness in `Papers/arxiv_2106_02517/` is verified with zero `sorry`s.
+- Section 5 and Appendix D of the source paper consist exclusively of numerical experiments and empirical simulation plots (`*.pdf`) with no mathematical theorem statements.

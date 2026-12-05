@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2106.07388"
+  description: "Lean 4 formalization of \"Nonhomogeneous Dispersive Water Waves and Painlev\\'{e} equations\" (arXiv:2106.07388)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Nonhomogeneous Dispersive Water Waves and Painlev\\'{e} equations"
+    authors:
+      - "Maciej Błaszak"
+    id: "https://arxiv.org/abs/2106.07388"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2106.07388"
+    source_category: "arxiv"
+    arxiv: "2106.07388"
+    arxiv_version: "v2"
+    submitted_date: "2021-06-11"
+    updated_date: "2021-07-22"
+    doi: "10.46298/ocnmp.7602"
+    venue: "Open Communications in Nonlinear Mathematical Physics, Volume 1 (July 23, 2021) ocnmp:7602"
+    note: "source_tarball_sha256=8f802bdc5f774466119c71b6ca679c8f0d4c12a0aa2c3323a902ccf655041738"
+
+classification:
+  arxiv:
+    - "nlin.SI"
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2111.11501"
+  description: "Lean 4 formalization of \"Quantum Description of Angles in the Plane\" (arXiv:2111.11501)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Quantum Description of Angles in the Plane"
+    authors:
+      - "Roberto Beneduci"
+      - "Emmanuel Frion"
+      - "Jean-Pierre Gazeau"
+    id: "https://arxiv.org/abs/2111.11501"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2111.11501"
+    source_category: "arxiv"
+    arxiv: "2111.11501"
+    arxiv_version: "v2"
+    submitted_date: "2021-11-22"
+    updated_date: "2022-03-28"
+    doi: "10.14311/AP.2022.62.0008"
+    venue: "Acta Polytechnica 62(1):8-15, 2022"
+    note: "source_tarball_sha256=a1e8ea40583e608c6b5cc56696cc9db65001753831c24d3e8b4ad0d29a67110e"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

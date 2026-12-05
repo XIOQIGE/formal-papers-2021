@@ -1,0 +1,60 @@
+# Formalization of *A Novel Regularization for Higher Accuracy in the Solution of 3D Stokes Flow* (`arXiv:2108.13330v2`)
+
+## Formalization Notes
+
+Source manuscript: J. Thomas Beale, Christina Jones, Jillian Reale, and Svetlana Tlupova, *"A Novel Regularization for Higher Accuracy in the Solution of 3D Stokes Flow"*, `arXiv:2108.13330v2` (`Higher_regularization_revised.tex`, DOI: `https://doi.org/10.2140/involve.2022.15.515`).
+
+- **Section 4, Eq. (16c) sign convention**: The four-atom molecular surface is defined implicitly by $\phi(\mathbf{x}) = \sum_{k=1}^4 \exp(-\|\mathbf{x} - \mathbf{x}_k\|^2 / r^2) - c = 0$ without specifying an interior sign convention. Since $\phi(\mathbf{x}_k) = 1 + 3e^{-4} - 0.6 > 0$ at the atomic centers and $\phi(\mathbf{x}) \to -0.6 < 0$ as $\|\mathbf{x}\| \to \infty$, `moleculeDomain` formalizes the bounded molecular interior as the superlevel set $\{\mathbf{x} : \phi(\mathbf{x}) > 0\} = \{\mathbf{x} : -\phi(\mathbf{x}) < 0\}$, whereas Eqs. (16a)–(16b) use the sublevel sign convention $\{\mathbf{x} : \phi(\mathbf{x}) < 0\}$.
+
+## Source & Attribution
+
+- **Title**: *A Novel Regularization for Higher Accuracy in the Solution of 3D Stokes Flow*
+- **Author(s)**: J. Thomas Beale, Christina Jones, Jillian Reale, Svetlana Tlupova
+- **Copyright**: Copyright © 2021 J. Thomas Beale, Christina Jones, Jillian Reale, Svetlana Tlupova (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2108.13330v2 (`arXiv:2108.13330v2`); DOI: https://doi.org/10.2140/involve.2022.15.515; *Involve* 15 (2022), 515–524
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview
+
+This directory contains a complete, `sorry`-free Lean 4 formalization of all mathematical definitions, derivations, and convergence theorems in J. Thomas Beale, Christina Jones, Jillian Reale, and Svetlana Tlupova, *"A Novel Regularization for Higher Accuracy in the Solution of 3D Stokes Flow"* (`arXiv:2108.13330v2`, source file `Higher_regularization_revised.tex`). All theorems are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+In three-dimensional Stokes boundary integral methods, evaluating the double-layer (stresslet) potential at points on the boundary $\partial\Omega$ requires regularizing the $O(r^{-5})$ singularity after singularity subtraction. Whereas Tlupova and Beale (2019) constructed a seventh-degree polynomial smoothing factor $s_3^{\#,\mathrm{orig}}(r)$ by solving a $2 \times 2$ system enforcing both the zeroth and second moments of $s_3^\#(r) - 1$, Beale, Jones, Reale, and Tlupova (2021/2022) show that odd parity in the subtracted stresslet integrand automatically eliminates the zeroth-moment contribution. Consequently, imposing the single second-moment condition $\int_0^\infty r^2 (s_3^\#(r) - 1)\,dr = 0$ on $s_3^\#(r) = s_3(r) + a r s_3'(r)$ uniquely determines $a = 1/3$ and yields the simpler fifth-degree smoothing function
+$$s_3^\#(r) = \operatorname{erf}(r) - \frac{2}{9} r (9 + 6 r^2 - 4 r^4) e^{-r^2}/\sqrt{\pi},$$
+which retains $O(\delta^5)$ on-surface regularization accuracy without analytic correction terms.
+
+## Module Map
+
+- [`Papers/arxiv_2108_13330.lean`](Papers/arxiv_2108_13330/): Umbrella module re-exporting all formalization components in `namespace Papers.arxiv_2108_13330`.
+- [`Papers/arxiv_2108_13330/SmoothingKernels.lean`](Papers/arxiv_2108_13330/SmoothingKernels.lean): Base Stokeslet/stresslet smoothing factor $s_3(r)$, original seventh-degree kernel $s_3^{\#,\mathrm{orig}}(r)$, new fifth-degree kernel $s_3^\#(r)$, globally smooth profile factorizations $s(r) = r^5 G(r^2)$, Gaussian tail and error-quotient derivative bounds, exact improper half-line moment evaluations ($\int_0^\infty r^2(s_3^\#(r) - 1)\,dr = 0$ and $\int_0^\infty (s_3^\#(r) - 1)\,dr = -\frac{16}{9\sqrt{\pi}} \ne 0$), and uniqueness theorems for the one-parameter and two-parameter moment systems (Section 2, Eq. (7); Section 3, Eqs. (9)–(15)).
+- [`Papers/arxiv_2108_13330/TestSurfaces.lean`](Papers/arxiv_2108_13330/TestSurfaces.lean): Implicit level-set definitions, $C^\infty$ smoothness, non-degeneracy of gradients on the zero locus, boundedness, $C^k$ domain regularity (`TauCeti.PDE.IsBoundedCkHolderDomain`), and outward unit normal formulas for the three Section 4 benchmark surfaces: the unit sphere, the ellipsoid $x_1^2/a^2 + x_2^2/b^2 + x_3^2/c^2 = 1$ ($a=1, b=0.6, c=0.4$), and the four-atom molecular surface (Section 4, Eqs. (16a)–(16c)).
+- [`Papers/arxiv_2108_13330/RayTaylorPolar.lean`](Papers/arxiv_2108_13330/RayTaylorPolar.lean): Ray-wise Taylor remainder bounds on $\mathbb{R}^2$, planar polar coordinate disk/annulus/exterior integral estimates, cancellation of radially homogeneous degree-$6$ integrands against $(s(r) - 1)/r^5$ under $\int_0^\infty r^2(s(r) - 1)\,dr = 0$, and Gaussian-weighted error-quotient decay estimates (Section 3).
+- [`Papers/arxiv_2108_13330/ChartAmplitudeTaylor.lean`](Papers/arxiv_2108_13330/ChartAmplitudeTaylor.lean): Near-field/far-field annular decomposition (`integral_ball_le_pow_five_of_split_bounds`) and parity-graded Taylor decomposition $N(\xi) = P_5(\xi) + P_6(\xi) + P_7(\xi) + R_8(\xi)$ of the subtracted double-layer integrand numerator in tangent-aligned boundary graph coordinates (Section 3).
+- [`Papers/arxiv_2108_13330/ChartErrorIntegral.lean`](Papers/arxiv_2108_13330/ChartErrorIntegral.lean): Geodesic-distance expansion $\|v(\xi)\| - \|\xi\| = H_2(\xi) + O(\|\xi\|^4)$ and the local chart $O(\delta^5)$ error integral bound `integral_chart_error_le_pow_five` (Section 3).
+- [`Papers/arxiv_2108_13330/RegularizedStresslet.lean`](Papers/arxiv_2108_13330/RegularizedStresslet.lean): Regularized subtracted double-layer potential `regDoubleLayerSubtracted` (Eq. (6)), smooth profile equivalence, and the global on-surface $O(\delta^5)$ convergence theorems `exists_regDoubleLayerSubtracted_new_error_le_pow_five` and `exists_regDoubleLayerSubtracted_orig_error_le_pow_five` on arbitrary bounded $C^5$ domains $\Omega \subset \mathbb{R}^3$ and $C^4$ densities $q$ (Section 2, Eq. (6); Section 3, Eqs. (11)–(15)).
+- [`Papers/arxiv_2108_13330/InterfaceFlows.lean`](Papers/arxiv_2108_13330/InterfaceFlows.lean): Subtracted double-layer identities on and off $\partial\Omega$ (Eq. (4)), total regularization + discretization error estimate (Eq. (8)), $O(\delta^5)$ instantiations on all three Section 4 benchmark surfaces, the Section 4.1 single- and double-layer jump test for the interior point-force Stokeslet ($\mathbf{b} = (1,0,0)$, $\mathbf{y}_0 = (2,0,0)$) and discrete max/$L_2$ error norms (Eqs. (17)–(19)), and the Section 4.2 two-viscosity capillary interface BIE ($\mu_0 = 1, \mu_1 = 2, \lambda = 2$, $\gamma(x) = 1 + x_1^2$), Picard iteration geometric convergence, and grid-refinement error bounds (Eqs. (20)–(23)).
+
+Reusable 3D Stokes boundary integral foundations developed alongside this formalization reside in `PaperLib/Analysis/StokesBoundaryIntegral/` (`OutwardNormal`, `TangentAlignedChart`, `GaussGreenC1`, `StressletGauss`, `LayerPotentials`, `LorentzReciprocal`, `Somigliana`, `ExteriorSomigliana`, `CapillaryTraction`).
+
+## Source Correspondence
+
+| Paper Location | Mathematical Result | Lean Declaration(s) (`Papers.arxiv_2108_13330.*`) |
+|:--- |:--- |:--- |
+| Sec. 1, Eqs. (1)–(3) | Incompressible Stokes equations, Stokeslet/stresslet kernels, single/double-layer potentials & jumps | `TauCeti.PDE.IsHomogeneousStokesOn`, `stokesSingleLayerPotential`, `stokesDoubleLayerPotential`, `IsBoundedCkHolderDomain.somigliana_jump_frontier` |
+| Sec. 2, Eqs. (4)–(5) | Subtracted double-layer identity & stresslet Gauss solid-angle identity ($\chi = 8\pi, 4\pi, 0$) | `subtractedDoubleLayer_eq_exactDoubleLayer_frontier`, `subtractedDoubleLayer_eq_exactDoubleLayer` |
+| Sec. 2, Eq. (6) | Regularized subtracted double-layer potential $\mathbf{w}_\delta(\mathbf{y})$ | `regDoubleLayerSubtracted`, `regDoubleLayerSubtracted_self`, `regDoubleLayerSubtracted_eq_profile` |
+| Sec. 2, Eq. (7) | Original seventh-degree surface smoothing factor $s_3^{\#,\mathrm{orig}}(r)$ | `stokesSurfaceSmoothingOrig`, `stokesSurfaceProfileOrig`, `stokesSurfaceSmoothingOrig_eq_pow_five_mul_profile` |
+| Sec. 2, Eq. (8) | Total error estimate $\epsilon_w \le C_1\delta^5 + C_2 h^2 e^{-c_0(\delta/h)^2}$ & $\delta = \kappa h$ scaling | `totalRegularizationDiscretizationErrorBound`, `totalRegularizationDiscretizationErrorBound_proportional` |
+| Sec. 3, Eqs. (9)–(10) | Base smoothing $s_3(r) = \operatorname{erf}(r) - 2r(\frac{2}{3}r^2 + 1)e^{-r^2}/\sqrt{\pi}$ & $r s_3'(r) = \frac{8}{3\sqrt{\pi}} r^5 e^{-r^2}$ | `stokesBaseSmoothing`, `deriv_stokesBaseSmoothing`, `mul_deriv_stokesBaseSmoothing` |
+| Sec. 3, Eqs. (11)–(14) | Second-moment condition $\int_0^\infty r^2(s_3^\#(r) - 1)\,dr = 0$, $a = 1/3$, new kernel $s_3^\#(r)$ | `stokesSurfaceSmoothingNew`, `stokesSurfaceSmoothingNew_eq_ansatz`, `integral_Ioi_sq_mul_stokesSurfaceSmoothingNew_sub_one`, `integral_Ioi_sq_mul_stokesBaseSmoothing_ansatz_eq_zero_iff` |
+| Sec. 3, Eq. (15) | Original zeroth-moment condition $\int_0^\infty (s_3^{\#,\mathrm{orig}}(r) - 1)\,dr = 0$ & 2-parameter uniqueness vs. non-vanishing zeroth moment $\int_0^\infty (s_3^\#(r) - 1)\,dr = -\frac{16}{9\sqrt{\pi}} \ne 0$ of `stokesSurfaceSmoothingNew` | `integral_Ioi_stokesSurfaceSmoothingOrig_sub_one`, `integral_Ioi_stokesBaseSmoothing_two_param_ansatz_eq_zero_iff`, `integral_Ioi_stokesSurfaceSmoothingNew_sub_one`, `integral_Ioi_stokesSurfaceSmoothingNew_sub_one_ne_zero` |
+| Sec. 3 | On-surface $O(\delta^5)$ regularization convergence for $s_3^\#$ and $s_3^{\#,\mathrm{orig}}$ on $C^5$ surfaces | `exists_regDoubleLayerSubtracted_new_error_le_pow_five`, `exists_regDoubleLayerSubtracted_orig_error_le_pow_five` |
+| Sec. 4, Eqs. (16a)–(16c) | Unit sphere, ellipsoid ($a=1, b=0.6, c=0.4$), & 4-atom molecular surface regularity & $O(\delta^5)$ bounds | `unitSphereDomain`, `standardEllipsoidDomain`, `moleculeDomain`, `exists_regDoubleLayerSubtracted_new_error_le_pow_five_{unitSphere,standardEllipsoid,molecule}` |
+| Sec. 4.1, Eqs. (17)–(19) | Jump layer sum for point-force Stokeslet ($\mathbf{b}=(1,0,0), \mathbf{y}_0=(2,0,0)$) & discrete norms | `pointForceInteriorVel`, `pointForceInteriorStress`, `jumpLayerSum`, `pointForceJumpLayerSum_frontier_eq_half`, `discreteL2ErrorNorm_le_discreteMaxErrorNorm` |
+| Sec. 4.2, Eqs. (20)–(23) | Two-viscosity capillary interface BIE ($\mu_0=1, \mu_1=2, \gamma = 1 + x_1^2$), Picard decay & grid error | `twoViscosityCapillaryBIE_frontier`, `twoViscosityCapillaryBIE_subtracted_frontier`, `twoViscosityCapillaryBIE_bealeParams`, `twoViscositySuccessiveIterate_geometric_bound`, `gridRefinementError_bound_of_order` |
+
+## Scope
+
+- All mathematical definitions, derivations, moment uniqueness results, on-surface $O(\delta^5)$ regularization error theorems, boundary integral jump identities, and interface BIE / iteration convergence theorems in `arXiv:2108.13330v2` are formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- Numerical quadrature node counts and floating-point benchmark runs reported in Table 1, Table 2, and Figures 1–2 are represented via the exact underlying surfaces, error norms, and asymptotic error estimates rather than external floating-point execution.

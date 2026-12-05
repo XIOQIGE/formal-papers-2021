@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2102.12901"
+  description: "Lean 4 formalization of \"Pointless proofs of the Menger and Rothberger games\" (arXiv:2102.12901)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Pointless proofs of the Menger and Rothberger games"
+    authors:
+      - "Renan Maneli Mezabarba"
+    id: "https://arxiv.org/abs/2102.12901"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2102.12901"
+    source_category: "arxiv"
+    arxiv: "2102.12901"
+    submitted_date: "2021-02-25"
+    updated_date: "2021-03-14"
+    venue: "arXiv math.GN (2021)"
+
+classification:
+  arxiv:
+    - "math.GN"
+    - "math.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "All main theorems and proofs are formalized under standard Lean axioms; four minor boundary hypotheses in intermediate statements and Section 3 bounded selection (strict monotonicity in nice lattice trees, nonemptiness of finite subsets, nontriviality of the lattice, and infinite positivity of the bound function) are documented with compiling counterexamples and sharp repaired theorems in Papers/arxiv-2102.12901/README.md."
+
+review:
+  status: "agent-reviewed"

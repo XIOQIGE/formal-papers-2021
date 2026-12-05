@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2104_11808"
+  description: "Lean 4 formalization of \"Minimal Taylor Algebras as a Common Framework for the Three Algebraic Approaches to the CSP\" (arXiv:2104.11808v1; published as \"Unifying the Three Algebraic Approaches to the CSP via Minimal Taylor Algebras\", TheoretiCS 3, 2024)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Minimal Taylor Algebras as a Common Framework for the Three Algebraic Approaches to the CSP"
+    authors:
+      - "Libor Barto"
+      - "Zarathustra Brady"
+      - "Andrei Bulatov"
+      - "Marcin Kozik"
+      - "Dmitriy Zhuk"
+    id: "arxiv:2104.11808"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2104.11808"
+    source_category: "arxiv"
+    arxiv: "2104.11808"
+    arxiv_version: "v1"
+    doi: "10.46298/theoretics.24.14"
+    venue: "Published as \"Unifying the Three Algebraic Approaches to the CSP via Minimal Taylor Algebras\", TheoretiCS, Volume 3 (May 15, 2024), theoretics:11361"
+
+classification:
+  arxiv:
+    - "cs.CC"
+    - "cs.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

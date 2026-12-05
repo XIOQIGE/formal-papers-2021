@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2102.00401"
+  description: "Lean 4 formalization of \"Sensitive group actions on regular curves of almost $\\leq n$ order\" (arXiv:2102.00401v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Sensitive group actions on regular curves of almost $\\leq n$ order"
+    authors:
+      - "Suhua Wang"
+      - "Enhui Shi"
+      - "Hui Xu"
+      - "Zhiwen Xie"
+    id: "https://arxiv.org/abs/2102.00401v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2102.00401v1"
+    source_category: "arxiv"
+    arxiv: "2102.00401v1"
+    submitted_date: "2021-01-31"
+
+classification:
+  arxiv:
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Clarifies implicit non-emptiness conventions (V.Nonempty in Section 2.3 and Proposition 4.2; A.Nonempty and positive target-set distance separation in semi ping-pong) and formulates positive geometric entropy for general groups via finitely generated subgroups; see README.md ## Formalization Notes."
+
+review:
+  status: "agent-reviewed"

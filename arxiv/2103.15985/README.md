@@ -1,0 +1,71 @@
+# Formalization of *Saddle Point Optimization with Approximate Minimization Oracle*
+
+Lean 4 formalization of Youhei Akimoto, *Saddle Point Optimization with Approximate Minimization Oracle* (`arXiv:2103.15985v1`, GECCO '21, DOI: `10.1145/3449639.3459266`).
+
+All declarations live inside `namespace Papers.arxiv_2103_15985` and are exported through [`Papers/arxiv_2103_15985.lean`](Papers/arxiv_2103_15985/).
+
+## Scope & Summary
+
+This formalization covers all mathematical definitions, propositions, theorems, analytical discussions, and test-function analyses from `gecco.tex`:
+
+- **Section 2 (Formulation):** Partial gradients, Hessian blocks, (strict) local/global saddle points, (locally/globally) strongly convex–concave $C^2$ functions and their Hessian characterization, Schur-complement matrices $G_{x,x}, G_{y,y}$, exact suboptimality error $G$, quadratic approximation $\tilde{G}$, and exactness $G = \tilde{G}$ on strongly convex–concave quadratics (Equations (3)–(7)).
+- **Section 3 (Algorithm):** Approximate minimization oracles $M_{\epsilon,r}^{A}$ (Equations (8)–(9)) and the damped oracle-based saddle point iteration (Equation (10)).
+- **Appendix A (Proposition A.1) & Sections 4.1–4.2 (Theorems 4.1 and 4.2):** Local and global implicit response maps $\hat{x}, \hat{y}$ (Proposition A.1), existence and uniqueness of global saddle points, exact-oracle global and local linear convergence theorems verbatim (`thm_glc_exact_oracle`, `thm_llc_exact_oracle`), and sharp repaired global and local linear convergence theorems for approximate oracles $\bar{\epsilon} \ge 0$ (`thm_glc_repaired`, `thm_llc_repaired`) with exact rate sharpness (`sharpness_repaired_rate`) and non-degenerate joint-hypothesis witnesses (`nonvacuity_thm_glc_repaired`, `nonvacuity_thm_llc_repaired`).
+- **Section 4.3 (Discussion):** Optimal learning rate $\eta^*$ and repaired optimal contraction rate $\bar{\gamma}^*$ (Equation (17)), limiting behavior as $\bar{\epsilon} \to 0^+$ and $\bar{\epsilon} \to 1^-$, halving-iteration bound, exact-oracle necessity $\eta < 2 / (1 + \bar{\sigma}^2)$ and $\eta = 1$ non-convergence on the 1D quadratic model, and eigenvalue characterization of simultaneous gradient descent–ascent.
+- **Section 5.1 (Learning Rate Adaptation):** Oracle-approximated suboptimality gap $F(x, y)$, sharp repaired two-sided quadratic bounds $(1 - \bar{\epsilon}(1 + \bar{\sigma}^2)) G \le F \le G$ (plus the 1D refinement $(1 - \bar{\epsilon}) G \le F \le G$), sharpness witness, and geometric decay transfer from $F$ to $G$.
+- **Section 6 (Analytical Test Functions):** Analytical properties of $f_1$, $f_2$ (including exact general-dimension Hessians, $\delta > b/2$, exclusion from $\mathcal{F}$ at $b = 10$, and repaired local exact-oracle parameters), and $f_3$ (complete critical-point classification showing only $z_1$ is a local saddle point). Empirical numerical experiments, AES/(1+1)-ES and ASLSQP algorithm benchmarks, and plots (Figures 1–4, Sections 5.2–5.3 and Section 6.4) are empirical evaluations rather than mathematical theorems.
+- **Counterexamples:** Five repairable discrepancies in the literal statements of `arXiv:2103.15985v1` are formally refuted with explicit counterexamples under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and replaced by sharp repaired theorems (see `## Formalization Notes`).
+
+## Modules
+
+| Module | Contents |
+| :--- | :--- |
+| [`Papers/arxiv_2103_15985/Defs.lean`](Papers/arxiv_2103_15985/Defs.lean) | Core definitions from Sections 2–4: gradients, Hessians, saddle points, strong convexity–concavity, Schur complements, $G$, $\tilde{G}$, approximate minimization oracles, update iteration, $\bar{\sigma}$, and $\mathcal{F}$. |
+| [`Papers/arxiv_2103_15985/Calculus.lean`](Papers/arxiv_2103_15985/Calculus.lean) | Second-order Fréchet calculus, Hessian symmetry and continuity, strict $C^2$ saddle points, and the equivalence between strong convexity–concavity and Hessian bounds. |
+| [`Papers/arxiv_2103_15985/MatrixAnalysis.lean`](Papers/arxiv_2103_15985/MatrixAnalysis.lean) | Positive definiteness of $G_{x,x}, G_{y,y}$, weighted norms, positivity/zero-characterization of $G$ and $\tilde{G}$, interaction-matrix identities, block operator norm bounds, and quadratic identity $G = \tilde{G}$. |
+| [`Papers/arxiv_2103_15985/ImplicitResponse.lean`](Papers/arxiv_2103_15985/ImplicitResponse.lean) | Proposition A.1 in both local and global forms, existence and uniqueness of global saddle points, and mean-value Lipschitz bounds for $\hat{x}, \hat{y}$. |
+| [`Papers/arxiv_2103_15985/Convergence.lean`](Papers/arxiv_2103_15985/Convergence.lean) | Repaired and exact-oracle Theorem 4.1 and Theorem 4.2. |
+| [`Papers/arxiv_2103_15985/Discussion.lean`](Papers/arxiv_2103_15985/Discussion.lean) | Optimal step size $\eta^*$ and repaired $\bar{\gamma}^*$ (Equation (17)), boundary limits, halving bound, 1D quadratic exact-oracle recurrence and necessity of $\eta < 2 / (1 + \bar{\sigma}^2)$, $\eta = 1$ divergence, and simultaneous-gradient eigenvalues. |
+| [`Papers/arxiv_2103_15985/Adaptation.lean`](Papers/arxiv_2103_15985/Adaptation.lean) | Oracle-approximated gap $F$, sharp repaired bounds on quadratics, 1D bound, sharpness witness, and decay transfer from $F$ to $G$. |
+| [`Papers/arxiv_2103_15985/Examples.lean`](Papers/arxiv_2103_15985/Examples.lean) | Analytical properties of Section 6 test functions $f_1, f_2, f_3$, the Example 2 local-parameter refutation, and unconditional non-degenerate joint-hypothesis witnesses for `thm_glc_repaired` and `thm_llc_repaired`. |
+| [`Papers/arxiv_2103_15985/Counterexamples.lean`](Papers/arxiv_2103_15985/Counterexamples.lean) | Standard-Lean-axioms counterexamples to literal source statements documented below, plus the exact sharpness theorem `sharpness_repaired_rate`. |
+
+## Formalization Notes
+
+Five literal statements in `arXiv:2103.15985v1` (`gecco.tex`) require repairable adjustments; in each case we formalize an explicit counterexample to the literal statement under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in [`Papers/arxiv_2103_15985/Counterexamples.lean`](Papers/arxiv_2103_15985/Counterexamples.lean) or [`Papers/arxiv_2103_15985/Examples.lean`](Papers/arxiv_2103_15985/Examples.lean) together with the sharp repaired theorem and all downstream consequences.
+
+1. **Theorem 4.1 (`gecco.tex:401-438`) and Theorem 4.2 (`gecco.tex:447-469`) for $\bar{\epsilon} > 0$:**
+   - *Discrepancy:* Two steps in the Appendix A proof (`gecco.tex:1880` and `gecco.tex:1927-1945`) undercount the oracle error contribution:
+     1. The oracle condition, Equation (9) (`gecco.tex:324`), bounds the squared norm by $\epsilon$, so the operator norm of the rank-one error matrix $E_x$ satisfies $\sigma(E_x) \le \sqrt{\epsilon_x}$ rather than $\epsilon_x$ (`gecco.tex:1880`).
+     2. In the matrix-form update equation in Appendix A (`gecco.tex:1927-1945`), $E_x$ is applied to $x_t - x^*$ instead of $x_t - \hat{x}(y_t)$, omitting the cross-term factor $\sqrt{1 + \bar{\sigma}^2} + \delta$.
+   - *Counterexamples:*
+     - `Papers.arxiv_2103_15985.counterexample_thm_glc_literal`: on $f(x, y) = \frac{1}{2} x^2 + 2xy - \frac{1}{2} y^2$ ($m = n = 1$, $\delta = 0$, $\bar{\sigma} = 2$) with $\epsilon_x = \epsilon_y = 1/4$ and $\eta = 3/10 < 24/79 = \bar{\eta}$, all hypotheses of literal Theorem 4.1 hold, yet $\tilde{G}(x_t, y_t) = (89/80)^t \tilde{G}(x_0, y_0)$ diverges exponentially for every $(x_0, y_0) \ne (0, 0)$.
+     - `Papers.arxiv_2103_15985.counterexample_thm_llc_literal`: the same quadratic refutes literal Theorem 4.2 for every target rate $\gamma \in (\bar{\gamma}, 1)$, every pair of radii $r_x, r_y > 0$, and every neighborhood $U$ of $(0, 0)$.
+     - `Papers.arxiv_2103_15985.counterexample_nonsquared_oracle_literal`: on $f(x, y) = \frac{1}{2} x^2 + 10xy - \frac{1}{2} y^2$ with $\epsilon = 1/2$ and $\eta = 99/10000$, even an unsquared oracle bound $\|M(g, z) - z^*\|_A \le \epsilon \|z - z^*\|_A$ strictly increases $\tilde{G}$ in one step, demonstrating that the missing $\sqrt{1 + \bar{\sigma}^2}$ factor independently breaks the literal statements.
+   - *Sharp repair:* Replacing $\bar{\epsilon}$ by $\tilde{\epsilon}_{\mathrm{glc}} = \sqrt{\bar{\epsilon}}(\sqrt{1 + \bar{\sigma}^2} + \delta)$ in Theorem 4.1 (`Papers.arxiv_2103_15985.thm_glc_repaired`) and $\tilde{\epsilon}_{\mathrm{llc}} = \sqrt{\bar{\epsilon}}\sqrt{1 + \bar{\sigma}^2}$ in Theorem 4.2 (`Papers.arxiv_2103_15985.thm_llc_repaired`) tightens the admissible oracle error tolerance from $O(1)$ to $O(1/\bar{\sigma}^2)$ and yields valid global and local linear convergence theorems that reduce verbatim to the paper's statements at $\bar{\epsilon} = 0$ (`thm_glc_exact_oracle`, `thm_llc_exact_oracle`). Moreover, `Papers.arxiv_2103_15985.sharpness_repaired_rate` proves that the repaired contraction rate is attained with exact equality for every $\bar{\sigma} \ge 0$, $\bar{\epsilon} \ge 0$, and $\eta \in (0, 1]$.
+
+2. **Equation (17) (`gecco.tex:484`) for the optimal rate $\bar{\gamma}^*$:**
+   - *Discrepancy:* The printed expression $\frac{\bar{\sigma}(1 + \bar{\sigma}^2) + (\bar{\epsilon} + \bar{\epsilon}^2 \bar{\sigma})\sqrt{1 - \bar{\epsilon}^2 + \bar{\sigma}^2}}{(1 + \bar{\sigma}^2)\sqrt{1 - \bar{\epsilon}^2 + \bar{\sigma}^2}}$ contains an algebraic typo and exceeds $1$ at $\bar{\sigma} = 1, \bar{\epsilon} = 1/2$, whereas $\bar{\gamma}(1/2) < 1$ (`Papers.arxiv_2103_15985.counterexample_eq_optimal_gammaStar`).
+   - *Sharp repair:* The exact minimum of $\bar{\gamma}(\eta) = \sqrt{(1 - \eta)^2 + \eta^2 \bar{\sigma}^2} + \eta \bar{\epsilon}$ at $\eta = \eta^*$ is $\bar{\gamma}^* = \frac{\bar{\sigma}\sqrt{1 - \bar{\epsilon}^2 + \bar{\sigma}^2} + \bar{\epsilon}}{1 + \bar{\sigma}^2}$ (`repairedOptimalGamma`), proved optimal and strictly less than $1$ in [`Papers/arxiv_2103_15985/Discussion.lean`](Papers/arxiv_2103_15985/Discussion.lean) (`rateBound_optimalEta`, `repairedOptimalGamma_le_rateBound`, `repairedOptimalGamma_lt_one`, and boundary limits at $\bar{\epsilon} = 0$ and $\bar{\epsilon} \to 1^-$).
+
+3. **Section 4.3 two-step coordinate recurrence (`gecco.tex:498`):**
+   - *Discrepancy:* On $f(x, y) = \frac{1}{2} x^2 + \bar{\sigma} xy - \frac{1}{2} y^2$ with exact oracles, the printed two-step coordinate formula $x_{t+2} = [(1 - \eta)^2 + \eta^2 \bar{\sigma}^2] x_t$ has a sign error and drops the cross term; at $\bar{\sigma} = 1, \eta = 1/2, (x_0, y_0) = (1, 0)$, one has $x_2 = 0 \ne 1/2$ (`Papers.arxiv_2103_15985.counterexample_two_step_formula`).
+   - *Sharp repair:* The exact two-step recurrence is $x_{t+2} = ((1 - \eta)^2 - \eta^2 \bar{\sigma}^2) x_t - 2\eta(1 - \eta)\bar{\sigma} y_t$ and $y_{t+2} = ((1 - \eta)^2 - \eta^2 \bar{\sigma}^2) y_t + 2\eta(1 - \eta)\bar{\sigma} x_t$ (`modelQuad1D_two_step_coord`), while the squared norm obeys the exact one-step identity $x_{t+1}^2 + y_{t+1}^2 = ((1 - \eta)^2 + \eta^2 \bar{\sigma}^2)(x_t^2 + y_t^2)$ (`modelQuad1D_normSq_succ`), establishing the claimed necessity and sufficiency $\eta < 2 / (1 + \bar{\sigma}^2)$ (`modelQuad1D_tendsto_zero_iff_lt_etaThreshold`).
+
+4. **Section 5.1 lower bound on the oracle-approximated gap (`gecco.tex:555`):**
+   - *Discrepancy:* The inequality $(1 - 2\bar{\epsilon}) G(x, y) \le F(x, y)$ fails in dimensions $m, n \ge 2$ when $\bar{\sigma}$ is large because $\|x - \hat{x}(y)\|_{G_{x,x}^*}^2 + \|y - \hat{y}(x)\|_{G_{y,y}^*}^2$ scales like $1 + \bar{\sigma}^2$ rather than $2$. On $f(x, y) = \frac{1}{2}(x_0^2 + x_1^2) + 10 x_0 y_0 - \frac{1}{2}(y_0^2 + y_1^2)$ with $\epsilon_x = \epsilon_y = 1/10$ at $x_0 = (1, 0), y_0 = (0, 0)$, valid global oracles produce $F(x_0, y_0) = -909/2 < 202/5 = (1 - 2\bar{\epsilon}) G(x_0, y_0)$ (`Papers.arxiv_2103_15985.counterexample_subopt_approx_lower_bound`).
+   - *Sharp repair:* For all strongly convex–concave quadratics in arbitrary dimensions $m, n$, $(1 - \bar{\epsilon}(1 + \bar{\sigma}^2)) G(x, y) \le F(x, y) \le G(x, y)$ holds (`quadSaddle_repaired_subopt_approx_bounds`), requiring $\bar{\epsilon} < 1 / (1 + \bar{\sigma}^2)$ rather than $\bar{\epsilon} < 1/2$ for a positive lower bound; it is sharp for every $b > 0$ and $\epsilon > 0$ (`quadSaddle_repaired_subopt_approx_sharp`), tightens to $(1 - \bar{\epsilon}) G(x, y) \le F(x, y) \le G(x, y)$ in dimension $m = n = 1$ (`quadSaddle_1d_subopt_approx_bounds`), and yields the geometric decay transfer `quadSaddle_suboptError_decay_of_oracleApproxGap_decay`.
+
+5. **Section 6.2 local exact-oracle parameters for Example 2 (`gecco.tex:1136`):**
+   - *Discrepancy:* For $f_2(x, y) = f_1(x, y) - \exp(-\|x\|^2/2) + \exp(-\|y\|^2/2)$ at $(0, 0)$, one has $H_{x,x}^* = -H_{y,y}^* = 2I$, $H_{x,y}^* = bI$, and hence $\bar{\sigma} = |b|/2$ (`ex2Fun_barSigma`). Substituting into $\bar{\eta} = 2 / (1 + \bar{\sigma}^2)$ and $\eta^* = 1 / (1 + \bar{\sigma}^2)$ at $\bar{\epsilon} = 0$ yields $8 / (4 + b^2)$ and $4 / (4 + b^2)$, whereas `gecco.tex:1136` prints $4 / (4 + b^2)$ and $2 / (4 + b^2)$ (off by a factor of $2$, refuted at $m = 10, b = 10$ by `Papers.arxiv_2103_15985.counterexample_ex2_local_exact_params`).
+   - *Sharp repair:* `Papers.arxiv_2103_15985.ex2Fun_local_exact_params` establishes the exact values $\bar{\eta} = 8 / (4 + b^2)$ and $\eta^* = 4 / (4 + b^2)$ for all $m > 0$ and $b \in \mathbb{R}$.
+
+## Source & Attribution
+
+- **Title**: *Saddle Point Optimization with Approximate Minimization Oracle*
+- **Author(s)**: Youhei Akimoto
+- **Copyright**: Copyright (c) 2021 Youhei Akimoto
+- **Source**: https://arxiv.org/abs/2103.15985 (`arXiv:2103.15985v1`); DOI: https://doi.org/10.1145/3449639.3459266
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

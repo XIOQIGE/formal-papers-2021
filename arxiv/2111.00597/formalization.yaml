@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2111.00597"
+  description: "Lean 4 formalization of \"Reduced Order Model Predictive Control for Parametrized Parabolic Partial Differential Equations\" (arXiv:2111.00597)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Reduced Order Model Predictive Control for Parametrized Parabolic Partial Differential Equations"
+    authors:
+      - "Saskia Dietze"
+      - "Martin A. Grepl"
+    id: "https://arxiv.org/abs/2111.00597"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2111.00597"
+    source_category: "arxiv"
+    arxiv: "2111.00597"
+    arxiv_version: "v2"
+    submitted_date: "2021-10-31"
+    updated_date: "2022-10-25"
+    note: "source_tarball_sha256=cc0c56c1b949bb8cb975ea0c018d47b290183284d83807c7ac473bfa84aae05c"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes (three source-paper discrepancies refuted in Errata.lean and repaired in the main modules; adaptive horizon stability includes explicit horizon-switching Lyapunov compatibility hcompat)."
+
+review:
+  status: "agent-reviewed"

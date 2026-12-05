@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2111.12239"
+  description: "Lean 4 formalization of \"Harmonic Centrality in Some Graph Families\" (arXiv:2111.12239)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Harmonic Centrality in Some Graph Families"
+    authors:
+      - "Jose Mari E. Ortega"
+      - "Rolito G. Eballe"
+    id: "https://arxiv.org/abs/2111.12239"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2111.12239"
+    source_category: "arxiv"
+    arxiv: "2111.12239"
+    arxiv_version: "v2"
+    submitted_date: "2021-11-23"
+    updated_date: "2022-04-03"
+    doi: "10.5281/zenodo.6396942"
+    venue: "Advances and Applications in Mathematical Sciences, Volume 21, Issue 5, March 2022, Pages 2581-2598"
+    note: "source_tarball_sha256=344b04110057bc4c4a5e800b571388ba4f69ca7ffd9d0cc774e1f4e4c86395d5"
+
+classification:
+  arxiv:
+    - "cs.DM"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

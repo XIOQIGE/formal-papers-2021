@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2102.13641"
+  description: "Lean 4 formalization of Ricardo Estrada and Kevin Kellinsky-Gonzalez, \"Distributional Point Values and Delta Sequences\" (arXiv:2102.13641v1), characterizing Łojasiewicz, thick, symmetric, and radial distributional point values via families of delta sequences, as well as continuous and measurable scaling limits and L^∞ oscillation criteria."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Distributional point values and delta sequences"
+    authors:
+      - "Ricardo Estrada"
+      - "Kevin Kellinsky-Gonzalez"
+    id: "arxiv:2102.13641v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2102.13641"
+    source_category: "arxiv"
+    arxiv: "2102.13641v1"
+
+classification:
+  arxiv:
+    - "math.FA"
+  msc2020:
+    - "46F10"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "complete"
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

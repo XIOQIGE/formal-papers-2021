@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2112.02350"
+  description: "Lean 4 formalization of \"Invertibility properties of operator matrices on Hilbert spaces\" (arXiv:2112.02350v3)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Invertibility properties of operator matrices on Hilbert spaces"
+    authors:
+      - "Nikola Sarajlija"
+    id: "https://arxiv.org/abs/2112.02350"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2112.02350"
+    source_category: "arxiv"
+    arxiv: "2112.02350"
+    arxiv_version: "v3"
+    submitted_date: "2022-07-08"
+    updated_date: "2025-08-27"
+    doi: "10.1007/s43036-023-00268-8"
+    venue: "Adv. Oper. Theory 8, 39 (2023)"
+    note: "source_tarball_sha256=1fa4a60e54471a0728a9c175f8cd1005954c5d7ee43005835cce4ad697ef516c"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Section 1 deficiency notation beta(T) (main.tex:52) is formalized as algebraic codimension dim(H / R(T)) (ContinuousLinearMap.deficiency) matching Theorem 1.2 (Kato's lemma), Lemma 1.3, and Section 2; literal dim N(T*) counterexamples are proved under standard Lean axioms in HilbertBlocks.lean. See README.md (Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

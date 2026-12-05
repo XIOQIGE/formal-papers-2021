@@ -1,0 +1,1048 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Vladimir Braverman, Viska Wei, Samson Zhou,
+   "Symmetric Norm Estimation and Regression on Sliding Windows", arXiv:2109.01635,
+   https://arxiv.org/abs/2109.01635. Original paper copyright (c) 2021 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import CslibFrontier.Probability.Azuma
+public import Mathlib.Data.Fin.Tuple.Take
+public import Papers.arxiv_2109_01635.OrliczDefs
+public import Papers.arxiv_2109_01635.OrliczNet
+public import Papers.arxiv_2109_01635.OrliczSensitivities
+import CslibFrontier.Probability.Freedman
+import CslibFrontier.Probability.PMF.Event
+import Mathlib.Probability.ProbabilityMassFunction.Constructions
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Papers.arxiv_2109_01635.Prelims
+
+/-!
+# Repaired Weighted Algorithm 1 (`alg:orlicz`) and Fixed-Vector Concentration
+
+Defines repaired weighted **Algorithm 1** (`alg:orlicz`, `main.tex:430-450`) as a `PMF.seqProcess`
+over coin histories `Fin n → Bool`, proves its `τ_t` lower bounds (both under the repaired slope
+ratio `Δ ≥ (G(Δ₂) * Δ₁) / (G(Δ₁) * Δ₂)` and unconditionally for `L₁`), proves its upper bound
+`p_t ≤ 4 * α * Δ * ℓ_t`, and establishes the stopped-martingale Freedman bound for a fixed vector
+`x` (`main.tex:474-520`).
+
+## Main definitions
+
+- `Papers.arxiv_2109_01635.weightedOrliczTau`, `weightedOrliczProb`, `weightedOrliczStep`,
+  `weightedOrliczProcess`, `weightedOrliczWeights`: repaired weighted **Algorithm 1**.
+- `Papers.arxiv_2109_01635.orliczStreamingProcess`: unweighted (`w₀ = 1`) **Algorithm 1**.
+
+## Main results
+
+- `Papers.arxiv_2109_01635.weightedOrliczTau_ge_of_slope`, `weightedOrliczTau_ge_abs`:
+  lower bounds on the online sampling score `τ_t`.
+- `Papers.arxiv_2109_01635.weightedOrliczProb_le_four_mul_sens`: upper bound on sampling
+  probabilities under the `L₁` prefix-coreset event.
+- `Papers.arxiv_2109_01635.weightedOrlicz_fixed_vec_prob_le`: stopped-martingale Freedman bound
+  for a single unit vector `x`.
+-/
+
+public section
+
+namespace Papers.arxiv_2109_01635
+
+open Cslib.Probability Finset
+open scoped BigOperators ENNReal Matrix
+
+/-! ### Repaired weighted Algorithm 1 (`alg:orlicz`, `main.tex:430-450`) -/
+
+/-- Repaired online sensitivity score `τ_t` in Algorithm 1 (`main.tex:439-443`) for weighted input
+`(w₀, A)` given prior sampled weights `w_prev : Fin t → ℝ`. -/
+noncomputable def weightedOrliczTau {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℝ) (w₀ : Fin n → ℝ)
+    (Δ : ℝ) (t : ℕ) (w_prev : Fin t → ℝ) : ℝ := by
+  classical
+  exact if ht : t < n then
+    if w₀ ⟨t, ht⟩ ≤ 0 then 0
+    else if ∃ x : Fin d → ℝ, (∑ c : Fin d, A ⟨t, ht⟩ c * x c) ≠ 0 ∧
+        ∀ k : Fin t, 0 < w_prev k → (∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c) = 0 then
+      1
+    else
+      2 * Δ * sSup {r : ℝ | ∃ x : Fin d → ℝ,
+        0 < (∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+            w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c| ∧
+        r = (w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c|) /
+            ((∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+             w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c|)}
+  else 0
+
+theorem weightedOrliczTau_nonneg {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℝ) (w₀ : Fin n → ℝ)
+    {Δ : ℝ} (hΔ : 0 ≤ Δ) (t : ℕ) (w_prev : Fin t → ℝ) :
+    0 ≤ weightedOrliczTau A w₀ Δ t w_prev := by
+  classical
+  unfold weightedOrliczTau
+  split_ifs with ht hw0 hspan
+  · exact le_rfl
+  · exact zero_le_one
+  · refine mul_nonneg (by linarith) (Real.sSup_nonneg ?_)
+    rintro r ⟨x, hpos, rfl⟩
+    exact div_nonneg (mul_nonneg (le_of_not_ge hw0) (abs_nonneg _)) hpos.le
+  · exact le_rfl
+
+/-- Sampling probability `p_t = min 1 (α * τ_t)` clamped to `[0, 1]` (`main.tex:444`). -/
+noncomputable def weightedOrliczProb {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℝ) (w₀ : Fin n → ℝ)
+    (Δ α : ℝ) (t : ℕ) (w_prev : Fin t → ℝ) : ℝ :=
+  max 0 (min 1 (α * weightedOrliczTau A w₀ Δ t w_prev))
+
+theorem weightedOrliczProb_nonneg {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℝ) (w₀ : Fin n → ℝ)
+    (Δ α : ℝ) (t : ℕ) (w_prev : Fin t → ℝ) :
+    0 ≤ weightedOrliczProb A w₀ Δ α t w_prev :=
+  le_max_left 0 _
+
+theorem weightedOrliczProb_le_one {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℝ) (w₀ : Fin n → ℝ)
+    (Δ α : ℝ) (t : ℕ) (w_prev : Fin t → ℝ) :
+    weightedOrliczProb A w₀ Δ α t w_prev ≤ 1 :=
+  max_le zero_le_one (min_le_left 1 _)
+
+/-- Prefix weights `w_0, ..., w_{t-1}` recursively generated by repaired Algorithm 1 from coin-flip
+history `h : Fin t → Bool` (`main.tex:445`, storing `w₀ k / p_k` when `h k = true` and `0` when
+`h k = false`). -/
+noncomputable def weightedOrliczWeightsPrefix {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℝ)
+    (w₀ : Fin n → ℝ) (Δ α : ℝ) : ∀ t : ℕ, (Fin t → Bool) → (Fin t → ℝ)
+  | 0, _ => Fin.elim0
+  | t + 1, h =>
+    let w_prev := weightedOrliczWeightsPrefix A w₀ Δ α t (Fin.init h)
+    let p := weightedOrliczProb A w₀ Δ α t w_prev
+    Fin.snoc (α := fun _ ↦ ℝ) w_prev
+      (if ht : t < n then if h (Fin.last t) then w₀ ⟨t, ht⟩ / p else 0 else 0)
+
+/-- Full output row-weight vector `w : Fin n → ℝ` of repaired Algorithm 1. -/
+@[expose]
+noncomputable def weightedOrliczWeights {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℝ)
+    (w₀ : Fin n → ℝ) (Δ α : ℝ) (h : Fin n → Bool) : Fin n → ℝ :=
+  weightedOrliczWeightsPrefix A w₀ Δ α n h
+
+theorem weightedOrliczWeights_eq {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℝ)
+    (w₀ : Fin n → ℝ) (Δ α : ℝ) (h : Fin n → Bool) :
+    weightedOrliczWeights A w₀ Δ α h = weightedOrliczWeightsPrefix A w₀ Δ α n h := rfl
+
+/-- Internal Bernoulli `PMF Bool` with parameter `p ∈ [0, 1]` via `PMF.ofFintype`. -/
+private noncomputable def bernoulliPMF (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) : PMF Bool :=
+  PMF.ofFintype (fun b ↦ if b then ENNReal.ofReal p else ENNReal.ofReal (1 - p)) (by
+    rw [Fintype.sum_bool]
+    simp only [↓reduceIte, Bool.false_eq_true]
+    rw [← ENNReal.ofReal_add hp0 (by linarith), add_sub_cancel, ENNReal.ofReal_one])
+
+/-- One-step Bernoulli transition kernel of repaired Algorithm 1 (`main.tex:444-445`). -/
+noncomputable def weightedOrliczStep {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℝ)
+    (w₀ : Fin n → ℝ) (Δ α : ℝ) (t : ℕ) (h : Fin t → Bool) : PMF Bool :=
+  let p := weightedOrliczProb A w₀ Δ α t (weightedOrliczWeightsPrefix A w₀ Δ α t h)
+  bernoulliPMF p (weightedOrliczProb_nonneg A w₀ Δ α t _)
+    (weightedOrliczProb_le_one A w₀ Δ α t _)
+
+/-- Repaired weighted **Algorithm 1** (`alg:orlicz`, `main.tex:430-450`) as a `PMF.seqProcess`
+over coin histories `h : Fin n → Bool`. -/
+@[expose]
+noncomputable def weightedOrliczProcess {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℝ)
+    (w₀ : Fin n → ℝ) (Δ α : ℝ) : PMF (Fin n → Bool) :=
+  PMF.seqProcess (weightedOrliczStep A w₀ Δ α) n
+
+/-- Unweighted (`w₀ = 1`) **Algorithm 1** (`alg:orlicz`, `main.tex:430-450`). -/
+@[expose]
+noncomputable def orliczStreamingProcess {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℝ) (Δ α : ℝ) :
+    PMF (Fin n → Bool) :=
+  weightedOrliczProcess A (fun _ ↦ 1) Δ α
+
+theorem weightedOrliczStep_toReal_true {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℝ)
+    (w₀ : Fin n → ℝ) (Δ α : ℝ) (t : ℕ) (h : Fin t → Bool) :
+    ((weightedOrliczStep A w₀ Δ α t h) true).toReal =
+      weightedOrliczProb A w₀ Δ α t (weightedOrliczWeightsPrefix A w₀ Δ α t h) := by
+  have hp0 := weightedOrliczProb_nonneg A w₀ Δ α t (weightedOrliczWeightsPrefix A w₀ Δ α t h)
+  simp [weightedOrliczStep, bernoulliPMF, ENNReal.toReal_ofReal hp0]
+
+theorem weightedOrliczStep_toReal_false {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℝ)
+    (w₀ : Fin n → ℝ) (Δ α : ℝ) (t : ℕ) (h : Fin t → Bool) :
+    ((weightedOrliczStep A w₀ Δ α t h) false).toReal =
+      1 - weightedOrliczProb A w₀ Δ α t (weightedOrliczWeightsPrefix A w₀ Δ α t h) := by
+  have hp1 := weightedOrliczProb_le_one A w₀ Δ α t (weightedOrliczWeightsPrefix A w₀ Δ α t h)
+  simp [weightedOrliczStep, bernoulliPMF, ENNReal.toReal_ofReal (sub_nonneg.mpr hp1)]
+
+theorem weightedOrliczWeightsPrefix_take {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℝ)
+    (w₀ : Fin n → ℝ) (Δ α : ℝ) :
+    ∀ {m k : ℕ} (hkm : k ≤ m) (h : Fin m → Bool) (j : Fin k),
+      weightedOrliczWeightsPrefix A w₀ Δ α k (Fin.take k hkm h) j =
+        weightedOrliczWeightsPrefix A w₀ Δ α m h ⟨j.val, lt_of_lt_of_le j.isLt hkm⟩ := by
+  intro m
+  induction m with
+  | zero =>
+    intro k hkm _ j
+    have hk0 : k = 0 := Nat.eq_zero_of_le_zero hkm
+    subst hk0
+    exact Fin.elim0 j
+  | succ m ih =>
+    intro k hkm h j
+    rcases eq_or_lt_of_le hkm with rfl | hlt
+    · have htake : Fin.take (m + 1) le_rfl h = h := funext fun _ ↦ rfl
+      rw [htake]
+    · have hkm' : k ≤ m := Nat.lt_succ_iff.mp hlt
+      have htake_eq : Fin.take k hkm h = Fin.take k hkm' (Fin.init h) := funext fun _ ↦ rfl
+      rw [htake_eq, ih hkm' (Fin.init h) j]
+      simp only [weightedOrliczWeightsPrefix]
+      have hcast : (⟨j.val, lt_of_lt_of_le j.isLt hkm⟩ : Fin (m + 1)) =
+          Fin.castSucc ⟨j.val, lt_of_lt_of_le j.isLt hkm'⟩ := rfl
+      rw [hcast, Fin.snoc_castSucc]
+
+theorem weightedOrliczWeightsPrefix_snoc_last {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℝ)
+    (w₀ : Fin n → ℝ) (Δ α : ℝ) {t : ℕ} (ht : t < n) (h : Fin t → Bool) (b : Bool) :
+    weightedOrliczWeightsPrefix A w₀ Δ α (t + 1) (Fin.snoc h b) (Fin.last t) =
+      if b then w₀ ⟨t, ht⟩ /
+        weightedOrliczProb A w₀ Δ α t (weightedOrliczWeightsPrefix A w₀ Δ α t h)
+      else 0 := by
+  simp only [weightedOrliczWeightsPrefix, Fin.init_snoc, Fin.snoc_last, ht, ↓reduceDIte]
+
+theorem weightedOrliczWeightsPrefix_nonneg {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℝ)
+    {w₀ : Fin n → ℝ} (hw₀ : ∀ i, 0 ≤ w₀ i) (Δ α : ℝ) :
+    ∀ (t : ℕ) (h : Fin t → Bool) (j : Fin t),
+      0 ≤ weightedOrliczWeightsPrefix A w₀ Δ α t h j := by
+  intro t
+  induction t with
+  | zero => intro _ j; exact Fin.elim0 j
+  | succ t ih =>
+    intro h j
+    simp only [weightedOrliczWeightsPrefix]
+    refine Fin.lastCases ?_ (fun k ↦ ?_) j
+    · simp only [Fin.snoc_last]
+      split_ifs with ht hb
+      · exact div_nonneg (hw₀ ⟨t, ht⟩) (weightedOrliczProb_nonneg A w₀ Δ α t _)
+      · exact le_rfl
+      · exact le_rfl
+    · simp only [Fin.snoc_castSucc]
+      exact ih (Fin.init h) k
+
+theorem weightedOrliczWeightsPrefix_zero_of_w0_zero {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℝ)
+    (w₀ : Fin n → ℝ) (Δ α : ℝ) :
+    ∀ (t : ℕ) (ht : t ≤ n) (h : Fin t → Bool) (j : Fin t),
+      w₀ ⟨j.val, lt_of_lt_of_le j.isLt ht⟩ = 0 →
+      weightedOrliczWeightsPrefix A w₀ Δ α t h j = 0 := by
+  intro t
+  induction t with
+  | zero => intro _ _ j _; exact Fin.elim0 j
+  | succ t ih =>
+    intro ht h j hj0
+    simp only [weightedOrliczWeightsPrefix]
+    revert hj0
+    refine Fin.lastCases ?_ (fun k ↦ ?_) j
+    · intro hj0
+      simp only [Fin.snoc_last]
+      have ht' : t < n := Nat.lt_of_succ_le ht
+      simp only [ht', ↓reduceDIte]
+      simp only [Fin.val_last] at hj0
+      split_ifs
+      · simp [hj0]
+      · rfl
+    · intro hj0
+      simp only [Fin.snoc_castSucc]
+      exact ih (Nat.le_of_succ_le ht) (Fin.init h) k hj0
+
+theorem weightedOrliczWeights_zero_of_false {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℝ)
+    (w₀ : Fin n → ℝ) (Δ α : ℝ) (h : Fin n → Bool) (i : Fin n) (hi : h i = false) :
+    weightedOrliczWeights A w₀ Δ α h i = 0 := by
+  have h1 := weightedOrliczWeightsPrefix_take A w₀ Δ α (k := i.val + 1) i.isLt h (Fin.last i.val)
+  have heq : (⟨(Fin.last i.val).val, lt_of_lt_of_le (Fin.last i.val).isLt i.isLt⟩ : Fin n) = i :=
+    Fin.ext rfl
+  rw [heq] at h1
+  rw [weightedOrliczWeights, ← h1]
+  simp only [weightedOrliczWeightsPrefix, Fin.snoc_last, i.isLt, ↓reduceDIte]
+  have hlast : h (Fin.castLE i.isLt (Fin.last i.val)) = false := by
+    simpa [show Fin.castLE i.isLt (Fin.last i.val) = i from Fin.ext rfl] using hi
+  simp [Fin.take, hlast]
+
+/-! ### Score bounds (`G` with repaired `Δ`, `L₁` with `Δ ≥ 1`, and upper sensitivity bound) -/
+
+theorem weightedOrliczTau_ge_of_slope {n d : ℕ} (G : OrliczFunction)
+    (A : Matrix (Fin n) (Fin d) ℝ) (w₀ : Fin n → ℝ)
+    {Δ Δ₁ Δ₂ : ℝ} (hΔ₁ : 0 < Δ₁) (hΔ : (G Δ₂ * Δ₁) / (G Δ₁ * Δ₂) ≤ Δ)
+    {t : ℕ} (ht : t < n) {w_prev : Fin t → ℝ} (hw_prev : ∀ k, 0 ≤ w_prev k)
+    (hτ_lt : weightedOrliczTau A w₀ Δ t w_prev < 1)
+    {x : Fin d → ℝ}
+    (hx_bdd : ∀ k : Fin n, k.val ≤ t → (∑ c : Fin d, A k c * x c) ≠ 0 →
+      Δ₁ ≤ |∑ c : Fin d, A k c * x c| ∧ |∑ c : Fin d, A k c * x c| ≤ Δ₂)
+    (ht_pos : 0 < w₀ ⟨t, ht⟩) (hax : (∑ c : Fin d, A ⟨t, ht⟩ c * x c) ≠ 0) :
+    2 * w₀ ⟨t, ht⟩ * G |∑ c : Fin d, A ⟨t, ht⟩ c * x c| /
+      ((∑ k : Fin t, w_prev k * G |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+        w₀ ⟨t, ht⟩ * G |∑ c : Fin d, A ⟨t, ht⟩ c * x c|) ≤
+      weightedOrliczTau A w₀ Δ t w_prev := by
+  classical
+  have hnot_w0 : ¬(w₀ ⟨t, ht⟩ ≤ 0) := not_le.mpr ht_pos
+  have hnot_span : ¬∃ z : Fin d → ℝ, (∑ c : Fin d, A ⟨t, ht⟩ c * z c) ≠ 0 ∧
+      ∀ k : Fin t, 0 < w_prev k → (∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * z c) = 0 := by
+    intro hex
+    have hτ1 : weightedOrliczTau A w₀ Δ t w_prev = 1 := by
+      simp [weightedOrliczTau, ht, hnot_w0, hex]
+    linarith
+  have hτ_eq : weightedOrliczTau A w₀ Δ t w_prev =
+      2 * Δ * sSup {r : ℝ | ∃ z : Fin d → ℝ,
+        0 < (∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * z c|) +
+            w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c| ∧
+        r = (w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c|) /
+            ((∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * z c|) +
+             w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c|)} := by
+    simp [weightedOrliczTau, ht, hnot_w0, hnot_span]
+  have hbdd_above : BddAbove {r : ℝ | ∃ z : Fin d → ℝ,
+      0 < (∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * z c|) +
+          w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c| ∧
+      r = (w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c|) /
+          ((∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * z c|) +
+           w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c|)} := by
+    refine ⟨1, ?_⟩
+    rintro r ⟨z, hpos, rfl⟩
+    rw [div_le_one hpos]
+    have hnn : 0 ≤ ∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * z c| :=
+      Finset.sum_nonneg fun k _ ↦ mul_nonneg (hw_prev k) (abs_nonneg _)
+    linarith
+  have hden_l1_pos : 0 <
+      (∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+        w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c| :=
+    add_pos_of_nonneg_of_pos
+      (Finset.sum_nonneg fun k _ ↦ mul_nonneg (hw_prev k) (abs_nonneg _))
+      (mul_pos ht_pos (abs_pos.mpr hax))
+  have hsup_ge := le_csSup hbdd_above ⟨x, hden_l1_pos, rfl⟩
+  obtain ⟨hxt1, hxt2⟩ := hx_bdd ⟨t, ht⟩ le_rfl hax
+  have hΔ₂ : 0 < Δ₂ := lt_of_lt_of_le hΔ₁ (hxt1.trans hxt2)
+  have hGΔ₁ : 0 < G Δ₁ := G.apply_pos hΔ₁
+  have hGΔ₂ : 0 < G Δ₂ := G.apply_pos hΔ₂
+  have hΔ_pos : 0 < Δ := lt_of_lt_of_le (by positivity) hΔ
+  have hnum_ge : (Δ₂ / G Δ₂) * G |∑ c : Fin d, A ⟨t, ht⟩ c * x c| ≤
+      |∑ c : Fin d, A ⟨t, ht⟩ c * x c| := by
+    have h1 := G.div_le_div_of_le (abs_pos.mpr hax) hxt2
+    rw [div_le_div_iff₀ (abs_pos.mpr hax) hΔ₂] at h1
+    rw [div_mul_eq_mul_div, div_le_iff₀ hGΔ₂]; linarith
+  have hden_term_le : ∀ (j : Fin n), j.val ≤ t →
+      |∑ c : Fin d, A j c * x c| ≤ (Δ₁ / G Δ₁) * G |∑ c : Fin d, A j c * x c| := by
+    intro j hj
+    by_cases h0 : (∑ c : Fin d, A j c * x c) = 0
+    · simp [h0]
+    · obtain ⟨hj1, _⟩ := hx_bdd j hj h0
+      have h1 := G.div_le_div_of_le hΔ₁ hj1
+      rw [div_le_div_iff₀ hΔ₁ (abs_pos.mpr h0)] at h1
+      rw [div_mul_eq_mul_div, le_div_iff₀ hGΔ₁]; linarith
+  have hden_le :
+      (∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+        w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c| ≤
+      (Δ₁ / G Δ₁) *
+        ((∑ k : Fin t, w_prev k * G |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+          w₀ ⟨t, ht⟩ * G |∑ c : Fin d, A ⟨t, ht⟩ c * x c|) := by
+    have hsum_le :
+        ∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c| ≤
+        (Δ₁ / G Δ₁) *
+          ∑ k : Fin t, w_prev k * G |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c| := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_le_sum fun k _ ↦ ?_
+      have h1 := mul_le_mul_of_nonneg_left (hden_term_le ⟨k.val, lt_trans k.isLt ht⟩ k.isLt.le)
+        (hw_prev k)
+      linarith
+    have hlast_le := mul_le_mul_of_nonneg_left (hden_term_le ⟨t, ht⟩ le_rfl) ht_pos.le
+    linarith
+  have hden_G_pos : 0 <
+      (∑ k : Fin t, w_prev k * G |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+        w₀ ⟨t, ht⟩ * G |∑ c : Fin d, A ⟨t, ht⟩ c * x c| :=
+    add_pos_of_nonneg_of_pos
+      (Finset.sum_nonneg fun k _ ↦ mul_nonneg (hw_prev k) (G.apply_nonneg _))
+      (mul_pos ht_pos (G.apply_pos (abs_pos.mpr hax)))
+  have hratio_ge :
+      w₀ ⟨t, ht⟩ * G |∑ c : Fin d, A ⟨t, ht⟩ c * x c| /
+        ((∑ k : Fin t, w_prev k * G |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+          w₀ ⟨t, ht⟩ * G |∑ c : Fin d, A ⟨t, ht⟩ c * x c|) ≤
+      Δ * ((w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c|) /
+        ((∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+          w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c|)) := by
+    have hcoef_ge1 : 1 ≤ Δ * ((Δ₂ / G Δ₂) / (Δ₁ / G Δ₁)) := by
+      have heq : (Δ₂ / G Δ₂) / (Δ₁ / G Δ₁) = ((G Δ₂ * Δ₁) / (G Δ₁ * Δ₂))⁻¹ := by
+        field_simp [hΔ₁.ne', hΔ₂.ne', hGΔ₁.ne', hGΔ₂.ne']
+      rw [heq]
+      have hpos_r : 0 < (G Δ₂ * Δ₁) / (G Δ₁ * Δ₂) := by positivity
+      rw [mul_comm, ← div_eq_inv_mul, one_le_div hpos_r]
+      exact hΔ
+    have h1 : ((Δ₂ / G Δ₂) / (Δ₁ / G Δ₁)) *
+        (w₀ ⟨t, ht⟩ * G |∑ c : Fin d, A ⟨t, ht⟩ c * x c| /
+          ((∑ k : Fin t, w_prev k * G |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+            w₀ ⟨t, ht⟩ * G |∑ c : Fin d, A ⟨t, ht⟩ c * x c|)) ≤
+        (w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c|) /
+          ((∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+            w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c|) := by
+      have hnum' : (Δ₂ / G Δ₂) * (w₀ ⟨t, ht⟩ * G |∑ c : Fin d, A ⟨t, ht⟩ c * x c|) ≤
+          w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c| := by
+        have := mul_le_mul_of_nonneg_left hnum_ge ht_pos.le; linarith
+      rw [div_mul_div_comm]
+      exact div_le_div₀ (mul_nonneg ht_pos.le (abs_nonneg _)) hnum' hden_l1_pos hden_le
+    have h2 := mul_le_mul_of_nonneg_left h1 hΔ_pos.le
+    have h3 : w₀ ⟨t, ht⟩ * G |∑ c : Fin d, A ⟨t, ht⟩ c * x c| /
+        ((∑ k : Fin t, w_prev k * G |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+          w₀ ⟨t, ht⟩ * G |∑ c : Fin d, A ⟨t, ht⟩ c * x c|) ≤
+        (Δ * ((Δ₂ / G Δ₂) / (Δ₁ / G Δ₁))) *
+          (w₀ ⟨t, ht⟩ * G |∑ c : Fin d, A ⟨t, ht⟩ c * x c| /
+            ((∑ k : Fin t, w_prev k * G |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+              w₀ ⟨t, ht⟩ * G |∑ c : Fin d, A ⟨t, ht⟩ c * x c|)) :=
+      le_mul_of_one_le_left (div_nonneg (mul_nonneg ht_pos.le (G.apply_nonneg _)) hden_G_pos.le)
+        hcoef_ge1
+    linarith
+  rw [hτ_eq]
+  have hmul := mul_le_mul_of_nonneg_left hsup_ge (show 0 ≤ 2 * Δ by positivity)
+  linarith [show 2 * w₀ ⟨t, ht⟩ * G |∑ c : Fin d, A ⟨t, ht⟩ c * x c| /
+      ((∑ k : Fin t, w_prev k * G |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+        w₀ ⟨t, ht⟩ * G |∑ c : Fin d, A ⟨t, ht⟩ c * x c|) =
+      2 * (w₀ ⟨t, ht⟩ * G |∑ c : Fin d, A ⟨t, ht⟩ c * x c| /
+        ((∑ k : Fin t, w_prev k * G |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+          w₀ ⟨t, ht⟩ * G |∑ c : Fin d, A ⟨t, ht⟩ c * x c|)) by ring]
+
+theorem weightedOrliczTau_ge_abs {n d : ℕ}
+    (A : Matrix (Fin n) (Fin d) ℝ) {w₀ : Fin n → ℝ}
+    {Δ : ℝ} (hΔ : 1 ≤ Δ)
+    {t : ℕ} (ht : t < n) {w_prev : Fin t → ℝ} (hw_prev : ∀ k, 0 ≤ w_prev k)
+    (hτ_lt : weightedOrliczTau A w₀ Δ t w_prev < 1)
+    {x : Fin d → ℝ} (ht_pos : 0 < w₀ ⟨t, ht⟩) (hax : (∑ c : Fin d, A ⟨t, ht⟩ c * x c) ≠ 0) :
+    2 * w₀ ⟨t, ht⟩ * OrliczFunction.abs |∑ c : Fin d, A ⟨t, ht⟩ c * x c| /
+      ((∑ k : Fin t, w_prev k *
+          OrliczFunction.abs |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+        w₀ ⟨t, ht⟩ * OrliczFunction.abs |∑ c : Fin d, A ⟨t, ht⟩ c * x c|) ≤
+      weightedOrliczTau A w₀ Δ t w_prev := by
+  classical
+  have hnot_w0 : ¬(w₀ ⟨t, ht⟩ ≤ 0) := not_le.mpr ht_pos
+  have hnot_span : ¬∃ z : Fin d → ℝ, (∑ c : Fin d, A ⟨t, ht⟩ c * z c) ≠ 0 ∧
+      ∀ k : Fin t, 0 < w_prev k → (∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * z c) = 0 := by
+    intro hex
+    have hτ1 : weightedOrliczTau A w₀ Δ t w_prev = 1 := by
+      simp [weightedOrliczTau, ht, hnot_w0, hex]
+    linarith
+  have hτ_eq : weightedOrliczTau A w₀ Δ t w_prev =
+      2 * Δ * sSup {r : ℝ | ∃ z : Fin d → ℝ,
+        0 < (∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * z c|) +
+            w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c| ∧
+        r = (w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c|) /
+            ((∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * z c|) +
+             w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c|)} := by
+    simp [weightedOrliczTau, ht, hnot_w0, hnot_span]
+  have hbdd_above : BddAbove {r : ℝ | ∃ z : Fin d → ℝ,
+      0 < (∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * z c|) +
+          w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c| ∧
+      r = (w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c|) /
+          ((∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * z c|) +
+           w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c|)} := by
+    refine ⟨1, ?_⟩
+    rintro r ⟨z, hpos, rfl⟩
+    rw [div_le_one hpos]
+    have hnn : 0 ≤ ∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * z c| :=
+      Finset.sum_nonneg fun k _ ↦ mul_nonneg (hw_prev k) (abs_nonneg _)
+    linarith
+  have hden_pos : 0 <
+      (∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+        w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c| :=
+    add_pos_of_nonneg_of_pos
+      (Finset.sum_nonneg fun k _ ↦ mul_nonneg (hw_prev k) (abs_nonneg _))
+      (mul_pos ht_pos (abs_pos.mpr hax))
+  have hsup_ge := le_csSup hbdd_above ⟨x, hden_pos, rfl⟩
+  rw [hτ_eq]
+  simp only [OrliczFunction.abs_apply, abs_abs]
+  have hnn : 0 ≤ (w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c|) /
+      ((∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+        w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c|) :=
+    div_nonneg (mul_nonneg ht_pos.le (abs_nonneg _)) hden_pos.le
+  have h1 : 2 * ((w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c|) /
+      ((∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+        w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c|)) ≤
+      2 * Δ * ((w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c|) /
+        ((∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+          w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c|)) := by
+    have := mul_le_mul_of_nonneg_right (show 2 ≤ 2 * Δ by linarith) hnn
+    linarith
+  have h2 := mul_le_mul_of_nonneg_left hsup_ge (show 0 ≤ 2 * Δ by linarith)
+  linarith [show 2 * w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c| /
+      ((∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+        w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c|) =
+      2 * ((w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c|) /
+        ((∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) +
+          w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c|)) by ring]
+
+theorem weightedOrliczProb_le_four_mul_sens {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℝ)
+    {w₀ : Fin n → ℝ} (hw₀ : ∀ i, 0 ≤ w₀ i) {Δ α : ℝ} (hΔ : 1 ≤ Δ) (hα : 0 ≤ α)
+    {t : ℕ} (ht : t < n) {w_prev : Fin t → ℝ} (hw_prev : ∀ k, 0 ≤ w_prev k)
+    (hl1 : ∀ x : Fin d → ℝ,
+      (1 / 2 : ℝ) * (∑ k : Fin t, w₀ ⟨k.val, lt_trans k.isLt ht⟩ *
+          |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) ≤
+        ∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c|) :
+    weightedOrliczProb A w₀ Δ α t w_prev ≤
+      4 * α * Δ * weightedOnlineL1Sensitivity w₀ A ⟨t, ht⟩ := by
+  classical
+  have hℓ_nn : 0 ≤ weightedOnlineL1Sensitivity w₀ A ⟨t, ht⟩ :=
+    weightedOnlineL1Sensitivity_nonneg hw₀ A ⟨t, ht⟩
+  have hτ_le : weightedOrliczTau A w₀ Δ t w_prev ≤
+      4 * Δ * weightedOnlineL1Sensitivity w₀ A ⟨t, ht⟩ := by
+    unfold weightedOrliczTau
+    simp only [ht, ↓reduceDIte]
+    split_ifs with hwt0 hspan
+    · exact mul_nonneg (by linarith) hℓ_nn
+    · obtain ⟨x, hax, hzero⟩ := hspan
+      have hwt_pos : 0 < w₀ ⟨t, ht⟩ := lt_of_not_ge hwt0
+      have hprev0 : ∑ k : Fin t, w_prev k *
+          |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c| = 0 := by
+        refine Finset.sum_eq_zero fun k _ ↦ ?_
+        by_cases hwk : 0 < w_prev k
+        · simp [hzero k hwk]
+        · have h0 : w_prev k = 0 := le_antisymm (not_lt.mp hwk) (hw_prev k)
+          simp [h0]
+      have htrue_prev0 : ∑ k : Fin t, w₀ ⟨k.val, lt_trans k.isLt ht⟩ *
+          |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c| = 0 := by
+        have h1 := hl1 x
+        have hnn : 0 ≤ ∑ k : Fin t, w₀ ⟨k.val, lt_trans k.isLt ht⟩ *
+            |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c| :=
+          Finset.sum_nonneg fun k _ ↦ mul_nonneg (hw₀ _) (abs_nonneg _)
+        linarith
+      have hsum_eq : ∑ j ∈ Finset.univ.filter (· ≤ (⟨t, ht⟩ : Fin n)),
+          w₀ j * |∑ c : Fin d, A j c * x c| = w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c| := by
+        have hfilt : Finset.univ.filter (· ≤ (⟨t, ht⟩ : Fin n)) =
+            insert ⟨t, ht⟩ (Finset.univ.filter fun j : Fin n ↦ j.val < t) := by
+          ext j; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+            Fin.le_iff_val_le_val, Fin.ext_iff]; omega
+        rw [hfilt, Finset.sum_insert (by simp)]
+        have hbij : ∑ j ∈ Finset.univ.filter (fun j : Fin n ↦ j.val < t),
+            w₀ j * |∑ c : Fin d, A j c * x c| =
+            ∑ k : Fin t, w₀ ⟨k.val, lt_trans k.isLt ht⟩ *
+              |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * x c| := by
+          refine Finset.sum_bij (fun j hj ↦ ⟨j.val, (Finset.mem_filter.mp hj).2⟩)
+            (fun _ _ ↦ Finset.mem_univ _)
+            (fun a _ b _ h ↦ Fin.ext (by simpa using congrArg Fin.val h))
+            (fun k _ ↦ ⟨⟨k.val, lt_trans k.isLt ht⟩, by simp [k.isLt], Fin.ext rfl⟩)
+            (fun _ _ ↦ rfl)
+        rw [hbij, htrue_prev0, add_zero]
+      have hsens1 : 1 ≤ weightedOnlineL1Sensitivity w₀ A ⟨t, ht⟩ := by
+        have hbdd : BddAbove {r : ℝ | ∃ z : Fin d → ℝ,
+            0 < (∑ j ∈ Finset.univ.filter (· ≤ (⟨t, ht⟩ : Fin n)),
+              w₀ j * |∑ c : Fin d, A j c * z c|) ∧
+            r = (w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c|) /
+              (∑ j ∈ Finset.univ.filter (· ≤ (⟨t, ht⟩ : Fin n)),
+                w₀ j * |∑ c : Fin d, A j c * z c|)} := by
+          refine ⟨1, ?_⟩
+          rintro r ⟨z, hpos, rfl⟩
+          rw [div_le_one hpos]
+          exact Finset.single_le_sum (f := fun j : Fin n ↦ w₀ j * |∑ c : Fin d, A j c * z c|)
+            (fun j _ ↦ mul_nonneg (hw₀ j) (abs_nonneg _))
+            (Finset.mem_filter.mpr ⟨Finset.mem_univ (⟨t, ht⟩ : Fin n), le_rfl⟩)
+        have hpos : 0 < w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c| :=
+          mul_pos hwt_pos (abs_pos.mpr hax)
+        have h1 : (1 : ℝ) = (w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * x c|) /
+            (∑ j ∈ Finset.univ.filter (· ≤ (⟨t, ht⟩ : Fin n)),
+              w₀ j * |∑ c : Fin d, A j c * x c|) := by rw [hsum_eq, div_self hpos.ne']
+        exact le_csSup hbdd ⟨x, by rw [hsum_eq]; exact hpos, h1⟩
+      nlinarith
+    · have hsup_le : sSup {r : ℝ | ∃ z : Fin d → ℝ,
+          0 < (∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * z c|) +
+              w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c| ∧
+          r = (w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c|) /
+              ((∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * z c|) +
+               w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c|)} ≤
+          2 * weightedOnlineL1Sensitivity w₀ A ⟨t, ht⟩ := by
+        refine Real.sSup_le ?_ (by linarith)
+        rintro r ⟨z, hpos, rfl⟩
+        have hsum_full :
+            ∑ j ∈ Finset.univ.filter (· ≤ (⟨t, ht⟩ : Fin n)),
+              w₀ j * |∑ c : Fin d, A j c * z c| =
+            (∑ k : Fin t, w₀ ⟨k.val, lt_trans k.isLt ht⟩ *
+              |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * z c|) +
+            w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c| := by
+          have hfilt : Finset.univ.filter (· ≤ (⟨t, ht⟩ : Fin n)) =
+              insert ⟨t, ht⟩ (Finset.univ.filter fun j : Fin n ↦ j.val < t) := by
+            ext j; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+              Fin.le_iff_val_le_val, Fin.ext_iff]; omega
+          rw [hfilt, Finset.sum_insert (by simp), add_comm]
+          congr 1
+          refine Finset.sum_bij (fun j hj ↦ ⟨j.val, (Finset.mem_filter.mp hj).2⟩)
+            (fun _ _ ↦ Finset.mem_univ _)
+            (fun a _ b _ h ↦ Fin.ext (by simpa using congrArg Fin.val h))
+            (fun k _ ↦ ⟨⟨k.val, lt_trans k.isLt ht⟩, by simp [k.isLt], Fin.ext rfl⟩)
+            (fun _ _ ↦ rfl)
+        have hden_ge : (1 / 2 : ℝ) * (∑ j ∈ Finset.univ.filter (· ≤ (⟨t, ht⟩ : Fin n)),
+            w₀ j * |∑ c : Fin d, A j c * z c|) ≤
+            (∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * z c|) +
+            w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c| := by
+          rw [hsum_full]
+          linarith [hl1 z, mul_nonneg (hw₀ ⟨t, ht⟩) (abs_nonneg (∑ c : Fin d, A ⟨t, ht⟩ c * z c))]
+        by_cases hnum0 : w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c| = 0
+        · rw [hnum0, zero_div]; linarith
+        · have hnum_pos : 0 < w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c| :=
+            lt_of_le_of_ne (mul_nonneg (hw₀ _) (abs_nonneg _)) (Ne.symm hnum0)
+          have hfull_pos : 0 < ∑ j ∈ Finset.univ.filter (· ≤ (⟨t, ht⟩ : Fin n)),
+              w₀ j * |∑ c : Fin d, A j c * z c| := by
+            rw [hsum_full]
+            exact add_pos_of_nonneg_of_pos
+              (Finset.sum_nonneg fun k _ ↦ mul_nonneg (hw₀ _) (abs_nonneg _)) hnum_pos
+          have hstep : (w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c|) /
+              ((∑ k : Fin t, w_prev k * |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt ht⟩ c * z c|) +
+               w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c|) ≤
+              2 * ((w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c|) /
+                (∑ j ∈ Finset.univ.filter (· ≤ (⟨t, ht⟩ : Fin n)),
+                  w₀ j * |∑ c : Fin d, A j c * z c|)) := by
+            rw [show 2 * ((w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c|) /
+                (∑ j ∈ Finset.univ.filter (· ≤ (⟨t, ht⟩ : Fin n)),
+                  w₀ j * |∑ c : Fin d, A j c * z c|)) =
+                (w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c|) /
+                  ((1 / 2 : ℝ) * (∑ j ∈ Finset.univ.filter (· ≤ (⟨t, ht⟩ : Fin n)),
+                    w₀ j * |∑ c : Fin d, A j c * z c|)) by ring]
+            exact div_le_div_of_nonneg_left hnum_pos.le (by positivity) hden_ge
+          have hbdd : BddAbove {r : ℝ | ∃ u : Fin d → ℝ,
+              0 < (∑ j ∈ Finset.univ.filter (· ≤ (⟨t, ht⟩ : Fin n)),
+                w₀ j * |∑ c : Fin d, A j c * u c|) ∧
+              r = (w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * u c|) /
+                (∑ j ∈ Finset.univ.filter (· ≤ (⟨t, ht⟩ : Fin n)),
+                  w₀ j * |∑ c : Fin d, A j c * u c|)} := by
+            refine ⟨1, ?_⟩
+            rintro r' ⟨u, hp', rfl⟩
+            rw [div_le_one hp']
+            exact Finset.single_le_sum (f := fun j : Fin n ↦ w₀ j * |∑ c : Fin d, A j c * u c|)
+              (fun j _ ↦ mul_nonneg (hw₀ j) (abs_nonneg _))
+              (Finset.mem_filter.mpr ⟨Finset.mem_univ (⟨t, ht⟩ : Fin n), le_rfl⟩)
+          have hmem : (w₀ ⟨t, ht⟩ * |∑ c : Fin d, A ⟨t, ht⟩ c * z c|) /
+              (∑ j ∈ Finset.univ.filter (· ≤ (⟨t, ht⟩ : Fin n)),
+                w₀ j * |∑ c : Fin d, A j c * z c|) ≤
+              weightedOnlineL1Sensitivity w₀ A ⟨t, ht⟩ :=
+            le_csSup hbdd ⟨z, hfull_pos, rfl⟩
+          linarith
+      nlinarith
+  dsimp only [weightedOrliczProb]
+  exact max_le (by positivity) ((min_le_right 1 _).trans (by nlinarith))
+
+/-! ### Stopped-martingale Freedman bound for a fixed vector `x` -/
+
+/-- Stopped-martingale Freedman concentration for a fixed vector `x` on any prefix `m ≤ n`:
+if `∑_{k < m} w₀ k * G(|a_kᵀ x|) = 1` and the `τ_k` lower bound holds whenever `τ_k < 1`, then
+the modular error `|∑_{k < m} (w_k - w₀ k) G(|a_kᵀ x|)| ≥ δ` (`δ ∈ (0, 1/2]`) occurs with
+probability at most `2 * exp (-α * δ^2 / 3)`. -/
+theorem weightedOrlicz_fixed_vec_prob_le {n d m : ℕ} (hm : m ≤ n) (G : OrliczFunction)
+    (A : Matrix (Fin n) (Fin d) ℝ) {w₀ : Fin n → ℝ} (hw₀ : ∀ i, 0 ≤ w₀ i)
+    {Δ α δ : ℝ} (hΔ : 0 ≤ Δ) (hα : 1 ≤ α) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 2)
+    (x : Fin d → ℝ)
+    (hunit : ∑ k : Fin m, w₀ ⟨k.val, lt_of_lt_of_le k.isLt hm⟩ *
+      G |∑ c : Fin d, A ⟨k.val, lt_of_lt_of_le k.isLt hm⟩ c * x c| = 1)
+    (hτ : ∀ (t : ℕ) (ht : t < m) (w_prev : Fin t → ℝ), (∀ k, 0 ≤ w_prev k) →
+      weightedOrliczTau A w₀ Δ t w_prev < 1 →
+      0 < w₀ ⟨t, lt_of_lt_of_le ht hm⟩ →
+      (∑ c : Fin d, A ⟨t, lt_of_lt_of_le ht hm⟩ c * x c) ≠ 0 →
+      2 * w₀ ⟨t, lt_of_lt_of_le ht hm⟩ *
+          G |∑ c : Fin d, A ⟨t, lt_of_lt_of_le ht hm⟩ c * x c| /
+        ((∑ k : Fin t, w_prev k *
+            G |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt (lt_of_lt_of_le ht hm)⟩ c * x c|) +
+          w₀ ⟨t, lt_of_lt_of_le ht hm⟩ *
+            G |∑ c : Fin d, A ⟨t, lt_of_lt_of_le ht hm⟩ c * x c|) ≤
+        weightedOrliczTau A w₀ Δ t w_prev) :
+    ((weightedOrliczProcess A w₀ Δ α).toOuterMeasure
+        {h : Fin n → Bool | δ ≤ |(∑ k : Fin m,
+          (weightedOrliczWeights A w₀ Δ α h ⟨k.val, lt_of_lt_of_le k.isLt hm⟩ -
+            w₀ ⟨k.val, lt_of_lt_of_le k.isLt hm⟩) *
+            G |∑ c : Fin d, A ⟨k.val, lt_of_lt_of_le k.isLt hm⟩ c * x c|)|}).toReal ≤
+      2 * Real.exp (-α * δ ^ 2 / 3) := by
+  classical
+  have hα_pos : 0 < α := lt_of_lt_of_le zero_lt_one hα
+  let gVal (t : ℕ) : ℝ :=
+    if ht : t < m then
+      G |∑ c : Fin d, A ⟨t, lt_of_lt_of_le ht hm⟩ c * x c|
+    else 0
+  let rawErr (t : ℕ) (h : Fin t → Bool) : ℝ :=
+    ∑ k : Fin t, if hk : k.val < m then
+      (weightedOrliczWeightsPrefix A w₀ Δ α t h k - w₀ ⟨k.val, lt_of_lt_of_le hk hm⟩) *
+        gVal k.val
+    else 0
+  let alive (t : ℕ) (h : Fin t → Bool) : Prop :=
+    ∀ (s : ℕ) (hs : s ≤ t), |rawErr s (Fin.take s hs h)| < δ
+  let X : ∀ t : ℕ, (Fin t → Bool) → ℝ :=
+    Nat.rec (fun _ ↦ 0) fun t prevX h ↦
+      let prev := Fin.init h
+      prevX prev +
+        if alive t prev then
+          if ht : t < m then
+            (weightedOrliczWeightsPrefix A w₀ Δ α (t + 1) h (Fin.last t) -
+              w₀ ⟨t, lt_of_lt_of_le ht hm⟩) * gVal t
+          else 0
+        else 0
+  let V (t : ℕ) (_h : Fin t → Bool) : ℝ :=
+    if ht : t < m then (1 / α) * (w₀ ⟨t, lt_of_lt_of_le ht hm⟩ * gVal t) else 0
+  have hdiff : ∀ (t : ℕ) (h : Fin t → Bool) (b : Bool),
+      X (t + 1) (Fin.snoc h b) - X t h =
+        if alive t h then
+          if ht : t < m then
+            ((if b then w₀ ⟨t, lt_of_lt_of_le ht hm⟩ /
+                weightedOrliczProb A w₀ Δ α t (weightedOrliczWeightsPrefix A w₀ Δ α t h)
+              else 0) - w₀ ⟨t, lt_of_lt_of_le ht hm⟩) * gVal t
+          else 0
+        else 0 := by
+    intro t h b
+    change X t (Fin.init (Fin.snoc (α := fun _ ↦ Bool) h b)) + _ - X t h = _
+    rw [Fin.init_snoc, add_sub_cancel_left]
+    by_cases ha : alive t h
+    · by_cases ht : t < m
+      · simp only [ha, ht, ↓reduceIte, ↓reduceDIte,
+          weightedOrliczWeightsPrefix_snoc_last A w₀ Δ α (lt_of_lt_of_le ht hm) h b]
+      · simp [ha, ht]
+    · simp [ha]
+  have hraw_step : ∀ (t : ℕ) (h : Fin t → Bool) (b : Bool),
+      rawErr (t + 1) (Fin.snoc h b) = rawErr t h +
+        if ht : t < m then
+          (weightedOrliczWeightsPrefix A w₀ Δ α (t + 1) (Fin.snoc h b) (Fin.last t) -
+            w₀ ⟨t, lt_of_lt_of_le ht hm⟩) * gVal t
+        else 0 := by
+    intro t h b
+    dsimp only [rawErr]
+    rw [Fin.sum_univ_castSucc]
+    congr 1
+    · refine Finset.sum_congr rfl fun k _ ↦ ?_
+      have htake := weightedOrliczWeightsPrefix_take A w₀ Δ α (k := t) (Nat.le_succ t)
+        (Fin.snoc h b) k
+      have htake_eq : Fin.take t (Nat.le_succ t) (Fin.snoc (α := fun _ ↦ Bool) h b) = h :=
+        funext fun j ↦ by
+          change Fin.snoc (α := fun _ ↦ Bool) h b j.castSucc = h j
+          exact Fin.snoc_castSucc (α := fun _ ↦ Bool) b h j
+      rw [htake_eq] at htake
+      have hcast : (⟨k.val, lt_of_lt_of_le k.isLt (Nat.le_succ t)⟩ : Fin (t + 1)) = k.castSucc :=
+        rfl
+      rw [hcast] at htake
+      simp only [Fin.val_castSucc, htake]
+  have hX_eq_raw : ∀ (t : ℕ) (h : Fin t → Bool),
+      (∀ (s : ℕ) (hs : s < t), |rawErr s (Fin.take s hs.le h)| < δ) →
+      X t h = rawErr t h := by
+    intro t
+    induction t with
+    | zero => intro h _; simp [rawErr]; rfl
+    | succ t ih =>
+      intro h hal
+      have hprev : ∀ (s : ℕ) (hs : s < t), |rawErr s (Fin.take s hs.le (Fin.init h))| < δ :=
+        fun s hs ↦ hal s (Nat.lt_succ_of_lt hs)
+      have ha_t : alive t (Fin.init h) := fun s hs ↦ hal s (Nat.lt_succ_of_le hs)
+      have hrec := hraw_step t (Fin.init h) (h (Fin.last t))
+      rw [Fin.snoc_init_self] at hrec
+      change X t (Fin.init h) + _ = _
+      simp only [ha_t, ↓reduceIte, ih (Fin.init h) hprev, hrec]
+  have hV_sum : ∀ (k : ℕ) (hk : k ≤ n) (h : Fin k → Bool),
+      PMF.seqPredVar V k h ≤ 1 / α := by
+    intro k _ h
+    have heq : PMF.seqPredVar V k h = ∑ j : Fin k, V j.val (Fin.take j.val j.isLt.le h) := rfl
+    rw [heq]
+    have hle : ∑ j : Fin k, V j.val (Fin.take j.val j.isLt.le h) ≤
+        ∑ j : Fin m, (1 / α) * (w₀ ⟨j.val, lt_of_lt_of_le j.isLt hm⟩ * gVal j.val) := by
+      have hnat_sum : ∑ j : Fin k, V j.val (Fin.take j.val j.isLt.le h) =
+          ∑ t ∈ Finset.range k,
+            if ht : t < m then (1 / α) * (w₀ ⟨t, lt_of_lt_of_le ht hm⟩ * gVal t) else 0 := by
+        rw [Fin.sum_univ_eq_sum_range (fun t ↦
+          if ht : t < m then (1 / α) * (w₀ ⟨t, lt_of_lt_of_le ht hm⟩ * gVal t) else 0) k]
+      rw [hnat_sum]
+      have hm_sum : ∑ j : Fin m, (1 / α) * (w₀ ⟨j.val, lt_of_lt_of_le j.isLt hm⟩ * gVal j.val) =
+          ∑ t ∈ Finset.range m,
+            if ht : t < m then (1 / α) * (w₀ ⟨t, lt_of_lt_of_le ht hm⟩ * gVal t) else 0 := by
+        rw [← Fin.sum_univ_eq_sum_range]
+        refine Finset.sum_congr rfl fun j _ ↦ by simp [j.isLt]
+      rw [hm_sum]
+      have hterm_nn : ∀ t : ℕ, 0 ≤
+          if ht : t < m then (1 / α) * (w₀ ⟨t, lt_of_lt_of_le ht hm⟩ * gVal t) else 0 := fun t ↦ by
+        split_ifs with ht
+        · exact mul_nonneg (by positivity)
+            (mul_nonneg (hw₀ _) (by dsimp only [gVal]; simp [ht, G.apply_nonneg]))
+        · exact le_rfl
+      by_cases hkm : k ≤ m
+      · exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hkm) fun t _ _ ↦ hterm_nn t
+      · have hmk : m ≤ k := Nat.le_of_not_ge hkm
+        rw [← Finset.sum_subset (Finset.range_mono hmk) fun t _ ht ↦ by
+          have hnm : ¬t < m := by simpa using ht
+          simp [hnm]]
+    have htot : ∑ j : Fin m, (1 / α) * (w₀ ⟨j.val, lt_of_lt_of_le j.isLt hm⟩ * gVal j.val) =
+        1 / α := by
+      rw [← Finset.mul_sum]
+      have hsum1 : ∑ j : Fin m, w₀ ⟨j.val, lt_of_lt_of_le j.isLt hm⟩ * gVal j.val = 1 := by
+        rw [← hunit]; refine Finset.sum_congr rfl fun j _ ↦ by simp [gVal, j.isLt]
+      rw [hsum1, mul_one]
+    exact hle.trans_eq htot
+  have hstep_ratio : ∀ (t : ℕ) (ht : t < m) (h : Fin t → Bool), alive t h →
+      weightedOrliczProb A w₀ Δ α t (weightedOrliczWeightsPrefix A w₀ Δ α t h) < 1 →
+      0 < w₀ ⟨t, lt_of_lt_of_le ht hm⟩ →
+      (∑ c : Fin d, A ⟨t, lt_of_lt_of_le ht hm⟩ c * x c) ≠ 0 →
+      let p := weightedOrliczProb A w₀ Δ α t (weightedOrliczWeightsPrefix A w₀ Δ α t h)
+      0 < p ∧ w₀ ⟨t, lt_of_lt_of_le ht hm⟩ * gVal t / p ≤ 1 / α := by
+    intro t ht h ha hp_lt hwt_pos hax
+    set w_prev := weightedOrliczWeightsPrefix A w₀ Δ α t h
+    set τ := weightedOrliczTau A w₀ Δ t w_prev
+    set p := weightedOrliczProb A w₀ Δ α t w_prev
+    have hτ_nn : 0 ≤ τ := weightedOrliczTau_nonneg A w₀ hΔ t w_prev
+    have hατ_lt1 : α * τ < 1 := by
+      have hp_eq : p = min 1 (α * τ) :=
+        max_eq_right (le_min zero_le_one (mul_nonneg hα_pos.le hτ_nn))
+      rw [hp_eq] at hp_lt
+      exact (min_lt_iff.mp hp_lt).resolve_left (lt_irrefl 1)
+    have hτ_lt1 : τ < 1 := by nlinarith
+    have hp_eq : p = α * τ := by
+      dsimp only [p, weightedOrliczProb]
+      rw [min_eq_right hατ_lt1.le, max_eq_right (mul_nonneg hα_pos.le hτ_nn)]
+    have hτ_ge := hτ t ht w_prev (weightedOrliczWeightsPrefix_nonneg A hw₀ Δ α t h) hτ_lt1
+      hwt_pos hax
+    have hraw_lt : rawErr t h < 1 / 2 := by
+      have h1 := ha t le_rfl
+      have htake : Fin.take t le_rfl h = h := funext fun _ ↦ rfl
+      rw [htake] at h1
+      linarith [(abs_lt.mp h1).2]
+    have htrue_le1 :
+        (∑ k : Fin t, w₀ ⟨k.val, lt_trans k.isLt (lt_of_lt_of_le ht hm)⟩ *
+          G |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt (lt_of_lt_of_le ht hm)⟩ c * x c|) +
+          w₀ ⟨t, lt_of_lt_of_le ht hm⟩ *
+            G |∑ c : Fin d, A ⟨t, lt_of_lt_of_le ht hm⟩ c * x c| ≤ 1 := by
+      rw [← hunit]
+      have hsum_t1 :
+          ∑ k : Fin (t + 1), w₀ ⟨k.val, lt_of_lt_of_le (lt_of_lt_of_le k.isLt ht) hm⟩ *
+            G |∑ c : Fin d, A ⟨k.val, lt_of_lt_of_le (lt_of_lt_of_le k.isLt ht) hm⟩ c * x c| =
+          (∑ k : Fin t, w₀ ⟨k.val, lt_trans k.isLt (lt_of_lt_of_le ht hm)⟩ *
+            G |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt (lt_of_lt_of_le ht hm)⟩ c * x c|) +
+          w₀ ⟨t, lt_of_lt_of_le ht hm⟩ *
+            G |∑ c : Fin d, A ⟨t, lt_of_lt_of_le ht hm⟩ c * x c| := by
+        rw [Fin.sum_univ_castSucc]; rfl
+      rw [← hsum_t1]
+      have hnat1 :
+          ∑ k : Fin (t + 1), w₀ ⟨k.val, lt_of_lt_of_le (lt_of_lt_of_le k.isLt ht) hm⟩ *
+            G |∑ c : Fin d, A ⟨k.val, lt_of_lt_of_le (lt_of_lt_of_le k.isLt ht) hm⟩ c * x c| =
+          ∑ j ∈ Finset.univ.filter (fun j : Fin m ↦ j.val < t + 1),
+            w₀ ⟨j.val, lt_of_lt_of_le j.isLt hm⟩ *
+              G |∑ c : Fin d, A ⟨j.val, lt_of_lt_of_le j.isLt hm⟩ c * x c| := by
+        refine Finset.sum_bij (fun k _ ↦ ⟨k.val, lt_of_lt_of_le k.isLt ht⟩)
+          (fun k _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, k.isLt⟩)
+          (fun a _ b _ h ↦ Fin.ext (by simpa using congrArg Fin.val h))
+          (fun j hj ↦ ⟨⟨j.val, (Finset.mem_filter.mp hj).2⟩, Finset.mem_univ _, Fin.ext rfl⟩)
+          (fun _ _ ↦ rfl)
+      rw [hnat1]
+      exact Finset.sum_le_univ_sum_of_nonneg fun j ↦ mul_nonneg (hw₀ _) (G.apply_nonneg _)
+    have hraw_eq : rawErr t h =
+        (∑ k : Fin t, w_prev k *
+          G |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt (lt_of_lt_of_le ht hm)⟩ c * x c|) -
+        (∑ k : Fin t, w₀ ⟨k.val, lt_trans k.isLt (lt_of_lt_of_le ht hm)⟩ *
+          G |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt (lt_of_lt_of_le ht hm)⟩ c * x c|) := by
+      dsimp only [rawErr]
+      rw [← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun k _ ↦ ?_
+      have hk_lt : k.val < m := lt_trans k.isLt ht
+      simp only [hk_lt, ↓reduceDIte, gVal, w_prev]
+      ring
+    have hden_lt2 :
+        (∑ k : Fin t, w_prev k *
+          G |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt (lt_of_lt_of_le ht hm)⟩ c * x c|) +
+        w₀ ⟨t, lt_of_lt_of_le ht hm⟩ *
+          G |∑ c : Fin d, A ⟨t, lt_of_lt_of_le ht hm⟩ c * x c| ≤ 2 := by
+      linarith
+    have hden_pos : 0 <
+        (∑ k : Fin t, w_prev k *
+          G |∑ c : Fin d, A ⟨k.val, lt_trans k.isLt (lt_of_lt_of_le ht hm)⟩ c * x c|) +
+        w₀ ⟨t, lt_of_lt_of_le ht hm⟩ *
+          G |∑ c : Fin d, A ⟨t, lt_of_lt_of_le ht hm⟩ c * x c| :=
+      add_pos_of_nonneg_of_pos
+        (Finset.sum_nonneg fun k _ ↦
+          mul_nonneg (weightedOrliczWeightsPrefix_nonneg A hw₀ Δ α t h k) (G.apply_nonneg _))
+        (mul_pos hwt_pos (G.apply_pos (abs_pos.mpr hax)))
+    have hg_pos : 0 < w₀ ⟨t, lt_of_lt_of_le ht hm⟩ * gVal t := by
+      simp only [gVal, ht, ↓reduceDIte]
+      exact mul_pos hwt_pos (G.apply_pos (abs_pos.mpr hax))
+    have hτ_ge_g : w₀ ⟨t, lt_of_lt_of_le ht hm⟩ * gVal t ≤ τ := by
+      have h1 : w₀ ⟨t, lt_of_lt_of_le ht hm⟩ * gVal t =
+          2 * w₀ ⟨t, lt_of_lt_of_le ht hm⟩ *
+            G |∑ c : Fin d, A ⟨t, lt_of_lt_of_le ht hm⟩ c * x c| / 2 := by
+        simp only [gVal, ht, ↓reduceDIte]; ring
+      rw [h1]
+      exact (div_le_div_of_nonneg_left
+        (mul_nonneg (mul_nonneg zero_le_two hwt_pos.le) (G.apply_nonneg _))
+        hden_pos hden_lt2).trans hτ_ge
+    have hp_pos : 0 < p := by rw [hp_eq]; exact mul_pos hα_pos (lt_of_lt_of_le hg_pos hτ_ge_g)
+    refine ⟨hp_pos, ?_⟩
+    rw [hp_eq, div_le_div_iff₀ (mul_pos hα_pos (lt_of_lt_of_le hg_pos hτ_ge_g)) hα_pos]
+    nlinarith
+  have hmean : ∀ k, k < n → ∀ h ∈ (PMF.seqProcess (weightedOrliczStep A w₀ Δ α) k).support,
+      ∑' b : Bool, ((weightedOrliczStep A w₀ Δ α k h) b).toReal *
+        (X (k + 1) (Fin.snoc h b) - X k h) = 0 := by
+    intro k _ h _
+    rw [tsum_fintype, Fintype.sum_bool]
+    simp_rw [hdiff k h]
+    by_cases ha : alive k h
+    · by_cases hkm : k < m
+      · set p := weightedOrliczProb A w₀ Δ α k (weightedOrliczWeightsPrefix A w₀ Δ α k h)
+        have hstep_t : ((weightedOrliczStep A w₀ Δ α k h) true).toReal = p :=
+          weightedOrliczStep_toReal_true A w₀ Δ α k h
+        have hstep_f : ((weightedOrliczStep A w₀ Δ α k h) false).toReal = 1 - p :=
+          weightedOrliczStep_toReal_false A w₀ Δ α k h
+        simp only [ha, hkm, ↓reduceDIte, ↓reduceIte, Bool.false_eq_true, hstep_t, hstep_f]
+        by_cases hax : (∑ c : Fin d, A ⟨k, lt_of_lt_of_le hkm hm⟩ c * x c) = 0
+        · simp [gVal, hkm, hax]
+        · by_cases hwt0 : w₀ ⟨k, lt_of_lt_of_le hkm hm⟩ = 0
+          · simp [hwt0]
+          · have hwt_pos : 0 < w₀ ⟨k, lt_of_lt_of_le hkm hm⟩ :=
+              lt_of_le_of_ne (hw₀ _) (Ne.symm hwt0)
+            have hp_pos : 0 < p := by
+              by_cases hp1' : p < 1
+              · exact (hstep_ratio k hkm h ha hp1' hwt_pos hax).1
+              · linarith
+            field_simp [hp_pos.ne']
+            ring
+      · simp [ha, hkm]
+    · simp [ha]
+  have hbdd : ∀ k, k < n → ∀ h ∈ (PMF.seqProcess (weightedOrliczStep A w₀ Δ α) k).support,
+      ∀ b ∈ (weightedOrliczStep A w₀ Δ α k h).support,
+        |X (k + 1) (Fin.snoc h b) - X k h| ≤ 1 / α := by
+    intro k _ h _ b hb
+    rw [hdiff k h b]
+    by_cases ha : alive k h
+    · by_cases hkm : k < m
+      · simp only [ha, hkm, ↓reduceDIte, ↓reduceIte]
+        by_cases hax : (∑ c : Fin d, A ⟨k, lt_of_lt_of_le hkm hm⟩ c * x c) = 0
+        · simp [gVal, hkm, hax, hα_pos.le]
+        · by_cases hwt0 : w₀ ⟨k, lt_of_lt_of_le hkm hm⟩ = 0
+          · simp [hwt0, hα_pos.le]
+          · have hwt_pos : 0 < w₀ ⟨k, lt_of_lt_of_le hkm hm⟩ :=
+              lt_of_le_of_ne (hw₀ _) (Ne.symm hwt0)
+            set p := weightedOrliczProb A w₀ Δ α k (weightedOrliczWeightsPrefix A w₀ Δ α k h)
+            by_cases hp_eq1 : p = 1
+            · have hb_true : b = true := by
+                rw [weightedOrliczStep, bernoulliPMF, PMF.mem_support_iff] at hb
+                cases b
+                · exfalso
+                  apply hb
+                  simp [show weightedOrliczProb A w₀ Δ α k
+                    (weightedOrliczWeightsPrefix A w₀ Δ α k h) = 1 from hp_eq1]
+                · rfl
+              simp [hb_true, hp_eq1, hα_pos.le]
+            · have hp_lt1 : p < 1 := lt_of_le_of_ne (weightedOrliczProb_le_one A w₀ Δ α k _) hp_eq1
+              obtain ⟨hp_pos, hrat⟩ := hstep_ratio k hkm h ha hp_lt1 hwt_pos hax
+              have hg_nn : 0 ≤ gVal k := by
+                simp only [gVal, hkm, ↓reduceDIte]; exact G.apply_nonneg _
+              cases b
+              · simp only [Bool.false_eq_true, ↓reduceIte, zero_sub, neg_mul, abs_neg,
+                  abs_of_nonneg (mul_nonneg hwt_pos.le hg_nn)]
+                have h1 : w₀ ⟨k, lt_of_lt_of_le hkm hm⟩ * gVal k ≤
+                    w₀ ⟨k, lt_of_lt_of_le hkm hm⟩ * gVal k / p :=
+                  le_div_self (mul_nonneg hwt_pos.le hg_nn) hp_pos hp_lt1.le
+                exact h1.trans hrat
+              · simp only [↓reduceIte]
+                have hge0 : 0 ≤
+                  (w₀ ⟨k, lt_of_lt_of_le hkm hm⟩ / p - w₀ ⟨k, lt_of_lt_of_le hkm hm⟩) *
+                    gVal k := by
+                  refine mul_nonneg (sub_nonneg.mpr ?_) hg_nn
+                  exact le_div_self hwt_pos.le hp_pos hp_lt1.le
+                rw [abs_of_nonneg hge0]
+                have hle : (w₀ ⟨k, lt_of_lt_of_le hkm hm⟩ / p - w₀ ⟨k, lt_of_lt_of_le hkm hm⟩) *
+                    gVal k ≤ w₀ ⟨k, lt_of_lt_of_le hkm hm⟩ * gVal k / p := by
+                  rw [sub_mul, div_mul_eq_mul_div]
+                  linarith [mul_nonneg hwt_pos.le hg_nn]
+                exact hle.trans hrat
+      · simp [ha, hkm, hα_pos.le]
+    · simp [ha, hα_pos.le]
+  have hvar : ∀ k, k < n → ∀ h ∈ (PMF.seqProcess (weightedOrliczStep A w₀ Δ α) k).support,
+      ∑' b : Bool, ((weightedOrliczStep A w₀ Δ α k h) b).toReal *
+        (X (k + 1) (Fin.snoc h b) - X k h) ^ 2 ≤ V k h := by
+    intro k _ h _
+    rw [tsum_fintype, Fintype.sum_bool]
+    simp_rw [hdiff k h]
+    by_cases ha : alive k h
+    · by_cases hkm : k < m
+      · set p := weightedOrliczProb A w₀ Δ α k (weightedOrliczWeightsPrefix A w₀ Δ α k h)
+        have hp1 : p ≤ 1 := weightedOrliczProb_le_one A w₀ Δ α k _
+        have hstep_t : ((weightedOrliczStep A w₀ Δ α k h) true).toReal = p :=
+          weightedOrliczStep_toReal_true A w₀ Δ α k h
+        have hstep_f : ((weightedOrliczStep A w₀ Δ α k h) false).toReal = 1 - p :=
+          weightedOrliczStep_toReal_false A w₀ Δ α k h
+        simp only [ha, hkm, ↓reduceDIte, ↓reduceIte, Bool.false_eq_true, hstep_t, hstep_f, V]
+        by_cases hax : (∑ c : Fin d, A ⟨k, lt_of_lt_of_le hkm hm⟩ c * x c) = 0
+        · simp [gVal, hkm, hax]
+        · by_cases hwt0 : w₀ ⟨k, lt_of_lt_of_le hkm hm⟩ = 0
+          · simp [hwt0]
+          · have hwt_pos : 0 < w₀ ⟨k, lt_of_lt_of_le hkm hm⟩ :=
+              lt_of_le_of_ne (hw₀ _) (Ne.symm hwt0)
+            have hg_nn : 0 ≤ gVal k := by simp only [gVal, hkm, ↓reduceDIte]; exact G.apply_nonneg _
+            by_cases hp_eq1 : p = 1
+            · simp [hp_eq1, mul_nonneg, hα_pos.le, hwt_pos.le, hg_nn]
+            · have hp_lt1 : p < 1 := lt_of_le_of_ne hp1 hp_eq1
+              obtain ⟨hp_pos, hrat⟩ := hstep_ratio k hkm h ha hp_lt1 hwt_pos hax
+              have hp_ne : p ≠ 0 := hp_pos.ne'
+              have hid : p * ((w₀ ⟨k, lt_of_lt_of_le hkm hm⟩ / p - w₀ ⟨k, lt_of_lt_of_le hkm hm⟩) *
+                  gVal k) ^ 2 +
+                  (1 - p) * ((0 - w₀ ⟨k, lt_of_lt_of_le hkm hm⟩) * gVal k) ^ 2 =
+                  (1 - p) * (w₀ ⟨k, lt_of_lt_of_le hkm hm⟩ * gVal k / p) *
+                    (w₀ ⟨k, lt_of_lt_of_le hkm hm⟩ * gVal k) := by
+                field_simp [hp_ne]
+                ring
+              rw [hid]
+              have hle1 : (1 - p) * (w₀ ⟨k, lt_of_lt_of_le hkm hm⟩ * gVal k / p) ≤ 1 / α :=
+                (mul_le_of_le_one_left (div_nonneg (mul_nonneg hwt_pos.le hg_nn) hp_pos.le)
+                  (by linarith)).trans hrat
+              exact mul_le_mul_of_nonneg_right hle1 (mul_nonneg hwt_pos.le hg_nn)
+      · simp [ha, hkm, V]
+    · simp only [ha, ↓reduceIte, zero_pow two_ne_zero, mul_zero, add_zero, V]
+      split_ifs with hkm
+      · exact mul_nonneg (by positivity)
+          (mul_nonneg (hw₀ _) (by simp only [gVal, hkm, ↓reduceDIte]; exact G.apply_nonneg _))
+      · exact le_rfl
+  have hsub :
+      {h : Fin n → Bool | δ ≤ |(∑ k : Fin m,
+          (weightedOrliczWeights A w₀ Δ α h ⟨k.val, lt_of_lt_of_le k.isLt hm⟩ -
+            w₀ ⟨k.val, lt_of_lt_of_le k.isLt hm⟩) *
+            G |∑ c : Fin d, A ⟨k.val, lt_of_lt_of_le k.isLt hm⟩ c * x c|)|} ⊆
+      {h : Fin n → Bool | ∃ (k : ℕ) (hk : k ≤ n),
+          δ ≤ |X k (Fin.take k hk h)| ∧ PMF.seqPredVar V k (Fin.take k hk h) ≤ 1 / α} := by
+    intro h hh
+    simp only [Set.mem_ofPred_eq] at hh ⊢
+    have hraw_m : rawErr m (Fin.take m hm h) = ∑ k : Fin m,
+        (weightedOrliczWeights A w₀ Δ α h ⟨k.val, lt_of_lt_of_le k.isLt hm⟩ -
+          w₀ ⟨k.val, lt_of_lt_of_le k.isLt hm⟩) *
+          G |∑ c : Fin d, A ⟨k.val, lt_of_lt_of_le k.isLt hm⟩ c * x c| := by
+      dsimp only [rawErr]
+      refine Finset.sum_congr rfl fun k _ ↦ ?_
+      simp only [k.isLt, ↓reduceDIte, gVal]
+      rw [weightedOrliczWeightsPrefix_take A w₀ Δ α hm h k, weightedOrliczWeights]
+    have hex : ∃ s : ℕ, ∃ hs : s ≤ m, δ ≤ |rawErr s (Fin.take s (hs.trans hm) h)| :=
+      ⟨m, le_rfl, by rwa [hraw_m]⟩
+    set s₀ := Nat.find hex
+    obtain ⟨hs₀_m, hs₀_ge⟩ := Nat.find_spec hex
+    have hfirst : ∀ (s : ℕ) (hs : s < s₀),
+        |rawErr s (Fin.take s hs.le (Fin.take s₀ (hs₀_m.trans hm) h))| < δ := by
+      intro s hs
+      have hnot := Nat.find_min hex hs
+      push Not at hnot
+      have htake_eq : Fin.take s hs.le (Fin.take s₀ (hs₀_m.trans hm) h) =
+          Fin.take s ((hs.le.trans hs₀_m).trans hm) h := funext fun _ ↦ rfl
+      rw [htake_eq]
+      exact hnot (hs.le.trans hs₀_m)
+    refine ⟨s₀, hs₀_m.trans hm, ?_, hV_sum s₀ (hs₀_m.trans hm) _⟩
+    rw [hX_eq_raw s₀ (Fin.take s₀ (hs₀_m.trans hm) h) hfirst]
+    exact hs₀_ge
+  have hfreed := scalar_freedman (weightedOrliczStep A w₀ Δ α) X V (by positivity : 0 ≤ 1 / α)
+    (by positivity : 0 ≤ 1 / α) hδ0.le n rfl hmean hbdd hvar
+  have hfreed_eq : -(δ ^ 2 / 2) / (1 / α + 1 / α * δ / 3) =
+      -δ ^ 2 / (2 * (1 / α + 1 / α * δ / 3)) := by
+    rw [← neg_div, div_div]
+  rw [hfreed_eq] at hfreed
+  have hexp_le : Real.exp (-δ ^ 2 / (2 * (1 / α + 1 / α * δ / 3))) ≤
+      Real.exp (-α * δ ^ 2 / 3) := by
+    refine Real.exp_le_exp.mpr ?_
+    have hden_pos : 0 < 2 * (1 / α + 1 / α * δ / 3) := by positivity
+    have hden_le : 2 * (1 / α + 1 / α * δ / 3) ≤ 3 / α := by
+      have h1 : 2 * (1 / α + 1 / α * δ / 3) = (2 + 2 * δ / 3) / α := by ring
+      rw [h1]
+      exact div_le_div_of_nonneg_right (by linarith) hα_pos.le
+    have hdiv : α * δ ^ 2 / 3 ≤ δ ^ 2 / (2 * (1 / α + 1 / α * δ / 3)) := by
+      have heq : α * δ ^ 2 / 3 = δ ^ 2 / (3 / α) := by field_simp [hα_pos.ne']
+      rw [heq]
+      exact div_le_div_of_nonneg_left (sq_nonneg δ) hden_pos hden_le
+    linarith [show -δ ^ 2 / (2 * (1 / α + 1 / α * δ / 3)) =
+      -(δ ^ 2 / (2 * (1 / α + 1 / α * δ / 3))) by ring,
+      show -α * δ ^ 2 / 3 = -(α * δ ^ 2 / 3) by ring]
+  have hmono : ((weightedOrliczProcess A w₀ Δ α).toOuterMeasure
+        {h : Fin n → Bool | δ ≤ |(∑ k : Fin m,
+          (weightedOrliczWeights A w₀ Δ α h ⟨k.val, lt_of_lt_of_le k.isLt hm⟩ -
+            w₀ ⟨k.val, lt_of_lt_of_le k.isLt hm⟩) *
+            G |∑ c : Fin d, A ⟨k.val, lt_of_lt_of_le k.isLt hm⟩ c * x c|)|}).toReal ≤
+      ((weightedOrliczProcess A w₀ Δ α).toOuterMeasure
+        {h : Fin n → Bool | ∃ (k : ℕ) (hk : k ≤ n),
+          δ ≤ |X k (Fin.take k hk h)| ∧ PMF.seqPredVar V k (Fin.take k hk h) ≤ 1 / α}).toReal :=
+    ENNReal.toReal_mono (PMF.toOuterMeasure_ne_top _ _)
+      ((weightedOrliczProcess A w₀ Δ α).toOuterMeasure.mono hsub)
+  exact hmono.trans (hfreed.trans (by linarith))
+
+end Papers.arxiv_2109_01635

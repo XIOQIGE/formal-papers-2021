@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2102.02608"
+  description: "Lean 4 formalization of \"Minimizing the alphabet size in codes with restricted error sets\" (arXiv:2102.02608)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Minimizing the alphabet size in codes with restricted error sets"
+    authors:
+      - "Mira Gonen"
+      - "Michael Langberg"
+      - "Alex Sprintson"
+    id: "https://arxiv.org/abs/2102.02608"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2102.02608"
+    source_category: "arxiv"
+    arxiv: "2102.02608"
+    arxiv_version: "v1"
+    submitted_date: "2021-02-04"
+    updated_date: "2021-02-04"
+    doi: "10.1109/tit.2024.3352052"
+    venue: "IEEE Transactions on Information Theory"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Formalizes arXiv:2102.02608v1 (three authors matching CodedCooperative31.tex:114-118; the 2024 IEEE Trans. Inf. Theory journal version DOI 10.1109/tit.2024.3352052 per source NOTICE adds Ishay Haviv). Verified by the Lean 4 kernel under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); zero megatheorems used."

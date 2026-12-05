@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2106.01875"
+  description: "Lean 4 formalization of \"Cliques in geometric inhomogeneous random graph\" (arXiv:2106.01875)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Cliques in geometric inhomogeneous random graph"
+    authors:
+      - "Riccardo Michielan"
+      - "Clara Stegehuis"
+    id: "https://arxiv.org/abs/2106.01875"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2106.01875"
+    source_category: "arxiv"
+    arxiv: "2106.01875"
+    submitted_date: "2021-06-03"
+    updated_date: "2022-01-25"
+    doi: "10.1093/comnet/cnac002"
+    venue: "Journal of Complex Networks, Volume 10, Issue 1, February 2022, cnac002"
+
+classification:
+  arxiv:
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

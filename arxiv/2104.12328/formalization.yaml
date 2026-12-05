@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2104.12328"
+  description: "Lean 4 formalization of \"Nonuniform Observability for Moving Horizon Estimation and Stability with Respect to Additive Perturbation\" (arXiv:2104.12328)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Nonuniform Observability for Moving Horizon Estimation and Stability with Respect to Additive Perturbation"
+    authors:
+      - "Emilien Flayac"
+      - "Iman Shames"
+    id: "https://arxiv.org/abs/2104.12328"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2104.12328"
+    source_category: "arxiv"
+    arxiv: "2104.12328"
+    arxiv_version: "v5"
+    updated_date: "2023-06-09"
+    doi: "10.1137/22m1475132"
+    note: "source_tarball_sha256=80c305253509cf7144552fb57165d6ade8df46f9cb4e3353f1abb7cf490b9b0f"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

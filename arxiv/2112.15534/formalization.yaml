@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2112.15534"
+  description: "Lean 4 formalization of \"A phase transition for the probability of being a maximum among random vectors with general iid coordinates\" (arXiv:2112.15534)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A phase transition for the probability of being a maximum among random vectors with general iid coordinates"
+    authors:
+      - "Royi Jacobovic"
+      - "Or Zuk"
+    id: "https://arxiv.org/abs/2112.15534"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2112.15534"
+    source_category: "arxiv"
+    arxiv: "2112.15534"
+    arxiv_version: "v2"
+    submitted_date: "2021-12-31"
+    updated_date: "2023-02-16"
+    note: "source_tarball_sha256=e6e84ebfbf26d68f927c29cec18f43479af7108702875fa205cac99f11cd6a38"
+
+classification:
+  arxiv:
+    - "math.PR"
+    - "math.ST"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

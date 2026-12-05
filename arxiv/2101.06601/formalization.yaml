@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2101.06601"
+  description: "Lean 4 formalization of \"High-Frequency Instabilities of the Kawahara Equation: A Perturbative Approach\" (arxiv:2101.06601)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "High-Frequency Instabilities of the Kawahara Equation: A Perturbative Approach"
+    authors:
+      - "Ryan Creedon"
+      - "Bernard Deconinck"
+      - "Olga Trichtchenko"
+    id: "arxiv:2101.06601"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2101.06601"
+    source_category: "arxiv"
+    arxiv: "2101.06601"
+    arxiv_version: "v1"
+    submitted_date: "2021-01-17"
+    doi: "10.1137/21m1393376"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

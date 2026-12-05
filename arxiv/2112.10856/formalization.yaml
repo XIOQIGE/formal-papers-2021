@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2112.10856"
+  description: "Lean 4 formalization of \"Expressions and characterizations for the Moore-Penrose inverse of operators and matrices\" (arXiv:2112.10856)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Expressions and characterizations for the Moore-Penrose inverse of operators and matrices"
+    authors:
+      - "Patricia Mariela Morillas"
+    id: "https://arxiv.org/abs/2112.10856"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2112.10856"
+    source_category: "arxiv"
+    arxiv: "2112.10856"
+    doi: "10.13001/ela.2023.7315"
+    venue: "Electronic Journal of Linear Algebra 29:214-241, 2023"
+    note: "Explicit revision mapping: staged main.tex is the post-review Electronic Journal of Linear Algebra (ELA-2023, Vol. 29, pp. 214-241, DOI: 10.13001/ela.2023.7315) manuscript revision of arXiv:2112.10856 (citing 2022-2023 references); the local source provenance does not record an arXiv vN suffix."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

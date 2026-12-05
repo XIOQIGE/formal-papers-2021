@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2107.11939"
+  description: "Lean 4 formalization of \"Relaxed Indexability and Index Policy for Partially Observable Restless Bandits\" (arXiv:2107.11939)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Relaxed Indexability and Index Policy for Partially Observable Restless Bandits"
+    authors:
+      - "Keqin Liu"
+    id: "https://arxiv.org/abs/2107.11939"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2107.11939"
+    source_category: "arxiv"
+    arxiv: "2107.11939"
+    arxiv_version: "v4"
+    submitted_date: "2025-01-14"
+    updated_date: "2025-04-18"
+    doi: "10.1287/mnsc.2022.02831"
+    venue: "Management Science, 2025"
+    note: "source_tarball_sha256=b470e51cee0da45d6a644edae8a2e42ee8272776d5d7b3ddd769ee09128889a9"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

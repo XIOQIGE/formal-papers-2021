@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2106.11552"
+  description: "Lean 4 formalization of \"Finitely generated subgroups of free groups as formal languages and their cogrowth\" (arXiv:2106.11552)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Finitely generated subgroups of free groups as formal languages and their cogrowth"
+    authors:
+      - "Arman Darbinyan"
+      - "Rostislav Grigorchuk"
+      - "Asif Shaikh"
+    id: "https://arxiv.org/abs/2106.11552"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2106.11552"
+    source_category: "arxiv"
+    arxiv: "2106.11552"
+    arxiv_version: "v2"
+    submitted_date: "2021-06-22"
+    updated_date: "2021-11-12"
+    doi: "10.46298/jgcc.2021.13.2.7617"
+    venue: "journal of Groups, complexity, cryptology, Volume 13, Issue 2 (November 16, 2021) gcc:7617"
+
+classification:
+  arxiv:
+    - "math.GR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Seven minor statement and typographical discrepancies in the source text are formalized with counterexamples and sharp repairs; see README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

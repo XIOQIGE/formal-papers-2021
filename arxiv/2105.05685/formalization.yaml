@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2105.05685"
+  description: "Lean 4 formalization of \"Isomorphic unordered labeled trees up to substitution ciphering\" (arXiv:2105.05685)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Isomorphic unordered labeled trees up to substitution ciphering"
+    authors:
+      - "Florian Ingels"
+      - "Romain Azaïs"
+    id: "https://arxiv.org/abs/2105.05685"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2105.05685"
+    source_category: "arxiv"
+    arxiv: "2105.05685"
+    arxiv_version: "v1"
+    submitted_date: "2021-05-12"
+    doi: "10.1007/978-3-030-79987-8_27"
+
+classification:
+  arxiv:
+    - "cs.DM"
+    - "cs.DS"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Formalization notes at article.tex:817 (equal-parts p = q collection-splitting factor) and article.tex:994 (Appendix B MapNodes parent-bag reduction); see ## Formalization Notes in README.md."
+
+review:
+  status: "agent-reviewed"

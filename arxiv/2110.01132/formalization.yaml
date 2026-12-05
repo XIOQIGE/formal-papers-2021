@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2110.01132"
+  description: "Formalization of Jayadev S. Athreya and Krishna B. Athreya, \"Extrema of Luroth Digits and a zeta function limit relation\" (arXiv:2110.01132v1): Lüroth map dynamics and i.i.d. digits, discrete maxima uniqueness and Bernoulli-triangle/Riemann-zeta identities (Lemma 1, Theorem 1, Corollary 1), 1-stable domain of attraction and Fréchet maxima, Mori's (1977) lightly trimmed strong law of large numbers and Theorem 2 via Lambert-W calculus, and Section 4 Gauss continued-fraction dynamics and maximum-uniqueness conjecture."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Extrema of Luroth Digits and a zeta function limit relation"
+    authors:
+      - "Jayadev S. Athreya"
+      - "Krishna B. Athreya"
+    id: "arxiv:2110.01132v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2110.01132"
+    source_category: "arxiv"
+    arxiv: "2110.01132"
+    location: "arXiv:2110.01132v1"
+    note: "Copyright (c) 2021 Jayadev S. Athreya, Krishna B. Athreya. Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode). Provided as-is without warranties (Section 5). AI-generated Lean 4 formalization adapted from the source preprint; no endorsement by the original authors is implied."
+
+classification:
+  arxiv:
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete formalization of all definitions, Lemma 1, Theorem 1, Corollary 1, Theorem 2, Section 3a/3b probabilistic limit laws (including repaired Section 3 intermediate displays), and Section 4 continued-fraction dynamics and open conjecture."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2110_01132.lurothQ_partial_fraction"
+      file: "Papers/arxiv-2110.01132/UniquenessMaxima.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2110_01132.rhoK_lurothPMF_eq_zeta"
+      file: "Papers/arxiv-2110.01132/UniquenessMaxima.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2110_01132.tendsto_luroth_zeta_sum"
+      file: "Papers/arxiv-2110.01132/UniquenessMaxima.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2110_01132.ae_tendsto_trimmedSampleSum_div_mul_log"
+      file: "Papers/arxiv-2110.01132/TrimmedSums.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "See Papers/arxiv-2110.01132/README.md (Formalization Notes): in Section 3a, the 1-stable limit of (S_k - k log k)/k is totally right-skewed (beta = 1) rather than symmetric Cauchy; in Section 3b, minor display slips in (B^2)'(x), finite truncation of J_2, and J_2 <= 2/W(1) are explicitly disproved and sharply repaired with full downstream proofs intact."
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "dual-pass reviewer"

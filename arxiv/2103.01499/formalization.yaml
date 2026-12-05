@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2103.01499"
+  description: "Lean 4 formalization of \"Demystifying Batch Normalization in ReLU Networks: Equivalent Convex Optimization Models and Implicit Regularization\" (arxiv:2103.01499)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Demystifying Batch Normalization in ReLU Networks: Equivalent Convex Optimization Models and Implicit Regularization"
+    authors:
+      - "Tolga Ergen"
+      - "Arda Sahiner"
+      - "Batu Ozturkler"
+      - "John Pauly"
+      - "Morteza Mardani"
+      - "Mert Pilanci"
+    id: "arxiv:2103.01499"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2103.01499"
+    source_category: "arxiv"
+    arxiv: "2103.01499"
+    arxiv_version: "v3"
+    submitted_date: "2021-03-02"
+    updated_date: "2022-03-21"
+    note: "source_tarball_sha256=5cc083f21d22f08391d9b5f3c2f4bd48ef63c0cb4869cb0139b1346db316c556"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "math.OC"
+    - "stat.ML"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

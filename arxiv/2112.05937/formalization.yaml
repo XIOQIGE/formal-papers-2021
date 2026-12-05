@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2112.05937"
+  description: "Lean 4 formalization of \"Black-Box Quantum State Preparation with Inverse Coefficients\" (arxiv:2112.05937)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Black-Box Quantum State Preparation with Inverse Coefficients"
+    authors:
+      - "Shengbin Wang"
+      - "Zhimin Wang"
+      - "Runhong He"
+      - "Guolong Cui"
+      - "Shangshang Shi"
+      - "Ruimin Shang"
+      - "Jiayun Li"
+      - "Yanan Li"
+      - "Wendong Li"
+      - "Zhiqiang Wei"
+      - "Yongjian Gu"
+    id: "arxiv:2112.05937"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2112.05937"
+    source_category: "arxiv"
+    arxiv: "2112.05937"
+    doi: "10.1088/1367-2630/ac93a8"
+    language: "en"
+    note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

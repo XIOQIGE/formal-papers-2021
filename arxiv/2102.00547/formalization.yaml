@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2102.00547"
+  description: "Lean 4 formalization of \"Maximum Number of Non-Intersecting Diagonals in Square Arrays\" (arXiv:2102.00547)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Maximum Number of Non-Intersecting Diagonals in Square Arrays"
+    authors:
+      - "Marbarisha M. Kharkongor"
+      - "Joseph Varghese Kureethara"
+    id: "https://arxiv.org/abs/2102.00547"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2102.00547"
+    source_category: "arxiv"
+    arxiv: "2102.00547"
+    submitted_date: "2021-01-31"
+    venue: "International Journal of Mathematical Archive, Vol. 11, no. 2, pp. 13-21, 2020"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

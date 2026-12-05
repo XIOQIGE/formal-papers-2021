@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2106.02517"
+  description: "Lean 4 formalization of \"Phase Retrieval for $L^2([-\\pi,\\pi])$ via the Provably Accurate and Noise Robust Numerical Inversion of Spectrogram Measurements\" (arXiv:2106.02517)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Phase Retrieval for $L^2([-\\pi,\\pi])$ via the Provably Accurate and Noise Robust Numerical Inversion of Spectrogram Measurements"
+    authors:
+      - "Mark Iwen"
+      - "Michael Perlmutter"
+      - "Nada Sissouno"
+      - "Aditya Viswanathan"
+    id: "https://arxiv.org/abs/2106.02517"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2106.02517"
+    source_category: "arxiv"
+    arxiv: "2106.02517"
+    arxiv_version: "v1"
+    doi: "10.1007/s00041-022-09988-6"
+    venue: "Journal of Fourier Analysis and Applications"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "AI-authored Lean 4 formalization verified by the Lean 4 kernel and automated lint and axiom-hygiene checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms and allowlisted megatheorems."

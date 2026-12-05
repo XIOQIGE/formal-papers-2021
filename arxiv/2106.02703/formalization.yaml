@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2106_02703"
+  description: "Lean 4 formalization of \"Dissipative search of an unstructured database\" (arxiv:2106.02703)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Dissipative search of an unstructured database"
+    authors:
+      - "Armen E. Allahverdyan"
+      - "David Petrosyan"
+    id: "arxiv:2106.02703"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2106.02703"
+    source_category: "arxiv"
+    arxiv: "2106.02703"
+    arxiv_version: "v1"
+    doi: "10.1103/PhysRevA.105.032447"
+    language: "en"
+    note: "arXiv:2106.02703v1 (2021), open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/); published in Phys. Rev. A 105, 032447 (2022)."
+
+classification:
+  arxiv:
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

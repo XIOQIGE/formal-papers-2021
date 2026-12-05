@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2111.15062"
+  description: "Lean 4 formalization of \"A continuous version of multiple zeta functions and multiple zeta values\" (arXiv:2111.15062)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A continuous version of multiple zeta functions and multiple zeta values"
+    authors:
+      - "Jiangtao Li"
+    id: "https://arxiv.org/abs/2111.15062"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2111.15062"
+    source_category: "arxiv"
+    arxiv: "2111.15062"
+    arxiv_version: "v2"
+    submitted_date: "2021-11-29"
+    updated_date: "2023-02-22"
+    doi: "10.5802/crmath.440"
+    note: "source_tarball_sha256=8c15f0d3348da7511868c286530503de636a6b3465f9fd00acd7e4899445a4b9"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Proposition 2.3 (ac) literal pole-locus formula refuted (prop_ac_literal_counterexample); repaired chamber continuation and Theorem 1.1 (cmzv) proved unconditionally. See Papers/arxiv_2111_15062/README.md."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms."

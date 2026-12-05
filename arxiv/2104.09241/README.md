@@ -1,0 +1,27 @@
+# On sublinear approximations for the Petersen coloring conjecture (`arXiv:2104.09241v1`)
+
+Lean 4 formalization of the paper *On sublinear approximations for the Petersen coloring conjecture* by Davide Mattiolo, Giuseppe Mazzuoccolo, and Vahan Mkrtchyan (`arXiv:2104.09241v1`).
+
+## Source & Attribution
+
+- **Title**: *On sublinear approximations for the Petersen coloring conjecture*
+- **Author(s)**: Davide Mattiolo, Giuseppe Mazzuoccolo, Vahan Mkrtchyan
+- **Copyright**: Copyright © 2021 Davide Mattiolo, Giuseppe Mazzuoccolo, Vahan Mkrtchyan (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2104.09241 (`arXiv:2104.09241v1`); arXiv cs.DM (2021)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Mathematical Scope
+
+Every definition, construction, proposition, and theorem in `arXiv:2104.09241v1` (including Jaeger's normal $5$-edge-coloring equivalence, Proposition 2 on cyclic $4$-edge-connectivity of the two-edge cyclic join, and all figure-based constructions in Figures 1–4) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on the loopless multigraph carrier `Graph α β` inside `namespace Papers.arxiv_2104_09241`. Open conjectures and research questions stated in the paper (Conjectures 1–3 and Question 1) are formalized as `Prop` definitions, and the equivalences and implications proved in the paper are established as theorems.
+
+## Section-to-Module Mapping
+
+| Paper Section / Item | Lean Module | Main Declarations (`namespace Papers.arxiv_2104_09241`) |
+|:--- |:--- |:--- |
+| **Section 1** (``): $H$-colorings ($H \prec G$), Definition 1 (``), Definition 2 (``), normal chromatic index $\chi'_N(G)$, Proposition 1 (``), Conjecture 1 (``), Conjecture 2 (``) | `Papers/arxiv_2104_09241/Basic.lean` | `IsGraphColoring`, `ColorableBy`, `incidentColorSet`, `edgeColorUnion`, `IsPoorEdge`, `IsRichEdge`, `IsAbnormalEdge`, `abnormalEdgeSet`, `IsNormalEdgeColoring`, `AdmitsNormalEdgeColoring`, `normalChromaticIndex`, `petersenMultigraph`, `petersenStdColoring`, `colorableBy_petersenMultigraph_iff_admitsNormalEdgeColoring_five`, `colorableBy_petersenMultigraph_iff_normalChromaticIndex_le_five`, `IsBridgeless`, `PetersenColoringConjecture`, `NormalChromaticIndexFiveConjecture`, `petersenColoringConjecture_iff_normalChromaticIndexFiveConjecture` |
+| **Section 2**: Disjoint copies, single-edge cyclic join, vertex/edge connectivity equivalences on cubic multigraphs, and prism vertex-replacement construction | `Papers/arxiv_2104_09241/CyclicConstructions.lean` | `disjointCopies`, `isRegularOfDegree_disjointCopies`, `not_isBridge_disjointCopies`, `cyclicOneEdgeJoin`, `isRegularOfDegree_cyclicOneEdgeJoin`, `isEdgeConnected_two_cyclicOneEdgeJoin`, `isVertexConnected_two_cyclicOneEdgeJoin`, `isVertexConnected_two_iff_isEdgeConnected_two`, `isVertexConnected_three_iff_isEdgeConnected_three`, `vertexReplacementGraph`, `isRegularOfDegree_three_vertexReplacementGraph`, `isEdgeConnected_three_vertexReplacementGraph`, `isVertexConnected_three_vertexReplacementGraph` |
+| **Section 2**: Cyclic $k$-edge-connectivity, Figure 1 (``), and Proposition 2 (``) | `Papers/arxiv_2104_09241/CyclicFourConnected.lean` | `ContainsCycle`, `IsCyclicallyEdgeConnected`, `two_mul_ncard_edgeSet_induce_add_ncard_edgeCut_of_cubic`, `four_le_ncard_edgeCut_of_two_le_of_two_le`, `simple_of_cyclicallyFourEdgeConnected`, `exists_path_length_three_of_cyclicallyFourEdgeConnected`, `cyclicTwoEdgeJoin`, `isRegularOfDegree_three_cyclicTwoEdgeJoin`, `isCyclicallyEdgeConnected_four_cyclicTwoEdgeJoin` |
+| **Section 1 & Section 2**: Sublinear functions, Conjecture 3 (``), Table 1 (``), Theorem 1 (``), Theorem 2 (``), Theorem 3 (``), Theorem 4 (``) | `Papers/arxiv_2104_09241/SublinearBounds.lean` | `IsSublinear`, `exists_index_not_isAbnormalEdge`, `petersenColoringConjecture_iff_exists_isSublinear_bridgeless`, `forall_twoVertexConnected_abnormal_le_five_iff_exists_isSublinear`, `forall_twoEdgeConnected_abnormal_le_five_iff_exists_isSublinear`, `forall_threeVertexConnected_abnormal_le_seven_iff_exists_isSublinear`, `forall_threeEdgeConnected_abnormal_le_seven_iff_exists_isSublinear`, `forall_cyclicallyFourEdgeConnected_abnormal_le_nine_iff_exists_isSublinear`, `PetersenSublinearEquivalenceConjecture` |
+| **Section 3** (``): Question 1 (``), Proposition 3 & Figure 2 (``), $2$-cut connection, Figure 3 (``), Figure 4 (``), Proposition 4 | `Papers/arxiv_2104_09241/AbnormalCounts.lean` | `TwoAbnormalEdgesImpliesNormalQuestion`, `petersenBoldCycleEdges`, `ncard_abnormalEdgeSet_ne_one`, `not_exists_cubic_edgeColoring_five_ncard_abnormalEdgeSet_eq_one`, `twoCutConnection`, `isRegularOfDegree_twoCutConnection`, `cubeMultigraph`, `cubeFiveColoring`, `ncard_abnormalEdgeSet_cubeFiveColoring`, `diamondK4`, `diamondK4Coloring`, `exists_diamond_twoCut_abnormalEdgeSet_ncard_succ`, `exists_cubic_edgeColoring_five_ncard_abnormalEdgeSet_eq`, `exists_nat_cubic_edgeColoring_five_ncard_abnormalEdgeSet_eq` |

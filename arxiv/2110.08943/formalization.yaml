@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2110.08943"
+  description: "Lean 4 formalization of \"Proving exact values for the $2$-limited broadcast domination number on grid graphs\" (arXiv:2110.08943)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Proving exact values for the $2$-limited broadcast domination number on grid graphs"
+    authors:
+      - "Aaron Slobodin"
+      - "Gary MacGillivray"
+      - "Wendy Myrvold"
+    id: "https://arxiv.org/abs/2110.08943"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2110.08943"
+    source_category: "arxiv"
+    arxiv: "2110.08943"
+    arxiv_version: "v4"
+    submitted_date: "2021-10-17"
+    updated_date: "2023-11-08"
+    doi: "10.46298/dmtcs.11478"
+    venue: "Discrete Mathematics & Theoretical Computer Science, vol. 25:2, Graph Theory (November 22, 2023) dmtcs:11478"
+    note: "source_tarball_sha256=797108d773e6cdd1912c5ca5b0f628113602b5f8dc803f8dedd7cb321c0af6f5"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

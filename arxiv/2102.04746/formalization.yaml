@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2102.04746"
+  description: "Lean 4 formalization of \"Modeling the process of speciation using a multi-scale framework including error estimates\" (arXiv:2102.04746)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Modeling the process of speciation using a multi-scale framework including error estimates"
+    authors:
+      - "Mats K. Brun"
+      - "Elyes Ahmed"
+      - "Jan Martin Nordbotten"
+      - "Nils Christian Stenseth"
+    id: "https://arxiv.org/abs/2102.04746"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2102.04746"
+    source_category: "arxiv"
+    arxiv: "2102.04746"
+    arxiv_version: "v1"
+    submitted_date: "2021-02-09"
+    updated_date: "2021-10-07"
+    venue: "arXiv q-bio.PE (2021)"
+
+classification:
+  arxiv:
+    - "q-bio.PE"
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

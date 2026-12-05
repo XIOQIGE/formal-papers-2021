@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2105.12669"
+  description: "Lean 4 formalization of \"The automorphisms group and the classification of gradings of finite dimensional associative algebras\" (arXiv:2105.12669)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The automorphisms group and the classification of gradings of finite dimensional associative algebras"
+    authors:
+      - "G. Militaru"
+    id: "https://arxiv.org/abs/2105.12669"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2105.12669"
+    source_category: "arxiv"
+    arxiv: "2105.12669"
+    submitted_date: "2021-05-26"
+    doi: "10.1007/s00025-021-01509-z"
+    venue: "Results Math 77, 13 (2022)"
+
+classification:
+  arxiv:
+    - "math.RA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Three minor presentation discrepancies in Example 2.6 (arXiv:2105.12669v1, main.tex lines 790-819) are witnessed by counterexamples and repaired; see README.md (Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

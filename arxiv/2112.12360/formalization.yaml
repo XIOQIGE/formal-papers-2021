@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2112.12360"
+  description: "Lean 4 formalization of \"A Weighted State Redistribution Algorithm for Embedded Boundary Grids\" (arXiv:2112.12360v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Weighted State Redistribution Algorithm for Embedded Boundary Grids"
+    authors:
+      - "Andrew Giuliani"
+      - "Ann S. Almgren"
+      - "John B. Bell"
+      - "Marsha J. Berger"
+      - "Marc T. Henry de Frahan"
+      - "Deepak Rangarajan"
+    id: "https://arxiv.org/abs/2112.12360"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2112.12360"
+    source_category: "arxiv"
+    arxiv: "2112.12360"
+    arxiv_version: "v2"
+    submitted_date: "2021-12-22"
+    updated_date: "2022-05-11"
+    doi: "10.1016/j.jcp.2022.111305"
+    note: "source_tarball_sha256=aeac1effea8a8fe43baa2bb1c69ac0b5c232517bc2b7d4c6f093f76448ec27f4"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

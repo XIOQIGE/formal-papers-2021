@@ -1,0 +1,56 @@
+# Lower Bounds and Properties for the Average Number of Colors in Non-Equivalent Colorings
+
+- **Title**: *Lower Bounds and properties for the average number of colors in the non-equivalent colorings of a graph*
+- **Authors**: Alain Hertz, Hadrien Mélot, Sébastien Bonte, Gauvain Devillez
+- **Source**: `arXiv:2104.14172v1` (`avcolLB.tex`, DOI `10.1016/j.dam.2022.08.011`)
+
+## Source & Attribution
+
+- **Title**: *Lower Bounds and properties for the average number of colors in the non-equivalent colorings of a graph*
+- **Author(s)**: Alain Hertz, Hadrien Mélot, Sébastien Bonte, Gauvain Devillez
+- **Copyright**: Copyright © 2021 Alain Hertz, Hadrien Mélot, Sébastien Bonte, Gauvain Devillez (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2104.14172 (`arXiv:2104.14172v1`); DOI: https://doi.org/10.1016/j.dam.2022.08.011; arXiv math.CO (2021)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Conditional Hypotheses
+
+- **Explicit conjecture/preprint hypotheses (not kernel axioms):** The three open lower-bound conjectures of Section 5.1 (Conjectures 15, 16, and 17) are defined as explicit `Prop` predicates (`Papers.arxiv_2104_14172.ConjChi`, `Papers.arxiv_2104_14172.ConjDelta`, `Papers.arxiv_2104_14172.ConjEmpty`) and proved unconditionally for all finite chordal (triangulated) graphs and all finite graphs with maximum degree $\Delta(G) \le 2$.
+
+## Scope
+
+Every theorem, proposition, lemma, and corollary proven in the compiled text of `avcolLB.tex` (Sections 1–5, excluding the commented-out `thmClique` block) is formalized in full inside `namespace Papers.arxiv_2104_14172` on canonical `SimpleGraph` carriers (`SimpleGraph.Partition`, `SimpleGraph.graphicalBell`, `SimpleGraph.graphicalTwoBell`, `SimpleGraph.avgColorCount`, `SimpleGraph.IsChordal`, `SimpleGraph.tailTriangleGraph`).
+
+Reusable theory developed in support of this paper resides in:
+- `PaperLib.Combinatorics.SimpleGraph.GraphicalBell` (`Defs`, `Contraction`, `Join`, `Operations`, `Structure`, `DisjointUnion`, `Families`, `Cycles`, `Complements`, `TailTriangle`, `Dobinski`, `Inequalities`), including the graphical Dobiński identities and analytic chromatic-polynomial proofs of $\mathcal{A}(Q_{n-1} \cup p K_1) < \mathcal{A}(P_n \cup p K_1)$ and $\mathcal{A}(G \cup P_n) < \mathcal{A}(G \cup C_n)$.
+- `PaperLib.Combinatorics.SimpleGraph.Chordal` (`Defs`, `Elimination`, `Perfection`).
+
+## Section-to-Module Mapping
+
+| Source section / item | Module | Key declarations (`Papers.arxiv_2104_14172.*`) |
+| :--- | :--- | :--- |
+| Sec. 1 (upper bound, Bell log-convexity) | [`BasicProperties.lean`](Papers/arxiv_2104_14172/BasicProperties.lean) | `avgColorCount_le_order`, `avgColorCount_eq_order_iff`, `avgColorCount_pathGraph_lt_succ`, `bell_sq_lt_mul_succ` |
+| Sec. 2 ($\overline{P_5}$ worked example, Fig. 1) | [`BasicProperties.lean`](Papers/arxiv_2104_14172/BasicProperties.lean) | `graphicalBell_compl_pathGraph_five`, `graphicalTwoBell_compl_pathGraph_five`, `avgColorCount_compl_pathGraph_five`, `colorPartitionCount_compl_pathGraph_five_*` |
+| Sec. 3 (Equations (1)–(4)) | [`BasicProperties.lean`](Papers/arxiv_2104_14172/BasicProperties.lean) | `recs_minus`, `recs_plus`, `rec_minus`, `rec_plus` |
+| Sec. 3 (Theorem 1, Corollary 2) | [`BasicProperties.lean`](Papers/arxiv_2104_14172/BasicProperties.lean) | `thm_avColJoin`, `cor_pro_dominant` |
+| Sec. 3 (Lemma 3, Theorem 4, Corollary 5, Corollary 6, Theorem 7) | [`BasicProperties.lean`](Papers/arxiv_2104_14172/BasicProperties.lean) | `lem_AddNode_bell`, `lem_AddNode_twoBell`, `lem_AddNode_twoBell_of_two_le`, `thm_xhi`, `thm_xhi_int`, `cor_deg_le_four`, `cor_addLinkedToClique`, `thm_removeSimplicialEdge` |
+| Sec. 3 (Lemma 8, Theorem 9, Theorem 10) | [`BasicProperties.lean`](Papers/arxiv_2104_14172/BasicProperties.lean) | `lem_colUnion_bell`, `lem_colUnion_twoBell`, `thm_crossProductAvCol`, `thm_crossProductAvCol_of_one_le`, `thm_pro_avcolInfSum` |
+| Sec. 4 (Proposition 11, Proposition 12, Proposition 13, Proposition 14) | [`BasicProperties.lean`](Papers/arxiv_2104_14172/BasicProperties.lean) | `prop_avcol_empty_graph`, `prop_avcol_tree_sum_empty`, `prop_avcol_cycle_sum_empty`, `prop_KnpK1`, `prop_totColFibo`, `prop_avcol_compl_cycleGraph_lucasV` |
+| Sec. 2 / Sec. 5.1 ($L_1, L_2, L_3$, chain, Conjectures 15–17, remarks) | [`Conjectures.lean`](Papers/arxiv_2104_14172/Conjectures.lean) | `lowerBoundEmpty`, `lowerBoundClique`, `lowerBoundStar`, `lowerBoundEmpty_le_min_le_max`, `ConjChi`, `ConjDelta`, `ConjEmpty`, `conjEmpty_of_conjChi`, `conjEmpty_of_conjDelta`, `isTriangulated_iff_isChordal` |
+| Sec. 5.1 (Theorem 18 + witnesses) | [`Chordal.lean`](Papers/arxiv_2104_14172/Chordal.lean) | `IsChordal.conjChiFor`, `IsChordal.conjDeltaFor`, `IsChordal.conjEmptyFor`, `IsTriangulated.conjChiFor`, `IsTriangulated.conjDeltaFor`, `IsTriangulated.conjEmptyFor`, `diamondGraph_conjWitness` |
+| Sec. 5.2 (Lemma 20, Lemma 21, Lemma 22, Lemma 23, Lemma 24, Corollary 25) | [`OddCycleExpansions.lean`](Papers/arxiv_2104_14172/OddCycleExpansions.lean) | `lem_12`, `lem_12_le`, `prop_ncolkPath_add`, `prop_ncolkCn3`, `cor_ncolkC3K1`, `cor_avcolPi_add_Cn`, `cor_avcolC3Cx` |
+| Sec. 5.2 (Theorem 19, Theorem 26, Theorem 27, unified $\Delta \le 2$) | [`BoundedDegree.lean`](Papers/arxiv_2104_14172/BoundedDegree.lean) | `maxDegree_eq_zero_conj`, `thm_lb_delta1`, `thm_lb_delta2a`, `thm_lb_delta2b`, `conjChiFor_of_maxDegree_le_two`, `conjDeltaFor_of_maxDegree_le_two`, `conjEmptyFor_of_maxDegree_le_two` |
+| Compiled-source discrepancies & counterexamples | [`Errata.lean`](Papers/arxiv_2104_14172/Errata.lean) | `erratum_lem_AddNode_counterexample`, `erratum_lem12_empty_four_counterexample`, `erratum_lem12_bell_direction_counterexample`, `erratum_cor_ncolkC3K1_counterexample`, `erratum_chordal_delta_clique_counterexample` |
+
+## Formalization Notes
+
+Four minor repairable statement and proof discrepancies in the compiled source `avcolLB.tex` (`arXiv:2104.14172v1`, DOI `10.1016/j.dam.2022.08.011`) were identified during formalization. Each is accompanied by a compiling standard-Lean-axioms counterexample on genuine `SimpleGraph` carriers in [`Errata.lean`](Papers/arxiv_2104_14172/Errata.lean) together with a sharp repaired statement and full proofs of all downstream results:
+
+1. **Lower summation limit in Lemma 3 (`avcolLB.tex:384`, `arXiv:2104.14172v1`)**: The second identity states $\mathcal{T}(G) = \mathcal{T}(G - v) + \sum_{k=1}^{n-1} \sum_{i=0}^{|N(v)|} (k(k - i) + 1)\,S_{N(v), i}(G - v, k)$ for any graph $G$ of order $n$ and vertex $v$. When $n = 1$ ($G \simeq K_1$), $G - v$ has order $0$, so $\mathcal{T}(G) = 1$, $\mathcal{T}(G - v) = 0$, and the $k = 1 \dots 0$ sum is empty ($0 \ne 1$); reindexing at line 402 omits the $k = 0$ term $S_{\emptyset, 0}(\overline{K_0}, 0) = 1$. Counterexample: `Papers.arxiv_2104_14172.erratum_lem_AddNode_counterexample` (and `lem_AddNode_twoBell_one_counterexample`). Repair: summing from $k = 0$ holds unconditionally for all $n \ge 1$ (`Papers.arxiv_2104_14172.lem_AddNode_twoBell`, verified at $n = 1$ by `erratum_lem_AddNode_repaired_fin_one`), while summing from $k = 1$ holds for $n \ge 2$ (`Papers.arxiv_2104_14172.lem_AddNode_twoBell_of_two_le`).
+2. **Boundary case and $\mathcal{B}$-inequality direction in Lemma 20 and downstream edge-removal steps (`avcolLB.tex:776–780, 904, 919`, `arXiv:2104.14172v1`)**:
+   - Lemma 20 states $\mathcal{A}(G \cup C_n) > \mathcal{A}(G \cup P_n)$ for all $n \ge 3$ and all graphs $G$. When $G = \overline{K_0}$ (empty vertex set) and $n = 4$, both $C_4$ and $P_4$ have $\mathcal{A}(C_4) = 12/4 = 3 = 15/5 = \mathcal{A}(P_4)$, so strict inequality fails (`Papers.arxiv_2104_14172.erratum_lem12_empty_four_counterexample`). Likewise, in Theorem 26 and Theorem 27 (lines 904, 919), removing an edge of $C_4$ ($\Delta(C_4) = 2$) produces $P_4$ with constant $\mathcal{A} = 3$ (`Papers.arxiv_2104_14172.erratum_delta2_cycle4_edge_deletion_witness`), though both main theorems remain valid as stated because subsequent simplicial-edge removals strictly decrease $\mathcal{A}$.
+   - In the proof of Lemma 20 (line 780), the intermediate inequality $\mathcal{B}(G \cup C_n) > \mathcal{B}(G \cup P_n)$ is reversed: adding an edge strictly decreases $\mathcal{B}$, so $\mathcal{B}(G \cup C_n) < \mathcal{B}(G \cup P_n)$ holds for all finite $G$ and $n \ge 3$ (`Papers.arxiv_2104_14172.erratum_lem12_bell_direction_counterexample`, repaired by `Papers.arxiv_2104_14172.repaired_lem12_bell_lt`).
+   - Repair: strict inequality $\mathcal{A}(G \cup P_n) < \mathcal{A}(G \cup C_n)$ holds whenever `Nonempty V ∨ n ≠ 4` (`Papers.arxiv_2104_14172.lem_12`), weak inequality `≤` holds unconditionally (`Papers.arxiv_2104_14172.lem_12_le`), and Theorems 26 and 27 are proved in full (`Papers.arxiv_2104_14172.thm_lb_delta2a`, `Papers.arxiv_2104_14172.thm_lb_delta2b`).
+3. **Coefficient formula $\alpha_i$ in Lemma 23 and Corollary 25 (`avcolLB.tex:835–842, 885–886`, `arXiv:2104.14172v1`)**: Reindexing the even and odd subsums at lines 857–859 shifts the lower binomial index by $1$ and swaps the parity of the $-1$ offset, giving $\alpha_i = \binom{x - 3}{i} - 1$ for even $i$ and $\binom{x - 3}{i}$ for odd $i$ (`Papers.arxiv_2104_14172.paperAlpha`). Under this formula $\alpha_0 = 0$ for every $x$ (`Papers.arxiv_2104_14172.erratum_cor_avcolC3Cx_alpha_zero`), falsifying Lemma 23 at $(n, x, k) = (5, 5, 3)$ ($9 \ne 5$, `Papers.arxiv_2104_14172.erratum_cor_ncolkC3K1_counterexample`) and violating the strict positivity hypothesis of Theorem 10 at line 889. Repair: $\alpha_i = \binom{x - 3}{i + 1}$ for even $i$ and $\binom{x - 3}{i + 1} - 1$ for odd $i$ (`SimpleGraph.tailTriangleDiffCoeff`), which satisfies $\alpha_i \ge 1$ for all $0 \le i \le x - 5$ and restores both `Papers.arxiv_2104_14172.cor_ncolkC3K1` (checked at $(5, 5, 3)$ in `erratum_cor_ncolkC3K1_repaired_five`) and `Papers.arxiv_2104_14172.cor_avcolC3Cx`.
+4. **Non-clique parenthetical in the chordal $\Delta(G)$ proof of Theorem 18 (`avcolLB.tex:739`, `arXiv:2104.14172v1`)**: When $N_2(v) \cup \overline{N}_2(v) \neq \emptyset$, line 739 states that $G[N_2(v) \cup \overline{N}_2(v) \cup \{v\}]$ contains a simplicial vertex $w \neq v$ "(since it is also a triangulated graph which is not a clique)". Whenever $G = K_n$ ($n \ge 3$), that induced subgraph is $K_n$ itself (a clique), witnessed on $K_3$ by `Papers.arxiv_2104_14172.erratum_chordal_delta_clique_counterexample`. Repair: if the induced subgraph is a clique then any $w \in N_2(v) \cup \overline{N}_2(v)$ is immediately simplicial with $w \neq v$, while otherwise Dirac's theorem supplies two non-adjacent simplicial vertices; the theorem holds without modification (`Papers.arxiv_2104_14172.IsChordal.conjDeltaFor`, `Papers.arxiv_2104_14172.IsTriangulated.conjDeltaFor`).

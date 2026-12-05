@@ -1,0 +1,88 @@
+# Intersections of Various Spectra of Operator Matrices (`arXiv:2108.12310v1`)
+
+Lean 4 formalization of Nikola Sarajlija, *"Intersections of various spectra of operator matrices"* (`arXiv:2108.12310v1`, `math.FA`, August 2021).
+
+## Formalization Notes
+
+The notes below record mathematical discrepancies found in Nikola Sarajlija, *"Intersections of various spectra of operator matrices"* (`arXiv:2108.12310v1`, `main.tex`), together with machine-checked counterexamples in `Papers/arxiv_2108_12310/ErrataCounterexamples.lean` and `Papers/arxiv_2108_12310/Erratum4Counterexample.lean`, and the amended formulations proved in the main modules.
+
+---
+
+### 1. Unshifted ($\lambda = 0$ only) Complements and Embedding Hypotheses in Sections 3 and 4
+
+- **Source location**: `arXiv:2108.12310v1`, `main.tex`, Section 3 (Theorems 3.1, 3.3, 3.5, 3.7 and Corollaries 3.2, 3.4, 3.6, 3.8, lines 250–254, 417–420, 432–436, 448–451, 466–470, 539–542, 558–561, 576–579) and Section 4 (Theorems 4.1, 4.3, 4.5, 4.7 and Corollaries 4.2, 4.4, 4.6, 4.8, lines 647–651, 787–791, 806–811, 824–829, 844–847, 863–866, 880–884, 898–902).
+- **Note**: Every theorem and corollary in Sections 3 and 4 states the complements condition (or regularity) of $D_i$ and the kernel/range embedding relations ($\mathcal{N}(D_k) \preceq X_j/\mathcal{R}(D_j)$, $\mathcal{N}(D_k) \preceq_s X_j/\mathcal{R}(D_j)$, $\mathcal{N}(D_k) \prec X_j/\mathcal{R}(D_j)$, $\mathcal{N}(D_k) \cong X_j/\mathcal{R}(D_j)\ (\mathrm{u.f.d.s.})$, and their duals) only for the unshifted operators $D_i$ (at $\lambda = 0$), while concluding set equalities over all $\lambda \in \mathbb{C}$ by reducing to $\lambda = 0$ via *"Without loss of generality, we only prove the case when $\lambda = 0$ in what follows"* (lines 328, 483, 709). Because shifting $D_i \mapsto D_i - \lambda I$ alters $\mathcal{N}(D_i - \lambda I)$ and $\mathcal{R}(D_i - \lambda I)$, conditions assumed only at $\lambda = 0$ need not hold at $\lambda \neq 0$. (In Section 4, the essential-embedding and infinite-deficiency/infinite-nullity conditions likewise apply on the non-Fredholm locus where the target space is infinite-dimensional or at least one diagonal block has infinite deficiency/nullity, so that regular/Fredholm $\mu$ are not excluded.)
+- **Counterexample (`ErrataCounterexamples.lean`)**: Let $n = 2$, $X_0 = \ell^2(\mathbb{N} \times \mathbb{N})$, $X_1 = \ell^2(\mathbb{R})$ (using `Fin 2` indexing), $D_0 = 2I + V \in \mathcal{B}(X_0)$ where $V$ is the infinite-multiplicity unilateral shift (`ContinuousLinearMap.lpDoubleShift`, $\|V\| = 1$), and $D_1 = 2I \in \mathcal{B}(X_1)$.
+  - At $\lambda = 0$, $D_0$ and $D_1$ are invertible (hence regular and satisfying the complements condition), and $\mathcal{N}(D_1) = \{0\}$ and $X_0/\mathcal{R}(D_0) = \{0\}$ satisfy all embedding relations ($\preceq$, $\preceq_s$, $\cong\ \mathrm{u.f.d.s.}$).
+  - At $\lambda = 2$, $D_0 - 2I = V$ is left Fredholm with $\alpha(V) = 0$ and $\beta(V) = \infty$, while $D_1 - 2I = 0$ on the non-separable space $X_1 = \ell^2(\mathbb{R})$. Thus $2 \notin \sigma_{le}(D_0) \cup \Delta_2$ (the right-hand side of Theorem 3.1 and Corollary 3.2), whereas for every $A = (A_{01}) \in \mathcal{B}_2$, $A_{01} : \ell^2(\mathbb{R}) \to \ell^2(\mathbb{N} \times \mathbb{N})$ cannot be injective, so $\alpha(T_2^d(A) - 2I) = \infty$ and $2 \in \bigcap_{A \in \mathcal{B}_2} \sigma_{le}(T_2^d(A))$.
+- **Formalization**: Quantify the complements/regularity and embedding hypotheses over all $\mu \in \mathbb{C}$ (applied to $D_i - \mu I$, restricted in Section 4 to the relevant infinite-deficiency/infinite-nullity locus), as formalized in `EssentialPerturbations.lean`, `EssentialIsoAndUnion.lean`, and `WeylPerturbations.lean`.
+
+---
+
+### 2. Omitted $\Delta_{n+1}$ Term in Corollary 4.6
+
+- **Source location**: `arXiv:2108.12310v1`, `main.tex`, Section 4, Corollary 4.6 (lines 862–878).
+- **Note**: Theorem 4.5 (lines 843–858) states
+  $$\bigcap_{A \in \mathcal{B}_n} \sigma_{rw}(T_n^d(A)) = \sigma_{re}(D_n) \cup \left(\bigcup_{k=1}^{n-1} \Delta_k\right) \cup \Delta_{n+1},$$
+  where $\Delta_{n+1} = \{\lambda \in \mathbb{C} : \sum_{s=1}^n \alpha(D_s - \lambda) < \sum_{s=1}^n \beta(D_s - \lambda)\}$. Corollary 4.6 defines $\Delta_{n+1}$ identically on lines 875–877, but omits $\cup \Delta_{n+1}$ from the displayed formula on line 869:
+  $$\bigcap_{A \in \mathcal{B}_n} \sigma_{rw}(T_n^d(A)) = \sigma_{re}(D_n) \cup \left(\bigcup_{k=1}^{n-1} \Delta_k\right).$$
+- **Counterexample (`ErrataCounterexamples.lean`)**: Let $n = 2$, $X_0 = \ell^2(\mathbb{N})$, $X_1 = \mathbb{C} \times \ell^2(\mathbb{N} \times \mathbb{N})$, $D_0 = 2I + V_1$ (where $V_1$ is the unilateral right shift on $\ell^2(\mathbb{N})$, so $\|V_1\| = 1$, $\alpha(V_1) = 0$, $\beta(V_1) = 1$), and $D_1(c, f) = (2c, 0)$. At $\lambda = 0$, $D_0$ and $D_1$ are regular and $X_0/\mathcal{R}(D_0) = \{0\} \prec \mathcal{N}(D_1) \cong \ell^2(\mathbb{N} \times \mathbb{N})$. At $\lambda = 2$, both $D_0 - 2I$ and $D_1 - 2I$ are Fredholm ($\alpha(D_0 - 2I) = 0, \beta(D_0 - 2I) = 1$, $\alpha(D_1 - 2I) = 1, \beta(D_1 - 2I) = 1$), so $2 \notin \sigma_{re}(D_1) \cup \Delta_1$; however $\sum_{s=0}^1 \alpha(D_s - 2I) = 1 < 2 = \sum_{s=0}^1 \beta(D_s - 2I)$, so $2 \in \Delta_3 \subseteq \bigcap_{A \in \mathcal{B}_2} \sigma_{rw}(T_2^d(A))$.
+- **Formalization**: Include $\cup \Delta_{n+1}$ in the conclusion of Corollary 4.6 (`rightWeylSpectrum_iInter_upperTriangularOp_of_isRelativelyRegular` in `Papers/arxiv_2108_12310/WeylPerturbations.lean`).
+
+---
+
+### 3. Omitted Banach-Space Embedding Hypotheses in Subsections 3.1 and 4.1
+
+- **Source location**: `arXiv:2108.12310v1`, `main.tex`, Subsection 3.1 (Corollaries 3.9, 3.10, 3.11, lines 595–635) and Subsection 4.1 (Corollaries 4.9, 4.10, lines 917–955).
+- **Note**: Subsections 3.1 and 4.1 state that Corollaries 4, 8, and 12 of Wu–Huang (2020) and Corollaries 3.3 and 3.8 of Wu–Huang (2018) carry over to arbitrary Banach spaces solely by assuming that every $D_i$ satisfies the complements condition, omitting the Banach-space embedding conditions ($\mathcal{N}(D_k - \lambda) \preceq X_j/\mathcal{R}(D_j - \lambda)$, $\mathcal{N}(D_k - \lambda) \preceq_s X_j/\mathcal{R}(D_j - \lambda)$, $\mathcal{N}(D_k - \lambda) \prec X_j/\mathcal{R}(D_j - \lambda)$, and their duals) that replace separability in Sections 3 and 4.
+- **Counterexample (`ErrataCounterexamples.lean`)**: Let $n = 2$, $X_0 = \ell^2(\mathbb{N} \times \mathbb{N})$ (separable), $X_1 = \ell^2(\mathbb{R})$ (non-separable), $D_0 = V$ (`lpDoubleShift`, an isometry with $\alpha(V) = 0$ and $\beta(V) = \infty$), and $D_1 = 0$. Both $D_0$ and $D_1$ are regular (and hence satisfy the complements condition) at $\lambda = 0$, as required by the printed hypothesis of Corollary 3.9. By Lemma 2.11(i), $\sigma_{le}(D_0) \subseteq \sigma_{le}(T_2^d(A)) \subseteq \sigma_{le}(D_0) \cup \sigma_{le}(D_1)$ for every $A \in \mathcal{B}_2$, and $\sigma_{le}(D_1) = \{0\}$. Moreover, for every $A = (A_{01}) \in \mathcal{B}_2$, any bounded operator $A_{01} : \ell^2(\mathbb{R}) \to \ell^2(\mathbb{N} \times \mathbb{N})$ has infinite-dimensional kernel (as $\ell^2(\mathbb{R})$ is non-separable while $\ell^2(\mathbb{N} \times \mathbb{N})$ is separable), so $\alpha(T_2^d(A)) = \infty$ and $0 \in \sigma_{le}(T_2^d(A))$. Hence $\sigma_{le}(T_2^d(A)) = \sigma_{le}(D_0) \cup \sigma_{le}(D_1)$ holds for every $A \in \mathcal{B}_2$, even though $0 \in \sigma_{le}(D_1) \setminus \sigma_{le}(D_0)$ with $\beta(D_0) = \infty$ violates the printed necessity condition of Corollary 3.9 (`erratum3_union_without_embedding_counterexample`).
+- **Formalization**: Include the uniform-in-$\lambda$ Banach-space embedding hypotheses from Theorems 3.1, 3.3, 3.5, 4.1, and 4.5 in Corollaries 3.9–3.11 (`EssentialIsoAndUnion.lean`) and Corollaries 4.9–4.10 (`WeylUnion.lean`).
+
+---
+
+### 4. Quantifier Order in Strong Embedding (Definition 2.6 and Theorem 3.5)
+
+- **Source location**: `arXiv:2108.12310v1`, `main.tex`, Section 2, Definition 2.6 (lines 191–195), and Section 3, Theorem 3.5 (lines 464–477).
+- **Note**: Definition 2.6 states that $X \preceq_s Y$ ($X$ can be strongly embedded in $Y$) if and only if (a) $X \preceq Y$ (there exists a left-invertible $J_0 \in \mathcal{B}(X, Y)$) and (b) there exists $J_1 \in \mathcal{B}(X, Y)$ such that $\dim(Y/\mathcal{R}(J_1)) < \infty$, without requiring a single left-invertible operator $J \in \mathcal{B}(X, Y)$ with finite-codimensional range. While both formulations coincide on Hilbert spaces and in Remark 2.7, on general Banach spaces the split-quantifier predicate (`IsWeaklyStronglyEmbedded`) is strictly weaker and does not suffice for Theorem 3.5.
+- **Counterexample (`Erratum4Counterexample.lean`)**: On $X = \ell^1(\mathbb{N})$ and $Y = \ell^1(\mathbb{N}) \times \ell^2(\mathbb{N})$, the first-coordinate inclusion $f \mapsto (f, 0)$ is left-invertible, while combining even-index extraction $\ell^1(\mathbb{N}) \to \ell^1(\mathbb{N})$ with odd-index extraction followed by a bounded surjection $\ell^1(\mathbb{N}) \twoheadrightarrow \ell^2(\mathbb{N})$ produces a surjective bounded operator $J_1 : X \twoheadrightarrow Y$ with $Y/\mathcal{R}(J_1) = \{0\}$; hence `IsWeaklyStronglyEmbedded X Y` holds (`erratum4_weakly_vs_strongly_embedded`). However, no single left-invertible $J \in \mathcal{B}(X, Y)$ can have finite-codimensional range (as $J$ would then be Fredholm, contradicting the total incomparability of $\ell^1(\mathbb{N})$ and $\ell^2(\mathbb{N})$). Setting $X_0 = \ell^1(\mathbb{N}) \times \ell^2(\mathbb{N})$, $X_1 = \ell^1(\mathbb{N})$, $D_0(f, g) = (\mathrm{evenEmbed}_1 f, \mathrm{evenEmbed}_2 g)$, and $D_1 f = \mathrm{evenExtract}_1 f$, both $D_0$ and $D_1$ are regular at $\lambda = 0$, `IsWeaklyStronglyEmbedded` holds for $\mathcal{N}(D_1) \preceq_{ws} X_0/\mathcal{R}(D_0)$, and $0$ lies outside the right-hand side of Theorem 3.5, yet $0 \in \sigma_e(T_2^d(A))$ for every $A \in \mathcal{B}_2$ (`erratum4_thm35_weakly_strongly_counterexample`).
+- **Formalization**: Formalize $X \preceq_s Y$ (`IsStronglyEmbedded X Y`) as the existence of a single left-invertible operator $J \in \mathcal{B}(X, Y)$ with $\dim(Y/\mathcal{R}(J)) < \infty$ (while retaining `IsWeaklyStronglyEmbedded` in `Defs.lean` for comparison).
+
+## Source & Attribution
+
+- **Title**: *Intersections of various spectra of operator matrices*
+- **Author(s)**: Nikola Sarajlija
+- **Copyright**: Copyright © 2021 Nikola Sarajlija (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2108.12310 (`arXiv:2108.12310v1`); arXiv math.FA (2021)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview & Scope
+
+This formalization covers all definitions, preliminary lemmas, perturbation theorems, and spectral-union corollaries in Sections 2, 3, and 4 of `arXiv:2108.12310v1` for $n \times n$ upper triangular operator matrices
+
+$$T_n^d(A) = \begin{bmatrix} D_1 & A_{12} & \cdots & A_{1n} \\ 0 & D_2 & \cdots & A_{2n} \\ \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \cdots & D_n \end{bmatrix} \in \mathcal{B}\!\left(\bigoplus_{i=1}^n X_i\right)$$
+
+acting on finite direct sums of arbitrary complex Banach spaces $X_1, \dots, X_n$ (using 0-indexed `Fin n` coordinates in Lean), proven completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
+
+Where `arXiv:2108.12310v1` states spectral characterizations over all $\lambda \in \mathbb{C}$ under hypotheses written only at $\lambda = 0$, omits $\Delta_{n+1}$ in Corollary 4.6, omits the Banach-space embedding conditions in Subsections 3.1 and 4.1, or splits the quantifiers in Definition 2.6, the main theorems are formalized with the sharp corrected hypotheses and conclusions, and counterexamples to the literal unshifted/omitted/split-quantifier statements are proved in `Papers/arxiv_2108_12310/ErrataCounterexamples.lean` and `Papers/arxiv_2108_12310/Erratum4Counterexample.lean` (see `## Formalization Notes`).
+
+## Module Map
+
+All declarations live in `namespace Papers.arxiv_2108_12310` and are re-exported by `Papers/arxiv_2108_12310.lean`.
+
+| Module | Paper Section | Key Formalized Results |
+|:--- |:--- |:--- |
+| `Papers/arxiv_2108_12310/Defs.lean` | §2 (Defs. 2.2, 2.4, 2.6, 2.8) | `IsLeftFredholm`, `IsRightFredholm`, `IsLeftWeyl`, `IsRightWeyl`; `leftSpectrum`, `rightSpectrum`, `leftEssentialSpectrum`, `rightEssentialSpectrum`, `leftWeylSpectrum`, `rightWeylSpectrum`; `IsEmbedded` ($\preceq$), `IsEssentiallyEmbedded` ($\prec$), `IsStronglyEmbedded` ($\preceq_s$), `IsWeaklyStronglyEmbedded`, `IsIsoUpToFiniteDim` ($\cong\ \mathrm{u.f.d.s.}$), `SatisfiesComplementsCond`, `IsRelativelyRegular`; `UpperTriangularTuple`, `upperTriangularOp` ($T_n^d(A)$). |
+| `Papers/arxiv_2108_12310/Preliminaries.lean` | §2 (Lem. 2.1, Rem. 2.7, Thm. 2.9) | Characterizations of $\mathcal{G}_l$, $\mathcal{G}_r$, `IsEmbedded`, `IsRelativelyRegular ↔ SatisfiesComplementsCond` (Theorem 2.9), `isStronglyEmbedded_or_of_isIsoUpToFiniteDim` (Remark 2.7), Banach dual relations for nullity, deficiency, extended index, and left/right Weylness (Lemma 2.1), and dual triangular reversal `dualUpperTriangularTuple`. |
+| `Papers/arxiv_2108_12310/MatrixLemmas.lean` | §2 (Lems. 2.10, 2.12, 2.13) | `forall_denseRange_upperTriangularOp_iff` (Lemma 2.10), `isClosed_range_add_iff_of_hasFiniteRange` (Lemma 2.12), `isClosed_range_snd_of_isClosed_range_upperTriangular` (Lemma 2.13), and $2 \times 2$ block diagonalization `upperTriangular2_eq_comp`. |
+| `Papers/arxiv_2108_12310/InductiveSpectral.lean` | §2 (Lem. 2.11) | Induction on $n$, `leftEssentialSpectrum_subset_iUnion`, `rightEssentialSpectrum_subset_iUnion`, `leftWeylSpectrum_subset_iUnion`, `rightWeylSpectrum_subset_iUnion` (Lemma 2.11), and Fredholm index additivity `isFredholm_upperTriangularOp_and_index_eq_sum`. |
+| `Papers/arxiv_2108_12310/BlockLowerBounds.lean` | §3–§4 (Lower bounds) | Upper-triangular reductions for the lower bounds in Theorems 3.1, 3.3, 3.5, 4.1, and 4.5 (`mem_leftEssentialSpectrum_upperTriangularOp_of_not_isClosed_range`, `mem_leftEssentialSpectrum_upperTriangularOp_of_cofg_and_infinite_nullity`, `mem_leftWeylSpectrum_upperTriangularOp_of_sum_deficiency_lt_sum_nullity`). |
+| `Papers/arxiv_2108_12310/BlockBuilders.lean` | §3–§4 (Perturbation builders) | Constructive off-diagonal perturbations `exists_isLeftFredholm_chain` (superdiagonal chain for left essential / left Weyl spectra) and `exists_isFredholm_chain_and_col` (superdiagonal plus column-$k$ perturbation with column shear $\Psi$ for essential spectrum). |
+| `Papers/arxiv_2108_12310/EssentialPerturbations.lean` | §3 (Thms. 3.1, 3.3, 3.5; Cors. 3.2, 3.4, 3.6) | Perturbations of $\sigma_{le}(T_n^d(A))$ (`leftEssentialSpectrum_iInter_upperTriangularOp`), $\sigma_{re}(T_n^d(A))$ (`rightEssentialSpectrum_iInter_upperTriangularOp`), and $\sigma_e(T_n^d(A))$ (`essentialSpectrum_iInter_upperTriangularOp`) and their regular-operator corollaries. |
+| `Papers/arxiv_2108_12310/EssentialIsoAndUnion.lean` | §3 & §3.1 (Thm. 3.7; Cors. 3.8–3.11) | Essential spectrum under isomorphism up to finite-dimensional subspaces (`essentialSpectrum_iInter_upperTriangularOp_of_isIsoUpToFiniteDim`, Theorem 3.7 & Corollary 3.8) and necessary/sufficient conditions for $\sigma_*(T_n^d(A)) = \bigcup_k \sigma_*(D_k)$ for $\sigma_* \in \{\sigma_{le}, \sigma_{re}, \sigma_e\}$ (Corollaries 3.9–3.11). |
+| `Papers/arxiv_2108_12310/WeylPerturbations.lean` | §4 (Thms. 4.1, 4.3, 4.5, 4.7; Cors. 4.2, 4.4, 4.6, 4.8) | Perturbations of $\sigma_{lw}(T_n^d(A))$ (`leftWeylSpectrum_iInter_upperTriangularOp`, `leftWeylSpectrum_iInter_upperTriangularOp_of_isEmbedded_and_infinite_deficiency`) and $\sigma_{rw}(T_n^d(A))$ (`rightWeylSpectrum_iInter_upperTriangularOp`, `rightWeylSpectrum_iInter_upperTriangularOp_of_isEmbedded_and_infinite_nullity`) and their regular-operator corollaries. |
+| `Papers/arxiv_2108_12310/WeylUnion.lean` | §4.1 (Cors. 4.9, 4.10) | Necessary and sufficient conditions for $\sigma_{lw}(T_n^d(A)) = \bigcup_k \sigma_{lw}(D_k)$ (`forall_leftWeylSpectrum_upperTriangularOp_eq_iUnion_iff`) and $\sigma_{rw}(T_n^d(A)) = \bigcup_k \sigma_{rw}(D_k)$ (`forall_rightWeylSpectrum_upperTriangularOp_eq_iUnion_iff`). |
+| `Papers/arxiv_2108_12310/ErrataCounterexamples.lean` | §3–§4 (Formalization notes 1–3) | Machine-checked counterexamples on concrete Banach/Hilbert spaces (`ℂ`, $\ell^2(\mathbb{N})$, $\ell^2(\mathbb{N} \times \mathbb{N})$, $\ell^2(\mathbb{R})$) demonstrating Formalization notes 1–3. |
+| `Papers/arxiv_2108_12310/Erratum4Counterexample.lean` | §2–§3 (Note 4) | Machine-checked counterexamples on $\ell^1(\mathbb{N})$ and $\ell^1(\mathbb{N}) \times \ell^2(\mathbb{N})$ demonstrating that `IsWeaklyStronglyEmbedded` does not imply `IsStronglyEmbedded` and fails in Theorem 3.5. |
+| `Papers/arxiv_2108_12310/NonvacuityWitnesses.lean` | §3–§4 (Joint witnesses) | Infinite-dimensional Hilbert-space witnesses (`nonvacuity_section3_joint_witness`, `nonvacuity_section4_same_space_witness`, `nonvacuity_leftWeyl_joint_witness`, `nonvacuity_rightWeyl_joint_witness`) verifying joint satisfiability of all main hypotheses. |

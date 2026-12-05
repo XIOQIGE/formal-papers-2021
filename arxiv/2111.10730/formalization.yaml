@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2111.10730"
+  description: "Lean 4 formalization of \"Two Flows Kowalevski Top as the Full Genus Two Jacobi's Inversion Problem and Sp(4,$\\mathbb{R}$) Lie Group Structure\" (arXiv:2111.10730)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Two Flows Kowalevski Top as the Full Genus Two Jacobi's Inversion Problem and Sp(4,$\\mathbb{R}$) Lie Group Structure"
+    authors:
+      - "Masahito Hayashi"
+      - "Kazuyasu Shigemoto"
+      - "Takuya Tsukioka"
+    id: "https://arxiv.org/abs/2111.10730"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2111.10730"
+    source_category: "arxiv"
+    arxiv: "2111.10730"
+    arxiv_version: "v1"
+    submitted_date: "2021-11-18"
+    updated_date: "2022-02-11"
+    doi: "10.1088/2399-6528/ac5161"
+    venue: "J. Phys. Commun. 6(2022)025006"
+
+classification:
+  arxiv:
+    - "nlin.SI"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2111.05616"
+  description: "Lean 4 formalization of \"On Non-Hermitian Positive (Semi)Definite Linear Algebraic Systems Arising from Dissipative Hamiltonian DAEs\" (arXiv:2111.05616)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On Non-Hermitian Positive (Semi)Definite Linear Algebraic Systems Arising from Dissipative Hamiltonian DAEs"
+    authors:
+      - "Candan Güdücü"
+      - "Jörg Liesen"
+      - "Volker Mehrmann"
+      - "Daniel B. Szyld"
+    id: "https://arxiv.org/abs/2111.05616"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2111.05616"
+    source_category: "arxiv"
+    arxiv: "2111.05616"
+    arxiv_version: "v3"
+    updated_date: "2022-08-04"
+    doi: "10.1137/21m1458594"
+    venue: "arXiv math.NA"
+    note: "source_tarball_sha256=d7fc289a4916a8b453858a101d80a1e1e92305659da930ffd4d470f07c9a5784"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

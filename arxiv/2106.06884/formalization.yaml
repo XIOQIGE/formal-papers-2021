@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2106.06884"
+  description: "Lean 4 formalization of \"Stereographic Geometry of Coherence and Which-path Information\" (arXiv:2106.06884)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Stereographic Geometry of Coherence and Which-path Information"
+    authors:
+      - "Yusef Maleki"
+    id: "https://arxiv.org/abs/2106.06884"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2106.06884"
+    source_category: "arxiv"
+    arxiv: "2106.06884"
+    arxiv_version: "v1"
+    submitted_date: "2021-06-12"
+    doi: "10.1364/OL.44.005513"
+    venue: "Optics Letters, 44, 5513-5516 (2019)"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Three Case-1 typographical and sign discrepancies in main.tex (main.tex:222 second-subsystem visibility index; main.tex:268 Eq. (13) Pauli-Y coordinate sign; main.tex:271,274 Eqs. (14)-(15) swapped Im/Re spin-flip coordinates) are documented with normalized unit-sphere counterexamples and sharp repairs in Papers/arxiv-2106.06884/README.md (## Formalization Notes) and Papers/arxiv-2106.06884/Errata.lean."
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.«arxiv-2103.03540»"
+  description: "Lean 4 formalization of Seong-Joon Park, Yongwoo Lee, and Jong-Seon No, \"Iterative DNA Coding Scheme With GC Balance and Run-Length Constraints Using a Greedy Algorithm\" (arXiv:2103.03540v1), covering Definitions 1-3, Lemma 1, Theorems 1-2, Equations (1)-(5), Algorithm 1, Section III-D unique decoding, and Tables 1-6 under standard Lean axioms."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Iterative DNA Coding Scheme With GC Balance and Run-Length Constraints Using a Greedy Algorithm"
+    authors:
+      - "Seong-Joon Park"
+      - "Yongwoo Lee"
+      - "Jong-Seon No"
+    id: "arXiv:2103.03540v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2103.03540"
+    source_category: "arxiv"
+    arxiv: "2103.03540"
+    arxiv_version: "v1"
+    submitted_date: "2021-03-05"
+    updated_date: "2021-08-01"
+    doi: "10.23919/JCN.2022.000008"
+    venue: "J. Commun. Netw., vol. 24, issue 3, Jun. 2022"
+    note: "DOI: https://doi.org/10.23919/JCN.2022.000008; J. Commun. Netw., vol. 24, issue 3, Jun. 2022. Adapted under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode) without warranties or author endorsement."
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "eess.SP"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "complete"
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.«arxiv-2103.03540».satisfiesMaxRunLength_concatBlocks_of_mem_runLengthBlockSet"
+      file: "Papers/arxiv-2103.03540/Preliminaries.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2103.03540».exists_block_set_card_ge_three_mul_four_pow_satisfiesMaxRunLength"
+      file: "Papers/arxiv-2103.03540/Preliminaries.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2103.03540».idealInfoDensity_eq"
+      file: "Papers/arxiv-2103.03540/GreedyMapping.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2103.03540».proposedAvgBitError_lt_randomAvgBitError"
+      file: "Papers/arxiv-2103.03540/BitErrorAnalysis.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2103.03540».decodeSeededDNA11_iterativeEncode11"
+      file: "Papers/arxiv-2103.03540/IterativeEncoding.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2103.03540».thm_randomization_gc_balance_200"
+      file: "Papers/arxiv-2103.03540/Theorem2AndTables.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2103.03540».thm_randomization_gc_balance_200_prob"
+      file: "Papers/arxiv-2103.03540/Theorem2AndTables.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "dual-pass reviewer"

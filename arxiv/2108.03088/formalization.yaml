@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2108_03088"
+  description: "Lean 4 formalization of \"The Differential Spectrum of the Power Mapping x^{p^n-3}\" (arXiv:2108.03088v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Differential Spectrum of the Power Mapping x^{p^n-3}"
+    authors:
+      - "Haode Yan"
+      - "Yongbo Xia"
+      - "Chunlei Li"
+      - "Tor Helleseth"
+      - "Maosheng Xiong"
+      - "Jinquan Luo"
+    id: "arxiv:2108.03088"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2108.03088"
+    source_category: "arxiv"
+    arxiv: "2108.03088"
+    arxiv_version: "v1"
+    doi: "10.1109/tit.2022.3162334"
+    venue: "IEEE Transactions on Information Theory"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes): three boundary/quantifier clarifications at (p, n) = (3, 1), fixed-b scope in Lemma 10, and (p, n) = (7, 1) in Corollary 18."
+
+review:
+  status: "agent-reviewed"

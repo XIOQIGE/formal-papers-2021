@@ -1,0 +1,966 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Yoël Perreau, "On the embeddability of
+   countably branching bundle graphs into dual spaces", arXiv:2104.10494,
+   https://arxiv.org/abs/2104.10494. Original paper copyright (c) 2021 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import PaperLib.Analysis.BanachLocalTheory.AsymptoticConvexity
+public import PaperLib.Analysis.BanachLocalTheory.BundleGraphEmbedding
+public import PaperLib.Analysis.BanachLocalTheory.SzlenkIndex
+public import PaperLib.Combinatorics.SimpleGraph.BundleGraph
+public import PaperLib.Dynamics.FixedPoints.KuratowskiMeasure
+public import Mathlib.Analysis.Normed.Lp.PiLp
+
+import Mathlib.Data.Nat.Nth
+
+/-!
+# Core Definitions (`arXiv:2104.10494v1`)
+
+Core definitions for Yoël Perreau, *On the embeddability of countably branching bundle graphs into
+dual spaces* (`arXiv:2104.10494v1`), wired directly to canonical `PaperLib` carriers
+(`NormedSpace.CountableTreeSeq`, `NormedSpace.AreEquivTuples`, `NormedSpace.IsBasicSequenceWith`,
+`NormedSpace.HasAlmostIsometricGoodLpTrees`, `NormedSpace.EquiBiLipschitzEmbeds`,
+`SimpleGraph.BundleGraph`, `AsymptoticConvexity.*`, `NormedSpace.szlenkIndex`,
+`NormedSpace.weakSzlenkIndex`, and `Dynamics.kuratowskiMeasure`).
+
+## Main declarations
+
+- Trees & subtrees: `IsTreeAncestor`, `IsSubtree`, `IsFullSubtree`, `IsCompatibleSubtreeOrder`,
+  `IsWeakStarNullTree`, `IsWeakStarNullUnrootedTree`, `IsWeakNullTree`, `IsWeakNullUnrootedTree`,
+  `FullSubtreeEmb`, `IsFullSubtree.exists_emb`.
+- Asymptotic structure & unconditionality: `IsUnconditionalTuple`, `WeakStarAsymptoticGame`,
+  `InWeakStarAsymptoticStructure`, `InWeakStarAsymptoticStructureExact`,
+  `HasWeakStarUncondAsymptoticStructure`, `HasWeakStarUncondFiniteTreeProperty`,
+  `WeakAsymptoticGame`, `InWeakAsymptoticStructure`, `InWeakAsymptoticStructureExact`,
+  `HasWeakUncondAsymptoticStructure`, `HasWeakUncondFiniteTreeProperty`.
+- Property `(*)`, approximate midpoints, `c₀`-spreading models, coarse-Lipschitz embeddings,
+  and renorming predicates: `HasPropertyStar`, `HasPropertyNotStar`, `approxMidpoints`,
+  `HasC0SpreadingModel`, `HasC0SpreadingBox`, `IsCoarseLipschitzEmbedding`,
+  `HasEquivDualWeakStarAUC`, `HasEquivDualWeakStarAMUC`, `HasEquivWeakStarAUC`,
+  `HasEquivWeakStarAMUC`, `HasEquivAUC`, `HasEquivAMUC`.
+
+## Source correspondence
+
+* `cbbg_in_dual_spaces.tex`:
+  - Introduction & Section 2.3 (`L67–68, 400–401`): `HasPropertyStar`, `HasPropertyNotStar`.
+  - Section 1.1 (`L111–153`): tree and subtree definitions.
+  - Section 1.2–1.3 (`L155–278`): weak$^*$ and weak asymptotic structure, unconditionality.
+  - Section 3.2 (`L621–625`): `approxMidpoints`.
+  - Section 4.2 (`L839–844`): `IsCoarseLipschitzEmbedding`.
+  - Section 4.3 (`L857–868`): `HasC0SpreadingModel`, `HasC0SpreadingBox`.
+
+## Formalization notes
+
+None in this definitions module.
+-/
+
+public section
+
+noncomputable section
+
+open Filter Metric Set Topology
+open scoped ENNReal NNReal BigOperators
+
+namespace Papers.arxiv_2104_10494
+
+universe u
+
+open NormedSpace
+
+section Trees
+
+/-- Prefix ancestor relation `s ≤ t` (`s.1 <+: t.1`) on `CountableTreeSeq N`. -/
+def IsTreeAncestor {N : ℕ} (s t : CountableTreeSeq N) : Prop :=
+  s.1 <+: t.1
+
+@[simp]
+theorem isTreeAncestor_iff {N : ℕ} {s t : CountableTreeSeq N} :
+    IsTreeAncestor s t ↔ s.1 <+: t.1 := Iff.rfl
+
+/-- A subtree `T` of `T_N` is a nonempty subset closed under prefixes. -/
+def IsSubtree {N : ℕ} (T : Set (CountableTreeSeq N)) : Prop :=
+  T.Nonempty ∧ ∀ ⦃s t : CountableTreeSeq N⦄, t ∈ T → IsTreeAncestor s t → s ∈ T
+
+@[simp]
+theorem isSubtree_iff {N : ℕ} {T : Set (CountableTreeSeq N)} :
+    IsSubtree T ↔
+      T.Nonempty ∧ ∀ ⦃s t : CountableTreeSeq N⦄, t ∈ T → s.1 <+: t.1 → s ∈ T := Iff.rfl
+
+/-- A full subtree `T` of `T_N` is a subtree in which every node of length `< N` has
+infinitely many children in `T`. -/
+def IsFullSubtree {N : ℕ} (T : Set (CountableTreeSeq N)) : Prop :=
+  IsSubtree T ∧ ∀ ⦃t : CountableTreeSeq N⦄, t ∈ T → (ht : t.1.length < N) →
+    Set.Infinite {n : ℕ | childTreeSeq t n ht ∈ T}
+
+@[simp]
+theorem isFullSubtree_iff {N : ℕ} {T : Set (CountableTreeSeq N)} :
+    IsFullSubtree T ↔
+      IsSubtree T ∧ ∀ ⦃t : CountableTreeSeq N⦄, t ∈ T → (ht : t.1.length < N) →
+        Set.Infinite {n : ℕ | childTreeSeq t n ht ∈ T} := Iff.rfl
+
+/-- The root sequence belongs to every subtree `T` of `T_N`. -/
+theorem rootTreeSeq_mem_of_isSubtree {N : ℕ} {T : Set (CountableTreeSeq N)} (hT : IsSubtree T) :
+    rootTreeSeq N ∈ T := by
+  obtain ⟨t, ht⟩ := hT.1
+  exact hT.2 ht (by rw [isTreeAncestor_iff, val_rootTreeSeq]; exact List.nil_prefix)
+
+/-- A bijection `σ : ℕ ≃ T` on a subtree `T` is a compatible linear ordering if every strict
+ancestor of `σ i` appears strictly before `i`. -/
+def IsCompatibleSubtreeOrder {N : ℕ} {T : Set (CountableTreeSeq N)} (σ : ℕ ≃ T) : Prop :=
+  ∀ ⦃i : ℕ⦄ ⦃s : T⦄, IsTreeStrictAncestor s.1 (σ i).1 → ∃ j < i, σ j = s
+
+@[simp]
+theorem isCompatibleSubtreeOrder_iff {N : ℕ} {T : Set (CountableTreeSeq N)} {σ : ℕ ≃ T} :
+    IsCompatibleSubtreeOrder σ ↔
+      ∀ ⦃i : ℕ⦄ ⦃s : T⦄, IsTreeStrictAncestor s.1 (σ i).1 → ∃ j < i, σ j = s := Iff.rfl
+
+/-- The non-root nodes of `CountableTreeSeq N`. -/
+abbrev NonRootTreeSeq (N : ℕ) : Type :=
+  {s : CountableTreeSeq N // s ≠ rootTreeSeq N}
+
+/-- Helper proving `childTreeSeq t n ht ≠ rootTreeSeq N`. -/
+theorem childTreeSeq_ne_root {N : ℕ} (t : CountableTreeSeq N) (n : ℕ) (ht : t.1.length + 1 ≤ N) :
+    childTreeSeq t n ht ≠ rootTreeSeq N := by
+  intro h
+  have hlen := congrArg (fun u : CountableTreeSeq N ↦ u.1.length) h
+  simp at hlen
+
+/-- Helper proving `truncTreeSeq s (i + 1) ≠ rootTreeSeq N` when `i + 1 ≤ s.1.length`. -/
+theorem truncTreeSeq_succ_ne_root {N : ℕ} {s : CountableTreeSeq N} {i : ℕ}
+    (hi : i + 1 ≤ s.1.length) :
+    truncTreeSeq s (i + 1) ≠ rootTreeSeq N := by
+  intro h
+  have hlen := congrArg (fun u : CountableTreeSeq N ↦ u.1.length) h
+  simp [List.length_take_of_le hi] at hlen
+
+/-- A rooted tree `(x^*_s)_{s ∈ T_N}` in `StrongDual ℝ X` is weak$^*$-null if every node forms
+a weak$^*$-null sequence. -/
+def IsWeakStarNullTree {N : ℕ} {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    (xStar : CountableTreeSeq N → StrongDual ℝ X) : Prop :=
+  ∀ (t : CountableTreeSeq N) (ht : t.1.length < N) (y : X),
+    Tendsto (fun n : ℕ ↦ xStar (childTreeSeq t n ht) y) atTop (𝓝 0)
+
+@[simp]
+theorem isWeakStarNullTree_iff {N : ℕ} {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {xStar : CountableTreeSeq N → StrongDual ℝ X} :
+    IsWeakStarNullTree xStar ↔
+      ∀ (t : CountableTreeSeq N) (ht : t.1.length < N) (y : X),
+        Tendsto (fun n : ℕ ↦ xStar (childTreeSeq t n ht) y) atTop (𝓝 0) := Iff.rfl
+
+/-- An unrooted tree `(x^*_s)_{s ∈ T_N \ {∅}}` in `StrongDual ℝ X` is weak$^*$-null if every node
+forms a weak$^*$-null sequence. -/
+def IsWeakStarNullUnrootedTree {N : ℕ} {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    (xStar : NonRootTreeSeq N → StrongDual ℝ X) : Prop :=
+  ∀ (t : CountableTreeSeq N) (ht : t.1.length < N) (y : X),
+    Tendsto (fun n : ℕ ↦ xStar ⟨childTreeSeq t n ht, childTreeSeq_ne_root t n ht⟩ y)
+      atTop (𝓝 0)
+
+@[simp]
+theorem isWeakStarNullUnrootedTree_iff {N : ℕ} {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {xStar : NonRootTreeSeq N → StrongDual ℝ X} :
+    IsWeakStarNullUnrootedTree xStar ↔
+      ∀ (t : CountableTreeSeq N) (ht : t.1.length < N) (y : X),
+        Tendsto (fun n : ℕ ↦ xStar ⟨childTreeSeq t n ht, childTreeSeq_ne_root t n ht⟩ y)
+          atTop (𝓝 0) := Iff.rfl
+
+/-- A rooted tree `(x_s)_{s ∈ T_N}` in `X` is weakly null if every node forms a weakly null
+sequence. -/
+def IsWeakNullTree {N : ℕ} {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    (x : CountableTreeSeq N → X) : Prop :=
+  ∀ (t : CountableTreeSeq N) (ht : t.1.length < N) (f : StrongDual ℝ X),
+    Tendsto (fun n : ℕ ↦ f (x (childTreeSeq t n ht))) atTop (𝓝 0)
+
+@[simp]
+theorem isWeakNullTree_iff {N : ℕ} {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {x : CountableTreeSeq N → X} :
+    IsWeakNullTree x ↔
+      ∀ (t : CountableTreeSeq N) (ht : t.1.length < N) (f : StrongDual ℝ X),
+        Tendsto (fun n : ℕ ↦ f (x (childTreeSeq t n ht))) atTop (𝓝 0) := Iff.rfl
+
+/-- An unrooted tree `(x_s)_{s ∈ T_N \ {∅}}` in `X` is weakly null if every node forms a weakly
+null sequence. -/
+def IsWeakNullUnrootedTree {N : ℕ} {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    (x : NonRootTreeSeq N → X) : Prop :=
+  ∀ (t : CountableTreeSeq N) (ht : t.1.length < N) (f : StrongDual ℝ X),
+    Tendsto (fun n : ℕ ↦ f (x ⟨childTreeSeq t n ht, childTreeSeq_ne_root t n ht⟩))
+      atTop (𝓝 0)
+
+@[simp]
+theorem isWeakNullUnrootedTree_iff {N : ℕ} {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {x : NonRootTreeSeq N → X} :
+    IsWeakNullUnrootedTree x ↔
+      ∀ (t : CountableTreeSeq N) (ht : t.1.length < N) (f : StrongDual ℝ X),
+        Tendsto (fun n : ℕ ↦ f (x ⟨childTreeSeq t n ht, childTreeSeq_ne_root t n ht⟩))
+          atTop (𝓝 0) := Iff.rfl
+
+/-- A tree embedding `φ : T_N → T_N` into a full subtree `T`: preserves lengths, root,
+prefixes, and maps children of each node via a strictly increasing sequence of child indices. -/
+structure FullSubtreeEmb (N : ℕ) (T : Set (CountableTreeSeq N)) where
+  /-- The underlying map on `CountableTreeSeq N`. -/
+  toFun : CountableTreeSeq N → CountableTreeSeq N
+  /-- Image lands in `T`. -/
+  mem_range' : ∀ s, toFun s ∈ T
+  /-- Length preservation. -/
+  length_eq : ∀ s, (toFun s).1.length = s.1.length
+  /-- Root preservation. -/
+  map_root : toFun (rootTreeSeq N) = rootTreeSeq N
+  /-- Child step preservation via a strictly increasing child-index map `childIdx s`. -/
+  childIdx : ∀ (s : CountableTreeSeq N), s.1.length < N → ℕ → ℕ
+  /-- `childIdx s hs` is strictly monotone in `k`. -/
+  strictMono_childIdx : ∀ (s : CountableTreeSeq N) (hs : s.1.length < N), StrictMono (childIdx s hs)
+  /-- `toFun (s ⌢ k) = toFun s ⌢ childIdx s hs k`. -/
+  map_child : ∀ (s : CountableTreeSeq N) (hs : s.1.length < N) (k : ℕ),
+    toFun (childTreeSeq s k hs) =
+      childTreeSeq (toFun s) (childIdx s hs k) (by rw [length_eq]; exact hs)
+
+/-- `FullSubtreeEmb` preserves `truncTreeSeq`. -/
+theorem FullSubtreeEmb.map_trunc {N : ℕ} {T : Set (CountableTreeSeq N)} (φ : FullSubtreeEmb N T)
+    (s : CountableTreeSeq N) (k : ℕ) :
+    φ.toFun (truncTreeSeq s k) = truncTreeSeq (φ.toFun s) k := by
+  rcases s with ⟨l, hl⟩
+  induction l using List.reverseRecOn generalizing k with
+  | nil =>
+    have hr : (⟨[], hl⟩ : CountableTreeSeq N) = rootTreeSeq N := Subtype.ext (by simp)
+    rw [hr, truncTreeSeq_of_length_le _ (by simp), φ.map_root,
+      truncTreeSeq_of_length_le _ (by simp)]
+  | append_singleton l a ih =>
+    have hl' : l.length < N := by simp at hl; omega
+    let t : CountableTreeSeq N := ⟨l, by omega⟩
+    have hchild : (⟨l ++ [a], hl⟩ : CountableTreeSeq N) = childTreeSeq t a hl' :=
+      Subtype.ext (by simp [t])
+    rw [hchild, φ.map_child t hl' a]
+    by_cases hk : k ≤ l.length
+    · have h1 : truncTreeSeq (childTreeSeq t a hl') k = truncTreeSeq t k :=
+        Subtype.ext (by simp [List.take_append_of_le_length hk, t])
+      have h2 : truncTreeSeq (childTreeSeq (φ.toFun t) (φ.childIdx t hl' a)
+          (by rw [φ.length_eq]; exact hl')) k = truncTreeSeq (φ.toFun t) k := by
+        apply Subtype.ext
+        have hlen : (φ.toFun t).1.length = l.length := φ.length_eq t
+        simp [List.take_append_of_le_length (hlen ▸ hk)]
+      rw [h1, h2]
+      exact ih k (by omega)
+    · have hge : l.length + 1 ≤ k := by omega
+      have h1 : truncTreeSeq (childTreeSeq t a hl') k = childTreeSeq t a hl' :=
+        truncTreeSeq_of_length_le _ (by simpa using hge)
+      have h2 : truncTreeSeq (childTreeSeq (φ.toFun t) (φ.childIdx t hl' a)
+          (by rw [φ.length_eq]; exact hl')) k =
+            childTreeSeq (φ.toFun t) (φ.childIdx t hl' a) (by rw [φ.length_eq]; exact hl') := by
+        apply truncTreeSeq_of_length_le
+        have hlen : (φ.toFun t).1.length = l.length := φ.length_eq t
+        simpa [hlen] using hge
+      rw [h1, h2, φ.map_child t hl' a]
+
+/-- `FullSubtreeEmb` is injective. -/
+theorem FullSubtreeEmb.injective {N : ℕ} {T : Set (CountableTreeSeq N)} (φ : FullSubtreeEmb N T) :
+    Function.Injective φ.toFun := by
+  intro ⟨l₁, h₁⟩ ⟨l₂, h₂⟩ hEq
+  have hlen : l₁.length = l₂.length := by
+    have := congrArg (fun u : CountableTreeSeq N ↦ u.1.length) hEq
+    simpa [φ.length_eq] using this
+  induction l₁ using List.reverseRecOn generalizing l₂ with
+  | nil =>
+    cases l₂ with
+    | nil => rfl
+    | cons _ _ => simp at hlen
+  | append_singleton u a ih =>
+    cases l₂ using List.reverseRecOn with
+    | nil => simp at hlen
+    | append_singleton v b =>
+      have huv_len : u.length = v.length := by simp at hlen; omega
+      have hu : u.length < N := by simp at h₁; omega
+      have hv : v.length < N := by simp at h₂; omega
+      have hchild1 : (⟨u ++ [a], h₁⟩ : CountableTreeSeq N) = childTreeSeq ⟨u, by omega⟩ a hu :=
+        Subtype.ext (by simp)
+      have hchild2 : (⟨v ++ [b], h₂⟩ : CountableTreeSeq N) = childTreeSeq ⟨v, by omega⟩ b hv :=
+        Subtype.ext (by simp)
+      rw [hchild1, hchild2, φ.map_child, φ.map_child] at hEq
+      have hval := congrArg Subtype.val hEq
+      simp only [val_childTreeSeq] at hval
+      have hpref : φ.toFun ⟨u, by omega⟩ = φ.toFun ⟨v, by omega⟩ :=
+        Subtype.ext (List.append_inj_left' hval (by simp))
+      have huv : (⟨u, by omega⟩ : CountableTreeSeq N) = ⟨v, by omega⟩ :=
+        ih (by omega) (l₂ := v) (h₂ := by omega) hpref huv_len
+      have hu_eq_v : u = v := congrArg Subtype.val huv
+      subst hu_eq_v
+      have hlast : [φ.childIdx ⟨u, by omega⟩ hu a] = [φ.childIdx ⟨u, by omega⟩ hv b] :=
+        List.append_inj_right' hval rfl
+      have hidx : φ.childIdx ⟨u, by omega⟩ hu a = φ.childIdx ⟨u, by omega⟩ hu b := by
+        simpa using hlast
+      have hab : a = b := (φ.strictMono_childIdx ⟨u, by omega⟩ hu).injective hidx
+      subst hab
+      rfl
+
+/-- `FullSubtreeEmb` pulls back weak$^*$-null rooted trees to weak$^*$-null rooted trees. -/
+theorem FullSubtreeEmb.isWeakStarNullTree_comp {N : ℕ} {T : Set (CountableTreeSeq N)}
+    (φ : FullSubtreeEmb N T) {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {xStar : CountableTreeSeq N → StrongDual ℝ X} (hx : IsWeakStarNullTree xStar) :
+    IsWeakStarNullTree (fun s ↦ xStar (φ.toFun s)) := by
+  intro t ht y
+  have h1 := hx (φ.toFun t) (by rw [φ.length_eq]; exact ht) y
+  have h2 := h1.comp (φ.strictMono_childIdx t ht).tendsto_atTop
+  refine h2.congr fun k ↦ ?_
+  dsimp only [Function.comp_apply]
+  rw [φ.map_child t ht k]
+
+/-- `FullSubtreeEmb` pulls back weak$^*$-null unrooted trees to weak$^*$-null unrooted trees. -/
+theorem FullSubtreeEmb.isWeakStarNullUnrootedTree_comp {N : ℕ} {T : Set (CountableTreeSeq N)}
+    (φ : FullSubtreeEmb N T) {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {xStar : NonRootTreeSeq N → StrongDual ℝ X} (hx : IsWeakStarNullUnrootedTree xStar) :
+    IsWeakStarNullUnrootedTree
+      (fun s ↦ xStar ⟨φ.toFun s.1, fun h ↦ s.2 (φ.injective (h.trans φ.map_root.symm))⟩) := by
+  intro t ht y
+  have h1 := hx (φ.toFun t) (by rw [φ.length_eq]; exact ht) y
+  have h2 := h1.comp (φ.strictMono_childIdx t ht).tendsto_atTop
+  refine h2.congr fun k ↦ ?_
+  dsimp only [Function.comp_apply]
+  have hsub : (⟨childTreeSeq (φ.toFun t) (φ.childIdx t ht k) (by rw [φ.length_eq]; exact ht),
+      childTreeSeq_ne_root _ _ _⟩ : NonRootTreeSeq N) =
+      ⟨φ.toFun (childTreeSeq t k ht),
+        fun h ↦ childTreeSeq_ne_root t k ht (φ.injective (h.trans φ.map_root.symm))⟩ :=
+    Subtype.ext (φ.map_child t ht k).symm
+  exact congrArg (fun u : NonRootTreeSeq N ↦ xStar u y) hsub
+
+/-- `FullSubtreeEmb` pulls back weakly null rooted trees to weakly null rooted trees. -/
+theorem FullSubtreeEmb.isWeakNullTree_comp {N : ℕ} {T : Set (CountableTreeSeq N)}
+    (φ : FullSubtreeEmb N T) {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {x : CountableTreeSeq N → X} (hx : IsWeakNullTree x) :
+    IsWeakNullTree (fun s ↦ x (φ.toFun s)) := by
+  intro t ht f
+  have h1 := hx (φ.toFun t) (by rw [φ.length_eq]; exact ht) f
+  have h2 := h1.comp (φ.strictMono_childIdx t ht).tendsto_atTop
+  refine h2.congr fun k ↦ ?_
+  dsimp only [Function.comp_apply]
+  rw [φ.map_child t ht k]
+
+/-- `FullSubtreeEmb` pulls back weakly null unrooted trees to weakly null unrooted trees. -/
+theorem FullSubtreeEmb.isWeakNullUnrootedTree_comp {N : ℕ} {T : Set (CountableTreeSeq N)}
+    (φ : FullSubtreeEmb N T) {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {x : NonRootTreeSeq N → X} (hx : IsWeakNullUnrootedTree x) :
+    IsWeakNullUnrootedTree
+      (fun s ↦ x ⟨φ.toFun s.1, fun h ↦ s.2 (φ.injective (h.trans φ.map_root.symm))⟩) := by
+  intro t ht f
+  have h1 := hx (φ.toFun t) (by rw [φ.length_eq]; exact ht) f
+  have h2 := h1.comp (φ.strictMono_childIdx t ht).tendsto_atTop
+  refine h2.congr fun k ↦ ?_
+  dsimp only [Function.comp_apply]
+  have hsub : (⟨childTreeSeq (φ.toFun t) (φ.childIdx t ht k) (by rw [φ.length_eq]; exact ht),
+      childTreeSeq_ne_root _ _ _⟩ : NonRootTreeSeq N) =
+      ⟨φ.toFun (childTreeSeq t k ht),
+        fun h ↦ childTreeSeq_ne_root t k ht (φ.injective (h.trans φ.map_root.symm))⟩ :=
+    Subtype.ext (φ.map_child t ht k).symm
+  exact congrArg (fun u : NonRootTreeSeq N ↦ f (x u)) hsub
+
+private def fullSubtreeGoRev {N : ℕ} {T : Set (CountableTreeSeq N)} (hT : IsFullSubtree T) :
+    (l : List ℕ) → l.length ≤ N →
+      {u : CountableTreeSeq N // u ∈ T ∧ u.1.length = l.length}
+  | [], _ => ⟨rootTreeSeq N, rootTreeSeq_mem_of_isSubtree hT.1, by simp⟩
+  | a :: r, hlen =>
+    let prev := fullSubtreeGoRev hT r (by simp at hlen; omega)
+    have hprev_lt : prev.1.1.length < N := by rw [prev.2.2]; simp at hlen; omega
+    let idx := Nat.nth (fun n : ℕ ↦ childTreeSeq prev.1 n hprev_lt ∈ T) a
+    ⟨childTreeSeq prev.1 idx hprev_lt,
+      Nat.nth_mem_of_infinite (hT.2 prev.2.1 hprev_lt) a,
+      by simp [prev.2.2]⟩
+
+private theorem fullSubtreeGoRev_val_eq {N : ℕ} {T : Set (CountableTreeSeq N)}
+    (hT : IsFullSubtree T) {l₁ l₂ : List ℕ} (h : l₁ = l₂) (h₁ : l₁.length ≤ N)
+    (h₂ : l₂.length ≤ N) :
+    (fullSubtreeGoRev hT l₁ h₁).1 = (fullSubtreeGoRev hT l₂ h₂).1 := by
+  subst h; rfl
+
+/-- Every full subtree `T` of `CountableTreeSeq N` admits a canonical `FullSubtreeEmb N T`. -/
+theorem IsFullSubtree.exists_emb {N : ℕ} {T : Set (CountableTreeSeq N)} (hT : IsFullSubtree T) :
+    Nonempty (FullSubtreeEmb N T) := by
+  refine ⟨{
+    toFun := fun s ↦ (fullSubtreeGoRev hT s.1.reverse (by simpa using s.2)).1
+    mem_range' := fun s ↦ (fullSubtreeGoRev hT s.1.reverse (by simpa using s.2)).2.1
+    length_eq := fun s ↦ by
+      have h := (fullSubtreeGoRev hT s.1.reverse (by simpa using s.2)).2.2
+      simpa using h
+    map_root := by
+      have hval : (rootTreeSeq N).1.reverse = [] := by simp
+      exact fullSubtreeGoRev_val_eq hT hval _ (Nat.zero_le N)
+    childIdx := fun s hs k ↦
+      let prev := fullSubtreeGoRev hT s.1.reverse (by simpa using s.2)
+      have hprev_lt : prev.1.1.length < N := by
+        have h := prev.2.2; simp at h; omega
+      Nat.nth (fun n : ℕ ↦ childTreeSeq prev.1 n hprev_lt ∈ T) k
+    strictMono_childIdx := fun s hs ↦ by
+      let prev := fullSubtreeGoRev hT s.1.reverse (by simpa using s.2)
+      have hprev_lt : prev.1.1.length < N := by
+        have h := prev.2.2; simp at h; omega
+      exact Nat.nth_strictMono (hT.2 prev.2.1 hprev_lt)
+    map_child := fun s hs k ↦ by
+      have hrev : (childTreeSeq s k hs).1.reverse = k :: s.1.reverse := by
+        rw [val_childTreeSeq, List.reverse_append]
+        rfl
+      have hlen : (k :: s.1.reverse).length ≤ N := by simp; omega
+      exact fullSubtreeGoRev_val_eq hT hrev _ hlen
+  }⟩
+
+end Trees
+
+section AsymptoticStructure
+
+/-- A finite tuple `(x_i)_{i=1}^n` in `E` is `C`-unconditional if
+`‖∑ i, (ε_i * a_i) • x_i‖ ≤ C * ‖∑ i, a_i • x_i‖` for all scalars `a` and signs `|ε_i| = 1`. -/
+def IsUnconditionalTuple {n : ℕ} {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
+    (C : ℝ) (x : Fin n → E) : Prop :=
+  ∀ (a : Fin n → ℝ) (ε : Fin n → ℝ), (∀ i : Fin n, |ε i| = 1) →
+    ‖∑ i : Fin n, (ε i * a i) • x i‖ ≤ C * ‖∑ i : Fin n, a i • x i‖
+
+@[simp]
+theorem isUnconditionalTuple_iff {n : ℕ} {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
+    {C : ℝ} {x : Fin n → E} :
+    IsUnconditionalTuple C x ↔
+      ∀ (a : Fin n → ℝ) (ε : Fin n → ℝ), (∀ i : Fin n, |ε i| = 1) →
+        ‖∑ i : Fin n, (ε i * a i) • x i‖ ≤ C * ‖∑ i : Fin n, a i • x i‖ := Iff.rfl
+
+/-- Recursive `k`-step weak$^*$ asymptotic game on `StrongDual ℝ X`. -/
+def WeakStarAsymptoticGame {X F : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [SeminormedAddCommGroup F] [NormedSpace ℝ F] {n : ℕ} (C : ℝ) (e : Fin n → F) :
+    (k : ℕ) → k ≤ n → (Fin (n - k) → StrongDual ℝ X) → Prop
+  | 0, _, acc => AreEquivTuples C (fun i : Fin n ↦ acc ⟨i.1, by omega⟩) e
+  | k + 1, hk, acc =>
+      ∀ Z ∈ AsymptoticConvexity.weakStarCofSubspaces ℝ X,
+        ∃ xStar : Z, ‖(xStar : StrongDual ℝ X)‖ = 1 ∧
+          WeakStarAsymptoticGame C e k (by omega)
+            (Fin.snoc acc (xStar : StrongDual ℝ X) ∘ Fin.cast (by omega))
+
+/-- Zero-step unfolding of `WeakStarAsymptoticGame`. -/
+@[simp]
+theorem weakStarAsymptoticGame_zero {X F : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [SeminormedAddCommGroup F] [NormedSpace ℝ F] {n : ℕ} {C : ℝ} {e : Fin n → F}
+    (h0 : 0 ≤ n) (acc : Fin (n - 0) → StrongDual ℝ X) :
+    WeakStarAsymptoticGame C e 0 h0 acc ↔
+      AreEquivTuples C (fun i : Fin n ↦ acc ⟨i.1, by omega⟩) e := Iff.rfl
+
+/-- Successor-step unfolding of `WeakStarAsymptoticGame`. -/
+@[simp]
+theorem weakStarAsymptoticGame_succ {X F : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [SeminormedAddCommGroup F] [NormedSpace ℝ F] {n k : ℕ} {C : ℝ} {e : Fin n → F}
+    (hk : k + 1 ≤ n) (acc : Fin (n - (k + 1)) → StrongDual ℝ X) :
+    WeakStarAsymptoticGame C e (k + 1) hk acc ↔
+      ∀ Z ∈ AsymptoticConvexity.weakStarCofSubspaces ℝ X,
+        ∃ xStar : Z, ‖(xStar : StrongDual ℝ X)‖ = 1 ∧
+          WeakStarAsymptoticGame C e k (by omega)
+            (Fin.snoc acc (xStar : StrongDual ℝ X) ∘ Fin.cast (by omega)) := Iff.rfl
+
+/-- `F` (with normalized basis `e : Fin n → F`) belongs to the `n`-th weak$^*$ asymptotic
+structure of `StrongDual ℝ X` up to constant `C`. -/
+def InWeakStarAsymptoticStructure {n : ℕ} {X F : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [SeminormedAddCommGroup F] [NormedSpace ℝ F] (C : ℝ) (e : Fin n → F) : Prop :=
+  ∀ ε : ℝ, 0 < ε →
+    WeakStarAsymptoticGame (X := X) (C * (1 + ε)) e n (le_refl n)
+      (fun i : Fin (n - n) ↦ Fin.elim0 (Fin.cast (by omega) i))
+
+/-- Definitional characterization of `InWeakStarAsymptoticStructure`. -/
+@[simp]
+theorem inWeakStarAsymptoticStructure_iff {n : ℕ} {X F : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] [SeminormedAddCommGroup F] [NormedSpace ℝ F] {C : ℝ} {e : Fin n → F} :
+    InWeakStarAsymptoticStructure (X := X) C e ↔
+      ∀ ε : ℝ, 0 < ε →
+        WeakStarAsymptoticGame (X := X) (C * (1 + ε)) e n (le_refl n)
+          (fun i : Fin (n - n) ↦ Fin.elim0 (Fin.cast (by omega) i)) := Iff.rfl
+
+/-- Exact containment `E ∈ {X^*}_n^{w^*}` (`C = 1`). -/
+def InWeakStarAsymptoticStructureExact {n : ℕ} {X F : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] [SeminormedAddCommGroup F] [NormedSpace ℝ F] (e : Fin n → F) : Prop :=
+  InWeakStarAsymptoticStructure (X := X) 1 e
+
+/-- Definitional characterization of `InWeakStarAsymptoticStructureExact`. -/
+@[simp]
+theorem inWeakStarAsymptoticStructureExact_iff {n : ℕ} {X F : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] [SeminormedAddCommGroup F] [NormedSpace ℝ F] {e : Fin n → F} :
+    InWeakStarAsymptoticStructureExact (X := X) e ↔
+      InWeakStarAsymptoticStructure (X := X) 1 e := Iff.rfl
+
+/-- Recursive `k`-step weak$^*$ unconditional asymptotic game on `StrongDual ℝ X`. -/
+def WeakStarUncondGame {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {n : ℕ} (C : ℝ) : (k : ℕ) → k ≤ n → (Fin (n - k) → StrongDual ℝ X) → Prop
+  | 0, _, acc => IsUnconditionalTuple C (fun i : Fin n ↦ acc ⟨i.1, by omega⟩)
+  | k + 1, hk, acc =>
+      ∃ Z ∈ AsymptoticConvexity.weakStarCofSubspaces ℝ X,
+        ∀ xStar : Z, ‖(xStar : StrongDual ℝ X)‖ = 1 →
+          WeakStarUncondGame C k (by omega)
+            (Fin.snoc (α := fun _ ↦ StrongDual ℝ X) acc (xStar : StrongDual ℝ X) ∘
+              Fin.cast (by omega : n - k = n - (k + 1) + 1))
+
+/-- Zero-step unfolding of `WeakStarUncondGame`. -/
+@[simp]
+theorem weakStarUncondGame_zero {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {n : ℕ} {C : ℝ} (h0 : 0 ≤ n) (acc : Fin (n - 0) → StrongDual ℝ X) :
+    WeakStarUncondGame C 0 h0 acc ↔
+      IsUnconditionalTuple C (fun i : Fin n ↦ acc ⟨i.1, by omega⟩) := Iff.rfl
+
+/-- Successor-step unfolding of `WeakStarUncondGame`. -/
+@[simp]
+theorem weakStarUncondGame_succ {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {n k : ℕ} {C : ℝ} (hk : k + 1 ≤ n) (acc : Fin (n - (k + 1)) → StrongDual ℝ X) :
+    WeakStarUncondGame C (k + 1) hk acc ↔
+      ∃ Z ∈ AsymptoticConvexity.weakStarCofSubspaces ℝ X,
+        ∀ xStar : Z, ‖(xStar : StrongDual ℝ X)‖ = 1 →
+          WeakStarUncondGame C k (by omega)
+            (Fin.snoc (α := fun _ ↦ StrongDual ℝ X) acc (xStar : StrongDual ℝ X) ∘
+              Fin.cast (by omega : n - k = n - (k + 1) + 1)) := Iff.rfl
+
+/-- `StrongDual ℝ X` has a `C`-weak$^*$ unconditional asymptotic structure (`C ≥ 1`). -/
+def HasWeakStarUncondAsymptoticStructureWith (X : Type*) [NormedAddCommGroup X]
+    [NormedSpace ℝ X] (C : ℝ) : Prop :=
+  1 ≤ C ∧ ∀ n : ℕ, 1 ≤ n →
+    WeakStarUncondGame (X := X) C n (le_refl n)
+      (fun i : Fin (n - n) ↦ Fin.elim0 (Fin.cast (by omega) i))
+
+/-- Definitional characterization of `HasWeakStarUncondAsymptoticStructureWith`. -/
+@[simp]
+theorem hasWeakStarUncondAsymptoticStructureWith_iff {X : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] {C : ℝ} :
+    HasWeakStarUncondAsymptoticStructureWith X C ↔
+      1 ≤ C ∧ ∀ n : ℕ, 1 ≤ n →
+        WeakStarUncondGame (X := X) C n (le_refl n)
+          (fun i : Fin (n - n) ↦ Fin.elim0 (Fin.cast (by omega) i)) := Iff.rfl
+
+/-- `StrongDual ℝ X` has a weak$^*$ unconditional asymptotic structure. -/
+def HasWeakStarUncondAsymptoticStructure (X : Type*) [NormedAddCommGroup X]
+    [NormedSpace ℝ X] : Prop :=
+  ∃ C : ℝ, HasWeakStarUncondAsymptoticStructureWith X C
+
+/-- Definitional characterization of `HasWeakStarUncondAsymptoticStructure`. -/
+@[simp]
+theorem hasWeakStarUncondAsymptoticStructure_iff {X : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] :
+    HasWeakStarUncondAsymptoticStructure X ↔
+      ∃ C : ℝ, HasWeakStarUncondAsymptoticStructureWith X C := Iff.rfl
+
+/-- `StrongDual ℝ X` has the `C`-weak$^*$ unconditional finite tree property. -/
+def HasWeakStarUncondFiniteTreePropertyWith (X : Type*) [NormedAddCommGroup X]
+    [NormedSpace ℝ X] (C : ℝ) : Prop :=
+  1 ≤ C ∧ ∀ (n : ℕ), 1 ≤ n → ∀ xStar : NonRootTreeSeq n → StrongDual ℝ X,
+    IsWeakStarNullUnrootedTree xStar → (∀ s, ‖xStar s‖ = 1) →
+      ∃ (s : CountableTreeSeq n) (hs : s.1.length = n),
+        IsUnconditionalTuple C
+          (fun i : Fin n ↦ xStar ⟨truncTreeSeq s (i.1 + 1),
+            truncTreeSeq_succ_ne_root (by omega)⟩)
+
+/-- Definitional characterization of `HasWeakStarUncondFiniteTreePropertyWith`. -/
+@[simp]
+theorem hasWeakStarUncondFiniteTreePropertyWith_iff {X : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] {C : ℝ} :
+    HasWeakStarUncondFiniteTreePropertyWith X C ↔
+      1 ≤ C ∧ ∀ (n : ℕ), 1 ≤ n → ∀ xStar : NonRootTreeSeq n → StrongDual ℝ X,
+        IsWeakStarNullUnrootedTree xStar → (∀ s, ‖xStar s‖ = 1) →
+          ∃ (s : CountableTreeSeq n) (hs : s.1.length = n),
+            IsUnconditionalTuple C
+              (fun i : Fin n ↦ xStar ⟨truncTreeSeq s (i.1 + 1),
+                truncTreeSeq_succ_ne_root (by omega)⟩) := Iff.rfl
+
+/-- `StrongDual ℝ X` has the weak$^*$ unconditional finite tree property. -/
+def HasWeakStarUncondFiniteTreeProperty (X : Type*) [NormedAddCommGroup X]
+    [NormedSpace ℝ X] : Prop :=
+  ∃ C : ℝ, HasWeakStarUncondFiniteTreePropertyWith X C
+
+/-- Definitional characterization of `HasWeakStarUncondFiniteTreeProperty`. -/
+@[simp]
+theorem hasWeakStarUncondFiniteTreeProperty_iff {X : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] :
+    HasWeakStarUncondFiniteTreeProperty X ↔
+      ∃ C : ℝ, HasWeakStarUncondFiniteTreePropertyWith X C := Iff.rfl
+
+/-- Recursive `k`-step (weak) asymptotic game on a Banach space `X`. -/
+def WeakAsymptoticGame {X F : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [SeminormedAddCommGroup F] [NormedSpace ℝ F] {n : ℕ} (C : ℝ) (e : Fin n → F) :
+    (k : ℕ) → k ≤ n → (Fin (n - k) → X) → Prop
+  | 0, _, acc => AreEquivTuples C (fun i : Fin n ↦ acc ⟨i.1, by omega⟩) e
+  | k + 1, hk, acc =>
+      ∀ Y ∈ AsymptoticConvexity.cofSubspaces ℝ X,
+        ∃ x : Y, ‖(x : X)‖ = 1 ∧
+          WeakAsymptoticGame C e k (by omega)
+            (Fin.snoc acc (x : X) ∘ Fin.cast (by omega))
+
+/-- Zero-step unfolding of `WeakAsymptoticGame`. -/
+@[simp]
+theorem weakAsymptoticGame_zero {X F : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [SeminormedAddCommGroup F] [NormedSpace ℝ F] {n : ℕ} {C : ℝ} {e : Fin n → F}
+    (h0 : 0 ≤ n) (acc : Fin (n - 0) → X) :
+    WeakAsymptoticGame C e 0 h0 acc ↔
+      AreEquivTuples C (fun i : Fin n ↦ acc ⟨i.1, by omega⟩) e := Iff.rfl
+
+/-- Successor-step unfolding of `WeakAsymptoticGame`. -/
+@[simp]
+theorem weakAsymptoticGame_succ {X F : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [SeminormedAddCommGroup F] [NormedSpace ℝ F] {n k : ℕ} {C : ℝ} {e : Fin n → F}
+    (hk : k + 1 ≤ n) (acc : Fin (n - (k + 1)) → X) :
+    WeakAsymptoticGame C e (k + 1) hk acc ↔
+      ∀ Y ∈ AsymptoticConvexity.cofSubspaces ℝ X,
+        ∃ x : Y, ‖(x : X)‖ = 1 ∧
+          WeakAsymptoticGame C e k (by omega)
+            (Fin.snoc acc (x : X) ∘ Fin.cast (by omega)) := Iff.rfl
+
+/-- `F` (with normalized basis `e : Fin n → F`) belongs to the `n`-th asymptotic structure of `X`
+up to constant `C`. -/
+def InWeakAsymptoticStructure {n : ℕ} {X F : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [SeminormedAddCommGroup F] [NormedSpace ℝ F] (C : ℝ) (e : Fin n → F) : Prop :=
+  ∀ ε : ℝ, 0 < ε →
+    WeakAsymptoticGame (X := X) (C * (1 + ε)) e n (le_refl n)
+      (fun i : Fin (n - n) ↦ Fin.elim0 (Fin.cast (by omega) i))
+
+/-- Definitional characterization of `InWeakAsymptoticStructure`. -/
+@[simp]
+theorem inWeakAsymptoticStructure_iff {n : ℕ} {X F : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] [SeminormedAddCommGroup F] [NormedSpace ℝ F] {C : ℝ} {e : Fin n → F} :
+    InWeakAsymptoticStructure (X := X) C e ↔
+      ∀ ε : ℝ, 0 < ε →
+        WeakAsymptoticGame (X := X) (C * (1 + ε)) e n (le_refl n)
+          (fun i : Fin (n - n) ↦ Fin.elim0 (Fin.cast (by omega) i)) := Iff.rfl
+
+/-- Exact containment `E ∈ {X}_n` (`C = 1`). -/
+def InWeakAsymptoticStructureExact {n : ℕ} {X F : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] [SeminormedAddCommGroup F] [NormedSpace ℝ F] (e : Fin n → F) : Prop :=
+  InWeakAsymptoticStructure (X := X) 1 e
+
+/-- Definitional characterization of `InWeakAsymptoticStructureExact`. -/
+@[simp]
+theorem inWeakAsymptoticStructureExact_iff {n : ℕ} {X F : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] [SeminormedAddCommGroup F] [NormedSpace ℝ F] {e : Fin n → F} :
+    InWeakAsymptoticStructureExact (X := X) e ↔
+      InWeakAsymptoticStructure (X := X) 1 e := Iff.rfl
+
+/-- Recursive `k`-step (weak) unconditional asymptotic game on `X`. -/
+def WeakUncondGame {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {n : ℕ} (C : ℝ) : (k : ℕ) → k ≤ n → (Fin (n - k) → X) → Prop
+  | 0, _, acc => IsUnconditionalTuple C (fun i : Fin n ↦ acc ⟨i.1, by omega⟩)
+  | k + 1, hk, acc =>
+      ∃ Y ∈ AsymptoticConvexity.cofSubspaces ℝ X,
+        ∀ x : Y, ‖(x : X)‖ = 1 →
+          WeakUncondGame C k (by omega)
+            (Fin.snoc (α := fun _ ↦ X) acc (x : X) ∘
+              Fin.cast (by omega : n - k = n - (k + 1) + 1))
+
+/-- Zero-step unfolding of `WeakUncondGame`. -/
+@[simp]
+theorem weakUncondGame_zero {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {n : ℕ} {C : ℝ} (h0 : 0 ≤ n) (acc : Fin (n - 0) → X) :
+    WeakUncondGame C 0 h0 acc ↔
+      IsUnconditionalTuple C (fun i : Fin n ↦ acc ⟨i.1, by omega⟩) := Iff.rfl
+
+/-- Successor-step unfolding of `WeakUncondGame`. -/
+@[simp]
+theorem weakUncondGame_succ {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {n k : ℕ} {C : ℝ} (hk : k + 1 ≤ n) (acc : Fin (n - (k + 1)) → X) :
+    WeakUncondGame C (k + 1) hk acc ↔
+      ∃ Y ∈ AsymptoticConvexity.cofSubspaces ℝ X,
+        ∀ x : Y, ‖(x : X)‖ = 1 →
+          WeakUncondGame C k (by omega)
+            (Fin.snoc (α := fun _ ↦ X) acc (x : X) ∘
+              Fin.cast (by omega : n - k = n - (k + 1) + 1)) := Iff.rfl
+
+/-- `X` has a `C`-unconditional asymptotic structure (`C ≥ 1`). -/
+def HasWeakUncondAsymptoticStructureWith (X : Type*) [NormedAddCommGroup X]
+    [NormedSpace ℝ X] (C : ℝ) : Prop :=
+  1 ≤ C ∧ ∀ n : ℕ, 1 ≤ n →
+    WeakUncondGame (X := X) C n (le_refl n)
+      (fun i : Fin (n - n) ↦ Fin.elim0 (Fin.cast (by omega) i))
+
+/-- Definitional characterization of `HasWeakUncondAsymptoticStructureWith`. -/
+@[simp]
+theorem hasWeakUncondAsymptoticStructureWith_iff {X : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] {C : ℝ} :
+    HasWeakUncondAsymptoticStructureWith X C ↔
+      1 ≤ C ∧ ∀ n : ℕ, 1 ≤ n →
+        WeakUncondGame (X := X) C n (le_refl n)
+          (fun i : Fin (n - n) ↦ Fin.elim0 (Fin.cast (by omega) i)) := Iff.rfl
+
+/-- `X` has an unconditional asymptotic structure. -/
+def HasWeakUncondAsymptoticStructure (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] :
+    Prop :=
+  ∃ C : ℝ, HasWeakUncondAsymptoticStructureWith X C
+
+/-- Definitional characterization of `HasWeakUncondAsymptoticStructure`. -/
+@[simp]
+theorem hasWeakUncondAsymptoticStructure_iff {X : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] :
+    HasWeakUncondAsymptoticStructure X ↔
+      ∃ C : ℝ, HasWeakUncondAsymptoticStructureWith X C := Iff.rfl
+
+/-- `X` has the `C`-unconditional finite tree property. -/
+def HasWeakUncondFiniteTreePropertyWith (X : Type*) [NormedAddCommGroup X]
+    [NormedSpace ℝ X] (C : ℝ) : Prop :=
+  1 ≤ C ∧ ∀ (n : ℕ), 1 ≤ n → ∀ x : NonRootTreeSeq n → X,
+    IsWeakNullUnrootedTree x → (∀ s, ‖x s‖ = 1) →
+      ∃ (s : CountableTreeSeq n) (hs : s.1.length = n),
+        IsUnconditionalTuple C
+          (fun i : Fin n ↦ x ⟨truncTreeSeq s (i.1 + 1), truncTreeSeq_succ_ne_root (by omega)⟩)
+
+/-- Definitional characterization of `HasWeakUncondFiniteTreePropertyWith`. -/
+@[simp]
+theorem hasWeakUncondFiniteTreePropertyWith_iff {X : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] {C : ℝ} :
+    HasWeakUncondFiniteTreePropertyWith X C ↔
+      1 ≤ C ∧ ∀ (n : ℕ), 1 ≤ n → ∀ x : NonRootTreeSeq n → X,
+        IsWeakNullUnrootedTree x → (∀ s, ‖x s‖ = 1) →
+          ∃ (s : CountableTreeSeq n) (hs : s.1.length = n),
+            IsUnconditionalTuple C
+              (fun i : Fin n ↦
+                x ⟨truncTreeSeq s (i.1 + 1), truncTreeSeq_succ_ne_root (by omega)⟩) := Iff.rfl
+
+/-- `X` has the unconditional finite tree property. -/
+def HasWeakUncondFiniteTreeProperty (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] : Prop :=
+  ∃ C : ℝ, HasWeakUncondFiniteTreePropertyWith X C
+
+/-- Definitional characterization of `HasWeakUncondFiniteTreeProperty`. -/
+@[simp]
+theorem hasWeakUncondFiniteTreeProperty_iff {X : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] :
+    HasWeakUncondFiniteTreeProperty X ↔
+      ∃ C : ℝ, HasWeakUncondFiniteTreePropertyWith X C := Iff.rfl
+
+/-- Canonical unit vector basis of `ℓ_p^n` (`WithLp p (Fin n → ℝ)`). -/
+def lpBasis (p : ℝ≥0∞) (n : ℕ) : Fin n → WithLp p (Fin n → ℝ) :=
+  fun i ↦ WithLp.toLp p (Pi.single i (1 : ℝ))
+
+/-- Evaluation of `lpBasis`. -/
+theorem lpBasis_apply (p : ℝ≥0∞) (n : ℕ) (i : Fin n) :
+    lpBasis p n i = WithLp.toLp p (Pi.single i (1 : ℝ)) := by rw [lpBasis]
+
+@[simp]
+theorem sum_smul_lpBasis (p : ℝ≥0∞) {n : ℕ} (a : Fin n → ℝ) :
+    (∑ i : Fin n, a i • lpBasis p n i) = WithLp.toLp p a := by
+  ext j
+  simp [lpBasis, Finset.sum_apply, Pi.single_apply]
+
+end AsymptoticStructure
+
+section PaperProperties
+
+/-- Property `(*)` of Perreau (`arXiv:2104.10494v1`, Intro & Section 2.3): there exists `ε > 0`
+such that for every `n ≥ 1`, there exists a weak$^*$-null tree `(x^*_s)_{s ∈ T_n}` in
+`StrongDual ℝ X` with `‖x^*_∅‖ ≤ 1`, `‖x^*_s‖ ≥ ε` for all `s ≠ ∅`, and
+`‖x^*_∅ + ∑_{i=1}^n ε_i x^*_{s|_i}‖ ≤ 1` for every maximal `s` and all signs `ε_i ∈ {-1, 1}`. -/
+def HasPropertyStar (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] : Prop :=
+  ∃ ε : ℝ, 0 < ε ∧ ∀ n : ℕ, 1 ≤ n →
+    ∃ xStar : CountableTreeSeq n → StrongDual ℝ X,
+      IsWeakStarNullTree xStar ∧
+      ‖xStar (rootTreeSeq n)‖ ≤ 1 ∧
+      (∀ s : CountableTreeSeq n, s ≠ rootTreeSeq n → ε ≤ ‖xStar s‖) ∧
+      (∀ (s : CountableTreeSeq n) (_hs : s.1.length = n) (sign : Fin n → ℝ),
+        (∀ i : Fin n, |sign i| = 1) →
+          ‖xStar (rootTreeSeq n) +
+            ∑ i : Fin n, sign i • xStar (truncTreeSeq s (i.1 + 1))‖ ≤ 1)
+
+/-- Definitional characterization of `HasPropertyStar`. -/
+@[simp]
+theorem hasPropertyStar_iff {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] :
+    HasPropertyStar X ↔
+      ∃ ε : ℝ, 0 < ε ∧ ∀ n : ℕ, 1 ≤ n →
+        ∃ xStar : CountableTreeSeq n → StrongDual ℝ X,
+          IsWeakStarNullTree xStar ∧
+          ‖xStar (rootTreeSeq n)‖ ≤ 1 ∧
+          (∀ s : CountableTreeSeq n, s ≠ rootTreeSeq n → ε ≤ ‖xStar s‖) ∧
+          (∀ (s : CountableTreeSeq n) (_hs : s.1.length = n) (sign : Fin n → ℝ),
+            (∀ i : Fin n, |sign i| = 1) →
+              ‖xStar (rootTreeSeq n) +
+                ∑ i : Fin n, sign i • xStar (truncTreeSeq s (i.1 + 1))‖ ≤ 1) := Iff.rfl
+
+/-- Property `¬(*)` as formulated in Proposition 3.7 (`arXiv:2104.10494v1`, Section 3.1). -/
+def HasPropertyNotStar (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, 1 ≤ N ∧ ∀ n : ℕ, N ≤ n →
+    ∀ xStar : CountableTreeSeq n → StrongDual ℝ X,
+      IsWeakStarNullTree xStar →
+      ‖xStar (rootTreeSeq n)‖ ≤ 1 →
+      (∀ s : CountableTreeSeq n, s ≠ rootTreeSeq n → ε ≤ ‖xStar s‖) →
+      ∃ (s : CountableTreeSeq n) (_hs : s.1.length = n) (sign : Fin n → ℝ),
+        (∀ i : Fin n, |sign i| = 1) ∧
+          1 < ‖xStar (rootTreeSeq n) +
+            ∑ i : Fin n, sign i • xStar (truncTreeSeq s (i.1 + 1))‖
+
+/-- Definitional characterization of `HasPropertyNotStar`. -/
+@[simp]
+theorem hasPropertyNotStar_iff {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] :
+    HasPropertyNotStar X ↔
+      ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, 1 ≤ N ∧ ∀ n : ℕ, N ≤ n →
+        ∀ xStar : CountableTreeSeq n → StrongDual ℝ X,
+          IsWeakStarNullTree xStar →
+          ‖xStar (rootTreeSeq n)‖ ≤ 1 →
+          (∀ s : CountableTreeSeq n, s ≠ rootTreeSeq n → ε ≤ ‖xStar s‖) →
+          ∃ (s : CountableTreeSeq n) (_hs : s.1.length = n) (sign : Fin n → ℝ),
+            (∀ i : Fin n, |sign i| = 1) ∧
+              1 < ‖xStar (rootTreeSeq n) +
+                ∑ i : Fin n, sign i • xStar (truncTreeSeq s (i.1 + 1))‖ := Iff.rfl
+
+/-- The set `Mid(x, y, δ)` of `δ`-approximate midpoints between `x` and `y` in a metric space. -/
+def approxMidpoints {M : Type*} [PseudoMetricSpace M] (x y : M) (δ : ℝ) : Set M :=
+  {z : M | max (dist x z) (dist y z) ≤ (1 + δ) / 2 * dist x y}
+
+@[simp]
+theorem mem_approxMidpoints_iff {M : Type*} [PseudoMetricSpace M] {x y z : M} {δ : ℝ} :
+    z ∈ approxMidpoints x y δ ↔ max (dist x z) (dist y z) ≤ (1 + δ) / 2 * dist x y := Iff.rfl
+
+/-- `X` admits a `c₀`-spreading model generated by a bounded sequence `(y_n)` whose spreading
+norm is uniformly equivalent to the canonical `c₀` unit vector basis norm. -/
+def HasC0SpreadingModel (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] : Prop :=
+  ∃ (y : ℕ → X) (μ : (ℕ →₀ ℝ) → ℝ) (A B : ℝ),
+    (∃ M : ℝ, ∀ n : ℕ, ‖y n‖ ≤ M) ∧ 0 < A ∧ 0 < B ∧
+    (∀ (k : ℕ) (a : Fin k → ℝ),
+      let u : ℕ →₀ ℝ := ∑ i : Fin k, Finsupp.single i.1 (a i)
+      ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ idx : Fin k → ℕ,
+        StrictMono idx → (∀ i : Fin k, N ≤ idx i) →
+          |‖∑ i : Fin k, a i • y (idx i)‖ - μ u| < ε) ∧
+    (∀ (k : ℕ) (a : Fin k → ℝ),
+      let u : ℕ →₀ ℝ := ∑ i : Fin k, Finsupp.single i.1 (a i)
+      A⁻¹ * ‖WithLp.toLp ⊤ a‖ ≤ μ u ∧ μ u ≤ B * ‖WithLp.toLp ⊤ a‖)
+
+/-- Definitional characterization of `HasC0SpreadingModel`. -/
+@[simp]
+theorem hasC0SpreadingModel_iff {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] :
+    HasC0SpreadingModel X ↔
+      ∃ (y : ℕ → X) (μ : (ℕ →₀ ℝ) → ℝ) (A B : ℝ),
+        (∃ M : ℝ, ∀ n : ℕ, ‖y n‖ ≤ M) ∧ 0 < A ∧ 0 < B ∧
+        (∀ (k : ℕ) (a : Fin k → ℝ),
+          let u : ℕ →₀ ℝ := ∑ i : Fin k, Finsupp.single i.1 (a i)
+          ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ idx : Fin k → ℕ,
+            StrictMono idx → (∀ i : Fin k, N ≤ idx i) →
+              |‖∑ i : Fin k, a i • y (idx i)‖ - μ u| < ε) ∧
+        (∀ (k : ℕ) (a : Fin k → ℝ),
+          let u : ℕ →₀ ℝ := ∑ i : Fin k, Finsupp.single i.1 (a i)
+          A⁻¹ * ‖WithLp.toLp ⊤ a‖ ≤ μ u ∧ μ u ≤ B * ‖WithLp.toLp ⊤ a‖) := Iff.rfl
+
+/-- Condition `(□)` of Section 4.3 (`arXiv:2104.10494v1`, Proposition 4.11). -/
+def HasC0SpreadingBox (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ y : ℕ → X,
+    (∀ k : ℕ, ‖y k‖ = 1) ∧
+    (∀ f : StrongDual ℝ X, Tendsto (fun k : ℕ ↦ f (y k)) atTop (𝓝 0)) ∧
+    ∀ (k : ℕ) (idx : Fin k → ℕ), StrictMono idx → (∀ i : Fin k, k ≤ idx i) →
+      ∀ a : Fin k → ℝ,
+        (1 + ε)⁻¹ * ‖WithLp.toLp ⊤ a‖ ≤ ‖∑ i : Fin k, a i • y (idx i)‖ ∧
+        ‖∑ i : Fin k, a i • y (idx i)‖ ≤ (1 + ε) * ‖WithLp.toLp ⊤ a‖
+
+/-- Definitional characterization of `HasC0SpreadingBox`. -/
+@[simp]
+theorem hasC0SpreadingBox_iff {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] :
+    HasC0SpreadingBox X ↔
+      ∀ ε : ℝ, 0 < ε → ∃ y : ℕ → X,
+        (∀ k : ℕ, ‖y k‖ = 1) ∧
+        (∀ f : StrongDual ℝ X, Tendsto (fun k : ℕ ↦ f (y k)) atTop (𝓝 0)) ∧
+        ∀ (k : ℕ) (idx : Fin k → ℕ), StrictMono idx → (∀ i : Fin k, k ≤ idx i) →
+          ∀ a : Fin k → ℝ,
+            (1 + ε)⁻¹ * ‖WithLp.toLp ⊤ a‖ ≤ ‖∑ i : Fin k, a i • y (idx i)‖ ∧
+            ‖∑ i : Fin k, a i • y (idx i)‖ ≤ (1 + ε) * ‖WithLp.toLp ⊤ a‖ := Iff.rfl
+
+/-- A coarse-Lipschitz embedding `f : M → N` between metric spaces: there exist `A > 0` and
+`B ≥ 0` such that `A⁻¹ * dist x y - B ≤ dist (f x) (f y) ≤ A * dist x y + B`. -/
+def IsCoarseLipschitzEmbedding {M N : Type*} [PseudoMetricSpace M] [PseudoMetricSpace N]
+    (f : M → N) : Prop :=
+  ∃ A B : ℝ, 0 < A ∧ 0 ≤ B ∧ ∀ x y : M,
+    A⁻¹ * dist x y - B ≤ dist (f x) (f y) ∧ dist (f x) (f y) ≤ A * dist x y + B
+
+/-- Definitional characterization of `IsCoarseLipschitzEmbedding`. -/
+@[simp]
+theorem isCoarseLipschitzEmbedding_iff {M N : Type*} [PseudoMetricSpace M] [PseudoMetricSpace N]
+    {f : M → N} :
+    IsCoarseLipschitzEmbedding f ↔
+      ∃ A B : ℝ, 0 < A ∧ 0 ≤ B ∧ ∀ x y : M,
+        A⁻¹ * dist x y - B ≤ dist (f x) (f y) ∧ dist (f x) (f y) ≤ A * dist x y + B := Iff.rfl
+
+/-- `X` admits an equivalent norm whose dual norm is `AUC^*`. -/
+def HasEquivDualWeakStarAUC (X : Type u) [NormedAddCommGroup X] [NormedSpace ℝ X] : Prop :=
+  ∃ (Y : Type u) (_ : NormedAddCommGroup Y) (_ : NormedSpace ℝ Y) (_ : CompleteSpace Y),
+    Nonempty (X ≃L[ℝ] Y) ∧ AsymptoticConvexity.IsWeakStarAUC ℝ Y
+
+/-- Definitional characterization of `HasEquivDualWeakStarAUC`. -/
+@[simp]
+theorem hasEquivDualWeakStarAUC_iff {X : Type u} [NormedAddCommGroup X] [NormedSpace ℝ X] :
+    HasEquivDualWeakStarAUC X ↔
+      ∃ (Y : Type u) (_ : NormedAddCommGroup Y) (_ : NormedSpace ℝ Y) (_ : CompleteSpace Y),
+        Nonempty (X ≃L[ℝ] Y) ∧ AsymptoticConvexity.IsWeakStarAUC ℝ Y := Iff.rfl
+
+/-- `X` admits an equivalent norm whose dual norm is `AMUC^*`. -/
+def HasEquivDualWeakStarAMUC (X : Type u) [NormedAddCommGroup X] [NormedSpace ℝ X] : Prop :=
+  ∃ (Y : Type u) (_ : NormedAddCommGroup Y) (_ : NormedSpace ℝ Y) (_ : CompleteSpace Y),
+    Nonempty (X ≃L[ℝ] Y) ∧ AsymptoticConvexity.IsWeakStarAMUC ℝ Y
+
+/-- Definitional characterization of `HasEquivDualWeakStarAMUC`. -/
+@[simp]
+theorem hasEquivDualWeakStarAMUC_iff {X : Type u} [NormedAddCommGroup X] [NormedSpace ℝ X] :
+    HasEquivDualWeakStarAMUC X ↔
+      ∃ (Y : Type u) (_ : NormedAddCommGroup Y) (_ : NormedSpace ℝ Y) (_ : CompleteSpace Y),
+        Nonempty (X ≃L[ℝ] Y) ∧ AsymptoticConvexity.IsWeakStarAMUC ℝ Y := Iff.rfl
+
+/-- `StrongDual ℝ X` admits an equivalent norm that is `AUC^*` with respect to the weak$^*$
+topology induced by `X`. -/
+def HasEquivWeakStarAUC (X : Type u) [NormedAddCommGroup X] [NormedSpace ℝ X] : Prop :=
+  ∃ (Y : Type u) (_ : NormedAddCommGroup Y) (_ : NormedSpace ℝ Y) (_ : CompleteSpace Y)
+    (e : StrongDual ℝ X ≃L[ℝ] Y),
+    ∀ t : ℝ, 0 < t → ∃ δ : ℝ, 0 < δ ∧ ∀ xStar : StrongDual ℝ X, ‖e xStar‖ = 1 →
+      ∃ Z ∈ AsymptoticConvexity.weakStarCofSubspaces ℝ X,
+        ∀ zStar : Z, ‖e (zStar : StrongDual ℝ X)‖ = 1 →
+          1 + δ ≤ ‖e (xStar + t • (zStar : StrongDual ℝ X))‖
+
+/-- Definitional characterization of `HasEquivWeakStarAUC`. -/
+@[simp]
+theorem hasEquivWeakStarAUC_iff {X : Type u} [NormedAddCommGroup X] [NormedSpace ℝ X] :
+    HasEquivWeakStarAUC X ↔
+      ∃ (Y : Type u) (_ : NormedAddCommGroup Y) (_ : NormedSpace ℝ Y) (_ : CompleteSpace Y)
+        (e : StrongDual ℝ X ≃L[ℝ] Y),
+        ∀ t : ℝ, 0 < t → ∃ δ : ℝ, 0 < δ ∧ ∀ xStar : StrongDual ℝ X, ‖e xStar‖ = 1 →
+          ∃ Z ∈ AsymptoticConvexity.weakStarCofSubspaces ℝ X,
+            ∀ zStar : Z, ‖e (zStar : StrongDual ℝ X)‖ = 1 →
+              1 + δ ≤ ‖e (xStar + t • (zStar : StrongDual ℝ X))‖ := Iff.rfl
+
+/-- `StrongDual ℝ X` admits an equivalent norm that is `AMUC^*` with respect to the weak$^*$
+topology induced by `X`. -/
+def HasEquivWeakStarAMUC (X : Type u) [NormedAddCommGroup X] [NormedSpace ℝ X] : Prop :=
+  ∃ (Y : Type u) (_ : NormedAddCommGroup Y) (_ : NormedSpace ℝ Y) (_ : CompleteSpace Y)
+    (e : StrongDual ℝ X ≃L[ℝ] Y),
+    ∀ t : ℝ, 0 < t → ∃ δ : ℝ, 0 < δ ∧ ∀ xStar : StrongDual ℝ X, ‖e xStar‖ = 1 →
+      ∃ Z ∈ AsymptoticConvexity.weakStarCofSubspaces ℝ X,
+        ∀ zStar : Z, ‖e (zStar : StrongDual ℝ X)‖ = 1 →
+          1 + δ ≤ max ‖e (xStar + t • (zStar : StrongDual ℝ X))‖
+            ‖e (xStar - t • (zStar : StrongDual ℝ X))‖
+
+/-- Definitional characterization of `HasEquivWeakStarAMUC`. -/
+@[simp]
+theorem hasEquivWeakStarAMUC_iff {X : Type u} [NormedAddCommGroup X] [NormedSpace ℝ X] :
+    HasEquivWeakStarAMUC X ↔
+      ∃ (Y : Type u) (_ : NormedAddCommGroup Y) (_ : NormedSpace ℝ Y) (_ : CompleteSpace Y)
+        (e : StrongDual ℝ X ≃L[ℝ] Y),
+        ∀ t : ℝ, 0 < t → ∃ δ : ℝ, 0 < δ ∧ ∀ xStar : StrongDual ℝ X, ‖e xStar‖ = 1 →
+          ∃ Z ∈ AsymptoticConvexity.weakStarCofSubspaces ℝ X,
+            ∀ zStar : Z, ‖e (zStar : StrongDual ℝ X)‖ = 1 →
+              1 + δ ≤ max ‖e (xStar + t • (zStar : StrongDual ℝ X))‖
+                ‖e (xStar - t • (zStar : StrongDual ℝ X))‖ := Iff.rfl
+
+/-- `X` admits an equivalent `AUC` norm. -/
+def HasEquivAUC (X : Type u) [NormedAddCommGroup X] [NormedSpace ℝ X] : Prop :=
+  ∃ (Y : Type u) (_ : NormedAddCommGroup Y) (_ : NormedSpace ℝ Y) (_ : CompleteSpace Y),
+    Nonempty (X ≃L[ℝ] Y) ∧ AsymptoticConvexity.IsAUC ℝ Y
+
+/-- Definitional characterization of `HasEquivAUC`. -/
+@[simp]
+theorem hasEquivAUC_iff {X : Type u} [NormedAddCommGroup X] [NormedSpace ℝ X] :
+    HasEquivAUC X ↔
+      ∃ (Y : Type u) (_ : NormedAddCommGroup Y) (_ : NormedSpace ℝ Y) (_ : CompleteSpace Y),
+        Nonempty (X ≃L[ℝ] Y) ∧ AsymptoticConvexity.IsAUC ℝ Y := Iff.rfl
+
+/-- `X` admits an equivalent `AMUC` norm. -/
+def HasEquivAMUC (X : Type u) [NormedAddCommGroup X] [NormedSpace ℝ X] : Prop :=
+  ∃ (Y : Type u) (_ : NormedAddCommGroup Y) (_ : NormedSpace ℝ Y) (_ : CompleteSpace Y),
+    Nonempty (X ≃L[ℝ] Y) ∧ AsymptoticConvexity.IsAMUC ℝ Y
+
+/-- Definitional characterization of `HasEquivAMUC`. -/
+@[simp]
+theorem hasEquivAMUC_iff {X : Type u} [NormedAddCommGroup X] [NormedSpace ℝ X] :
+    HasEquivAMUC X ↔
+      ∃ (Y : Type u) (_ : NormedAddCommGroup Y) (_ : NormedSpace ℝ Y) (_ : CompleteSpace Y),
+        Nonempty (X ≃L[ℝ] Y) ∧ AsymptoticConvexity.IsAMUC ℝ Y := Iff.rfl
+
+end PaperProperties
+
+end Papers.arxiv_2104_10494
+
+end

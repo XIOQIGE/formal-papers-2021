@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2111.00482"
+  description: "Lean 4 formalization of \"On Small Types in Univalent Foundations\" (arXiv:2111.00482)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On Small Types in Univalent Foundations"
+    authors:
+      - "Tom de Jong"
+      - "Martín Hötzel Escardó"
+    id: "https://arxiv.org/abs/2111.00482"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2111.00482"
+    source_category: "arxiv"
+    arxiv: "2111.00482"
+    arxiv_version: "v5"
+    submitted_date: "2021-10-31"
+    updated_date: "2023-05-03"
+    doi: "10.46298/lmcs-19(2:8)2023"
+    venue: "Logical Methods in Computer Science, Volume 19, Issue 2 (May 4, 2023) lmcs:8643"
+    note: "source_tarball_sha256=0ac3610909c004e111d007422ff0af8f2cac43a6260f0a9fc90c3c71de6edbb4"
+
+classification:
+  arxiv:
+    - "cs.LO"
+    - "math.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms."

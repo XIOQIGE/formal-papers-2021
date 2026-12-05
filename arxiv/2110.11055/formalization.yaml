@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2110_11055"
+  description: "Lean 4 formalization of \"The fixed point iteration of positive concave mappings converges geometrically if a fixed point exists: implications to wireless systems\" (arxiv:2110.11055)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The fixed point iteration of positive concave mappings converges geometrically if a fixed point exists: implications to wireless systems"
+    authors:
+      - "Tomasz Piotrowski"
+      - "Renato L. G. Cavalcante"
+    id: "arxiv:2110.11055"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2110.11055"
+    source_category: "arxiv"
+    arxiv: "2110.11055"
+    arxiv_version: "v1"
+    submitted_date: "2021-10-21"
+    updated_date: "2022-09-13"
+    doi: "10.1109/TSP.2022.3207291"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "No substantive mathematical divergences; see the Formalization Notes section of README.md for two minor explicit domain clarifications (x₁ > 2 in Example 3 and positive user demand d_u > 0 in Section IV-B)."
+
+review:
+  status: "agent-reviewed"

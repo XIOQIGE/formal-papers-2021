@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2105.12597"
+  description: "Lean 4 formalization of \"Distributed Zeroth-Order Stochastic Optimization in Time-varying Networks\" (arXiv:2105.12597)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Distributed Zeroth-Order Stochastic Optimization in Time-varying Networks"
+    authors:
+      - "Wenjie Li"
+      - "Mohamad Assaad"
+    id: "https://arxiv.org/abs/2105.12597"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2105.12597"
+    source_category: "arxiv"
+    arxiv: "2105.12597"
+    arxiv_version: "v1"
+    submitted_date: "2021-05-26"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.DC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

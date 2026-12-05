@@ -1,0 +1,752 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Luciano Lopez and Sabrina Francesca
+   Pellegrino, "A space-time discretization of a nonlinear peridynamic model on a 2D lamina",
+   arXiv:2102.06485 (v1), https://arxiv.org/abs/2102.06485. Original paper copyright (c) 2021
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md. -/
+
+public import PaperLib.NumericalAnalysis.TimeIntegration.GeneralizedAlpha
+public import PaperLib.NumericalAnalysis.TimeIntegration.Newmark
+public import PaperLib.NumericalAnalysis.FiniteDifference.WaveDispersion
+public import Papers.arxiv_2102_06485.SpectralProjection
+
+/-!
+# Newmark-$\beta$ Time Discretization, Discrete Energy, and Unconditional Stability
+
+This module formalizes the fully discrete Newmark-$\beta$ time-stepping scheme (Section 3.0,
+`\eqref{eq:ut}`–`\eqref{eq:trinomial}`), its implicit resolvent $(I - \beta \Delta t^2
+\mathcal{L}_N)^{-1}$ and unique trajectory existence for $\beta \ge 0$, exact discrete Newmark
+energy conservation, and Theorem 3 (Section 3.2, `\label{th:stab}`, `\eqref{eq:stab-estimate}`)
+on unconditional sublinear norm growth for $\beta \in [1/4, 1/2]$, from Luciano Lopez and Sabrina
+Francesca Pellegrino, *"A space-time discretization of a nonlinear peridynamic model on a 2D
+lamina"* (`arXiv:2102.06485v1`), proved under standard Lean axioms.
+
+## Main declarations
+
+* `Papers.«arxiv-2102.06485».IsNewmarkPeridynamicSeq`,
+  `Papers.«arxiv-2102.06485».isForwardNewmarkStep_of_isNewmarkPeridynamicSeq`:
+  Newmark-$\beta$ peridynamic time-marching recurrence (`\eqref{eq:ut}`–`\eqref{eq:newmarkb}`) and
+  identification as a second-order classical Newmark forward step (`\gamma = 1/2`).
+* `Papers.«arxiv-2102.06485».newmarkPeridynamic_trinomial`,
+  `Papers.«arxiv-2102.06485».isSymmetricWaveStep_of_isNewmarkPeridynamicSeq`,
+  `Papers.«arxiv-2102.06485».newmarkPeridynamic_stormerVerlet`:
+  three-level velocity-eliminated trinomial recurrence (`\eqref{eq:trinomial}`), bridge to
+  `NumericalAnalysis.IsSymmetricWaveStep`, and explicit Störmer–Verlet limit at $\beta = 0$.
+* `Papers.«arxiv-2102.06485».newmarkResolventSymbol`,
+  `Papers.«arxiv-2102.06485».newmarkResolventCLM`,
+  `Papers.«arxiv-2102.06485».existsUnique_newmarkPeridynamicSeq`:
+  bounded spectral resolvent $(I - \beta \Delta t^2 \mathcal{L}_N)^{-1}$ on `PeriodicSobolev 2 L m`
+  for nonnegative integrable micromoduli $C \ge 0$ and $\beta \ge 0$, and unique existence of the
+  fully discrete trajectory from arbitrary initial data $(u_0, v_0)$.
+* `Papers.«arxiv-2102.06485».newmarkDiscreteEnergy`,
+  `Papers.«arxiv-2102.06485».newmarkDiscreteEnergy_eq`,
+  `Papers.«arxiv-2102.06485».newmarkDiscreteEnergy_nonneg`,
+  `Papers.«arxiv-2102.06485».theorem3_newmark_stability`:
+  exact discrete Newmark energy conservation, nonnegativity for $\beta \ge 1/4$, and Theorem 3
+  sublinear growth bound $\|u_s^N\|_{H^2_p(V)} \le M_1 + M_0 s \Delta t$.
+
+## Source correspondence
+
+* `arXiv:2102.06485v1`, Section 3 (`\label{sec:timediscret}`, lines 542–599):
+  * `\eqref{eq:ut}`, `\eqref{eq:utt}`, `\eqref{eq:ubeta}`, `\eqref{eq:newmarkb}`:
+    `IsNewmarkPeridynamicSeq`, `isForwardNewmarkStep_of_isNewmarkPeridynamicSeq`,
+    `isNewmark_newmarkScheme_half`, `isSecondOrder_newmarkScheme_half`.
+  * `\eqref{eq:trinomial}` and Störmer–Verlet ($\beta = 0$):
+    `newmarkPeridynamic_trinomial`, `isSymmetricWaveStep_of_isNewmarkPeridynamicSeq`,
+    `newmarkPeridynamic_stormerVerlet`.
+  * Implicit step solvability for $\beta \ge 0$:
+    `newmarkResolventSymbol`, `newmarkResolventCLM`, `newmarkResolventCLM_comp_sub_smul`,
+    `sub_smul_comp_newmarkResolventCLM`, `existsUnique_newmarkPeridynamicSeq`.
+* `arXiv:2102.06485v1`, Section 3.2 (`\label{sec:stability}`, lines 860–944):
+  * Discrete energy conservation (`\eqref{eq:psi}`–`\eqref{eq:rearrange}`):
+    `newmarkDiscreteEnergy`, `newmarkDiscreteEnergy_eq`, `newmarkDiscreteEnergy_eq_zero`,
+    `norm_sub_div_dt_sq_le_newmarkDiscreteEnergy`, `newmarkDiscreteEnergy_nonneg`.
+  * Theorem 3 (`\label{th:stab}`, `\eqref{eq:stab-estimate}`):
+    `norm_le_of_isNewmarkPeridynamicSeq`, `theorem3_newmark_stability`,
+    `exists_newmarkPeridynamicSeq_stability_tentMicromodulus`.
+
+## Formalization notes
+
+None.
+-/
+
+public section
+
+noncomputable section
+
+open Complex Filter MeasureTheory NumericalAnalysis Set Topology UnitAddTorus
+open scoped InnerProductSpace Real
+
+namespace Papers.arxiv_2102_06485
+
+/-! ### Part 1. Newmark-$\beta$ Peridynamic Time-Marching Scheme
+  (`\eqref{eq:ut}`–`\eqref{eq:newmarkb}`) -/
+
+section NewmarkScheme
+
+/-- Predicate expressing that `(u, v)` is generated by the fully discrete Newmark-$\beta$
+peridynamic scheme (`\eqref{eq:ut}`–`\eqref{eq:newmarkb}`) with parameters `β`, time step `dt`,
+micromodulus `C`, and spectral cutoff `N` on `PeriodicSobolev 2 L m`. -/
+def IsNewmarkPeridynamicSeq {L : ℝ} [Fact (0 < L)]
+    (C : UnitAddTorus (Fin 2) → ℝ) (hInt : Integrable C (periodicBoxMeasure 2 L))
+    (m N : ℕ) (β dt : ℝ) (u v : ℕ → PeriodicSobolev 2 L m) : Prop :=
+  ∀ s : ℕ,
+    u (s + 1) = u s + dt • v s +
+      (dt ^ 2) • ((1 / 2 - β) • discretePeridynamicCLM C hInt m N (u s) +
+        β • discretePeridynamicCLM C hInt m N (u (s + 1))) ∧
+    v (s + 1) = v s +
+      (dt / 2) • (discretePeridynamicCLM C hInt m N (u s) +
+        discretePeridynamicCLM C hInt m N (u (s + 1)))
+
+/-- Definitional unfolding of `IsNewmarkPeridynamicSeq`. -/
+theorem isNewmarkPeridynamicSeq_def {L : ℝ} [Fact (0 < L)]
+    (C : UnitAddTorus (Fin 2) → ℝ) (hInt : Integrable C (periodicBoxMeasure 2 L))
+    (m N : ℕ) (β dt : ℝ) (u v : ℕ → PeriodicSobolev 2 L m) :
+    IsNewmarkPeridynamicSeq C hInt m N β dt u v ↔
+      ∀ s : ℕ,
+        u (s + 1) = u s + dt • v s +
+          (dt ^ 2) • ((1 / 2 - β) • discretePeridynamicCLM C hInt m N (u s) +
+            β • discretePeridynamicCLM C hInt m N (u (s + 1))) ∧
+        v (s + 1) = v s +
+          (dt / 2) • (discretePeridynamicCLM C hInt m N (u s) +
+            discretePeridynamicCLM C hInt m N (u (s + 1))) := Iff.rfl
+
+@[simp, grind =]
+theorem isNewmarkPeridynamicSeq_iff {L : ℝ} [Fact (0 < L)]
+    (C : UnitAddTorus (Fin 2) → ℝ) (hInt : Integrable C (periodicBoxMeasure 2 L))
+    (m N : ℕ) (β dt : ℝ) (u v : ℕ → PeriodicSobolev 2 L m) :
+    IsNewmarkPeridynamicSeq C hInt m N β dt u v ↔
+      ∀ s : ℕ,
+        u (s + 1) = u s + dt • v s +
+          (dt ^ 2) • ((1 / 2 - β) • discretePeridynamicCLM C hInt m N (u s) +
+            β • discretePeridynamicCLM C hInt m N (u (s + 1))) ∧
+        v (s + 1) = v s +
+          (dt / 2) • (discretePeridynamicCLM C hInt m N (u s) +
+            discretePeridynamicCLM C hInt m N (u (s + 1))) := Iff.rfl
+
+/-- Displacement update equation at step `s` of `IsNewmarkPeridynamicSeq`. -/
+theorem IsNewmarkPeridynamicSeq.displ_step {L : ℝ} [Fact (0 < L)]
+    {C : UnitAddTorus (Fin 2) → ℝ} {hInt : Integrable C (periodicBoxMeasure 2 L)}
+    {m N : ℕ} {β dt : ℝ} {u v : ℕ → PeriodicSobolev 2 L m}
+    (hseq : IsNewmarkPeridynamicSeq C hInt m N β dt u v) (s : ℕ) :
+    u (s + 1) = u s + dt • v s +
+      (dt ^ 2) • ((1 / 2 - β) • discretePeridynamicCLM C hInt m N (u s) +
+        β • discretePeridynamicCLM C hInt m N (u (s + 1))) :=
+  (hseq s).1
+
+/-- Velocity update equation at step `s` of `IsNewmarkPeridynamicSeq`. -/
+theorem IsNewmarkPeridynamicSeq.vel_step {L : ℝ} [Fact (0 < L)]
+    {C : UnitAddTorus (Fin 2) → ℝ} {hInt : Integrable C (periodicBoxMeasure 2 L)}
+    {m N : ℕ} {β dt : ℝ} {u v : ℕ → PeriodicSobolev 2 L m}
+    (hseq : IsNewmarkPeridynamicSeq C hInt m N β dt u v) (s : ℕ) :
+    v (s + 1) = v s +
+      (dt / 2) • (discretePeridynamicCLM C hInt m N (u s) +
+        discretePeridynamicCLM C hInt m N (u (s + 1))) :=
+  (hseq s).2
+
+/-- `newmarkScheme β (1 / 2) dt` is a classical Newmark scheme ($\alpha_m = \alpha_f = 0$). -/
+theorem isNewmark_newmarkScheme_half (β dt : ℝ) :
+    (newmarkScheme β (1 / 2) dt).IsNewmark :=
+  GeneralizedAlphaScheme.isNewmark_newmarkScheme β (1 / 2) dt
+
+/-- `newmarkScheme β (1 / 2) dt` satisfies the second-order accuracy condition $\gamma = 1/2$. -/
+theorem isSecondOrder_newmarkScheme_half (β dt : ℝ) :
+    (newmarkScheme β (1 / 2) dt).IsSecondOrder :=
+  (isNewmark_newmarkScheme_half β dt).isSecondOrder_iff.2 rfl
+
+/-- Every step `(u s, v s, L_N (u s)) → (u (s + 1), v (s + 1), L_N (u (s + 1)))` of
+`IsNewmarkPeridynamicSeq` satisfies `(newmarkScheme β (1 / 2) dt).IsForwardNewmarkStep`. -/
+theorem isForwardNewmarkStep_of_isNewmarkPeridynamicSeq {L : ℝ} [Fact (0 < L)]
+    {C : UnitAddTorus (Fin 2) → ℝ} {hInt : Integrable C (periodicBoxMeasure 2 L)}
+    {m N : ℕ} {β dt : ℝ} {u v : ℕ → PeriodicSobolev 2 L m}
+    (hseq : IsNewmarkPeridynamicSeq C hInt m N β dt u v) (s : ℕ) :
+    (newmarkScheme β (1 / 2) dt).IsForwardNewmarkStep
+      (u s) (v s) (discretePeridynamicCLM C hInt m N (u s))
+      (u (s + 1)) (v (s + 1)) (discretePeridynamicCLM C hInt m N (u (s + 1))) := by
+  let L_N := discretePeridynamicCLM C hInt m N
+  rw [GeneralizedAlphaScheme.isForwardNewmarkStep_iff, GeneralizedAlphaScheme.displUpdate_apply,
+    GeneralizedAlphaScheme.velUpdate_apply]
+  simp only [newmarkScheme_dt, newmarkScheme_beta, newmarkScheme_gamma]
+  obtain ⟨hu, hv⟩ := hseq s
+  refine ⟨?_, ?_⟩
+  · conv_lhs => rw [hu]
+    simp only [smul_add, smul_smul]
+    have h1 : dt ^ 2 * (1 / 2 - β) = dt ^ 2 / 2 * (1 - 2 * β) := by ring
+    have h2 : dt ^ 2 * β = dt ^ 2 / 2 * (2 * β) := by ring
+    rw [h1, h2]
+  · conv_lhs => rw [hv]
+    simp only [smul_add, smul_smul]
+    congr 1; congr 1
+    · congr 1; ring
+    · congr 1; ring
+
+end NewmarkScheme
+
+/-! ### Part 2. Trinomial Recurrence (`\eqref{eq:trinomial}`) and Störmer–Verlet Limit
+  ($\beta = 0$) -/
+
+section TrinomialRecurrence
+
+/-- **Three-level velocity-eliminated trinomial recurrence** (`\eqref{eq:trinomial}`):
+for `dt ≠ 0` and all `s : ℕ`,
+`(u_{s+2} - 2 u_{s+1} + u_s) / dt² = β L_N(u_{s+2}) + (1 - 2β) L_N(u_{s+1}) + β L_N(u_s)`. -/
+theorem newmarkPeridynamic_trinomial {L : ℝ} [Fact (0 < L)]
+    {C : UnitAddTorus (Fin 2) → ℝ} {hInt : Integrable C (periodicBoxMeasure 2 L)}
+    {m N : ℕ} {β dt : ℝ} (hdt : dt ≠ 0) {u v : ℕ → PeriodicSobolev 2 L m}
+    (hseq : IsNewmarkPeridynamicSeq C hInt m N β dt u v) (s : ℕ) :
+    ((dt ^ 2)⁻¹) • (u (s + 2) - (2 : ℝ) • u (s + 1) + u s) =
+      β • discretePeridynamicCLM C hInt m N (u (s + 2)) +
+        (1 - 2 * β) • discretePeridynamicCLM C hInt m N (u (s + 1)) +
+        β • discretePeridynamicCLM C hInt m N (u s) := by
+  let L_N := discretePeridynamicCLM C hInt m N
+  have hu0 : u (s + 1) = u s + dt • v s +
+      (dt ^ 2) • ((1 / 2 - β) • L_N (u s) + β • L_N (u (s + 1))) := (hseq s).1
+  have hv0 : v (s + 1) = v s + (dt / 2) • (L_N (u s) + L_N (u (s + 1))) := (hseq s).2
+  have hu1 : u (s + 2) = u (s + 1) + dt • v (s + 1) +
+      (dt ^ 2) • ((1 / 2 - β) • L_N (u (s + 1)) + β • L_N (u (s + 2))) := (hseq (s + 1)).1
+  have hdiff1 : u (s + 2) - u (s + 1) =
+      dt • v (s + 1) + (dt ^ 2) • ((1 / 2 - β) • L_N (u (s + 1)) + β • L_N (u (s + 2))) := by
+    conv_lhs => rw [hu1]
+    abel
+  have hdiff0 : u (s + 1) - u s =
+      dt • v s + (dt ^ 2) • ((1 / 2 - β) • L_N (u s) + β • L_N (u (s + 1))) := by
+    conv_lhs => rw [hu0]
+    abel
+  have hdiff : u (s + 2) - (2 : ℝ) • u (s + 1) + u s =
+      (dt ^ 2) • (β • L_N (u (s + 2)) + (1 - 2 * β) • L_N (u (s + 1)) + β • L_N (u s)) := by
+    calc u (s + 2) - (2 : ℝ) • u (s + 1) + u s
+        = (u (s + 2) - u (s + 1)) - (u (s + 1) - u s) := by rw [two_smul]; abel
+      _ = (dt • v (s + 1) + (dt ^ 2) • ((1 / 2 - β) • L_N (u (s + 1)) + β • L_N (u (s + 2)))) -
+            (dt • v s + (dt ^ 2) • ((1 / 2 - β) • L_N (u s) + β • L_N (u (s + 1)))) := by
+          rw [hdiff1, hdiff0]
+      _ = dt • (v (s + 1) - v s) +
+            (dt ^ 2) • (((1 / 2 - β) • L_N (u (s + 1)) + β • L_N (u (s + 2))) -
+              ((1 / 2 - β) • L_N (u s) + β • L_N (u (s + 1)))) := by
+          rw [smul_sub, smul_sub]; abel
+      _ = (dt ^ 2) • ((1 / 2 : ℝ) • (L_N (u s) + L_N (u (s + 1)))) +
+            (dt ^ 2) • (((1 / 2 - β) • L_N (u (s + 1)) + β • L_N (u (s + 2))) -
+              ((1 / 2 - β) • L_N (u s) + β • L_N (u (s + 1)))) := by
+          rw [hv0, add_sub_cancel_left, smul_smul,
+            show dt * (dt / 2) = dt ^ 2 * (1 / 2 : ℝ) by ring, ← smul_smul]
+      _ = (dt ^ 2) • ((1 / 2 : ℝ) • (L_N (u s) + L_N (u (s + 1))) +
+            (((1 / 2 - β) • L_N (u (s + 1)) + β • L_N (u (s + 2))) -
+              ((1 / 2 - β) • L_N (u s) + β • L_N (u (s + 1))))) := by
+          rw [← smul_add]
+      _ = (dt ^ 2) • (β • L_N (u (s + 2)) + (1 - 2 * β) • L_N (u (s + 1)) + β • L_N (u s)) := by
+          congr 1; module
+  rw [hdiff, inv_smul_smul₀ (pow_ne_zero 2 hdt)]
+
+/-- Bridge from `newmarkPeridynamic_trinomial` to `NumericalAnalysis.IsSymmetricWaveStep` with
+symmetric weights `(β, 1 - 2β, β)` and zero forcing on the `ℤ`-extended sequence
+`fun k : ℤ ↦ u k.toNat`. -/
+theorem isSymmetricWaveStep_of_isNewmarkPeridynamicSeq {L : ℝ} [Fact (0 < L)]
+    {C : UnitAddTorus (Fin 2) → ℝ} {hInt : Integrable C (periodicBoxMeasure 2 L)}
+    {m N : ℕ} {β dt : ℝ} (hdt : dt ≠ 0) {u v : ℕ → PeriodicSobolev 2 L m}
+    (hseq : IsNewmarkPeridynamicSeq C hInt m N β dt u v) (s : ℕ) :
+    IsSymmetricWaveStep (discretePeridynamicCLM C hInt m N).toLinearMap
+      β (1 - 2 * β) dt 0 (fun k : ℤ ↦ u k.toNat) ((s + 1 : ℕ) : ℤ) := by
+  rw [isSymmetricWaveStep_iff, centralSecondDiff_def]
+  have hn1 : (((s + 1 : ℕ) : ℤ) + 1).toNat = s + 2 := by omega
+  have hn0 : (((s + 1 : ℕ) : ℤ)).toNat = s + 1 := by omega
+  have hnm1 : (((s + 1 : ℕ) : ℤ) - 1).toNat = s := by omega
+  simp only [hn1, hn0, hnm1, Pi.zero_apply, sub_zero, ContinuousLinearMap.coe_coe,
+    map_add, map_smul]
+  exact newmarkPeridynamic_trinomial hdt hseq s
+
+/-- **Explicit Störmer–Verlet limit at $\beta = 0$**:
+`(u_{s+2} - 2 u_{s+1} + u_s) / dt² = L_N(u_{s+1})`. -/
+theorem newmarkPeridynamic_stormerVerlet {L : ℝ} [Fact (0 < L)]
+    {C : UnitAddTorus (Fin 2) → ℝ} {hInt : Integrable C (periodicBoxMeasure 2 L)}
+    {m N : ℕ} {dt : ℝ} (hdt : dt ≠ 0) {u v : ℕ → PeriodicSobolev 2 L m}
+    (hseq : IsNewmarkPeridynamicSeq C hInt m N 0 dt u v) (s : ℕ) :
+    ((dt ^ 2)⁻¹) • (u (s + 2) - (2 : ℝ) • u (s + 1) + u s) =
+      discretePeridynamicCLM C hInt m N (u (s + 1)) := by
+  rw [newmarkPeridynamic_trinomial hdt hseq s]
+  simp
+
+end TrinomialRecurrence
+
+/-! ### Part 3. Implicit Newmark Resolvent $(I - \beta \Delta t^2 \mathcal{L}_N)^{-1}$ and Unique
+  Step Existence -/
+
+section ImplicitResolvent
+
+/-- Fourier multiplier symbol `(1 - β Δt² σ_N(k))⁻¹` of the implicit Newmark resolvent
+`(I - β Δt² L_N)⁻¹`. -/
+def newmarkResolventSymbol (L : ℝ) (C : UnitAddTorus (Fin 2) → ℝ) (N : ℕ) (β dt : ℝ)
+    (k : Fin 2 → ℤ) : ℝ :=
+  (1 - β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k else 0))⁻¹
+
+/-- Definitional unfolding of `newmarkResolventSymbol`. -/
+theorem newmarkResolventSymbol_def (L : ℝ) (C : UnitAddTorus (Fin 2) → ℝ) (N : ℕ) (β dt : ℝ)
+    (k : Fin 2 → ℤ) :
+    newmarkResolventSymbol L C N β dt k =
+      (1 - β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k else 0))⁻¹ := by rfl
+
+/-- Evenness of `newmarkResolventSymbol` in the wavevector `k`. -/
+@[simp]
+theorem newmarkResolventSymbol_neg (L : ℝ) (C : UnitAddTorus (Fin 2) → ℝ) (N : ℕ) (β dt : ℝ)
+    (k : Fin 2 → ℤ) :
+    newmarkResolventSymbol L C N β dt (-k) = newmarkResolventSymbol L C N β dt k := by
+  simp only [newmarkResolventSymbol_def, neg_mem_freqBox_iff, peridynamicSymbol_neg]
+
+/-- For nonnegative integrable `C` and `0 ≤ β`, the resolvent denominator satisfies
+`1 ≤ 1 - β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k else 0)`. -/
+theorem one_le_one_sub_beta_dt_sq_mul_symbol {L : ℝ} {C : UnitAddTorus (Fin 2) → ℝ}
+    (hInt : Integrable C (periodicBoxMeasure 2 L)) (hNonneg : ∀ z, 0 ≤ C z)
+    (N : ℕ) {β : ℝ} (hβ : 0 ≤ β) (dt : ℝ) (k : Fin 2 → ℤ) :
+    1 ≤ 1 - β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k else 0) := by
+  have hsym : (if k ∈ freqBox 2 N then peridynamicSymbol L C k else 0) ≤ 0 := by
+    by_cases hk : k ∈ freqBox 2 N
+    · simp only [hk, ↓reduceIte]
+      exact (peridynamicSymbol_bounds_of_nonneg hInt hNonneg k).2
+    · simp [hk]
+  have hprod : β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k else 0) ≤ 0 :=
+    mul_nonpos_of_nonneg_of_nonpos (mul_nonneg hβ (sq_nonneg dt)) hsym
+  linarith
+
+/-- Uniform symbol bound `|newmarkResolventSymbol L C N β dt k| ≤ 1` for `C ≥ 0` and `0 ≤ β`. -/
+theorem abs_newmarkResolventSymbol_le_one {L : ℝ} {C : UnitAddTorus (Fin 2) → ℝ}
+    (hInt : Integrable C (periodicBoxMeasure 2 L)) (hNonneg : ∀ z, 0 ≤ C z)
+    (N : ℕ) {β : ℝ} (hβ : 0 ≤ β) (dt : ℝ) (k : Fin 2 → ℤ) :
+    |newmarkResolventSymbol L C N β dt k| ≤ 1 := by
+  have hden := one_le_one_sub_beta_dt_sq_mul_symbol hInt hNonneg N hβ dt k
+  rw [newmarkResolventSymbol_def, abs_of_pos (inv_pos.2 (by linarith))]
+  exact inv_le_one_of_one_le₀ hden
+
+/-- Bounded implicit Newmark resolvent `(I - β Δt² L_N)⁻¹` on `PeriodicSobolev 2 L m` for a
+nonnegative integrable micromodulus `C ≥ 0` and `0 ≤ β`. -/
+def newmarkResolventCLM {L : ℝ} [Fact (0 < L)]
+    (C : UnitAddTorus (Fin 2) → ℝ) (hInt : Integrable C (periodicBoxMeasure 2 L))
+    (hNonneg : ∀ z, 0 ≤ C z) (m N : ℕ) {β : ℝ} (hβ : 0 ≤ β) (dt : ℝ) :
+    PeriodicSobolev 2 L m →L[ℝ] PeriodicSobolev 2 L m :=
+  periodicMultiplierCLM (d := 2) (L := L) (m := m) (s := 0)
+    (newmarkResolventSymbol L C N β dt)
+    (newmarkResolventSymbol_neg L C N β dt)
+    ⟨1, fun k ↦ by
+      rw [pow_zero, mul_one]
+      exact abs_newmarkResolventSymbol_le_one hInt hNonneg N hβ dt k⟩
+
+@[simp, grind =]
+theorem torusCosCoeff_newmarkResolventCLM {L : ℝ} [Fact (0 < L)]
+    (C : UnitAddTorus (Fin 2) → ℝ) (hInt : Integrable C (periodicBoxMeasure 2 L))
+    (hNonneg : ∀ z, 0 ≤ C z) (m N : ℕ) {β : ℝ} (hβ : 0 ≤ β) (dt : ℝ)
+    (u : PeriodicSobolev 2 L m) (k : Fin 2 → ℤ) :
+    torusCosCoeff (newmarkResolventCLM C hInt hNonneg m N hβ dt u).val k =
+      newmarkResolventSymbol L C N β dt k * torusCosCoeff u.val k := by
+  unfold newmarkResolventCLM; rw [torusCosCoeff_periodicMultiplierCLM]
+
+@[simp, grind =]
+theorem torusSinCoeff_newmarkResolventCLM {L : ℝ} [Fact (0 < L)]
+    (C : UnitAddTorus (Fin 2) → ℝ) (hInt : Integrable C (periodicBoxMeasure 2 L))
+    (hNonneg : ∀ z, 0 ≤ C z) (m N : ℕ) {β : ℝ} (hβ : 0 ≤ β) (dt : ℝ)
+    (u : PeriodicSobolev 2 L m) (k : Fin 2 → ℤ) :
+    torusSinCoeff (newmarkResolventCLM C hInt hNonneg m N hβ dt u).val k =
+      newmarkResolventSymbol L C N β dt k * torusSinCoeff u.val k := by
+  unfold newmarkResolventCLM; rw [torusSinCoeff_periodicMultiplierCLM]
+
+/-- Left inverse identity `(I - β Δt² L_N)⁻¹ ((I - β Δt² L_N) u) = u`. -/
+theorem newmarkResolventCLM_sub_smul_apply {L : ℝ} [hL : Fact (0 < L)]
+    (C : UnitAddTorus (Fin 2) → ℝ) (hInt : Integrable C (periodicBoxMeasure 2 L))
+    (hNonneg : ∀ z, 0 ≤ C z) (m N : ℕ) {β : ℝ} (hβ : 0 ≤ β) (dt : ℝ)
+    (u : PeriodicSobolev 2 L m) :
+    newmarkResolventCLM C hInt hNonneg m N hβ dt
+      ((ContinuousLinearMap.id ℝ (PeriodicSobolev 2 L m) -
+        (β * dt ^ 2) • discretePeridynamicCLM C hInt m N) u) = u := by
+  apply PeriodicSobolev.ext
+  refine eq_of_torusCoeff_eq_periodic hL.out (fun k ↦ ?_) (fun k ↦ ?_)
+  · have hden : 1 - β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k else 0) ≠ 0 := by
+      linarith [one_le_one_sub_beta_dt_sq_mul_symbol hInt hNonneg N hβ dt k]
+    simp only [sub_apply, ContinuousLinearMap.id_apply, smul_apply,
+      PeriodicSobolev.val_sub, PeriodicSobolev.val_smul,
+      torusCosCoeff_newmarkResolventCLM, torusCosCoeff_sub_periodic hL.out,
+      torusCosCoeff_smul_periodic hL.out, torusCosCoeff_discretePeridynamicCLM,
+      newmarkResolventSymbol_def]
+    rw [show torusCosCoeff u.val k -
+          β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k * torusCosCoeff u.val k
+            else 0) =
+          (1 - β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k else 0)) *
+            torusCosCoeff u.val k by split_ifs <;> ring,
+      ← mul_assoc, inv_mul_cancel₀ hden, one_mul]
+  · have hden : 1 - β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k else 0) ≠ 0 := by
+      linarith [one_le_one_sub_beta_dt_sq_mul_symbol hInt hNonneg N hβ dt k]
+    simp only [sub_apply, ContinuousLinearMap.id_apply, smul_apply,
+      PeriodicSobolev.val_sub, PeriodicSobolev.val_smul,
+      torusSinCoeff_newmarkResolventCLM, torusSinCoeff_sub_periodic hL.out,
+      torusSinCoeff_smul_periodic hL.out, torusSinCoeff_discretePeridynamicCLM,
+      newmarkResolventSymbol_def]
+    rw [show torusSinCoeff u.val k -
+          β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k * torusSinCoeff u.val k
+            else 0) =
+          (1 - β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k else 0)) *
+            torusSinCoeff u.val k by split_ifs <;> ring,
+      ← mul_assoc, inv_mul_cancel₀ hden, one_mul]
+
+/-- Right inverse identity `(I - β Δt² L_N) ((I - β Δt² L_N)⁻¹ u) = u`. -/
+theorem sub_smul_newmarkResolventCLM_apply {L : ℝ} [hL : Fact (0 < L)]
+    (C : UnitAddTorus (Fin 2) → ℝ) (hInt : Integrable C (periodicBoxMeasure 2 L))
+    (hNonneg : ∀ z, 0 ≤ C z) (m N : ℕ) {β : ℝ} (hβ : 0 ≤ β) (dt : ℝ)
+    (u : PeriodicSobolev 2 L m) :
+    (ContinuousLinearMap.id ℝ (PeriodicSobolev 2 L m) -
+      (β * dt ^ 2) • discretePeridynamicCLM C hInt m N)
+      (newmarkResolventCLM C hInt hNonneg m N hβ dt u) = u := by
+  apply PeriodicSobolev.ext
+  refine eq_of_torusCoeff_eq_periodic hL.out (fun k ↦ ?_) (fun k ↦ ?_)
+  · have hden : 1 - β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k else 0) ≠ 0 := by
+      linarith [one_le_one_sub_beta_dt_sq_mul_symbol hInt hNonneg N hβ dt k]
+    simp only [sub_apply, ContinuousLinearMap.id_apply, smul_apply,
+      PeriodicSobolev.val_sub, PeriodicSobolev.val_smul,
+      torusCosCoeff_newmarkResolventCLM, torusCosCoeff_sub_periodic hL.out,
+      torusCosCoeff_smul_periodic hL.out, torusCosCoeff_discretePeridynamicCLM,
+      newmarkResolventSymbol_def]
+    rw [show (1 - β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k else 0))⁻¹ *
+          torusCosCoeff u.val k -
+          β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k *
+            ((1 - β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k else 0))⁻¹ *
+              torusCosCoeff u.val k) else 0) =
+          ((1 - β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k else 0)) *
+            (1 - β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k else 0))⁻¹) *
+            torusCosCoeff u.val k by split_ifs <;> ring,
+      mul_inv_cancel₀ hden, one_mul]
+  · have hden : 1 - β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k else 0) ≠ 0 := by
+      linarith [one_le_one_sub_beta_dt_sq_mul_symbol hInt hNonneg N hβ dt k]
+    simp only [sub_apply, ContinuousLinearMap.id_apply, smul_apply,
+      PeriodicSobolev.val_sub, PeriodicSobolev.val_smul,
+      torusSinCoeff_newmarkResolventCLM, torusSinCoeff_sub_periodic hL.out,
+      torusSinCoeff_smul_periodic hL.out, torusSinCoeff_discretePeridynamicCLM,
+      newmarkResolventSymbol_def]
+    rw [show (1 - β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k else 0))⁻¹ *
+          torusSinCoeff u.val k -
+          β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k *
+            ((1 - β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k else 0))⁻¹ *
+              torusSinCoeff u.val k) else 0) =
+          ((1 - β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k else 0)) *
+            (1 - β * dt ^ 2 * (if k ∈ freqBox 2 N then peridynamicSymbol L C k else 0))⁻¹) *
+            torusSinCoeff u.val k by split_ifs <;> ring,
+      mul_inv_cancel₀ hden, one_mul]
+
+/-- Operator-level left inverse identity `(I - β Δt² L_N)⁻¹ ∘ (I - β Δt² L_N) = id`. -/
+theorem newmarkResolventCLM_comp_sub_smul {L : ℝ} [Fact (0 < L)]
+    (C : UnitAddTorus (Fin 2) → ℝ) (hInt : Integrable C (periodicBoxMeasure 2 L))
+    (hNonneg : ∀ z, 0 ≤ C z) (m N : ℕ) {β : ℝ} (hβ : 0 ≤ β) (dt : ℝ) :
+    (newmarkResolventCLM C hInt hNonneg m N hβ dt).comp
+      (ContinuousLinearMap.id ℝ (PeriodicSobolev 2 L m) -
+        (β * dt ^ 2) • discretePeridynamicCLM C hInt m N) =
+      ContinuousLinearMap.id ℝ (PeriodicSobolev 2 L m) := by
+  ext u : 1; exact newmarkResolventCLM_sub_smul_apply C hInt hNonneg m N hβ dt u
+
+/-- Operator-level right inverse identity `(I - β Δt² L_N) ∘ (I - β Δt² L_N)⁻¹ = id`. -/
+theorem sub_smul_comp_newmarkResolventCLM {L : ℝ} [Fact (0 < L)]
+    (C : UnitAddTorus (Fin 2) → ℝ) (hInt : Integrable C (periodicBoxMeasure 2 L))
+    (hNonneg : ∀ z, 0 ≤ C z) (m N : ℕ) {β : ℝ} (hβ : 0 ≤ β) (dt : ℝ) :
+    (ContinuousLinearMap.id ℝ (PeriodicSobolev 2 L m) -
+      (β * dt ^ 2) • discretePeridynamicCLM C hInt m N).comp
+      (newmarkResolventCLM C hInt hNonneg m N hβ dt) =
+      ContinuousLinearMap.id ℝ (PeriodicSobolev 2 L m) := by
+  ext u : 1; exact sub_smul_newmarkResolventCLM_apply C hInt hNonneg m N hβ dt u
+
+/-- **Unique existence of the fully discrete Newmark-$\beta$ trajectory** (`0 ≤ β`, `C ≥ 0`):
+from any initial state `(u₀, v₀)` in `PeriodicSobolev 2 L m`, there exists a unique sequence pair
+`(u, v)` satisfying `IsNewmarkPeridynamicSeq` with `u 0 = u₀` and `v 0 = v₀`. -/
+theorem existsUnique_newmarkPeridynamicSeq {L : ℝ} [Fact (0 < L)]
+    (C : UnitAddTorus (Fin 2) → ℝ) (hInt : Integrable C (periodicBoxMeasure 2 L))
+    (hNonneg : ∀ z, 0 ≤ C z) (m N : ℕ) {β : ℝ} (hβ : 0 ≤ β) (dt : ℝ)
+    (u₀ v₀ : PeriodicSobolev 2 L m) :
+    ∃! uv : (ℕ → PeriodicSobolev 2 L m) × (ℕ → PeriodicSobolev 2 L m),
+      IsNewmarkPeridynamicSeq C hInt m N β dt uv.1 uv.2 ∧ uv.1 0 = u₀ ∧ uv.2 0 = v₀ := by
+  let L_N := discretePeridynamicCLM C hInt m N
+  let R := newmarkResolventCLM C hInt hNonneg m N hβ dt
+  let A := ContinuousLinearMap.id ℝ (PeriodicSobolev 2 L m) - (β * dt ^ 2) • L_N
+  let step : PeriodicSobolev 2 L m × PeriodicSobolev 2 L m →
+      PeriodicSobolev 2 L m × PeriodicSobolev 2 L m := fun p ↦
+    let uNext := R (p.1 + dt • p.2 + (dt ^ 2 * (1 / 2 - β)) • L_N p.1)
+    let vNext := p.2 + (dt / 2) • (L_N p.1 + L_N uNext)
+    (uNext, vNext)
+  let seq : ℕ → PeriodicSobolev 2 L m × PeriodicSobolev 2 L m :=
+    Nat.rec (u₀, v₀) (fun _ p ↦ step p)
+  let u : ℕ → PeriodicSobolev 2 L m := fun s ↦ (seq s).1
+  let v : ℕ → PeriodicSobolev 2 L m := fun s ↦ (seq s).2
+  have hstep_u (s : ℕ) :
+      u (s + 1) = u s + dt • v s +
+        (dt ^ 2) • ((1 / 2 - β) • L_N (u s) + β • L_N (u (s + 1))) := by
+    let rhs := u s + dt • v s + (dt ^ 2 * (1 / 2 - β)) • L_N (u s)
+    have hu_eq : u (s + 1) = R rhs := rfl
+    have hA : A (u (s + 1)) = rhs := by
+      rw [hu_eq]
+      exact sub_smul_newmarkResolventCLM_apply C hInt hNonneg m N hβ dt rhs
+    have hA_exp : u (s + 1) - (β * dt ^ 2) • L_N (u (s + 1)) = rhs := hA
+    calc u (s + 1)
+        = (u (s + 1) - (β * dt ^ 2) • L_N (u (s + 1))) + (β * dt ^ 2) • L_N (u (s + 1)) := by
+          abel
+      _ = (u s + dt • v s + (dt ^ 2 * (1 / 2 - β)) • L_N (u s)) +
+            (β * dt ^ 2) • L_N (u (s + 1)) := by rw [hA_exp]
+      _ = u s + dt • v s + (dt ^ 2) • ((1 / 2 - β) • L_N (u s) + β • L_N (u (s + 1))) := by
+          rw [smul_add, smul_smul, smul_smul, mul_comm (dt ^ 2) β]; abel
+  refine ⟨(u, v), ⟨fun s ↦ ⟨hstep_u s, rfl⟩, rfl, rfl⟩, ?_⟩
+  rintro ⟨u', v'⟩ ⟨hseq', hu0', hv0'⟩
+  have hpoint : ∀ s : ℕ, u' s = u s ∧ v' s = v s := by
+    intro s
+    induction s with
+    | zero => exact ⟨hu0', hv0'⟩
+    | succ s ih =>
+      obtain ⟨hu_s, hv_s⟩ := ih
+      obtain ⟨hu_step, hv_step⟩ := hseq' s
+      dsimp only at hu_step hv_step
+      let rhs := u s + dt • v s + (dt ^ 2 * (1 / 2 - β)) • L_N (u s)
+      have hA_u' : A (u' (s + 1)) = rhs := by
+        change u' (s + 1) - (β * dt ^ 2) • L_N (u' (s + 1)) = rhs
+        conv_lhs => lhs; rw [hu_step]
+        rw [hu_s, hv_s]
+        dsimp only [rhs]
+        rw [smul_add, smul_smul, smul_smul, mul_comm (dt ^ 2) β]
+        abel
+      have hu_succ : u' (s + 1) = u (s + 1) := by
+        calc u' (s + 1)
+            = R (A (u' (s + 1))) :=
+              (newmarkResolventCLM_sub_smul_apply C hInt hNonneg m N hβ dt (u' (s + 1))).symm
+          _ = R rhs := by rw [hA_u']
+          _ = u (s + 1) := rfl
+      refine ⟨hu_succ, ?_⟩
+      change v' (s + 1) = v s + (dt / 2) • (L_N (u s) + L_N (u (s + 1)))
+      rw [hv_step, hu_s, hv_s, hu_succ]
+  exact Prod.ext (funext fun s ↦ (hpoint s).1) (funext fun s ↦ (hpoint s).2)
+
+end ImplicitResolvent
+
+/-! ### Part 4. Discrete Newmark Energy Conservation and Theorem 3 (`\label{th:stab}`) -/
+
+section DiscreteEnergyAndStability
+
+/-- Exact conserved discrete Newmark energy for consecutive states `(u₀, u₁)`:
+`E(u₀, u₁) = ‖ψ‖² - ⟪L_N u_mid, u_mid⟫_ℝ - (β - 1/4) Δt² ⟪L_N ψ, ψ⟫_ℝ`, where
+`u_mid = (1/2) • (u₁ + u₀)` and `ψ = dt⁻¹ • (u₁ - u₀)`. -/
+def newmarkDiscreteEnergy {L : ℝ} [Fact (0 < L)]
+    (C : UnitAddTorus (Fin 2) → ℝ) (hInt : Integrable C (periodicBoxMeasure 2 L))
+    (m N : ℕ) (β dt : ℝ) (u₀ u₁ : PeriodicSobolev 2 L m) : ℝ :=
+  let u_mid := (1 / 2 : ℝ) • (u₁ + u₀)
+  let ψ := dt⁻¹ • (u₁ - u₀)
+  ‖ψ‖ ^ 2 - ⟪discretePeridynamicCLM C hInt m N u_mid, u_mid⟫_ℝ -
+    (β - 1 / 4) * dt ^ 2 * ⟪discretePeridynamicCLM C hInt m N ψ, ψ⟫_ℝ
+
+/-- Definitional unfolding of `newmarkDiscreteEnergy`. -/
+theorem newmarkDiscreteEnergy_def {L : ℝ} [Fact (0 < L)]
+    (C : UnitAddTorus (Fin 2) → ℝ) (hInt : Integrable C (periodicBoxMeasure 2 L))
+    (m N : ℕ) (β dt : ℝ) (u₀ u₁ : PeriodicSobolev 2 L m) :
+    newmarkDiscreteEnergy C hInt m N β dt u₀ u₁ =
+      ‖dt⁻¹ • (u₁ - u₀)‖ ^ 2 -
+        ⟪discretePeridynamicCLM C hInt m N ((1 / 2 : ℝ) • (u₁ + u₀)),
+          (1 / 2 : ℝ) • (u₁ + u₀)⟫_ℝ -
+        (β - 1 / 4) * dt ^ 2 *
+          ⟪discretePeridynamicCLM C hInt m N (dt⁻¹ • (u₁ - u₀)), dt⁻¹ • (u₁ - u₀)⟫_ℝ := by rfl
+
+/-- Single-step discrete Newmark energy conservation from the trinomial recurrence:
+whenever `dt ≠ 0` and `(u₀, u₁, u₂)` satisfies the trinomial step,
+`newmarkDiscreteEnergy C hInt m N β dt u₁ u₂ = newmarkDiscreteEnergy C hInt m N β dt u₀ u₁`. -/
+theorem newmarkDiscreteEnergy_eq_of_trinomial {L : ℝ} [Fact (0 < L)]
+    (C : UnitAddTorus (Fin 2) → ℝ) (hInt : Integrable C (periodicBoxMeasure 2 L))
+    (m N : ℕ) (β : ℝ) {dt : ℝ} (hdt : dt ≠ 0) (u₀ u₁ u₂ : PeriodicSobolev 2 L m)
+    (htri : ((dt ^ 2)⁻¹) • (u₂ - (2 : ℝ) • u₁ + u₀) =
+      β • discretePeridynamicCLM C hInt m N u₂ +
+        (1 - 2 * β) • discretePeridynamicCLM C hInt m N u₁ +
+        β • discretePeridynamicCLM C hInt m N u₀) :
+    newmarkDiscreteEnergy C hInt m N β dt u₁ u₂ =
+      newmarkDiscreteEnergy C hInt m N β dt u₀ u₁ := by
+  let L_N := discretePeridynamicCLM C hInt m N
+  let ψ₁ := dt⁻¹ • (u₂ - u₁)
+  let ψ₀ := dt⁻¹ • (u₁ - u₀)
+  let w₁ := (1 / 2 : ℝ) • (u₂ + u₁)
+  let w₀ := (1 / 2 : ℝ) • (u₁ + u₀)
+  have hpsi_sub : dt⁻¹ • (ψ₁ - ψ₀) = ((dt ^ 2)⁻¹) • (u₂ - (2 : ℝ) • u₁ + u₀) := by
+    dsimp only [ψ₁, ψ₀]
+    rw [← smul_sub, smul_smul, show dt⁻¹ * dt⁻¹ = (dt ^ 2)⁻¹ by ring]
+    congr 1; rw [two_smul]; abel
+  have hpsi_add : ψ₁ + ψ₀ = (2 * dt⁻¹) • (w₁ - w₀) := by
+    dsimp only [ψ₁, ψ₀, w₁, w₀]
+    rw [← smul_add, ← smul_sub, smul_smul, show (2 * dt⁻¹) * (1 / 2 : ℝ) = dt⁻¹ by ring]
+    congr 1; abel
+  have hcombo : β • u₂ + (1 - 2 * β) • u₁ + β • u₀ =
+      (1 / 2 : ℝ) • (w₁ + w₀) + ((β - 1 / 4) * dt) • (ψ₁ - ψ₀) := by
+    dsimp only [w₁, w₀, ψ₁, ψ₀]
+    rw [← smul_add, ← smul_sub, smul_smul, smul_smul,
+      show ((β - 1 / 4) * dt) * dt⁻¹ = β - 1 / 4 by field_simp [hdt]]
+    module
+  have hrhs : β • L_N u₂ + (1 - 2 * β) • L_N u₁ + β • L_N u₀ =
+      (1 / 2 : ℝ) • (L_N w₁ + L_N w₀) + ((β - 1 / 4) * dt) • (L_N ψ₁ - L_N ψ₀) := by
+    have hlin : L_N (β • u₂ + (1 - 2 * β) • u₁ + β • u₀) =
+        β • L_N u₂ + (1 - 2 * β) • L_N u₁ + β • L_N u₀ := by
+      simp only [map_add, map_smul]
+    rw [← hlin, hcombo, map_add, map_smul, map_smul, map_add, map_sub]
+  have hinner_eq : ⟪dt⁻¹ • (ψ₁ - ψ₀), ψ₁ + ψ₀⟫_ℝ =
+      ⟪(1 / 2 : ℝ) • (L_N w₁ + L_N w₀) + ((β - 1 / 4) * dt) • (L_N ψ₁ - L_N ψ₀), ψ₁ + ψ₀⟫_ℝ := by
+    rw [hpsi_sub, htri, hrhs]
+  have hlhs_eval : ⟪dt⁻¹ • (ψ₁ - ψ₀), ψ₁ + ψ₀⟫_ℝ = dt⁻¹ * (‖ψ₁‖ ^ 2 - ‖ψ₀‖ ^ 2) := by
+    rw [inner_smul_left, RCLike.conj_to_real, inner_add_right, inner_sub_left, inner_sub_left,
+      real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq, real_inner_comm ψ₀ ψ₁]
+    ring
+  have hw_symm : ⟪L_N w₀, w₁⟫_ℝ = ⟪L_N w₁, w₀⟫_ℝ := by
+    rw [inner_discretePeridynamicCLM_symm, real_inner_comm]
+  have hpsi_symm : ⟪L_N ψ₀, ψ₁⟫_ℝ = ⟪L_N ψ₁, ψ₀⟫_ℝ := by
+    rw [inner_discretePeridynamicCLM_symm, real_inner_comm]
+  have hrhs1_eval : ⟪(1 / 2 : ℝ) • (L_N w₁ + L_N w₀), ψ₁ + ψ₀⟫_ℝ =
+      dt⁻¹ * (⟪L_N w₁, w₁⟫_ℝ - ⟪L_N w₀, w₀⟫_ℝ) := by
+    rw [hpsi_add, inner_smul_left, inner_smul_right, RCLike.conj_to_real,
+      inner_add_left, inner_sub_right, inner_sub_right, hw_symm]
+    ring
+  have hrhs2_eval : ⟪((β - 1 / 4) * dt) • (L_N ψ₁ - L_N ψ₀), ψ₁ + ψ₀⟫_ℝ =
+      ((β - 1 / 4) * dt) * (⟪L_N ψ₁, ψ₁⟫_ℝ - ⟪L_N ψ₀, ψ₀⟫_ℝ) := by
+    rw [inner_smul_left, RCLike.conj_to_real, inner_add_right, inner_sub_left, inner_sub_left,
+      hpsi_symm]
+    ring
+  rw [hlhs_eval, inner_add_left, hrhs1_eval, hrhs2_eval] at hinner_eq
+  have hmul_dt := congrArg (fun x : ℝ ↦ dt * x) hinner_eq
+  rw [show dt * (dt⁻¹ * (‖ψ₁‖ ^ 2 - ‖ψ₀‖ ^ 2)) = ‖ψ₁‖ ^ 2 - ‖ψ₀‖ ^ 2 by field_simp [hdt],
+    mul_add, show dt * (dt⁻¹ * (⟪L_N w₁, w₁⟫_ℝ - ⟪L_N w₀, w₀⟫_ℝ)) =
+      ⟪L_N w₁, w₁⟫_ℝ - ⟪L_N w₀, w₀⟫_ℝ by field_simp [hdt],
+    show dt * (((β - 1 / 4) * dt) * (⟪L_N ψ₁, ψ₁⟫_ℝ - ⟪L_N ψ₀, ψ₀⟫_ℝ)) =
+      (β - 1 / 4) * dt ^ 2 * (⟪L_N ψ₁, ψ₁⟫_ℝ - ⟪L_N ψ₀, ψ₀⟫_ℝ) by ring] at hmul_dt
+  rw [newmarkDiscreteEnergy_def, newmarkDiscreteEnergy_def]
+  change ‖ψ₁‖ ^ 2 - ⟪L_N w₁, w₁⟫_ℝ - (β - 1 / 4) * dt ^ 2 * ⟪L_N ψ₁, ψ₁⟫_ℝ =
+    ‖ψ₀‖ ^ 2 - ⟪L_N w₀, w₀⟫_ℝ - (β - 1 / 4) * dt ^ 2 * ⟪L_N ψ₀, ψ₀⟫_ℝ
+  linarith
+
+/-- **Exact step-to-step discrete Newmark energy conservation** for any solution of
+`IsNewmarkPeridynamicSeq` with `dt ≠ 0`. -/
+theorem newmarkDiscreteEnergy_eq {L : ℝ} [Fact (0 < L)]
+    {C : UnitAddTorus (Fin 2) → ℝ} {hInt : Integrable C (periodicBoxMeasure 2 L)}
+    {m N : ℕ} {β dt : ℝ} (hdt : dt ≠ 0) {u v : ℕ → PeriodicSobolev 2 L m}
+    (hseq : IsNewmarkPeridynamicSeq C hInt m N β dt u v) (s : ℕ) :
+    newmarkDiscreteEnergy C hInt m N β dt (u (s + 1)) (u (s + 2)) =
+      newmarkDiscreteEnergy C hInt m N β dt (u s) (u (s + 1)) :=
+  newmarkDiscreteEnergy_eq_of_trinomial C hInt m N β hdt (u s) (u (s + 1)) (u (s + 2))
+    (newmarkPeridynamic_trinomial hdt hseq s)
+
+/-- By induction, the discrete Newmark energy at every step `s : ℕ` equals the initial discrete
+energy `newmarkDiscreteEnergy C hInt m N β dt (u 0) (u 1)`. -/
+theorem newmarkDiscreteEnergy_eq_zero {L : ℝ} [Fact (0 < L)]
+    {C : UnitAddTorus (Fin 2) → ℝ} {hInt : Integrable C (periodicBoxMeasure 2 L)}
+    {m N : ℕ} {β dt : ℝ} (hdt : dt ≠ 0) {u v : ℕ → PeriodicSobolev 2 L m}
+    (hseq : IsNewmarkPeridynamicSeq C hInt m N β dt u v) (s : ℕ) :
+    newmarkDiscreteEnergy C hInt m N β dt (u s) (u (s + 1)) =
+      newmarkDiscreteEnergy C hInt m N β dt (u 0) (u 1) := by
+  induction s with
+  | zero => rfl
+  | succ s ih => rw [newmarkDiscreteEnergy_eq hdt hseq s, ih]
+
+/-- Kinetic energy upper bound `‖dt⁻¹ • (u₁ - u₀)‖² ≤ newmarkDiscreteEnergy C hInt m N β dt u₀ u₁`
+when `C ≥ 0` and `1 / 4 ≤ β`. -/
+theorem norm_sub_div_dt_sq_le_newmarkDiscreteEnergy {L : ℝ} [Fact (0 < L)]
+    {C : UnitAddTorus (Fin 2) → ℝ} {hInt : Integrable C (periodicBoxMeasure 2 L)}
+    (hNonneg : ∀ z, 0 ≤ C z) (m N : ℕ) {β : ℝ} (hβ : 1 / 4 ≤ β) (dt : ℝ)
+    (u₀ u₁ : PeriodicSobolev 2 L m) :
+    ‖dt⁻¹ • (u₁ - u₀)‖ ^ 2 ≤ newmarkDiscreteEnergy C hInt m N β dt u₀ u₁ := by
+  rw [newmarkDiscreteEnergy_def]
+  let u_mid := (1 / 2 : ℝ) • (u₁ + u₀)
+  let ψ := dt⁻¹ • (u₁ - u₀)
+  have hw_nonneg : 0 ≤ -⟪discretePeridynamicCLM C hInt m N u_mid, u_mid⟫_ℝ := by
+    rw [← inner_neg_left]
+    exact (inner_neg_discretePeridynamicCLM_bounds hInt hNonneg m N u_mid).1
+  have hpsi_nonneg : 0 ≤ -⟪discretePeridynamicCLM C hInt m N ψ, ψ⟫_ℝ := by
+    rw [← inner_neg_left]
+    exact (inner_neg_discretePeridynamicCLM_bounds hInt hNonneg m N ψ).1
+  have hcoeff : 0 ≤ (β - 1 / 4) * dt ^ 2 := mul_nonneg (by linarith) (sq_nonneg dt)
+  have hterm2 : 0 ≤ (β - 1 / 4) * dt ^ 2 * (-⟪discretePeridynamicCLM C hInt m N ψ, ψ⟫_ℝ) :=
+    mul_nonneg hcoeff hpsi_nonneg
+  change ‖ψ‖ ^ 2 ≤ ‖ψ‖ ^ 2 - ⟪discretePeridynamicCLM C hInt m N u_mid, u_mid⟫_ℝ -
+    (β - 1 / 4) * dt ^ 2 * ⟪discretePeridynamicCLM C hInt m N ψ, ψ⟫_ℝ
+  linarith
+
+/-- Nonnegativity of `newmarkDiscreteEnergy` when `C ≥ 0` and `1 / 4 ≤ β`. -/
+theorem newmarkDiscreteEnergy_nonneg {L : ℝ} [Fact (0 < L)]
+    {C : UnitAddTorus (Fin 2) → ℝ} {hInt : Integrable C (periodicBoxMeasure 2 L)}
+    (hNonneg : ∀ z, 0 ≤ C z) (m N : ℕ) {β : ℝ} (hβ : 1 / 4 ≤ β) (dt : ℝ)
+    (u₀ u₁ : PeriodicSobolev 2 L m) :
+    0 ≤ newmarkDiscreteEnergy C hInt m N β dt u₀ u₁ :=
+  (sq_nonneg _).trans (norm_sub_div_dt_sq_le_newmarkDiscreteEnergy hNonneg m N hβ dt u₀ u₁)
+
+/-- Sublinear growth bound `‖u s‖ ≤ M₁ + M₀ * ((s : ℝ) * dt)` for any Sobolev order `m : ℕ`
+whenever `0 < dt`, `1 / 4 ≤ β`, and `C ≥ 0`. -/
+theorem norm_le_of_isNewmarkPeridynamicSeq {L : ℝ} [Fact (0 < L)]
+    {C : UnitAddTorus (Fin 2) → ℝ} {hInt : Integrable C (periodicBoxMeasure 2 L)}
+    (hNonneg : ∀ z, 0 ≤ C z) {m N : ℕ} {β dt : ℝ}
+    (hdt : 0 < dt) (hβ_lo : 1 / 4 ≤ β)
+    {u v : ℕ → PeriodicSobolev 2 L m}
+    (hseq : IsNewmarkPeridynamicSeq C hInt m N β dt u v) :
+    ∃ M₀ > 0, ∃ M₁ > 0, ∀ s : ℕ, ‖u s‖ ≤ M₁ + M₀ * ((s : ℝ) * dt) := by
+  let E₀ : ℝ := newmarkDiscreteEnergy C hInt m N β dt (u 0) (u 1)
+  have hE₀_nonneg : 0 ≤ E₀ := newmarkDiscreteEnergy_nonneg hNonneg m N hβ_lo dt (u 0) (u 1)
+  let M₀ : ℝ := Real.sqrt E₀ + 1
+  let M₁ : ℝ := ‖u 0‖ + 1
+  have hM₀_pos : 0 < M₀ := by linarith [Real.sqrt_nonneg E₀]
+  have hM₁_pos : 0 < M₁ := by linarith [norm_nonneg (u 0)]
+  refine ⟨M₀, hM₀_pos, M₁, hM₁_pos, fun s ↦ ?_⟩
+  have hstep_bound (k : ℕ) : ‖u (k + 1) - u k‖ ≤ Real.sqrt E₀ * dt := by
+    have hsq : ‖dt⁻¹ • (u (k + 1) - u k)‖ ^ 2 ≤ E₀ := by
+      dsimp only [E₀]
+      rw [← newmarkDiscreteEnergy_eq_zero hdt.ne' hseq k]
+      exact norm_sub_div_dt_sq_le_newmarkDiscreteEnergy hNonneg m N hβ_lo dt (u k) (u (k + 1))
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.2 hdt), mul_pow] at hsq
+    have hsq' : ‖u (k + 1) - u k‖ ^ 2 ≤ (Real.sqrt E₀ * dt) ^ 2 := by
+      rw [mul_pow, Real.sq_sqrt hE₀_nonneg]
+      have hmul := mul_le_mul_of_nonneg_right hsq (sq_nonneg dt)
+      calc ‖u (k + 1) - u k‖ ^ 2
+          = ((dt⁻¹) ^ 2 * ‖u (k + 1) - u k‖ ^ 2) * dt ^ 2 := by field_simp [hdt.ne']
+        _ ≤ E₀ * dt ^ 2 := hmul
+    nlinarith [norm_nonneg (u (k + 1) - u k),
+      mul_nonneg (Real.sqrt_nonneg E₀) hdt.le]
+  induction s with
+  | zero =>
+    simp only [Nat.cast_zero, zero_mul, mul_zero, add_zero]
+    dsimp only [M₁]; linarith
+  | succ s ih =>
+    have htri : ‖u (s + 1)‖ ≤ ‖u s‖ + ‖u (s + 1) - u s‖ := by
+      simpa [add_sub_cancel] using norm_add_le (u s) (u (s + 1) - u s)
+    have hM₀_ge : Real.sqrt E₀ ≤ M₀ := by dsimp only [M₀]; linarith
+    calc ‖u (s + 1)‖
+        ≤ ‖u s‖ + ‖u (s + 1) - u s‖ := htri
+      _ ≤ (M₁ + M₀ * ((s : ℝ) * dt)) + Real.sqrt E₀ * dt := add_le_add ih (hstep_bound s)
+      _ ≤ (M₁ + M₀ * ((s : ℝ) * dt)) + M₀ * dt :=
+          add_le_add_right (mul_le_mul_of_nonneg_right hM₀_ge hdt.le) _
+      _ = M₁ + M₀ * (((s + 1 : ℕ) : ℝ) * dt) := by push_cast; ring
+
+/-- **Theorem 3: Unconditional stability of the Newmark-$\beta$ method in $H^2_p(V)$**
+(`arXiv:2102.06485v1`, Section 3.2, `\label{th:stab}`, `\eqref{eq:stab-estimate}`):
+for `0 < L`, `0 < dt`, `1 / 4 ≤ β ≤ 1 / 2`, a nonnegative integrable micromodulus `C`, and any
+discrete solution `(u, v)` of `IsNewmarkPeridynamicSeq` on `PeriodicSobolev 2 L 2`, there exist
+constants `M₀ > 0` and `M₁ > 0` such that `‖u s‖ ≤ M₁ + M₀ * ((s : ℝ) * dt)` for all `s : ℕ`. -/
+theorem theorem3_newmark_stability {L : ℝ} [Fact (0 < L)]
+    {C : UnitAddTorus (Fin 2) → ℝ} (hInt : Integrable C (periodicBoxMeasure 2 L))
+    (hNonneg : ∀ z, 0 ≤ C z) {N : ℕ} {β dt : ℝ}
+    (hdt : 0 < dt) (hβ_lo : 1 / 4 ≤ β) (_hβ_hi : β ≤ 1 / 2)
+    {u v : ℕ → PeriodicSobolev 2 L 2}
+    (hseq : IsNewmarkPeridynamicSeq C hInt 2 N β dt u v) :
+    ∃ M₀ > 0, ∃ M₁ > 0, ∀ s : ℕ, ‖u s‖ ≤ M₁ + M₀ * ((s : ℝ) * dt) :=
+  norm_le_of_isNewmarkPeridynamicSeq hNonneg hdt hβ_lo hseq
+
+/-- Concrete non-vacuity and stability realization for the horizon-supported micromodulus
+`tentMicromodulus L δ`: for every `N : ℕ`, `0 < dt`, `1 / 4 ≤ β ≤ 1 / 2`, and initial data
+`(u₀, v₀)` in `PeriodicSobolev 2 L 2`, there exists a unique Newmark-$\beta$ trajectory `(u, v)`
+and positive constants `M₀, M₁ > 0` satisfying `‖u s‖ ≤ M₁ + M₀ * ((s : ℝ) * dt)` for all `s : ℕ`.
+-/
+theorem exists_newmarkPeridynamicSeq_stability_tentMicromodulus {L : ℝ} [Fact (0 < L)] (δ : ℝ)
+    (N : ℕ) {β dt : ℝ} (hdt : 0 < dt) (hβ_lo : 1 / 4 ≤ β) (hβ_hi : β ≤ 1 / 2)
+    (u₀ v₀ : PeriodicSobolev 2 L 2) :
+    ∃ (u v : ℕ → PeriodicSobolev 2 L 2),
+      IsNewmarkPeridynamicSeq (tentMicromodulus L δ)
+        (integrable_tentMicromodulus L δ) 2 N β dt u v ∧
+      u 0 = u₀ ∧ v 0 = v₀ ∧
+      ∃ M₀ > 0, ∃ M₁ > 0, ∀ s : ℕ, ‖u s‖ ≤ M₁ + M₀ * ((s : ℝ) * dt) := by
+  have hβ_nonneg : 0 ≤ β := by linarith
+  obtain ⟨⟨u, v⟩, ⟨hseq, hu0, hv0⟩, _⟩ :=
+    existsUnique_newmarkPeridynamicSeq (tentMicromodulus L δ) (integrable_tentMicromodulus L δ)
+      (tentMicromodulus_nonneg L δ) 2 N hβ_nonneg dt u₀ v₀
+  exact ⟨u, v, hseq, hu0, hv0,
+    theorem3_newmark_stability (integrable_tentMicromodulus L δ) (tentMicromodulus_nonneg L δ)
+      hdt hβ_lo hβ_hi hseq⟩
+
+end DiscreteEnergyAndStability
+
+end Papers.arxiv_2102_06485

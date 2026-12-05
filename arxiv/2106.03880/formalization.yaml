@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2106.03880"
+  description: "Lean 4 formalization of \"Encoding-dependent generalization bounds for parametrized quantum circuits\" (arXiv:2106.03880)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Encoding-dependent generalization bounds for parametrized quantum circuits"
+    authors:
+      - "Matthias C. Caro"
+      - "Elies Gil-Fuster"
+      - "Johannes Jakob Meyer"
+      - "Jens Eisert"
+      - "Ryan Sweke"
+    id: "https://arxiv.org/abs/2106.03880"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2106.03880"
+    source_category: "arxiv"
+    arxiv: "2106.03880"
+    arxiv_version: "v1"
+    submitted_date: "2021-06-07"
+    updated_date: "2023-05-07"
+    doi: "10.22331/q-2021-11-17-582"
+    venue: "Quantum 5, 582 (2021)"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cs.IT"
+    - "math.IT"
+    - "stat.ML"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

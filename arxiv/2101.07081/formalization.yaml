@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2101.07081"
+  description: "Lean 4 formalization of \"Merging-Free Partitions and Run-Sorted Permutations\" (arXiv:2101.07081)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Merging-Free Partitions and Run-Sorted Permutations"
+    authors:
+      - "Fufa Beyene"
+      - "Roberto Mantaci"
+    id: "https://arxiv.org/abs/2101.07081"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2101.07081"
+    source_category: "arxiv"
+    arxiv: "2101.07081"
+    submitted_date: "2021-01-18"
+    updated_date: "2022-04-05"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Four localized Case-1 statement discrepancies in MFPRSP.tex (arXiv:2101.07081v2) — β domain offset, thmzerou at n = 1, Table 1 entry r_{1,1} = 0, and missing z in Eq. (5)'s y e^x term — each backed by a verified counterexample and repaired theorem in Papers.arxiv_2101_07081 (see README.md ## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

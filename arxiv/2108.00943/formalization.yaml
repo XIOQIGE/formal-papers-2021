@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2108.00943"
+  description: "Lean 4 formalization of \"Derivatives and Integrals of Polynomials Associated with Integer Partitions\" (arXiv:2108.00943)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Derivatives and Integrals of Polynomials Associated with Integer Partitions"
+    authors:
+      - "Madeline Locus Dawsey"
+      - "Tyler Russell"
+      - "Dannie Urban"
+    id: "https://arxiv.org/abs/2108.00943"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2108.00943"
+    source_category: "arxiv"
+    arxiv: "2108.00943"
+    submitted_date: "2021-08-02"
+    updated_date: "2022-06-13"
+    venue: "Journal of Integer Sequences, Vol. 25 (2022), Article 22.5.1"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

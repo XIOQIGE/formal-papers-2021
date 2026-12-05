@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2112.09887"
+  description: "Lean 4 formalization of \"Diffusion approximation of controlled branching processes using limit theorems for random step processes\" (arXiv:2112.09887)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Diffusion approximation of controlled branching processes using limit theorems for random step processes"
+    authors:
+      - "Miguel González"
+      - "Pedro Martín-Chávez"
+      - "Inés del Puerto"
+    id: "https://arxiv.org/abs/2112.09887"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2112.09887"
+    source_category: "arxiv"
+    arxiv: "2112.09887"
+    arxiv_version: "v1"
+    submitted_date: "2021-12-18"
+    doi: "10.1080/15326349.2022.2066131"
+    venue: "Stochastic Models 39, no. 1 (2023): 232-48"
+
+classification:
+  arxiv:
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md ## Formalization Notes (Proposition 2.1 M1 constant at k=1; Theorem A.2 c>=0 nonnegativity hypothesis)."
+
+review:
+  status: "agent-reviewed"

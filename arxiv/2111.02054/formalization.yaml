@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2111.02054"
+  description: "Lean 4 formalization of \"Load Restoration in Islanded Microgrids: Formulation and Solution Strategies\" (arXiv:2111.02054)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Load Restoration in Islanded Microgrids: Formulation and Solution Strategies"
+    authors:
+      - "Shourya Bose"
+      - "Yu Zhang"
+    id: "https://arxiv.org/abs/2111.02054"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2111.02054"
+    source_category: "arxiv"
+    arxiv: "2111.02054"
+    arxiv_version: "v4"
+    submitted_date: "2021-11-03"
+    updated_date: "2024-07-25"
+    note: "source_tarball_sha256=6c9a778630c1e617f7cfd9228b2367c99c69f97bf2ac0bef2c18767577fcabfb"
+
+classification:
+  arxiv:
+    - "eess.SY"
+    - "cs.SY"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes and Refuted Key Results)"
+
+review:
+  status: "agent-reviewed"

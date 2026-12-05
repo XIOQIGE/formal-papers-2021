@@ -1,0 +1,65 @@
+# Distributionally Robust Optimal Power Flow with Contextual Information
+
+Formalization in Lean 4 (`v4.36.0`, `module` system) of the mathematical formulation, contextual trimmings-based ambiguity set, CVaR joint-chance-constraint reformulation, and worst-case expected cost LP reduction from **Distributionally Robust Optimal Power Flow with Contextual Information** (`arXiv:2109.07896v2`).
+
+## Formalization Notes
+
+Reference source: `arXiv:2109.07896v2` (staged revision `arxiv_new.tex`, updated `2022-10-04`; *Distributionally Robust Optimal Power Flow with Contextual Information*, Adrián Esteban-Pérez and Juan M. Morales).
+
+All Lean declarations referenced below reside in `namespace Papers.arxiv_2109_07896.DCOPF`.
+
+### 1. Section 4: Aggregate Ambiguity-Set Equivalence (Eq. (19) and Eq. (20))
+
+- **Source location**: Section 4 (Eq. (19) and Eq. (20); staged `arxiv_new.tex`, lines 591–601).
+- **Note**: The narrative in Section 4 states that in the inner supremum of Eq. (9), the joint vector ambiguity set $\widehat{\mathcal{U}}_N(\alpha, \rho)$ supported on $\widetilde{\Xi} = \{\mathbf{z} = \mathbf{f}\} \times \prod_{m \in \mathcal{W}} [-f_m, \overline{C}_m - f_m]$ can be equivalently replaced by the univariate aggregate ambiguity set $\widehat{\mathcal{U}}_N^{\Omega}(\alpha, \rho)$ in Eq. (19) supported on $\widetilde{\Xi}_\Omega = \{\mathbf{z} = \mathbf{f}\} \times [\underline{\Omega}, \overline{\Omega}]$ (with $\underline{\Omega} = -\sum_m f_m$ and $\overline{\Omega} = \sum_m (\overline{C}_m - f_m)$) via the aggregation map $\boldsymbol{\omega} \mapsto \sum_{m \in \mathcal{W}} \omega_m$, recasting the worst-case expected cost equivalently as Eq. (20).
+
+  Because coordinate summation is $1$-Lipschitz in the $\ell_1$ metric, pushing any $Q \in \widehat{\mathcal{U}}_N(\alpha, \rho)$ forward along $(\mathbf{z}, \boldsymbol{\omega}) \mapsto (\mathbf{z}, \sum_m \omega_m)$ always produces a measure in $\widehat{\mathcal{U}}_N^{\Omega}(\alpha, \rho)$ (`Papers.arxiv_2109_07896.DCOPF.map_opfAggMap_mem_opfAggAmbiguitySet`), so $\underline{\rho}_{N\alpha}^{\Omega} \le \underline{\rho}_{N\alpha}$ (`Papers.arxiv_2109_07896.DCOPF.opfAggMinTransportBudget_le`) and Eq. (20) is always a valid conservative upper bound on Eq. (9) (`Papers.arxiv_2109_07896.DCOPF.opfWorstCaseExpectedCost_le_opfAggWorstCaseExpectedCost`).
+
+  However, when $|\mathcal{W}| \ge 2$ and a historical forecast-error sample $\widehat{\boldsymbol{\omega}}_i$ violates opposite plant-level conditional bounds relative to the current forecast $\mathbf{f}$ (i.e., $\widehat{\omega}_{i,m} < -f_m$ for one wind farm $m$ and $\widehat{\omega}_{i,m'} > \overline{C}_{m'} - f_{m'}$ for another wind farm $m'$), the opposite violations cancel in $\widehat{\Omega}_i = \sum_{m \in \mathcal{W}} \widehat{\omega}_{i,m}$. As a result, $\underline{\rho}_{N\alpha}^{\Omega} < \underline{\rho}_{N\alpha}$ and the aggregate supremum Eq. (20) can strictly exceed the original vector supremum Eq. (9).
+
+- **Counterexample (`Papers/arxiv_2109_07896/ObjectiveReformulation.lean`)**:
+  Constructed on a genuine physical power grid (`Papers.arxiv_2109_07896.DCOPF.counterexampleGrid`: $1$ bus, $1$ line, $1$ dispatchable generator with two-block convex cost $\max(p, 2p - 9)$, $2$ wind plants of capacity $5\text{ MW}$ each, load $10\text{ MW}$), with physically valid current forecast $\mathbf{z}^* = \mathbf{f} = (1, 1)\text{ MW}$, deterministically feasible dispatch `Papers.arxiv_2109_07896.DCOPF.counterexampleDispatch`, and physically valid historical sample $(\widehat{\mathbf{z}}_0, \widehat{\boldsymbol{\omega}}_0) = ((4, 0), (-4, 5))$ ($N = 1$, $\alpha = 1$). Theorem `Papers.arxiv_2109_07896.DCOPF.opfWorstCaseExpectedCost_strict_lt_agg_counterexample` proves:
+  1. `Papers.arxiv_2109_07896.DCOPF.IsPhysicalGrid counterexampleGrid` and `Papers.arxiv_2109_07896.DCOPF.IsDeterministicFeasible counterexampleGrid counterexampleForecast counterexampleDispatch`;
+  2. $\mathbf{f} \in [0, 5]^2$, $\widehat{\mathbf{z}}_0 \in [0, 5]^2$, and $\widehat{\boldsymbol{\omega}}_0 \in \prod_m [-\widehat{z}_{0,m}, 5 - \widehat{z}_{0,m}]$;
+  3. $\underline{\rho}_{N\alpha}^{\Omega} = 4 < 8 = \underline{\rho}_{N\alpha}$;
+  4. at $\rho = 7$, $\widehat{\mathcal{U}}_N(\alpha, \rho) = \emptyset$ while $\widehat{\mathcal{U}}_N^{\Omega}(\alpha, \rho)$ is nonempty;
+  5. at $\rho = 8 = \underline{\rho}_{N\alpha}$, both ambiguity sets are nonempty yet the original vector worst-case expected cost equals $7$, strictly less than the aggregate worst-case expected cost $13$.
+
+- **Amended statements**:
+  - **General conservative upper bound** (`Papers.arxiv_2109_07896.DCOPF.opfWorstCaseExpectedCost_le_opfAggWorstCaseExpectedCost`): Eq. (9) $\le$ Eq. (20) holds unconditionally whenever $\widehat{\mathcal{U}}_N(\alpha, \rho)$ is nonempty; Proposition 2 holds identically as an exact continuous LP reformulation of Eq. (20) (`Papers.arxiv_2109_07896.DCOPF.opfAggWorstCaseExpectedCost_eq_sInf_dual`, and for $\rho \ge \underline{\rho}_{N\alpha}$ via `Papers.arxiv_2109_07896.DCOPF.opfAggWorstCaseExpectedCost_eq_sInf_dual_of_opfMinTransportBudget_le`).
+  - **Single-wind-plant case** (`Papers.arxiv_2109_07896.DCOPF.opfWorstCaseExpectedCost_eq_opfAggWorstCaseExpectedCost_of_subsingleton`): exact equality between Eq. (9) and Eq. (20) holds unconditionally when `[Subsingleton W]` ($|\mathcal{W}| \le 1$).
+  - **Boundary-alignment condition** (`Papers.arxiv_2109_07896.DCOPF.opfWorstCaseExpectedCost_eq_opfAggWorstCaseExpectedCost_of_aligned`, `Papers.arxiv_2109_07896.DCOPF.opfWorstCaseExpectedCost_eq_sInf_dual_of_aligned`): exact equality between Eq. (9), Eq. (20), and the Proposition 2 dual LP infimum holds whenever every historical sample $\widehat{\boldsymbol{\omega}}_i$ either lies inside $\widetilde{\Xi}_{\boldsymbol{\omega}}$ or violates all plant bounds in the same direction ($\widehat{\omega}_{i,m} \le -f_m$ for all $m$, or $\widehat{\omega}_{i,m} \ge \overline{C}_m - f_m$ for all $m$).
+
+## Source & Attribution
+
+- **Title**: *Distributionally Robust Optimal Power Flow with Contextual Information*
+- **Authors**: Adrián Esteban-Pérez and Juan M. Morales
+- **Copyright**: Copyright © 2021 Adrián Esteban-Pérez and Juan M. Morales (retained by the authors under CC BY 4.0)
+- **Source**: [arXiv:2109.07896v2](https://arxiv.org/abs/2109.07896v2) (`https://arxiv.org/abs/2109.07896`; staged compiled LaTeX source `arxiv_new.tex`, initial submission date `2021-09-16`, v2 revision date `2022-10-04`)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
+- **Disclaimer of Warranties**: The source material and this adapted formalization are provided on an "as-is" basis without warranties or representations of any kind (see Section 5 of CC BY 4.0, [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and `README.md` are an AI-generated formalization adapted from the source preprint, translating and formalizing its mathematical definitions, statements, and proofs in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+All formalized theorems compile under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s.
+
+- **Covered**: All mathematical definitions, models, examples, propositions, and structural theorems in Sections 2–4 and Appendices A–B of `arXiv:2109.07896v2` (`arxiv_new.tex`), together with concrete three-bus operational witnesses and a physical two-wind-plant counterexample for the Section 4 aggregation gap.
+- **Outside scope**: The empirical IEEE 118-bus / GEFCom 2014 / CPLEX 20.1.0 numerical experiments in Section 5, and the external `Supplementary_material_EJOR.pdf` referenced in `arxiv_new.tex` (which is not present in the staged LaTeX source archive).
+
+## Module Structure
+
+All formalized declarations live inside `namespace Papers.arxiv_2109_07896.DCOPF`:
+
+| Module | Source Sections & Results | Key Formalized Contents |
+|:--- |:--- |:--- |
+| [`Papers/arxiv_2109_07896.lean`](Papers/arxiv_2109_07896/) | Umbrella export | Re-exports all four paper modules (`Papers.arxiv_2109_07896`). |
+| [`Papers/arxiv_2109_07896/Network.lean`](Papers/arxiv_2109_07896/Network.lean) | Sec. 2.1, 2.2, 4, App. B (Eqs. (1)–(8), Eqs. (23)–(28)) | `Papers.arxiv_2109_07896.DCOPF.PowerGrid`, `Papers.arxiv_2109_07896.DCOPF.IsPhysicalGrid`, `Papers.arxiv_2109_07896.DCOPF.DispatchDecision`, affine reserve policy, deterministic feasibility, piecewise-linear convex generation costs, contextual support sets `condWindSupport` / `contextEvent` / `aggErrorInterval`, Appendix B real-time re-dispatch `IsRealTimeFeasible`, and three-bus witness `sampleThreeBusGrid`. |
+| [`Papers/arxiv_2109_07896/Trimmings.lean`](Papers/arxiv_2109_07896/Trimmings.lean) | Sec. 2.2–2.3 (Eqs. (9)–(10), Definitions 1–4, Example 1, Eq. (12)) | `Papers.arxiv_2109_07896.DCOPF.JointSpace` ($\ell_1$ product space), `opfWassersteinDist`, `opfTrimmingSet` (and bridge to `ProbabilityTheory.measureTrimmingSet`), all five cases of Example 1, `opfMinTransportBudget`, `opfAmbiguitySet` (nonemptiness threshold, convexity, weak compactness), `opfWorstCaseExpectedCost` attainment, `IsOPFChanceFeasible`, `IsDRCCOPFFeasible`. |
+| [`Papers/arxiv_2109_07896/CVaRReformulation.lean`](Papers/arxiv_2109_07896/CVaRReformulation.lean) | Sec. 3 (Eqs. (13)–(16), Proposition 1) & App. B bridge | Affine decomposition (`opfAffineCoeff`, `opfAffineConst`, `opfJointLoss`), CVaR conservativeness (`isOPFChanceFeasible_of_isOPFCVaRFeasible`), Sion minimax exchange (`opfWorstCaseCVaR_eq_sInf_cvar`), Proposition 1 finite-LP dual (`IsOPFCVaRDualFeasible`, `opfCVaRDualObj`, closed-form box support expansion, exact value equality and attainment, existential `≤ 0` equivalence), integrated DRCC-OPF certificate, Appendix B zero-curtailment probability guarantee, and three-bus positive/negative witnesses. |
+| [`Papers/arxiv_2109_07896/ObjectiveReformulation.lean`](Papers/arxiv_2109_07896/ObjectiveReformulation.lean) | Sec. 4 (Eqs. (19)–(21), Proposition 2) | `AggSpace`, `opfAggMap`, `opfAggAmbiguitySet`, `opfAggWorstCaseExpectedCost`, Proposition 2 continuous LP reduction (`IsOPFObjectiveDualFeasible`, `opfObjectiveDualObj`, strong duality and attainment), aggregate pushforward inclusion and upper bound, exact equality under boundary alignment and `[Subsingleton W]`, physical two-wind-plant strict-gap counterexample, and three-bus optimal LP witness. |
+
+## Mathematical Highlights & Formalization Notes
+
+- **Chance-constraint and CVaR LP duality**: Both Proposition 1 (`Papers.arxiv_2109_07896.DCOPF.IsOPFCVaRDualFeasible`) and Proposition 2 (`Papers.arxiv_2109_07896.DCOPF.IsOPFObjectiveDualFeasible`) are established unconditionally on physical power grids (`Papers.arxiv_2109_07896.DCOPF.IsPhysicalGrid`) for all sample sizes $N \ge 1$, trimming levels $\alpha \in (0, 1]$, risk budgets $\varepsilon \in (0, 1)$, and transportation budgets $\rho \ge \underline{\rho}_{N\alpha}$, via perspective linear-programming reductions across `PaperLib.Optimization.ChanceConstrained.{EmpiricalTrimming,TrimmingAmbiguity,TrimmingDuality,TrimmingMinimax,TrimmingUnivariate,TrimmingAggregate}` and Sion's minimax theorem on weakly compact trimmings-based Wasserstein balls.
+- **Section 4 aggregate ambiguity-set comparison**: The aggregate univariate problem (Eq. (20)) is always a valid conservative upper bound on the vector worst-case expected cost (Eq. (9)), and Proposition 2 reformulates the aggregate problem (Eq. (20)) identically. When $|\mathcal{W}| \ge 2$ and a historical forecast-error sample violates opposite plant-level conditional bounds around the current forecast $\mathbf{f}$, cancellation in $\widehat{\Omega}_i = \sum_m \widehat{\omega}_{i,m}$ can create a strict gap between Eq. (9) and Eq. (20); exact equality holds whenever $|\mathcal{W}| \le 1$ or every sample satisfies boundary alignment. See `## Formalization Notes` for the exact counterexample and repaired equivalences.

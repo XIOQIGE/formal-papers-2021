@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2101.07004"
+  description: "Lean 4 formalization of \"Machine Learning-Enabled Joint Antenna Selection and Precoding Design: From Offline Complexity to Online Performance\" (arXiv:2101.07004)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Machine Learning-Enabled Joint Antenna Selection and Precoding Design: From Offline Complexity to Online Performance"
+    authors:
+      - "Thang X. Vu"
+      - "Symeon Chatzinotas"
+      - "Van-Dinh Nguyen"
+      - "Dinh Thai Hoang"
+      - "Diep N. Nguyen"
+      - "Marco Di Renzo"
+      - "Bjorn Ottersten"
+    id: "https://arxiv.org/abs/2101.07004"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2101.07004"
+    source_category: "arxiv"
+    arxiv: "2101.07004"
+    arxiv_version: "v1"
+    submitted_date: "2021-01-18"
+    updated_date: "2021-01-18"
+    venue: "arXiv cs.IT (2021)"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2104.02280"
+  description: "Lean 4 formalization of \"Inverse properties of a class of pentadiagonal matrices related to higher order difference operators\" (arXiv:2104.02280)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Inverse properties of a class of pentadiagonal matrices related to higher order difference operators"
+    authors:
+      - "Bakytzhan Kurmanbek"
+      - "Yogi Erlangga"
+      - "Yerlan Amanbek"
+    id: "https://arxiv.org/abs/2104.02280"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2104.02280"
+    source_category: "arxiv"
+    arxiv: "2104.02280"
+    submitted_date: "2021-04-06"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Two intermediate Section 3 numerical bounds refuted and sharply repaired; see README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (zero megatheorems)."

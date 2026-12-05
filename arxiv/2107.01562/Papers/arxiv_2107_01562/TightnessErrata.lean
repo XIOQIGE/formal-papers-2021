@@ -1,0 +1,1490 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Boris Hanin, "Random neural networks in the
+   infinite width limit as Gaussian processes", arXiv:2107.01562,
+   https://arxiv.org/abs/2107.01562, DOI: https://doi.org/10.1214/23-aap1933. Original paper
+   copyright (c) 2023 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Papers.arxiv_2107_01562.NetworkDefs
+
+import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
+import Mathlib.MeasureTheory.Function.JacobianOneDim
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+import TauCeti.Probability.Distributions.Gaussian.Affine
+import TauCeti.Probability.Distributions.Gaussian.Basic
+import TauCeti.Probability.Distributions.Gaussian.Sum
+import TauCeti.Probability.Distributions.Gaussian.Symmetry
+
+/-!
+# Counterexamples for the Tightness Proof Errata
+
+Compiling Lean 4 counterexamples on canonical Euclidean and Gaussian probability spaces for three
+statements in the tightness proof of Boris Hanin, *Random Neural Networks in the Infinite Width
+Limit as Gaussian Processes* (`NN_GP.tex`).
+
+## Main declarations
+
+- **Geometric helpers**: `Papers.«arxiv-2107.01562».nonnegCone` (with `_def`, `mem_nonnegCone`),
+  `Papers.«arxiv-2107.01562».unitIntervalE1` (with `_def`, `mem_unitIntervalE1`,
+  `isCompact_unitIntervalE1`), and the `1`-Lipschitz dyadic-tent map
+  `Papers.«arxiv-2107.01562».tentMap` (with `_def`, `tentMap_eq_zero_of_notMem`,
+  `tentMap_eq_of_mem_Ioc`, `tentMap_zero`, `tentMap_dyadic`, `tentMap_midpoint`,
+  `lipschitzWith_tentMap`).
+- **Counterexample 1 (Lemma 2.6)**:
+  `Papers.«arxiv-2107.01562».not_lemma_lip_image`,
+  `Papers.«arxiv-2107.01562».not_lemma_lip_image_closedBall`,
+  `Papers.«arxiv-2107.01562».not_lemma_lip_image_eq`,
+  `Papers.«arxiv-2107.01562».not_lemma_lip_image_closedBall_eq`.
+- **Counterexample 2 (Lemma 2.11)**:
+  `Papers.«arxiv-2107.01562».singleLayerPsi` (with `_def`, `_apply`) and
+  `Papers.«arxiv-2107.01562».not_lemma_layer_lip`.
+- **Counterexample 3 (Proposition 2.2, Eq. (2.1))**:
+  `Papers.«arxiv-2107.01562».oscAct` (with `_def`, `lipschitzWith_oscAct`,
+  `isPolyBoundedAbsCont_oscAct`) and
+  `Papers.«arxiv-2107.01562».not_prop_tightness_equi_lipschitz`.
+
+## Source correspondence
+
+Addresses the three compiled-source discrepancies in Section 2.2 of `NN_GP.tex`
+(`arXiv:2107.01562`):
+
+- Lemma 2.6: `nonnegCone`, `tentMap`, `not_lemma_lip_image` and its closed-ball and
+  equality corollaries.
+- Eq. (2.28) and Lemma 2.11: `singleLayerPsi`, `not_lemma_layer_lip`.
+- Proposition 2.2 and Eq. (2.1): `oscAct`, `isPolyBoundedAbsCont_oscAct`,
+  `not_prop_tightness_equi_lipschitz`.
+
+## Formalization notes
+
+1. In Lemma 2.6, the proof identifies the truncated cone
+   $\mathcal{C}(f(T) - f(T)) \cap B_1(\mathbb{R}^{n_1})$ with
+   $\{r(f(y) - f(z)) : y, z \in T,\ r \in [0, 1]\}$, omitting unbounded rescalings $r > 1$ of
+   arbitrarily small chords $f(y) - f(z)$. A `1`-Lipschitz dyadic-tent map from `[0, 1]` into `ℝ^5`
+   directed along a dense sequence on `S^4` produces a set whose closure contains the unit ball of
+   `ℝ^5` (positive `5`-dimensional Lebesgue measure), whereas every Lipschitz image of a compact
+   subset of `ℝ^4` has `5`-dimensional Lebesgue measure `0`.
+2. In Lemma 2.11, the uniform-in-width Lipschitz constant fails for `σ = id` and standard
+   Gaussian weights: mapping `[0, 1]` by a `λ`-Lipschitz dyadic tent whose tents point along the
+   `n₁` standard basis vectors of `ℝ^{n₁}` forces every weight `|W_{0,m}| ≤ C`, an event of
+   probability `P(|Z| ≤ C)^{n₁} → 0` as `n₁ → ∞`.
+3. In Proposition 2.2 (Eq. (2.1)), the uniform high-probability Lipschitz bound fails
+   under the general activation hypothesis `IsPolyBoundedAbsCont` (Eq. (1.2)). For the
+   `1`-Lipschitz activation `σ(t) = ∫₀ᵗ cos(u⁻¹) du` at depth `L = 1` with `C_W = 1`, `C_b = 0`,
+   and standard Gaussian weights, high-frequency finite differences become asymptotically
+   uncorrelated with variance `1/2`, driving the probability of an equi-Lipschitz bound `≤ C`
+   below `1 - ε` as the hidden width `n₁ → ∞`.
+-/
+
+@[expose] public section
+
+open MeasureTheory ProbabilityTheory Filter Topology Metric Set
+open scoped ENNReal NNReal BigOperators Pointwise FourierTransform
+
+namespace Papers.arxiv_2107_01562
+
+/-! ### Geometric helpers: positive cone, unit interval, and dyadic-tent map -/
+
+/-- The positive cone generated by a subset `A` of a real scalar-action space: all nonnegative
+scalar multiples `t • a` with `0 ≤ t` and `a ∈ A`. -/
+def nonnegCone {E : Type*} [SMul ℝ E] (A : Set E) : Set E :=
+  {y | ∃ t : ℝ, 0 ≤ t ∧ ∃ a ∈ A, y = t • a}
+
+theorem nonnegCone_def {E : Type*} [SMul ℝ E] (A : Set E) :
+    nonnegCone A = {y | ∃ t : ℝ, 0 ≤ t ∧ ∃ a ∈ A, y = t • a} := rfl
+
+@[simp, grind =]
+theorem mem_nonnegCone {E : Type*} [SMul ℝ E] {A : Set E} {y : E} :
+    y ∈ nonnegCone A ↔ ∃ t : ℝ, 0 ≤ t ∧ ∃ a ∈ A, y = t • a := Iff.rfl
+
+/-- The compact unit interval `[0, 1]` embedded in `EuclideanSpace ℝ (Fin 1)`. -/
+def unitIntervalE1 : Set (EuclideanSpace ℝ (Fin 1)) :=
+  {x | x 0 ∈ Set.Icc (0 : ℝ) 1}
+
+theorem unitIntervalE1_def :
+    unitIntervalE1 = {x : EuclideanSpace ℝ (Fin 1) | x 0 ∈ Set.Icc (0 : ℝ) 1} := rfl
+
+@[simp, grind =]
+theorem mem_unitIntervalE1 {x : EuclideanSpace ℝ (Fin 1)} :
+    x ∈ unitIntervalE1 ↔ x 0 ∈ Set.Icc (0 : ℝ) 1 := Iff.rfl
+
+/-- `unitIntervalE1` is a compact subset of `EuclideanSpace ℝ (Fin 1)`. -/
+theorem isCompact_unitIntervalE1 : IsCompact unitIntervalE1 := by
+  have heq : unitIntervalE1 = (fun t : ℝ ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ t)) '' Set.Icc 0 1 := by
+    ext x; simp only [mem_unitIntervalE1, Set.mem_image]
+    exact ⟨fun hx ↦ ⟨x 0, hx, by ext i; rw [Fin.eq_zero i]⟩, fun ⟨_, ht, h⟩ ↦ h ▸ ht⟩
+  rw [heq]
+  exact isCompact_Icc.image ((PiLp.continuous_toLp 2 _).comp (continuous_pi fun _ ↦ continuous_id))
+
+private theorem norm_euclideanSpace_fin1 (x : EuclideanSpace ℝ (Fin 1)) : ‖x‖ = |x 0| := by
+  rw [EuclideanSpace.norm_eq]; simp [Real.sqrt_sq_eq_abs]
+
+private noncomputable def tentHeight (m : ℕ) (t : ℝ) : ℝ :=
+  max (min (t - (2⁻¹ : ℝ) ^ (m + 1)) ((2⁻¹ : ℝ) ^ m - t)) 0
+
+private theorem tentHeight_nonneg (m : ℕ) (t : ℝ) : 0 ≤ tentHeight m t := le_max_right _ _
+
+private theorem tentHeight_eq_zero_of_le (m : ℕ) {t : ℝ} (ht : t ≤ (2⁻¹ : ℝ) ^ (m + 1)) :
+    tentHeight m t = 0 := max_eq_right ((min_le_left _ _).trans (sub_nonpos.mpr ht))
+
+private theorem tentHeight_eq_zero_of_ge (m : ℕ) {t : ℝ} (ht : (2⁻¹ : ℝ) ^ m ≤ t) :
+    tentHeight m t = 0 := max_eq_right ((min_le_right _ _).trans (sub_nonpos.mpr ht))
+
+private theorem tentHeight_eq_min {m : ℕ} {t : ℝ}
+    (h1 : (2⁻¹ : ℝ) ^ (m + 1) ≤ t) (h2 : t ≤ (2⁻¹ : ℝ) ^ m) :
+    tentHeight m t = min (t - (2⁻¹ : ℝ) ^ (m + 1)) ((2⁻¹ : ℝ) ^ m - t) :=
+  max_eq_left (le_min (sub_nonneg.mpr h1) (sub_nonneg.mpr h2))
+
+private theorem abs_tentHeight_sub_le (m : ℕ) (s t : ℝ) :
+    |tentHeight m s - tentHeight m t| ≤ |s - t| := by
+  refine (abs_max_sub_max_le_abs _ _ 0).trans ((abs_min_sub_min_le_max _ _ _ _).trans ?_)
+  have ha : |(s - (2⁻¹ : ℝ) ^ (m + 1)) - (t - (2⁻¹ : ℝ) ^ (m + 1))| = |s - t| := by ring_nf
+  have hb : |((2⁻¹ : ℝ) ^ m - s) - ((2⁻¹ : ℝ) ^ m - t)| = |s - t| := by
+    rw [show ((2⁻¹ : ℝ) ^ m - s) - ((2⁻¹ : ℝ) ^ m - t) = -(s - t) by ring, abs_neg]
+  rw [ha, hb, max_self]
+
+private theorem inv_two_pow_anti {a b : ℕ} (h : a ≤ b) : (2⁻¹ : ℝ) ^ b ≤ (2⁻¹ : ℝ) ^ a :=
+  pow_le_pow_of_le_one (by norm_num) (by norm_num) h
+
+/-- A `1`-Lipschitz dyadic-tent map from `ℝ¹` into `ℝ^d` directed along a sequence `u : ℕ → ℝ^d`:
+it vanishes outside `(0, 1]` and equals `min (x 0 - 2^{-(m+1)}) (2^{-m} - x 0) • u m` on each
+dyadic interval `(2^{-(m+1)}, 2^{-m}]`. -/
+noncomputable def tentMap {d : ℕ} (u : ℕ → EuclideanSpace ℝ (Fin d))
+    (x : EuclideanSpace ℝ (Fin 1)) : EuclideanSpace ℝ (Fin d) :=
+  ∑' m : ℕ, max (min (x 0 - (2⁻¹ : ℝ) ^ (m + 1)) ((2⁻¹ : ℝ) ^ m - x 0)) 0 • u m
+
+theorem tentMap_def {d : ℕ} (u : ℕ → EuclideanSpace ℝ (Fin d)) (x : EuclideanSpace ℝ (Fin 1)) :
+    tentMap u x =
+      ∑' m : ℕ, max (min (x 0 - (2⁻¹ : ℝ) ^ (m + 1)) ((2⁻¹ : ℝ) ^ m - x 0)) 0 • u m := rfl
+
+/-- Outside `(0, 1]`, the dyadic-tent map `tentMap u` vanishes identically. -/
+theorem tentMap_eq_zero_of_notMem {d : ℕ} (u : ℕ → EuclideanSpace ℝ (Fin d))
+    {x : EuclideanSpace ℝ (Fin 1)} (hx : x 0 ∉ Set.Ioc (0 : ℝ) 1) : tentMap u x = 0 := by
+  have hzero : ∀ m : ℕ, tentHeight m (x 0) = 0 := fun m ↦ by
+    rcases not_and_or.mp hx with hle | hgt
+    · exact tentHeight_eq_zero_of_le m ((not_lt.mp hle).trans (by positivity))
+    · exact tentHeight_eq_zero_of_ge m
+        ((by simpa using inv_two_pow_anti (Nat.zero_le m) : (2⁻¹ : ℝ) ^ m ≤ 1).trans
+          (not_le.mp hgt).le)
+  change ∑' m : ℕ, tentHeight m (x 0) • u m = 0; simp [hzero]
+
+/-- On the `m`-th dyadic interval `(2^{-(m+1)}, 2^{-m}]`, `tentMap u x` equals the single tent
+`min (x 0 - 2^{-(m+1)}) (2^{-m} - x 0) • u m`. -/
+theorem tentMap_eq_of_mem_Ioc {d : ℕ} (u : ℕ → EuclideanSpace ℝ (Fin d))
+    {m : ℕ} {x : EuclideanSpace ℝ (Fin 1)}
+    (h1 : (2⁻¹ : ℝ) ^ (m + 1) < x 0) (h2 : x 0 ≤ (2⁻¹ : ℝ) ^ m) :
+    tentMap u x = min (x 0 - (2⁻¹ : ℝ) ^ (m + 1)) ((2⁻¹ : ℝ) ^ m - x 0) • u m := by
+  change ∑' k : ℕ, tentHeight k (x 0) • u k = _
+  rw [tsum_eq_single m fun k hk ↦ ?_, tentHeight_eq_min h1.le h2]
+  have hzero : tentHeight k (x 0) = 0 := by
+    rcases lt_or_gt_of_ne hk with hkm | hmk
+    · exact tentHeight_eq_zero_of_le k (h2.trans (inv_two_pow_anti (Nat.succ_le_of_lt hkm)))
+    · exact tentHeight_eq_zero_of_ge k ((inv_two_pow_anti (Nat.succ_le_of_lt hmk)).trans h1.le)
+  simp [hzero]
+
+/-- `tentMap u` vanishes at the origin `0`. -/
+@[simp]
+theorem tentMap_zero {d : ℕ} (u : ℕ → EuclideanSpace ℝ (Fin d)) : tentMap u 0 = 0 :=
+  tentMap_eq_zero_of_notMem u (by simp)
+
+/-- `tentMap u` vanishes at every dyadic endpoint `2^{-(m+1)}`. -/
+theorem tentMap_dyadic {d : ℕ} (u : ℕ → EuclideanSpace ℝ (Fin d)) (m : ℕ) :
+    tentMap u (WithLp.toLp 2 fun _ : Fin 1 ↦ (2⁻¹ : ℝ) ^ (m + 1)) = 0 := by
+  have h1 : (2⁻¹ : ℝ) ^ (m + 1 + 1) < (2⁻¹ : ℝ) ^ (m + 1) := by
+    rw [pow_succ]; linarith [pow_pos (show (0 : ℝ) < 2⁻¹ by norm_num) (m + 1)]
+  rw [tentMap_eq_of_mem_Ioc u (m := m + 1) h1 le_rfl]
+  change min ((2⁻¹ : ℝ) ^ (m + 1) - (2⁻¹ : ℝ) ^ (m + 1 + 1))
+    ((2⁻¹ : ℝ) ^ (m + 1) - (2⁻¹ : ℝ) ^ (m + 1)) • u (m + 1) = 0
+  rw [sub_self, min_eq_right (sub_nonneg.mpr h1.le), zero_smul]
+
+/-- At the dyadic midpoint `3 * 2^{-(m+2)}`, `tentMap u` equals `2^{-(m+2)} • u m`. -/
+theorem tentMap_midpoint {d : ℕ} (u : ℕ → EuclideanSpace ℝ (Fin d)) (m : ℕ) :
+    tentMap u (WithLp.toLp 2 fun _ : Fin 1 ↦ 3 * (2⁻¹ : ℝ) ^ (m + 2)) =
+      (2⁻¹ : ℝ) ^ (m + 2) • u m := by
+  set r : ℝ := (2⁻¹ : ℝ) ^ (m + 2)
+  have hr : 0 < r := pow_pos (by norm_num) (m + 2)
+  have hpow1 : (2⁻¹ : ℝ) ^ (m + 1) = 2 * r := by
+    change (2⁻¹ : ℝ) ^ (m + 1) = 2 * (2⁻¹ : ℝ) ^ (m + 2); rw [pow_succ]; ring
+  have hpow0 : (2⁻¹ : ℝ) ^ m = 4 * r := by
+    change (2⁻¹ : ℝ) ^ m = 4 * (2⁻¹ : ℝ) ^ (m + 2); rw [pow_succ, pow_succ]; ring
+  rw [tentMap_eq_of_mem_Ioc u (m := m) (by linarith) (by linarith)]
+  change min (3 * r - (2⁻¹ : ℝ) ^ (m + 1)) ((2⁻¹ : ℝ) ^ m - 3 * r) • u m = r • u m
+  rw [hpow1, hpow0, show 3 * r - 2 * r = r by ring, show 4 * r - 3 * r = r by ring, min_self]
+
+private theorem tentMap_eq_zero_or_single {d : ℕ} (u : ℕ → EuclideanSpace ℝ (Fin d))
+    (x : EuclideanSpace ℝ (Fin 1)) :
+    (tentMap u x = 0 ∧ ∀ m : ℕ, tentHeight m (x 0) = 0) ∨
+      ∃ m : ℕ, (2⁻¹ : ℝ) ^ (m + 1) < x 0 ∧ x 0 < (2⁻¹ : ℝ) ^ m ∧
+        tentMap u x = tentHeight m (x 0) • u m := by
+  by_cases h : ∃ m : ℕ, 0 < tentHeight m (x 0)
+  · right; obtain ⟨m, hm⟩ := h
+    obtain ⟨h1, h2⟩ : (2⁻¹ : ℝ) ^ (m + 1) < x 0 ∧ x 0 < (2⁻¹ : ℝ) ^ m := by
+      simpa [tentHeight, lt_max_iff, lt_min_iff, sub_pos] using hm
+    exact ⟨m, h1, h2, by rw [tentMap_eq_of_mem_Ioc u h1 h2.le, tentHeight_eq_min h1.le h2.le]⟩
+  · left; push Not at h
+    have hzero : ∀ m : ℕ, tentHeight m (x 0) = 0 := fun m ↦
+      le_antisymm (h m) (tentHeight_nonneg m (x 0))
+    exact ⟨by change ∑' m : ℕ, tentHeight m (x 0) • u m = 0; simp [hzero], hzero⟩
+
+/-- Whenever `∀ m, ‖u m‖ ≤ 1`, the dyadic-tent map `tentMap u` is `1`-Lipschitz. -/
+theorem lipschitzWith_tentMap {d : ℕ} {u : ℕ → EuclideanSpace ℝ (Fin d)}
+    (hu : ∀ m, ‖u m‖ ≤ 1) : LipschitzWith 1 (tentMap u) := by
+  refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
+  rw [NNReal.coe_one, one_mul, dist_eq_norm, dist_eq_norm, norm_euclideanSpace_fin1]
+  change ‖tentMap u x - tentMap u y‖ ≤ |x 0 - y 0|
+  rcases tentMap_eq_zero_or_single u x with ⟨hx0, hxh⟩ | ⟨m, hmx1, hmx2, hxm⟩
+  · rcases tentMap_eq_zero_or_single u y with ⟨hy0, _⟩ | ⟨k, _, _, hyk⟩
+    · simp [hx0, hy0]
+    · rw [hx0, zero_sub, norm_neg, hyk, norm_smul, Real.norm_eq_abs]
+      exact (mul_le_of_le_one_right (abs_nonneg _) (hu k)).trans
+        (by simpa [hxh k] using abs_tentHeight_sub_le k (x 0) (y 0))
+  · rcases tentMap_eq_zero_or_single u y with ⟨hy0, hyh⟩ | ⟨k, hky1, hky2, hyk⟩
+    · rw [hy0, sub_zero, hxm, norm_smul, Real.norm_eq_abs]
+      exact (mul_le_of_le_one_right (abs_nonneg _) (hu m)).trans
+        (by simpa [hyh m] using abs_tentHeight_sub_le m (x 0) (y 0))
+    · by_cases hmk : m = k
+      · subst hmk; rw [hxm, hyk, ← sub_smul, norm_smul, Real.norm_eq_abs]
+        exact (mul_le_of_le_one_right (abs_nonneg _) (hu m)).trans
+          (abs_tentHeight_sub_le m (x 0) (y 0))
+      · rw [hxm, hyk]
+        have htri : ‖tentHeight m (x 0) • u m - tentHeight k (y 0) • u k‖ ≤
+            tentHeight m (x 0) + tentHeight k (y 0) := by
+          refine (norm_sub_le _ _).trans ?_
+          rw [norm_smul, norm_smul, Real.norm_of_nonneg (tentHeight_nonneg _ _),
+            Real.norm_of_nonneg (tentHeight_nonneg _ _)]
+          exact add_le_add (mul_le_of_le_one_right (tentHeight_nonneg _ _) (hu m))
+            (mul_le_of_le_one_right (tentHeight_nonneg _ _) (hu k))
+        refine htri.trans ?_
+        rw [tentHeight_eq_min hmx1.le hmx2.le, tentHeight_eq_min hky1.le hky2.le]
+        rcases lt_or_gt_of_ne hmk with hlt | hgt
+        · have hpow : (2⁻¹ : ℝ) ^ k ≤ (2⁻¹ : ℝ) ^ (m + 1) :=
+            inv_two_pow_anti (Nat.succ_le_of_lt hlt)
+          rw [abs_of_pos (sub_pos.mpr (hky2.trans (hpow.trans_lt hmx1)))]
+          linarith [min_le_left (x 0 - (2⁻¹ : ℝ) ^ (m + 1)) ((2⁻¹ : ℝ) ^ m - x 0),
+            min_le_right (y 0 - (2⁻¹ : ℝ) ^ (k + 1)) ((2⁻¹ : ℝ) ^ k - y 0)]
+        · have hpow : (2⁻¹ : ℝ) ^ m ≤ (2⁻¹ : ℝ) ^ (k + 1) :=
+            inv_two_pow_anti (Nat.succ_le_of_lt hgt)
+          rw [abs_of_neg (sub_neg.mpr (hmx2.trans (hpow.trans_lt hky1)))]
+          linarith [min_le_right (x 0 - (2⁻¹ : ℝ) ^ (m + 1)) ((2⁻¹ : ℝ) ^ m - x 0),
+            min_le_left (y 0 - (2⁻¹ : ℝ) ^ (k + 1)) ((2⁻¹ : ℝ) ^ k - y 0)]
+
+/-! ### Counterexample 1: Lipschitz image of a compact set (Lemma 2.6) -/
+
+private theorem volume_image_lipschitz_fin4_fin5_eq_zero
+    {T' : Set (EuclideanSpace ℝ (Fin 4))} (hT' : IsCompact T') {K : ℝ≥0}
+    {g : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 5)} (hg : LipschitzWith K g) :
+    volume (g '' T') = 0 := by
+  obtain ⟨R₀, hR₀⟩ := hT'.isBounded.subset_closedBall (0 : EuclideanSpace ℝ (Fin 4))
+  set R : ℝ := max R₀ 1
+  have hR : 0 < R := lt_of_lt_of_le zero_lt_one (le_max_right R₀ 1)
+  have hT'R : ∀ x ∈ T', ∀ i : Fin 4, |x i| ≤ R := fun x hx i ↦
+    (PiLp.norm_apply_le x i).trans
+      ((by simpa [Metric.mem_closedBall, dist_eq_norm] using hR₀ hx : ‖x‖ ≤ R₀).trans
+        (le_max_left R₀ 1))
+  have hbound : ∀ N : ℕ, 0 < N →
+      volume (g '' T') ≤ ENNReal.ofReal ((2 * (K : ℝ) * R) ^ 5 / (N : ℝ)) *
+        volume (Metric.ball (0 : EuclideanSpace ℝ (Fin 5)) 1) := by
+    intro N hN
+    have hNpos : (0 : ℝ) < N := Nat.cast_pos.mpr hN
+    set hstep : ℝ := 2 * R / (N : ℝ)
+    have hhstep : 0 < hstep := by positivity
+    let center : (Fin 4 → Fin N) → EuclideanSpace ℝ (Fin 4) := fun c ↦
+      WithLp.toLp 2 fun i ↦ -R + hstep * ((c i : ℝ) + 1 / 2)
+    have hcover : T' ⊆ ⋃ c : Fin 4 → Fin N, Metric.closedBall (center c) (2 * R / (N : ℝ)) := by
+      intro x hx
+      let idx : Fin 4 → Fin N := fun i ↦
+        ⟨min (N - 1) ⌊(x i + R) / hstep⌋₊,
+          lt_of_le_of_lt (min_le_left _ _) (Nat.sub_lt hN zero_lt_one)⟩
+      refine Set.mem_iUnion.mpr ⟨idx, ?_⟩
+      rw [Metric.mem_closedBall, dist_eq_norm, EuclideanSpace.norm_eq]
+      have hcoord : ∀ i : Fin 4, ‖x i - center idx i‖ ≤ R / (N : ℝ) := fun i ↦ by
+        rw [Real.norm_eq_abs]
+        have hxi := abs_le.mp (hT'R x hx i)
+        set t : ℝ := (x i + R) / hstep
+        have ht0 : 0 ≤ t := div_nonneg (by linarith) hhstep.le
+        have htN : t ≤ N := by
+          rw [div_le_iff₀ hhstep, mul_comm,
+            show hstep * (N : ℝ) = 2 * R from div_mul_cancel₀ _ hNpos.ne']; linarith
+        have hdiff : |t - ((idx i : ℝ) + 1 / 2)| ≤ 1 / 2 := by
+          change |t - ((min (N - 1) ⌊t⌋₊ : ℕ) + 1 / 2 : ℝ)| ≤ 1 / 2
+          by_cases hlt : ⌊t⌋₊ < N
+          · rw [min_eq_right (Nat.le_sub_one_of_lt hlt), abs_le]
+            exact ⟨by linarith [Nat.floor_le ht0], by linarith [Nat.lt_floor_add_one t]⟩
+          · have hge : N ≤ ⌊t⌋₊ := not_lt.mp hlt
+            rw [min_eq_left ((Nat.sub_le N 1).trans hge), Nat.cast_sub hN, Nat.cast_one,
+              le_antisymm htN ((Nat.le_floor_iff ht0).mp hge)]; ring_nf; norm_num
+        have hscale : x i - center idx i = hstep * (t - ((idx i : ℝ) + 1 / 2)) := by
+          change x i - (-R + hstep * ((idx i : ℝ) + 1 / 2)) = _
+          linarith [mul_div_cancel₀ (x i + R) hhstep.ne']
+        rw [hscale, abs_mul, abs_of_pos hhstep]
+        exact (mul_le_mul_of_nonneg_left hdiff hhstep.le).trans (by dsimp [hstep]; ring_nf; rfl)
+      have hsq : ∑ i : Fin 4, ‖x i - center idx i‖ ^ 2 ≤ (2 * R / (N : ℝ)) ^ 2 :=
+        (Finset.sum_le_sum fun i _ ↦ pow_le_pow_left₀ (norm_nonneg _) (hcoord i) 2).trans_eq
+          (by simp; ring)
+      exact (Real.sqrt_le_sqrt hsq).trans (Real.sqrt_sq (by positivity)).le
+    have himg : g '' T' ⊆
+        ⋃ c : Fin 4 → Fin N, Metric.closedBall (g (center c)) ((K : ℝ) * (2 * R / (N : ℝ))) := by
+      rintro _ ⟨x, hx, rfl⟩; obtain ⟨c, hc⟩ := Set.mem_iUnion.mp (hcover hx)
+      exact Set.mem_iUnion.mpr ⟨c, Metric.mem_closedBall.mpr
+        ((hg.dist_le_mul x (center c)).trans
+          (mul_le_mul_of_nonneg_left (Metric.mem_closedBall.mp hc) K.coe_nonneg))⟩
+    have hvol_ball : ∀ c : Fin 4 → Fin N,
+        volume (Metric.closedBall (g (center c)) ((K : ℝ) * (2 * R / (N : ℝ)))) =
+          ENNReal.ofReal ((2 * (K : ℝ) * R / (N : ℝ)) ^ 5) *
+            volume (Metric.ball (0 : EuclideanSpace ℝ (Fin 5)) 1) := fun c ↦ by
+      rw [Measure.addHaar_closedBall volume (g (center c)) (by positivity),
+        finrank_euclideanSpace_fin]; congr 2; ring
+    calc volume (g '' T')
+        ≤ ∑ c : Fin 4 → Fin N,
+            volume (Metric.closedBall (g (center c)) ((K : ℝ) * (2 * R / (N : ℝ)))) :=
+          (measure_mono himg).trans (measure_iUnion_fintype_le volume _)
+      _ = ENNReal.ofReal ((2 * (K : ℝ) * R) ^ 5 / (N : ℝ)) *
+            volume (Metric.ball (0 : EuclideanSpace ℝ (Fin 5)) 1) := by
+          simp_rw [hvol_ball, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+            Fintype.card_fun, Fintype.card_fin, ← mul_assoc]
+          congr 1
+          rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
+          congr 1; rw [Nat.cast_pow]; field_simp [hNpos.ne']
+  have htend : Tendsto (fun N : ℕ ↦ ENNReal.ofReal ((2 * (K : ℝ) * R) ^ 5 / (N : ℝ)) *
+      volume (Metric.ball (0 : EuclideanSpace ℝ (Fin 5)) 1)) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun N : ℕ ↦ ENNReal.ofReal ((2 * (K : ℝ) * R) ^ 5 / (N : ℝ)))
+        atTop (𝓝 0) := by
+      simpa using ENNReal.tendsto_ofReal
+        (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop)
+    simpa using ENNReal.Tendsto.mul_const h1 (Or.inr measure_ball_lt_top.ne)
+  exact le_antisymm
+    (ge_of_tendsto htend (eventually_atTop.mpr ⟨1, fun N hN ↦ hbound N hN⟩)) bot_le
+
+/-- There exists a compact set `T ⊆ ℝ¹` and a `1`-Lipschitz map `f : ℝ¹ → ℝ⁵` such that
+`f(T) + (nonnegCone (f(T) - f(T)) ∩ B₁(ℝ⁵))` is not contained in `g(T')` for any compact
+`T' ⊆ ℝ⁴` and any Lipschitz map `g : ℝ⁴ → ℝ⁵`. -/
+theorem not_lemma_lip_image :
+    ∃ (T : Set (EuclideanSpace ℝ (Fin 1)))
+      (f : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 5)),
+      IsCompact T ∧ LipschitzWith 1 f ∧
+        ∀ (T' : Set (EuclideanSpace ℝ (Fin 4))) (K : ℝ≥0)
+          (g : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 5)),
+          IsCompact T' → LipschitzWith K g →
+            ¬ (f '' T + (nonnegCone (f '' T - f '' T) ∩ Metric.ball 0 1) ⊆ g '' T') := by
+  have hne : Nonempty (Metric.sphere (0 : EuclideanSpace ℝ (Fin 5)) 1) :=
+    ⟨⟨EuclideanSpace.single 0 1, by simp⟩⟩
+  obtain ⟨u, hu⟩ :=
+    TopologicalSpace.exists_dense_seq (Metric.sphere (0 : EuclideanSpace ℝ (Fin 5)) 1)
+  let f : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 5) := tentMap (fun m ↦ (u m).1)
+  have hu_norm : ∀ m, ‖(u m).1‖ = 1 := fun m ↦ by
+    have := (u m).2; simp only [Metric.mem_sphere, dist_zero_right] at this; exact this
+  set A : Set (EuclideanSpace ℝ (Fin 5)) :=
+    f '' unitIntervalE1 + (nonnegCone (f '' unitIntervalE1 - f '' unitIntervalE1) ∩ Metric.ball 0 1)
+  have hray : ∀ (m : ℕ) {r : ℝ}, 0 ≤ r → r < 1 → r • (u m).1 ∈ A := by
+    intro m r hr0 hr1
+    have h0_mem : (0 : EuclideanSpace ℝ (Fin 5)) ∈ f '' unitIntervalE1 :=
+      ⟨0, by simp [unitIntervalE1], tentMap_zero _⟩
+    let pt : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 fun _ : Fin 1 ↦ 3 * (2⁻¹ : ℝ) ^ (m + 2)
+    have hpt_mem : pt ∈ unitIntervalE1 := by
+      simp only [mem_unitIntervalE1, pt]
+      have hle : (2⁻¹ : ℝ) ^ (m + 2) ≤ (2⁻¹ : ℝ) ^ 2 := inv_two_pow_anti (by omega)
+      exact ⟨by positivity, by linarith [show (2⁻¹ : ℝ) ^ 2 = 1 / 4 by norm_num]⟩
+    have hdiff_mem :
+        (2⁻¹ : ℝ) ^ (m + 2) • (u m).1 ∈ f '' unitIntervalE1 - f '' unitIntervalE1 :=
+      Set.mem_sub.mpr ⟨_, ⟨pt, hpt_mem, tentMap_midpoint _ m⟩, 0, h0_mem, by simp⟩
+    have hcone_mem : r • (u m).1 ∈ nonnegCone (f '' unitIntervalE1 - f '' unitIntervalE1) :=
+      mem_nonnegCone.mpr ⟨r * (2 : ℝ) ^ (m + 2), by positivity, _, hdiff_mem, by
+        rw [smul_smul, mul_assoc, ← mul_pow]; norm_num⟩
+    have hball_mem : r • (u m).1 ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin 5)) 1 := by
+      rw [Metric.mem_ball, dist_zero_right, norm_smul, Real.norm_of_nonneg hr0, hu_norm m, mul_one]
+      exact hr1
+    exact Set.mem_add.mpr ⟨0, h0_mem, r • (u m).1, ⟨hcone_mem, hball_mem⟩, zero_add _⟩
+  have hclosure : Metric.closedBall (0 : EuclideanSpace ℝ (Fin 5)) 1 ⊆ closure A := by
+    intro z hz
+    rw [Metric.mem_closedBall, dist_zero_right] at hz
+    by_cases hz0 : z = 0
+    · subst hz0; exact subset_closure (by simpa using hray 0 le_rfl zero_lt_one)
+    · rw [Metric.mem_closure_iff]; intro δ hδ
+      have hznorm : 0 < ‖z‖ := norm_pos_iff.mpr hz0
+      let w : Metric.sphere (0 : EuclideanSpace ℝ (Fin 5)) 1 :=
+        ⟨‖z‖⁻¹ • z, by
+          rw [Metric.mem_sphere, dist_zero_right, norm_smul, Real.norm_of_nonneg (by positivity),
+            inv_mul_cancel₀ hznorm.ne']⟩
+      have hw1 : ‖w.1‖ = 1 := by
+        have := w.2; simp only [Metric.mem_sphere, dist_zero_right] at this; exact this
+      set θ : ℝ := min (1 / 2) (δ / 4)
+      have hθ0 : 0 < θ := lt_min (by norm_num) (by positivity)
+      have hθ_half : θ ≤ 1 / 2 := min_le_left _ _
+      have hθ_δ : θ ≤ δ / 4 := min_le_right _ _
+      set r : ℝ := (1 - θ) * ‖z‖
+      have hr0 : 0 ≤ r := mul_nonneg (by linarith) hznorm.le
+      have hr1 : r < 1 := by nlinarith
+      obtain ⟨m, hm⟩ := Metric.denseRange_iff.mp hu w (δ / 2) (by positivity)
+      refine ⟨r • (u m).1, hray m hr0 hr1, ?_⟩
+      have hdist_wu : ‖w.1 - (u m).1‖ < δ / 2 := by simpa [Subtype.dist_eq, dist_eq_norm] using hm
+      have h1 : ‖z - r • w.1‖ = θ * ‖z‖ := by
+        have hzw : z = ‖z‖ • w.1 := by
+          change z = ‖z‖ • (‖z‖⁻¹ • z); rw [smul_smul, mul_inv_cancel₀ hznorm.ne', one_smul]
+        have hsub : z - r • w.1 = (θ * ‖z‖) • w.1 := by
+          conv_lhs => rw [hzw]
+          rw [← sub_smul]; congr 1; dsimp [r]; ring
+        rw [hsub, norm_smul, Real.norm_of_nonneg (by positivity), hw1, mul_one]
+      rw [dist_eq_norm, show z - r • (u m).1 = (z - r • w.1) + r • (w.1 - (u m).1) by
+        rw [smul_sub]; abel_nf]
+      have htri := (norm_add_le (z - r • w.1) (r • (w.1 - (u m).1))).trans_eq
+        (by rw [h1, norm_smul, Real.norm_of_nonneg hr0])
+      nlinarith [norm_nonneg (w.1 - (u m).1)]
+  refine ⟨unitIntervalE1, f, isCompact_unitIntervalE1,
+    lipschitzWith_tentMap fun m ↦ (hu_norm m).le, fun T' K g hT' hg hsub ↦ ?_⟩
+  have hball_sub : Metric.closedBall (0 : EuclideanSpace ℝ (Fin 5)) 1 ⊆ g '' T' :=
+    hclosure.trans (closure_minimal hsub (hT'.image hg.continuous).isClosed)
+  exact not_lt_of_ge ((measure_mono Metric.ball_subset_closedBall).trans
+    ((measure_mono hball_sub).trans (volume_image_lipschitz_fin4_fin5_eq_zero hT' hg).le))
+    (measure_ball_pos volume 0 zero_lt_one)
+
+/-- Closed-unit-ball variant of `not_lemma_lip_image`. -/
+theorem not_lemma_lip_image_closedBall :
+    ∃ (T : Set (EuclideanSpace ℝ (Fin 1)))
+      (f : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 5)),
+      IsCompact T ∧ LipschitzWith 1 f ∧
+        ∀ (T' : Set (EuclideanSpace ℝ (Fin 4))) (K : ℝ≥0)
+          (g : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 5)),
+          IsCompact T' → LipschitzWith K g →
+            ¬ (f '' T + (nonnegCone (f '' T - f '' T) ∩ Metric.closedBall 0 1) ⊆ g '' T') := by
+  obtain ⟨T, f, hT, hf, hnot⟩ := not_lemma_lip_image
+  exact ⟨T, f, hT, hf, fun T' K g hT' hg hsub ↦ hnot T' K g hT' hg <|
+    (Set.add_subset_add_left (Set.inter_subset_inter_right _ Metric.ball_subset_closedBall)).trans
+      hsub⟩
+
+/-- Equality corollary of `not_lemma_lip_image` for the open unit ball. -/
+theorem not_lemma_lip_image_eq :
+    ∃ (T : Set (EuclideanSpace ℝ (Fin 1)))
+      (f : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 5)),
+      IsCompact T ∧ LipschitzWith 1 f ∧
+        ∀ (T' : Set (EuclideanSpace ℝ (Fin 4))) (K : ℝ≥0)
+          (g : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 5)),
+          IsCompact T' → LipschitzWith K g →
+            f '' T + (nonnegCone (f '' T - f '' T) ∩ Metric.ball 0 1) ≠ g '' T' := by
+  obtain ⟨T, f, hT, hf, hnot⟩ := not_lemma_lip_image
+  exact ⟨T, f, hT, hf, fun T' K g hT' hg heq ↦ hnot T' K g hT' hg heq.subset⟩
+
+/-- Equality corollary of `not_lemma_lip_image` for the closed unit ball. -/
+theorem not_lemma_lip_image_closedBall_eq :
+    ∃ (T : Set (EuclideanSpace ℝ (Fin 1)))
+      (f : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 5)),
+      IsCompact T ∧ LipschitzWith 1 f ∧
+        ∀ (T' : Set (EuclideanSpace ℝ (Fin 4))) (K : ℝ≥0)
+          (g : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 5)),
+          IsCompact T' → LipschitzWith K g →
+            f '' T + (nonnegCone (f '' T - f '' T) ∩ Metric.closedBall 0 1) ≠ g '' T' := by
+  obtain ⟨T, f, hT, hf, hnot⟩ := not_lemma_lip_image_closedBall
+  exact ⟨T, f, hT, hf, fun T' K g hT' hg heq ↦ hnot T' K g hT' hg heq.subset⟩
+
+/-! ### Counterexample 2: Single-layer Lipschitz constant (Lemma 2.11) -/
+
+/-- Normalized single layer `ψ(x; W, b) = n₂^{-1/2} σ(W x + b)` mapping `ℝ^{n₁}` to `ℝ^{n₂}`. -/
+noncomputable def singleLayerPsi (σ : ℝ → ℝ) {n₁ n₂ : ℕ} (p : LayerParams n₁ n₂)
+    (x : EuclideanSpace ℝ (Fin n₁)) : EuclideanSpace ℝ (Fin n₂) :=
+  WithLp.toLp 2 fun i ↦ (Real.sqrt (n₂ : ℝ))⁻¹ * σ (p.2 i + ∑ j : Fin n₁, p.1 i j * x j)
+
+theorem singleLayerPsi_def (σ : ℝ → ℝ) {n₁ n₂ : ℕ} (p : LayerParams n₁ n₂)
+    (x : EuclideanSpace ℝ (Fin n₁)) :
+    singleLayerPsi σ p x =
+      WithLp.toLp 2 fun i ↦ (Real.sqrt (n₂ : ℝ))⁻¹ * σ (p.2 i + ∑ j : Fin n₁, p.1 i j * x j) :=
+  rfl
+
+@[simp, grind =]
+theorem singleLayerPsi_apply (σ : ℝ → ℝ) {n₁ n₂ : ℕ} (p : LayerParams n₁ n₂)
+    (x : EuclideanSpace ℝ (Fin n₁)) (i : Fin n₂) :
+    singleLayerPsi σ p x i =
+      (Real.sqrt (n₂ : ℝ))⁻¹ * σ (p.2 i + ∑ j : Fin n₁, p.1 i j * x j) := rfl
+
+private theorem gaussianReal_Ioi_pos {v : ℝ≥0} (hv : v ≠ 0) (a : ℝ) :
+    0 < gaussianReal 0 v (Set.Ioi a) := by
+  rw [pos_iff_ne_zero, gaussianReal_of_var_ne_zero 0 hv, withDensity_apply _ measurableSet_Ioi]
+  intro h0
+  have hae := (lintegral_eq_zero_iff (measurable_gaussianPDF 0 v)).mp h0
+  have hzero : volume (Set.Ioi a) = 0 := by
+    have h1 := ae_iff.mp hae
+    have huniv : {x : ℝ | ¬gaussianPDF 0 v x = (0 : ℝ → ℝ≥0∞) x} = Set.univ :=
+      Set.eq_univ_of_forall fun x ↦ (gaussianPDF_pos (μ := 0) hv x).ne'
+    rw [huniv, Measure.restrict_apply_univ] at h1; exact h1
+  simp at hzero
+
+/-- Failure of a width-uniform high-probability single-layer Lipschitz bound: for `n₀ = 1`,
+`T₀ = unitIntervalE1`, `σ = id`, `μ = gaussianReal 0 1`, `n₂ = 1`, any bias variance `C_b`, any
+`lam > 0`, and any `ε ∈ (0, 1)`, no constant `C` bounds the Lipschitz constant of
+`singleLayerPsi id` on every `lam`-Lipschitz image of `T₀` with probability at least `1 - ε`
+uniformly over all widths `n₁ > 0`. -/
+theorem not_lemma_layer_lip (C_b : ℝ≥0) {lam ε : ℝ} (hlam : 0 < lam)
+    (hε0 : 0 < ε) (hε1 : ε < 1) :
+    ¬ ∃ C : ℝ, ∀ (n₁ : ℕ), 0 < n₁ →
+      ∀ (f : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin n₁)),
+        LipschitzWith (Real.toNNReal lam) f →
+        1 - ENNReal.ofReal ε ≤
+          layerMeasure (gaussianReal 0 1) C_b n₁ 1
+            {p | ∀ x ∈ f '' unitIntervalE1, ∀ y ∈ f '' unitIntervalE1,
+              ‖singleLayerPsi id p x - singleLayerPsi id p y‖ ≤ C * ‖x - y‖} := by
+  rintro ⟨C, hC⟩
+  set q : ℝ≥0∞ := gaussianReal 0 1 (Set.Icc (-C) C)
+  have hq_lt_one : q < 1 := by
+    have hdisj : Set.Icc (-C) C ⊆ (Set.Ioi C)ᶜ := fun x hx hgt ↦ not_lt_of_ge hx.2 hgt
+    exact (measure_mono hdisj).trans_lt <| (prob_compl_eq_one_sub measurableSet_Ioi).trans_lt <|
+      ENNReal.sub_lt_self ENNReal.one_ne_top one_ne_zero (gaussianReal_Ioi_pos one_ne_zero C).ne'
+  have htarget_pos : 0 < 1 - ENNReal.ofReal ε := by
+    rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_sub 1 hε0.le]
+    exact ENNReal.ofReal_pos.mpr (by linarith)
+  obtain ⟨N, hN⟩ := eventually_atTop.mp
+    ((ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one hq_lt_one).eventually
+      (Iio_mem_nhds htarget_pos))
+  set n₁ : ℕ := max N 1
+  have hn₁_pos : 0 < n₁ := lt_of_lt_of_le zero_lt_one (le_max_right N 1)
+  have hn₁_lt : q ^ n₁ < 1 - ENNReal.ofReal ε := hN n₁ (le_max_left N 1)
+  set c : ℝ := min 1 lam
+  have hc0 : 0 < c := lt_min zero_lt_one hlam
+  let u : ℕ → EuclideanSpace ℝ (Fin n₁) :=
+    fun m ↦ if h : m < n₁ then EuclideanSpace.single ⟨m, h⟩ 1 else 0
+  have hu : ∀ m, ‖u m‖ ≤ 1 := fun m ↦ by dsimp [u]; split_ifs <;> simp
+  let f : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin n₁) := fun x ↦ c • tentMap u x
+  have hf_lip : LipschitzWith (Real.toNNReal lam) f := by
+    refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
+    rw [Real.coe_toNNReal lam hlam.le, dist_eq_norm, dist_eq_norm]
+    change ‖c • tentMap u x - c • tentMap u y‖ ≤ lam * ‖x - y‖
+    rw [← smul_sub, norm_smul, Real.norm_of_nonneg hc0.le]
+    have htent : ‖tentMap u x - tentMap u y‖ ≤ ‖x - y‖ := by
+      simpa [dist_eq_norm] using (lipschitzWith_tentMap hu).dist_le_mul x y
+    exact (mul_le_mul_of_nonneg_right (min_le_right 1 lam) (norm_nonneg _)).trans
+      (mul_le_mul_of_nonneg_left htent hlam.le)
+  set S : Set (LayerParams n₁ 1) :=
+    {p | ∀ x ∈ f '' unitIntervalE1, ∀ y ∈ f '' unitIntervalE1,
+      ‖singleLayerPsi id p x - singleLayerPsi id p y‖ ≤ C * ‖x - y‖}
+  set B : Set (LayerParams n₁ 1) :=
+    (Set.pi Set.univ fun _ : Fin 1 ↦ Set.pi Set.univ fun _ : Fin n₁ ↦ Set.Icc (-C) C) ×ˢ Set.univ
+  have hSB : S ⊆ B := by
+    intro p hp
+    refine ⟨fun i _ m _ ↦ ?_, trivial⟩
+    rw [Fin.eq_zero i]
+    let a : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 fun _ : Fin 1 ↦ (2⁻¹ : ℝ) ^ (m.1 + 1)
+    let b : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 fun _ : Fin 1 ↦ 3 * (2⁻¹ : ℝ) ^ (m.1 + 2)
+    have ha_mem : a ∈ unitIntervalE1 := by
+      simp only [mem_unitIntervalE1, a]
+      exact ⟨by positivity, by simpa using inv_two_pow_anti (Nat.zero_le (m.1 + 1))⟩
+    have hb_mem : b ∈ unitIntervalE1 := by
+      simp only [mem_unitIntervalE1, b]
+      have hle : (2⁻¹ : ℝ) ^ (m.1 + 2) ≤ (2⁻¹ : ℝ) ^ 2 := inv_two_pow_anti (by omega)
+      exact ⟨by positivity, by linarith [show (2⁻¹ : ℝ) ^ 2 = 1 / 4 by norm_num]⟩
+    have hfa : f a = 0 := by change c • tentMap u a = 0; rw [tentMap_dyadic, smul_zero]
+    set r : ℝ := c * (2⁻¹ : ℝ) ^ (m.1 + 2)
+    have hr : 0 < r := by positivity
+    have hfb : f b = r • EuclideanSpace.single m 1 := by
+      change c • tentMap u b = r • EuclideanSpace.single m 1
+      rw [tentMap_midpoint u m.1, smul_smul]; simp [u, m.2, r]
+    have hnorm_xy : ‖f b - f a‖ = r := by
+      rw [hfa, sub_zero, hfb, norm_smul, Real.norm_of_nonneg hr.le]; simp
+    have hpsi_diff : ‖singleLayerPsi id p (f b) - singleLayerPsi id p (f a)‖ = |p.1 0 m| * r := by
+      rw [norm_euclideanSpace_fin1]
+      change |singleLayerPsi id p (f b) 0 - singleLayerPsi id p (f a) 0| = |p.1 0 m| * r
+      simp only [singleLayerPsi_apply, id_eq, Nat.cast_one, Real.sqrt_one, inv_one, one_mul, hfa,
+        hfb, PiLp.zero_apply, mul_zero, Finset.sum_const_zero, add_zero, PiLp.smul_apply,
+        smul_eq_mul, PiLp.single_apply, mul_ite, mul_one, Finset.sum_ite_eq', Finset.mem_univ,
+        ite_true, add_sub_cancel_left, abs_mul, abs_of_pos hr]
+    have hineq := hp (f b) ⟨b, hb_mem, rfl⟩ (f a) ⟨a, ha_mem, rfl⟩
+    rw [hpsi_diff, hnorm_xy] at hineq
+    exact abs_le.mp (le_of_mul_le_mul_right hineq hr)
+  have hB_meas : layerMeasure (gaussianReal 0 1) C_b n₁ 1 B = q ^ n₁ := by
+    rw [layerMeasure_def, Measure.prod_prod]
+    simp only [Measure.pi_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin, pow_one,
+      measure_univ, mul_one]; rfl
+  exact not_lt_of_ge ((hC n₁ hn₁_pos f hf_lip).trans ((measure_mono hSB).trans hB_meas.le)) hn₁_lt
+
+/-! ### Counterexample 3: Equi-Lipschitz assertion (Proposition 2.2, Eq. (2.1)) -/
+
+/-- The `1`-Lipschitz oscillatory activation `σ(t) = ∫₀ᵗ cos(u⁻¹) du` whose derivative oscillates
+rapidly near `0`. -/
+noncomputable def oscAct (t : ℝ) : ℝ :=
+  ∫ u in (0 : ℝ)..t, Real.cos u⁻¹
+
+theorem oscAct_def (t : ℝ) : oscAct t = ∫ u in (0 : ℝ)..t, Real.cos u⁻¹ := rfl
+
+private theorem intervalIntegrable_cos_inv (a b : ℝ) :
+    IntervalIntegrable (fun u : ℝ ↦ Real.cos u⁻¹) volume a b :=
+  (intervalIntegrable_const (c := (1 : ℝ))).mono_fun'
+    (Real.continuous_cos.measurable.comp measurable_inv).aestronglyMeasurable
+    (.of_forall fun u ↦ by simpa [Real.norm_eq_abs] using Real.abs_cos_le_one u⁻¹)
+
+/-- `oscAct` is globally `1`-Lipschitz on `ℝ`. -/
+theorem lipschitzWith_oscAct : LipschitzWith 1 oscAct := by
+  refine LipschitzWith.of_dist_le_mul fun s t ↦ ?_
+  rw [NNReal.coe_one, one_mul, Real.dist_eq, Real.dist_eq, oscAct_def, oscAct_def]
+  have hsub : (∫ u in (0 : ℝ)..s, Real.cos u⁻¹) - (∫ u in (0 : ℝ)..t, Real.cos u⁻¹) =
+      ∫ u in t..s, Real.cos u⁻¹ := by
+    linarith [intervalIntegral.integral_add_adjacent_intervals
+      (intervalIntegrable_cos_inv 0 t) (intervalIntegrable_cos_inv t s)]
+  rw [hsub, ← Real.norm_eq_abs]
+  simpa [abs_sub_comm] using intervalIntegral.norm_integral_le_of_norm_le_const (C := (1 : ℝ))
+    (f := fun u : ℝ ↦ Real.cos u⁻¹) (a := t) (b := s) fun u _ ↦ by
+      simpa [Real.norm_eq_abs] using Real.abs_cos_le_one u⁻¹
+
+/-- `oscAct` satisfies the activation hypothesis `IsPolyBoundedAbsCont`. -/
+theorem isPolyBoundedAbsCont_oscAct : IsPolyBoundedAbsCont oscAct :=
+  IsPolyBoundedAbsCont.of_lipschitzWith lipschitzWith_oscAct
+
+private theorem hasDerivAt_oscAct {u : ℝ} (hu : u ≠ 0) :
+    HasDerivAt oscAct (Real.cos u⁻¹) u := by
+  have hsm : StronglyMeasurable (fun x : ℝ ↦ Real.cos x⁻¹) :=
+    (Real.continuous_cos.measurable.comp measurable_inv).stronglyMeasurable
+  exact intervalIntegral.integral_hasDerivAt_right (intervalIntegrable_cos_inv 0 u)
+    hsm.stronglyMeasurableAtFilter
+    (Real.continuous_cos.continuousAt.comp (continuousAt_inv₀ hu))
+
+private noncomputable def oscDiff (x δ w : ℝ) : ℝ :=
+  (oscAct (w * (x + δ)) - oscAct (w * x)) / δ
+
+private theorem oscDiff_measurable (x δ : ℝ) : Measurable (oscDiff x δ) :=
+  ((lipschitzWith_oscAct.continuous.measurable.comp (measurable_id.mul_const _)).sub
+    (lipschitzWith_oscAct.continuous.measurable.comp (measurable_id.mul_const _))).div_const δ
+
+private theorem abs_oscDiff_le (x : ℝ) {δ : ℝ} (hδ : 0 < δ) (w : ℝ) :
+    |oscDiff x δ w| ≤ |w| := by
+  dsimp [oscDiff]
+  rw [abs_div, abs_of_pos hδ, div_le_iff₀ hδ]
+  have hlip := lipschitzWith_oscAct.dist_le_mul (w * (x + δ)) (w * x)
+  rw [NNReal.coe_one, one_mul, Real.dist_eq, Real.dist_eq,
+    show w * (x + δ) - w * x = w * δ by ring, abs_mul, abs_of_pos hδ] at hlip
+  exact hlip
+
+private theorem abs_oscDiff_mul_le (x y : ℝ) {δ : ℝ} (hδ : 0 < δ) (w : ℝ) :
+    |oscDiff x δ w * oscDiff y δ w| ≤ w ^ 2 := by
+  rw [abs_mul]
+  exact (mul_le_mul (abs_oscDiff_le x hδ w) (abs_oscDiff_le y hδ w) (abs_nonneg _)
+    (abs_nonneg _)).trans_eq (by rw [← sq, sq_abs])
+
+private theorem tendsto_oscDiff {x w : ℝ} (hx : x ≠ 0) (hw : w ≠ 0) :
+    Tendsto (fun δ : ℝ ↦ oscDiff x δ w) (𝓝[>] 0) (𝓝 (w * Real.cos (x⁻¹ / w))) := by
+  have hu0 : w * x ≠ 0 := mul_ne_zero hw hx
+  have hlin : HasDerivAt (fun δ : ℝ ↦ w * (x + δ)) w (0 : ℝ) := by
+    simpa [mul_one] using ((hasDerivAt_id (0 : ℝ)).const_add x).const_mul w
+  have hosc : HasDerivAt oscAct (Real.cos (w * x)⁻¹) (w * (x + 0)) := by
+    simpa [add_zero] using hasDerivAt_oscAct hu0
+  have hcomp := hosc.comp (0 : ℝ) hlin
+  have hslope : Tendsto (fun δ : ℝ ↦ δ⁻¹ * (oscAct (w * (x + δ)) - oscAct (w * x)))
+      (𝓝[>] 0) (𝓝 (Real.cos (w * x)⁻¹ * w)) := by
+    simpa [Function.comp_def, smul_eq_mul, add_zero] using
+      (hasDerivAt_iff_tendsto_slope_zero.mp hcomp).mono_left
+        (nhdsWithin_mono (0 : ℝ) fun t ht ↦ ne_of_gt ht)
+  have hlim : Real.cos (w * x)⁻¹ * w = w * Real.cos (x⁻¹ / w) := by
+    rw [mul_inv, div_eq_inv_mul, mul_comm w⁻¹, mul_comm]
+  rw [hlim] at hslope
+  exact hslope.congr' (by filter_upwards [self_mem_nhdsWithin] with δ _; dsimp [oscDiff]; ring)
+
+/-! #### Step 1: Oscillatory Gaussian integral decay via Riemann–Lebesgue -/
+
+private theorem tendsto_integral_sq_mul_cos_div_gaussianReal :
+    Tendsto (fun α : ℝ ↦ ∫ w : ℝ, w ^ 2 * Real.cos (α / w) ∂gaussianReal 0 1) atTop (𝓝 0) := by
+  let g₀ : ℝ → ℝ := fun w ↦ gaussianPDFReal 0 1 w * w ^ 2
+  have hg₀_int : Integrable g₀ volume :=
+    (TauCeti.Probability.integrable_gaussianReal_iff_integrable_gaussianPDFReal_smul
+      (μ := 0) (v := 1) one_ne_zero).mp (isCenteredUnitVarAllMoments_gaussianReal.integrable_pow 2)
+  have himg_inv : (Inv.inv : ℝ → ℝ) '' Set.Ioi 0 = Set.Ioi 0 := by
+    ext y; simp only [Set.mem_image, Set.mem_Ioi]
+    exact ⟨fun ⟨x, hx, hxy⟩ ↦ hxy ▸ inv_pos.mpr hx, fun hy ↦ ⟨y⁻¹, inv_pos.mpr hy, inv_inv y⟩⟩
+  have hderiv_inv : ∀ v ∈ Set.Ioi (0 : ℝ),
+      HasDerivWithinAt (Inv.inv : ℝ → ℝ) (-(v ^ 2)⁻¹) (Set.Ioi 0) v :=
+    fun v hv ↦ (hasDerivAt_inv hv.ne').hasDerivWithinAt
+  have hinj_inv : Set.InjOn (Inv.inv : ℝ → ℝ) (Set.Ioi 0) := inv_injective.injOn
+  let h₀ : ℝ → ℝ := fun v ↦ |-(v ^ 2)⁻¹| * g₀ v⁻¹
+  have hh₀_intOn : IntegrableOn h₀ (Set.Ioi 0) volume :=
+    (integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioi
+      hderiv_inv hinj_inv g₀).mp (by rw [himg_inv]; exact hg₀_int.integrableOn)
+  let h : ℝ → ℂ := Set.indicator (Set.Ioi 0) fun v ↦ (h₀ v : ℂ)
+  have hh_int : Integrable h volume := (hh₀_intOn.ofReal).integrable_indicator measurableSet_Ioi
+  have hEq : ∀ α : ℝ,
+      (∫ w : ℝ, w ^ 2 * Real.cos (α / w) ∂gaussianReal 0 1) =
+        2 * Complex.re (∫ v : ℝ, 𝐞 (-(v * (α / (2 * Real.pi)))) • h v) := by
+    intro α
+    let g : ℝ → ℝ := fun w ↦ gaussianPDFReal 0 1 w * (w ^ 2 * Real.cos (α / w))
+    have hg_meas : Measurable g := by fun_prop
+    have hg_int : Integrable g volume :=
+      hg₀_int.mono' hg_meas.aestronglyMeasurable (.of_forall fun w ↦ by
+        rw [Real.norm_eq_abs, abs_mul, abs_mul,
+          abs_of_nonneg (gaussianPDFReal_nonneg 0 1 w), abs_of_nonneg (sq_nonneg w)]
+        exact mul_le_mul_of_nonneg_left
+          (mul_le_of_le_one_right (sq_nonneg w) (Real.abs_cos_le_one _))
+          (gaussianPDFReal_nonneg 0 1 w))
+    have h1 : (∫ w : ℝ, w ^ 2 * Real.cos (α / w) ∂gaussianReal 0 1) = ∫ w : ℝ, g w := by
+      rw [gaussianReal_of_var_ne_zero 0 one_ne_zero,
+        integral_withDensity_eq_integral_toReal_smul (measurable_gaussianPDF 0 1)
+          (.of_forall fun _ ↦ gaussianPDF_lt_top)]
+      simp only [toReal_gaussianPDF, smul_eq_mul, g]
+    have hsplit : ∫ w : ℝ, g w = (∫ w in Set.Ioi 0, g w) + ∫ w in Set.Iio 0, g w := by
+      have hunion : Set.Ioi (0 : ℝ) ∪ Set.Iio (0 : ℝ) = ({0} : Set ℝ)ᶜ := by
+        ext x; simp only [Set.mem_union, Set.mem_Ioi, Set.mem_Iio, Set.mem_compl_iff,
+          Set.mem_singleton_iff, ne_iff_lt_or_gt, or_comm]
+      have hcompl : ∫ w : ℝ, g w = ∫ w in ({0} : Set ℝ)ᶜ, g w := by
+        rw [setIntegral_eq_integral_of_ae_compl_eq_zero]
+        have hae : ∀ᵐ w : ℝ ∂volume, w ≠ 0 := by rw [ae_iff]; simp
+        filter_upwards [hae] with w hw hmem
+        exact absurd (by simpa using hmem) hw
+      rw [hcompl, ← hunion, setIntegral_union
+        (Set.disjoint_left.mpr fun x h1 h2 ↦ not_lt_of_gt h1 h2) measurableSet_Iio
+        hg_int.integrableOn hg_int.integrableOn]
+    have hneg : ∫ w in Set.Iio 0, g w = ∫ w in Set.Ioi 0, g w := by
+      have himg_neg : (Neg.neg : ℝ → ℝ) '' Set.Ioi 0 = Set.Iio 0 := by
+        ext y; simp only [Set.mem_image, Set.mem_Ioi, Set.mem_Iio]
+        exact ⟨fun ⟨x, hx, hxy⟩ ↦ hxy ▸ neg_lt_zero.mpr hx,
+          fun hy ↦ ⟨-y, neg_pos.mpr hy, neg_neg y⟩⟩
+      rw [← himg_neg, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi
+        (fun x _ ↦ (hasDerivAt_neg x).hasDerivWithinAt) neg_injective.injOn g]
+      refine setIntegral_congr_fun measurableSet_Ioi fun w _ ↦ ?_
+      simp only [abs_neg, abs_one, one_smul, g, TauCeti.Probability.gaussianPDFReal_zero_neg,
+        even_two.neg_pow, div_neg, Real.cos_neg]
+    have hsub : ∫ w in Set.Ioi 0, g w = ∫ v in Set.Ioi 0, h₀ v * Real.cos (α * v) := by
+      conv_lhs => rw [← himg_inv]
+      rw [integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi hderiv_inv hinj_inv g]
+      refine setIntegral_congr_fun measurableSet_Ioi fun v _ ↦ ?_
+      simp only [smul_eq_mul, g, h₀, g₀, div_inv_eq_mul]; ring
+    have hre : Complex.re (∫ v : ℝ, 𝐞 (-(v * (α / (2 * Real.pi)))) • h v) =
+        ∫ v in Set.Ioi 0, h₀ v * Real.cos (α * v) := by
+      have hconv : Integrable (fun v : ℝ ↦ 𝐞 (-(v * (α / (2 * Real.pi)))) • h v) volume := by
+        simpa [mul_comm] using (Real.fourierIntegral_convergent_iff (α / (2 * Real.pi))).2 hh_int
+      rw [← Complex.reCLM_apply, ← Complex.reCLM.integral_comp_comm hconv,
+        ← integral_indicator measurableSet_Ioi]
+      refine integral_congr_ae (.of_forall fun v ↦ ?_)
+      by_cases hv : v ∈ Set.Ioi (0 : ℝ)
+      · simp only [Set.indicator_of_mem hv, h, Complex.reCLM_apply, Circle.smul_def,
+          Real.fourierChar_apply, smul_eq_mul]
+        have harg : 2 * Real.pi * -(v * (α / (2 * Real.pi))) = -(α * v) := by
+          field_simp [Real.pi_ne_zero]
+        rw [harg, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
+          Complex.mul_re, Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
+          Complex.ofReal_re, Complex.ofReal_im, Complex.ofReal_re, Complex.ofReal_im,
+          Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]
+        ring_nf; rw [Real.cos_neg]; ring
+      · simp [Set.indicator_of_notMem hv, h]
+    rw [h1, hsplit, hneg, ← two_mul, hsub, hre]
+  simp_rw [hEq]
+  have hrl := Real.tendsto_integral_exp_smul_cocompact h
+  have hscale : Tendsto (fun α : ℝ ↦ α / (2 * Real.pi)) atTop (cocompact ℝ) :=
+    (tendsto_id.atTop_div_const (by positivity)).mono_right atTop_le_cocompact
+  have hre0 : Tendsto (fun α : ℝ ↦ Complex.re (∫ v : ℝ, 𝐞 (-(v * (α / (2 * Real.pi)))) • h v))
+      atTop (𝓝 0) := by
+    simpa [Function.comp_def] using
+      (Complex.continuous_re.continuousAt.tendsto).comp (hrl.comp hscale)
+  simpa using hre0.const_mul 2
+
+/-! #### Steps 3–4 helper: Selecting evaluation points and step size `δ` -/
+
+private theorem exists_points_delta_gram_close {M : ℕ} (hM : 0 < M) :
+    ∃ (xPt : Fin M → ℝ) (δ : ℝ),
+      (∀ k : Fin M, 0 < xPt k ∧ xPt k ≤ 1 / 2) ∧ 0 < δ ∧ δ < 1 / 2 ∧
+        (∀ k : Fin M,
+          |(∫ w : ℝ, oscDiff (xPt k) δ w * oscDiff (xPt k) δ w ∂gaussianReal 0 1) - 1 / 2| <
+            1 / (8 * (M : ℝ))) ∧
+        (∀ k m : Fin M, k ≠ m →
+          |∫ w : ℝ, oscDiff (xPt k) δ w * oscDiff (xPt m) δ w ∂gaussianReal 0 1| <
+            1 / (8 * (M : ℝ))) := by
+  have hM_real : (0 : ℝ) < M := Nat.cast_pos.mpr hM
+  have h16M : (0 : ℝ) < 1 / (16 * (M : ℝ)) := by positivity
+  obtain ⟨R₀, hR₀⟩ :=
+    (Metric.tendsto_atTop.mp tendsto_integral_sq_mul_cos_div_gaussianReal) (1 / (16 * (M : ℝ))) h16M
+  set A : ℝ := max 3 R₀
+  have hA3 : 3 ≤ A := le_max_left 3 R₀
+  let a : Fin M → ℝ := fun k ↦ A * ((k.1 : ℝ) + 1)
+  let Γ_ideal : Fin M → Fin M → ℝ := fun k m ↦
+    ∫ w : ℝ, w ^ 2 * Real.cos (a k / w) * Real.cos (a m / w) ∂gaussianReal 0 1
+  have hI_small : ∀ α : ℝ, A ≤ α →
+      |∫ w : ℝ, w ^ 2 * Real.cos (α / w) ∂gaussianReal 0 1| < 1 / (16 * (M : ℝ)) := fun α hα ↦ by
+    simpa [Real.dist_eq] using hR₀ α ((le_max_right 3 R₀).trans hα)
+  have hcos_int : ∀ β : ℝ,
+      Integrable (fun w : ℝ ↦ w ^ 2 * Real.cos (β / w)) (gaussianReal 0 1) := fun β ↦
+    (isCenteredUnitVarAllMoments_gaussianReal.integrable_pow 2).mono' (by fun_prop)
+      (.of_forall fun w ↦ by
+        rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (sq_nonneg w)]
+        exact mul_le_of_le_one_right (sq_nonneg w) (Real.abs_cos_le_one _))
+  have hΓ_ideal_diag : ∀ k : Fin M, |Γ_ideal k k - 1 / 2| < 1 / (16 * (M : ℝ)) := fun k ↦ by
+    have heq : (fun w : ℝ ↦ w ^ 2 * Real.cos (a k / w) * Real.cos (a k / w)) =
+        fun w ↦ (1 / 2 : ℝ) * w ^ 2 + (1 / 2 : ℝ) * (w ^ 2 * Real.cos (2 * a k / w)) := by
+      funext w
+      have htrig := Real.cos_sq (a k / w)
+      rw [sq, show 2 * (a k / w) = 2 * a k / w by ring] at htrig; nlinarith
+    have hval : Γ_ideal k k =
+        1 / 2 + (1 / 2 : ℝ) * ∫ w : ℝ, w ^ 2 * Real.cos (2 * a k / w) ∂gaussianReal 0 1 := by
+      dsimp [Γ_ideal]
+      rw [heq, integral_add
+        ((isCenteredUnitVarAllMoments_gaussianReal.integrable_pow 2).const_mul _)
+        ((hcos_int (2 * a k)).const_mul _), integral_const_mul, integral_const_mul,
+        isCenteredUnitVarAllMoments_gaussianReal.2.2.1, mul_one]
+    have h2ak : A ≤ 2 * a k := by dsimp [a]; nlinarith [Nat.cast_nonneg (α := ℝ) k.1]
+    rw [hval, add_sub_cancel_left, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+    linarith [hI_small (2 * a k) h2ak]
+  have hΓ_ideal_off : ∀ k m : Fin M, k ≠ m → |Γ_ideal k m| < 1 / (16 * (M : ℝ)) := fun k m hkm ↦ by
+    have heq : (fun w : ℝ ↦ w ^ 2 * Real.cos (a k / w) * Real.cos (a m / w)) =
+        fun w ↦ (1 / 2 : ℝ) * (w ^ 2 * Real.cos (|a k - a m| / w)) +
+          (1 / 2 : ℝ) * (w ^ 2 * Real.cos ((a k + a m) / w)) := funext fun w ↦ by
+      have hcos_abs : Real.cos (|a k - a m| / w) = Real.cos ((a k - a m) / w) := by
+        rcases le_total 0 (a k - a m) with h | h
+        · rw [abs_of_nonneg h]
+        · rw [abs_of_nonpos h, neg_div, Real.cos_neg]
+      have htrig : Real.cos (a k / w) * Real.cos (a m / w) =
+          (Real.cos ((a k - a m) / w) + Real.cos ((a k + a m) / w)) / 2 := by
+        have h1 := Real.cos_add (a k / w) (a m / w); have h2 := Real.cos_sub (a k / w) (a m / w)
+        rw [← add_div] at h1; rw [← sub_div] at h2; linarith
+      rw [hcos_abs, mul_assoc, htrig]; ring
+    have hval : Γ_ideal k m =
+        (1 / 2 : ℝ) * (∫ w : ℝ, w ^ 2 * Real.cos (|a k - a m| / w) ∂gaussianReal 0 1) +
+        (1 / 2 : ℝ) * (∫ w : ℝ, w ^ 2 * Real.cos ((a k + a m) / w) ∂gaussianReal 0 1) := by
+      dsimp [Γ_ideal]
+      rw [heq, integral_add ((hcos_int _).const_mul _) ((hcos_int _).const_mul _),
+        integral_const_mul, integral_const_mul]
+    have hdiff_ge : A ≤ |a k - a m| := by
+      dsimp [a]
+      rw [show A * ((k.1 : ℝ) + 1) - A * ((m.1 : ℝ) + 1) = A * ((k.1 : ℝ) - (m.1 : ℝ)) by ring,
+        abs_mul, abs_of_pos (by linarith)]
+      have h1 : (1 : ℝ) ≤ |(k.1 : ℝ) - (m.1 : ℝ)| := by
+        rcases lt_or_gt_of_ne (fun h ↦ hkm (Fin.ext h)) with hlt | hgt
+        · rw [abs_of_neg (sub_neg.mpr (Nat.cast_lt.mpr hlt))]
+          linarith [show (k.1 : ℝ) + 1 ≤ (m.1 : ℝ) by exact_mod_cast Nat.succ_le_of_lt hlt]
+        · rw [abs_of_pos (sub_pos.mpr (Nat.cast_lt.mpr hgt))]
+          linarith [show (m.1 : ℝ) + 1 ≤ (k.1 : ℝ) by exact_mod_cast Nat.succ_le_of_lt hgt]
+      nlinarith
+    have hsum_ge : A ≤ a k + a m := by
+      dsimp [a]; nlinarith [Nat.cast_nonneg (α := ℝ) k.1, Nat.cast_nonneg (α := ℝ) m.1]
+    rw [hval]
+    have htri := abs_add_le
+      ((1 / 2 : ℝ) * ∫ w, w ^ 2 * Real.cos (|a k - a m| / w) ∂gaussianReal 0 1)
+      ((1 / 2 : ℝ) * ∫ w, w ^ 2 * Real.cos ((a k + a m) / w) ∂gaussianReal 0 1)
+    simp only [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at htri
+    linarith [htri, hI_small _ hdiff_ge, hI_small _ hsum_ge]
+  let xPt : Fin M → ℝ := fun k ↦ (a k)⁻¹
+  have hxPt : ∀ k : Fin M, 0 < xPt k ∧ xPt k ≤ 1 / 2 := fun k ↦ by
+    dsimp [xPt, a]; refine ⟨by positivity, ?_⟩
+    have hak : (2 : ℝ) ≤ A * ((k.1 : ℝ) + 1) := by nlinarith [Nat.cast_nonneg (α := ℝ) k.1]
+    rw [inv_le_comm₀ (by linarith) (by norm_num)]; linarith
+  have hae_ne0 : ∀ᵐ w : ℝ ∂gaussianReal 0 1, w ≠ 0 := by
+    rw [ae_iff]; simp only [not_not]
+    rw [show ({a : ℝ | a = 0} : Set ℝ) = {0} from rfl, gaussianReal_of_var_ne_zero 0 one_ne_zero,
+      withDensity_apply _ (measurableSet_singleton 0)]; simp
+  have hΓ_tendsto : ∀ k m : Fin M,
+      Tendsto (fun δ : ℝ ↦ ∫ w : ℝ, oscDiff (xPt k) δ w * oscDiff (xPt m) δ w ∂gaussianReal 0 1)
+        (𝓝[>] 0) (𝓝 (Γ_ideal k m)) := fun k m ↦
+    tendsto_integral_filter_of_dominated_convergence (fun w : ℝ ↦ w ^ 2)
+      (by filter_upwards [self_mem_nhdsWithin] with δ _
+          exact Measurable.aestronglyMeasurable
+            ((oscDiff_measurable (xPt k) δ).mul (oscDiff_measurable (xPt m) δ)))
+      (by filter_upwards [self_mem_nhdsWithin] with δ hδ
+          exact .of_forall fun w ↦ by
+            rw [Real.norm_eq_abs]; exact abs_oscDiff_mul_le (xPt k) (xPt m) hδ w)
+      (isCenteredUnitVarAllMoments_gaussianReal.integrable_pow 2)
+      (by filter_upwards [hae_ne0] with w hw
+          have hk := tendsto_oscDiff (hxPt k).1.ne' hw
+          have hm := tendsto_oscDiff (hxPt m).1.ne' hw
+          simp only [xPt, inv_inv] at hk hm
+          simpa [mul_assoc, mul_left_comm, mul_comm, sq] using hk.mul hm)
+  have hev_δ : ∀ᶠ δ : ℝ in 𝓝[>] 0,
+      δ ∈ Set.Ioo (0 : ℝ) (1 / 2) ∧
+        ∀ k m : Fin M,
+          |(∫ w : ℝ, oscDiff (xPt k) δ w * oscDiff (xPt m) δ w ∂gaussianReal 0 1) - Γ_ideal k m| <
+            1 / (16 * (M : ℝ)) :=
+    Filter.Eventually.and (Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1 / 2)) <|
+      Filter.eventually_all.mpr fun k ↦ Filter.eventually_all.mpr fun m ↦
+        ((hΓ_tendsto k m).eventually (Metric.ball_mem_nhds _ h16M)).mono fun δ hδ ↦ by
+          simpa [Real.dist_eq] using hδ
+  obtain ⟨δ, ⟨hδ0, hδ_half⟩, hδ_close⟩ := hev_δ.exists
+  have h16_8 : 1 / (16 * (M : ℝ)) + 1 / (16 * (M : ℝ)) = 1 / (8 * (M : ℝ)) := by ring
+  refine ⟨xPt, δ, hxPt, hδ0, hδ_half, fun k ↦ ?_, fun k m hkm ↦ ?_⟩
+  · have htri : |(∫ w, oscDiff (xPt k) δ w * oscDiff (xPt k) δ w ∂gaussianReal 0 1) - 1 / 2| ≤
+        |(∫ w, oscDiff (xPt k) δ w * oscDiff (xPt k) δ w ∂gaussianReal 0 1) - Γ_ideal k k| +
+          |Γ_ideal k k - 1 / 2| := by
+      simpa using abs_add_le
+        ((∫ w, oscDiff (xPt k) δ w * oscDiff (xPt k) δ w ∂gaussianReal 0 1) - Γ_ideal k k)
+        (Γ_ideal k k - 1 / 2)
+    linarith [hδ_close k k, hΓ_ideal_diag k, h16_8]
+  · have htri : |∫ w, oscDiff (xPt k) δ w * oscDiff (xPt m) δ w ∂gaussianReal 0 1| ≤
+        |(∫ w, oscDiff (xPt k) δ w * oscDiff (xPt m) δ w ∂gaussianReal 0 1) - Γ_ideal k m| +
+          |Γ_ideal k m| := by
+      simpa using abs_add_le
+        ((∫ w, oscDiff (xPt k) δ w * oscDiff (xPt m) δ w ∂gaussianReal 0 1) - Γ_ideal k m)
+        (Γ_ideal k m)
+    linarith [hδ_close k m, hΓ_ideal_off k m hkm, h16_8]
+
+/-! #### Step 5: Matrix PSD perturbation and multivariate Gaussian box bound -/
+
+private theorem posSemidef_sub_quarter_one {M : ℕ} (hM : 0 < M)
+    {S : Matrix (Fin M) (Fin M) ℝ} (hS_symm : S.IsSymm)
+    (hdiag : ∀ k : Fin M, 1 / 2 - 1 / (4 * (M : ℝ)) ≤ S k k)
+    (hoff : ∀ k m : Fin M, k ≠ m → |S k m| ≤ 1 / (4 * (M : ℝ))) :
+    (S - (1 / 4 : ℝ) • (1 : Matrix (Fin M) (Fin M) ℝ)).PosSemidef := by
+  have hMpos : (0 : ℝ) < M := Nat.cast_pos.mpr hM
+  rw [Matrix.posSemidef_iff_dotProduct_mulVec]
+  refine ⟨?_, fun v ↦ ?_⟩
+  · ext k m
+    simp only [Matrix.conjTranspose_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply,
+      star_trivial, smul_eq_mul, eq_comm (a := m)]
+    have hSkm : S m k = S k m := congr_fun (congr_fun hS_symm k) m
+    rw [hSkm]
+  · change 0 ≤ star v ⬝ᵥ (S - (1 / 4 : ℝ) • (1 : Matrix (Fin M) (Fin M) ℝ)).mulVec v
+    simp only [dotProduct, Matrix.mulVec, star_trivial, Matrix.sub_apply, Matrix.smul_apply,
+      Matrix.one_apply, smul_eq_mul, Finset.mul_sum]
+    have hcs : (∑ k : Fin M, |v k|) ^ 2 ≤ (M : ℝ) * ∑ k : Fin M, (v k) ^ 2 := by
+      simpa [sq_abs] using sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset (Fin M)))
+        (f := fun k ↦ |v k|)
+    have hterm : ∀ k m : Fin M,
+        (if k = m then (1 / 4 : ℝ) * (v k) ^ 2 else 0) - (1 / (4 * (M : ℝ))) * (|v k| * |v m|) ≤
+          v k * ((S k m - (1 / 4 : ℝ) * if k = m then 1 else 0) * v m) := fun k m ↦ by
+      by_cases hkm : k = m
+      · subst hkm; simp only [ite_true, mul_one, ← sq, sq_abs]
+        have h1 : (1 / 4 : ℝ) - 1 / (4 * (M : ℝ)) ≤ S k k - 1 / 4 := by linarith [hdiag k]
+        nlinarith [sq_nonneg (v k)]
+      · simp only [ite_eq_right hkm, mul_zero, sub_zero, zero_sub]
+        have habs : |v k * (S k m * v m)| ≤ (1 / (4 * (M : ℝ))) * (|v k| * |v m|) := by
+          rw [abs_mul, abs_mul]
+          calc |v k| * (|S k m| * |v m|)
+              ≤ |v k| * ((1 / (4 * (M : ℝ))) * |v m|) :=
+                mul_le_mul_of_nonneg_left
+                  (mul_le_mul_of_nonneg_right (hoff k m hkm) (abs_nonneg _)) (abs_nonneg _)
+            _ = (1 / (4 * (M : ℝ))) * (|v k| * |v m|) := by ring
+        linarith [neg_abs_le (v k * (S k m * v m)), habs]
+    have hsum_le :
+        (∑ k : Fin M, ∑ m : Fin M,
+          ((if k = m then (1 / 4 : ℝ) * (v k) ^ 2 else 0) -
+            (1 / (4 * (M : ℝ))) * (|v k| * |v m|))) ≤
+        ∑ k : Fin M, ∑ m : Fin M,
+          v k * ((S k m - (1 / 4 : ℝ) * if k = m then 1 else 0) * v m) :=
+      Finset.sum_le_sum fun k _ ↦ Finset.sum_le_sum fun m _ ↦ hterm k m
+    have hlhs :
+        (∑ k : Fin M, ∑ m : Fin M,
+          ((if k = m then (1 / 4 : ℝ) * (v k) ^ 2 else 0) -
+            (1 / (4 * (M : ℝ))) * (|v k| * |v m|))) =
+        (1 / 4 : ℝ) * (∑ k : Fin M, (v k) ^ 2) -
+          (1 / (4 * (M : ℝ))) * (∑ k : Fin M, |v k|) ^ 2 := by
+      simp_rw [Finset.sum_sub_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true,
+        ← Finset.mul_sum]
+      rw [sq, ← Finset.sum_mul]
+    have hdiv : (1 / (4 * (M : ℝ))) * (∑ k : Fin M, |v k|) ^ 2 ≤
+        (1 / 4 : ℝ) * (∑ k : Fin M, (v k) ^ 2) :=
+      (mul_le_mul_of_nonneg_left hcs (by positivity)).trans_eq (by field_simp [hMpos.ne'])
+    linarith [hlhs ▸ hsum_le]
+
+private theorem gaussianReal_quarter_abs_add_le (C a : ℝ) :
+    gaussianReal 0 (4⁻¹ : ℝ≥0) {t : ℝ | |t + a| ≤ C} ≤
+      1 - gaussianReal 0 (4⁻¹ : ℝ≥0) (Set.Ioi (max C 0)) := by
+  by_cases ha : 0 ≤ a
+  · have hsub : {t : ℝ | |t + a| ≤ C} ⊆ (Set.Ioi (max C 0))ᶜ := fun t ht hgt ↦ by
+      have : |t + a| ≤ C := ht; have htgt : max C 0 < t := hgt
+      rw [abs_of_pos (by linarith [le_max_right C 0])] at this; linarith [le_max_left C 0]
+    exact (measure_mono hsub).trans (prob_compl_eq_one_sub measurableSet_Ioi).le
+  · have ha_neg : a < 0 := not_le.mp ha
+    have hsub : {t : ℝ | |t + a| ≤ C} ⊆ (Set.Iio (-(max C 0)))ᶜ := fun t ht hlt ↦ by
+      have : |t + a| ≤ C := ht; have htlt : t < -(max C 0) := hlt
+      rw [abs_of_neg (by linarith [neg_nonpos.mpr (le_max_right C 0)])] at this
+      linarith [neg_le_neg (le_max_left C 0)]
+    have hsymm : gaussianReal 0 (4⁻¹ : ℝ≥0) (Set.Iio (-(max C 0))) =
+        gaussianReal 0 (4⁻¹ : ℝ≥0) (Set.Ioi (max C 0)) := by
+      have hmap : (gaussianReal 0 (4⁻¹ : ℝ≥0)).map (fun x : ℝ ↦ -x) = gaussianReal 0 (4⁻¹ : ℝ≥0) :=
+        IsGaussian.map_neg_eq_self (gaussianReal 0 (4⁻¹ : ℝ≥0)) (by simp [integral_id_gaussianReal])
+      rw [← hmap, Measure.map_apply measurable_neg measurableSet_Ioi]; congr 1; ext x; simp [lt_neg]
+    exact (measure_mono hsub).trans_eq (by rw [prob_compl_eq_one_sub measurableSet_Iio, hsymm])
+
+private theorem multivariateGaussian_quarter_one_eq_map_pi (M : ℕ) :
+    multivariateGaussian (0 : EuclideanSpace ℝ (Fin M))
+        ((1 / 4 : ℝ) • (1 : Matrix (Fin M) (Fin M) ℝ)) =
+      (Measure.pi fun _ : Fin M ↦ gaussianReal 0 (4⁻¹ : ℝ≥0)).map (WithLp.toLp 2) := by
+  have h14 : (1 / 4 : ℝ) = (1 / 2 : ℝ) ^ 2 := by norm_num
+  have hsmul := TauCeti.Probability.map_add_smul_multivariateGaussian
+    (0 : EuclideanSpace ℝ (Fin M)) Matrix.PosSemidef.one 0 (1 / 2 : ℝ)
+  simp only [smul_zero, add_zero, ← h14] at hsmul
+  rw [← hsmul, TauCeti.Probability.multivariateGaussian_one_eq_map_pi 0,
+    Measure.map_map (by fun_prop) (by fun_prop)]
+  have hpi : (Measure.pi fun _ : Fin M ↦ gaussianReal 0 (4⁻¹ : ℝ≥0)) =
+      (Measure.pi fun _ : Fin M ↦ gaussianReal 0 1).map (fun z k ↦ (1 / 2 : ℝ) * z k) := by
+    rw [Measure.pi_map_pi (fun _ ↦ by fun_prop)]
+    congr 1; ext k; rw [gaussianReal_map_const_mul]; simp only [mul_zero, mul_one]
+    congr 2; exact NNReal.coe_injective (by norm_num)
+  rw [hpi, Measure.map_map (by fun_prop) (by fun_prop)]
+  congr 1; funext z; ext k; simp
+
+private theorem multivariateGaussian_box_le {M : ℕ} (hM : 0 < M) (C : ℝ)
+    {S : Matrix (Fin M) (Fin M) ℝ} (hS_symm : S.IsSymm)
+    (hdiag : ∀ k : Fin M, 1 / 2 - 1 / (4 * (M : ℝ)) ≤ S k k)
+    (hoff : ∀ k m : Fin M, k ≠ m → |S k m| ≤ 1 / (4 * (M : ℝ))) :
+    multivariateGaussian (0 : EuclideanSpace ℝ (Fin M)) S
+        {g : EuclideanSpace ℝ (Fin M) | ∀ k : Fin M, |g k| ≤ C} ≤
+      (1 - gaussianReal 0 (4⁻¹ : ℝ≥0) (Set.Ioi (max C 0))) ^ M := by
+  set Q : Matrix (Fin M) (Fin M) ℝ := (1 / 4 : ℝ) • (1 : Matrix (Fin M) (Fin M) ℝ)
+  set R : Matrix (Fin M) (Fin M) ℝ := S - Q
+  have hQ : Q.PosSemidef := Matrix.PosSemidef.one.smul (by norm_num)
+  have hR : R.PosSemidef := posSemidef_sub_quarter_one hM hS_symm hdiag hoff
+  set B : Set (EuclideanSpace ℝ (Fin M)) := {g | ∀ k : Fin M, |g k| ≤ C}
+  have hB_meas : MeasurableSet B := by
+    rw [show B = ⋂ k : Fin M, {g : EuclideanSpace ℝ (Fin M) | |g k| ≤ C} by ext g; simp [B]]
+    exact MeasurableSet.iInter fun k ↦
+      measurableSet_le (continuous_abs.measurable.comp (PiLp.continuous_apply 2 _ k).measurable)
+        measurable_const
+  rw [← add_sub_cancel Q S, ← zero_add (0 : EuclideanSpace ℝ (Fin M)),
+    ← TauCeti.Probability.multivariateGaussian_conv_multivariateGaussian 0 0 hQ hR,
+    Measure.conv, Measure.map_apply measurable_add hB_meas,
+    Measure.prod_apply_symm (hB_meas.preimage measurable_add)]
+  refine (lintegral_mono (g := fun _ ↦ (1 - gaussianReal 0 (4⁻¹ : ℝ≥0) (Set.Ioi (max C 0))) ^ M)
+    fun y ↦ ?_).trans_eq (by simp)
+  have hset : (fun z ↦ (z, y)) ⁻¹' ((fun p : EuclideanSpace ℝ (Fin M) × _ ↦ p.1 + p.2) ⁻¹' B) =
+      {z : EuclideanSpace ℝ (Fin M) | ∀ k : Fin M, |z k + y k| ≤ C} := by ext z; simp [B]
+  have hmeas_sec : MeasurableSet {z : EuclideanSpace ℝ (Fin M) | ∀ k : Fin M, |z k + y k| ≤ C} :=
+    hB_meas.preimage (measurable_id.add measurable_const)
+  have hpre : WithLp.toLp 2 ⁻¹' {z : EuclideanSpace ℝ (Fin M) | ∀ k : Fin M, |z k + y k| ≤ C} =
+      Set.pi Set.univ fun k : Fin M ↦ {t : ℝ | |t + y k| ≤ C} := by ext z; simp
+  rw [hset, multivariateGaussian_quarter_one_eq_map_pi M,
+    Measure.map_apply (WithLp.measurable_toLp 2 _) hmeas_sec, hpre, Measure.pi_pi]
+  exact (Finset.prod_le_prod fun k _ ↦
+    gaussianReal_quarter_abs_add_le C (y k)).trans_eq (by simp)
+
+/-! #### Step 6 & 7 helpers: Second-moment concentration, reducible widths, and conditional bound -/
+
+private theorem l2_average_iid_gaussianReal {n₁ : ℕ} (hn₁ : 0 < n₁) {Y : ℝ → ℝ}
+    (hY_meas : Measurable Y) (hY_int : Integrable Y (gaussianReal 0 1))
+    (hY_sq_int : Integrable (fun w ↦ (Y w) ^ 2) (gaussianReal 0 1))
+    (hY_mean : ∫ w, Y w ∂gaussianReal 0 1 = 0) :
+    ∫ θ₁ : LayerParams 1 n₁,
+        ((n₁ : ℝ)⁻¹ * ∑ j : Fin n₁, Y (θ₁.1 j 0)) ^ 2 ∂layerMeasure (gaussianReal 0 1) 0 1 n₁ =
+      (n₁ : ℝ)⁻¹ * ∫ w, (Y w) ^ 2 ∂gaussianReal 0 1 := by
+  let ν : Measure (Fin n₁ → ℝ) := Measure.pi fun _ : Fin n₁ ↦ gaussianReal 0 1
+  let proj : LayerParams 1 n₁ → (Fin n₁ → ℝ) := fun θ₁ j ↦ θ₁.1 j 0
+  have hproj_mp : MeasurePreserving proj (layerMeasure (gaussianReal 0 1) 0 1 n₁) ν := by
+    have heval : MeasurePreserving (fun f : Fin n₁ → Fin 1 → ℝ ↦ fun j ↦ f j 0)
+        (Measure.pi fun _ : Fin n₁ ↦ Measure.pi fun _ : Fin 1 ↦ gaussianReal 0 1) ν := by
+      refine ⟨by fun_prop, ?_⟩
+      have h1 := Measure.pi_map_pi (μ := fun _ : Fin n₁ ↦ Measure.pi fun _ : Fin 1 ↦
+        gaussianReal 0 1) (f := fun _ (g : Fin 1 → ℝ) ↦ g 0)
+        fun _ ↦ (measurable_pi_apply 0).aemeasurable
+      simpa [ν, (measurePreserving_eval (fun _ : Fin 1 ↦ gaussianReal 0 1) 0).map_eq] using h1
+    exact heval.comp MeasureTheory.measurePreserving_fst
+  have havg_meas : Measurable (fun v : Fin n₁ → ℝ ↦ ((n₁ : ℝ)⁻¹ * ∑ j : Fin n₁, Y (v j)) ^ 2) :=
+    (measurable_const.mul (Finset.measurable_sum _ fun j _ ↦
+      hY_meas.comp (measurable_pi_apply j))).pow_const 2
+  have hchange :
+      (∫ θ₁ : LayerParams 1 n₁,
+          ((n₁ : ℝ)⁻¹ * ∑ j : Fin n₁, Y (θ₁.1 j 0)) ^ 2 ∂layerMeasure (gaussianReal 0 1) 0 1 n₁) =
+        ∫ v : Fin n₁ → ℝ, ((n₁ : ℝ)⁻¹ * ∑ j : Fin n₁, Y (v j)) ^ 2 ∂ν := by
+    rw [← hproj_mp.map_eq, integral_map hproj_mp.measurable.aemeasurable
+      havg_meas.aestronglyMeasurable]
+  rw [hchange]
+  have hprod_id : ∀ (i j : Fin n₁) (hij : i ≠ j) (v : Fin n₁ → ℝ),
+      ∏ r : Fin n₁, (if r = i then Y (v r) else if r = j then Y (v r) else 1) =
+        Y (v i) * Y (v j) := fun i j hij v ↦ by
+    rw [Finset.prod_eq_mul i j hij
+      (fun r _ ⟨hri, hrj⟩ ↦ by rw [ite_eq_right hri, ite_eq_right hrj])
+      (fun h ↦ (h (Finset.mem_univ i)).elim) (fun h ↦ (h (Finset.mem_univ j)).elim)]
+    simp [Ne.symm hij]
+  have hpair_int : ∀ i j : Fin n₁, Integrable (fun v : Fin n₁ → ℝ ↦ Y (v i) * Y (v j)) ν := by
+    intro i j
+    by_cases hij : i = j
+    · subst hij
+      simpa [Function.comp_def, sq, ν] using
+        (measurePreserving_eval (fun _ : Fin n₁ ↦ gaussianReal 0 1) i)
+          |>.integrable_comp_of_integrable hY_sq_int
+    · let f : Fin n₁ → ℝ → ℝ := fun r w ↦ if r = i then Y w else if r = j then Y w else 1
+      have hfeq : (fun v : Fin n₁ → ℝ ↦ Y (v i) * Y (v j)) =
+          fun v ↦ ∏ r : Fin n₁, f r (v r) := funext fun v ↦ (hprod_id i j hij v).symm
+      rw [hfeq]; dsimp only [ν]
+      exact Integrable.fintype_prod (f := f) fun r ↦ by
+        dsimp [f]; split_ifs <;> [exact hY_int; exact hY_int; exact integrable_const 1]
+  have hpair_val : ∀ i j : Fin n₁,
+      ∫ v : Fin n₁ → ℝ, Y (v i) * Y (v j) ∂ν =
+        if i = j then ∫ w, (Y w) ^ 2 ∂gaussianReal 0 1 else 0 := by
+    intro i j
+    by_cases hij : i = j
+    · subst hij; simp only [ite_true]
+      have hmp := measurePreserving_eval (fun _ : Fin n₁ ↦ gaussianReal 0 1) i
+      calc ∫ v : Fin n₁ → ℝ, Y (v i) * Y (v i) ∂ν
+          = ∫ v : Fin n₁ → ℝ, (fun w : ℝ ↦ (Y w) ^ 2) (Function.eval i v)
+              ∂Measure.pi fun _ : Fin n₁ ↦ gaussianReal 0 1 := by
+            simp only [ν, Function.eval, sq]
+        _ = ∫ w : ℝ, (Y w) ^ 2
+              ∂(Measure.pi fun _ : Fin n₁ ↦ gaussianReal 0 1).map (Function.eval i) :=
+            (integral_map hmp.measurable.aemeasurable
+              (hY_meas.pow_const 2).aestronglyMeasurable).symm
+        _ = ∫ w : ℝ, (Y w) ^ 2 ∂gaussianReal 0 1 := by rw [hmp.map_eq]
+    · simp only [ite_eq_right hij]
+      let f : Fin n₁ → ℝ → ℝ := fun r w ↦ if r = i then Y w else if r = j then Y w else 1
+      have hfeq : (fun v : Fin n₁ → ℝ ↦ Y (v i) * Y (v j)) =
+          fun v ↦ ∏ r : Fin n₁, f r (v r) := funext fun v ↦ (hprod_id i j hij v).symm
+      rw [hfeq]; dsimp only [ν]; rw [integral_fintype_prod_eq_prod]
+      exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [f, hY_mean])
+  have hexpand : ∀ v : Fin n₁ → ℝ,
+      ((n₁ : ℝ)⁻¹ * ∑ j : Fin n₁, Y (v j)) ^ 2 =
+        ((n₁ : ℝ)⁻¹) ^ 2 * ∑ i : Fin n₁, ∑ j : Fin n₁, Y (v i) * Y (v j) := fun v ↦ by
+    rw [mul_pow, sq (∑ j : Fin n₁, Y (v j)), Finset.sum_mul_sum]
+  simp_rw [hexpand]
+  rw [integral_const_mul, integral_finsetSum _ fun i _ ↦
+    integrable_finsetSum _ fun j _ ↦ hpair_int i j]
+  simp_rw [integral_finsetSum _ fun j _ ↦ hpair_int _ j, hpair_val,
+    Finset.sum_ite_eq, Finset.mem_univ, ite_true, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul]
+  field_simp [Nat.cast_ne_zero.mpr hn₁.ne']
+
+private abbrev nArch (n₁ : ℕ) (i : Fin 3) : ℕ :=
+  Nat.casesOn i.1 1 fun k ↦ Nat.casesOn k n₁ fun _ ↦ 1
+
+private theorem fullWidths_one_one_eq_nArch (n₁ : ℕ) :
+    fullWidths 1 1 (fun _ : Fin 1 ↦ n₁) = nArch n₁ := by
+  ext i; fin_cases i <;> rfl
+
+private theorem netMeasure_equiLip_congr {n m : Fin 3 → ℕ} (hnm : n = m)
+    (T₁ : Set (EuclideanSpace ℝ (Fin (n 0)))) (T₂ : Set (EuclideanSpace ℝ (Fin (m 0))))
+    (hT : HEq T₁ T₂) (C : ℝ) :
+    netMeasure (gaussianReal 0 1) (gaussianReal 0 1) 0 n
+        {θ | ∀ x ∈ T₁, ∀ y ∈ T₁,
+          ‖preAct oscAct 1 n θ x - preAct oscAct 1 n θ y‖ ≤ C * ‖x - y‖} =
+      netMeasure (gaussianReal 0 1) (gaussianReal 0 1) 0 m
+        {θ | ∀ x ∈ T₂, ∀ y ∈ T₂,
+          ‖preAct oscAct 1 m θ x - preAct oscAct 1 m θ y‖ ≤ C * ‖x - y‖} := by
+  subst hnm; cases eq_of_heq hT; rfl
+
+private theorem norm_euclideanSpace_eq_abs_of_eq_one {m : ℕ} (hm : m = 1)
+    (x : EuclideanSpace ℝ (Fin m)) : ‖x‖ = |x ⟨0, by omega⟩| := by
+  subst hm; exact norm_euclideanSpace_fin1 x
+
+private theorem cond_layer2_bound_of_good {M n₁ : ℕ} (hM : 0 < M) (hn₁ : 0 < n₁) (C : ℝ)
+    {xPt : Fin M → ℝ} {δ : ℝ} (hδ0 : 0 < δ) {Γ : Fin M → Fin M → ℝ}
+    (hΓ_diag : ∀ k : Fin M, |Γ k k - 1 / 2| < 1 / (8 * (M : ℝ)))
+    (hΓ_off : ∀ k m : Fin M, k ≠ m → |Γ k m| < 1 / (8 * (M : ℝ)))
+    {θ₁ : LayerParams 1 n₁} (hbias0 : θ₁.2 = 0)
+    (hclose : ∀ k m : Fin M,
+      |(n₁ : ℝ)⁻¹ * ∑ j : Fin n₁, oscDiff (xPt k) δ (θ₁.1 j 0) * oscDiff (xPt m) δ (θ₁.1 j 0) -
+        Γ k m| < 1 / (8 * (M : ℝ))) :
+    layerMeasure (gaussianReal 0 1) 0 n₁ 1
+        {θ₂ : LayerParams n₁ 1 | ∀ k : Fin M,
+          ‖preAct oscAct 1 (nArch n₁) (θ₁, θ₂) (WithLp.toLp 2 fun _ : Fin 1 ↦ xPt k + δ) -
+            preAct oscAct 1 (nArch n₁) (θ₁, θ₂) (WithLp.toLp 2 fun _ : Fin 1 ↦ xPt k)‖ ≤
+            C * δ} ≤
+      (1 - gaussianReal 0 (4⁻¹ : ℝ≥0) (Set.Ioi (max C 0))) ^ M := by
+  have hn₁_real : (0 : ℝ) < n₁ := Nat.cast_pos.mpr hn₁
+  let μ₂ : Measure (LayerParams n₁ 1) := layerMeasure (gaussianReal 0 1) 0 n₁ 1
+  let Lmat : Matrix (Fin M) (Fin n₁) ℝ :=
+    Matrix.of fun k j ↦ (Real.sqrt (n₁ : ℝ))⁻¹ * oscDiff (xPt k) δ (θ₁.1 j 0)
+  let S_emp : Matrix (Fin M) (Fin M) ℝ := Lmat * Lmat.transpose
+  have hS_apply : ∀ k m : Fin M,
+      S_emp k m = (n₁ : ℝ)⁻¹ *
+        ∑ j : Fin n₁, oscDiff (xPt k) δ (θ₁.1 j 0) * oscDiff (xPt m) δ (θ₁.1 j 0) := fun k m ↦ by
+    simp only [S_emp, Matrix.mul_apply, Matrix.transpose_apply, Lmat, Matrix.of_apply]
+    have hsq : ((Real.sqrt (n₁ : ℝ))⁻¹) ^ 2 = (n₁ : ℝ)⁻¹ := by
+      rw [inv_pow, Real.sq_sqrt hn₁_real.le]
+    calc ∑ j : Fin n₁, (Real.sqrt (n₁ : ℝ))⁻¹ * oscDiff (xPt k) δ (θ₁.1 j 0) *
+            ((Real.sqrt (n₁ : ℝ))⁻¹ * oscDiff (xPt m) δ (θ₁.1 j 0))
+        = ∑ j : Fin n₁, ((Real.sqrt (n₁ : ℝ))⁻¹) ^ 2 *
+            (oscDiff (xPt k) δ (θ₁.1 j 0) * oscDiff (xPt m) δ (θ₁.1 j 0)) :=
+          Finset.sum_congr rfl fun _ _ ↦ by ring
+      _ = _ := by rw [← Finset.mul_sum, hsq]
+  have hS_symm : S_emp.IsSymm := by ext k m; simp [Matrix.transpose_apply, hS_apply, mul_comm]
+  let D : LayerParams n₁ 1 → EuclideanSpace ℝ (Fin M) := fun θ₂ ↦
+    Lmat.toEuclideanLin (WithLp.toLp 2 (θ₂.1 0))
+  let idx0 : Fin (nArch n₁ (Fin.last 2)) := ⟨0, zero_lt_one⟩
+  have hD_eq : ∀ (θ₂ : LayerParams n₁ 1) (k : Fin M),
+      D θ₂ k = (preAct oscAct 1 (nArch n₁) (θ₁, θ₂) (WithLp.toLp 2 fun _ : Fin 1 ↦ xPt k + δ) idx0 -
+        preAct oscAct 1 (nArch n₁) (θ₁, θ₂) (WithLp.toLp 2 fun _ : Fin 1 ↦ xPt k) idx0) / δ :=
+    fun θ₂ k ↦ by
+      have h1 : ∀ (x : EuclideanSpace ℝ (Fin 1)) (j : Fin n₁),
+          preAct oscAct 1 (Fin.init (nArch n₁)) θ₁ x j = θ₁.1 j 0 * x 0 := fun x j ↦ by
+        rw [preAct_zero_apply oscAct 1 (Fin.init (nArch n₁)) θ₁ x j]
+        simp only [hbias0, Pi.zero_apply, zero_add, show Fin.init (nArch n₁) 0 = 1 from rfl,
+          Nat.cast_one, div_one, Real.sqrt_one, one_mul]
+        exact Fin.sum_univ_one _
+      have hD_lhs : D θ₂ k =
+          ∑ j : Fin n₁, (Real.sqrt (n₁ : ℝ))⁻¹ * oscDiff (xPt k) δ (θ₁.1 j 0) * θ₂.1 0 j := by
+        simp [D, Matrix.toEuclideanLin, Matrix.mulVec, dotProduct, Lmat]
+      have hpa : ∀ x : EuclideanSpace ℝ (Fin 1),
+          preAct oscAct 1 (nArch n₁) (θ₁, θ₂) x idx0 =
+            θ₂.2 0 + Real.sqrt (1 / (n₁ : ℝ)) *
+              ∑ j : Fin n₁, θ₂.1 0 j * oscAct (preAct oscAct 1 (Fin.init (nArch n₁)) θ₁ x j) :=
+        fun x ↦ preAct_succ_apply oscAct 1 (nArch n₁) (θ₁, θ₂) x idx0
+      rw [hD_lhs, hpa, hpa]
+      simp_rw [h1, one_div, Real.sqrt_inv, add_sub_add_left_eq_sub, ← mul_sub,
+        ← Finset.sum_sub_distrib, ← mul_sub, Finset.mul_sum, Finset.sum_div]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      change (Real.sqrt (n₁ : ℝ))⁻¹ *
+          ((oscAct (θ₁.1 j 0 * (xPt k + δ)) - oscAct (θ₁.1 j 0 * xPt k)) / δ) * θ₂.1 0 j = _
+      ring
+  have hpre_sub :
+      {θ₂ : LayerParams n₁ 1 | ∀ k : Fin M,
+        ‖preAct oscAct 1 (nArch n₁) (θ₁, θ₂) (WithLp.toLp 2 fun _ : Fin 1 ↦ xPt k + δ) -
+          preAct oscAct 1 (nArch n₁) (θ₁, θ₂) (WithLp.toLp 2 fun _ : Fin 1 ↦ xPt k)‖ ≤ C * δ} ⊆
+        D ⁻¹' {g : EuclideanSpace ℝ (Fin M) | ∀ k : Fin M, |g k| ≤ C} := fun θ₂ hθ₂ k ↦ by
+    have hk := hθ₂ k
+    rw [norm_euclideanSpace_eq_abs_of_eq_one (show nArch n₁ (Fin.last 2) = 1 from rfl)] at hk
+    change |preAct oscAct 1 (nArch n₁) (θ₁, θ₂) (WithLp.toLp 2 fun _ : Fin 1 ↦ xPt k + δ) idx0 -
+      preAct oscAct 1 (nArch n₁) (θ₁, θ₂) (WithLp.toLp 2 fun _ : Fin 1 ↦ xPt k) idx0| ≤ C * δ at hk
+    rw [hD_eq θ₂ k, abs_div, abs_of_pos hδ0, div_le_iff₀ hδ0]; exact hk
+  have hD_law : μ₂.map D = multivariateGaussian (0 : EuclideanSpace ℝ (Fin M)) S_emp := by
+    have hrow_mp : MeasurePreserving (fun θ₂ : LayerParams n₁ 1 ↦ θ₂.1 0) μ₂
+        (Measure.pi fun _ : Fin n₁ ↦ gaussianReal 0 1) :=
+      (measurePreserving_eval (fun _ : Fin 1 ↦ Measure.pi fun _ : Fin n₁ ↦ gaussianReal 0 1) 0)
+        |>.comp MeasureTheory.measurePreserving_fst
+    have hstd : μ₂.map (fun θ₂ : LayerParams n₁ 1 ↦ WithLp.toLp 2 (θ₂.1 0)) =
+        multivariateGaussian (0 : EuclideanSpace ℝ (Fin n₁)) 1 := by
+      rw [TauCeti.Probability.multivariateGaussian_one_eq_map_pi 0]; simp only [PiLp.zero_apply]
+      rw [← hrow_mp.map_eq, Measure.map_map (WithLp.measurable_toLp 2 _) hrow_mp.measurable]; rfl
+    rw [show D = (fun z : EuclideanSpace ℝ (Fin n₁) ↦ Lmat.toEuclideanLin z + 0) ∘
+        (fun θ₂ : LayerParams n₁ 1 ↦ WithLp.toLp 2 (θ₂.1 0)) by funext θ₂; simp [D],
+      ← Measure.map_map (by fun_prop) (by fun_prop), hstd,
+      TauCeti.Probability.map_affine_multivariateGaussian 0 Matrix.PosSemidef.one Lmat 0]
+    simp [S_emp]
+  have hBox_meas : MeasurableSet {g : EuclideanSpace ℝ (Fin M) | ∀ k : Fin M, |g k| ≤ C} := by
+    rw [show {g : EuclideanSpace ℝ (Fin M) | ∀ k : Fin M, |g k| ≤ C} =
+      ⋂ k : Fin M, {g : EuclideanSpace ℝ (Fin M) | |g k| ≤ C} by ext g; simp]
+    exact MeasurableSet.iInter fun k ↦
+      measurableSet_le (continuous_abs.measurable.comp (PiLp.continuous_apply 2 _ k).measurable)
+        measurable_const
+  have hD_meas : Measurable D := Lmat.toEuclideanLin.toContinuousLinearMap.measurable.comp
+    ((WithLp.measurable_toLp 2 _).comp ((measurable_pi_apply 0).comp measurable_fst))
+  have h8_4 : 1 / (8 * (M : ℝ)) + 1 / (8 * (M : ℝ)) = 1 / (4 * (M : ℝ)) := by ring
+  have hS_diag : ∀ k : Fin M, 1 / 2 - 1 / (4 * (M : ℝ)) ≤ S_emp k k := fun k ↦ by
+    linarith [(abs_lt.mp (hS_apply k k ▸ hclose k k)).1, (abs_lt.mp (hΓ_diag k)).1, h8_4]
+  have hS_off : ∀ k m : Fin M, k ≠ m → |S_emp k m| ≤ 1 / (4 * (M : ℝ)) := fun k m hkm ↦ by
+    have htri : |S_emp k m| ≤ |S_emp k m - Γ k m| + |Γ k m| := by
+      simpa using abs_add_le (S_emp k m - Γ k m) (Γ k m)
+    linarith [htri, hS_apply k m ▸ hclose k m, hΓ_off k m hkm, h8_4]
+  exact ((measure_mono hpre_sub).trans_eq (Measure.map_apply hD_meas hBox_meas).symm).trans
+    (by rw [hD_law]; exact multivariateGaussian_box_le hM C hS_symm hS_diag hS_off)
+
+private theorem layer1_bad_prob_le {M n₁ : ℕ} (hM : 0 < M) (hn₁ : 0 < n₁)
+    {xPt : Fin M → ℝ} {δ : ℝ} (hδ0 : 0 < δ) :
+    let V : ℝ := ∫ w : ℝ, (w ^ 2 + 1) ^ 2 ∂gaussianReal 0 1
+    let η : ℝ := 1 / (8 * (M : ℝ))
+    let Γ : Fin M → Fin M → ℝ :=
+      fun k m ↦ ∫ w : ℝ, oscDiff (xPt k) δ w * oscDiff (xPt m) δ w ∂gaussianReal 0 1
+    layerMeasure (gaussianReal 0 1) 0 1 n₁
+        {θ₁ : LayerParams 1 n₁ | θ₁.2 = 0 ∧
+          ∀ k m : Fin M,
+            |(n₁ : ℝ)⁻¹ * ∑ j : Fin n₁,
+              oscDiff (xPt k) δ (θ₁.1 j 0) * oscDiff (xPt m) δ (θ₁.1 j 0) - Γ k m| < η}ᶜ ≤
+      ENNReal.ofReal ((M : ℝ) ^ 2 * V / (η ^ 2 * (n₁ : ℝ))) := by
+  intro V η Γ
+  have hM_real : (0 : ℝ) < M := Nat.cast_pos.mpr hM
+  have hn₁_real : (0 : ℝ) < n₁ := Nat.cast_pos.mpr hn₁
+  have hη : 0 < η := by dsimp [η]; positivity
+  let μ₁ : Measure (LayerParams 1 n₁) := layerMeasure (gaussianReal 0 1) 0 1 n₁
+  let S_emp : LayerParams 1 n₁ → Fin M → Fin M → ℝ := fun θ₁ k m ↦
+    (n₁ : ℝ)⁻¹ * ∑ j : Fin n₁, oscDiff (xPt k) δ (θ₁.1 j 0) * oscDiff (xPt m) δ (θ₁.1 j 0)
+  have hV_int : Integrable (fun w : ℝ ↦ (w ^ 2 + 1) ^ 2) (gaussianReal 0 1) := by
+    rw [show (fun w : ℝ ↦ (w ^ 2 + 1) ^ 2) = fun w ↦ w ^ 4 + 2 * w ^ 2 + 1 by funext w; ring]
+    exact ((isCenteredUnitVarAllMoments_gaussianReal.integrable_pow 4).add
+      ((isCenteredUnitVarAllMoments_gaussianReal.integrable_pow 2).const_mul 2)).add
+      (integrable_const 1)
+  have hsub :
+      {θ₁ : LayerParams 1 n₁ | θ₁.2 = 0 ∧ ∀ k m : Fin M, |S_emp θ₁ k m - Γ k m| < η}ᶜ ⊆
+        {θ₁ : LayerParams 1 n₁ | θ₁.2 ≠ 0} ∪
+          ⋃ k : Fin M, ⋃ m : Fin M, {θ₁ : LayerParams 1 n₁ | η ≤ |S_emp θ₁ k m - Γ k m|} := by
+    intro θ₁ hθ₁
+    by_cases hb : θ₁.2 = 0
+    · right
+      have hnot : ¬ ∀ k m : Fin M, |S_emp θ₁ k m - Γ k m| < η := fun hall ↦ hθ₁ ⟨hb, hall⟩
+      push Not at hnot; obtain ⟨k, m, hkm⟩ := hnot
+      exact Set.mem_iUnion.mpr ⟨k, Set.mem_iUnion.mpr ⟨m, hkm⟩⟩
+    · exact Or.inl hb
+  have hbias_zero : μ₁ {θ₁ : LayerParams 1 n₁ | θ₁.2 ≠ 0} = 0 := by
+    rw [show {θ₁ : LayerParams 1 n₁ | θ₁.2 ≠ 0} = Set.univ ×ˢ ({0}ᶜ : Set (Fin n₁ → ℝ)) by
+      ext θ₁; simp, show μ₁ = layerMeasure (gaussianReal 0 1) 0 1 n₁ from rfl,
+      layerMeasure_def, Measure.prod_prod, measure_univ, one_mul,
+      prob_compl_eq_one_sub (measurableSet_singleton 0),
+      show ({0} : Set (Fin n₁ → ℝ)) = Set.pi Set.univ fun _ : Fin n₁ ↦ ({0} : Set ℝ) by
+        ext f; simp [funext_iff], Measure.pi_pi]
+    simp [gaussianReal_zero_var]
+  have hpair_cheb : ∀ k m : Fin M,
+      μ₁ {θ₁ : LayerParams 1 n₁ | η ≤ |S_emp θ₁ k m - Γ k m|} ≤
+        ENNReal.ofReal (V / (η ^ 2 * (n₁ : ℝ))) := by
+    intro k m
+    let Y : ℝ → ℝ := fun w ↦ oscDiff (xPt k) δ w * oscDiff (xPt m) δ w - Γ k m
+    have hY_meas : Measurable Y :=
+      ((oscDiff_measurable (xPt k) δ).mul (oscDiff_measurable (xPt m) δ)).sub measurable_const
+    have hΔprod_int :
+        Integrable (fun w ↦ oscDiff (xPt k) δ w * oscDiff (xPt m) δ w) (gaussianReal 0 1) :=
+      (isCenteredUnitVarAllMoments_gaussianReal.integrable_pow 2).mono'
+        (Measurable.aestronglyMeasurable
+          ((oscDiff_measurable (xPt k) δ).mul (oscDiff_measurable (xPt m) δ)))
+        (.of_forall fun w ↦ by
+          rw [Real.norm_eq_abs]; exact abs_oscDiff_mul_le (xPt k) (xPt m) hδ0 w)
+    have hΓ_abs_le : |Γ k m| ≤ 1 := by
+      dsimp [Γ]
+      calc |∫ w, oscDiff (xPt k) δ w * oscDiff (xPt m) δ w ∂gaussianReal 0 1|
+          ≤ ∫ w, |oscDiff (xPt k) δ w * oscDiff (xPt m) δ w| ∂gaussianReal 0 1 := by
+            simpa [Real.norm_eq_abs] using
+              norm_integral_le_integral_norm (fun w ↦ oscDiff (xPt k) δ w * oscDiff (xPt m) δ w)
+        _ ≤ ∫ w, w ^ 2 ∂gaussianReal 0 1 :=
+            integral_mono_of_nonneg (.of_forall fun _ ↦ abs_nonneg _)
+              (isCenteredUnitVarAllMoments_gaussianReal.integrable_pow 2)
+              (.of_forall fun w ↦ abs_oscDiff_mul_le (xPt k) (xPt m) hδ0 w)
+        _ = 1 := isCenteredUnitVarAllMoments_gaussianReal.2.2.1
+    have hY_sq_le : ∀ w : ℝ, (Y w) ^ 2 ≤ (w ^ 2 + 1) ^ 2 := fun w ↦ by
+      rw [← sq_abs]
+      exact pow_le_pow_left₀ (abs_nonneg _)
+        ((abs_sub _ _).trans (by linarith [abs_oscDiff_mul_le (xPt k) (xPt m) hδ0 w, hΓ_abs_le])) 2
+    have hY_sq_int : Integrable (fun w ↦ (Y w) ^ 2) (gaussianReal 0 1) :=
+      hV_int.mono' (hY_meas.pow_const 2).aestronglyMeasurable (.of_forall fun w ↦ by
+        change ‖(Y w) ^ 2‖ ≤ (w ^ 2 + 1) ^ 2
+        rw [Real.norm_of_nonneg (sq_nonneg _)]; exact hY_sq_le w)
+    have hY_mean : ∫ w, Y w ∂gaussianReal 0 1 = 0 := by
+      rw [integral_sub hΔprod_int (integrable_const _), integral_const]; simp [Γ]
+    have hdiff_eq : ∀ θ₁ : LayerParams 1 n₁,
+        S_emp θ₁ k m - Γ k m = (n₁ : ℝ)⁻¹ * ∑ j : Fin n₁, Y (θ₁.1 j 0) := fun θ₁ ↦ by
+      dsimp [S_emp, Y]
+      rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+        nsmul_eq_mul, mul_sub, ← mul_assoc, inv_mul_cancel₀ hn₁_real.ne', one_mul]
+    have hl2 : ∫ θ₁ : LayerParams 1 n₁, (S_emp θ₁ k m - Γ k m) ^ 2 ∂μ₁ ≤ V / (n₁ : ℝ) := by
+      simp_rw [hdiff_eq]
+      rw [l2_average_iid_gaussianReal hn₁ hY_meas (hΔprod_int.sub (integrable_const _))
+        hY_sq_int hY_mean, div_eq_inv_mul]
+      exact mul_le_mul_of_nonneg_left (integral_mono hY_sq_int hV_int hY_sq_le) (by positivity)
+    have hsq_int : Integrable (fun θ₁ : LayerParams 1 n₁ ↦ (S_emp θ₁ k m - Γ k m) ^ 2) μ₁ := by
+      simp_rw [hdiff_eq]
+      have hY_mem : MemLp Y 2 (gaussianReal 0 1) :=
+        (memLp_two_iff_integrable_sq hY_meas.aestronglyMeasurable).mpr hY_sq_int
+      exact ((memLp_finsetSum Finset.univ fun j _ ↦ hY_mem.comp_measurePreserving <|
+        (measurePreserving_eval (fun _ : Fin 1 ↦ gaussianReal 0 1) 0).comp <|
+          (measurePreserving_eval (fun _ : Fin n₁ ↦ Measure.pi fun _ : Fin 1 ↦
+            gaussianReal 0 1) j).comp measurePreserving_fst).const_mul _).integrable_sq
+    have hmarkov := (mul_meas_ge_le_integral_of_nonneg (μ := μ₁)
+      (f := fun θ₁ : LayerParams 1 n₁ ↦ (S_emp θ₁ k m - Γ k m) ^ 2)
+      (.of_forall fun _ ↦ sq_nonneg _) hsq_int (η ^ 2)).trans hl2
+    have hset_eq : {θ₁ : LayerParams 1 n₁ | η ≤ |S_emp θ₁ k m - Γ k m|} =
+        {θ₁ : LayerParams 1 n₁ | η ^ 2 ≤ (S_emp θ₁ k m - Γ k m) ^ 2} := by
+      ext θ₁; simp only [Set.mem_ofPred_eq]; rw [sq_le_sq, abs_of_pos hη]
+    rw [hset_eq, ← ENNReal.ofReal_toReal (measure_ne_top μ₁ _)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    rw [le_div_iff₀ (by positivity)]
+    rw [le_div_iff₀ hn₁_real, Measure.real] at hmarkov
+    linarith [show (μ₁ {θ₁ | η ^ 2 ≤ (S_emp θ₁ k m - Γ k m) ^ 2}).toReal * (η ^ 2 * (n₁ : ℝ)) =
+      η ^ 2 * (μ₁ {θ₁ | η ^ 2 ≤ (S_emp θ₁ k m - Γ k m) ^ 2}).toReal * (n₁ : ℝ) by ring]
+  calc μ₁ _
+      ≤ μ₁ {θ₁ | θ₁.2 ≠ 0} +
+          μ₁ (⋃ k : Fin M, ⋃ m : Fin M, {θ₁ | η ≤ |S_emp θ₁ k m - Γ k m|}) :=
+        (measure_mono hsub).trans (measure_union_le _ _)
+    _ ≤ ∑ _ : Fin M, ∑ _ : Fin M, ENNReal.ofReal (V / (η ^ 2 * (n₁ : ℝ))) := by
+        rw [hbias_zero, zero_add]
+        exact ((measure_iUnion_fintype_le μ₁ _).trans
+          (Finset.sum_le_sum fun k _ ↦ measure_iUnion_fintype_le μ₁ _)).trans
+          (Finset.sum_le_sum fun k _ ↦ Finset.sum_le_sum fun m _ ↦ hpair_cheb k m)
+    _ = ENNReal.ofReal ((M : ℝ) ^ 2 * V / (η ^ 2 * (n₁ : ℝ))) := by
+        simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← mul_assoc]
+        rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _),
+          ← ENNReal.ofReal_mul (by positivity)]
+        congr 1; ring
+
+/-! #### Main Theorem: Counterexample to Eq. (2.1) in Proposition 2.2 -/
+
+/-- Equi-Lipschitz counterexample for width-growing depth-`1` random neural networks: for
+`n₀ = n₂ = 1`, `T₀ = unitIntervalE1`, `C_W = 1`, `C_b = 0`, standard Gaussian weights
+`gaussianReal 0 1`, and the `1`-Lipschitz activation `oscAct` (satisfying `IsPolyBoundedAbsCont`),
+no constant `C` bounds the Lipschitz constant of the network output on `T₀` with probability at
+least `1 - ε` uniformly over all hidden widths `n₁ > 0`. -/
+theorem not_prop_tightness_equi_lipschitz {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
+    ¬ ∃ C : ℝ, ∀ (n₁ : ℕ), 0 < n₁ →
+      1 - ENNReal.ofReal ε ≤
+        netMeasure (gaussianReal 0 1) (gaussianReal 0 1) 0 (fullWidths 1 1 (fun _ : Fin 1 ↦ n₁))
+          {θ | ∀ x ∈ unitIntervalE1, ∀ y ∈ unitIntervalE1,
+            ‖preAct oscAct 1 (fullWidths 1 1 (fun _ : Fin 1 ↦ n₁)) θ x -
+              preAct oscAct 1 (fullWidths 1 1 (fun _ : Fin 1 ↦ n₁)) θ y‖ ≤ C * ‖x - y‖} := by
+  rintro ⟨C, hC⟩
+  set q₀ : ℝ≥0∞ := 1 - gaussianReal 0 (4⁻¹ : ℝ≥0) (Set.Ioi (max C 0))
+  have hq₀_lt_one : q₀ < 1 :=
+    ENNReal.sub_lt_self ENNReal.one_ne_top one_ne_zero
+      (gaussianReal_Ioi_pos (by simp : (4⁻¹ : ℝ≥0) ≠ 0) (max C 0)).ne'
+  obtain ⟨M₀, hM₀⟩ := eventually_atTop.mp
+    ((ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one hq₀_lt_one).eventually
+      (Iio_mem_nhds (ENNReal.ofReal_pos.mpr (by linarith : (0 : ℝ) < (1 - ε) / 2))))
+  set M : ℕ := max M₀ 1
+  have hM_pos : 0 < M := lt_of_lt_of_le zero_lt_one (le_max_right M₀ 1)
+  have hq₀_pow : q₀ ^ M < ENNReal.ofReal ((1 - ε) / 2) := hM₀ M (le_max_left M₀ 1)
+  obtain ⟨xPt, δ, hxPt, hδ0, hδ_half, hΓ_diag, hΓ_off⟩ := exists_points_delta_gram_close hM_pos
+  set V : ℝ := ∫ w : ℝ, (w ^ 2 + 1) ^ 2 ∂gaussianReal 0 1
+  set η : ℝ := 1 / (8 * (M : ℝ))
+  have hcheb_tend : Tendsto (fun n : ℕ ↦ (M : ℝ) ^ 2 * V / (η ^ 2 * (n : ℝ))) atTop (𝓝 0) :=
+    (tendsto_const_nhds (x := (M : ℝ) ^ 2 * V / η ^ 2).div_atTop
+      tendsto_natCast_atTop_atTop).congr fun n ↦ by ring
+  obtain ⟨N₁, hN₁⟩ := eventually_atTop.mp
+    (hcheb_tend.eventually (Iio_mem_nhds (by linarith : (0 : ℝ) < (1 - ε) / 2)))
+  set n₁ : ℕ := max N₁ 1
+  have hn₁_pos : 0 < n₁ := lt_of_lt_of_le zero_lt_one (le_max_right N₁ 1)
+  have hcheb_lt : ENNReal.ofReal ((M : ℝ) ^ 2 * V / (η ^ 2 * (n₁ : ℝ))) <
+      ENNReal.ofReal ((1 - ε) / 2) :=
+    (ENNReal.ofReal_lt_ofReal_iff (by linarith)).mpr (hN₁ n₁ (le_max_left N₁ 1))
+  have hC_arch : 1 - ENNReal.ofReal ε ≤
+      netMeasure (gaussianReal 0 1) (gaussianReal 0 1) 0 (nArch n₁)
+        {θ | ∀ x ∈ unitIntervalE1, ∀ y ∈ unitIntervalE1,
+          ‖preAct oscAct 1 (nArch n₁) θ x - preAct oscAct 1 (nArch n₁) θ y‖ ≤ C * ‖x - y‖} :=
+    (hC n₁ hn₁_pos).trans_eq (netMeasure_equiLip_congr (fullWidths_one_one_eq_nArch n₁)
+      unitIntervalE1 unitIntervalE1 HEq.rfl C)
+  let x0 : Fin M → EuclideanSpace ℝ (Fin 1) := fun k ↦ WithLp.toLp 2 fun _ : Fin 1 ↦ xPt k
+  let x1 : Fin M → EuclideanSpace ℝ (Fin 1) := fun k ↦ WithLp.toLp 2 fun _ : Fin 1 ↦ xPt k + δ
+  set E_fin : Set (LayerParams 1 n₁ × LayerParams n₁ 1) :=
+    {θ | ∀ k : Fin M,
+      ‖preAct oscAct 1 (nArch n₁) θ (x1 k) - preAct oscAct 1 (nArch n₁) θ (x0 k)‖ ≤ C * δ}
+  have hEqui_sub :
+      {θ : NetParams (nArch n₁) | ∀ x ∈ unitIntervalE1, ∀ y ∈ unitIntervalE1,
+        ‖preAct oscAct 1 (nArch n₁) θ x - preAct oscAct 1 (nArch n₁) θ y‖ ≤ C * ‖x - y‖} ⊆
+      E_fin := fun θ hθ k ↦ by
+    have hdist : ‖x1 k - x0 k‖ = δ := by
+      rw [norm_euclideanSpace_fin1]
+      change |(xPt k + δ) - xPt k| = δ; rw [add_sub_cancel_left, abs_of_pos hδ0]
+    simpa [hdist] using hθ (x1 k) ⟨by linarith [(hxPt k).1], by linarith [(hxPt k).2]⟩
+      (x0 k) ⟨(hxPt k).1.le, (hxPt k).2.trans (by norm_num)⟩
+  have hE_fin_meas : MeasurableSet E_fin := by
+    rw [show E_fin = ⋂ k : Fin M,
+      {θ : LayerParams 1 n₁ × LayerParams n₁ 1 |
+        ‖preAct oscAct 1 (nArch n₁) θ (x1 k) - preAct oscAct 1 (nArch n₁) θ (x0 k)‖ ≤ C * δ} by
+      ext θ; simp [E_fin]]
+    exact MeasurableSet.iInter fun k ↦ measurableSet_le
+      (((measurable_preAct lipschitzWith_oscAct.continuous.measurable 1 (nArch n₁) (x1 k)).sub
+        (measurable_preAct lipschitzWith_oscAct.continuous.measurable 1 (nArch n₁) (x0 k))).norm)
+      measurable_const
+  let μ₁ : Measure (LayerParams 1 n₁) := layerMeasure (gaussianReal 0 1) 0 1 n₁
+  let μ₂ : Measure (LayerParams n₁ 1) := layerMeasure (gaussianReal 0 1) 0 n₁ 1
+  let Γ : Fin M → Fin M → ℝ :=
+    fun k m ↦ ∫ w : ℝ, oscDiff (xPt k) δ w * oscDiff (xPt m) δ w ∂gaussianReal 0 1
+  set Good : Set (LayerParams 1 n₁) :=
+    {θ₁ | θ₁.2 = 0 ∧ ∀ k m : Fin M,
+      |(n₁ : ℝ)⁻¹ * ∑ j : Fin n₁,
+        oscDiff (xPt k) δ (θ₁.1 j 0) * oscDiff (xPt m) δ (θ₁.1 j 0) - Γ k m| < η}
+  have hGood_meas : MeasurableSet Good := by
+    rw [show Good = {θ₁ : LayerParams 1 n₁ | θ₁.2 = 0} ∩
+      ⋂ k : Fin M, ⋂ m : Fin M,
+        {θ₁ : LayerParams 1 n₁ |
+          |(n₁ : ℝ)⁻¹ * ∑ j : Fin n₁,
+            oscDiff (xPt k) δ (θ₁.1 j 0) * oscDiff (xPt m) δ (θ₁.1 j 0) - Γ k m| < η} by
+      ext θ₁; simp [Good]]
+    refine (measurableSet_eq_fun measurable_snd measurable_const).inter
+      (MeasurableSet.iInter fun k ↦ MeasurableSet.iInter fun m ↦
+        measurableSet_lt ?_ measurable_const)
+    refine continuous_abs.measurable.comp ((measurable_const.mul (Finset.measurable_sum _
+      fun j _ ↦ ?_)).sub measurable_const)
+    have hw : Measurable (fun θ₁ : LayerParams 1 n₁ ↦ θ₁.1 j 0) :=
+      (measurable_pi_apply 0).comp ((measurable_pi_apply j).comp measurable_fst)
+    exact ((oscDiff_measurable (xPt k) δ).comp hw).mul ((oscDiff_measurable (xPt m) δ).comp hw)
+  have hGood_compl : μ₁ Goodᶜ < ENNReal.ofReal ((1 - ε) / 2) :=
+    (layer1_bad_prob_le hM_pos hn₁_pos hδ0).trans_lt hcheb_lt
+  have hupper : netMeasure (gaussianReal 0 1) (gaussianReal 0 1) 0 (nArch n₁) E_fin ≤
+      μ₁ Goodᶜ + q₀ ^ M := by
+    have hprod : netMeasure (gaussianReal 0 1) (gaussianReal 0 1) 0 (nArch n₁) E_fin =
+        (μ₁.prod μ₂) E_fin := rfl
+    rw [hprod, Measure.prod_apply hE_fin_meas]
+    calc ∫⁻ θ₁, μ₂ (Prod.mk θ₁ ⁻¹' E_fin) ∂μ₁
+        ≤ ∫⁻ θ₁, (Goodᶜ.indicator (1 : LayerParams 1 n₁ → ℝ≥0∞) θ₁ + q₀ ^ M) ∂μ₁ :=
+          lintegral_mono fun θ₁ ↦ by
+            by_cases hθ₁ : θ₁ ∈ Good
+            · simp only [Set.indicator_of_notMem (Set.notMem_compl_iff.mpr hθ₁), zero_add]
+              exact cond_layer2_bound_of_good hM_pos hn₁_pos C hδ0 hΓ_diag hΓ_off hθ₁.1 hθ₁.2
+            · simp only [Set.indicator_of_mem (Set.mem_compl hθ₁), Pi.one_apply]
+              exact prob_le_one.trans le_self_add
+      _ = μ₁ Goodᶜ + q₀ ^ M := by
+          rw [lintegral_add_right _ measurable_const, lintegral_indicator_one hGood_meas.compl,
+            lintegral_const, measure_univ, mul_one]
+  have hstrict : μ₁ Goodᶜ + q₀ ^ M < 1 - ENNReal.ofReal ε :=
+    (ENNReal.add_lt_add hGood_compl hq₀_pow).trans_eq (by
+      rw [← ENNReal.ofReal_add (by linarith) (by linarith),
+        show (1 - ε) / 2 + (1 - ε) / 2 = 1 - ε by ring,
+        ENNReal.ofReal_sub 1 hε0.le, ENNReal.ofReal_one])
+  exact not_lt_of_ge (hC_arch.trans ((measure_mono hEqui_sub).trans hupper)) hstrict
+
+end Papers.arxiv_2107_01562

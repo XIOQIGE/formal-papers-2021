@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2110.01184"
+  description: "Lean 4 formalization of \"Book free 3-uniform hypergraphs\" (arxiv:2110.01184)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Book free 3-uniform hypergraphs"
+    authors:
+      - "Debarun Ghosh"
+      - "Ervin Győri"
+      - "Judit Nagy-György"
+      - "Addisu Paulos"
+      - "Chuanqi Xiao"
+      - "Oscar Zamora"
+    id: "arxiv:2110.01184"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2110.01184"
+    source_category: "arxiv"
+    arxiv: "2110.01184"
+    arxiv_version: "v2"
+    submitted_date: "2021-10-04"
+    updated_date: "2023-10-30"
+    doi: "10.1016/j.disc.2023.113828"
+    venue: "Discrete Mathematics"
+    note: "source_tarball_sha256=ef8ff51c1267bbcd58939ac8339efc404fcf685869fe9e0afc8b8ae66b48b390"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

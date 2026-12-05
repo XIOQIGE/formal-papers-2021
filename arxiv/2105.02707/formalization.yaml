@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2105.02707"
+  description: "Lean 4 formalization of \"Comment on `Exact solution of the position-dependent effective mass and angular frequency Schr\\\"odinger equation: harmonic oscillator model with quantized confinement parameter'\" (arXiv:2105.02707)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Comment on `Exact solution of the position-dependent effective mass and angular frequency Schr\\\"odinger equation: harmonic oscillator model with quantized confinement parameter'"
+    authors:
+      - "C. Quesne"
+    id: "https://arxiv.org/abs/2105.02707"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2105.02707"
+    source_category: "arxiv"
+    arxiv: "2105.02707"
+    arxiv_version: "v2"
+    submitted_date: "2021-05-06"
+    updated_date: "2021-08-18"
+    venue: "J. Phys. A: Math. Theor. 54 (2021) 368001 (6pp)"
+    note: "source_tarball_sha256=cc93e5240a21ad03a6a00b47554df1d79a93b8a12b7b1f5395ee77db5f8139c5"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "math-ph"
+    - "math.MP"
+    - "nlin.SI"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

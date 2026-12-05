@@ -1,0 +1,65 @@
+# Formalization of `arXiv:2109.11588v1`
+
+## Formalization Notes
+
+All theorem, proposition, and example statements in `arXiv:2109.11588v1` (*Relationships between some selection principles and star selection principles* by Javier Casas-de la Rosa) hold as stated and are formalized without modification. Below we record one proof-step discrepancy concerning empty families and the empty finite union in the specific witness collection used inside the proofs of Examples 2.7 and 2.14.
+
+### 1. Empty-Family Edge Cases for $\mathcal{P}([X]^{<\omega} \setminus \{\emptyset\})$ in the Proofs of Examples 2.7 and 2.14
+
+- **Source location**: `main.tex` (`arXiv:2109.11588v1`), Section 2, proof of Example 2.7 (``, line 223) and proof of Example 2.14 (``, lines 310–321).
+- **Description**: In Section 1.1 (`main.tex` line 89), $[X]^{<\omega}$ is defined to be the collection of all finite subsets of $X$ (including $\emptyset$, as also reflected on line 325 where $F_n = \emptyset$ is checked explicitly). On the infinite set $X = \omega$, the proofs of Examples 2.7 and 2.14 set $\mathscr{A} = \mathscr{B} = \mathcal{P}([X]^{<\omega} \setminus \{\emptyset\})$ (`Papers.arxiv_2109_11588.nonemptyFinPowersetCollection`) and assert that for every finite subset $\mathcal{W}$ of $[X]^{<\omega} \setminus \{\emptyset\}$ one has $\bigcup \mathcal{W} \in [X]^{<\omega} \setminus \{\emptyset\}$, concluding that $\mathbf{CS}_1(\mathscr{A}, \mathscr{B})$ and $\mathbf{CS}_{\mathrm{fin}}(\mathscr{A}, \mathscr{B})$ hold while $\mathbf{S}^*_1(\mathscr{A}, \mathscr{B})$ and $\mathbf{S}^*_{\mathrm{fin}}(\mathscr{A}, \mathscr{B})$ fail. Under standard set-theoretic conventions and the paper's definition of $[Y]^{<\omega}$, three empty-family boundary cases arise for this specific collection $\mathscr{A}_0 = \mathcal{P}([\omega]^{<\omega} \setminus \{\emptyset\})$:
+  1. Because the power set $\mathcal{P}([\omega]^{<\omega} \setminus \{\emptyset\})$ contains the empty family $\emptyset$, the constant sequence $\mathcal{U}_n = \emptyset \in \mathscr{A}_0$ admits no element selection $U_n \in \mathcal{U}_n$, so $\mathbf{CS}_1(\mathscr{A}_0, \mathscr{A}_0)$ does not hold.
+  2. Even after restricting the domain to nonempty families $\mathscr{A}_0 \setminus \{\emptyset\}$, the empty subcollection $\mathcal{V} = \emptyset \in [\mathcal{U}_n]^{<\omega}$ vacuously satisfies $\forall V \in \emptyset,\, U_n \cap V \neq \emptyset$ and has union $\bigcup \emptyset = \emptyset \notin [\omega]^{<\omega} \setminus \{\emptyset\}$. Consequently $\emptyset \in \mathcal{V}_n$ for every $n$ and every $U_n$, so $\mathbf{CS}_1(\mathscr{A}_0 \setminus \{\emptyset\}, \mathscr{A}_0)$ still fails, as does the universal membership claim on line 311 whenever $\mathcal{U}_0^f \neq \emptyset$.
+  3. Conversely, in Claim 1 of Example 2.14 (`main.tex` lines 317–321), choosing the empty finite subcollection $\mathcal{V}_n = \emptyset \in [\mathcal{U}_n]^{<\omega}$ for every $n \in \omega$ yields $\bigcup_{n \in \omega} \{\mathrm{St}(V, \mathcal{U}_n) : V \in \emptyset\} = \emptyset \in \mathcal{P}([\omega]^{<\omega} \setminus \{\emptyset\}) = \mathscr{A}_0$, so $\mathbf{S}^*_{\mathrm{fin}}(\mathscr{A}_0, \mathscr{A}_0)$ actually holds on $\mathscr{A}_0$.
+- **Lean counterexamples (`Papers/arxiv_2109_11588/NonEquivalences.lean`)**:
+  - `Papers.arxiv_2109_11588.not_hasCS1Selection_nonemptyFinPowersetCollection`: refutes $\mathbf{CS}_1(\mathscr{A}_0, \mathscr{A}_0)$ on $X = \mathbb{N}$.
+  - `Papers.arxiv_2109_11588.not_hasCS1Selection_nonempty_nonemptyFinPowersetCollection`: refutes $\mathbf{CS}_1(\mathscr{A}_0 \setminus \{\emptyset\}, \mathscr{A}_0)$ on $X = \mathbb{N}$.
+  - `Papers.arxiv_2109_11588.not_mem_nonemptyFinPowersetCollection_iUnion_csFinUnionFamily`: refutes the universal membership step on line 311 whenever $\mathcal{U}_0^f$ is nonempty.
+  - `Papers.arxiv_2109_11588.hasStarFinSelection_nonemptyFinPowersetCollection`: proves that $\mathbf{S}^*_{\mathrm{fin}}(\mathscr{A}_0, \mathscr{A}_0)$ holds on $\mathscr{A}_0$.
+- **Amended witness and unmodified statements (`Papers/arxiv_2109_11588/NonEquivalences.lean`)**: Replacing $\mathcal{P}([\omega]^{<\omega} \setminus \{\emptyset\})$ by the collection $\mathscr{A} = \mathscr{B} = \{\mathcal{W} \subseteq [\omega]^{<\omega} \mid \exists S \in \mathcal{W},\, S \neq \emptyset\}$ of families of finite subsets of $\mathbb{N}$ containing at least one nonempty member (`Papers.arxiv_2109_11588.finWithNonemptyCollection`) preserves the paper's initial-segment star argument verbatim while handling empty finite subcollections cleanly. This establishes the exact unmodified existential statements of Example 2.7 (`Papers.arxiv_2109_11588.exists_hasCS1Selection_not_hasStronglyStarSingle_not_hasStarSingle`) and Example 2.14 (`Papers.arxiv_2109_11588.exists_hasCSFinSelection_not_hasStronglyStarFin_not_hasStarFin`).
+
+## Source & Attribution
+
+- **Title**: *Relationships between some selection principles and star selection principles*
+- **Author(s)**: Javier Casas-de la Rosa
+- **Source**: https://arxiv.org/abs/2109.11588 (formalized version: `arXiv:2109.11588v1`, submitted 2021-09-23; arXiv category `math.GN`)
+- **Copyright**: Copyright © 2021 Javier Casas-de la Rosa, retained under CC BY 4.0.
+- **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: The original work is provided without warranties of any kind, as set forth in Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2109_11588.lean` and `Papers/arxiv_2109_11588/*.lean`) together with `README.md` constitute an AI-generated formalization adapted from `arXiv:2109.11588v1`, translating its definitions, examples, propositions, and theorems into machine-checked Lean 4 code. No endorsement by or affiliation with the original author is implied.
+
+## Mathematical Scope
+
+This directory contains a complete, unconditional formalization of `arXiv:2109.11588v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero imported megatheorems and zero unproved assumptions:
+
+1. **Star selection principles and the Bonanzinga–Cammaroto–Kočinac–Matveev Tychonoff plank** (`PaperLib/Topology/SelectionPrinciples/StarSelection.lean` and `PaperLib/Topology/SelectionPrinciples/BCKMPlank.lean`, corresponding to Section 1 preliminaries, Figure 1, and Example 1.1 ``):
+   - Unrestricted open covers $\mathscr{O}(X)$ (`Topology.openCovers`), set and point stars $\mathrm{St}(A, \mathcal{U})$ and $\mathrm{St}(x, \mathcal{U})$ (`Topology.setStar`, `Topology.ptStar`), Scheepers's classical principles $\mathrm{S}_1$ and $\mathrm{S}_{\mathrm{fin}}$ (`Topology.HasSingleSelection`, `Topology.HasFinSelection`), and Kočinac's star selection principles $\mathrm{S}^*_1$, $\mathrm{S}^*_{\mathrm{fin}}$, $\mathrm{SS}^*_{\mathcal{K}}$, $\mathrm{SS}^*_1$, and $\mathrm{SS}^*_{\mathrm{fin}}$ (`Topology.HasStarSingleSelection`, `Topology.HasStarFinSelection`, `Topology.HasStronglyStarSelection`, `Topology.HasStronglyStarSingleSelection`, `Topology.HasStronglyStarFinSelection`).
+   - All seven covering-property implications in Figure 1 among Rothberger, Menger, strongly star-Rothberger, strongly star-Menger, star-Rothberger, and star-Menger spaces, proved unconditionally for arbitrary topological spaces.
+   - Full construction and verification of the Bonanzinga–Cammaroto–Kočinac–Matveev deleted plank $X = (\alpha(D(\kappa)) \times [0, \kappa^+]) \setminus \{(\infty, \kappa^+)\}$ over an uncountable discrete space $D(\kappa)$ (`Topology.BCKMPlank`), establishing that $X$ is Tychonoff ($T_{3.5}$) and star-Rothberger (hence star-Menger) yet not strongly star-Menger (hence not strongly star-Rothberger), together with the universe-polymorphic existence theorem `Topology.exists_t35Space_isStarRothbergerSpace_not_isStronglyStarMengerSpace`.
+
+2. **Complements and Cruz-Castillo–Ramírez-Páramo–Tenorio selection principles** (`Papers/arxiv_2109_11588/Defs.lean`, corresponding to Subsection 1.1, Definition 1.2 ``, and Definition 1.3 ``):
+   - Elementwise family and collection complement operators $\mathcal{U}^c$ (`Papers.arxiv_2109_11588.complFamily`) and $\mathscr{U}^c$ (`Papers.arxiv_2109_11588.complCollection`) with involutive and De Morgan laws.
+   - The four Rothberger-type principles $\mathbf{DS}_1$, $\mathbf{CS}_1$, $\mathbf{SDS}_1$, $\mathbf{SCS}_1$ (`Papers.arxiv_2109_11588.HasDS1Selection`, `Papers.arxiv_2109_11588.HasCS1Selection`, `Papers.arxiv_2109_11588.HasSDS1Selection`, `Papers.arxiv_2109_11588.HasSCS1Selection`) and four Menger-type principles $\mathbf{DS}_{\mathrm{fin}}$, $\mathbf{CS}_{\mathrm{fin}}$, $\mathbf{SDS}_{\mathrm{fin}}$, $\mathbf{SCS}_{\mathrm{fin}}$ (`Papers.arxiv_2109_11588.HasDSFinSelection`, `Papers.arxiv_2109_11588.HasCSFinSelection`, `Papers.arxiv_2109_11588.HasSDSFinSelection`, `Papers.arxiv_2109_11588.HasSCSFinSelection`), along with `Fin`-indexed finite-subfamily characterizations.
+
+3. **Open-cover equivalences and general non-implications** (`Papers/arxiv_2109_11588/NonEquivalences.lean`, corresponding to Section 2):
+   - Propositions 2.2 & 2.3 and Theorem 2.4 (``, ``, ``), answering Question 2.1 (``) affirmatively: a topological space $X$ is star-Rothberger if and only if $\mathbf{CS}_1(\mathscr{O}, \mathscr{O})$ holds (`Papers.arxiv_2109_11588.isStarRothbergerSpace_iff_hasCS1Selection_openCovers`).
+   - Negative answer to Question 2.5 (``): existence of a Tychonoff space satisfying $\mathbf{CS}_1(\mathscr{O}, \mathscr{O})$ but not $\mathbf{SS}^*_1(\mathscr{O}, \mathscr{O})$ (`Papers.arxiv_2109_11588.exists_t35Space_hasCS1Selection_openCovers_not_hasStronglyStarSingle`).
+   - Example 2.7 (``), answering Question 2.6 (``) negatively: existence of a set $X$ (witnessed on $X = \mathbb{N}$) and collections $\mathscr{A}, \mathscr{B}$ satisfying $\mathbf{CS}_1(\mathscr{A}, \mathscr{B})$ while failing both $\mathbf{SS}^*_1(\mathscr{A}, \mathscr{B})$ and $\mathbf{S}^*_1(\mathscr{A}, \mathscr{B})$ (`Papers.arxiv_2109_11588.exists_hasCS1Selection_not_hasStronglyStarSingle_not_hasStarSingle`).
+   - Propositions 2.9 & 2.10 and Theorem 2.11 (``, ``, ``), answering Question 2.8 (``) affirmatively: a topological space $X$ is star-Menger if and only if $\mathbf{CS}_{\mathrm{fin}}(\mathscr{O}, \mathscr{O})$ holds (`Papers.arxiv_2109_11588.isStarMengerSpace_iff_hasCSFinSelection_openCovers`).
+   - Negative answer to Question 2.12 (``): existence of a Tychonoff space satisfying $\mathbf{CS}_{\mathrm{fin}}(\mathscr{O}, \mathscr{O})$ but not $\mathbf{SS}^*_{\mathrm{fin}}(\mathscr{O}, \mathscr{O})$ (`Papers.arxiv_2109_11588.exists_t35Space_hasCSFinSelection_openCovers_not_hasStronglyStarFin`).
+   - Example 2.14 (``), answering Question 2.13 (``) negatively: existence of a set $X$ (witnessed on $X = \mathbb{N}$) and collections $\mathscr{A}, \mathscr{B}$ satisfying $\mathbf{CS}_{\mathrm{fin}}(\mathscr{A}, \mathscr{B})$ while failing both $\mathbf{SS}^*_{\mathrm{fin}}(\mathscr{A}, \mathscr{B})$ and $\mathbf{S}^*_{\mathrm{fin}}(\mathscr{A}, \mathscr{B})$ (`Papers.arxiv_2109_11588.exists_hasCSFinSelection_not_hasStronglyStarFin_not_hasStarFin`).
+
+4. **Refinements and complement dualities** (`Papers/arxiv_2109_11588/RefinementsComplements.lean`, corresponding to Section 3):
+   - Notation 3.1 (`Papers.arxiv_2109_11588.refiningFamilies` for $\mathscr{R}_{\mathscr{B}}^-$ and `Papers.arxiv_2109_11588.refinedByFamilies` for $\mathscr{R}_{\mathscr{B}}^+$) built on `Topology.IsRefinement`.
+   - Theorems 3.2–3.5 (``, ``, ``, ``) and Theorem 3.6 (``, parts 1–4) establishing mutual implications up to refinements and coarsenings.
+   - Theorems 3.7–3.10 (``, ``, ``, ``) proving the exact equivalences $\mathbf{CS}_1(\mathscr{A}, \mathscr{B}) \leftrightarrow \mathbf{DS}_1(\mathscr{A}^c, \mathscr{B}^c)$, $\mathbf{SCS}_1(\mathscr{A}, \mathscr{B}) \leftrightarrow \mathbf{SDS}_1(\mathscr{A}^c, \mathscr{B}^c)$, $\mathbf{CS}_{\mathrm{fin}}(\mathscr{A}, \mathscr{B}) \leftrightarrow \mathbf{DS}_{\mathrm{fin}}(\mathscr{A}^c, \mathscr{B}^c)$, and $\mathbf{SCS}_{\mathrm{fin}}(\mathscr{A}, \mathscr{B}) \leftrightarrow \mathbf{SDS}_{\mathrm{fin}}(\mathscr{A}^c, \mathscr{B}^c)$, instantiated on $\mathbb{R}$, $\mathbb{Q}$, and `Topology.BCKMPlank`.
+
+## Section-to-Module Mapping
+
+| Source section (`arXiv:2109.11588v1`) | Lean module |
+|:--- |:--- |
+| Section 1 (classical/star selection principles, Figure 1, Example 1.1) | `PaperLib/Topology/SelectionPrinciples/StarSelection.lean`, `PaperLib/Topology/SelectionPrinciples/BCKMPlank.lean` |
+| Section 1.1 (complements, Definitions 1.2 & 1.3) | `Papers/arxiv_2109_11588/Defs.lean` |
+| Section 2 (Propositions 2.2–2.3, 2.9–2.10; Theorems 2.4, 2.11; Examples 2.7, 2.14) | `Papers/arxiv_2109_11588/NonEquivalences.lean` |
+| Section 3 (Notation 3.1; Theorems 3.2–3.10) | `Papers/arxiv_2109_11588/RefinementsComplements.lean` |
+| Paper umbrella | `Papers/arxiv_2109_11588.lean` |

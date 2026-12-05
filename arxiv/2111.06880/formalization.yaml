@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2111.06880"
+  description: "Lean 4 formalization of \"Robust Eigenvectors of Symmetric Tensors\" (arXiv:2111.06880)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Robust Eigenvectors of Symmetric Tensors"
+    authors:
+      - "Tommi Muller"
+      - "Elina Robeva"
+      - "Konstantin Usevich"
+    id: "https://arxiv.org/abs/2111.06880"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2111.06880"
+    source_category: "arxiv"
+    arxiv: "2111.06880"
+    arxiv_version: "v3"
+    updated_date: "2025-03-28"
+    doi: "10.1137/21M1462052"
+    venue: "SIAM J. Matrix Anal. Appl., 43(4):1784--1805, 2022"
+    note: "source_tarball_sha256=a0f03aa32423257cc5c01519b30debdc02b4060aedacb146bc6e3e4aa6b49b60"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+    - "math.AG"
+    - "math.SP"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See Formalization Notes in README.md."
+
+review:
+  status: "agent-reviewed"

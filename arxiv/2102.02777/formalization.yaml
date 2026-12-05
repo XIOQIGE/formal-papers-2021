@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2102.02777"
+  description: "Lean 4 formalization of \"Recursive Prime Factorizations: Dyck Words as Numbers\" (arXiv:2102.02777)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Recursive Prime Factorizations: Dyck Words as Numbers"
+    authors:
+      - "Ralph L. Childress"
+    id: "https://arxiv.org/abs/2102.02777"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2102.02777"
+    source_category: "arxiv"
+    arxiv: "2102.02777"
+    arxiv_version: "v4"
+    submitted_date: "2026-02-17"
+    updated_date: "2026-02-18"
+    venue: "arXiv cs.FL (2026)"
+    note: "source_tarball_sha256=81701a1c10c97d000931ec5fcb22733c19c9adee4f8a10e35890d78ffd68f3ed"
+
+classification:
+  arxiv:
+    - "cs.FL"
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

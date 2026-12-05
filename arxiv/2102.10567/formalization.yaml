@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2102.10567"
+  description: "Lean 4 formalization of \"Dynamical Analysis of the EIP-1559 Ethereum Fee Market\" (arXiv:2102.10567)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Dynamical Analysis of the EIP-1559 Ethereum Fee Market"
+    authors:
+      - "Stefanos Leonardos"
+      - "Barnabé Monnot"
+      - "Daniël Reijsbergen"
+      - "Stratis Skoulakis"
+      - "Georgios Piliouras"
+    id: "https://arxiv.org/abs/2102.10567"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2102.10567"
+    source_category: "arxiv"
+    arxiv: "2102.10567"
+    arxiv_version: "v3"
+    submitted_date: "2021-02-21"
+    updated_date: "2021-06-05"
+    note: "source_tarball_sha256=b179cb8bd5b17c30b2480e6f498b81e517a57fde3e95b8f830bc6ce04918bf8b"
+
+classification:
+  arxiv:
+    - "cs.GT"
+    - "cs.CR"
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Larger Corner-Free Sets from Combinatorial Degenerations"
+  description: "Lean 4 formalization of Christandl, Fawzi, Ta, and Zuiddam (ITCS 2022 / arXiv:2111.08262v1), proving the combinatorial degeneration method, explicit corner-free and NOF Eval bounds over F_2^n and F_3^n, probabilistic and acyclic-set lower bounds, Table 1 small-power computations, and Strassen's tightness theorem for the induced matching barrier under standard Lean axioms."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Larger Corner-Free Sets from Combinatorial Degenerations"
+    authors:
+      - "Matthias Christandl"
+      - "Omar Fawzi"
+      - "Hoang Ta"
+      - "Jeroen Zuiddam"
+    id: "arXiv:2111.08262v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2111.08262"
+    source_category: "arxiv"
+    arxiv: "2111.08262"
+    arxiv_version: "v1"
+    doi: "10.4230/LIPIcs.ITCS.2022.48"
+    note: "DOI: https://doi.org/10.4230/LIPIcs.ITCS.2022.48; Proceedings of 13th Innovations in Theoretical Computer Science Conference (ITCS 2022)."
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "cs.CC"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete formalization of all definitions, lemmas, propositions, theorems, corollaries, examples, remarks, open-problem equivalences, and Table 1 entries in arXiv:2111.08262v1 under standard Lean axioms."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2111_08262.thm1_f2_intro"
+      file: "Papers/arxiv_2111_08262/IntroBounds.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2111_08262.thm2_f3_intro"
+      file: "Papers/arxiv_2111_08262/IntroBounds.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2111_08262.shannonCapacity_ge_of_combDegeneration"
+      file: "Papers/arxiv_2111_08262/CombDegeneration.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2111_08262.thm4_prob_intro"
+      file: "Papers/arxiv_2111_08262/CornerNOF.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2111_08262.thm5_prob_higher_intro"
+      file: "Papers/arxiv_2111_08262/CornerNOF.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2111_08262.thm6_cor_tight"
+      file: "Papers/arxiv_2111_08262/StrassenTightness.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2111_08262.asympInducedMatchingNum_eq_of_isTightSet"
+      file: "Papers/arxiv_2111_08262/StrassenTightness.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "See Formalization Notes in Papers/arxiv_2111_08262/README.md for three minor source discrepancies (self-loop hyperedges in Definition 9 vs. Theorems 23 and 31, characteristic p = 2 in Lemma 18, and a missing exponent factor k in Remark 20), each paired with a formal counterexample and sharp repair."
+
+review:
+  status: "agent-reviewed"

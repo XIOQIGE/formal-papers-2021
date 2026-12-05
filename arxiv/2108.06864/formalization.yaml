@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2108.06864"
+  description: "Lean 4 formalization of \"Standard monomials and invariant theory for arc spaces I: general linear group\" (arXiv:2108.06864v4)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Standard monomials and invariant theory for arc spaces I: general linear group"
+    authors:
+      - "Andrew R. Linshaw"
+      - "Bailin Song"
+    id: "https://arxiv.org/abs/2108.06864"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2108.06864"
+    source_category: "arxiv"
+    arxiv: "2108.06864"
+    arxiv_version: "v4"
+    submitted_date: "2021-08-15"
+    updated_date: "2024-10-23"
+    doi: "10.1142/S021919972350013X"
+    venue: "Commun. Contemp. Math. 26 (2024), no.4, Paper No. 2350013, 38 pp"
+    note: "source_tarball_sha256=a3137c57c68278ee1d01a7706745498cf39f2e35df8b61c92931d59ad5bc2a9d"
+
+classification:
+  arxiv:
+    - "math.AG"
+    - "math.AC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None."
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2102.07535"
+  description: "Lean 4 formalization of \"On the foundations and extremal structure of the holographic entropy cone\" (arXiv:2102.07535)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the foundations and extremal structure of the holographic entropy cone"
+    authors:
+      - "David Avis"
+      - "Sergio Hernández-Cuenca"
+    id: "https://arxiv.org/abs/2102.07535"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2102.07535"
+    source_category: "arxiv"
+    arxiv: "2102.07535"
+    arxiv_version: "v4"
+    updated_date: "2022-12-05"
+    doi: "10.1016/j.dam.2022.11.016"
+    note: "source_tarball_sha256=a2910ef1eeec19c27452652b51c0fc05bc2a5bf8a47383397fe42dc77cd61742"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

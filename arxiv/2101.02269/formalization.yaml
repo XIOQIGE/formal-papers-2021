@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2101.02269"
+  description: "Lean 4 formalization of \"Green's function for the fractional KdV equation on the periodic domain via Mittag-Leffler's function\" (arXiv:2101.02269)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Green's function for the fractional KdV equation on the periodic domain via Mittag-Leffler's function"
+    authors:
+      - "Uyen Le"
+      - "Dmitry E. Pelinovsky"
+    id: "https://arxiv.org/abs/2101.02269"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2101.02269"
+    source_category: "arxiv"
+    arxiv: "2101.02269"
+    arxiv_version: "v2"
+    submitted_date: "2021-01-06"
+    updated_date: "2021-11-05"
+    doi: "10.1515/fca-2021-0063"
+    venue: "Fract. Calc. Appl. Anal., Vol. 24, No 5 (2021), pp. 1507-1534"
+    note: "source_tarball_sha256=0ae4ffe9bbc363699d02cec6695591f5982e8fdf2486427358d9c555f917f2d1"
+
+classification:
+  arxiv:
+    - "math.AP"
+    - "math.CA"
+    - "nlin.PS"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes and Refuted Key Results)"
+
+review:
+  status: "agent-reviewed"

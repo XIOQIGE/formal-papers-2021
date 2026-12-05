@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2102.03030"
+  description: "Lean 4 formalization of \"A new discrete distribution arising from a generalised random game and its asymptotic properties\" (arXiv:2102.03030)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A new discrete distribution arising from a generalised random game and its asymptotic properties"
+    authors:
+      - "Rudolf Frühwirth"
+      - "Roman Malina"
+      - "Winfried Mitaroff"
+    id: "https://arxiv.org/abs/2102.03030"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2102.03030"
+    source_category: "arxiv"
+    arxiv: "2102.03030"
+    submitted_date: "2021-02-05"
+    updated_date: "2021-03-27"
+    doi: "10.9734/AJPAS/2021/v11i330267"
+    venue: "Asian Journal of Probability and Statistics, 11(3): 11-20, 2021; Article no.AJPAS.66228"
+
+classification:
+  arxiv:
+    - "math.PR"
+    - "math.HO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2108.01771"
+  description: "Lean 4 formalization of \"On Exponential Utility and Conditional Value-at-Risk as Risk-Averse Performance Criteria\" (arXiv:2108.01771)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On Exponential Utility and Conditional Value-at-Risk as Risk-Averse Performance Criteria"
+    authors:
+      - "Kevin M. Smith"
+      - "Margaret P. Chapman"
+    id: "https://arxiv.org/abs/2108.01771"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2108.01771"
+    source_category: "arxiv"
+    arxiv: "2108.01771"
+    arxiv_version: "v2"
+    submitted_date: "2021-08-03"
+    updated_date: "2023-05-05"
+    note: "source_tarball_sha256=58d3bec5477ec5a7a22d304dbd571e40332890f74e3acddb73333946b728e46f"
+
+classification:
+  arxiv:
+    - "eess.SY"
+    - "cs.SY"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

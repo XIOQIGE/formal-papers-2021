@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2105.07247"
+  description: "Lean 4 formalization of \"Character formula for conjugacy classes in a coset\" (arXiv:2105.07247v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Character formula for conjugacy classes in a coset"
+    authors:
+      - "Tim Dokchitser"
+      - "Vladimir Dokchitser"
+    id: "https://arxiv.org/abs/2105.07247"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2105.07247"
+    source_category: "arxiv"
+    arxiv: "2105.07247"
+    arxiv_version: "v2"
+    submitted_date: "2024-03-19"
+    updated_date: "2026-01-13"
+    doi: "10.4171/ECR/20"
+    venue: "Arithmetic of L-Functions, Proceedings of an International Conference held at ICMAT, Madrid, May 2023"
+    note: "source_tarball_sha256=69309621c866a06821aa7fa852e947830f3cfa062ac996e7557138d7774cba05"
+
+classification:
+  arxiv:
+    - "math.GR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

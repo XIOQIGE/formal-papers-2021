@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2103.08742"
+  description: "Lean 4 formalization of \"The Complexity of Checking Partial Total Positivity\" (arXiv:2103.08742)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Complexity of Checking Partial Total Positivity"
+    authors:
+      - "Daniel Carter"
+      - "Charles Johnson"
+    id: "https://arxiv.org/abs/2103.08742"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2103.08742"
+    source_category: "arxiv"
+    arxiv: "2103.08742"
+    arxiv_version: "v1"
+    submitted_date: "2021-03-15"
+    updated_date: "2021-09-19"
+
+classification:
+  arxiv:
+    - "cs.CC"
+    - "math.CO"
+    - "math.RA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Minor repairable source notes in README.md (## Formalization Notes): maximal-biclique deletion inclusion vs equality at main.tex:L142, and unary poly-time computability of the sign signature (e_i) in Theorem 1 at main.tex:L84-85 (with diagHaltingSignature counterexample)."
+
+review:
+  status: "agent-reviewed"

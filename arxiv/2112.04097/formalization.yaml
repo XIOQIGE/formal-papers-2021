@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2112.04097"
+  description: "Lean 4 formalization of \"Characterization of digraphs with three complementarity eigenvalues\" (arXiv:2112.04097)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Characterization of digraphs with three complementarity eigenvalues"
+    authors:
+      - "Diego Bravo"
+      - "Florencia Cubría"
+      - "Marcelo Fiori"
+      - "Vilmar Trevisan"
+    id: "https://arxiv.org/abs/2112.04097"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2112.04097"
+    source_category: "arxiv"
+    arxiv: "2112.04097"
+    arxiv_version: "v2"
+    submitted_date: "2021-12-07"
+    updated_date: "2023-04-05"
+    doi: "10.1007/s10801-023-01218-6"
+    note: "source_tarball_sha256=02f574f6a0f98a2a70d1aae910a37ddb4fb25299cc76a574c7171bc7d26cc351"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

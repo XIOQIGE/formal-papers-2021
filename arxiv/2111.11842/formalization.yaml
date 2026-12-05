@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2111.11842"
+  description: "Lean 4 formalization of \"A short noncomplex proof for the solution set of homogeneous second order linear differential equations with constant coefficients\" (arXiv:2111.11842)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A short noncomplex proof for the solution set of homogeneous second order linear differential equations with constant coefficients"
+    authors:
+      - "Patrik Lundström"
+    id: "https://arxiv.org/abs/2111.11842"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2111.11842"
+    source_category: "arxiv"
+    arxiv: "2111.11842"
+    arxiv_version: "v2"
+    submitted_date: "2021-11-20"
+    updated_date: "2022-04-18"
+    note: "source_tarball_sha256=ad005e7dbe50b6a8af855357fb61d662a3a9c4c7e992ee5e52b3dadbb60224b2"
+
+classification:
+  arxiv:
+    - "math.HO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

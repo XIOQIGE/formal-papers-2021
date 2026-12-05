@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2102_13298"
+  description: "Lean 4 formalization of \"Many-Qudit representation for the Travelling Salesman Problem Optimisation\" (arxiv:2102.13298)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Many-Qudit representation for the Travelling Salesman Problem Optimisation"
+    authors:
+      - "Vladimir Vargas-Calderón"
+      - "Nicolas Parra-A."
+      - "Herbert Vinck-Posada"
+      - "Fabio A. González"
+    id: "arxiv:2102.13298"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2102.13298"
+    source_category: "arxiv"
+    arxiv: "2102.13298"
+    arxiv_version: "v2"
+    submitted_date: "2021-02-25"
+    updated_date: "2021-10-01"
+    doi: "10.7566/JPSJ.90.114002"
+    venue: "J. Phys. Soc. Jpn. 90, 114002 (2021)"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cs.CC"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

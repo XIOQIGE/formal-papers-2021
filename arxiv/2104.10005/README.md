@@ -1,0 +1,56 @@
+# Probability Mass of Rademacher Sums Beyond One Standard Deviation (`arXiv:2104.10005`)
+
+Lean 4 formalization of Vojtěch Dvořák and Ohad Klein, *"Probability Mass of Rademacher Sums Beyond One Standard Deviation"* (`arXiv:2104.10005`, *SIAM Journal on Discrete Mathematics* 36(3), 2022, DOI: [10.1137/21m1428212](https://doi.org/10.1137/21m1428212)).
+
+## Main Results
+
+All declarations live in `namespace Papers.arxiv_2104_10005` and are re-exported from [`Papers/arxiv_2104_10005.lean`](Papers/arxiv_2104_10005/) and [`Papers/arxiv_2104_10005/MainBound.lean`](Papers/arxiv_2104_10005/MainBound.lean):
+
+- **Theorem 1.1**: [`Papers.arxiv_2104_10005.thm_intro_olesz`](Papers/arxiv_2104_10005/MainBound.lean) — for any finite independent Rademacher family `ε : ι → Ω → ℝ` on a probability space `(Ω, P)` and any weights `a : ι → ℝ`,
+  $$\Pr\Big[\sum_i a_i \varepsilon_i \ge \sqrt{\mathrm{Var}\big(\sum_i a_i \varepsilon_i\big)}\Big] \ge \frac{6}{64} = \frac{3}{32},$$
+  together with normalized form [`Papers.arxiv_2104_10005.olesz_normalized`](Papers/arxiv_2104_10005/MainBound.lean).
+- **Theorem 1.2**: [`Papers.arxiv_2104_10005.thm_intro_olesz2`](Papers/arxiv_2104_10005/MainBound.lean), [`Papers.arxiv_2104_10005.thm_intro_olesz2_fin`](Papers/arxiv_2104_10005/MainBound.lean), and [`Papers.arxiv_2104_10005.olesz2_normalized`](Papers/arxiv_2104_10005/MainBound.lean) — whenever at least two coordinates of `a` are nonzero (`a₀, a₁ > 0` in the sorted setting),
+  $$\Pr\Big[\sum_i a_i \varepsilon_i > \sqrt{\mathrm{Var}\big(\sum_i a_i \varepsilon_i\big)}\Big] \ge \frac{1}{16}.$$
+- **Theorem 1.3**: [`Papers.arxiv_2104_10005.thm_intro_lowther`](Papers/arxiv_2104_10005/MainBound.lean), [`Papers.arxiv_2104_10005.lowther_abs_normalized`](Papers/arxiv_2104_10005/MainBound.lean), and [`Papers.arxiv_2104_10005.lowther_normalized`](Papers/arxiv_2104_10005/MainBound.lean) — under the Section 2 nonzero-weight assumption (`∃ i, a i ≠ 0`; see [Formalization Notes](#formalization-notes)),
+  $$\Pr\Big[\sum_i a_i \varepsilon_i > 0.35 \sqrt{\mathrm{Var}\big(\sum_i a_i \varepsilon_i\big)}\Big] \ge \frac{1}{4}.$$
+- **Theorem 1.4 & Proposition 7.1**: [`Papers.arxiv_2104_10005.thm_intro_dim`](Papers/arxiv_2104_10005/HighDimensional.lean), [`Papers.arxiv_2104_10005.thm_intro_dim_fin`](Papers/arxiv_2104_10005/HighDimensional.lean), and [`Papers.arxiv_2104_10005.prop_0_035`](Papers/arxiv_2104_10005/HighDimensional.lean) — for any finite family `a : ι → EuclideanSpace ℝ (Fin d)` (`d ≥ 1`),
+  $$\Pr\Big[\Big\|\sum_i \varepsilon_i a_i\Big\|_2^2 \ge \mathbb{E}\Big[\Big\|\sum_i \varepsilon_i a_i\Big\|_2^2\Big]\Big] \ge \frac{1 - \sqrt{1 - e^{-2}}}{2} > 0.035,$$
+  along with high-dimensional Tomaszewski and Oleszkiewicz constants [`tomaszewskiConst`](Papers/arxiv_2104_10005/HighDimensional.lean) and [`oleszkiewiczConst`](Papers/arxiv_2104_10005/HighDimensional.lean) and explicit dimension `1, 2, 3` witness upper bounds.
+- **Section 6 & Appendix B Near-Extremal `7 / 64` Bounds & Non-Vacuity Witnesses**: [`Papers.arxiv_2104_10005.prop_a1_ge_14_15`](Papers/arxiv_2104_10005/NearExtremalF1Core.lean) (`a₀ ≥ 14 / 15`), [`Papers.arxiv_2104_10005.prop_firstpart`](Papers/arxiv_2104_10005/MainBound.lean) (`F₁(10⁻⁹)`), [`Papers.arxiv_2104_10005.prop_secondpart`](Papers/arxiv_2104_10005/MainBound.lean) (`F₂(10⁻⁹)`), and [`Papers.arxiv_2104_10005.prop_combinedprops`](Papers/arxiv_2104_10005/MainBound.lean) (`F₁(10⁻⁹) ∪ F₂(10⁻⁹)`), accompanied by unconditional non-degenerate witness theorems [`exists_isNormalizedWeights`](Papers/arxiv_2104_10005/MainBound.lean), [`exists_inFamilyF1`](Papers/arxiv_2104_10005/MainBound.lean), [`exists_inFamilyF2`](Papers/arxiv_2104_10005/MainBound.lean), [`exists_inFamilyF3`](Papers/arxiv_2104_10005/MainBound.lean), and [`exists_inHardFamilyA`](Papers/arxiv_2104_10005/MainBound.lean).
+
+## Architecture
+
+The paper's numerical dynamic-programming table `D(α, β)`, the eight pointwise `D(α, β)` inequalities in Section 3.3, the three-class sums in Section 4.1.4, and the three continuous mesh bounds in Appendix A (`mesh_0325`, `mesh_025`, and `mesh_16`) are formally proved inside Lean 4 from first principles via Prawitz smoothing, fixed-point interval arithmetic, and adaptive dyadic box subdivision verified by the Lean kernel (`decide +kernel`), requiring no external numerical scripts or numerical axioms.
+
+### Paper-Independent `PaperLib` Foundations
+- [`PaperLib/Analysis/BooleanFunction/SubquadraticChaos.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Analysis/BooleanFunction/SubquadraticChaos.lean): L¹–L² hypercontractivity estimate `‖f‖₂ ≤ e ‖f‖₁` for homogeneous degree-`2` Walsh chaos on the Boolean cube.
+- [`PaperLib/Probability/CentralLimitTheorem/PrawitzSmoothing.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Probability/CentralLimitTheorem/PrawitzSmoothing.lean): Prawitz characteristic-function smoothing inequality for symmetric real random variables.
+- [`PaperLib/Probability/CentralLimitTheorem/RademacherPrawitz.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Probability/CentralLimitTheorem/RademacherPrawitz.lean): Rademacher characteristic-function envelope `rademacherPrawitzBound` and tail lower bound.
+- [`PaperLib/Probability/Combinatorics/ChainLittlewoodOfford.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Probability/Combinatorics/ChainLittlewoodOfford.lean): Erdős `k`-chain Littlewood–Offord open-interval concentration bound on the Boolean cube.
+
+### Paper Modules (`Papers/arxiv_2104_10005/`)
+- [`Basic.lean`](Papers/arxiv_2104_10005/Basic.lean): `IsRademacherFamily`, hypercube law bridge, variance/Chebyshev identities, normalization and sorting reduction `IsNormalizedWeights`, and prefix variable elimination.
+- [`AntiConcentration.lean`](Papers/arxiv_2104_10005/AntiConcentration.lean): `obs_keyantichain`, `obs_k2`, and `obs_k3` (Section 3.1).
+- [`StoppedWalk.lean`](Papers/arxiv_2104_10005/StoppedWalk.lean): Stopped Rademacher walk `W(S; x)`, optimal permutation `optimalPerm`, hitting-probability bounds `lemma_hittingprob` / `lemma_hittingprob_gap`, sign-flip involution, and greedy subset partitioning (Section 3.2).
+- [`ThreeClasses.lean`](Papers/arxiv_2104_10005/ThreeClasses.lean): Hard-subcase decomposition `lemma_intothreeclasses` into `𝒜₁, 𝒜₂, 𝒜₃` and residual scaling bounds (Section 4.1.4).
+- [`HighDimensional.lean`](Papers/arxiv_2104_10005/HighDimensional.lean): Vector Rademacher sums, `prop_0_035`, `thm_intro_dim`, `tomaszewskiConst`, and `oleszkiewiczConst` (Section 7).
+- [`NearExtremalF1Core.lean`](Papers/arxiv_2104_10005/NearExtremalF1Core.lean), [`NearExtremalF1Uniform.lean`](Papers/arxiv_2104_10005/NearExtremalF1Uniform.lean), [`NearExtremalF1.lean`](Papers/arxiv_2104_10005/NearExtremalF1.lean), and [`NearExtremalF2.lean`](Papers/arxiv_2104_10005/NearExtremalF2.lean): Near-extremal `7 / 64` analysis for `a₀ ≥ 14 / 15`, `F₁(10⁻⁹)` (uniform and non-uniform regimes), and `F₂(10⁻⁹)` (Section 6 and Appendix B).
+- [`PrawitzCert.lean`](Papers/arxiv_2104_10005/PrawitzCert.lean), [`PrawitzJetSound.lean`](Papers/arxiv_2104_10005/PrawitzJetSound.lean), [`PrawitzKernelSound.lean`](Papers/arxiv_2104_10005/PrawitzKernelSound.lean), and [`PrawitzSound.lean`](Papers/arxiv_2104_10005/PrawitzSound.lean): Certified fixed-point interval and second-order Taylor-jet Prawitz quadrature (`prawitzLBMesh_le_cubeProb_gt`).
+- [`DPTableData1.lean`](Papers/arxiv_2104_10005/DPTableData1.lean)–[`DPTableData4.lean`](Papers/arxiv_2104_10005/DPTableData4.lean), [`DPTableEval.lean`](Papers/arxiv_2104_10005/DPTableEval.lean), [`DPCheck1.lean`](Papers/arxiv_2104_10005/DPCheck1.lean)–[`DPCheck4.lean`](Papers/arxiv_2104_10005/DPCheck4.lean), [`DPBaseRow1.lean`](Papers/arxiv_2104_10005/DPBaseRow1.lean)–[`DPBaseRow8.lean`](Papers/arxiv_2104_10005/DPBaseRow8.lean), [`DPBaseRow.lean`](Papers/arxiv_2104_10005/DPBaseRow.lean), and [`DPCert.lean`](Papers/arxiv_2104_10005/DPCert.lean): Certified dynamic-programming lower bound `dpBound`, kernel-checked post-fixed-point verification across rows `ia = 40..200`, and pointwise stash and three-class inequalities.
+- [`MeshBoundsAlgebra.lean`](Papers/arxiv_2104_10005/MeshBoundsAlgebra.lean), [`MeshBoundsCommon.lean`](Papers/arxiv_2104_10005/MeshBoundsCommon.lean), [`MeshBounds0325.lean`](Papers/arxiv_2104_10005/MeshBounds0325.lean), [`MeshBounds16.lean`](Papers/arxiv_2104_10005/MeshBounds16.lean), [`MeshBounds025.lean`](Papers/arxiv_2104_10005/MeshBounds025.lean), and [`MeshBounds.lean`](Papers/arxiv_2104_10005/MeshBounds.lean): Pure-algebraic concavity and `decide +kernel` adaptive dyadic mesh certificates for `mesh_0325`, `mesh_16`, and `mesh_025`.
+- [`MainProofs.lean`](Papers/arxiv_2104_10005/MainProofs.lean) and [`MainBound.lean`](Papers/arxiv_2104_10005/MainBound.lean): Complete proof assembly, unconditional theorem exports, and non-vacuity witness theorems.
+
+## Formalization Notes
+
+- **Theorem 1.3 (`thm_intro_lowther`) — nonzero-weight hypothesis**: In the paper's introduction, Theorem 1.3 is stated for any Rademacher sum $X = \sum_i a_i \varepsilon_i$, while Section 2 normalizes to $\sum_i a_i^2 = 1$. In the degenerate zero-weight case ($a = 0$), $X \equiv 0$ and $\Pr[0 > 0.35\sqrt{\mathrm{Var}(0)}] = \Pr[0 > 0] = 0 < 1/4$. Consistent with the Section 2 normalization, `Papers.arxiv_2104_10005.thm_intro_lowther` makes the nonzero-weight hypothesis explicit via `(ha : ∃ i, a i ≠ 0)`.
+- **Claim B.7 (`claim_f2_veryclose`) — boundary inequality refinement**: In Appendix B, Claim B.7 writes the chained strict inequality $a_3 - a_{k-1} < 1 - a_1 - a_2 < 2\delta$; at the boundary $a_1 = 2/3 - \delta$, $a_2 = 1/3 - \delta$ of $F_2(\delta)$, one has $1 - a_1 - a_2 = 2\delta$ with equality. The formalization `Papers.arxiv_2104_10005.claim_f2_veryclose` proves the non-weakening conjunction $a_3 - a_{k-1} < 1 - a_1 - a_2 \land a_3 - a_{k-1} < 2\delta$, preserving the full strength used in the Appendix B argument.
+
+## Source & Attribution
+
+- **Title**: Probability Mass of Rademacher Sums Beyond One Standard Deviation
+- **Authors**: Vojtěch Dvořák and Ohad Klein
+- **Original paper copyright**: Copyright © 2022 the author(s)
+- **Source**: [https://arxiv.org/abs/2104.10005](https://arxiv.org/abs/2104.10005) (`arXiv:2104.10005`, *SIAM Journal on Discrete Mathematics* 36(3), 2022, DOI: [10.1137/21m1428212](https://doi.org/10.1137/21m1428212))
+- **License**: Creative Commons Attribution 4.0 International ([https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/); legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
+- **Warranty disclaimer**: The original work is provided without warranties of any kind (see Section 5 of the CC BY 4.0 legal code).
+- **Adaptation statement**: This Lean 4 formalization is an AI-generated adaptation translating and proving the mathematical definitions, lemmas, and theorems of the source paper into Lean 4. No endorsement by the original authors is implied.

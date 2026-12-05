@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2111.04660"
+  description: "Lean 4 formalization of \"First-degree prime ideals of composite extensions\" (arXiv:2111.04660)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "First-degree prime ideals of composite extensions"
+    authors:
+      - "Giordano Santilli"
+      - "Daniele Taufer"
+    id: "https://arxiv.org/abs/2111.04660"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2111.04660"
+    source_category: "arxiv"
+    arxiv: "2111.04660"
+    arxiv_version: "v3"
+    submitted_date: "2024-03-08"
+    updated_date: "2025-04-16"
+    doi: "10.1515/jmc-2024-0036"
+    venue: "J. Math. Cryptol., vol. 19, No. 1, 2025"
+    note: "source_tarball_sha256=2bc9edd187133c2f4aeb60c3c7c4063082b6c6f7d72c866d6b7d85b31f3802f8"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

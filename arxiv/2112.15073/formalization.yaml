@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2112.15073"
+  description: "Lean 4 formalization of \"$\\mu$-norm of an operator\" (arXiv:2112.15073)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "$\\mu$-norm of an operator"
+    authors:
+      - "Dmitry Treschev"
+    id: "https://arxiv.org/abs/2112.15073"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2112.15073"
+    source_category: "arxiv"
+    arxiv: "2112.15073"
+    arxiv_version: "v1"
+    submitted_date: "2021-12-30"
+    doi: "10.1134/S008154382005020X"
+    venue: "Proc. Steklov Inst. Math., 310 (2020), 262-290"
+
+classification:
+  arxiv:
+    - "math.DS"
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

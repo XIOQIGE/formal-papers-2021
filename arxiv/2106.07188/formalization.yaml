@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2106.07188"
+  description: "Lean 4 formalization of \"On exact estimates of the order of approximation of functions of several variables in the anisotropic Lorentz-Zygmund space\" (arXiv:2106.07188)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On exact estimates of the order of approximation of functions of several variables in the anisotropic Lorentz-Zygmund space"
+    authors:
+      - "Gabdolla Akishev"
+    id: "https://arxiv.org/abs/2106.07188"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2106.07188"
+    source_category: "arxiv"
+    arxiv: "2106.07188"
+    arxiv_version: "v2"
+    submitted_date: "2021-06-20"
+    updated_date: "2026-08-25"
+    doi: "10.62918/hjma.v4i1.51"
+    venue: "Hilbert Journal of Mathematical Analysis, 2025"
+    note: "source_tarball_sha256=6df251a2deacf36c1323f3f53144c9851212bf2d8d2d80a73a6b00cea4a9ee25"
+
+classification:
+  arxiv:
+    - "math.CA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

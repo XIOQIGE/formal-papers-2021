@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2106_13839"
+  description: "Lean 4 formalization of \"Universal quantum circuits for quantum chemistry\" (arXiv:2106.13839v2, Quantum 6, 742 (2022))."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Universal quantum circuits for quantum chemistry"
+    authors:
+      - "Juan Miguel Arrazola"
+      - "Olivia Di Matteo"
+      - "Nicolás Quesada"
+      - "Soran Jahangiri"
+      - "Alain Delgado"
+      - "Nathan Killoran"
+    id: "arxiv:2106.13839"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2106.13839v2"
+    source_category: "arxiv"
+    arxiv: "2106.13839"
+    arxiv_version: "v2"
+    doi: "10.22331/q-2022-06-20-742"
+    language: "en"
+    note: "Originally posted to arXiv in June 2021; formalizes the accepted Quantum 6, 742 (2022) version (accepted 2022-05-31, arXiv:2106.13839v2), open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)."
+
+classification:
+  arxiv:
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

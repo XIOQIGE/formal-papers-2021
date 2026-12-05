@@ -1,0 +1,65 @@
+# Complex Frequency (`arXiv:2105.07769v1`)
+
+## Formalization Notes
+
+The notes below record four mathematical discrepancies in the compiled source `freqcomplex.tex` (`arXiv:2105.07769v1`) identified during formalization in Lean 4.
+
+### 1. Constant-Magnitude, Constant-Power-Factor Current Injection (`eq:iconst4` and `eq:iconst5`, Equations `(56)`–`(57)`)
+
+- **Compiled Location**: `freqcomplex.tex`, Section III-B-3 (`sub:special`, `\subsubsection{Constant Current Injection}`), lines 1212–1233, equations `(56)` (`eq:iconst4`) and `(57)` (`eq:iconst5`).
+- **Note**: For a current injection with constant magnitude $\imath_h = \imath_{ho}$ and constant power-factor angle $\varphi_h = \varphi_{ho}$, the current complex frequency equals $\jmath \omega_h$, so $\dot{\bar{\imath}}_h = \jmath \omega_h \bar{\imath}_h$. Substituting this into equation `(41)` (`eq:idot`, $\dot{\bar{\imath}}_h = \sum_{k=1}^n \bar{\imath}_{hk} \bar{\eta}_k = \sum_{k=1}^n \bar{\imath}_{hk} (\varrho_k + \jmath \omega_k)$) yields
+  $$\jmath \omega_h \bar{\imath}_h = \sum_{k=1}^n \bar{\imath}_{hk} \varrho_k + \jmath \sum_{k=1}^n \bar{\imath}_{hk} \omega_k.$$
+  Because $\bar{\imath}_{hk} = \bar{Y}_{hk} \bar{v}_k$ are complex branch currents rather than real scalars, equating real and imaginary parts does **not** separate $\sum_{k=1}^n \bar{\imath}_{hk} \varrho_k = 0$ and $\omega_h = \sum_{k=1}^n (\bar{\imath}_{hk} / \bar{\imath}_h) \omega_k$ as stated in equations `(56)`–`(57)`.
+- **Counterexample**: Formalized in `Papers.arxiv_2105_07769.counterexample_eq_iconst4_iconst5` (`Papers/arxiv_2105_07769/SpecialCasesAndDecoupling.lean`). In a two-bus network with $\bar{Y}_{21} = 1$, $\bar{Y}_{22} = -1$, $\bar{v}_1(t) = \sqrt{1+t^2}\,e^{\jmath \arctan t} = 1 + \jmath t$, and $\bar{v}_2(t) = t\,e^{\jmath \pi/2} = \jmath t$ ($t > 0$), the current injection at bus 2 is $\bar{\imath}_2(t) = \bar{v}_1(t) - \bar{v}_2(t) = 1$, which has constant magnitude $\imath_2 = 1$ and constant angle $\theta_2 = \pi/2$ ($\varphi_{2o} = -\pi/2$, $\dot{\imath}_2 = 0$, $\omega_2 = 0$). At $t = 1$, $\sum_{k=1}^2 \bar{\imath}_{2k} \varrho_k = \frac{1}{2} - \frac{1}{2}\jmath \neq 0$ and $-\jmath(\omega_2 - \sum_{k=1}^2 (\bar{\imath}_{2k}/\bar{\imath}_2)\omega_k) = -\frac{1}{2} + \frac{1}{2}\jmath \neq 0$.
+- **Formalization**: Formalized in `Papers.arxiv_2105_07769.constMagPowerFactor_current_eq` (`Papers/arxiv_2105_07769/SpecialCasesAndDecoupling.lean`):
+  $$\jmath \omega_h \bar{\imath}_h = \sum_{k=1}^n \bar{\imath}_{hk} \varrho_k + \jmath \sum_{k=1}^n \bar{\imath}_{hk} \omega_k, \qquad \jmath \omega_h = \sum_{k=1}^n \frac{\bar{\imath}_{hk}}{\bar{\imath}_h} \bar{\eta}_k \quad (\bar{\imath}_h \neq 0).$$
+
+### 2. Conductance Sign in Decoupled Radial Active Power Rate (`eq:pdot:app2` and `eq:s1`, Equations `(65)`–`(66)`)
+
+- **Compiled Location**: `freqcomplex.tex`, Section III-C (`sub:simple`), lines 1337–1368, equations `(65)` (`eq:pdot:app2`) and `(66)` (`eq:s1`).
+- **Note**: Under the flat-start approximation $\bar{s}_{hk} \approx \bar{Y}_{hk}^* = G_{hk} - \jmath B_{hk}$ (equation `(58)` / `eq:shk:app`) and $\bar{s}_h \approx \bar{Y}_{hh}^*$ with $G''_{hh} = -2 G_{hh}$ and $G''_{hk} = -G_{hk}$ for $k \neq h$ (lines 1346–1347), the real part of $\dot{\bar{s}}_h'' = \bar{s}_h \varrho_h + \sum_{k=1}^n \bar{s}_{hk} \varrho_k$ is $\dot{p}_h'' = 2 G_{hh} \varrho_h + \sum_{k \neq h} G_{hk} \varrho_k = -(\mathbf{G}'' \boldsymbol{\varrho})_h$ (because $\Re\{\bar{Y}_{hk}^*\} = +G_{hk}$ whereas $\Im\{\bar{Y}_{hk}^*\} = -B_{hk}$). Consequently, equation `(65)` has the opposite sign on $\dot{\boldsymbol{p}}'' \approx \mathbf{G}'' \boldsymbol{\varrho}$, and combining $-\mathbf{G}'' \boldsymbol{\varrho} + \jmath \mathbf{B}'' \boldsymbol{\varrho}$ gives $-\bar{\mathbf{Y}}''^* \boldsymbol{\varrho}$ rather than $\bar{\mathbf{Y}}'' \boldsymbol{\varrho}$ in the second identity of equation `(66)`.
+- **Counterexample**: Formalized in `Papers.arxiv_2105_07769.counterexample_eq_pdot_app2` (`Papers/arxiv_2105_07769/SpecialCasesAndDecoupling.lean`). For $\bar{\mathbf{Y}} = \begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}$ and $\boldsymbol{\varrho} = [1, 0]^T$, $\dot{p}_1'' = 2 \neq -2 = (\mathbf{G}'' \boldsymbol{\varrho})_1$ and $\dot{\bar{s}}_1'' = 2 \neq -2 = (\bar{\mathbf{Y}}'' \boldsymbol{\varrho})_1$.
+- **Formalization**: Formalized in `Papers.arxiv_2105_07769.decoupled_mag_power_identities` (`Papers/arxiv_2105_07769/SpecialCasesAndDecoupling.lean`):
+  $$\dot{\boldsymbol{p}}'' = -\mathbf{G}'' \boldsymbol{\varrho}, \qquad \dot{\boldsymbol{q}}'' = \mathbf{B}'' \boldsymbol{\varrho}, \qquad \dot{\bar{\boldsymbol{s}}}'' = -\bar{\mathbf{Y}}''^* \boldsymbol{\varrho}.$$
+
+### 3. Synchronous Machine Stator Complex Power Rate Frame Transformation (`eq:syn:sdot`, Equation `(75)`)
+
+- **Compiled Location**: `freqcomplex.tex`, Section IV-B (`sub:syn`), lines 1651–1659, equation `(75)` (`eq:syn:sdot`).
+- **Note**: Under the network-to-stator transformation $\bar{v}_s = \bar{v}_h e^{\jmath(\pi/2 - \delta_r)}$ and $\bar{\imath}_s = \bar{\imath}_h e^{\jmath(\pi/2 - \delta_r)}$ with $\dot{\delta}_r = \omega_r$ (equation `(68)` / `eq:vg`), differentiating $\bar{\imath}_s$ gives $\dot{\bar{\imath}}_s = (\dot{\bar{\imath}}_h - \jmath \omega_r \bar{\imath}_h) e^{\jmath(\pi/2 - \delta_r)}$. Conjugating and multiplying by $\bar{v}_s$ yields $\bar{v}_s \dot{\bar{\imath}}_s^* = \bar{v}_h \dot{\bar{\imath}}_h^* + \jmath \omega_r \bar{s}_h$, whereas equation `(75)` writes $\bar{v}_h \dot{\bar{\imath}}_h^* = \bar{v}_s \dot{\bar{\imath}}_s^*$ without the rotor-speed rotation term $\jmath \omega_r \bar{s}_h$.
+- **Counterexample**: Formalized in `Papers.arxiv_2105_07769.counterexample_eq_syn_sdot` (`Papers/arxiv_2105_07769/DeviceModels.lean`). Taking $\bar{v}_h = 1$, $\bar{\imath}_h = 1$, $\dot{\bar{\imath}}_h = 0$, $\delta_r = 0$, and $\omega_r = 1$ gives $\bar{v}_s = \jmath$ and $\dot{\bar{\imath}}_s = -\jmath \omega_r \bar{\imath}_s = 1$, so $\bar{v}_s \dot{\bar{\imath}}_s^* = \jmath \neq 0 = \bar{v}_h \dot{\bar{\imath}}_h^*$.
+- **Formalization**: Formalized in `Papers.arxiv_2105_07769.stator_complexPowerRate` (`Papers/arxiv_2105_07769/DeviceModels.lean`):
+  $$\bar{v}_s \dot{\bar{\imath}}_s^* = \bar{v}_h \dot{\bar{\imath}}_h^* + \jmath \omega_r \bar{s}_h.$$
+
+### 4. Converter-Interfaced Generator Reactive Control Equation vs. Figure 5 (`eq:cig1` and `fig:cig`, Equation `(83)`)
+
+- **Compiled Location**: `freqcomplex.tex`, Section IV-D (`sub:cig`), lines 1969–1988, equation `(83)` (`eq:cig1`) and Figure 5 (`fig:cig`, `figs/cig2.pdf`).
+- **Note**: Lines 1969–1978 introduce equation `(83)` as the differential equations of the alternative frequency-control scheme shown in Figure 5 (`fig:cig`, Control 2, which regulates frequency through both active and reactive power via input $\omega^{\mathrm{ref}} - \omega_h$ in both channels of `figs/cig2.pdf`), whereas the second equation of `(83)` writes $T_q \dot{q}_h = K_q (v^{\mathrm{ref}} - v_h) - q_h$, which is the voltage-droop reactive control law of Control 1 (Figure 3, `fig:cig:model`, `figs/cig1.pdf`).
+- **Counterexample**: Formalized in `Papers.arxiv_2105_07769.counterexample_cig_control1_vs_control2` (`Papers/arxiv_2105_07769/DeviceModels.lean`). For $T_p = T_q = K_p = K_q = 1$, $\omega^{\mathrm{ref}} = 0$, $v^{\mathrm{ref}} = v_h = 1$, $\omega_h = 1$, and $p_h = q_h = 0$, Control 1 gives $\dot{\bar{s}}_h = -1$ whereas Control 2 gives $\dot{\bar{s}}_h = -1 - \jmath$.
+- **Formalization**: Both controller ODE systems and their network complex-power-rate couplings are formalized separately as `cigControl1Rate` / `cigControl1_ode_iff` (Control 1, Figure 3 and displayed equation `(83)`) and `cigControl2Rate` / `cigControl2_ode_iff` (Control 2, Figure 5) in `Papers/arxiv_2105_07769/DeviceModels.lean`.
+
+## Source & Attribution
+
+- **Title**: *Complex Frequency*
+- **Author(s)**: Federico Milano
+- **Copyright**: Copyright © 2021 Federico Milano (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2105.07769 (`arXiv:2105.07769v1`); DOI: https://doi.org/10.1109/TPWRS.2021.3107501; arXiv eess.SY (2021)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview
+
+This directory formalizes Federico Milano's *Complex Frequency* (`freqcomplex.tex`, `arXiv:2105.07769v1`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All declarations live in `namespace Papers.arxiv_2105_07769` and are re-exported by `Papers/arxiv_2105_07769.lean`.
+
+The formalization covers all analytical definitions, coordinate transformations, differential identities, special-case boundary conditions, decoupled active/reactive approximations, device models (fourth-order synchronous machines, voltage-dependent loads, and converter-interfaced generators from the text and controller block diagrams), the $2n \times 2n$ linear frequency-estimation system, and the Appendix derivations across Sections I–IV and Appendices A–B of `freqcomplex.tex` (the empirical WSCC 9-bus time-domain simulation plots in Section IV and the prose discussion in Section V `Conclusions` contain no additional mathematical theorems).
+
+## Module Map
+
+| Module | Source Coverage (`freqcomplex.tex`) | Key Declarations (`Papers.arxiv_2105_07769.*`) |
+| --- | --- | --- |
+| `Papers/arxiv_2105_07769.lean` | Umbrella re-export | Re-exports all four modules below |
+| `Papers/arxiv_2105_07769/Basic.lean` | Section I (`(1)` / `eq:IEEE118`), Section II (`(2)`–`(11)` / `eq:st`–`eq:s`), Section III static & coordinate defs (`(16)`–`(20)`, `(25)`–`(26)`, `(29)`, `(33)`–`(34)`) | `rotatingFramePhase`, `hasDerivAt_rotatingFramePhase`, `ieee118Frequency`, `ieee118Frequency_eq_phase_shift`, `parkMatrix`, `parkMatrix_mul_transpose`, `parkMatrix_transpose_mul`, `parkMatrix_mul_balanced_zero_axis`, `hadamardVec`, `polarVoltage`, `busVoltage`, `branchPower`, `busComplexPower`, `complexLogCoord`, `complexFreq`, `hasDerivAt_complexLogCoord` |
+| `Papers/arxiv_2105_07769/ComplexPowerDynamics.lean` | Section III (`(30)`–`(32)`, `(35)`–`(36)`), Section III-A (`(37)`–`(41)`), Section IV-A (`(67)` / `eq:sdot2bis`), Appendix A (`app:vdot`) | `hasDerivAt_polarVoltage`, `hasDerivAt_busVoltage`, `hasDerivAt_branchPower`, `hasDerivAt_busComplexPower`, `busComplexPower_master_eq`, `anglePowerRate`, `magPowerRate`, `powerRate_split`, `voltage_hadamard_conj_currentRate`, `currentRateMatrix`, `hasDerivAt_busCurrent`, `master_eq_of_currentRate` |
+| `Papers/arxiv_2105_07769/SpecialCasesAndDecoupling.lean` | Section III-B (`(42)`–`(57)` / `eq:pconst2`–`eq:iconst5`), Section III-C (`(58)`–`(66)` / `eq:shk:app`–`eq:s1`), Appendix B (`(84)`–`(85)` / `eq:ihdot`–`eq:psidot`) | `constPower_angle_mag_balance`, `constPower_complexFreq_eq`, `constAdmittance_power`, `constAdmittance_complexFreq_eq`, `constAdmittance_of_angle_mag`, `constAdmittance_divider`, `constPowerFactor_current_complexFreq`, `constComplexCurrent_currentRate_eq`, `constComplexCurrent_powerRate_eq`, `constMagPowerFactor_current_eq`, `counterexample_eq_iconst4_iconst5`, `primeMatrix`, `doublePrimeMatrix`, `decoupled_angle_power_identities`, `decoupled_mag_power_identities`, `counterexample_eq_pdot_app2` |
+| `Papers/arxiv_2105_07769/DeviceModels.lean` | Section IV-B (`(68)`–`(77)` / `eq:vg`–`eq:syn:sdot` & $2n \times 2n$ block system), Section IV-C (`(78)`–`(82)` / `eq:vdl1`–`eq:vdl5`), Section IV-D (`(83)` / `eq:cig1` & Figs. 3, 5) | `statorVoltage`, `hasDerivAt_statorVoltage`, `statorVoltage_deriv_components`, `statorImpedanceMatrix`, `statorCurrent_solve`, `hasDerivAt_statorCurrent`, `stator_complexPowerRate`, `counterexample_eq_syn_sdot`, `networkFrequencySystemMatrix`, `networkFrequencySystem_iff_master_eq`, `vdlComplexPower`, `hasDerivAt_vdlComplexPower`, `vdl_exponent_identification`, `vdl_discrete_exponent_scale_invariance`, `converterLagRate`, `converterLag_ode_iff`, `cigControl1Rate`, `cigControl2Rate`, `cigControl1_ode_iff`, `cigControl2_ode_iff`, `cig_master_eq_balance`, `counterexample_cig_control1_vs_control2` |
+| `## Formalization Notes` | Formalization notes | Four equation/figure discrepancies in `arXiv:2105.07769v1` (`eq:iconst4`/`eq:iconst5`, `eq:pdot:app2`/`eq:s1`, `eq:syn:sdot`, and `eq:cig1`/`fig:cig`) with compiling counterexamples and adjusted formulations |

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2103.11553"
+  description: "Lean 4 formalization of \"Two Metrics on Rooted Unordered Trees with Labels\" (arXiv:2103.11553)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Two Metrics on Rooted Unordered Trees with Labels"
+    authors:
+      - "Yue Wang"
+    id: "https://arxiv.org/abs/2103.11553"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2103.11553"
+    source_category: "arxiv"
+    arxiv: "2103.11553"
+    submitted_date: "2021-03-21"
+    updated_date: "2022-05-20"
+    doi: "10.1186/s13015-022-00220-0"
+    venue: "Algorithms Mol Biol 17, 13 (2022)"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "cs.DM"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

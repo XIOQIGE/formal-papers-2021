@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2101.04765"
+  description: "Lean 4 formalization of \"Joint aggregation of cardinal and ordinal evaluations with an application to a student paper competition\" (arXiv:2101.04765)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Joint aggregation of cardinal and ordinal evaluations with an application to a student paper competition"
+    authors:
+      - "Dorit S. Hochbaum"
+      - "Erick Moreno-Centeno"
+    id: "https://arxiv.org/abs/2101.04765"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2101.04765"
+    source_category: "arxiv"
+    arxiv: "2101.04765"
+    arxiv_version: "v1"
+    submitted_date: "2021-01-12"
+    updated_date: "2021-01-12"
+    venue: "arXiv cs.AI (2021)"
+
+classification:
+  arxiv:
+    - "cs.AI"
+    - "cs.IT"
+    - "math.IT"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,74 @@
+# Autonomous Reconfigurable Intelligent Surfaces Through Wireless Energy Harvesting
+
+Lean 4 formalization of `arXiv:2105.00163v1` (*Autonomous Reconfigurable Intelligent Surfaces Through Wireless Energy Harvesting*).
+
+## Source & Attribution
+
+- **Title**: *Autonomous Reconfigurable Intelligent Surfaces Through Wireless Energy Harvesting*
+- **Authors / Creators**: Konstantinos Ntontin, Alexandros-Apostolos A. Boulogeorgos, Emil Björnson, Dimitrios Selimis, Wallace Alves Martins, Sergi Abadal, Angeliki Alexiou, Fotis Lazarakis, Steven Kisseleff, and Symeon Chatzinotas
+- **Copyright**: Copyright © 2021 the authors (retained under CC BY 4.0; no separate copyright notice is embedded in the source `.tex`)
+- **Source Preprint**: [https://arxiv.org/abs/2105.00163](https://arxiv.org/abs/2105.00163) (formalized version: `arXiv:2105.00163v1`, submitted 2021-05-01; no DOI supplied in source metadata)
+- **Source Paper License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) — legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: The source preprint and these adapted Lean 4 formalization files are provided "as is" without warranties of any kind, express or implied, as stated in Section 5 of the CC BY 4.0 license ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
+- **Modifications / Adaptation Notice**: These Lean 4 modules ([`Papers/arxiv_2105_00163.lean`](Papers/arxiv_2105_00163/) and [`Papers/arxiv_2105_00163/*.lean`](.)) and companion documentation ([`README.md`](README.md)) are an AI-generated formalization adapted from `arXiv:2105.00163v1`, translating and verifying the mathematical models, optimization results, structural properties, and counterexamples in Lean 4.
+- **Non-Endorsement Notice**: No endorsement by, sponsorship from, or affiliation with the original authors or copyright holders is implied.
+
+## Mathematical Scope & Verification
+
+This formalization is verified in Lean 4 (`v4.36.0`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s. All declarations live strictly inside `namespace Papers.arxiv_2105_00163`. It covers:
+
+1. **Three-dimensional geometry and physical link model** ([`Defs.lean`](Papers/arxiv_2105_00163/Defs.lean), [`Model.lean`](Papers/arxiv_2105_00163/Model.lean)):
+   - Exact coordinates in `EuclideanSpace ℝ (Fin 3)` for the transmitter $(0, 0, h_t)$, receiver $(r_h, 0, h_r)$, RIS center $(r_{1,h}, y_s, h_s)$, unit normal $(0, -1, 0)$, and reflective unit (RU) aperture elements $(r_{1,h} - d_p, y_s, h_s - d_l)$, including centered uniform rectangular arrays (`centeredGridOffset`, `AutonomousRISLink.uniformGrid`).
+   - Exact Euclidean distance identities, incidence and departure angles $\theta_i, \theta_r \in [0, \pi / 2)$, inner-product cosine characterizations, parabolic dish gains $G_t^{\max}, G_r^{\max}$, RU element gain $G_s(\theta) = 4\cos\theta$, thermal noise power conversion from dBm to Watts (via `RadioPropagation.toDecibel` and `RadioPropagation.dBmToWatts` from `PaperLib.InformationTheory.RadioPropagation.Decibel`), static/dynamic chip and rectifier power consumption $P_{\mathrm{RIS}}$, RF-to-DC harvested power $P_{\mathrm{harv}}(r_{1,h}, \mathbf{A})$, and end-to-end SNR $\rho_s(r_{1,h}, \mathbf{A}, \boldsymbol{\varphi})$.
+
+2. **Constrained SNR maximization, existence, and Appendix Lagrangian analysis** ([`Optimization.lean`](Papers/arxiv_2105_00163/Optimization.lean), [`ExistenceAndLagrangian.lean`](Papers/arxiv_2105_00163/ExistenceAndLagrangian.lean)):
+   - Feasibility predicates `IsFeasibleConfig` ($P_{\mathrm{harv}}(r_{1,h}, \mathbf{A}) = P_{\mathrm{RIS}}$ and $0 < A_{p,l} < 1$) and `IsFeasiblePlacement` ($0 < P_{\mathrm{RIS}} < P_{\mathrm{harv}}^{\max}(r_{1,h})$).
+   - Closed-form optimal phase response $\varphi_{p,l}^*(r_{1,h})$, optimal amplitude response $A_{p,l}^*(r_{1,h})$, and reduced one-dimensional placement objective $G(r_{1,h})$ (`proposition_problem_solution_on`, `proposition_problem_solution`), together with the full converse (`proposition_problem_solution_converse`) showing that any global maximizer of $\rho_s$ maximizes $G(r_{1,h})$, satisfies $A_{p,l}^* = A_{p,l}^*(r_{1,h}^*)$, and co-phases all aperture terms up to a common global phase.
+   - Global existence of maximizers $r_{1,h}^*$ on both $[0, r_h]$ (`exists_isMaxOn_reducedSnrFactor_Icc`) and $\mathbb{R}$ (`exists_isMaxOn_reducedSnrFactor_univ`, `exists_global_optimal_config`) across the entire feasible power regime $0 < P_{\mathrm{RIS}} < P_{\mathrm{harv}}^{\max}(0)$.
+   - Repaired Appendix Lagrangian stationarity (`risLagrangian`, `hasDerivAt_risLagrangian`, `eq_optAmp_of_lagrangian_stationary`, `exists_lagrange_multiplier_optAmp`), strict SNR improvement when $P_{\mathrm{harv}} > P_{\mathrm{RIS}}$ (`exists_strictly_larger_snr_of_harvestedPower_gt`), and binding equality for inequality-constrained maximizers (`harvestedPower_eq_of_isMax_inequality_constrained`).
+
+3. **Reciprocity, placement bounds, parametric monotonicity, and Table 1 benchmark** ([`Reciprocity.lean`](Papers/arxiv_2105_00163/Reciprocity.lean), [`Monotonicity.lean`](Papers/arxiv_2105_00163/Monotonicity.lean), [`Properties.lean`](Papers/arxiv_2105_00163/Properties.lean)):
+   - Exact TX–RX role-reversal SNR reciprocity (`snr_swapTxRx`) versus energy-harvesting asymmetry (`maxHarvestedPower_swapTxRx_lt`, `not_exists_isFeasibleConfig_swapTxRx_of_lt`).
+   - Proof that for equal TX/RX heights ($h_t = h_r$), every global maximizer $r_{1,h}^*$ on $\mathbb{R}$ (under $0 < P_{\mathrm{RIS}} < P_{\mathrm{harv}}^{\max}(0)$) or on $[0, r_h]$ (under $0 < P_{\mathrm{RIS}}$) lies in $[0, r_h / 2]$ (`optimal_placement_mem_Icc_half_univ`, `optimal_placement_le_half_Icc`).
+   - Monotonicity of optimal SNR $\rho_s^*$, optimal amplitude $A_{p,l}^*$, optimal placement $r_{1,h}^*$, and maximum harvested power with respect to $P_c$/$P_{\mathrm{RIS}}$ and perpendicular RIS offset $y_s$ (`max_snr_lt_of_risPower_lt`, `optAmp_lt_of_risPower_lt`, `optimal_placement_le_of_risPower_lt`, `maxHarvestedPower_lt_of_risPerpDist_lt`).
+   - Concrete instantiation of the 28 GHz millimeter-wave link from Table 1 (`table1Link`), proving joint non-vacuity of Proposition 1, the Appendix Lagrangian stationarity characterization and parametric monotonicity hypotheses (`table1Link_monotonicity_and_lagrangian_witness`), TX–RX harvesting asymmetry (`table1Link_asymmetry_at_20m_10uW`), and exact sustainability thresholds across $y_s \in \{20, 30, 50\}\text{ m}$.
+
+4. **Compiled-source discrepancy counterexamples** ([`Errata.lean`](Papers/arxiv_2105_00163/Errata.lean), detailed in [Formalization Notes](#formalization-notes)):
+   - Concrete counterexamples on `table1Link` and sharp repaired formulations for three minor statement discrepancies in `arXiv:2105.00163v1` (with all downstream results proved).
+
+*(Note: The simulation plots in Section V, Figs. 3(a)–(c), are numerical curves rather than formal theorem statements; their qualitative monotonicity and exact sustainability thresholds at $y_s \in \{20, 30, 50\}\text{ m}$ are formalized analytically in [`Monotonicity.lean`](Papers/arxiv_2105_00163/Monotonicity.lean) and [`Properties.lean`](Papers/arxiv_2105_00163/Properties.lean).)*
+
+## Formalization Notes
+
+Three minor repairable statement discrepancies in `Paper.tex` (`arXiv:2105.00163v1`) were identified during formalization. Each item is accompanied by a compiling standard-Lean-axioms counterexample on `table1Link` in [`Errata.lean`](Papers/arxiv_2105_00163/Errata.lean) and a sharp repaired formalization with all downstream results proved:
+
+1. **Element-to-RX distance in `` (`Paper.tex:687-690`, `arXiv:2105.00163v1`, Section IV.A)**:
+   The compiled source prints the right-hand side of $r_{1_{p,l}}$ again for $r_{2_{p,l}}$:
+   $$r_{2_{p,l}} = \sqrt{(r_{1,h} - d_p)^2 + y_s^2 + (h_s - h_t - d_l)^2}.$$
+   As described in the surrounding text, $r_{2_{p,l}}$ is the Euclidean distance from the $(p, l)$ reflective unit $(r_{1,h} - d_p, y_s, h_s - d_l)$ to the receiver center $(r_h, 0, h_r)$, namely $\sqrt{(r_h - r_{1,h} + d_p)^2 + y_s^2 + (h_s - h_r - d_l)^2}$. Using the duplicated formula breaks TX–RX SNR reciprocity when TX and RX switch roles (`r1h ↦ r_h - r1h`, $h_t \leftrightarrow h_r$).
+   - **Repaired formalization**: `Papers.arxiv_2105_00163.AutonomousRISLink.rxElementDist` ([`Defs.lean`](Papers/arxiv_2105_00163/Defs.lean)), verified by `AutonomousRISLink.dist_ruPos_rxPos` ([`Model.lean`](Papers/arxiv_2105_00163/Model.lean)), yielding exact SNR reciprocity in `AutonomousRISLink.snr_swapTxRx` ([`Reciprocity.lean`](Papers/arxiv_2105_00163/Reciprocity.lean)).
+   - **Lean counterexample**: `Papers.arxiv_2105_00163.erratum_rxElementDist_ne_printed` ([`Errata.lean`](Papers/arxiv_2105_00163/Errata.lean)) proves on `table1Link` at $r_{1,h} = 0$ that `dist (L.ruPos 0 p l) L.rxPos ≠ L.txElementDist 0 p l` for `(p, l) = (0, 0)`.
+
+2. **Harvested-power constraint in Appendix reformulation `` (`Paper.tex:874-884`, `arXiv:2105.00163v1`, Appendix)**:
+   The Appendix reformulation and Lagrangian $\Lambda(r_{1,h}, \mathbf{A}, \mu)$ print $H(r_{1,h}) \sum_{p=1}^{M_x} \sum_{l=1}^{M_y} A_{p,l}^2 = P_{\mathrm{RIS}}$ instead of the absorbed-fraction sum $H(r_{1,h}) \sum_{p=1}^{M_x} \sum_{l=1}^{M_y} (1 - A_{p,l}^2) = P_{\mathrm{RIS}}$ from `` and `` (with $\sum_{p,l} A_{p,l}^2$, the partial derivative sign flips and would give $\sqrt{P_{\mathrm{RIS}} / (M_s H(r_{1,h}))}$ rather than ``).
+   - **Repaired formalization**: `Papers.arxiv_2105_00163.AutonomousRISLink.risLagrangian`, `hasDerivAt_risLagrangian`, `eq_optAmp_of_lagrangian_stationary`, and `exists_lagrange_multiplier_optAmp` ([`ExistenceAndLagrangian.lean`](Papers/arxiv_2105_00163/ExistenceAndLagrangian.lean)) use $H(r_{1,h}) \sum_{p,l} (1 - A_{p,l}^2) - P_{\mathrm{RIS}}$.
+   - **Lean counterexample**: `Papers.arxiv_2105_00163.erratum_appendix_constraint_mismatch` ([`Errata.lean`](Papers/arxiv_2105_00163/Errata.lean)) exhibits the feasible optimal configuration at $y_s = 20\text{ m}, P_c = 1\;\mu\text{W}, r_{1,h} = 0$ and proves `L.perRuHarvestedCoeff 0 * ∑ p, ∑ l, amp p l ^ 2 ≠ L.risPower`.
+
+3. **Omitted feasibility range in Proposition 1 `` (`Paper.tex:773-799`, `arXiv:2105.00163v1`, Section IV.C)**:
+   Proposition 1 omits the feasibility hypothesis $0 < P_{\mathrm{RIS}} < P_{\mathrm{harv}}^{\max}(0) = M_s H(0)$ required for `` to be feasible and for $G(r_{1,h})$ to admit a global maximum on $\mathbb{R}$: when $P_{\mathrm{RIS}} = 0$ ($P_c = P_{\mathrm{rect}} = 0$), `` yields $A_{p,l}^* = 1 \notin (0, 1)$ while the feasible set is empty; when $P_{\mathrm{RIS}} > P_{\mathrm{harv}}^{\max}(0)$ (e.g. Table 1 at $y_s = 20\text{ m}, P_c = 20\;\mu\text{W}$), the feasible set is empty, the radicand in `` is strictly negative everywhere, and $G(r_{1,h}) < 0$ approaches $0$ as $|r_{1,h}| \to \infty$ without attaining a global maximum on $\mathbb{R}$.
+   - **Repaired formalization**: `Papers.arxiv_2105_00163.AutonomousRISLink.exists_isFeasiblePlacement_iff`, `proposition_problem_solution` ([`Optimization.lean`](Papers/arxiv_2105_00163/Optimization.lean)), and `exists_global_optimal_config` ([`ExistenceAndLagrangian.lean`](Papers/arxiv_2105_00163/ExistenceAndLagrangian.lean)) establish necessary and sufficient feasibility $0 < P_{\mathrm{RIS}} < P_{\mathrm{harv}}^{\max}(0)$ and full global optimality.
+   - **Lean counterexamples**: `Papers.arxiv_2105_00163.erratum_proposition_solution_at_zero_risPower` and `Papers.arxiv_2105_00163.erratum_proposition_solution_supercritical` ([`Errata.lean`](Papers/arxiv_2105_00163/Errata.lean)).
+
+## Module Structure & Source Correspondence
+
+| Module | Source Section (`Paper.tex`, `arXiv:2105.00163v1`) | Key Formalized Declarations (`Papers.arxiv_2105_00163.*`) |
+| :--- | :--- | :--- |
+| [`Papers/arxiv_2105_00163.lean`](Papers/arxiv_2105_00163/) | Full paper umbrella | Re-exports `Defs`, `Model`, `Optimization`, `ExistenceAndLagrangian`, `Reciprocity`, `Monotonicity`, `Properties`, `Errata` |
+| [`Defs.lean`](Papers/arxiv_2105_00163/Defs.lean) | Sections II–IV.B (`` – ``) | `AutonomousRISLink`, `uniformGrid`, `txPos`, `rxPos`, `risCenter`, `ruPos`, `incidenceAngle`, `departureAngle`, `parabolicMaxGain`, `ruGainPattern`, `noisePowerWatts`, `risPower`, `harvestedPower`, `maxHarvestedPower`, `arrayFactor`, `snr` |
+| [`Model.lean`](Papers/arxiv_2105_00163/Model.lean) | Sections II–IV.C (`` – ``) | `dist_txPos_risCenter`, `dist_ruPos_rxPos`, `cos_incidenceAngle_eq_inner`, `noisePowerWatts_eq`, `harvestedPower_eq_expanded`, `norm_arrayFactor_le`, `norm_arrayFactor_cophased`, `snr_eq_expanded` |
+| [`Optimization.lean`](Papers/arxiv_2105_00163/Optimization.lean) | Section IV.C (``, `Proposition `) | `IsFeasibleConfig`, `IsFeasiblePlacement`, `optPhase`, `optAmp`, `reducedSnrFactor`, `proposition_problem_solution`, `proposition_problem_solution_on`, `proposition_problem_solution_converse` |
+| [`ExistenceAndLagrangian.lean`](Papers/arxiv_2105_00163/ExistenceAndLagrangian.lean) | Section IV.C & Appendix (``, ``) | `exists_isMaxOn_reducedSnrFactor_Icc`, `exists_isMaxOn_reducedSnrFactor_univ`, `exists_global_optimal_config`, `risLagrangian`, `hasDerivAt_risLagrangian`, `eq_optAmp_of_lagrangian_stationary`, `exists_lagrange_multiplier_optAmp`, `exists_strictly_larger_snr_of_harvestedPower_gt`, `harvestedPower_eq_of_isMax_inequality_constrained` |
+| [`Reciprocity.lean`](Papers/arxiv_2105_00163/Reciprocity.lean) | Sections IV.C & VI | `swapTxRx`, `snr_swapTxRx`, `maxHarvestedPower_lt_of_abs_lt`, `maxHarvestedPower_swapTxRx_lt`, `not_exists_isFeasibleConfig_swapTxRx_of_lt`, `optimal_placement_mem_Icc_half_univ`, `optimal_placement_le_half_Icc` |
+| [`Monotonicity.lean`](Papers/arxiv_2105_00163/Monotonicity.lean) | Section V | `maxHarvestedPower_lt_of_risPerpDist_lt`, `reducedSnrFactor_lt_of_risPower_lt`, `max_snr_lt_of_risPower_lt`, `optAmp_lt_of_risPower_lt`, `optimal_placement_le_of_risPower_lt` |
+| [`Properties.lean`](Papers/arxiv_2105_00163/Properties.lean) | Section V, VI & Table 1 | `HasOptimalHalfPlacement`, `table1Link`, `table1Link_feasible_at_20m_10uW`, `table1Link_infeasible_at_30m_10uW`, `table1Link_feasible_at_30m_5uW`, `table1Link_infeasible_at_50m_5uW`, `table1Link_feasible_at_50m_2uW`, `table1Link_asymmetry_at_20m_10uW`, `table1Link_monotonicity_and_lagrangian_witness` |
+| [`Errata.lean`](Papers/arxiv_2105_00163/Errata.lean) | Sections IV.A, IV.C & Appendix | `erratum_rxElementDist_ne_printed`, `erratum_appendix_constraint_mismatch`, `erratum_proposition_solution_at_zero_risPower`, `erratum_proposition_solution_supercritical` |

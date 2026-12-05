@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2104_06748"
+  description: "Lean 4 formalization of \"Best proximity points in ultrametric spaces\" (arxiv:2104.06748)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Best proximity points in ultrametric spaces"
+    authors:
+      - "Karim Chaira"
+      - "Samih Lazaiz"
+    id: "arxiv:2104.06748"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2104.06748"
+    source_category: "arxiv"
+    arxiv: "2104.06748"
+    arxiv_version: "v1"
+    submitted_date: "2021-04-14"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Two local boundary/domain repairs in Examples 2.5 and 2.7 and a generalization of Corollary 2.12; see README.md ## Formalization Notes."
+
+review:
+  status: "agent-reviewed"

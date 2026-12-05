@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2102.12170"
+  description: "Lean 4 formalization of \"On super-recurrent operators\" (arXiv:2102.12170v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On super-recurrent operators"
+    authors:
+      - "Mohamed Amouch"
+      - "Otmane Benchiheb"
+    id: "https://arxiv.org/abs/2102.12170"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2102.12170"
+    source_category: "arxiv"
+    arxiv: "2102.12170v1"
+    submitted_date: "2021-02-24"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Refines Remark 2.2(1), Proposition 3.1, Example 3.9, Theorem 4.1, and Remark 4.3, and refutes Theorem 4.4 on non-separable Banach spaces (with separable, multiplicity-one, and finite-dimensional rescues); see README.md ## Formalization Notes."
+
+review:
+  status: "agent-reviewed"

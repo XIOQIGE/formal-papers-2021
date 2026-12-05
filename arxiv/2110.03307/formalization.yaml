@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2110.03307"
+  description: "Lean 4 formalization of \"Subtrees and BC-subtrees of maximum degree <= k in trees\" (arXiv:2110.03307)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Subtrees and BC-subtrees of maximum degree ≤ k in trees"
+    authors:
+      - "Yu Yang"
+      - "Xiao-xiao Li"
+      - "Meng-yuan Jin"
+      - "Long Li"
+      - "Hua Wang"
+      - "Xiao-Dong Zhang"
+    id: "https://arxiv.org/abs/2110.03307"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2110.03307"
+    source_category: "arxiv"
+    arxiv: "2110.03307"
+    arxiv_version: "v1"
+    submitted_date: "2021-10-07"
+    updated_date: "2021-10-07"
+    venue: "arXiv math.CO (2021)"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "AI-authored Lean 4 formalization verified by the Lean 4 kernel and automated lint and axiom-hygiene checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms."

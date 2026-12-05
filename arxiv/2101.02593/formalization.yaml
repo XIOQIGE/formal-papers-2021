@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2101.02593"
+  description: "Lean 4 formalization of \"Relationships Between Circles Inscribed in Triangles and Related Curvilinear Triangles\" (arXiv:2101.02593)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Relationships Between Circles Inscribed in Triangles and Related Curvilinear Triangles"
+    authors:
+      - "Stanley Rabinowitz"
+    id: "https://arxiv.org/abs/2101.02593"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2101.02593"
+    source_category: "arxiv"
+    arxiv: "2101.02593"
+    arxiv_version: "v1"
+    submitted_date: "2021-01-05"
+    updated_date: "2021-01-05"
+    venue: "Sangaku Journal of Mathematics, 4(2020)9-27"
+
+classification:
+  arxiv:
+    - "math.HO"
+    - "math.MG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

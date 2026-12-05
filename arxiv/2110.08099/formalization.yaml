@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2110.08099"
+  description: "Lean 4 formalization of Dario Benedetto, Emanuele Caglioti, and Stefano Rossi, *\"Mean-field limit for particle systems with topological interactions\"*, `arXiv:2110.08099v2` (2021-11-30), in namespace `Papers.arxiv_2110_08099` (umbrella module `Papers/arxiv-2110.08099.lean`)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Mean-field limit for particle systems with topological interactions"
+    authors:
+      - "Dario Benedetto"
+      - "Emanuele Caglioti"
+      - "Stefano Rossi"
+    id: "https://arxiv.org/abs/2110.08099"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2110.08099"
+    source_category: "arxiv"
+    arxiv: "2110.08099"
+    arxiv_version: "v2"
+    submitted_date: "2021-10-15"
+    updated_date: "2021-11-30"
+    language: "en"
+    note: "source_tarball_sha256=8429e957901d603f5df3c2cec41a637f7fd94d87d46f1c2fd2583f7bd588499f"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+  notes: "Autonomous end-to-end Lean 4 formalization verified under standard Lean axioms by kernel, linter, and axiom gates."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See Papers/arxiv-2110.08099/README.md (`## Formalization Notes`) for machine-checked source discrepancy counterexamples and repaired statements."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified zero-sorry against source LaTeX (arXiv:2110.08099v2) under standard Lean axioms and Lean 4.36.0 kernel/linter/axiom audits."

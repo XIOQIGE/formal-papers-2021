@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2108.01302"
+  description: "Lean 4 formalization of \"Bohr neighborhoods in generalized difference sets\" (arXiv:2108.01302)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Bohr neighborhoods in generalized difference sets"
+    authors:
+      - "John T. Griesmer"
+    id: "https://arxiv.org/abs/2108.01302"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2108.01302"
+    source_category: "arxiv"
+    arxiv: "2108.01302"
+    arxiv_version: "v1"
+    doi: "10.37236/10622"
+    venue: "The Electronic Journal of Combinatorics"
+    submitted_date: "2021-08-03"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.CO"
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Minor precision clarifications in intermediate Lemmas 1.8, 2.1, 3.5(ii), 3.7, 3.8, Remark 2.3, and Theorem 3.9 (machine-checked counterexamples and repaired statements documented in README.md); all main theorems hold unconditionally as stated."
+
+review:
+  status: "agent-reviewed"

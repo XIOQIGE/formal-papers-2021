@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2102_05174"
+  description: "Lean 4 formalization of \"On the Hardness of PAC-learning Stabilizer States with Noise\" (arxiv:2102.05174)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the Hardness of PAC-learning Stabilizer States with Noise"
+    authors:
+      - "Aravind Gollakota"
+      - "Daniel Liang"
+    id: "arxiv:2102.05174"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2102.05174"
+    source_category: "arxiv"
+    arxiv: "2102.05174"
+    doi: "10.22331/q-2022-02-02-640"
+    language: "en"
+    note: "Formalized from the January 31, 2022 manuscript (Quantum, accepted 2022-01-10, published 2022-02-02, DOI 10.22331/q-2022-02-02-640); arXiv open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

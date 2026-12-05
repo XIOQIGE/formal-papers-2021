@@ -1,0 +1,165 @@
+# On Ensembling vs Merging: Least Squares and Random Forests under Covariate Shift (`arXiv:2106.02589`)
+
+Lean 4 formalization of Maya Ramchandran and Rajarshi Mukherjee, *On Ensembling vs Merging: Least Squares and Random Forests under Covariate Shift* (`arXiv:2106.02589`). All definitions, theorems, lemmas, remarks, repairs, and counterexamples are proved strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no external axioms.
+
+## Source & Attribution
+
+- **Title**: *On Ensembling vs Merging: Least Squares and Random Forests under Covariate Shift*
+- **Author(s)**: Maya Ramchandran, Rajarshi Mukherjee
+- **Copyright**: Copyright © 2021 Maya Ramchandran, Rajarshi Mukherjee (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2106.02589 (`arXiv:2106.02589`); arXiv math.ST (dated `2021-06-04`; no explicit `vN` revision tag recorded in `formalization.yaml`)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Mathematical Summary
+
+This formalization covers all mathematical content in the active compiled LaTeX body `main.tex` (lines `1..1370`, strictly before `\end{document}` and excluding `\begin{comment}` and `%`-commented draft fragments):
+
+1. **Clustered OLS setup & finite-sample inequalities (Sections 2.1–2.2, Eqs. (1)–(2))**:
+   - Vertically stacked cluster designs `mergedDesign`, responses `mergedResponse`, and Gram decomposition `gramMatrix_mergedDesign_eq_sum`.
+   - Unbiasedness (`olsClusterPrediction_integral_eq`, `olsEnsemblePrediction_integral_eq`) and exact noise variance formulas (`olsClusterPrediction_variance_eq`, `olsEnsemblePrediction_variance_eq`, `olsMergedPrediction_variance_eq`) built directly on `ProbabilityTheory.multipleOlsEstimate`.
+   - Exact finite-sample Cauchy–Schwarz dominance of merged OLS over optimal IVW ensembling (`mergedCondVar_le_ensembleOptCondVar`).
+2. **Fixed-dimension OLS asymptotics (Section 2.2 & Appendices A.1, A.3–A.5)**:
+   - **Lemma 1** (`ivwWeight_optimal`, `olsEnsemblePrediction_ivw_optimal`): unique optimality of inverse-variance weights on the affine simplex `∑ t, w t = 1`.
+   - **Lemma 4** (`fixedDim_ensembleAvgCondVar_ratio_tendstoInProb`, `fixedDim_mergedAvgCondVar_ratio_tendstoInProb`): proved for trace-averaged conditional variances over `x_* ~ N(0, I_p)` via a triangular `L¹` Khinchin WLLN (`tendstoInMeasure_sampleMean_of_pairwiseIndep_hasLaw`), alongside `lemma4_conditional_xStar_counterexample` (`K = 2`, `p = 2`, `μ = 0`, independent `x_*`) showing that the un-averaged conditional ratios fail to concentrate at `1`.
+   - **Lemma 5** (`twoClusterS1`, `twoClusterS2Repaired`, `twoCluster_ensemble_limit_eq_s1`, `twoCluster_merged_limit_eq_s2Repaired`, and convergence-in-probability theorems): repairs the rank-one trace typos in the source paper's `s₂` formula (`lemma5_paper_s2_counterexample`: `4/3 ≠ 41/27`).
+   - **Theorem 2** (`theorem2_avgCondVar_ratio_tendstoInProb`, `theorem2_exStar_strict_lt`, `theorem2_exStar_strict_lt_multivariateGaussian`): establishes strict superiority `κ < 1` for `2 ≤ p` and non-collinear unit means `μ₁ ≠ ±μ₂`, together with counterexamples for un-averaged `x_*`, `p = 1`, and collinear unit means (`theorem2_conditional_xStar_counterexample`, `theorem2_dim_one_counterexample`, `theorem2_collinear_counterexample`).
+3. **High-dimensional OLS asymptotics (Section 2.2 & Appendix A.2)**:
+   - **Lemma 2** (`baiSilverstein_quadraticForm_tail_le`): full proof of Bai–Silverstein Lemma B.26 polynomial tail concentration for quadratic forms, plus `lemma2_const_depends_on_parameters` refuting independence of the tail constant from `(M_A, σ, C)`.
+   - **Lemma 3** (`tendsto_prob_minEigenvalue_cluster_ge`, `tendsto_prob_minEigenvalue_clusters_and_merged_ge`): Householder orthogonal reflection removing mean shifts `1 μ^T` and establishing exponential lower-tail control of `λ_min` via Wishart spectral bounds.
+   - **Theorem 1** (`highdim_variance_ratio_tendsto`): full convergence in probability of `mergedCondVar / ensembleOptCondVar` to `(1 - 2γ) / (1 - γ)` across `γ ∈ [0, 1/2)` (the exact domain forced by `λ_t γ < 1` and `λ₁⁻¹ + λ₂⁻¹ = 1` for `K = 2`, including `γ = 0`), without requiring bounded mean norms `‖μ_{k,t}‖`.
+4. **Centered Random Forest squared bias under covariate shift (Section 2.4 & Appendices A.6–A.8)**:
+   - **Binomial inverse second moment bounds** (`integral_inv_one_add_sq_binomial_le_two`, `integral_inv_one_add_sq_binomial_le_sharp`, `theorem3_cell_cauchy_schwarz`) and counterexample `paper_binomial_inv_sq_counterexample` to the paper's factor-1 claim.
+   - **Remark 4** (`remark4_dyadicBox_lebesgueMeasure`) and `remark4_exponent_counterexample` repairing `2^(-⌈log₂ k_n⌉ - 1)` to `2^(-⌈log₂ k_n⌉ - |S|)`.
+   - **Theorem 3** (`theorem3_rf_uniform` and contiguous variants): Ensemble `(S/8)` and Merged `(S/4)` upper bounds for non-empty-cell bias (`rfNonemptySquaredBias`) under `k_n / n → 0` and for full squared bias (`rfSquaredBias`) under `k_n log k_n / n → 0`, plus `theorem3_empty_cell_counterexample` (`k_n = n / log(log n)`) showing empty cells violate the full-bias rate under `k_n / n → 0` alone.
+   - **Remark 6 & Theorem 5** (`remark6_quantile_cell_width`, `theorem5_multiCluster_bounds`, `theorem5_multiCluster_contiguous_merged_bounds`): Ensemble `(K/4) ω² S k_n^(...)` and Merged `4^(r-1) ω² S k_n^(...)` bounds for all `K = 2^r` (`r ≥ 1`, `ω > 0`) under Remark 6 quantile cells or contiguous equal-width clusters, paired with `theorem5_ambient_merged_counterexample` showing failure of naive ambient Euclidean merging on separated clusters (`[0, 1/2]` and `[100, 100.5]`).
+
+**Scope notes**: Empirical numerical experiments (Sections 2.3 and 2.4.2; `inv_table_labeled.pdf`, `highdim_2clust.pdf`, `rf_theory_UGL.pdf`) are outside formal theorem scope. All eight formal statement discrepancies found between `main.tex` and exact mathematics are documented with Lean counterexamples and repaired theorems in [Formalization Notes](#formalization-notes).
+
+## Module Map
+
+| Module | Paper Coverage & Contents |
+| :--- | :--- |
+| [`Papers.arxiv_2106_02589`](Papers/arxiv_2106_02589/) | Top-level barrel module re-exporting all sections |
+| [`Defs`](Papers/arxiv_2106_02589/Defs.lean) | Section 2.1, Section 2.2 Eqs. (1)–(2), finite-sample OLS identities, Section 2.4 / A.6 centered RF definitions |
+| [`LeastSquaresFixedWLLN`](Papers/arxiv_2106_02589/LeastSquaresFixedWLLN.lean) | Triangular `L¹` Khinchin WLLN, matrix-inversion continuous mapping, Gram WLLN, test-vector quadratic expectations |
+| [`LeastSquaresFixedLemmas`](Papers/arxiv_2106_02589/LeastSquaresFixedLemmas.lean) | Lemma 1 (IVW optimality), Lemma 4 (+ counterexample), Lemma 5 (+ `s₂` counterexample) |
+| [`LeastSquaresFixed`](Papers/arxiv_2106_02589/LeastSquaresFixed.lean) | Theorem 2 (`κ < 1` for trace-averaged and `E_{x_*}`-integrated limits, + 3 boundary counterexamples) |
+| [`LeastSquaresHighDimLemma2`](Papers/arxiv_2106_02589/LeastSquaresHighDimLemma2.lean) | Lemma 2 (Bai–Silverstein quadratic-form polynomial tail bound) |
+| [`LeastSquaresHighDimLemmas`](Papers/arxiv_2106_02589/LeastSquaresHighDimLemmas.lean) | Lemma 2 parameter-dependence counterexamples and Lemma 3 (`λ_min` lower-tail bounds via Householder reflection) |
+| [`LeastSquaresHighDimTheorem1Helpers`](Papers/arxiv_2106_02589/LeastSquaresHighDimTheorem1Helpers.lean) | Rank-interlacing trace bounds, Gaussian splitting, resolvent limits, and Theorem 1 probabilistic combinators |
+| [`LeastSquaresHighDim`](Papers/arxiv_2106_02589/LeastSquaresHighDim.lean) | Theorem 1 (`highdim_variance_ratio_tendsto` for `γ ∈ [0, 1/2)`) |
+| [`RandomForestBiasPrelims`](Papers/arxiv_2106_02589/RandomForestBiasPrelims.lean) | Binomial inverse 2nd moments (+ counterexample), dyadic split moments, Remark 4 (+ counterexample), data measures |
+| [`RandomForestBiasSetup`](Papers/arxiv_2106_02589/RandomForestBiasSetup.lean) | Centered RF weights (`rfUnifEnsembleWeight`, `rfClusterGatedEnsembleWeight`, `rfClusterMergedWeight`, `rfSpanMergedWeight`), squared bias functionals, joint measurability |
+| [`RandomForestBiasEngine`](Papers/arxiv_2106_02589/RandomForestBiasEngine.lean) | Unified finite-sample and asymptotic `rfNonemptySquaredBias` / `rfSquaredBias` upper-bound engine |
+| [`RandomForestBiasBounds`](Papers/arxiv_2106_02589/RandomForestBiasBounds.lean) | Cell-measure, `L¹`-width, and `L^∞`-width estimates for Ensemble, within-cluster Merged, and contiguous-span Merged |
+| [`RandomForestBiasTheorem3`](Papers/arxiv_2106_02589/RandomForestBiasTheorem3.lean) | Theorem 3 (uniform two-cluster Ensemble/Merged bounds, contiguous bounds, convergence to `0`) |
+| [`RandomForestBiasCounterexamples`](Papers/arxiv_2106_02589/RandomForestBiasCounterexamples.lean) | Theorem 3 empty-cell counterexample at `k_n = n / log(log n)` |
+| [`RandomForestBiasAmbientCounterexample`](Papers/arxiv_2106_02589/RandomForestBiasAmbientCounterexample.lean) | Theorem 5 ambient Euclidean Merged counterexample on `[0, 1/2]` and `[100, 100.5]` |
+| [`RandomForestBias`](Papers/arxiv_2106_02589/RandomForestBias.lean) | Remark 6 quantile-cell identity and Theorem 5 (`K = 2^r`, `r ≥ 1`) |
+
+## Upstream Carrier Reuse
+
+- **OLS**: `PaperLib.Statistics.LinearModel.MultipleOLS` (`ProbabilityTheory.gramMatrix`, `multipleOlsEstimate`)
+- **Spectral, Schur, Loewner, and Matrix Slutsky**: `TauCeti.Analysis.Matrix.{Eigenvalues.Basic,Eigenvalues.OperatorNorm,L2OpNorm,MeasurableSpace}`, `TauCeti.LinearAlgebra.Matrix.{Rank,SchurComplement}`, `TauCeti.MeasureTheory.Measure.SymmetricMatrix.PosDef`, `PaperLib.Analysis.Matrix.Loewner.Basic`, `PaperLib.Probability.CentralLimitTheorem.MatrixSlutsky`
+- **Gaussian, Wishart, and Resolvent Limits**: `Mathlib.Probability.Distributions.Gaussian.{Real,Multivariate}`, `TauCeti.Probability.Distributions.MatrixNormal.Basic`, `TauCeti.Probability.Distributions.Gaussian.{Affine,Moments,Pi}`, `TauCeti.Probability.Moments.Covariance`, `PaperLib.Probability.RandomMatrix.{GaussianComparison,GaussianSketchBounds,WishartHouseholderChart,WishartSpectralTail}`, `PaperLib.Probability.SpikedSampleCovariance.{QuadraticMoment,IsotropicResolventEquivalent,ResolventTraceLimits}`
+- **Binomial and Uniform Distributions**: `Mathlib.Probability.Distributions.Binomial`, `TauCeti.Probability.Distributions.Binomial.Basic`, `TauCeti.Probability.GeneratingFunction`, `TauCeti.Probability.Distributions.Uniform.Basic`
+
+## Formalization Notes
+
+This section records mathematical statement discrepancies and proof-level errors observed in the active compiled LaTeX source `main.tex` (lines `1..1370`, strictly before `\end{document}`) of Maya Ramchandran and Rajarshi Mukherjee, *On Ensembling vs Merging: Least Squares and Random Forests under Covariate Shift* (`arXiv:2106.02589`, dated `2021-06-04`; no explicit `vN` revision tag recorded in `formalization.yaml`). Each substantive item below is paired with a verified Lean 4 counterexample on genuine canonical distributions and a verified repaired theorem proved under standard Lean axioms.
+
+---
+
+### 1. Lemma 4 (``, lines 600–620; proof lines 622–667)
+
+- **Source statement discrepancy**: Lemma 4 states that in fixed dimension $p$ with $\mathbf{x}_i \sim (\boldsymbol{\mu}_t, I)$ and $\mathbf{x}_\star \sim N(\mathbf{0}, I)$, the conditional variance ratios satisfy
+  $$\frac{\mathrm{Var}[\hat{Y}_{w,\mathrm{opt}}(\mathbf{x}_\star) \mid \mathbf{x}_\star]}{d_1} \xrightarrow{\mathbb{P}} 1, \qquad \frac{\mathrm{Var}[\hat{Y}_M(\mathbf{x}_\star) \mid \mathbf{x}_\star]}{d_2} \xrightarrow{\mathbb{P}} 1,$$
+  where $d_1 = \bigl[\sum_{t=1}^K (\frac{1}{n_t}[(p-1) + (1 + \|\boldsymbol{\mu}_t\|^2)^{-1}])^{-1}\bigr]^{-1}$ and $d_2 = \frac{1}{n}\mathrm{Trace}(I + \sum_{t=1}^K \frac{n_t}{n}\boldsymbol{\mu}_t\boldsymbol{\mu}_t^T)^{-1}$.
+  Because $p$ is fixed while $\mathbf{x}_\star \sim N(\mathbf{0}, I_p)$ remains random, quadratic forms $\mathbf{x}_\star^T M_0^{-1} \mathbf{x}_\star$ do not concentrate around $\mathrm{Trace}(M_0^{-1})$ (unlike Theorem 1, where $p \to \infty$ gives concentration). Thus the un-averaged conditional ratios converge in probability to non-degenerate random functions of $\mathbf{x}_\star$ rather than $1$.
+- **Proof-level notes**: Line 617–618 uses lowercase $k$ instead of $K$; lines 627, 631, 638, and 642 print $n^t$ instead of $n_t$; line 650 prints $\frac{1}{n}\mathbf{x}_\star \mathrm{Trace}(I + \sum_{t=1}^K \lambda_t^{-1}\boldsymbol{\mu}_t\boldsymbol{\mu}_t)\mathbf{x}_\star = o_\mathbb{P}(1/n)$ (stray $\mathrm{Trace}$, missing transpose on the second $\boldsymbol{\mu}_t$, and $o_\mathbb{P}$ in place of $O_\mathbb{P}$).
+- **Lean counterexample**: `Papers.arxiv_2106_02589.lemma4_conditional_xStar_counterexample` (`LeastSquaresFixedLemmas.lean`) proves that for $K = 2$, $p = 2$, $\boldsymbol{\mu}_1 = \boldsymbol{\mu}_2 = \mathbf{0}$, i.i.d. $N(\mathbf{0}, I_2)$ design rows (jointly independent across clusters and observations) and explicitly independent $\mathbf{x}_\star \sim N(\mathbf{0}, I_2)$, both `ensembleOptCondVar / lemma4D1` and `mergedCondVar / lemma4D2` converge in probability to $(\mathbf{x}_\star \cdot \mathbf{x}_\star) / 2$ with $\mathbb{P}(|(\mathbf{x}_\star \cdot \mathbf{x}_\star) / 2 - 1| \ge 1/2) > 0$, hence fail to converge in probability to $1$.
+- **Repaired Lean theorems**: `Papers.arxiv_2106_02589.fixedDim_ensembleAvgCondVar_ratio_tendstoInProb` and `Papers.arxiv_2106_02589.fixedDim_mergedAvgCondVar_ratio_tendstoInProb` (`LeastSquaresFixedLemmas.lean`) prove convergence in probability to $1$ for the $\mathbf{x}_\star$-averaged (trace) conditional variances `ensembleAvgCondVar` and `mergedAvgCondVar`.
+- **Jensen gap note**: For merged OLS, linearity of trace gives $\mathbb{E}_{\mathbf{x}_\star}[\mathrm{Var}(\hat{Y}_M(\mathbf{x}_\star) \mid \mathbf{x}_\star)] = \mathrm{mergedAvgCondVar}$; for optimal ensembling, concavity of $u \mapsto (\sum_{t=1}^K u_t^{-1})^{-1}$ on $(0, \infty)^K$ introduces a Jensen gap $\mathbb{E}_{\mathbf{x}_\star}[\mathrm{ensembleOptCondVar}] \le \mathrm{ensembleAvgCondVar}$ (strict in general when cluster covariance matrices differ). In Theorem 2 (`LeastSquaresFixed.lean`), both the trace-averaged ratio (`theorem2_avgCondVar_ratio_tendstoInProb`) and the direct $\mathbb{E}_{\mathbf{x}_\star}$-integrated comparison (`theorem2_exStar_strict_lt`, `theorem2_exStar_strict_lt_multivariateGaussian`) are proved unconditionally under $p \ge 2$ and $\boldsymbol{\mu}_1 \ne \pm\boldsymbol{\mu}_2$.
+
+---
+
+### 2. Lemma 5 (``, lines 672–688; proof lines 689–782)
+
+- **Source statement discrepancy**: In addition to inheriting Lemma 4's $\mathbf{x}_\star$-averaging requirement, the printed closed-form merged expression $s_2$ at line 685 (and lines 772, 778–779) is
+  $$s_2^{\mathrm{paper}} = \frac{1}{n}\left[p - \frac{\tilde\lambda_1 \boldsymbol{\mu}_1^T\boldsymbol{\mu}_1}{1 + \tilde\lambda_1 \boldsymbol{\mu}_1^T\boldsymbol{\mu}_1} - \frac{\tilde\lambda_2 \boldsymbol{\mu}_2^T\boldsymbol{\mu}_2 - \frac{2\tilde\lambda_1\tilde\lambda_2}{1 + \tilde\lambda_1 \boldsymbol{\mu}_1^T\boldsymbol{\mu}_1}\boldsymbol{\mu}_2^T\boldsymbol{\mu}_2\boldsymbol{\mu}_1^T\boldsymbol{\mu}_1 + \frac{\tilde\lambda_2 \tilde\lambda_1^2}{(1 + \tilde\lambda_1\boldsymbol{\mu}_1^T\boldsymbol{\mu}_1)^2}(\boldsymbol{\mu}_1^T\boldsymbol{\mu}_1)^2}{1 + \tilde\lambda_2\boldsymbol{\mu}_2^T\boldsymbol{\mu}_2 - \frac{\tilde\lambda_1\tilde\lambda_2}{1 + \tilde\lambda_1\boldsymbol{\mu}_1^T\boldsymbol{\mu}_1}(\boldsymbol{\mu}_1^T\boldsymbol{\mu}_2)^2}\right].$$
+  In lines 761–769 of the proof, $\mathrm{Trace}[(\boldsymbol{\mu}_2\boldsymbol{\mu}_2^T)(\boldsymbol{\mu}_1\boldsymbol{\mu}_1^T)]$ and $\mathrm{Trace}[(\boldsymbol{\mu}_2\boldsymbol{\mu}_2^T)(\boldsymbol{\mu}_1\boldsymbol{\mu}_1^T)^2]$ are evaluated using the false rule $\mathrm{Trace}(AB) = \mathrm{Trace}(A)\mathrm{Trace}(B)$, replacing $(\boldsymbol{\mu}_1^T\boldsymbol{\mu}_2)^2$ by $(\boldsymbol{\mu}_2^T\boldsymbol{\mu}_2)(\boldsymbol{\mu}_1^T\boldsymbol{\mu}_1)$ and $(\boldsymbol{\mu}_1^T\boldsymbol{\mu}_1)(\boldsymbol{\mu}_1^T\boldsymbol{\mu}_2)^2$ by $(\boldsymbol{\mu}_1^T\boldsymbol{\mu}_1)^2$ (line 761 also drops the $\boldsymbol{\mu}_2\boldsymbol{\mu}_2^T$ factor in the second trace identity).
+- **Proof-level notes**: Line 673 prints $\lambda_1 + \lambda_2 = 1$ (intended $\tilde\lambda_1 + \tilde\lambda_2 = 1$); lines 697–698 and 709 print $\tilde\lambda_1/(1 + \boldsymbol{\mu}_1^T\boldsymbol{\mu}_1)$ instead of $\tilde\lambda_2/(1 + \boldsymbol{\mu}_1^T\boldsymbol{\mu}_1)$ in the denominator sum (corrected at line 710); lines 751 and 756–757 mix $\lambda_1, \lambda_2$ with $\tilde\lambda_1, \tilde\lambda_2$; line 772 writes $1/A$ instead of $1/B$ and omits the factor $2$ before $\tilde\lambda_1\tilde\lambda_2$.
+- **Lean counterexample**: `Papers.arxiv_2106_02589.lemma5_paper_s2_counterexample` (`LeastSquaresFixedLemmas.lean`) verifies that at $p = 2$, $\boldsymbol{\mu}_1 = (1, 0)^T$, $\boldsymbol{\mu}_2 = (0, 1)^T$, $\tilde\lambda_1 = \tilde\lambda_2 = 1/2$, $n = 1$, the true trace $\mathrm{tr}((I + \frac{1}{2}\boldsymbol{\mu}_1\boldsymbol{\mu}_1^T + \frac{1}{2}\boldsymbol{\mu}_2\boldsymbol{\mu}_2^T)^{-1})$ equals $4/3$ (matching `twoClusterS2Repaired`), whereas `twoClusterS2Paper` evaluates to $41/27 \ne 4/3$.
+- **Repaired Lean theorems**: `Papers.arxiv_2106_02589.twoClusterS2Repaired`, `Papers.arxiv_2106_02589.twoCluster_merged_limit_eq_s2Repaired`, `Papers.arxiv_2106_02589.fixedDim_twoCluster_ensembleAvgCondVar_ratio_tendstoInProb`, and `Papers.arxiv_2106_02589.fixedDim_twoCluster_mergedAvgCondVar_ratio_tendstoInProb` (`LeastSquaresFixedLemmas.lean`).
+
+---
+
+### 3. Theorem 2 (``, lines 249–258; proof lines 785–814)
+
+- **Source statement discrepancies**: Theorem 2 asserts that for $K = 2$, fixed $p$, $\|\boldsymbol{\mu}_1\| = \|\boldsymbol{\mu}_2\| = 1$, and random $\mathbf{x}_\star$ with mean $\mathbf{0}$ and covariance $I$, there exists $\kappa < 1$ such that $\mathrm{Var}[\hat{Y}_M(\mathbf{x}_\star) \mid \mathbf{x}_\star] / \mathrm{Var}[\hat{Y}_{w,\mathrm{opt}}(\mathbf{x}_\star) \mid \mathbf{x}_\star] \xrightarrow{\mathbb{P}} \kappa < 1$. Three missing conditions cause the literal claim to fail:
+  1. **Un-averaged $\mathbf{x}_\star$**: Without taking $\mathbb{E}_{\mathbf{x}_\star}[\cdot]$ (trace-averaging) as in the commented lines 255–257 and Appendix A.5, the ratio converges in probability to a non-constant random variable in $\mathbf{x}_\star$ rather than any deterministic constant $\kappa$.
+  2. **Dimension $p = 1$**: Any unit vectors in $\mathbb{R}^1$ satisfy $\boldsymbol{\mu}_2 = \pm \boldsymbol{\mu}_1$, so the two Gram perturbations agree and the trace-averaged ratio converges in probability to $1$, not $< 1$.
+  3. **Collinear unit means ($\boldsymbol{\mu}_2 = \pm\boldsymbol{\mu}_1$) for $p \ge 2$**: Whenever $\boldsymbol{\mu}_2 = \pm\boldsymbol{\mu}_1$, $\boldsymbol{\mu}_1\boldsymbol{\mu}_1^T = \boldsymbol{\mu}_2\boldsymbol{\mu}_2^T$ (so $\delta = \tilde\lambda_1\tilde\lambda_2(1 - (\boldsymbol{\mu}_1^T\boldsymbol{\mu}_2)^2) = 0$) and the limiting trace-averaged ratio again equals $1$. (Appendix A.5 implicitly simplified the $s_2$ expression under $\boldsymbol{\mu}_1^T\boldsymbol{\mu}_2 = 0$ via the Lemma 5 rank-one trace typo, whereas the general strict inequality requires $2 \le p$ and $\boldsymbol{\mu}_1 \ne \pm\boldsymbol{\mu}_2$, yielding $\kappa = 1 - \frac{3\delta}{(2p - 1)(2 + \delta)} < 1$.)
+- **Proof-level notes**: Line 787 restricts to $\tilde\lambda_1 = \tilde\lambda_2 = 1/2$ while lines 798–812 keep general $\tilde\lambda_1, \tilde\lambda_2$; line 798 prints $1 - \tilde\lambda_2 - \frac{\tilde\lambda_1\tilde\lambda_2}{1+\tilde\lambda_1}$ in the LHS denominator instead of $1 + \tilde\lambda_2 - \frac{\tilde\lambda_1\tilde\lambda_2}{1+\tilde\lambda_1}$ and alternates $\lambda_2$ with $\tilde\lambda_2$.
+- **Lean counterexamples**:
+  - `Papers.arxiv_2106_02589.theorem2_conditional_xStar_counterexample` (`LeastSquaresFixed.lean`): at $p = 2$, $\boldsymbol{\mu}_1 = (1, 0)^T$, $\boldsymbol{\mu}_2 = (0, 1)^T$, $l_1 = l_2 = 1/2$, the un-averaged conditional ratio fails to converge in probability to any constant $\kappa \in \mathbb{R}$ (its pointwise limit is $1$ at $(1, 0)^T$ and $8/9$ at $(1, 1)^T$).
+  - `Papers.arxiv_2106_02589.theorem2_dim_one_counterexample` (`LeastSquaresFixed.lean`): at $p = 1$, any unit means give limiting trace-averaged ratio $1$.
+  - `Papers.arxiv_2106_02589.theorem2_collinear_counterexample` (`LeastSquaresFixed.lean`): for any $p \ge 2$ and $\boldsymbol{\mu}_2 = \pm\boldsymbol{\mu}_1$, the limiting trace-averaged ratio equals $1$.
+- **Repaired Lean theorems**: `Papers.arxiv_2106_02589.theorem2_avgCondVar_ratio_tendstoInProb` (convergence in probability of `mergedAvgCondVar / ensembleAvgCondVar` to $\kappa < 1$ for $p \ge 2$, $\boldsymbol{\mu}_1 \ne \pm\boldsymbol{\mu}_2$, $0 < l_1 < 1$, $l_2 = 1 - l_1$), together with `Papers.arxiv_2106_02589.theorem2_exStar_strict_lt` and `Papers.arxiv_2106_02589.theorem2_exStar_strict_lt_multivariateGaussian` for $\mathbb{E}_{\mathbf{x}_\star}$-integrated conditional variances over $\mathbf{x}_\star \sim N(\mathbf{0}, I_p)$ (`LeastSquaresFixed.lean`).
+
+---
+
+### 4. Lemma 2 (``, lines 479–489)
+
+- **Source statement discrepancy**: Line 488 asserts that in the Bai–Silverstein quadratic-form tail bound
+  $$\mathbb{P}\!\left(\left|\mathbf{z}_\star^T A_p \mathbf{z}_\star - \frac{\sigma^2}{p}\mathrm{Trace}(A_p)\right| > \epsilon\right) \le C_{\eta,\epsilon} p^{-1 - \eta/4},$$
+  the constant $C_{\eta,\epsilon} > 0$ "depends only on $\eta, \epsilon$." In fact, $C_{\eta,\epsilon}$ must also depend on the uniform spectral-norm bound $M_A$ of $A_p$, the scale $\sigma$, and the $(4+\eta)$-th moment bound $C$ (treating $(M_A, \sigma, C)$ as fixed parameters for a given sequence rather than uniform constants across all distributions and matrices).
+- **Lean counterexample**: `Papers.arxiv_2106_02589.lemma2_const_depends_on_parameters` (`LeastSquaresHighDimLemmas.lean`) proves three explicit counterexamples at $\eta = 1, \epsilon = 1$, showing that no single $C_{\mathrm{const}} > 0$ can hold uniformly across $M_A \ge 0$, across $\sigma \in \mathbb{R}$, or across $C > 0$.
+- **Repaired Lean theorem**: `Papers.arxiv_2106_02589.baiSilverstein_quadraticForm_tail_le` (`LeastSquaresHighDimLemma2.lean`), which makes the parameter dependence $C_{\mathrm{const}}(\eta, \epsilon, C, M_A, \sigma)$ explicit in the quantifier order.
+
+---
+
+### 5. Binomial Inverse Second-Moment Bound (line 960; used at lines 956–960 & 1082–1086)
+
+- **Source statement discrepancy**: Line 960 states that if $Z \sim \mathrm{Binomial}(m, p)$, then
+  $$\mathbb{E}\!\left[\left(\frac{1}{1+Z}\right)^2\right] \le \frac{1}{(m+1)(m+2)p^2}.$$
+  Because $(1+k)^{-2} > ((k+1)(k+2))^{-1}$ for every $k \in \mathbb{N}$ (and the exact factorial-moment identity gives $\mathbb{E}[((Z+1)(Z+2))^{-1}] \le ((m+1)(m+2)p^2)^{-1}$), the stated inequality misses an asymptotic $[1 + o(1)]$ factor (or a universal factor of $2$, since $(1+k)^{-2} \le 2((k+1)(k+2))^{-1}$).
+- **Lean counterexample**: `Papers.arxiv_2106_02589.paper_binomial_inv_sq_counterexample` (`RandomForestBiasPrelims.lean`) checks both the boundary case $(m = 1, p = 1)$, where $\mathbb{E}[(1+Z)^{-2}] = 1/4 > 1/6$, and an interior parameter $(m = 2, p = 3/4)$, where $\mathbb{E}[(1+Z)^{-2}] = 7/32 > 4/27$.
+- **Repaired Lean theorems**: `Papers.arxiv_2106_02589.integral_inv_one_add_sq_binomial_le_two` (universal factor $2$) and `Papers.arxiv_2106_02589.integral_inv_one_add_sq_binomial_le_sharp` (sharp bound $(1 + \frac{3}{(m+3)p})/((m+1)(m+2)p^2)$, yielding the $[1 + o(1)]$ factor in `theorem3_cell_cauchy_schwarz` whenever $m p \to \infty$).
+
+---
+
+### 6. Remark 4 (``, lines 878–897; related proof lines 838–841, 966–968, 997, 1022)
+
+- **Source statement discrepancy**: On line 894, Remark 4 computes the $d$-dimensional Lebesgue measure of the leaf box $A_n = \prod_{j \in [d]} A_{nj}$ with side lengths $\lambda(A_{nj}) = 2^{-K_{nj}-1}$ and $\sum_j K_{nj} = \lceil \log_2 k_n \rceil$ as $\lambda(A_n) = 2^{-\lceil \log_2 k_n \rceil - 1}$ instead of $2^{-\lceil \log_2 k_n \rceil - d}$ (and $2^{-\lceil \log_2 k_n \rceil - S}$ on the $S$ active coordinates, where the $2^S$ uniform density factor on $[0, 1/2]^S$ cancels the extra $2^{-S}$, so the cell probability $2^{-\lceil \log_2 k_n \rceil - 2}$ on line 968 remains valid).
+- **Proof-level notes**: Line 884 writes `2^{-{K_{nj} - 1}}` (rendering as $2^{-(K_{nj}-1)}$ instead of $2^{-K_{nj}-1}$); lines 838–841 (``) print $[0, \frac{1}{2}]^S$ in $W_{i2}$ and $\epsilon_{n2}$ instead of $[1, \frac{3}{2}]^S$ (and swap $[1, \frac{3}{2}]^S$ into $N_1$ at line 841, whereas lines 934–936 use the intended $[1, \frac{3}{2}]^S$); lines 978/997 propagate the Remark 4 `2 λ(A_n)` scaling (`4^{\lceil \log_2 k_n \rceil + 5/2}` vs canceling $2^S$ factors); line 1022 sums to $\log_2 k_n$ while matching $\lceil \log_2 k_n \rceil$ inside the summand, and line 1026 drops the ceiling in $k_n^{\log_2(1 - 3p_n/4)}$ (which remains a valid upper bound since $\lceil \log_2 k_n \rceil \ge \log_2 k_n$ and $1 - 3p_n/4 \in (0, 1)$, proved in `integral_two_pow_neg_two_mul_binomial_le`).
+- **Lean counterexample**: `Papers.arxiv_2106_02589.remark4_exponent_counterexample` (`RandomForestBiasPrelims.lean`) proves for $|S| = 2$ and $L = 1$ that the true box measure is $2^{-1-2} = 1/8 \ne 1/4 = 2^{-1-1}$.
+- **Repaired Lean theorem**: `Papers.arxiv_2106_02589.remark4_dyadicBox_lebesgueMeasure` (`RandomForestBiasPrelims.lean`) proves $\prod_{j \in S} (b_j - a_j) = 2^{-L - |S|}$.
+
+---
+
+### 7. Theorem 3 (``, lines 400–413; proof lines 865–1131)
+
+- **Source statement discrepancy**: Theorem 3 assumes $p_{nj} \log k_n \to \infty$ and $k_n / n \to 0$ and claims that the squared bias of the centered Ensemble and Merged forests are bounded by $\frac{S}{8} k_n^{\log_2(1 - 3p_n/4)} [1 + o(1)]$ and $\frac{S}{4} k_n^{\log_2(1 - 3p_n/4)} [1 + o(1)]$, respectively.
+  By the forest definition in Section 2.4 / Appendix A.6 (lines 384, 838–839, 858), a tree predicts $0$ on the empty-cell event $\{N_n = 0\}$. Thus, while the non-empty-cell squared bias (the leading plus diagonal terms analyzed in Appendix A.7) obeys the stated upper bounds under $k_n / n \to 0$ (and $k_n > 1$), the full squared bias carries an empty-cell term bounded below by $(1 - p_{\mathrm{cell}})^n \mathbb{E}[f(\mathbf{x}_\star)^2 \mathbbm{1}_{\dots}]$. Whenever $k_n \to \infty$ slower than $n / \log n$ (e.g., $k_n = n / \log\log n$), $k_n / n \to 0$ and $p_{nj} \log k_n \to \infty$ hold, yet $(1 - p_{\mathrm{cell}})^n = n^{-o(1)}$ decays slower than $k_n^{\log_2(1 - 3p_n/4)}$ and violates the bound. The strengthened rate $k_n \log k_n / n \to 0$ suffices for the full squared bias.
+- **Lean counterexample**: `Papers.arxiv_2106_02589.theorem3_empty_cell_counterexample` (`RandomForestBiasCounterexamples.lean`) constructs $p = 1$, $S = \{0\}$, $p_n = 1$, and $k_n = n / \log(\log n)$, verifying $k_n / n \to 0$ and $p_{n0} \log k_n \to \infty$ while proving that full `rfSquaredBias` for both Ensemble (`rfUnifEnsembleWeight`) and Merged (`rfClusterMergedWeight`) strictly exceeds both $(S/8)(1 + \varepsilon_n) k_n^{\log_2(1 - 3p_n/4)}$ and $(S/4)(1 + \varepsilon_n) k_n^{\log_2(1 - 3p_n/4)}$ eventually.
+- **Repaired Lean theorems**: `Papers.arxiv_2106_02589.theorem3_rf_uniform_ensemble_nonempty` and `theorem3_rf_uniform_merged_nonempty` prove the $(S/8)$ and $(S/4)$ bounds for `rfNonemptySquaredBias` under $k_n / n \to 0$ (`k_n > 1`), `theorem3_rf_uniform_ensemble_full` and `theorem3_rf_uniform_merged_full` prove them for full `rfSquaredBias` under $k_n \log k_n / n \to 0$, and `theorem3_rf_uniform` packages both alongside convergence to $0$ under $p_n \log k_n \to \infty$ (`RandomForestBiasTheorem3.lean`).
+
+---
+
+### 8. Theorem 5 (``, lines 1138–1152; proof lines 1157–1297)
+
+- **Source statement discrepancies**: Theorem 5 states that for $K = 2^r$ and equal-width clusters $\mathbf{X}_t \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Unif}(a_t, b_t)$ with $b_t - a_t = \omega$, the Ensemble and Merged squared biases satisfy upper bounds $\frac{K}{4} \omega^2 S k_n^{\log_2(1 - 3p_n/4)}$ and $4^{\log_2 K - 1}\omega^2 S k_n^{\log_2(1 - 3p_n/4)}$ (using Remark 6 quantile-transformed cells in Appendix A.8):
+  1. **Ambient Euclidean Merged failure on separated clusters**: Unlike the quantile-transformed within-cluster cell partition constructed in Remark 6 (lines 1157–1177) — or contiguous equal-width clusters spanning $[a_0, a_0 + K\omega]$ — a standard ambient centered forest over the convex hull $[a_{\min}, b_{\max}]$ produces cell widths $(b_{\max} - a_{\min}) 2^{-K_{nj}}$ rather than $K\omega \cdot 2^{-K_{nj}}$ whenever clusters are separated by a gap exceeding $(K-1)\omega$, causing even `rfNonemptySquaredBias` to violate the $4^{r-1}\omega^2 S k_n^{\log_2(1 - 3p_n/4)}(1 + o(1))$ bound.
+  2. **Empty-cell rate and notation typos**: Like Theorem 3, full `rfSquaredBias` requires $k_n \log k_n / n \to 0$ (whereas `rfNonemptySquaredBias` holds under $k_n / n \to 0$). In addition, line 1139 prints $r > 1$ instead of $r \ge 1$ (contradicting line 1135 and lines 1222–1282 which explicitly prove $K = 2, r = 1$), and lines 1148 and 1296 print lowercase $k$ in $4^{\log_2 k - 1}$ instead of $K$.
+- **Lean counterexample**: `Papers.arxiv_2106_02589.theorem5_ambient_merged_counterexample` (`RandomForestBiasAmbientCounterexample.lean`) takes $K = 2$ ($r = 1$), $\omega = 1/2$, $p = 1$, $k_n = 2 + n^{1/2}$ on separated clusters $[0, 1/2]$ and $[100, 100.5]$, proving $k_n \log k_n / n \to 0$ and $p_{nj}\log k_n \to \infty$ while both `rfNonemptySquaredBias` and `rfSquaredBias` of the ambient Merged forest `rfSpanMergedWeight` on $[0, 100.5]$ strictly exceed $4^{r-1} \omega^2 S k_n^{\log_2(1 - 3p_n/4)} (1 + \varepsilon_n)$ eventually.
+- **Repaired Lean theorems**: `Papers.arxiv_2106_02589.remark6_quantile_cell_width`, `theorem5_multiCluster_ensemble_nonempty`, `theorem5_multiCluster_ensemble_full`, `theorem5_multiCluster_merged_nonempty`, `theorem5_multiCluster_merged_full` (for Remark 6 quantile cells `rfClusterMergedWeight`), `theorem5_multiCluster_contiguous_merged_bounds` (for ambient `rfSpanMergedWeight` on contiguous equal-width clusters), and `theorem5_multiCluster_bounds` (`RandomForestBias.lean`), all covering $r \ge 1$ and $K = 2^r$.
+
+---
+
+### Minor Non-Invalidating Proof Typographical Notes
+
+- **Theorem 1 proof (lines 467–598)**: Line 520 prints $(\mathbb{X}_t^T \mathbb{X}_t / n_t)^{-1}$ instead of $(\mathbb{X}^T \mathbb{X} / n)^{-1}$ inside the subtracted trace; line 534 prints the comma after the align block; line 536 prints $\|\hat{v}\|_t^2$ instead of $\|\hat{v}_t\|_2^2$ and duplicates `\eqref{eqn:marchenko_pastur_xt}`; line 540 drops the $1/n$ factor in $\hat{\Sigma}$; lines 542 and 561 drop transposes / mis-align `(\bar{\mathbf{Z}}_1 + \boldsymbol{\mu}_1)` and `\mathbf{Z}_i \boldsymbol{\mu}_t` in the informal Rank-Woodbury sketch for large $K$ / general $\boldsymbol{\mu}_t$ (whereas the theorem itself holds across all $\gamma \in [0, 1/2)$ uniformly in $\boldsymbol{\mu}_{k,t}$, proved directly via rank-interlacing bounds `abs_trace_inv_sub_trace_inv_le_of_rank_sub_le`, `rank_gramMatrix_sub_le_two`, and `rank_gramMatrix_merged_sub_le_four` in `LeastSquaresHighDimTheorem1Helpers.lean`).
+- **Lemma 3 proof sketch (lines 496–509)**: Line 498 reverses $\mathbb{Z}_t^T \mathbb{Z}_t$ as $\mathbb{Z}_t \mathbb{Z}_t^T$; line 501 prints $\hat{v}_t \hat{v}_t$ without the transpose on the second factor; line 506 prints $(1 - 1/\sqrt{\lambda_2 \gamma})^2$ instead of $(1 - \sqrt{\lambda_t \gamma})^2$. Lemma 3 itself (`tendsto_prob_minEigenvalue_cluster_ge`, `tendsto_prob_minEigenvalue_clusters_and_merged_ge`) holds as stated.

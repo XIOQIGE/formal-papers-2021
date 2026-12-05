@@ -1,0 +1,1306 @@
+module
+
+/- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
+Imed Basdouri, Sami Chouaibi, Abdenacer Makhlouf, Esmael Peyghan, "Free Hom-groups, Hom-rings
+and Semisimple modules", arXiv:2101.03333 (arXiv:2101.03333v1),
+https://arxiv.org/abs/2101.03333. Original paper copyright (c) 2021 the author(s), licensed
+under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+(see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+statements and proofs translated and formalized in Lean 4; no endorsement by the original
+authors is implied. See README.md. -/
+
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Algebra.Ring.Int.Defs
+public import Mathlib.Logic.Relation
+public import Papers.arxiv_2101_03333.HomGroup
+
+import Mathlib.Tactic.Ring
+
+/-!
+# Planar Binary Trees, Super-Leaf Weighted Trees, and Elementary Reductions
+
+Formalization of the combinatorial tree syntax and reduction system of Section 2 (Sections
+2.1–2.2) of Imed Basdouri, Sami Chouaibi, Abdenacer Makhlouf, and Esmael Peyghan, *Free
+Hom-groups, Hom-rings and Semisimple modules* (`arXiv:2101.03333v1`,
+`main.tex`, lines 1033–1883, together with TikZ tree macros on
+lines 74–706).
+
+## Main declarations
+
+- `PlanarBinTree`: planar binary `n`-trees (`T_n`), leaf count `PlanarBinTree.numLeaves`,
+  explicit small trees `T_1, T_2, T_3, T_4`, unique grafting decomposition, non-associativity
+  and non-commutativity of grafting, and leaf-pair adjacency classes (`LAL`, `RAL`, `LDL`,
+  `RDL`, `DL`, and subcases `DL1`–`DL4`).
+- `LeafColor`, `BicoloredTree`: black/white leaf colors, inverse color relation, and bicolored
+  planar binary `n`-trees (`D_n`) with concrete examples.
+- `NonUnitSLTree`, `SuperLeafTree`, `OneGeneratorSLTree`: non-unit and unital Super-Leaf
+  weighted trees over a generator type `X`, equipped with `SuperLeafTree.graft`,
+  `SuperLeafTree.twist`, `SuperLeafTree.untwist`, `SuperLeafTree.twistEquiv`,
+  `SuperLeafTree.genPos`, `SuperLeafTree.genNeg`, `NonUnitSLTree.mirrorInv`, and
+  `SuperLeafTree.digamma`.
+- `ElemStep`, `IsReduced`, `ReducesTo`: elementary tree reductions (`\label{reduction}`),
+  invariants (`numLeaves`, `countColor`, `weightCount`), symmetry under `twist`/`untwist` and
+  `digamma`, and strong-induction termination (`exists_reducesTo`).
+- `not_raw_local_confluence`, `not_raw_unique_reduced_form`,
+  `homAssocCounterexample_lhs_ne_rhs`: concrete `OneGeneratorSLTree` counterexamples on raw
+  trees motivating the Hom-associative congruence quotient in `FreeHomGroup.lean`.
+
+## Source correspondence
+
+- Planar binary `n`-trees, `T_1`–`T_4`, Remark on unique grafting, and leaf-pair adjacency
+  classes (lines 1035–1086, TikZ lines 74–437): `PlanarBinTree`, `PlanarBinTree.tree1`–
+  `PlanarBinTree.tree4_5`, `PlanarBinTree.existsUnique_graft_of_two_le`,
+  `PlanarBinTree.IsLeftAttachedLeaves`, `PlanarBinTree.IsRightAttachedLeaves`,
+  `PlanarBinTree.IsLeftDisjointLeaves`, `PlanarBinTree.IsRightDisjointLeaves`,
+  `PlanarBinTree.IsDisjointLeaves`, `PlanarBinTree.IsDL1`–`PlanarBinTree.IsDL4`.
+- Bicolored trees `D_n` and Super-Leaf weighted trees `B_n`, `B`, `T^X`, grafting, twist `α`,
+  and inverse-color leaves (lines 1087–1201, 1593–1717): `LeafColor`, `BicoloredTree`,
+  `NonUnitSLTree`, `SuperLeafTree`, `SuperLeafTree.twist_graft`,
+  `SuperLeafTree.twist_bijective`, `SuperLeafTree.zpow_twistEquiv_genPos`,
+  `SuperLeafTree.zpow_twistEquiv_genNeg`.
+- Elementary reductions `\label{reduction}` and reduction processes (lines 1203–1356,
+  1718–1826): `ElemStep`, `IsReduced`, `ReducesTo`, `exists_reducesTo`,
+  `reducesTo_example_dl4_dl1`.
+- Mirror inverse `MRinv` and tree inversion `digamma` (lines 1414–1536, 1828–1883):
+  `NonUnitSLTree.mirrorInv`, `SuperLeafTree.digamma`, `SuperLeafTree.digamma_graft`.
+
+## Formalization notes
+
+- Lemma `\label{reduction1}` (lines 1359–1390) claims raw syntactic local confluence (`φ → φ₁`
+  and `φ → φ₂` imply existence of elementary reductions `φ₁ → φ₀` and `φ₂ → φ₀`), and
+  Proposition `\label{reduction2}` (lines 1391–1411) deduces a unique reduced Super-Leaf
+  weighted tree for every `φ`. On raw trees over `Unit`, Case 2 of the proof (lines 1381–1388)
+  expands `1` backwards into a cancelled cherry; for
+  `φ = ((b_0 ∨ (w_5 ∨ b_5)) ∨ (w_6 ∨ b_0))`, the LAL step yields `φ₁ = b_1 ∨ (w_6 ∨ b_0)` and
+  the DL2 step yields `φ₂ = (b_0 ∨ w_6) ∨ b_1`, which are distinct already-reduced trees
+  (`not_raw_local_confluence`, `not_raw_unique_reduced_form`).
+- The raw-tree statement of Section 2.1's main theorem (lines 1537–1592) multiplies reduced
+  trees solely by forward reduction `φ̄ · ψ̄ = overline(φ ∨ ψ)`. For `t = b_0`, both
+  `α(t) ∨ (t ∨ t) = b_1 ∨ (b_0 ∨ b_0)` and `(t ∨ t) ∨ α(t) = (b_0 ∨ b_0) ∨ b_1` are already
+  reduced monochromatic `3`-trees of distinct shapes (`homAssocCounterexample_lhs_ne_rhs`).
+  Quotienting by the congruence generated by `ElemStep` and Hom-associativity repairs
+  confluence and yields the free regular Hom-group (proved in `FreeHomGroup.lean`).
+-/
+
+@[expose] public section
+
+namespace Papers.arxiv_2101_03333
+
+universe u
+
+/-! ### Section 2.1a: Planar binary `n`-trees and leaf-pair classifications -/
+
+/-- A planar binary `n`-tree (`n ≥ 1`): either a single leaf (`1`-tree) or the grafting of a
+left subtree and a right subtree. -/
+inductive PlanarBinTree : Type where
+  /-- The unique `1`-tree with a single leaf. -/
+  | leaf : PlanarBinTree
+  /-- Grafting `t₁ ∨ t₂` joining the roots of `t₁` and `t₂` at a new binary root. -/
+  | graft (left right : PlanarBinTree) : PlanarBinTree
+  deriving DecidableEq, Repr
+
+namespace PlanarBinTree
+
+/-- Number of leaves of a planar binary tree (`n ≥ 1`). -/
+def numLeaves : PlanarBinTree → ℕ
+  | .leaf => 1
+  | .graft t₁ t₂ => t₁.numLeaves + t₂.numLeaves
+
+@[simp] theorem numLeaves_leaf : PlanarBinTree.leaf.numLeaves = 1 := rfl
+@[simp] theorem numLeaves_graft (t₁ t₂ : PlanarBinTree) :
+    (t₁.graft t₂).numLeaves = t₁.numLeaves + t₂.numLeaves := rfl
+
+theorem one_le_numLeaves (t : PlanarBinTree) : 1 ≤ t.numLeaves := by
+  induction t with
+  | leaf => decide
+  | graft t₁ t₂ ih₁ ih₂ => simp only [numLeaves_graft]; omega
+
+theorem numLeaves_pos (t : PlanarBinTree) : 0 < t.numLeaves := t.one_le_numLeaves
+
+theorem leaf_ne_graft (t₁ t₂ : PlanarBinTree) : PlanarBinTree.leaf ≠ t₁.graft t₂ :=
+  fun h => nomatch h
+
+theorem numLeaves_eq_one_iff {t : PlanarBinTree} : t.numLeaves = 1 ↔ t = .leaf := by
+  cases t with
+  | leaf => simp
+  | graft t₁ t₂ =>
+      have := t₁.one_le_numLeaves; have := t₂.one_le_numLeaves
+      simp only [numLeaves_graft, reduceCtorEq, iff_false]; omega
+
+theorem two_le_numLeaves_iff {t : PlanarBinTree} :
+    2 ≤ t.numLeaves ↔ ∃ t₁ t₂ : PlanarBinTree, t = t₁.graft t₂ := by
+  cases t with
+  | leaf => simp
+  | graft t₁ t₂ =>
+      have := t₁.one_le_numLeaves; have := t₂.one_le_numLeaves
+      exact ⟨fun _ => ⟨t₁, t₂, rfl⟩, fun _ => by simp only [numLeaves_graft]; omega⟩
+
+/-- Unique grafting decomposition of every planar binary `n`-tree with `n ≥ 2` into its left
+and right subtrees. -/
+theorem existsUnique_graft_of_two_le {t : PlanarBinTree} (ht : 2 ≤ t.numLeaves) :
+    ∃! p : PlanarBinTree × PlanarBinTree, t = p.1.graft p.2 := by
+  obtain ⟨t₁, t₂, rfl⟩ := two_le_numLeaves_iff.mp ht
+  exact ⟨(t₁, t₂), rfl, fun ⟨_, _⟩ hs => by cases hs; rfl⟩
+
+/-- Grafting of planar binary trees is not associative. -/
+theorem graft_not_assoc :
+    ¬ ∀ t₁ t₂ t₃ : PlanarBinTree, t₁.graft (t₂.graft t₃) = (t₁.graft t₂).graft t₃ :=
+  fun h => nomatch h .leaf .leaf .leaf
+
+/-- Grafting of planar binary trees is not commutative. -/
+theorem graft_not_comm :
+    ¬ ∀ t₁ t₂ : PlanarBinTree, t₁.graft t₂ = t₂.graft t₁ :=
+  fun h => nomatch h .leaf (.graft .leaf .leaf)
+
+/-- The unique planar binary `1`-tree. -/
+def tree1 : PlanarBinTree := .leaf
+/-- The unique planar binary `2`-tree (a cherry of two leaves). -/
+def tree2 : PlanarBinTree := .graft .leaf .leaf
+/-- First planar binary `3`-tree `leaf ∨ (leaf ∨ leaf)`. -/
+def tree3_1 : PlanarBinTree := .graft .leaf (.graft .leaf .leaf)
+/-- Second planar binary `3`-tree `(leaf ∨ leaf) ∨ leaf`. -/
+def tree3_2 : PlanarBinTree := .graft (.graft .leaf .leaf) .leaf
+/-- First planar binary `4`-tree `leaf ∨ (leaf ∨ (leaf ∨ leaf))`. -/
+def tree4_1 : PlanarBinTree := .graft .leaf (.graft .leaf (.graft .leaf .leaf))
+/-- Second planar binary `4`-tree `leaf ∨ ((leaf ∨ leaf) ∨ leaf)`. -/
+def tree4_2 : PlanarBinTree := .graft .leaf (.graft (.graft .leaf .leaf) .leaf)
+/-- Third planar binary `4`-tree `(leaf ∨ leaf) ∨ (leaf ∨ leaf)`. -/
+def tree4_3 : PlanarBinTree := .graft (.graft .leaf .leaf) (.graft .leaf .leaf)
+/-- Fourth planar binary `4`-tree `(leaf ∨ (leaf ∨ leaf)) ∨ leaf`. -/
+def tree4_4 : PlanarBinTree := .graft (.graft .leaf (.graft .leaf .leaf)) .leaf
+/-- Fifth planar binary `4`-tree `((leaf ∨ leaf) ∨ leaf) ∨ leaf`. -/
+def tree4_5 : PlanarBinTree := .graft (.graft (.graft .leaf .leaf) .leaf) .leaf
+
+theorem numLeaves_eq_two_iff {t : PlanarBinTree} : t.numLeaves = 2 ↔ t = tree2 := by
+  constructor
+  · cases t with
+    | leaf => simp [tree2]
+    | graft t₁ t₂ =>
+        have := t₁.one_le_numLeaves; have := t₂.one_le_numLeaves
+        intro h; simp only [numLeaves_graft] at h
+        have ht₁ : t₁ = .leaf := numLeaves_eq_one_iff.mp (by omega)
+        have ht₂ : t₂ = .leaf := numLeaves_eq_one_iff.mp (by omega)
+        rw [ht₁, ht₂]; rfl
+  · rintro rfl; rfl
+
+theorem tree3_1_ne_tree3_2 : tree3_1 ≠ tree3_2 := by decide
+
+theorem numLeaves_eq_three_iff {t : PlanarBinTree} :
+    t.numLeaves = 3 ↔ t = tree3_1 ∨ t = tree3_2 := by
+  constructor
+  · cases t with
+    | leaf => simp
+    | graft t₁ t₂ =>
+        have := t₁.one_le_numLeaves; have := t₂.one_le_numLeaves
+        intro h; simp only [numLeaves_graft] at h
+        rcases (by omega : t₁.numLeaves = 1 ∧ t₂.numLeaves = 2 ∨
+            t₁.numLeaves = 2 ∧ t₂.numLeaves = 1) with ⟨ha, hb⟩ | ⟨ha, hb⟩
+        · rw [numLeaves_eq_one_iff.mp ha, numLeaves_eq_two_iff.mp hb]; exact Or.inl rfl
+        · rw [numLeaves_eq_two_iff.mp ha, numLeaves_eq_one_iff.mp hb]; exact Or.inr rfl
+  · rintro (rfl | rfl) <;> rfl
+
+theorem nodup_trees4 : [tree4_1, tree4_2, tree4_3, tree4_4, tree4_5].Nodup := by decide
+
+theorem numLeaves_eq_four_iff {t : PlanarBinTree} :
+    t.numLeaves = 4 ↔
+      t = tree4_1 ∨ t = tree4_2 ∨ t = tree4_3 ∨ t = tree4_4 ∨ t = tree4_5 := by
+  constructor
+  · cases t with
+    | leaf => simp
+    | graft t₁ t₂ =>
+        have := t₁.one_le_numLeaves; have := t₂.one_le_numLeaves
+        intro h; simp only [numLeaves_graft] at h
+        rcases (by omega :
+            t₁.numLeaves = 1 ∧ t₂.numLeaves = 3 ∨
+            t₁.numLeaves = 2 ∧ t₂.numLeaves = 2 ∨
+            t₁.numLeaves = 3 ∧ t₂.numLeaves = 1) with ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩
+        · rw [numLeaves_eq_one_iff.mp ha]
+          rcases numLeaves_eq_three_iff.mp hb with rfl | rfl
+          · exact Or.inl rfl
+          · exact Or.inr (Or.inl rfl)
+        · rw [numLeaves_eq_two_iff.mp ha, numLeaves_eq_two_iff.mp hb]
+          exact Or.inr (Or.inr (Or.inl rfl))
+        · rw [numLeaves_eq_one_iff.mp hb]
+          rcases numLeaves_eq_three_iff.mp ha with rfl | rfl
+          · exact Or.inr (Or.inr (Or.inr (Or.inl rfl)))
+          · exact Or.inr (Or.inr (Or.inr (Or.inr rfl)))
+  · rintro (rfl | rfl | rfl | rfl | rfl) <;> rfl
+
+/-- Predicate asserting that the `0`-indexed successive leaves `i` and `i + 1` of `t` share the
+same binary parent node (form a cherry `leaf ∨ leaf` inside `t`). -/
+def AreAttachedLeaves : PlanarBinTree → ℕ → Prop
+  | .leaf, _ => False
+  | .graft l r, i =>
+      if i + 1 < l.numLeaves then AreAttachedLeaves l i
+      else if l.numLeaves ≤ i then AreAttachedLeaves r (i - l.numLeaves)
+      else l = .leaf ∧ r = .leaf
+
+theorem AreAttachedLeaves.lt_numLeaves {t : PlanarBinTree} {i : ℕ}
+    (h : t.AreAttachedLeaves i) : i + 1 < t.numLeaves := by
+  induction t generalizing i with
+  | leaf => cases h
+  | graft l r ihl ihr =>
+      simp only [AreAttachedLeaves] at h
+      split_ifs at h with h₁ h₂
+      · simp only [numLeaves_graft]; omega
+      · have hr := ihr h; simp only [numLeaves_graft]; omega
+      · rcases h with ⟨rfl, rfl⟩
+        simp only [numLeaves_leaf] at h₁ h₂; simp only [numLeaves_graft, numLeaves_leaf]; omega
+
+/-- Left attached leaves (`LAL`) in `t₁ ∨ t₂`: successive leaves `i` and `i + 1` both lie in
+the left subtree `t₁` and share a parent cherry node. -/
+def IsLeftAttachedLeaves (t₁ t₂ : PlanarBinTree) (i : ℕ) : Prop :=
+  let _ := t₂; i + 1 < t₁.numLeaves ∧ t₁.AreAttachedLeaves i
+
+/-- Right attached leaves (`RAL`) in `t₁ ∨ t₂`: successive leaves `i` and `i + 1` both lie in
+the right subtree `t₂` and share a parent cherry node. -/
+def IsRightAttachedLeaves (t₁ t₂ : PlanarBinTree) (i : ℕ) : Prop :=
+  t₁.numLeaves ≤ i ∧ t₂.AreAttachedLeaves (i - t₁.numLeaves)
+
+/-- Left disjoint leaves (`LDL`) in `t₁ ∨ t₂`: successive leaves `i` and `i + 1` both lie in
+the left subtree `t₁` and do not share the same parent node. -/
+def IsLeftDisjointLeaves (t₁ t₂ : PlanarBinTree) (i : ℕ) : Prop :=
+  let _ := t₂; i + 1 < t₁.numLeaves ∧ ¬ t₁.AreAttachedLeaves i
+
+/-- Right disjoint leaves (`RDL`) in `t₁ ∨ t₂`: successive leaves `i` and `i + 1` both lie in
+the right subtree `t₂` and do not share the same parent node. -/
+def IsRightDisjointLeaves (t₁ t₂ : PlanarBinTree) (i : ℕ) : Prop :=
+  t₁.numLeaves ≤ i ∧ i + 1 < (t₁.graft t₂).numLeaves ∧
+    ¬ t₂.AreAttachedLeaves (i - t₁.numLeaves)
+
+/-- Disjoint leaves (`DL`) across the root of `t₁ ∨ t₂`: leaf `i` is the last leaf of `t₁` and
+leaf `i + 1` is the first leaf of `t₂`. -/
+def IsDisjointLeaves (t₁ t₂ : PlanarBinTree) (i : ℕ) : Prop :=
+  let _ := t₂; i + 1 = t₁.numLeaves
+
+/-- Whether the right spine of `t` terminates in a proper right-subtree cherry `leaf ∨ leaf`
+(the left-boundary configuration of `DL2` and `DL4`). -/
+def HasRightSubtreeCherry : PlanarBinTree → Prop
+  | .leaf => False
+  | .graft _ .leaf => False
+  | .graft _ (.graft .leaf .leaf) => True
+  | .graft _ (.graft l r) => HasRightSubtreeCherry (.graft l r)
+
+/-- Whether the left spine of `t` starts with a proper left-subtree cherry `leaf ∨ leaf`
+(the right-boundary configuration of `DL3` and `DL4`). -/
+def HasLeftSubtreeCherry : PlanarBinTree → Prop
+  | .leaf => False
+  | .graft .leaf _ => False
+  | .graft (.graft .leaf .leaf) _ => True
+  | .graft (.graft l r) _ => HasLeftSubtreeCherry (.graft l r)
+
+/-- Disjoint-leaf subcase `DL1`: neither boundary has a proper cherry subtree. -/
+def IsDL1 (t₁ t₂ : PlanarBinTree) (i : ℕ) : Prop :=
+  IsDisjointLeaves t₁ t₂ i ∧ ¬ t₁.HasRightSubtreeCherry ∧ ¬ t₂.HasLeftSubtreeCherry
+
+/-- Disjoint-leaf subcase `DL2`: `t₁` ends in a proper right cherry subtree, `t₂` does not. -/
+def IsDL2 (t₁ t₂ : PlanarBinTree) (i : ℕ) : Prop :=
+  IsDisjointLeaves t₁ t₂ i ∧ t₁.HasRightSubtreeCherry ∧ ¬ t₂.HasLeftSubtreeCherry
+
+/-- Disjoint-leaf subcase `DL3`: `t₂` begins with a proper left cherry subtree, `t₁` does not. -/
+def IsDL3 (t₁ t₂ : PlanarBinTree) (i : ℕ) : Prop :=
+  IsDisjointLeaves t₁ t₂ i ∧ ¬ t₁.HasRightSubtreeCherry ∧ t₂.HasLeftSubtreeCherry
+
+/-- Disjoint-leaf subcase `DL4`: both `t₁` and `t₂` have proper boundary cherry subtrees. -/
+def IsDL4 (t₁ t₂ : PlanarBinTree) (i : ℕ) : Prop :=
+  IsDisjointLeaves t₁ t₂ i ∧ t₁.HasRightSubtreeCherry ∧ t₂.HasLeftSubtreeCherry
+
+/-- Exhaustiveness of the five leaf-pair classes `{LAL, LDL, DL, RAL, RDL}` on `t₁ ∨ t₂`. -/
+theorem leafPair_iff (t₁ t₂ : PlanarBinTree) (i : ℕ) :
+    i + 1 < (t₁.graft t₂).numLeaves ↔
+      IsLeftAttachedLeaves t₁ t₂ i ∨ IsLeftDisjointLeaves t₁ t₂ i ∨
+      IsDisjointLeaves t₁ t₂ i ∨ IsRightAttachedLeaves t₁ t₂ i ∨
+      IsRightDisjointLeaves t₁ t₂ i := by
+  classical
+  have ht₂ := t₂.one_le_numLeaves
+  constructor
+  · intro hi; simp only [numLeaves_graft] at hi
+    rcases lt_trichotomy (i + 1) t₁.numLeaves with hlt | heq | hgt
+    · by_cases ha : t₁.AreAttachedLeaves i
+      · exact Or.inl ⟨hlt, ha⟩
+      · exact Or.inr (Or.inl ⟨hlt, ha⟩)
+    · exact Or.inr (Or.inr (Or.inl heq))
+    · have hle : t₁.numLeaves ≤ i := by omega
+      by_cases ha : t₂.AreAttachedLeaves (i - t₁.numLeaves)
+      · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨hle, ha⟩)))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨hle, by simp [numLeaves_graft]; omega, ha⟩)))
+  · rintro (⟨h, _⟩ | ⟨h, _⟩ | h | ⟨hle, ha⟩ | ⟨_, h, _⟩)
+    · simp only [numLeaves_graft]; omega
+    · simp only [numLeaves_graft]; omega
+    · simp only [IsDisjointLeaves] at h; simp only [numLeaves_graft]; omega
+    · have hr := ha.lt_numLeaves; simp only [numLeaves_graft]; omega
+    · exact h
+
+/-- Pairwise disjointness of the five leaf-pair classes `{LAL, LDL, DL, RAL, RDL}`. -/
+theorem leafPair_mutually_exclusive (t₁ t₂ : PlanarBinTree) (i : ℕ) :
+    (¬ (IsLeftAttachedLeaves t₁ t₂ i ∧ IsLeftDisjointLeaves t₁ t₂ i)) ∧
+    (¬ (IsLeftAttachedLeaves t₁ t₂ i ∧ IsDisjointLeaves t₁ t₂ i)) ∧
+    (¬ (IsLeftAttachedLeaves t₁ t₂ i ∧ IsRightAttachedLeaves t₁ t₂ i)) ∧
+    (¬ (IsLeftAttachedLeaves t₁ t₂ i ∧ IsRightDisjointLeaves t₁ t₂ i)) ∧
+    (¬ (IsLeftDisjointLeaves t₁ t₂ i ∧ IsDisjointLeaves t₁ t₂ i)) ∧
+    (¬ (IsLeftDisjointLeaves t₁ t₂ i ∧ IsRightAttachedLeaves t₁ t₂ i)) ∧
+    (¬ (IsLeftDisjointLeaves t₁ t₂ i ∧ IsRightDisjointLeaves t₁ t₂ i)) ∧
+    (¬ (IsDisjointLeaves t₁ t₂ i ∧ IsRightAttachedLeaves t₁ t₂ i)) ∧
+    (¬ (IsDisjointLeaves t₁ t₂ i ∧ IsRightDisjointLeaves t₁ t₂ i)) ∧
+    (¬ (IsRightAttachedLeaves t₁ t₂ i ∧ IsRightDisjointLeaves t₁ t₂ i)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rintro ⟨⟨_, h₁⟩, ⟨_, h₂⟩⟩; exact h₂ h₁
+  · rintro ⟨⟨h₁, _⟩, h₂⟩; simp only [IsDisjointLeaves] at h₂; omega
+  · rintro ⟨⟨h₁, _⟩, ⟨h₂, _⟩⟩; omega
+  · rintro ⟨⟨h₁, _⟩, ⟨h₂, _⟩⟩; omega
+  · rintro ⟨⟨h₁, _⟩, h₂⟩; simp only [IsDisjointLeaves] at h₂; omega
+  · rintro ⟨⟨h₁, _⟩, ⟨h₂, _⟩⟩; omega
+  · rintro ⟨⟨h₁, _⟩, ⟨h₂, _⟩⟩; omega
+  · rintro ⟨h₁, ⟨h₂, _⟩⟩; simp only [IsDisjointLeaves] at h₁; omega
+  · rintro ⟨h₁, ⟨h₂, _⟩⟩; simp only [IsDisjointLeaves] at h₁; omega
+  · rintro ⟨⟨_, h₁⟩, ⟨_, _, h₂⟩⟩; exact h₂ h₁
+
+/-- Refinement of `IsDisjointLeaves` into the four subcases `DL1`–`DL4`. -/
+theorem isDisjointLeaves_iff_dl (t₁ t₂ : PlanarBinTree) (i : ℕ) :
+    IsDisjointLeaves t₁ t₂ i ↔
+      IsDL1 t₁ t₂ i ∨ IsDL2 t₁ t₂ i ∨ IsDL3 t₁ t₂ i ∨ IsDL4 t₁ t₂ i := by
+  classical
+  constructor
+  · intro h
+    by_cases hr : t₁.HasRightSubtreeCherry <;> by_cases hl : t₂.HasLeftSubtreeCherry
+    · exact Or.inr (Or.inr (Or.inr ⟨h, hr, hl⟩))
+    · exact Or.inr (Or.inl ⟨h, hr, hl⟩)
+    · exact Or.inr (Or.inr (Or.inl ⟨h, hr, hl⟩))
+    · exact Or.inl ⟨h, hr, hl⟩
+  · rintro (⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩) <;> exact h
+
+end PlanarBinTree
+
+/-! ### Section 2.1b & 2.2a: Leaf colors, bicolored trees, and Super-Leaf weighted trees -/
+
+/-- Leaf color (`black` for positive generator leaves, `white` for inverse generator leaves). -/
+inductive LeafColor : Type where
+  /-- Black (`b`) leaf color. -/
+  | black : LeafColor
+  /-- White (`w`) leaf color. -/
+  | white : LeafColor
+  deriving DecidableEq, Repr
+
+namespace LeafColor
+
+/-- Color inversion exchanging `black` and `white`. -/
+def flip : LeafColor → LeafColor
+  | .black => .white
+  | .white => .black
+
+@[simp] theorem flip_black : LeafColor.black.flip = .white := rfl
+@[simp] theorem flip_white : LeafColor.white.flip = .black := rfl
+@[simp] theorem flip_flip (c : LeafColor) : c.flip.flip = c := by cases c <;> rfl
+
+theorem flip_involutive : Function.Involutive LeafColor.flip := flip_flip
+theorem flip_bijective : Function.Bijective LeafColor.flip := flip_involutive.bijective
+theorem flip_ne_self (c : LeafColor) : c.flip ≠ c := by cases c <;> decide
+
+/-- Two leaf colors are of inverse type when one is `black` and the other is `white`. -/
+def IsInverseColor (c₁ c₂ : LeafColor) : Prop := c₂ = c₁.flip
+
+@[simp] theorem isInverseColor_iff (c₁ c₂ : LeafColor) :
+    IsInverseColor c₁ c₂ ↔ c₂ = c₁.flip := Iff.rfl
+
+theorem isInverseColor_self_flip (c : LeafColor) : IsInverseColor c c.flip := rfl
+
+theorem IsInverseColor.symm {c₁ c₂ : LeafColor} (h : IsInverseColor c₁ c₂) :
+    IsInverseColor c₂ c₁ := by
+  rw [IsInverseColor] at h ⊢; rw [h, flip_flip]
+
+theorem not_isInverseColor_self (c : LeafColor) : ¬ IsInverseColor c c :=
+  fun h => c.flip_ne_self (Eq.symm h)
+
+end LeafColor
+
+/-- A bicolored planar binary `n`-tree (`D_n`): each leaf carries a `LeafColor`. -/
+inductive BicoloredTree : Type where
+  /-- Single leaf colored by `c`. -/
+  | leaf (color : LeafColor) : BicoloredTree
+  /-- Grafting of two bicolored subtrees. -/
+  | graft (left right : BicoloredTree) : BicoloredTree
+  deriving DecidableEq, Repr
+
+namespace BicoloredTree
+
+/-- Underlying uncolored planar binary tree of a bicolored tree. -/
+def shape : BicoloredTree → PlanarBinTree
+  | .leaf _ => .leaf
+  | .graft l r => l.shape.graft r.shape
+
+/-- Number of leaves of a bicolored tree. -/
+def numLeaves (t : BicoloredTree) : ℕ := t.shape.numLeaves
+
+@[simp] theorem shape_leaf (c : LeafColor) : (BicoloredTree.leaf c).shape = .leaf := rfl
+@[simp] theorem shape_graft (l r : BicoloredTree) :
+    (l.graft r).shape = l.shape.graft r.shape := rfl
+@[simp] theorem numLeaves_leaf (c : LeafColor) : (BicoloredTree.leaf c).numLeaves = 1 := rfl
+@[simp] theorem numLeaves_graft (l r : BicoloredTree) :
+    (l.graft r).numLeaves = l.numLeaves + r.numLeaves := rfl
+
+/-- Concrete bicolored `2`-tree example `white ∨ black`. -/
+def exampleTree2 : BicoloredTree := .graft (.leaf .white) (.leaf .black)
+/-- Concrete bicolored `3`-tree example `(black ∨ black) ∨ white`. -/
+def exampleTree3 : BicoloredTree := .graft (.graft (.leaf .black) (.leaf .black)) (.leaf .white)
+/-- Concrete bicolored `5`-tree example `(white ∨ (white ∨ black)) ∨ (white ∨ black)`. -/
+def exampleTree5 : BicoloredTree :=
+  .graft (.graft (.leaf .white) (.graft (.leaf .white) (.leaf .black)))
+    (.graft (.leaf .white) (.leaf .black))
+
+@[simp] theorem numLeaves_exampleTree2 : exampleTree2.numLeaves = 2 := rfl
+@[simp] theorem numLeaves_exampleTree3 : exampleTree3.numLeaves = 3 := rfl
+@[simp] theorem numLeaves_exampleTree5 : exampleTree5.numLeaves = 5 := rfl
+
+end BicoloredTree
+
+/-- A non-unit Super-Leaf weighted `n`-tree (`n ≥ 1`) with leaf labels in `X`, colors in
+`LeafColor`, and integer weights in `ℤ`. -/
+inductive NonUnitSLTree (X : Type u) : Type u where
+  /-- A weighted bicolored leaf `(x, color, weight)`. -/
+  | leaf (x : X) (color : LeafColor) (weight : ℤ) : NonUnitSLTree X
+  /-- Grafting `left ∨ right` of two non-unit Super-Leaf weighted subtrees. -/
+  | graft (left right : NonUnitSLTree X) : NonUnitSLTree X
+  deriving DecidableEq, Repr
+
+namespace NonUnitSLTree
+
+variable {X : Type u}
+
+/-- Underlying bicolored `n`-tree (`D_n`) obtained by forgetting generators and weights. -/
+def underlyingBicolored : NonUnitSLTree X → BicoloredTree
+  | .leaf _ c _ => .leaf c
+  | .graft l r => l.underlyingBicolored.graft r.underlyingBicolored
+
+/-- Underlying planar binary `n`-tree (`T_n`) of a non-unit Super-Leaf weighted tree. -/
+def shape (t : NonUnitSLTree X) : PlanarBinTree := t.underlyingBicolored.shape
+
+/-- Number of leaves of a non-unit Super-Leaf weighted tree (`n ≥ 1`). -/
+def numLeaves : NonUnitSLTree X → ℕ
+  | .leaf _ _ _ => 1
+  | .graft l r => l.numLeaves + r.numLeaves
+
+@[simp] theorem numLeaves_leaf (x : X) (c : LeafColor) (w : ℤ) :
+    (NonUnitSLTree.leaf x c w).numLeaves = 1 := rfl
+@[simp] theorem numLeaves_graft (l r : NonUnitSLTree X) :
+    (l.graft r).numLeaves = l.numLeaves + r.numLeaves := rfl
+
+@[simp] theorem shape_numLeaves (t : NonUnitSLTree X) : t.shape.numLeaves = t.numLeaves := by
+  induction t with
+  | leaf _ _ _ => rfl
+  | graft l r ihl ihr => change l.shape.numLeaves + r.shape.numLeaves = _; rw [ihl, ihr]; rfl
+
+theorem one_le_numLeaves (t : NonUnitSLTree X) : 1 ≤ t.numLeaves := by
+  rw [← shape_numLeaves]; exact t.shape.one_le_numLeaves
+
+/-- Left-to-right list of integer leaf weights `(a₁, ..., aₙ)`. -/
+def leafWeights : NonUnitSLTree X → List ℤ
+  | .leaf _ _ w => [w]
+  | .graft l r => l.leafWeights ++ r.leafWeights
+
+/-- Left-to-right list of leaf generator labels `(x₁, ..., xₙ)`. -/
+def leafLabels : NonUnitSLTree X → List X
+  | .leaf x _ _ => [x]
+  | .graft l r => l.leafLabels ++ r.leafLabels
+
+@[simp] theorem length_leafWeights (t : NonUnitSLTree X) :
+    t.leafWeights.length = t.numLeaves := by
+  induction t with
+  | leaf _ _ _ => rfl
+  | graft l r ihl ihr => simp [leafWeights, ihl, ihr]
+
+@[simp] theorem length_leafLabels (t : NonUnitSLTree X) :
+    t.leafLabels.length = t.numLeaves := by
+  induction t with
+  | leaf _ _ _ => rfl
+  | graft l r ihl ihr => simp [leafLabels, ihl, ihr]
+
+/-- Uniformly shift every leaf weight of a non-unit tree by `k : ℤ`. -/
+def shiftWeight (k : ℤ) : NonUnitSLTree X → NonUnitSLTree X
+  | .leaf x c w => .leaf x c (w + k)
+  | .graft l r => (l.shiftWeight k).graft (r.shiftWeight k)
+
+/-- Twist map `α` on non-unit trees, incrementing every leaf weight by `+1`. -/
+def twist : NonUnitSLTree X → NonUnitSLTree X
+  | .leaf x c w => .leaf x c (w + 1)
+  | .graft l r => l.twist.graft r.twist
+
+/-- Inverse twist map `α⁻¹` on non-unit trees, decrementing every leaf weight by `-1`. -/
+def untwist : NonUnitSLTree X → NonUnitSLTree X
+  | .leaf x c w => .leaf x c (w - 1)
+  | .graft l r => l.untwist.graft r.untwist
+
+/-- Mirror inverse `MRinv` of a non-unit tree: interchanges left and right children at every
+node and flips the color of every leaf while keeping each leaf's generator and weight. -/
+def mirrorInv : NonUnitSLTree X → NonUnitSLTree X
+  | .leaf x c w => .leaf x c.flip w
+  | .graft l r => r.mirrorInv.graft l.mirrorInv
+
+theorem twist_eq_shiftWeight_one (t : NonUnitSLTree X) : t.twist = t.shiftWeight 1 := by
+  induction t with
+  | leaf _ _ _ => rfl
+  | graft l r ihl ihr => simp [twist, shiftWeight, ihl, ihr]
+
+theorem untwist_eq_shiftWeight_neg_one (t : NonUnitSLTree X) :
+    t.untwist = t.shiftWeight (-1) := by
+  induction t with
+  | leaf _ _ _ => simp [untwist, shiftWeight, sub_eq_add_neg]
+  | graft l r ihl ihr => simp [untwist, shiftWeight, ihl, ihr]
+
+@[simp] theorem shiftWeight_zero (t : NonUnitSLTree X) : t.shiftWeight 0 = t := by
+  induction t with
+  | leaf _ _ _ => simp [shiftWeight]
+  | graft l r ihl ihr => simp [shiftWeight, ihl, ihr]
+
+@[simp] theorem shiftWeight_shiftWeight (j k : ℤ) (t : NonUnitSLTree X) :
+    (t.shiftWeight j).shiftWeight k = t.shiftWeight (j + k) := by
+  induction t with
+  | leaf _ _ _ => simp [shiftWeight, add_assoc]
+  | graft l r ihl ihr => simp [shiftWeight, ihl, ihr]
+
+@[simp] theorem untwist_twist (t : NonUnitSLTree X) : t.twist.untwist = t := by
+  rw [twist_eq_shiftWeight_one, untwist_eq_shiftWeight_neg_one, shiftWeight_shiftWeight]
+  simp
+
+@[simp] theorem twist_untwist (t : NonUnitSLTree X) : t.untwist.twist = t := by
+  rw [untwist_eq_shiftWeight_neg_one, twist_eq_shiftWeight_one, shiftWeight_shiftWeight]
+  simp
+
+@[simp] theorem numLeaves_shiftWeight (k : ℤ) (t : NonUnitSLTree X) :
+    (t.shiftWeight k).numLeaves = t.numLeaves := by
+  induction t with
+  | leaf _ _ _ => rfl
+  | graft l r ihl ihr => simp [shiftWeight, ihl, ihr]
+
+@[simp] theorem numLeaves_twist (t : NonUnitSLTree X) : t.twist.numLeaves = t.numLeaves := by
+  rw [twist_eq_shiftWeight_one, numLeaves_shiftWeight]
+
+@[simp] theorem numLeaves_untwist (t : NonUnitSLTree X) : t.untwist.numLeaves = t.numLeaves := by
+  rw [untwist_eq_shiftWeight_neg_one, numLeaves_shiftWeight]
+
+@[simp] theorem numLeaves_mirrorInv (t : NonUnitSLTree X) :
+    t.mirrorInv.numLeaves = t.numLeaves := by
+  induction t with
+  | leaf _ _ _ => rfl
+  | graft l r ihl ihr => simp only [mirrorInv, numLeaves_graft, ihl, ihr]; omega
+
+theorem leafWeights_twist (t : NonUnitSLTree X) :
+    t.twist.leafWeights = t.leafWeights.map (· + 1) := by
+  induction t with
+  | leaf _ _ _ => rfl
+  | graft l r ihl ihr => simp [twist, leafWeights, ihl, ihr]
+
+theorem leafWeights_untwist (t : NonUnitSLTree X) :
+    t.untwist.leafWeights = t.leafWeights.map (· - 1) := by
+  induction t with
+  | leaf _ _ _ => rfl
+  | graft l r ihl ihr => simp [untwist, leafWeights, ihl, ihr]
+
+theorem leafLabels_mirrorInv (t : NonUnitSLTree X) :
+    t.mirrorInv.leafLabels = t.leafLabels.reverse := by
+  induction t with
+  | leaf _ _ _ => rfl
+  | graft l r ihl ihr => simp [mirrorInv, leafLabels, ihl, ihr]
+
+@[simp] theorem mirrorInv_mirrorInv (t : NonUnitSLTree X) : t.mirrorInv.mirrorInv = t := by
+  induction t with
+  | leaf _ _ _ => simp [mirrorInv]
+  | graft l r ihl ihr => simp [mirrorInv, ihl, ihr]
+
+@[simp] theorem mirrorInv_twist (t : NonUnitSLTree X) : t.twist.mirrorInv = t.mirrorInv.twist := by
+  induction t with
+  | leaf _ _ _ => rfl
+  | graft l r ihl ihr => simp [twist, mirrorInv, ihl, ihr]
+
+@[simp] theorem mirrorInv_untwist (t : NonUnitSLTree X) :
+    t.untwist.mirrorInv = t.mirrorInv.untwist := by
+  induction t with
+  | leaf _ _ _ => rfl
+  | graft l r ihl ihr => simp [untwist, mirrorInv, ihl, ihr]
+
+/-- Concrete verification of `twist` on `(w, 1) ∨ (b, 2)` and `((b, -3) ∨ (b, 0)) ∨ (w, 4)`. -/
+theorem twist_examples (x : X) :
+    ((NonUnitSLTree.leaf x .white 1).graft (.leaf x .black 2)).twist =
+      (NonUnitSLTree.leaf x .white 2).graft (.leaf x .black 3) ∧
+    (((NonUnitSLTree.leaf x .black (-3)).graft (.leaf x .black 0)).graft
+      (.leaf x .white 4)).twist =
+      ((NonUnitSLTree.leaf x .black (-2)).graft (.leaf x .black 1)).graft
+        (.leaf x .white 5) := ⟨rfl, rfl⟩
+
+/-- Concrete verification of `MRinv` on `(w, 7) ∨ (b, 3)`. -/
+theorem mirrorInv_example_two (x₁ x₂ : X) :
+    ((NonUnitSLTree.leaf x₁ .white 7).graft (.leaf x₂ .black 3)).mirrorInv =
+      (NonUnitSLTree.leaf x₂ .white 3).graft (.leaf x₁ .black 7) := rfl
+
+/-- Concrete verification of `MRinv` on `((x₁, b, -1) ∨ (x₂, b, 1)) ∨ (x₃, w, 3)`. -/
+theorem mirrorInv_example_three (x₁ x₂ x₃ : X) :
+    (((NonUnitSLTree.leaf x₁ .black (-1)).graft (.leaf x₂ .black 1)).graft
+      (.leaf x₃ .white 3)).mirrorInv =
+    (NonUnitSLTree.leaf x₃ .black 3).graft
+      ((NonUnitSLTree.leaf x₂ .white 1).graft (.leaf x₁ .white (-1))) := rfl
+
+/-- Concrete verification of `MRinv` on the `5`-tree
+`((w, 2) ∨ ((w, -3) ∨ (b, 6))) ∨ ((b, 2) ∨ (b, 4))`. -/
+theorem mirrorInv_example_five (x : X) :
+    (((NonUnitSLTree.leaf x .white 2).graft
+        ((NonUnitSLTree.leaf x .white (-3)).graft (.leaf x .black 6))).graft
+      ((NonUnitSLTree.leaf x .black 2).graft (.leaf x .black 4))).mirrorInv =
+    ((NonUnitSLTree.leaf x .white 4).graft (.leaf x .white 2)).graft
+      (((NonUnitSLTree.leaf x .white 6).graft (.leaf x .black (-3))).graft
+        (.leaf x .black 2)) := rfl
+
+/-- Number of leaves of color `col` in a non-unit tree. -/
+def countColor (col : LeafColor) : NonUnitSLTree X → ℕ
+  | .leaf _ c _ => if c = col then 1 else 0
+  | .graft l r => l.countColor col + r.countColor col
+
+@[simp] theorem countColor_twist (col : LeafColor) (t : NonUnitSLTree X) :
+    t.twist.countColor col = t.countColor col := by
+  induction t with
+  | leaf _ _ _ => rfl
+  | graft l r ihl ihr => simp [twist, countColor, ihl, ihr]
+
+/-- Signed multiplicity of generator `x` at effective shifted weight `k : ℤ` in a non-unit tree. -/
+def weightCount [DecidableEq X] (x : X) (k : ℤ) : NonUnitSLTree X → ℤ
+  | .leaf y .black w => if y = x ∧ w = k then 1 else 0
+  | .leaf y .white w => if y = x ∧ w = k then -1 else 0
+  | .graft l r => l.weightCount x (k - 1) + r.weightCount x (k - 1)
+
+@[simp] theorem weightCount_twist [DecidableEq X] (x : X) (k : ℤ) (t : NonUnitSLTree X) :
+    t.twist.weightCount x k = t.weightCount x (k - 1) := by
+  induction t generalizing k with
+  | leaf y c w =>
+      cases c <;>
+      · simp only [twist, weightCount]
+        have hiff : (w + 1 = k) ↔ (w = k - 1) := by omega
+        simp [hiff]
+  | graft l r ihl ihr => simp [twist, weightCount, ihl, ihr]
+
+theorem weightCount_le_numLeaves [DecidableEq X] (x : X) (k : ℤ) (t : NonUnitSLTree X) :
+    t.weightCount x k ≤ (t.numLeaves : ℤ) := by
+  induction t generalizing k with
+  | leaf y c w =>
+      cases c <;> (simp only [weightCount, numLeaves_leaf, Nat.cast_one]; split_ifs <;> omega)
+  | graft l r ihl ihr =>
+      simp only [weightCount, numLeaves_graft, Nat.cast_add]
+      have := ihl (k - 1); have := ihr (k - 1); omega
+
+end NonUnitSLTree
+
+/-- A Super-Leaf weighted tree over generator set `X` (`{1} ⊔ ⨆_{n ≥ 1} B_n ⊗ X`): either the
+formal unit `unit` (`1`, distinct from all `1`-trees) or a non-unit tree `tree t`. -/
+inductive SuperLeafTree (X : Type u) : Type u where
+  /-- The formal unit element `1`. -/
+  | unit : SuperLeafTree X
+  /-- A non-unit Super-Leaf weighted `n`-tree (`n ≥ 1`). -/
+  | tree (val : NonUnitSLTree X) : SuperLeafTree X
+  deriving DecidableEq, Repr
+
+/-- Specialization of `SuperLeafTree` to a single generator (`X = Unit`). -/
+abbrev OneGeneratorSLTree : Type := SuperLeafTree Unit
+
+namespace SuperLeafTree
+
+variable {X : Type u}
+
+/-- A Super-Leaf weighted `1`-tree with generator `x`, color `c`, and integer weight `w`. -/
+def single (x : X) (c : LeafColor) (w : ℤ) : SuperLeafTree X := .tree (.leaf x c w)
+/-- Positive generator `1`-tree `(x, black, 0)` corresponding to `x ∈ X`. -/
+def genPos (x : X) : SuperLeafTree X := single x .black 0
+/-- Inverse generator `1`-tree `(x, white, 0)` corresponding to `x⁻¹ ∈ X⁻¹`. -/
+def genNeg (x : X) : SuperLeafTree X := single x .white 0
+
+theorem unit_ne_tree (t : NonUnitSLTree X) : (SuperLeafTree.unit : SuperLeafTree X) ≠ .tree t :=
+  fun h => nomatch h
+
+theorem unit_ne_single (x : X) (c : LeafColor) (w : ℤ) :
+    (SuperLeafTree.unit : SuperLeafTree X) ≠ single x c w := fun h => nomatch h
+
+theorem unit_ne_genPos (x : X) : (SuperLeafTree.unit : SuperLeafTree X) ≠ genPos x :=
+  unit_ne_single x .black 0
+
+theorem unit_ne_genNeg (x : X) : (SuperLeafTree.unit : SuperLeafTree X) ≠ genNeg x :=
+  unit_ne_single x .white 0
+
+/-- Leaf count of a Super-Leaf weighted tree (`0` on `unit`, `t.numLeaves ≥ 1` on `tree t`). -/
+def numLeaves : SuperLeafTree X → ℕ
+  | .unit => 0
+  | .tree t => t.numLeaves
+
+@[simp] theorem numLeaves_unit : (SuperLeafTree.unit : SuperLeafTree X).numLeaves = 0 := rfl
+@[simp] theorem numLeaves_tree (t : NonUnitSLTree X) :
+    (SuperLeafTree.tree t).numLeaves = t.numLeaves := rfl
+@[simp] theorem numLeaves_single (x : X) (c : LeafColor) (w : ℤ) :
+    (single x c w).numLeaves = 1 := rfl
+
+@[simp] theorem numLeaves_eq_zero_iff {φ : SuperLeafTree X} : φ.numLeaves = 0 ↔ φ = .unit := by
+  cases φ with
+  | unit => simp
+  | tree t =>
+      have := t.one_le_numLeaves
+      simp only [numLeaves_tree, reduceCtorEq, iff_false]; omega
+
+/-- Shift all leaf weights of `φ` by `k : ℤ`, fixing `unit`. -/
+def shiftWeight (k : ℤ) : SuperLeafTree X → SuperLeafTree X
+  | .unit => .unit
+  | .tree t => .tree (t.shiftWeight k)
+
+/-- Twist map `α` fixing `unit` and incrementing every leaf weight by `+1`. -/
+def twist : SuperLeafTree X → SuperLeafTree X
+  | .unit => .unit
+  | .tree t => .tree t.twist
+
+/-- Inverse twist map `α⁻¹` fixing `unit` and decrementing every leaf weight by `-1`. -/
+def untwist : SuperLeafTree X → SuperLeafTree X
+  | .unit => .unit
+  | .tree t => .tree t.untwist
+
+/-- Grafting product `φ ∨ ψ` on `SuperLeafTree X`, satisfying `1 ∨ φ = φ ∨ 1 = α(φ)` and
+extending planar grafting on non-unit trees. -/
+def graft : SuperLeafTree X → SuperLeafTree X → SuperLeafTree X
+  | .unit, ψ => ψ.twist
+  | .tree t, .unit => .tree t.twist
+  | .tree t₁, .tree t₂ => .tree (t₁.graft t₂)
+
+/-- Tree inversion `digamma` fixing `unit`, flipping leaf colors on `1`-trees, and sending every
+non-unit `n`-tree (`n ≥ 2`) to its mirror inverse `MRinv`. -/
+def digamma : SuperLeafTree X → SuperLeafTree X
+  | .unit => .unit
+  | .tree t => .tree t.mirrorInv
+
+@[simp] theorem twist_unit : (SuperLeafTree.unit : SuperLeafTree X).twist = .unit := rfl
+@[simp] theorem untwist_unit : (SuperLeafTree.unit : SuperLeafTree X).untwist = .unit := rfl
+@[simp] theorem twist_tree (t : NonUnitSLTree X) :
+    (SuperLeafTree.tree t).twist = .tree t.twist := rfl
+@[simp] theorem untwist_tree (t : NonUnitSLTree X) :
+    (SuperLeafTree.tree t).untwist = .tree t.untwist := rfl
+@[simp] theorem twist_single (x : X) (c : LeafColor) (w : ℤ) :
+    (single x c w).twist = single x c (w + 1) := rfl
+@[simp] theorem untwist_single (x : X) (c : LeafColor) (w : ℤ) :
+    (single x c w).untwist = single x c (w - 1) := rfl
+
+@[simp] theorem shiftWeight_zero (φ : SuperLeafTree X) : φ.shiftWeight 0 = φ := by
+  cases φ <;> simp [shiftWeight]
+
+@[simp] theorem shiftWeight_shiftWeight (j k : ℤ) (φ : SuperLeafTree X) :
+    (φ.shiftWeight j).shiftWeight k = φ.shiftWeight (j + k) := by
+  cases φ <;> simp [shiftWeight]
+
+theorem twist_eq_shiftWeight_one (φ : SuperLeafTree X) : φ.twist = φ.shiftWeight 1 := by
+  cases φ <;> simp [twist, shiftWeight, NonUnitSLTree.twist_eq_shiftWeight_one]
+
+theorem untwist_eq_shiftWeight_neg_one (φ : SuperLeafTree X) :
+    φ.untwist = φ.shiftWeight (-1) := by
+  cases φ <;> simp [untwist, shiftWeight, NonUnitSLTree.untwist_eq_shiftWeight_neg_one]
+
+@[simp] theorem untwist_twist (φ : SuperLeafTree X) : φ.twist.untwist = φ := by
+  cases φ <;> simp [twist, untwist]
+
+@[simp] theorem twist_untwist (φ : SuperLeafTree X) : φ.untwist.twist = φ := by
+  cases φ <;> simp [twist, untwist]
+
+/-- The twist map `α` as a bijection `SuperLeafTree X ≃ SuperLeafTree X` with inverse `untwist`. -/
+def twistEquiv : Equiv.Perm (SuperLeafTree X) where
+  toFun := twist
+  invFun := untwist
+  left_inv := untwist_twist
+  right_inv := twist_untwist
+
+theorem twist_bijective : Function.Bijective (twist (X := X)) := twistEquiv.bijective
+
+@[simp] theorem twistEquiv_apply (φ : SuperLeafTree X) : twistEquiv φ = φ.twist := rfl
+@[simp] theorem twistEquiv_symm_apply (φ : SuperLeafTree X) : twistEquiv.symm φ = φ.untwist := rfl
+
+theorem iterate_twist_eq_shiftWeight (n : ℕ) (φ : SuperLeafTree X) :
+    twist^[n] φ = φ.shiftWeight n := by
+  induction n generalizing φ with
+  | zero => simp
+  | succ n ih =>
+      rw [Function.iterate_succ_apply', ih, twist_eq_shiftWeight_one, shiftWeight_shiftWeight]
+      push_cast; rfl
+
+theorem zpow_twistEquiv_apply (a : ℤ) (φ : SuperLeafTree X) :
+    (twistEquiv ^ a) φ = φ.shiftWeight a := by
+  cases a with
+  | ofNat n =>
+      change (twistEquiv ^ n) φ = φ.shiftWeight n
+      rw [Equiv.Perm.coe_pow]
+      exact iterate_twist_eq_shiftWeight n φ
+  | negSucc n =>
+      rw [zpow_negSucc, ← inv_pow, Equiv.Perm.coe_pow]
+      have hinv : ∀ m : ℕ, ∀ ψ : SuperLeafTree X,
+          (⇑twistEquiv⁻¹)^[m] ψ = ψ.shiftWeight (-(m : ℤ)) := by
+        intro m; induction m with
+        | zero => intro ψ; simp
+        | succ m ihm =>
+            intro ψ; rw [Function.iterate_succ_apply', ihm]
+            change (ψ.shiftWeight (-(m : ℤ))).untwist = _
+            rw [untwist_eq_shiftWeight_neg_one, shiftWeight_shiftWeight]; push_cast; ring_nf
+      exact hinv (n + 1) φ
+
+/-- Integer iterate formula `α^a(x) = (x, black, a)` for positive generators `x ∈ X`. -/
+@[simp] theorem zpow_twistEquiv_genPos (a : ℤ) (x : X) :
+    (twistEquiv ^ a) (genPos x) = single x .black a := by
+  rw [zpow_twistEquiv_apply]; simp [genPos, single, shiftWeight, NonUnitSLTree.shiftWeight]
+
+/-- Integer iterate formula `α^a(x⁻¹) = (x, white, a)` for inverse generators `x⁻¹ ∈ X⁻¹`. -/
+@[simp] theorem zpow_twistEquiv_genNeg (a : ℤ) (x : X) :
+    (twistEquiv ^ a) (genNeg x) = single x .white a := by
+  rw [zpow_twistEquiv_apply]; simp [genNeg, single, shiftWeight, NonUnitSLTree.shiftWeight]
+
+@[simp] theorem graft_unit_left (ψ : SuperLeafTree X) : graft .unit ψ = ψ.twist := rfl
+@[simp] theorem graft_unit_right (φ : SuperLeafTree X) : graft φ .unit = φ.twist := by
+  cases φ <;> rfl
+@[simp] theorem graft_tree_tree (t₁ t₂ : NonUnitSLTree X) :
+    graft (.tree t₁) (.tree t₂) = .tree (t₁.graft t₂) := rfl
+
+/-- The twist map `α` is a morphism for grafting: `α(φ ∨ ψ) = α(φ) ∨ α(ψ)`. -/
+@[simp] theorem twist_graft (φ ψ : SuperLeafTree X) :
+    (φ.graft ψ).twist = φ.twist.graft ψ.twist := by cases φ <;> cases ψ <;> rfl
+
+/-- The inverse twist map `α⁻¹` is a morphism for grafting: `α⁻¹(φ ∨ ψ) = α⁻¹(φ) ∨ α⁻¹(ψ)`. -/
+@[simp] theorem untwist_graft (φ ψ : SuperLeafTree X) :
+    (φ.graft ψ).untwist = φ.untwist.graft ψ.untwist := by
+  cases φ <;> cases ψ <;> simp [graft, NonUnitSLTree.untwist]
+
+@[simp] theorem numLeaves_twist (φ : SuperLeafTree X) : φ.twist.numLeaves = φ.numLeaves := by
+  cases φ <;> simp
+
+@[simp] theorem numLeaves_untwist (φ : SuperLeafTree X) : φ.untwist.numLeaves = φ.numLeaves := by
+  cases φ <;> simp
+
+@[simp] theorem numLeaves_graft (φ ψ : SuperLeafTree X) :
+    (φ.graft ψ).numLeaves = φ.numLeaves + ψ.numLeaves := by cases φ <;> cases ψ <;> simp
+
+@[simp] theorem digamma_unit : (SuperLeafTree.unit : SuperLeafTree X).digamma = .unit := rfl
+@[simp] theorem digamma_tree (t : NonUnitSLTree X) :
+    (SuperLeafTree.tree t).digamma = .tree t.mirrorInv := rfl
+@[simp] theorem digamma_single (x : X) (c : LeafColor) (w : ℤ) :
+    (single x c w).digamma = single x c.flip w := rfl
+@[simp] theorem digamma_genPos (x : X) : (genPos x).digamma = genNeg x := rfl
+@[simp] theorem digamma_genNeg (x : X) : (genNeg x).digamma = genPos x := rfl
+
+/-- Tree inversion `digamma` is an antimorphism for grafting:
+`digamma(φ ∨ ψ) = digamma(ψ) ∨ digamma(φ)`. -/
+@[simp] theorem digamma_graft (φ ψ : SuperLeafTree X) :
+    (φ.graft ψ).digamma = ψ.digamma.graft φ.digamma := by
+  cases φ <;> cases ψ <;> simp [digamma, graft, NonUnitSLTree.mirrorInv]
+
+@[simp] theorem digamma_digamma (φ : SuperLeafTree X) : φ.digamma.digamma = φ := by
+  cases φ <;> simp [digamma]
+
+@[simp] theorem digamma_twist (φ : SuperLeafTree X) : φ.twist.digamma = φ.digamma.twist := by
+  cases φ <;> simp [digamma]
+
+@[simp] theorem digamma_untwist (φ : SuperLeafTree X) : φ.untwist.digamma = φ.digamma.untwist := by
+  cases φ <;> simp [digamma]
+
+theorem digamma_bijective : Function.Bijective (digamma (X := X)) :=
+  Function.Involutive.bijective digamma_digamma
+
+@[simp] theorem numLeaves_digamma (φ : SuperLeafTree X) : φ.digamma.numLeaves = φ.numLeaves := by
+  cases φ <;> simp [digamma]
+
+/-- Number of leaves of a given color `col` in a Super-Leaf weighted tree. -/
+def countColor (col : LeafColor) : SuperLeafTree X → ℕ
+  | .unit => 0
+  | .tree t => t.countColor col
+
+@[simp] theorem countColor_unit (col : LeafColor) :
+    (SuperLeafTree.unit : SuperLeafTree X).countColor col = 0 := rfl
+@[simp] theorem countColor_single (col : LeafColor) (x : X) (c : LeafColor) (w : ℤ) :
+    (single x c w).countColor col = if c = col then 1 else 0 := rfl
+
+@[simp] theorem countColor_twist (col : LeafColor) (φ : SuperLeafTree X) :
+    φ.twist.countColor col = φ.countColor col := by cases φ <;> simp [countColor]
+
+@[simp] theorem countColor_graft (col : LeafColor) (φ ψ : SuperLeafTree X) :
+    (φ.graft ψ).countColor col = φ.countColor col + ψ.countColor col := by
+  cases φ <;> cases ψ <;> simp [graft, countColor, NonUnitSLTree.countColor]
+
+theorem countColor_single_add_flip (col : LeafColor) (x : X) (c : LeafColor) (a b : ℤ) :
+    (single x c a).countColor col + (single x c.flip b).countColor col = 1 := by
+  simp only [countColor_single]; cases c <;> cases col <;> decide
+
+/-- Signed multiplicity of generator `x` at effective shifted weight `k : ℤ`. -/
+def weightCount [DecidableEq X] (x : X) (k : ℤ) : SuperLeafTree X → ℤ
+  | .unit => 0
+  | .tree t => t.weightCount x k
+
+@[simp] theorem weightCount_unit [DecidableEq X] (x : X) (k : ℤ) :
+    (SuperLeafTree.unit : SuperLeafTree X).weightCount x k = 0 := rfl
+
+@[simp] theorem weightCount_twist [DecidableEq X] (x : X) (k : ℤ) (φ : SuperLeafTree X) :
+    φ.twist.weightCount x k = φ.weightCount x (k - 1) := by cases φ <;> simp [weightCount]
+
+@[simp] theorem weightCount_graft [DecidableEq X] (x : X) (k : ℤ) (φ ψ : SuperLeafTree X) :
+    (φ.graft ψ).weightCount x k = φ.weightCount x (k - 1) + ψ.weightCount x (k - 1) := by
+  cases φ <;> cases ψ <;> simp [graft, weightCount, NonUnitSLTree.weightCount]
+
+theorem weightCount_single_shift [DecidableEq X] (x y : X) (c : LeafColor) (k a : ℤ) :
+    (single y c (a + 1)).weightCount x k = (single y c a).weightCount x (k - 1) := by
+  rw [← twist_single, weightCount_twist]
+
+theorem weightCount_single_add_flip [DecidableEq X] (x y : X) (c : LeafColor) (k a : ℤ) :
+    (single y c a).weightCount x k + (single y c.flip a).weightCount x k = 0 := by
+  cases c <;>
+  · simp only [single, LeafColor.flip, weightCount, NonUnitSLTree.weightCount]
+    split_ifs <;> omega
+
+theorem weightCount_le_numLeaves [DecidableEq X] (x : X) (k : ℤ) (φ : SuperLeafTree X) :
+    φ.weightCount x k ≤ (φ.numLeaves : ℤ) := by
+  cases φ with
+  | unit => simp
+  | tree t => exact t.weightCount_le_numLeaves x k
+
+end SuperLeafTree
+
+/-! ### Section 2.1c & 2.2b: Elementary reductions and termination -/
+
+/-- Elementary reduction `φ → ψ` on `SuperLeafTree X`: cancels an adjacent pair of inverse-colored
+leaves carrying the same generator `x : X` under the weight conditions of `LAL`, `RAL`, `LDL`,
+`RDL`, and `DL1`–`DL4`, closed under left and right grafting contexts. -/
+inductive ElemStep {X : Type u} : SuperLeafTree X → SuperLeafTree X → Prop where
+  /-- Base `2`-tree cherry cancellation `(x, c, a) ∨ (x, c.flip, a) → 1`. -/
+  | cherry (x : X) (c : LeafColor) (a : ℤ) :
+      ElemStep (.graft (.single x c a) (.single x c.flip a)) .unit
+  /-- Rule (1) LAL: `(φ₁ ∨ (x_c^a ∨ x_{c.flip}^a)) ∨ φ₂ → α(φ₁) ∨ φ₂`. -/
+  | lal (φ₁ φ₂ : SuperLeafTree X) (x : X) (c : LeafColor) (a : ℤ) :
+      ElemStep
+        (.graft (.graft φ₁ (.graft (.single x c a) (.single x c.flip a))) φ₂)
+        (.graft φ₁.twist φ₂)
+  /-- Rule (2) RAL: `φ₁ ∨ (φ₂ ∨ (x_c^a ∨ x_{c.flip}^a)) → φ₁ ∨ α(φ₂)`. -/
+  | ral (φ₁ φ₂ : SuperLeafTree X) (x : X) (c : LeafColor) (a : ℤ) :
+      ElemStep
+        (.graft φ₁ (.graft φ₂ (.graft (.single x c a) (.single x c.flip a))))
+        (.graft φ₁ φ₂.twist)
+  /-- Rule (3) LDL: `((φ₁ ∨ x_c^a) ∨ x_{c.flip}^{a+1}) ∨ φ₂ → α²(φ₁) ∨ φ₂`. -/
+  | ldl (φ₁ φ₂ : SuperLeafTree X) (x : X) (c : LeafColor) (a : ℤ) :
+      ElemStep
+        (.graft (.graft (.graft φ₁ (.single x c a)) (.single x c.flip (a + 1))) φ₂)
+        (.graft φ₁.twist.twist φ₂)
+  /-- Rule (4) RDL: `φ₁ ∨ (x_c^{a+1} ∨ (x_{c.flip}^a ∨ φ₂)) → φ₁ ∨ α²(φ₂)`. -/
+  | rdl (φ₁ φ₂ : SuperLeafTree X) (x : X) (c : LeafColor) (a : ℤ) :
+      ElemStep
+        (.graft φ₁ (.graft (.single x c (a + 1)) (.graft (.single x c.flip a) φ₂)))
+        (.graft φ₁ φ₂.twist.twist)
+  /-- Rule (5) DL1: `(φ₁ ∨ x_c^a) ∨ (x_{c.flip}^a ∨ φ₂) → α(φ₁) ∨ α(φ₂)`. -/
+  | dl1 (φ₁ φ₂ : SuperLeafTree X) (x : X) (c : LeafColor) (a : ℤ) :
+      ElemStep
+        (.graft (.graft φ₁ (.single x c a)) (.graft (.single x c.flip a) φ₂))
+        (.graft φ₁.twist φ₂.twist)
+  /-- Rule (6) DL2:
+  `(φ₁ ∨ (y_{cy}^b ∨ x_c^a)) ∨ (x_{c.flip}^{a+1} ∨ φ₂) → (φ₁ ∨ y_{cy}^{b+1}) ∨ α(φ₂)`. -/
+  | dl2 (φ₁ φ₂ : SuperLeafTree X) (x y : X) (c cy : LeafColor) (a b : ℤ) :
+      ElemStep
+        (.graft (.graft φ₁ (.graft (.single y cy b) (.single x c a)))
+          (.graft (.single x c.flip (a + 1)) φ₂))
+        (.graft (.graft φ₁ (.single y cy (b + 1))) φ₂.twist)
+  /-- Rule (7) DL3:
+  `(φ₁ ∨ x_c^{a+1}) ∨ ((x_{c.flip}^a ∨ y_{cy}^b) ∨ φ₂) → α(φ₁) ∨ (y_{cy}^{b+1} ∨ φ₂)`. -/
+  | dl3 (φ₁ φ₂ : SuperLeafTree X) (x y : X) (c cy : LeafColor) (a b : ℤ) :
+      ElemStep
+        (.graft (.graft φ₁ (.single x c (a + 1)))
+          (.graft (.graft (.single x c.flip a) (.single y cy b)) φ₂))
+        (.graft φ₁.twist (.graft (.single y cy (b + 1)) φ₂))
+  /-- Rule (8) DL4:
+  `(φ₁ ∨ (y₁^b ∨ x_c^a)) ∨ ((x_{c.flip}^a ∨ y₂^d) ∨ φ₂) → (φ₁ ∨ y₁^{b+1}) ∨ (y₂^{d+1} ∨ φ₂)`. -/
+  | dl4 (φ₁ φ₂ : SuperLeafTree X) (x y₁ y₂ : X) (c cy₁ cy₂ : LeafColor) (a b d : ℤ) :
+      ElemStep
+        (.graft (.graft φ₁ (.graft (.single y₁ cy₁ b) (.single x c a)))
+          (.graft (.graft (.single x c.flip a) (.single y₂ cy₂ d)) φ₂))
+        (.graft (.graft φ₁ (.single y₁ cy₁ (b + 1)))
+          (.graft (.single y₂ cy₂ (d + 1)) φ₂))
+  /-- Elementary reduction inside the left child of a graft. -/
+  | graft_left {φ₁ φ₁' : SuperLeafTree X} (ψ : SuperLeafTree X)
+      (h : ElemStep φ₁ φ₁') : ElemStep (.graft φ₁ ψ) (.graft φ₁' ψ)
+  /-- Elementary reduction inside the right child of a graft. -/
+  | graft_right (φ : SuperLeafTree X) {ψ ψ' : SuperLeafTree X}
+      (h : ElemStep ψ ψ') : ElemStep (.graft φ ψ) (.graft φ ψ')
+
+/-- A Super-Leaf weighted tree is reduced when no elementary reduction applies to it. -/
+def IsReduced {X : Type u} (φ : SuperLeafTree X) : Prop :=
+  ¬ ∃ ψ : SuperLeafTree X, ElemStep φ ψ
+
+/-- Reduction process `φ →* ψ` ending at a reduced Super-Leaf weighted tree `ψ`. -/
+def ReducesTo {X : Type u} (φ ψ : SuperLeafTree X) : Prop :=
+  Relation.ReflTransGen ElemStep φ ψ ∧ IsReduced ψ
+
+section ReductionProperties
+
+variable {X : Type u}
+
+theorem isReduced_iff {φ : SuperLeafTree X} :
+    IsReduced φ ↔ ∀ ψ : SuperLeafTree X, ¬ ElemStep φ ψ := not_exists
+
+/-- Every elementary reduction removes exactly two leaves. -/
+theorem ElemStep.numLeaves_eq {φ ψ : SuperLeafTree X} (h : ElemStep φ ψ) :
+    φ.numLeaves = ψ.numLeaves + 2 := by induction h <;> simp <;> omega
+
+theorem ElemStep.numLeaves_lt {φ ψ : SuperLeafTree X} (h : ElemStep φ ψ) :
+    ψ.numLeaves < φ.numLeaves := by have := h.numLeaves_eq; omega
+
+/-- Every elementary reduction removes one `black` leaf and one `white` leaf. -/
+theorem ElemStep.countColor_eq (col : LeafColor) {φ ψ : SuperLeafTree X} (h : ElemStep φ ψ) :
+    φ.countColor col = ψ.countColor col + 1 := by
+  have hpair : ∀ (x : X) (c : LeafColor) (a b : ℤ),
+      ((if c = col then 1 else 0) + if c.flip = col then 1 else 0) = 1 := by
+    intro _ c _ _; cases c <;> cases col <;> decide
+  induction h with
+  | cherry x c a => simpa using hpair x c a a
+  | lal φ₁ φ₂ x c a | ral φ₁ φ₂ x c a | ldl φ₁ φ₂ x c a | rdl φ₁ φ₂ x c a | dl1 φ₁ φ₂ x c a =>
+      have := hpair x c 0 0; simp only [SuperLeafTree.countColor_graft,
+        SuperLeafTree.countColor_twist, SuperLeafTree.countColor_single]; omega
+  | dl2 φ₁ φ₂ x y c cy a b | dl3 φ₁ φ₂ x y c cy a b =>
+      have := hpair x c 0 0; simp only [SuperLeafTree.countColor_graft,
+        SuperLeafTree.countColor_twist, SuperLeafTree.countColor_single]; omega
+  | dl4 φ₁ φ₂ x y₁ y₂ c cy₁ cy₂ a b d =>
+      have := hpair x c 0 0
+      simp only [SuperLeafTree.countColor_graft, SuperLeafTree.countColor_single]; omega
+  | graft_left _ _ ih | graft_right _ _ ih =>
+      simp only [SuperLeafTree.countColor_graft]; omega
+
+/-- Every elementary reduction preserves the shifted generator multiplicity `weightCount`. -/
+theorem ElemStep.weightCount_eq [DecidableEq X] (z : X) (k : ℤ) {φ ψ : SuperLeafTree X}
+    (h : ElemStep φ ψ) : φ.weightCount z k = ψ.weightCount z k := by
+  induction h generalizing k with
+  | cherry x c a =>
+      simp [SuperLeafTree.weightCount_single_add_flip]
+  | lal φ₁ φ₂ x c a | ral φ₁ φ₂ x c a =>
+      simp only [SuperLeafTree.weightCount_graft, SuperLeafTree.weightCount_twist]
+      have := SuperLeafTree.weightCount_single_add_flip z x c (k - 1 - 1 - 1) a; omega
+  | ldl φ₁ φ₂ x c a | rdl φ₁ φ₂ x c a =>
+      simp only [SuperLeafTree.weightCount_graft, SuperLeafTree.weightCount_twist,
+        SuperLeafTree.weightCount_single_shift]
+      have := SuperLeafTree.weightCount_single_add_flip z x c (k - 1 - 1 - 1) a; omega
+  | dl1 φ₁ φ₂ x c a =>
+      simp only [SuperLeafTree.weightCount_graft, SuperLeafTree.weightCount_twist]
+      have := SuperLeafTree.weightCount_single_add_flip z x c (k - 1 - 1) a; omega
+  | dl2 φ₁ φ₂ x y c cy a b | dl3 φ₁ φ₂ x y c cy a b =>
+      simp only [SuperLeafTree.weightCount_graft, SuperLeafTree.weightCount_twist,
+        SuperLeafTree.weightCount_single_shift]
+      have := SuperLeafTree.weightCount_single_add_flip z x c (k - 1 - 1 - 1) a; omega
+  | dl4 φ₁ φ₂ x y₁ y₂ c cy₁ cy₂ a b d =>
+      simp only [SuperLeafTree.weightCount_graft, SuperLeafTree.weightCount_single_shift]
+      have := SuperLeafTree.weightCount_single_add_flip z x c (k - 1 - 1 - 1) a; omega
+  | graft_left _ _ ih | graft_right _ _ ih =>
+      simp [ih (k - 1)]
+
+theorem ElemStep.twist {φ ψ : SuperLeafTree X} (h : ElemStep φ ψ) :
+    ElemStep φ.twist ψ.twist := by
+  induction h with
+  | cherry x c a => simpa using ElemStep.cherry x c (a + 1)
+  | lal φ₁ φ₂ x c a => simpa using ElemStep.lal φ₁.twist φ₂.twist x c (a + 1)
+  | ral φ₁ φ₂ x c a => simpa using ElemStep.ral φ₁.twist φ₂.twist x c (a + 1)
+  | ldl φ₁ φ₂ x c a => simpa [add_assoc] using ElemStep.ldl φ₁.twist φ₂.twist x c (a + 1)
+  | rdl φ₁ φ₂ x c a => simpa [add_assoc] using ElemStep.rdl φ₁.twist φ₂.twist x c (a + 1)
+  | dl1 φ₁ φ₂ x c a => simpa using ElemStep.dl1 φ₁.twist φ₂.twist x c (a + 1)
+  | dl2 φ₁ φ₂ x y c cy a b =>
+      simpa [add_assoc] using ElemStep.dl2 φ₁.twist φ₂.twist x y c cy (a + 1) (b + 1)
+  | dl3 φ₁ φ₂ x y c cy a b =>
+      simpa [add_assoc] using ElemStep.dl3 φ₁.twist φ₂.twist x y c cy (a + 1) (b + 1)
+  | dl4 φ₁ φ₂ x y₁ y₂ c cy₁ cy₂ a b d =>
+      simpa [add_assoc] using
+        ElemStep.dl4 φ₁.twist φ₂.twist x y₁ y₂ c cy₁ cy₂ (a + 1) (b + 1) (d + 1)
+  | graft_left ψ _ ih => simpa using ElemStep.graft_left ψ.twist ih
+  | graft_right φ _ ih => simpa using ElemStep.graft_right φ.twist ih
+
+theorem ElemStep.untwist {φ ψ : SuperLeafTree X} (h : ElemStep φ ψ) :
+    ElemStep φ.untwist ψ.untwist := by
+  have sub_add : ∀ z : ℤ, z - 1 + 1 = z := fun _ => by omega
+  have add_sub : ∀ z : ℤ, z + 1 - 1 = z := fun _ => by omega
+  induction h with
+  | cherry x c a => simpa using ElemStep.cherry x c (a - 1)
+  | lal φ₁ φ₂ x c a => simpa using ElemStep.lal φ₁.untwist φ₂.untwist x c (a - 1)
+  | ral φ₁ φ₂ x c a => simpa using ElemStep.ral φ₁.untwist φ₂.untwist x c (a - 1)
+  | ldl φ₁ φ₂ x c a => simpa [sub_add, add_sub] using ElemStep.ldl φ₁.untwist φ₂.untwist x c (a - 1)
+  | rdl φ₁ φ₂ x c a => simpa [sub_add, add_sub] using ElemStep.rdl φ₁.untwist φ₂.untwist x c (a - 1)
+  | dl1 φ₁ φ₂ x c a => simpa using ElemStep.dl1 φ₁.untwist φ₂.untwist x c (a - 1)
+  | dl2 φ₁ φ₂ x y c cy a b =>
+      simpa [sub_add, add_sub] using ElemStep.dl2 φ₁.untwist φ₂.untwist x y c cy (a - 1) (b - 1)
+  | dl3 φ₁ φ₂ x y c cy a b =>
+      simpa [sub_add, add_sub] using ElemStep.dl3 φ₁.untwist φ₂.untwist x y c cy (a - 1) (b - 1)
+  | dl4 φ₁ φ₂ x y₁ y₂ c cy₁ cy₂ a b d =>
+      simpa [sub_add, add_sub] using
+        ElemStep.dl4 φ₁.untwist φ₂.untwist x y₁ y₂ c cy₁ cy₂ (a - 1) (b - 1) (d - 1)
+  | graft_left ψ _ ih => simpa using ElemStep.graft_left ψ.untwist ih
+  | graft_right φ _ ih => simpa using ElemStep.graft_right φ.untwist ih
+
+theorem ElemStep.digamma {φ ψ : SuperLeafTree X} (h : ElemStep φ ψ) :
+    ElemStep φ.digamma ψ.digamma := by
+  induction h with
+  | cherry x c a => simpa using ElemStep.cherry x c a
+  | lal φ₁ φ₂ x c a =>
+      simpa using ElemStep.graft_right φ₂.digamma
+        (ElemStep.graft_left φ₁.digamma (ElemStep.cherry x c a))
+  | ral φ₁ φ₂ x c a =>
+      simpa using ElemStep.graft_left φ₁.digamma
+        (ElemStep.graft_left φ₂.digamma (ElemStep.cherry x c a))
+  | ldl φ₁ φ₂ x c a => simpa using ElemStep.rdl φ₂.digamma φ₁.digamma x c a
+  | rdl φ₁ φ₂ x c a => simpa using ElemStep.ldl φ₂.digamma φ₁.digamma x c a
+  | dl1 φ₁ φ₂ x c a => simpa using ElemStep.dl1 φ₂.digamma φ₁.digamma x c a
+  | dl2 φ₁ φ₂ x y c cy a b => simpa using ElemStep.dl3 φ₂.digamma φ₁.digamma x y c cy.flip a b
+  | dl3 φ₁ φ₂ x y c cy a b => simpa using ElemStep.dl2 φ₂.digamma φ₁.digamma x y c cy.flip a b
+  | dl4 φ₁ φ₂ x y₁ y₂ c cy₁ cy₂ a b d =>
+      simpa using ElemStep.dl4 φ₂.digamma φ₁.digamma x y₂ y₁ c cy₂.flip cy₁.flip a d b
+  | graft_left ψ _ ih => simpa using ElemStep.graft_right ψ.digamma ih
+  | graft_right φ _ ih => simpa using ElemStep.graft_left φ.digamma ih
+
+@[simp] theorem isReduced_unit : IsReduced (SuperLeafTree.unit : SuperLeafTree X) :=
+  isReduced_iff.mpr fun _ h => by have := h.numLeaves_eq; simp at this
+
+@[simp] theorem isReduced_single (x : X) (c : LeafColor) (w : ℤ) :
+    IsReduced (SuperLeafTree.single x c w) :=
+  isReduced_iff.mpr fun _ h => by have := h.numLeaves_eq; simp at this
+
+theorem isReduced_of_countColor_eq_zero {col : LeafColor} {φ : SuperLeafTree X}
+    (h0 : φ.countColor col = 0) : IsReduced φ :=
+  isReduced_iff.mpr fun _ h => by have := h.countColor_eq col; omega
+
+@[simp] theorem isReduced_twist_iff {φ : SuperLeafTree X} : IsReduced φ.twist ↔ IsReduced φ :=
+  ⟨fun h ⟨ψ, hs⟩ => h ⟨ψ.twist, hs.twist⟩,
+    fun h ⟨ψ, hs⟩ => h ⟨ψ.untwist, by simpa using hs.untwist⟩⟩
+
+@[simp] theorem isReduced_digamma_iff {φ : SuperLeafTree X} :
+    IsReduced φ.digamma ↔ IsReduced φ :=
+  ⟨fun h ⟨ψ, hs⟩ => h ⟨ψ.digamma, hs.digamma⟩,
+    fun h ⟨ψ, hs⟩ => h ⟨ψ.digamma, by simpa using hs.digamma⟩⟩
+
+/-- Termination of elementary reductions: every Super-Leaf weighted tree `φ` reduces via a
+finite sequence of elementary steps to a reduced tree `ψ`. -/
+theorem exists_reducesTo (φ : SuperLeafTree X) : ∃ ψ : SuperLeafTree X, ReducesTo φ ψ := by
+  classical
+  suffices h : ∀ n : ℕ, ∀ χ : SuperLeafTree X, χ.numLeaves ≤ n →
+      ∃ ψ : SuperLeafTree X, ReducesTo χ ψ from h φ.numLeaves φ le_rfl
+  intro n; induction n with
+  | zero =>
+      intro χ hχ
+      rcases (SuperLeafTree.numLeaves_eq_zero_iff (φ := χ)).mp (by omega) with rfl
+      exact ⟨.unit, Relation.ReflTransGen.refl, isReduced_unit⟩
+  | succ n ih =>
+      intro χ hχ
+      by_cases hred : IsReduced χ
+      · exact ⟨χ, Relation.ReflTransGen.refl, hred⟩
+      · rw [IsReduced, not_not] at hred
+        obtain ⟨χ', hstep⟩ := hred
+        have := hstep.numLeaves_lt
+        obtain ⟨ψ, hpath, hψ⟩ := ih χ' (by omega)
+        exact ⟨ψ, Relation.ReflTransGen.head hstep hpath, hψ⟩
+
+/-- Concrete verification of the two-step `DL4` followed by `DL1` reduction example on
+`SuperLeafTree X` (specializing to `X = Unit` for the `1`-generator example). -/
+theorem reducesTo_example_dl4_dl1 (x₁ x₂ x₃ x₄ : X) (a b c d : ℤ) :
+    ReducesTo
+      (.graft
+        (.graft (.single x₁ .black c) (.graft (.single x₂ .white b) (.single x₃ .black a)))
+        (.graft (.graft (.single x₃ .white a) (.single x₂ .black b)) (.single x₄ .black d)))
+      (.graft (.single x₁ .black (c + 1)) (.single x₄ .black (d + 1))) := by
+  have h₁ := ElemStep.dl4 (.single x₁ .black c) (.single x₄ .black d)
+    x₃ x₂ x₂ .black .white .black a b b
+  have h₂ := ElemStep.dl1 (.single x₁ .black c) (.single x₄ .black d) x₂ .white (b + 1)
+  exact ⟨Relation.ReflTransGen.head h₁ (Relation.ReflTransGen.single h₂),
+    isReduced_of_countColor_eq_zero (col := .white) (by simp)⟩
+
+end ReductionProperties
+
+/-! ### Section 2.1d: Raw-tree counterexamples motivating Hom-associative congruence -/
+
+/-- Source `5`-tree `((b_0 ∨ (w_5 ∨ b_5)) ∨ (w_6 ∨ b_0))` exhibiting overlapping `LAL` and
+`DL2` reductions on `OneGeneratorSLTree`. -/
+def confluenceCounterexampleSource : OneGeneratorSLTree :=
+  .graft
+    (.graft (.single () .black 0) (.graft (.single () .white 5) (.single () .black 5)))
+    (.graft (.single () .white 6) (.single () .black 0))
+
+/-- Result `b_1 ∨ (w_6 ∨ b_0)` of the `LAL` elementary reduction on
+`confluenceCounterexampleSource`. -/
+def confluenceCounterexampleLeft : OneGeneratorSLTree :=
+  .graft (.single () .black 1) (.graft (.single () .white 6) (.single () .black 0))
+
+/-- Result `(b_0 ∨ w_6) ∨ b_1` of the `DL2` elementary reduction on
+`confluenceCounterexampleSource`. -/
+def confluenceCounterexampleRight : OneGeneratorSLTree :=
+  .graft (.graft (.single () .black 0) (.single () .white 6)) (.single () .black 1)
+
+theorem elemStep_confluenceCounterexample_left :
+    ElemStep confluenceCounterexampleSource confluenceCounterexampleLeft :=
+  ElemStep.lal (.single () .black 0) (.graft (.single () .white 6) (.single () .black 0))
+    () .white 5
+
+theorem elemStep_confluenceCounterexample_right :
+    ElemStep confluenceCounterexampleSource confluenceCounterexampleRight :=
+  ElemStep.dl2 (.single () .black 0) (.single () .black 0) () () .black .white 5 5
+
+theorem isReduced_confluenceCounterexample_left :
+    IsReduced confluenceCounterexampleLeft := by
+  rw [isReduced_iff]; intro ψ hstep
+  have hn : 3 = ψ.numLeaves + 2 := hstep.numLeaves_eq
+  have hw : (2 : ℤ) = ψ.weightCount () 2 := hstep.weightCount_eq () 2
+  have hle := SuperLeafTree.weightCount_le_numLeaves () 2 ψ
+  omega
+
+theorem isReduced_confluenceCounterexample_right :
+    IsReduced confluenceCounterexampleRight := by
+  rw [isReduced_iff]; intro ψ hstep
+  have hn : 3 = ψ.numLeaves + 2 := hstep.numLeaves_eq
+  have hw : (2 : ℤ) = ψ.weightCount () 2 := hstep.weightCount_eq () 2
+  have hle := SuperLeafTree.weightCount_le_numLeaves () 2 ψ
+  omega
+
+theorem confluenceCounterexample_left_ne_right :
+    confluenceCounterexampleLeft ≠ confluenceCounterexampleRight := by decide
+
+theorem reducesTo_confluenceCounterexample_left :
+    ReducesTo confluenceCounterexampleSource confluenceCounterexampleLeft :=
+  ⟨Relation.ReflTransGen.single elemStep_confluenceCounterexample_left,
+    isReduced_confluenceCounterexample_left⟩
+
+theorem reducesTo_confluenceCounterexample_right :
+    ReducesTo confluenceCounterexampleSource confluenceCounterexampleRight :=
+  ⟨Relation.ReflTransGen.single elemStep_confluenceCounterexample_right,
+    isReduced_confluenceCounterexample_right⟩
+
+/-- Raw syntactic local confluence fails on `OneGeneratorSLTree`: there exist elementary
+reductions `φ → φ₁` and `φ → φ₂` with no common one-step reduct `φ₀`. -/
+theorem not_raw_local_confluence :
+    ∃ φ φ₁ φ₂ : OneGeneratorSLTree,
+      ElemStep φ φ₁ ∧ ElemStep φ φ₂ ∧ ¬ ∃ φ₀, ElemStep φ₁ φ₀ ∧ ElemStep φ₂ φ₀ :=
+  ⟨confluenceCounterexampleSource, confluenceCounterexampleLeft, confluenceCounterexampleRight,
+    elemStep_confluenceCounterexample_left, elemStep_confluenceCounterexample_right,
+    fun ⟨φ₀, h₁, _⟩ => isReduced_iff.mp isReduced_confluenceCounterexample_left φ₀ h₁⟩
+
+/-- Uniqueness of raw reduced Super-Leaf weighted trees fails on `OneGeneratorSLTree`: a single
+tree reduces to two distinct reduced trees `φ₁ ≠ φ₂` (related by Hom-associativity). -/
+theorem not_raw_unique_reduced_form :
+    ∃ φ ψ₁ ψ₂ : OneGeneratorSLTree, ReducesTo φ ψ₁ ∧ ReducesTo φ ψ₂ ∧ ψ₁ ≠ ψ₂ :=
+  ⟨confluenceCounterexampleSource, confluenceCounterexampleLeft, confluenceCounterexampleRight,
+    reducesTo_confluenceCounterexample_left, reducesTo_confluenceCounterexample_right,
+    confluenceCounterexample_left_ne_right⟩
+
+/-- Single positive generator `b_0` witnessing failure of Hom-associativity on raw reduced trees
+without quotienting by Hom-associativity. -/
+def homAssocCounterexampleGen : OneGeneratorSLTree := SuperLeafTree.genPos ()
+
+theorem isReduced_homAssocCounterexampleGen : IsReduced homAssocCounterexampleGen :=
+  isReduced_single () .black 0
+
+theorem isReduced_homAssocCounterexample_lhs :
+    IsReduced
+      (homAssocCounterexampleGen.twist.graft
+        (homAssocCounterexampleGen.graft homAssocCounterexampleGen)) :=
+  isReduced_of_countColor_eq_zero (col := .white) rfl
+
+theorem isReduced_homAssocCounterexample_rhs :
+    IsReduced
+      ((homAssocCounterexampleGen.graft homAssocCounterexampleGen).graft
+        homAssocCounterexampleGen.twist) :=
+  isReduced_of_countColor_eq_zero (col := .white) rfl
+
+/-- On raw reduced trees, `α(b_0) ∨ (b_0 ∨ b_0)` and `(b_0 ∨ b_0) ∨ α(b_0)` are both already
+reduced yet syntactically distinct. -/
+theorem homAssocCounterexample_lhs_ne_rhs :
+    homAssocCounterexampleGen.twist.graft
+      (homAssocCounterexampleGen.graft homAssocCounterexampleGen) ≠
+    (homAssocCounterexampleGen.graft homAssocCounterexampleGen).graft
+      homAssocCounterexampleGen.twist := by decide
+
+end Papers.arxiv_2101_03333

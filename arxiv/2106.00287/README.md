@@ -1,0 +1,47 @@
+# Junta Distance Approximation with Sub-Exponential Queries
+
+Lean 4 (`v4.36.0`) formalization of *"Junta Distance Approximation with Sub-Exponential Queries"* by Vishnu Iyer, Avishay Tal, and Michael Whitmeyer (`arXiv:2106.00287v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Source & Attribution
+
+- **Title**: *Junta Distance Approximation with Sub-Exponential Queries*
+- **Author(s)**: Vishnu Iyer, Avishay Tal, Michael Whitmeyer
+- **Copyright**: Copyright © 2021 Vishnu Iyer, Avishay Tal, Michael Whitmeyer (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2106.00287 (`arXiv:2106.00287v1`)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Module & Theorem Map
+
+| Module | Paper Section / Result | Main Declarations (`namespace Papers.arxiv_2106_00287`) |
+| :--- | :--- | :--- |
+| `PaperLib/Combinatorics/BooleanFunction/NormalizedInfluence.lean` | Reusable Boolean analysis (§2, §4.3, §5.1) | `PaperLib.BooleanFunction.normalizedInfluence`, `lowDegreeNormalizedInfluence`, `setNormalizedInfluence`, `lowDegreeSetNormalizedInfluence`, `subsetProjection`, `expect_mul_signVal_signRound_subsetProjection` |
+| `Defs.lean` | §1–§2, §4.1 Definitions | `juntas`, `juntasOn`, `juntasSub`, `distToClass`, `corrWithClass`, `QueryAlg`, `IsPropertyTester`, `IsTolerantJuntaTester` (Def. 1.1), `IsRandomizedBoundedAlg` (Def. 2.10), `IsCoordOracle` (Def. 4.1), `IsApproxCoordOracle` (Def. 4.2) |
+| `NormalizedInfluenceBound.lean` | §4.3, §5.1, §5.3 | `lambdaCoord`, `theorem_ninf_ub_lb` (**Thm. 4.11**), `lambdaSet`, `theorem_ninf_ub_lb_set` (**Thm. 5.1**) |
+| `Prelims.lean` | §2 Preliminaries | `fact_chernoff_abs` / `fact_chernoff_lower` / `fact_chernoff_upper` (Fact 2.1), `fact_parseval` (Fact 2.3), `claim_maximum_correlation_junta` (Claim 2.7), `fact_noise_op_l1_norm` (Fact 2.8), `claim_estimate_fourier_bool` (Claim 2.9), `claim_estimate_fourier_bounded` (Claim 2.11) |
+| `LocalCorrection.lean` | §4.1 Local Correction | `lemma_localcorrect` (Lem. 4.4), `corollary_localcorrect` (Cor. 4.5), `claim_improved_junta_corr` (Claim 4.6), `OracleDesc`, `runDesc_spec` |
+| `DictatorIsolation.lean` | §4.1 Constructive Oracles | `sampleRawCand_hit_prob`, `testRawCandidate_spec` (BLR + parity test), `sameCoordTest_spec` |
+| `CoordOracles.lean` | §4.1 Corollaries 4.3 & 4.7 | `getApproxOracles`, `getOracles_params_poly_bound`, `corollary_get_oracles` (**Cor. 4.3**), `simulateExactOracles_spec`, `corollary_approximate_to_exact_oracles` (**Cor. 4.7**) |
+| `ImplicitJunta.lean` | §4.2 Implicit Junta Access | `algSampling` (Alg. 1), `theorem_sampling_complexity` (**Thm. 4.8**), `theorem_sampling_uniform` (**Thm. 4.9**), `theorem_implicit_junta_access` (**Thm. 4.10**) |
+| `LambdaEstimate.lean` | §4.3 & §5.1 Estimators | `algLambdaEstimate` (Alg. 2), `lemma_lambda_i_correctness` (**Lem. 4.12**), `algLambdaEstimateSet` (Alg. 4), `lemma_lambda_U_correctness` (**Lem. 5.2**) |
+| `OracleReduction.lean` | §4.4 Oracle Pruning | `lemma_small_mass_loss_okay` (Lem. 4.15), `algReduceOracles` (Alg. 3), `claim_Sprime_correctness` (Claim 4.14), `lemma_dmn_improvement_correctness` (**Lem. 4.13**) |
+| `ImprovedDMN.lean` | §1.1 & §4.4 Relaxed Testing | `theorem_improved_dmn_corr` (**Thm. 4.16 / Thm. 1.4 restated**), `theorem_improved_dmn` (**Thm. 1.4**), `theorem_improved_dmn_intro_tester` (**Thm. 1.3**), `improved_dmn_nonvacuous` |
+| `PhaseOneBranching.lean` | §5.1 Phase-One Branching | `algPhaseOneBranch` (Alg. 5), `claim_prob_of_sample` (Claim 5.4), `lemma_phase_one_correctness` (**Lem. 5.3**) |
+| `PhaseTwoNoise.lean` | §5.1–§5.2 & App. A Claims | `phase_one_single_z_counterexample`, `claim_phase_one_query_complexity` (Claim 5.5), `claim_phase_one_mass_query_complexity` (Claim A.1), `claim_cor_noise_to_cor_noise_low_deg` (Claim 5.6), `claim_cor_to_cor_noise` (Claim 5.7), `claim_cor_to_cor_noise_literal_rho_counterexample` |
+| `PhaseTwoLowLevels.lean` | §5.2 Phase-Two Estimation | `algLowDegRound_spec`, `algPhaseTwo`, `lemma_phase_two_correctness` (**Lem. 5.8**) |
+| `PhaseTwoComplexity.lean` | §5.2 Sub-Exponential Bounds | `listMapM`, `phaseTwoCoreQueryBound_le_exp`, `phaseTwoQueryBound_le_exp`, `pruneQueryBound_le_exp`, `branchCount_le_exp`, `simBoostProduct_le_exp` |
+| `SubexpJuntaTester.lean` | §1.1 & §5.2 Main Theorem | `algSubexpJuntaDist`, `theorem_main_result` & `subexpJuntaQueryBound_le_exp` (**Thm. 1.2 / Thm. 5.9**), `corollary_main_tolerant_junta_tester` (Cor. to Thm. 1.2), `subexp_tolerant_junta_tester_nonvacuous` |
+| `PhaseTwoMass.lean` | §5.2 & App. A Phase-Two Mass | `maxSubsetFourierMass`, `subsetFourierMass_eq_expect_restrictOn`, `algPhaseTwoMass`, `phaseTwoMassQueryBound_le_exp`, `lemma_phase_two_mass_correctness` |
+| `MaxFourierMass.lean` | §5.2 & App. A Fourier Mass | `algSubexpMaxMass`, `theorem_main_result_mass` & `subexpMaxMassQueryBound_le_exp` (**Thm. 5.10**), `subexp_max_mass_nonvacuous` |
+
+## Upstream Reuse
+
+The formalization builds directly on:
+- **`Cslib` & `CslibFrontier`**: `Cslib.Algorithms.Lean.TimeM` / `ProbOracleComp` (`IsCostBounded`, `evalWith`, `sumHandler`, `unifOracle`, `sampleUniform`, `replicateFin`), `CslibFrontier.Foundations.BooleanAnalysis` (`fourierCoeff`, `chi`, `parseval`, `lowDegreePart`, `lowDegreeInfluence`, `DependsOn`, `noiseOp`), and `CslibFrontier.Probability.PMF` (`pi_abs_sum_div_sub_sum_mul_ge_le`, `uniformOfFinset`, `toOuterMeasure`).
+- **`PaperLib`**: `PaperLib.Combinatorics.BooleanFunction.NormalizedInfluence` (textbook coordinate and subset normalized influences, subset Fourier projection $f^{\subseteq T}$, optimal junta rounding, and variance/Parseval identities).
+
+## Formalization Notes
+
+1. **Claim 5.7 Noise Parameter (`main-no-comments.tex:1279`, `arXiv:2106.00287v1`)**: Line 1248 defines the Phase-Two noise attenuation rate as $\rho = 1 - \sqrt{\varepsilon / k}$ (used throughout Claim 5.6 and the proof of Claim 5.7 on lines 1297–1305, where $(1 - \rho^{|S|})^2 \le |S|^2 (1 - \rho)^2 \le (\sqrt{\varepsilon k} \cdot \sqrt{\varepsilon / k})^2 = \varepsilon^2$), whereas the display statement of Claim 5.7 on line 1279 writes the inverted ratio $\rho = 1 - \sqrt{k / \varepsilon}$. When $k > \varepsilon$ (for instance $k = 16, \varepsilon = 1/4, B = \emptyset, U = \{0\}, f = \mathrm{Dict}_0$), the literal expression $1 - \sqrt{k / \varepsilon} = -7$ yields $|\mathbb{E}_z[\mathrm{corr}(T_{-7} f, \mathcal{J}_U)] - \mathbb{E}_z[\mathrm{corr}(f, \mathcal{J}_U)]| = 6 > 1.2\varepsilon = 3/10$, as verified in `Papers.arxiv_2106_00287.claim_cor_to_cor_noise_literal_rho_counterexample`. Using the intended rate `phaseTwoNoise k ε = 1 - Real.sqrt (ε / k)` from line 1248 yields Claim 5.7 (`Papers.arxiv_2106_00287.claim_cor_to_cor_noise`) and Lemma 5.8 (`Papers.arxiv_2106_00287.lemma_phase_two_correctness`) with the stated $1.2\varepsilon$ and $3.2\varepsilon$ bounds. Similarly, in the proof of Theorem 5.9 (`main-no-comments.tex:1395`), the prose converts correlation to distance via $(1 + \mathrm{corr})/2$ instead of $(1 - \mathrm{corr})/2$; `Papers.arxiv_2106_00287.algSubexpJuntaDist` uses `(1 - c) / 2` matching the Section 2.2 prose (`Papers.arxiv_2106_00287.distToClass_eq_of_nonempty`).
+2. **Independent Per-Branch Restriction Draws in Algorithm 5 (`main-no-comments.tex:1099-1106,1181`, `arXiv:2106.00287v1`)**: In Algorithm 5, lines 1099–1106 write a single restriction draw $z$ per tree node outside the $r$-fold subset-sampling loop, whereas the proof of Lemma 5.3 on line 1181 bounds the probability that none of the $r$ draws lands in $T \setminus B$ via $(1 - \varepsilon^2 / 40)^r \le 1/10$ using Claim 5.4's unconditional marginal hit probability over $(z, M)$ jointly. If a single $z$ is shared across all $r$ draws at a node, a function whose post-restriction mass above $\kappa$ inside $T \setminus B$ is supported on half of the restrictions $z \in \{\pm 1\}^B$ (and vanishes on the other half, where mass lives outside $T$) caps the per-node hit probability at $1/2 < 9/10$ for every $r \in \mathbb{N}$, as verified on `Fin 6 → Bool` (`k = 4, \varepsilon = 1/2, \kappa = 2`) in `Papers.arxiv_2106_00287.phase_one_single_z_counterexample`. Drawing an independent pair $(z_j, M_j)$ on each of the $r$ branches (`Papers.arxiv_2106_00287.algPhaseOneSingleSample` / `Papers.arxiv_2106_00287.algPhaseOneBranch`) realizes the exact independence used on line 1181 (`Papers.arxiv_2106_00287.lemma_phase_one_correctness`) with the same $2^{\tilde{O}(\sqrt{k/\varepsilon})}$ query complexity (`Papers.arxiv_2106_00287.claim_phase_one_query_complexity`). In Phase 2 (`main-no-comments.tex:1331`), `Papers.arxiv_2106_00287.algPhaseTwo` sets the restriction sample size `t_z` with a union bound over the $\le \binom{m}{\le k}$ candidate supersets $U \supseteq B$ of size $\le k$, adding $O(k \log(k/\varepsilon)/\varepsilon^2)$ samples that remain absorbed in $\log(1/\delta) \cdot 2^{\tilde{O}(\sqrt{k/\varepsilon})}$ (`Papers.arxiv_2106_00287.phaseTwoQueryBound_le_exp`).

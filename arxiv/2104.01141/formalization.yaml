@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2104.01141"
+  description: "Lean 4 formalization of \"Multilevel Iteration Method for Binary Stochastic Transport Problems\" (arXiv:2104.01141)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Multilevel Iteration Method for Binary Stochastic Transport Problems"
+    authors:
+      - "Dmitriy Y. Anistratov"
+    id: "https://arxiv.org/abs/2104.01141"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2104.01141"
+    source_category: "arxiv"
+    arxiv: "2104.01141"
+    arxiv_version: "v1"
+    submitted_date: "2021-04-02"
+    updated_date: "2026-03-18"
+    venue: "Proceedings of The International Conference on Mathematics and Computational Methods Applied to Nuclear Science and Engineering (M&C 2021), 358-367 (2021)"
+    note: "source_tarball_sha256=d6327d36a062c3c15a7babf9ae01fa4a30f821c1d98294a78c51550276c4ee2a"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+    - "physics.comp-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

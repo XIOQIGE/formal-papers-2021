@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2103.02356"
+  description: "Lean 4 formalization of \"Riemannian thresholding methods for row-sparse and low-rank matrix recovery\" (arXiv:2103.02356)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Riemannian thresholding methods for row-sparse and low-rank matrix recovery"
+    authors:
+      - "Henrik Eisenmann"
+      - "Felix Krahmer"
+      - "Max Pfeffer"
+      - "André Uschmajew"
+    id: "https://arxiv.org/abs/2103.02356"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2103.02356"
+    source_category: "arxiv"
+    arxiv: "2103.02356"
+    arxiv_version: "v2"
+    submitted_date: "2021-03-03"
+    updated_date: "2022-09-30"
+    note: "source_tarball_sha256=784f177603542766e88156631561b3678c5ff6681a17995bbb5dda72bd0805b0"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.NA"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "All statements are formalized faithfully; minor implicit preconditions (Corollary 2.5 division guard and closed-ball boundary) and proof-level typography notes are documented in README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

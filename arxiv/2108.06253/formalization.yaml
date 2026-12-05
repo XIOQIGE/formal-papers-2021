@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2108.06253"
+  description: "Lean 4 formalization of \"The Typical Approximate Structure of Sets with Bounded Sumset\" (arxiv:2108.06253)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Typical Approximate Structure of Sets with Bounded Sumset"
+    authors:
+      - "Marcelo Campos"
+      - "Matthew Coulson"
+      - "Oriol Serra"
+      - "Maximilian Wötzel"
+    id: "arxiv:2108.06253"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2108.06253"
+    source_category: "arxiv"
+    arxiv: "2108.06253"
+    arxiv_version: "v1"
+    submitted_date: "2021-08"
+    doi: "10.1137/22m1511801"
+    venue: "SIAM Journal on Discrete Mathematics"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

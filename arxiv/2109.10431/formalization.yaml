@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2109.10431"
+  description: "Lean 4 formalization of \"Fairness without Imputation: A Decision Tree Approach for Fair Prediction with Missing Values\" (arXiv:2109.10431)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Fairness without Imputation: A Decision Tree Approach for Fair Prediction with Missing Values"
+    authors:
+      - "Haewon Jeong"
+      - "Hao Wang"
+      - "Flavio P. Calmon"
+    id: "https://arxiv.org/abs/2109.10431"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2109.10431"
+    source_category: "arxiv"
+    arxiv: "2109.10431"
+    arxiv_version: "v1"
+    submitted_date: "2021-09-21"
+    updated_date: "2022-04-13"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "cs.CY"
+    - "cs.IT"
+    - "math.IT"
+    - "stat.ML"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
