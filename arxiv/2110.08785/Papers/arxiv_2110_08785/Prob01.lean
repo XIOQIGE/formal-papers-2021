@@ -68,12 +68,14 @@ noncomputable def probOneStates (M : MDP S) (G : Finset S) (opt : OptDir) : Fins
 theorem mem_probZeroStates_iff (M : MDP S) (G : Finset S) (opt : OptDir) (s : S) :
     s ∈ M.probZeroStates G opt ↔ M.optReachProb G opt s = 0 := by
   classical
-  simp [probZeroStates]
+  change s ∈ Finset.univ.filter (fun u => M.optReachProb G opt u = 0) ↔ M.optReachProb G opt s = 0
+  simp
 
 theorem mem_probOneStates_iff (M : MDP S) (G : Finset S) (opt : OptDir) (s : S) :
     s ∈ M.probOneStates G opt ↔ M.optReachProb G opt s = 1 := by
   classical
-  simp [probOneStates]
+  change s ∈ Finset.univ.filter (fun u => M.optReachProb G opt u = 1) ↔ M.optReachProb G opt s = 1
+  simp
 
 theorem subset_probOneStates (M : MDP S) (G : Finset S) (opt : OptDir) :
     G ⊆ M.probOneStates G opt := fun s hs =>
@@ -98,7 +100,7 @@ theorem noNonTrivialEC_iff [DecidableEq S] (M : MDP S) (G : Finset S) :
       ∀ E : M.EndComponent,
         ¬Disjoint E.states (M.probZeroStates G .max ∪ M.probOneStates G .max) := by
   classical
-  unfold NoNonTrivialEC
+  let _ := M.init; unfold NoNonTrivialEC
   convert Iff.rfl
 
 /-- Any nonempty finite set `D` with a closed transition selection contains an end component. -/

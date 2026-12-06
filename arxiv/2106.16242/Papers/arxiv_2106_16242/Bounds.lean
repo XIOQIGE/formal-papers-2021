@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: José Arbelo, Ashley Armbruster, Jieqi Di,
-   Nicholas Hanson, Nathan Shank, "On proportional network connectivity", arXiv:2106.16242 (v1),
+   Adapted (AI-generated Lean 4 formalization) from: Ashley Armbruster, Jieqi Di,
+   Nicholas Hanson, Nathan Shank, "On proportional network connectivity", arXiv:2106.16242 (v2),
    https://arxiv.org/abs/2106.16242. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,9 +14,6 @@ public import PaperLib.Combinatorics.ExtremalGraphTheory.BipartiteSubgraph
 public import PaperLib.Combinatorics.ExtremalGraphTheory.BipartiteSubgraphBounds
 public import Mathlib.Analysis.Real.Sqrt
 public import Papers.arxiv_2106_16242.Defs
-public import Papers.arxiv_2106_16242.GeneralClasses
-public import Papers.arxiv_2106_16242.MaxExtremal
-public import Papers.arxiv_2106_16242.MinExtremal
 
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Data.Finset.Card
@@ -24,12 +21,15 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Zify
+import Papers.arxiv_2106_16242.GeneralClasses
+import Papers.arxiv_2106_16242.MaxExtremal
+import Papers.arxiv_2106_16242.MinExtremal
 
 /-!
 # Extremal Bounds, Component Conjecture, and Half-Proportion Upper Bounds
 
-Formalizes Section 4.3.3 of José Arbelo, Ashley Armbruster, Jieqi Di, Nicholas Hanson, and
-Nathan Shank, *On proportional network connectivity* (`arXiv:2106.16242v1`), covering:
+Formalizes Section 4.3.3 of Ashley Armbruster, Jieqi Di, Nicholas Hanson, and Nathan Shank,
+*On proportional network connectivity* (`arXiv:2106.16242v2`), covering:
 
 1. The path-graph lower bound for `coeMax` (with its edge-count domain condition `n - 1 ≤ m`).
 2. `ComponentConjecture` (the balanced $k$-partition component conjecture for $r = 1 / k$) and its
@@ -53,6 +53,8 @@ Nathan Shank, *On proportional network connectivity* (`arXiv:2106.16242v1`), cov
   `Papers.arxiv_2106_16242.componentConjecture_iff`,
   `Papers.arxiv_2106_16242.componentConjecture_two_iff`,
   `Papers.arxiv_2106_16242.StrictComponentConjecture`,
+  `Papers.arxiv_2106_16242.strictComponentConjecture_def`,
+  `Papers.arxiv_2106_16242.strictComponentConjecture_iff`,
   `Papers.arxiv_2106_16242.not_strictComponentConjecture_four_zero`.
 - **Bipartite subgraph function bounds**:
   `Papers.arxiv_2106_16242.bipartiteFunction_bounds`.
@@ -66,30 +68,30 @@ Nathan Shank, *On proportional network connectivity* (`arXiv:2106.16242v1`), cov
 
 ## Source correspondence
 
-- `NetworkConnectivity.tex` (`arXiv:2106.16242v1`),
-  Section 4.3.3 (lines 545–663).
+- `NetworkConnectivity.tex` (`arXiv:2106.16242v2`),
+  Section 4.3.3 (lines 544–662).
 
 ## Formalization Notes
 
-- On line 547, the lower bound
+- On line 546, the lower bound
   $CO_e^{r^+}(G(n, m)) \ge \lfloor (n - 1) / \lfloor rn \rfloor \rfloor$
   omits the domain requirement $n - 1 \le m$ needed for $P_n$ to embed in some graph in
   $G(n, m)$; `coeMax_ge_coe_pathGraph_counterexample` refutes the unconstrained lower bound at
   $n = 4, m = 0, r = 1 / 2$, and `coeMax_ge_coe_pathGraph` proves it under $n - 1 \le m$.
-- In Conjecture `\ref{componentconjecture}` (lines 551–555), the literal connected-component
+- In Conjecture 4.12 (lines 550–554), the literal connected-component
   reading fails when $m$ is too small (witnessed by `not_strictComponentConjecture_four_zero` at
-  $n = 4, m = 0, k = 2$), whereas the balanced-partition reading from line 555 (`n = 2` for
+  $n = 4, m = 0, k = 2$), whereas the balanced-partition reading from line 554 (`n = 2` for
   $k = 2$) yields `ComponentConjecture` and `componentConjecture_two_iff`.
-- In the heuristic proof outline (lines 589–608) for the $r = 1 / 2$ upper bound, line 602 asserts
-  $CO_e^{1/2}(G) \le n^2 / 4 - b(\overline{G})$ and line 605 simplifies
+- In the heuristic proof outline (lines 588–607) for the $r = 1 / 2$ upper bound, line 601 asserts
+  $CO_e^{1/2}(G) \le n^2 / 4 - b(\overline{G})$ and line 604 simplifies
   $n^2 / 4 - (\overline{m} + n / 3) / 2$ to $m / 2 + 7n / 12$ (instead of $m / 2 + n / 12$).
-  `coe_half_gt_quarter_sq_sub_maxCutSize_compl` refutes line 602 on $K_2 \sqcup K_4$ ($n = 6$),
+  `coe_half_gt_quarter_sq_sub_maxCutSize_compl` refutes line 601 on $K_2 \sqcup K_4$ ($n = 6$),
   `completeGraph_four_exceeds_one_twelfth` shows $K_4$ exceeds $m / 2 + n / 12$, while
   `coeMax_half_le_quarter` and `coeMax_half_le_seven_twelfths` unconditionally prove the stated
   conjecture via balanced-bisection averaging.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_16242
 
@@ -157,12 +159,12 @@ theorem coeMax_ge_coe_pathGraph_counterexample :
   · exact coeMax_eq_zero_of_lt_floor (by norm_num) (by rw [hk]; omega) (by rw [hk]; omega)
   · rw [hk']
 
-/-! ### 2. Component-Partition Conjecture (Conjecture `componentconjecture`) -/
+/-! ### 2. Component-Partition Conjecture (Conjecture 4.12) -/
 
 /-- Balanced $k$-partition formulation of the component-partition conjecture: there exists an
 extremal graph `G ∈ GraphClass n m` and a minimum edge disconnecting set `E'` at proportion `1 / k`
 whose surviving edges respect a balanced `k`-partition of `Fin n` into parts of size `n / k`. -/
-def ComponentConjecture (k n m : ℕ) : Prop :=
+@[expose] def ComponentConjecture (k n m : ℕ) : Prop :=
   ∃ G ∈ GraphClass n m, ∃ E' : Finset (Sym2 (Fin n)),
     IsEdgeDisconnectingSet (1 / (k : ℝ)) G E' ∧
       E'.card = coe (1 / (k : ℝ)) G ∧
@@ -382,13 +384,36 @@ theorem componentConjecture_two_iff {n m : ℕ} (hn : Even n) :
 
 /-- Strict literal connected-component reading of the component-partition conjecture requiring
 every connected component of the optimal failure state to have order exactly `n / k`. -/
-def StrictComponentConjecture (k n m : ℕ) : Prop :=
+@[expose] def StrictComponentConjecture (k n m : ℕ) : Prop :=
   ∃ G ∈ GraphClass n m, ∃ E' : Finset (Sym2 (Fin n)),
     IsEdgeDisconnectingSet (1 / (k : ℝ)) G E' ∧
       E'.card = coe (1 / (k : ℝ)) G ∧
       coe (1 / (k : ℝ)) G = coeMax (1 / (k : ℝ)) n m ∧
       ∀ C : (G.deleteEdges (E' : Set (Sym2 (Fin n)))).ConnectedComponent,
         Nat.card C.supp = n / k
+
+/-- Definitional expansion of `StrictComponentConjecture`. -/
+lemma strictComponentConjecture_def (k n m : ℕ) :
+    StrictComponentConjecture k n m =
+      (∃ G ∈ GraphClass n m, ∃ E' : Finset (Sym2 (Fin n)),
+        IsEdgeDisconnectingSet (1 / (k : ℝ)) G E' ∧
+          E'.card = coe (1 / (k : ℝ)) G ∧
+          coe (1 / (k : ℝ)) G = coeMax (1 / (k : ℝ)) n m ∧
+          ∀ C : (G.deleteEdges (E' : Set (Sym2 (Fin n)))).ConnectedComponent,
+            Nat.card C.supp = n / k) :=
+  rfl
+
+/-- Logical characterization of `StrictComponentConjecture`. -/
+@[simp, grind =]
+theorem strictComponentConjecture_iff (k n m : ℕ) :
+    StrictComponentConjecture k n m ↔
+      ∃ G ∈ GraphClass n m, ∃ E' : Finset (Sym2 (Fin n)),
+        IsEdgeDisconnectingSet (1 / (k : ℝ)) G E' ∧
+          E'.card = coe (1 / (k : ℝ)) G ∧
+          coe (1 / (k : ℝ)) G = coeMax (1 / (k : ℝ)) n m ∧
+          ∀ C : (G.deleteEdges (E' : Set (Sym2 (Fin n)))).ConnectedComponent,
+            Nat.card C.supp = n / k :=
+  Iff.rfl
 
 /-- Counterexample showing `StrictComponentConjecture` fails when `m` is too small (`n = 4, m = 0,
 k = 2`), since every graph in `GraphClass 4 0` is edgeless and has only singleton components. -/
@@ -412,7 +437,7 @@ theorem not_strictComponentConjecture_four_zero : ¬StrictComponentConjecture 2 
   rw [hsupp, Set.ncard_singleton] at hC
   omega
 
-/-! ### 3. Bipartite Subgraph Function Bounds (Theorem `bipartitefunction`) -/
+/-! ### 3. Bipartite Subgraph Function Bounds (Theorem 4.14) -/
 
 /-- The bipartite subgraph bounds of Edwards (1973) and Erdős–Gyárfás–Kohayakawa (1997)
 for `GraphClass n m`, instantiated from

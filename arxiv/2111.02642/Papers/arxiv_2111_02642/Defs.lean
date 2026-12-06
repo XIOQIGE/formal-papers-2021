@@ -116,11 +116,15 @@ $u_{\mathrm{O}} u_{\mathrm{I}} = 0$. -/
 
 /-- The indoor SIC indicator weight belongs to $\{0, 1\}$. -/
 @[simp] theorem uI_mem_zero_one (order : SicOrder) : order.uI = 0 ∨ order.uI = 1 := by
-  cases order <;> simp
+  cases order
+  · exact Or.inr rfl
+  · exact Or.inl rfl
 
 /-- The outdoor SIC indicator weight belongs to $\{0, 1\}$. -/
 @[simp] theorem uO_mem_zero_one (order : SicOrder) : order.uO = 0 ∨ order.uO = 1 := by
-  cases order <;> simp
+  cases order
+  · exact Or.inl rfl
+  · exact Or.inr rfl
 
 /-- Swapping the SIC decoding order twice returns the original order. -/
 @[simp] theorem swap_swap (order : SicOrder) : order.swap.swap = order := by

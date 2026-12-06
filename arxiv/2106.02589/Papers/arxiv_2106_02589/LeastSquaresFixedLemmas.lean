@@ -25,13 +25,13 @@ Formalization of Lemma 1 (IVW optimality), Lemma 4 (fixed-dimension asymptotic v
 and Lemma 5 (two-cluster closed forms) from Section 2.2 and Appendices A.1 and A.4 of
 `arXiv:2106.02589`:
 
-1. **Lemma 1 (`lemma:inv_variance_weighting`)**: exact quadratic excess identity
+1. **Lemma 1 (`main.tex:203--211`)**: exact quadratic excess identity
    `∑ t, w t ^ 2 * σSq t - (∑ t, (σSq t)⁻¹)⁻¹ = ∑ t, σSq t * (w t - wOpt t) ^ 2`
    and unique optimality of `ivwWeight` for `olsEnsemblePrediction`.
-2. **Lemma 4 (`lemma: randomness`)**: convergence in probability of `ensembleAvgCondVar / lemma4D1`
+2. **Lemma 4 (`main.tex:600--620`)**: convergence in probability of `ensembleAvgCondVar / lemma4D1`
    and `mergedAvgCondVar / lemma4D2` to `1`, together with
    `lemma4_conditional_xStar_counterexample` showing failure without averaging over `x_*`.
-3. **Lemma 5 (`lemma: twoclusters`)**: closed-form `K = 2` expressions `twoClusterS1` and
+3. **Lemma 5 (`main.tex:672--688`)**: closed-form `K = 2` expressions `twoClusterS1` and
    `twoClusterS2Repaired` (via two applications of Sherman--Morrison `Matrix.inv_add_vecMulVec`),
    convergence in probability of `ensembleAvgCondVar / twoClusterS1` and
    `mergedAvgCondVar / twoClusterS2Repaired`, and `lemma5_paper_s2_counterexample` exhibiting the
@@ -40,9 +40,8 @@ and Lemma 5 (two-cluster closed forms) from Section 2.2 and Appendices A.1 and A
 ## Source correspondence
 
 * `main.tex` (`arXiv:2106.02589`):
-  - Section 2.2 & Appendix A.1 (``, lines 203--211, 440--463)
-  - Section 2.2 & Appendix A.4 (``, lines 600--667;
-    ``, lines 672--782)
+  - Section 2.2 & Appendix A.1 (Lemma 1, lines 203--211, 440--463)
+  - Section 2.2 & Appendix A.4 (Lemma 4, lines 600--667; Lemma 5, lines 672--782)
 -/
 
 public section
@@ -97,7 +96,7 @@ theorem ivwWeight_quadratic_eq {K : ℕ} (hK : 0 < K) {σSq w : Fin K → ℝ}
   field_simp [hS.ne']
   ring
 
-/-- **Lemma 1 (`lemma:inv_variance_weighting`)**: inverse-variance weighting uniquely minimizes
+/-- **Lemma 1 (`main.tex:203--211`)**: inverse-variance weighting uniquely minimizes
 `∑ t, w t ^ 2 * σSq t` subject to `∑ t, w t = 1`. -/
 theorem ivwWeight_optimal {K : ℕ} (hK : 0 < K) {σSq w : Fin K → ℝ}
     (hσ : ∀ t, 0 < σSq t) (hw : ∑ t : Fin K, w t = 1) :
@@ -153,6 +152,7 @@ theorem olsEnsemblePrediction_ivw_variance_eq {Ω : Type*} [MeasurableSpace Ω] 
     change (S⁻¹ * (clusterCondVar (X t) xStar)⁻¹) ^ 2 * (σSq * clusterCondVar (X t) xStar) = _
     field_simp [hne]
   simp_rw [← clusterCondVar_def, hterm, ← Finset.mul_sum]
+  rw [ensembleOptCondVar_def]
   change σSq * S⁻¹ ^ 2 * S = σSq * S⁻¹
   rw [sq, mul_assoc, mul_assoc, inv_mul_cancel₀ hS.ne', mul_one]
 
@@ -322,6 +322,7 @@ theorem trace_inv_one_add_vecMulVec {p : ℕ} (u : Fin p → ℝ) :
   ring
 
 /-- Product measure of `p` independent unit-variance real Gaussians centered at `μ`. -/
+@[nolint defsWithUnderscore]
 def gaussianProd (p : ℕ) (μ : Fin p → ℝ) : Measure (Fin p → ℝ) :=
   Measure.pi fun j ↦ gaussianReal (μ j) 1
 
@@ -334,14 +335,21 @@ scoped instance instIsProbGaussianProd (p : ℕ) (μ : Fin p → ℝ) :
   infer_instance
 
 /-- Sample space for an infinite triangular array of `K`-cluster rows and a test vector in `ℝ^p`. -/
+@[nolint defsWithUnderscore]
 abbrev GaussianSampleSpace (K p : ℕ) := (ℕ → Fin K → Fin p → ℝ) × (Fin p → ℝ)
 
 /-- Canonical product probability measure on `GaussianSampleSpace K p` with cluster means `μ`
 and standard Gaussian test point. -/
+@[nolint defsWithUnderscore]
 def gaussianSampleMeasure {K p : ℕ} (μ : Fin K → Fin p → ℝ) :
     Measure (GaussianSampleSpace K p) :=
   (Measure.infinitePi fun _ : ℕ ↦ Measure.pi fun t : Fin K ↦ gaussianProd p (μ t)).prod
     (gaussianProd p 0)
+
+lemma gaussianSampleMeasure_def {K p : ℕ} (μ : Fin K → Fin p → ℝ) :
+    gaussianSampleMeasure μ =
+      (Measure.infinitePi fun _ : ℕ ↦ Measure.pi fun t : Fin K ↦ gaussianProd p (μ t)).prod
+        (gaussianProd p 0) := by rfl
 
 scoped instance instIsProbGaussianSampleMeasure {K p : ℕ} (μ : Fin K → Fin p → ℝ) :
     IsProbabilityMeasure (gaussianSampleMeasure μ) := by
@@ -531,7 +539,8 @@ open scoped Papers.arxiv_2106_02589
 
 section Lemma4
 
-/-- Closed-form asymptotic ensemble variance `d_1` from Lemma 4 (``). -/
+/-- Closed-form asymptotic ensemble variance `d_1` from Lemma 4 (`main.tex:600--620`). -/
+@[nolint defsWithUnderscore]
 def lemma4D1 {K p : ℕ} (m : Fin K → ℕ) (μ : Fin K → Fin p → ℝ) : ℝ :=
   (∑ t : Fin K, ((m t : ℝ)⁻¹ * (((p : ℝ) - 1) + (1 + μ t ⬝ᵥ μ t)⁻¹))⁻¹)⁻¹
 
@@ -549,7 +558,8 @@ lemma lemma4D1_pos {K p : ℕ} (hK : 0 < K) (hp : 0 < p) {m : Fin K → ℕ} (hm
   rw [← trace_inv_one_add_vecMulVec (μ t)]
   exact posDef_trace_pos hp (posDef_one_add_vecMulVec (μ t)).inv
 
-/-- Closed-form asymptotic merged variance `d_2` from Lemma 4 (``). -/
+/-- Closed-form asymptotic merged variance `d_2` from Lemma 4 (`main.tex:600--620`). -/
+@[nolint defsWithUnderscore]
 def lemma4D2 {K p : ℕ} (m : Fin K → ℕ) (μ : Fin K → Fin p → ℝ) : ℝ :=
   (∑ t : Fin K, (m t : ℝ))⁻¹ *
     (1 + ∑ t : Fin K, ((m t : ℝ) / ∑ s : Fin K, (m s : ℝ)) •
@@ -572,7 +582,7 @@ lemma lemma4D2_pos {K p : ℕ} (hK : 0 < K) (hp : 0 < p) {m : Fin K → ℕ} (hm
     (fun t ↦ div_nonneg (Nat.cast_nonneg _) hn.le) μ
   exact mul_pos (inv_pos.mpr hn) (posDef_trace_pos hp hpd.inv)
 
-/-- **Lemma 4(i) (``)**: under fixed dimension `0 < p`,
+/-- **Lemma 4(i) (`main.tex:600--620`)**: under fixed dimension `0 < p`,
 `ensembleAvgCondVar / lemma4D1 →_P 1`. -/
 theorem fixedDim_ensembleAvgCondVar_ratio_tendstoInProb {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {K p : ℕ} (hK : 0 < K) (hp : 0 < p)
@@ -629,7 +639,7 @@ theorem fixedDim_ensembleAvgCondVar_ratio_tendstoInProb {Ω : Type*} [Measurable
   have hn_pos : (0 : ℝ) < ∑ t : Fin K, (m N t : ℝ) := by exact_mod_cast hnN
   exact mul_div_mul_left _ _ hn_pos.ne'
 
-/-- **Lemma 4(ii) (``)**: under fixed dimension `0 < p`,
+/-- **Lemma 4(ii) (`main.tex:600--620`)**: under fixed dimension `0 < p`,
 `mergedAvgCondVar / lemma4D2 →_P 1`. -/
 theorem fixedDim_mergedAvgCondVar_ratio_tendstoInProb {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {K p : ℕ} (hp : 0 < p)
@@ -683,7 +693,7 @@ theorem fixedDim_mergedAvgCondVar_ratio_tendstoInProb {Ω : Type*} [MeasurableSp
   have hn_pos : (0 : ℝ) < ∑ t : Fin K, (m N t : ℝ) := by exact_mod_cast hnN
   exact mul_div_mul_left _ _ hn_pos.ne'
 
-/-- **Counterexample to un-averaged Lemma 4 (``)**: for `K = 2, p = 2,
+/-- **Counterexample to un-averaged Lemma 4 (`main.tex:600--620`)**: for `K = 2, p = 2,
 μ = 0` with i.i.d. `N(0, I_2)` design rows across both clusters and independent `x_* ~ N(0, I_2)`,
 conditional on `x_*` both `ensembleOptCondVar / lemma4D1` and `mergedCondVar / lemma4D2` converge
 in probability to `(x_* ⬝ᵥ x_*) / 2` rather than `1`, and fail to converge in probability to `1`
@@ -973,7 +983,8 @@ end Lemma4
 section Lemma5
 
 /-- Closed-form asymptotic ensemble variance `s_1` for `K = 2` from Lemma 5
-(``). -/
+(`main.tex:672--688`). -/
+@[nolint defsWithUnderscore]
 def twoClusterS1 (p : ℕ) (l₁ l₂ : ℝ) (μ₁ μ₂ : Fin p → ℝ) (n : ℝ) : ℝ :=
   n⁻¹ * (((p : ℝ) - 1) +
     (((p : ℝ) - 1) * (1 + l₂ * (μ₁ ⬝ᵥ μ₁) + l₁ * (μ₂ ⬝ᵥ μ₂)) + 1) /
@@ -988,8 +999,9 @@ lemma twoClusterS1_def (p : ℕ) (l₁ l₂ : ℝ) (μ₁ μ₂ : Fin p → ℝ)
             1 + l₁ * (μ₁ ⬝ᵥ μ₁) + l₂ * (μ₂ ⬝ᵥ μ₂))) := by rfl
 
 /-- Repaired closed-form asymptotic merged variance `s_2` for `K = 2` from Lemma 5
-(``), replacing the rank-one trace errors `(μ₂ᵀ μ₂)(μ₁ᵀ μ₁)` and
+(`main.tex:672--688`), replacing the rank-one trace errors `(μ₂ᵀ μ₂)(μ₁ᵀ μ₁)` and
 `(μ₁ᵀ μ₁)²` in `twoClusterS2Paper` with `(μ₁ᵀ μ₂)²` and `(μ₁ᵀ μ₁)(μ₁ᵀ μ₂)²`. -/
+@[nolint defsWithUnderscore]
 def twoClusterS2Repaired (p : ℕ) (l₁ l₂ : ℝ) (μ₁ μ₂ : Fin p → ℝ) (n : ℝ) : ℝ :=
   let a₁ := μ₁ ⬝ᵥ μ₁
   let a₂ := μ₂ ⬝ᵥ μ₂
@@ -1008,8 +1020,9 @@ lemma twoClusterS2Repaired_def (p : ℕ) (l₁ l₂ : ℝ) (μ₁ μ₂ : Fin p 
           (1 + l₂ * (μ₂ ⬝ᵥ μ₂) -
             (l₁ * l₂ / (1 + l₁ * (μ₁ ⬝ᵥ μ₁))) * (μ₁ ⬝ᵥ μ₂) ^ 2)) := by rfl
 
-/-- Literal `s_2` formula printed in Lemma 5 (``) of the source paper
+/-- Literal `s_2` formula printed in Lemma 5 (`main.tex:672--688`) of the source paper
 (containing the two rank-one trace typos `(μ₂ᵀ μ₂)(μ₁ᵀ μ₁)` and `(μ₁ᵀ μ₁)²`). -/
+@[nolint defsWithUnderscore]
 def twoClusterS2Paper (p : ℕ) (l₁ l₂ : ℝ) (μ₁ μ₂ : Fin p → ℝ) (n : ℝ) : ℝ :=
   let a₁ := μ₁ ⬝ᵥ μ₁
   let a₂ := μ₂ ⬝ᵥ μ₂
@@ -1175,7 +1188,7 @@ lemma twoClusterS2Repaired_pos {p : ℕ} (hp : 0 < p) {l₁ l₂ : ℝ} (hl₁ :
     ![μ₁, μ₂]).inv
   fin_cases t <;> assumption
 
-/-- **Lemma 5(i) (``)**: for `K = 2` and `0 < p`,
+/-- **Lemma 5(i) (`main.tex:672--688`)**: for `K = 2` and `0 < p`,
 `ensembleAvgCondVar / twoClusterS1 →_P 1`. -/
 theorem fixedDim_twoCluster_ensembleAvgCondVar_ratio_tendstoInProb {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {p : ℕ} (hp : 0 < p)
@@ -1240,7 +1253,7 @@ theorem fixedDim_twoCluster_ensembleAvgCondVar_ratio_tendstoInProb {Ω : Type*} 
   rw [hs_scale]
   field_simp [hn_pos.ne', hs₁_pos.ne']
 
-/-- **Lemma 5(ii) (``)**: for `K = 2` and `0 < p`,
+/-- **Lemma 5(ii) (`main.tex:672--688`)**: for `K = 2` and `0 < p`,
 `mergedAvgCondVar / twoClusterS2Repaired →_P 1`. -/
 theorem fixedDim_twoCluster_mergedAvgCondVar_ratio_tendstoInProb {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {p : ℕ} (hp : 0 < p)
@@ -1306,7 +1319,7 @@ theorem fixedDim_twoCluster_mergedAvgCondVar_ratio_tendstoInProb {Ω : Type*} [M
   rw [hs_scale]
   field_simp [hn_pos.ne', hs₂_pos.ne']
 
-/-- **Counterexample to Lemma 5 (``) paper formula `s₂`**: for `p = 2`,
+/-- **Counterexample to Lemma 5 (`main.tex:672--688`) paper formula `s₂`**: for `p = 2`,
 `μ₁ = ![1, 0]`, `μ₂ = ![0, 1]`, `l₁ = l₂ = 1/2`, `n = 1`, the true asymptotic trace is `4/3`
 (matching `twoClusterS2Repaired`), whereas `twoClusterS2Paper` evaluates to `41/27 ≠ 4/3`. -/
 theorem lemma5_paper_s2_counterexample :

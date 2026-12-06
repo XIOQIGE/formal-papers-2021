@@ -13,6 +13,7 @@ module
 
 public import Papers.arxiv_2109_05837.Adequacy
 public import Papers.arxiv_2109_05837.Kastl
+public import Papers.arxiv_2109_05837.PInjPow3
 public import Papers.arxiv_2109_05837.SubPIdPlus
 
 import Mathlib.Tactic.FinCases
@@ -28,9 +29,10 @@ documenting the four minor source-statement discrepancies noted in `README.md`.
 ## Main definitions
 
 - `swapLeftIso`, `swapRightIso`, `swapIso`: the pattern-matching sum-swap isos (`ex:pattern`).
-- `exCompati_f`, `exCompati_g`, `exCompati_h`, `exJoin_h`, `exJoin_k`, `exJoin_l`: concrete `PInj`
-  morphisms on `Fin 3` (`ex:compati`, Example 2.15).
-- `PInjPow3`: full join-inverse subcategory of `PInj` on sets of cardinality `3 ^ n` (`ex:nocopro`).
+- `exCompatiF`, `exCompatiG`, `exCompatiH`, `exJoinH`, `exJoinK`, `exJoinL`: concrete `PInj`
+  morphisms on `Fin 3` (`ex:compati`, Example 3.15).
+- `PInjPow3` (in `Papers.arxiv_2109_05837.PInjPow3`): full symmetric monoidal join-inverse
+  subcategory of `PInj` on sets of cardinality `3 ^ n` (`ex:nocopro`).
 - `NwcCat`, `NwcHom`: five-morphism join-inverse subcategory of `PInj` on `Fin 3`
   (`ex:nwc0`, `ex:nwc`).
 - `LndNotSndCat`, `LndNotSndHom`: three-morphism join-inverse subcategory of `PInj` on `Fin 2`
@@ -41,14 +43,16 @@ documenting the four minor source-statement discrepancies noted in `README.md`.
 
 - `example_pattern_join`: `⟦ω⟧ = ⟦ω₁⟧ ∨ ⟦ω₂⟧` (`ex:pattern`).
 - `exCompati_fg_compat`, `exCompati_fh_not_compat`, `exJoin_fg_eq_id`, `exJoin_hk_le_l`
-  (`ex:compati`, Example 2.15).
-- `pinjPow3_id1_snd`, `pinjPow3_no_binary_coproduct` (`ex:nocopro`).
+  (`ex:compati`, Example 3.15).
+- `pinjPow3_id1_snd`, `pinjPow3_no_binary_coproduct`, `pinjPow3_tensorHom_sJoin_right`,
+  `pinjPow3_tensorHom_sJoin_left`, `pinjPow3_isLinearlyPatternMatching` (`ex:nocopro`).
 - `nwc_id_wnd`, `nwc_f_not_wnd`, `nwc_not_weaklyPatternMatching`, `nwc_not_weaklyConsistent`
   (`ex:nwc0`, `ex:nwc`).
 - `lndNotSnd_id_lnd`, `lndNotSnd_id_not_snd` (`ex:lndnsnd`).
 - `pinj_swap_adequacy_witness`, `subPIdPlus_swap_adequacy_witness`: intended-domain non-vacuity
   witnesses for soundness and adequacy.
-- `pinj_resCompat_no_upper_bound`, `pinj_id1_not_snd_literal`, `pinj_total_disjointHom_false`,
+- `pinj_resCompat_no_upper_bound`, `pinj_not_joinRestrictionCategory`,
+  `pinj_id1_not_snd_literal`, `pinj_total_disjointHom_false`,
   `adequacy_literal_stuck_counterexample`, `adequacy_trivial_cat_counterexample`: counterexamples
   supporting the formalization notes in `README.md`.
 -/
@@ -204,290 +208,86 @@ theorem example_pattern_join {C : Type uC} [Category.{vC} C]
 
 end ExamplePattern
 
-/-! ### Section 2: Examples `ex:compati` (`main.tex:810-819`) and 2.15 (`main.tex:888-903`) -/
+/-! ### Section 2: Examples `ex:compati` (`main.tex:810-819`) and 3.15 (`main.tex:888-903`) -/
 
 /-- Partial identity `f` on `{0, 1} ⊆ Fin 3` (`ex:compati`, `dom(f) = {a, b}`). -/
-def exCompati_f : (⟨Fin 3⟩ : PInj.{0}) ⟶ ⟨Fin 3⟩ :=
+def exCompatiF : (⟨Fin 3⟩ : PInj.{0}) ⟶ ⟨Fin 3⟩ :=
   ⟨{ toFun := fun i ↦ if i = 2 then none else some i
      invFun := fun i ↦ if i = 2 then none else some i
      inv := fun a b ↦ by fin_cases a <;> fin_cases b <;> decide }⟩
 
 /-- Partial identity `g` on `{1, 2} ⊆ Fin 3` (`ex:compati`, `dom(g) = {b, c}`). -/
-def exCompati_g : (⟨Fin 3⟩ : PInj.{0}) ⟶ ⟨Fin 3⟩ :=
+def exCompatiG : (⟨Fin 3⟩ : PInj.{0}) ⟶ ⟨Fin 3⟩ :=
   ⟨{ toFun := fun i ↦ if i = 0 then none else some i
      invFun := fun i ↦ if i = 0 then none else some i
      inv := fun a b ↦ by fin_cases a <;> fin_cases b <;> decide }⟩
 
 /-- Partial bijection `h` on `{1, 2} ⊆ Fin 3` with `h(1) = 0`, `h(2) = 2` (`ex:compati`). -/
-def exCompati_h : (⟨Fin 3⟩ : PInj.{0}) ⟶ ⟨Fin 3⟩ :=
+def exCompatiH : (⟨Fin 3⟩ : PInj.{0}) ⟶ ⟨Fin 3⟩ :=
   ⟨{ toFun := fun i ↦ match i with | 0 => none | 1 => some 0 | 2 => some 2
      invFun := fun i ↦ match i with | 0 => some 1 | 1 => none | 2 => some 2
      inv := fun a b ↦ by fin_cases a <;> fin_cases b <;> decide }⟩
 
 /-- Example `ex:compati` (part 1): `f` and `g` are inverse-compatible (`f ≍ g`). -/
-theorem exCompati_fg_compat : InvCompat exCompati_f exCompati_g := by
+theorem exCompati_fg_compat : InvCompat exCompatiF exCompatiG := by
   rw [invCompat_iff, resCompat_iff, resCompat_iff]
   refine ⟨PInjHom.ext_apply fun a ↦ by fin_cases a <;> rfl,
     PInjHom.ext_apply fun a ↦ by fin_cases a <;> rfl⟩
 
 /-- Example `ex:compati` (part 2): `f` and `h` are not restriction-compatible. -/
-theorem exCompati_fh_not_compat : ¬ ResCompat exCompati_f exCompati_h := by
+theorem exCompati_fh_not_compat : ¬ ResCompat exCompatiF exCompatiH := by
   rw [pinj_resCompat_iff]
   intro hcompat
   have h1 := hcompat 1 1 0 rfl rfl
   exact absurd h1 (by decide)
 
-/-- Example 2.15 (part 1, `main.tex:888-894`): `f ∨ g = 𝟙 {a, b, c}`. -/
+/-- Example 3.15 (part 1, `main.tex:888-894`): `f ∨ g = 𝟙 {a, b, c}`. -/
 theorem exJoin_fg_eq_id :
-    binJoin exCompati_f exCompati_g exCompati_fg_compat = 𝟙 (⟨Fin 3⟩ : PInj.{0}) := by
+    binJoin exCompatiF exCompatiG exCompati_fg_compat = 𝟙 (⟨Fin 3⟩ : PInj.{0}) := by
   refine PInjHom.ext_apply fun a ↦ Option.ext fun b ↦ ?_
   rw [pinj_binJoin_eq_some_iff]
   fin_cases a <;> fin_cases b <;> decide
 
-/-- Partial bijection `h` on `Fin 3` sending `0 ↦ 1` (Example 2.15). -/
-def exJoin_h : (⟨Fin 3⟩ : PInj.{0}) ⟶ ⟨Fin 3⟩ :=
+/-- Partial bijection `h` on `Fin 3` sending `0 ↦ 1` (Example 3.15). -/
+def exJoinH : (⟨Fin 3⟩ : PInj.{0}) ⟶ ⟨Fin 3⟩ :=
   ⟨{ toFun := fun i ↦ if i = 0 then some 1 else none
      invFun := fun i ↦ if i = 1 then some 0 else none
      inv := fun a b ↦ by fin_cases a <;> fin_cases b <;> decide }⟩
 
-/-- Partial bijection `k` on `Fin 3` sending `1 ↦ 2` (Example 2.15). -/
-def exJoin_k : (⟨Fin 3⟩ : PInj.{0}) ⟶ ⟨Fin 3⟩ :=
+/-- Partial bijection `k` on `Fin 3` sending `1 ↦ 2` (Example 3.15). -/
+def exJoinK : (⟨Fin 3⟩ : PInj.{0}) ⟶ ⟨Fin 3⟩ :=
   ⟨{ toFun := fun i ↦ if i = 1 then some 2 else none
      invFun := fun i ↦ if i = 2 then some 1 else none
      inv := fun a b ↦ by fin_cases a <;> fin_cases b <;> decide }⟩
 
-/-- Cyclic bijection `l` on `Fin 3` sending `0 ↦ 1`, `1 ↦ 2`, `2 ↦ 0` (Example 2.15). -/
-def exJoin_l : (⟨Fin 3⟩ : PInj.{0}) ⟶ ⟨Fin 3⟩ :=
+/-- Cyclic bijection `l` on `Fin 3` sending `0 ↦ 1`, `1 ↦ 2`, `2 ↦ 0` (Example 3.15). -/
+def exJoinL : (⟨Fin 3⟩ : PInj.{0}) ⟶ ⟨Fin 3⟩ :=
   ⟨{ toFun := fun i ↦ match i with | 0 => some 1 | 1 => some 2 | 2 => some 0
      invFun := fun i ↦ match i with | 0 => some 2 | 1 => some 0 | 2 => some 1
      inv := fun a b ↦ by fin_cases a <;> fin_cases b <;> decide }⟩
 
-/-- Example 2.15: `h ≤ l`. -/
-theorem exJoin_h_le_l : ResLE exJoin_h exJoin_l := by
+/-- Example 3.15: `h ≤ l`. -/
+theorem exJoin_h_le_l : ResLE exJoinH exJoinL := by
   rw [resLE_iff]
   exact PInjHom.ext_apply fun a ↦ by fin_cases a <;> rfl
 
-/-- Example 2.15: `k ≤ l`. -/
-theorem exJoin_k_le_l : ResLE exJoin_k exJoin_l := by
+/-- Example 3.15: `k ≤ l`. -/
+theorem exJoin_k_le_l : ResLE exJoinK exJoinL := by
   rw [resLE_iff]
   exact PInjHom.ext_apply fun a ↦ by fin_cases a <;> rfl
 
-/-- Example 2.15: `h ≍ k`. -/
-theorem exJoin_hk_compat : InvCompat exJoin_h exJoin_k :=
+/-- Example 3.15: `h ≍ k`. -/
+theorem exJoin_hk_compat : InvCompat exJoinH exJoinK :=
   invCompat_of_has_upper_bound exJoin_h_le_l exJoin_k_le_l
 
-/-- Example 2.15 (`main.tex:895-903`): `h ∨ k ≤ l`. -/
-theorem exJoin_hk_le_l : ResLE (binJoin exJoin_h exJoin_k exJoin_hk_compat) exJoin_l :=
+/-- Example 3.15 (`main.tex:895-903`): `h ∨ k ≤ l`. -/
+theorem exJoin_hk_le_l : ResLE (binJoin exJoinH exJoinK exJoin_hk_compat) exJoinL :=
   binJoin_le exJoin_hk_compat exJoin_h_le_l exJoin_k_le_l
 
-/-! ### Section 3: Example `ex:nocopro` (`main.tex:1342-1362`) — Full Subcategory of `3^n` Sets -/
+/-! ### Section 3: Example `ex:nocopro` (`main.tex:1342-1362`)
 
-/-- Objects of the full subcategory `PInjPow3` of `PInj` on sets of cardinality `3 ^ n`
-(`ex:nocopro`, `main.tex:1342-1362`). -/
-structure PInjPow3 : Type where
-  /-- Exponent `n` giving carrier `Fin (3 ^ n)`. -/
-  exp : ℕ
-
-/-- Underlying `PInj.{0}` object `Fin (3 ^ A.exp)` of an object of `PInjPow3`. -/
-@[expose] def PInjPow3.toPInj (A : PInjPow3) : PInj.{0} :=
-  ⟨Fin (3 ^ A.exp)⟩
-
-instance : Category.{0} PInjPow3 where
-  Hom A B := A.toPInj ⟶ B.toPInj
-  id A := 𝟙 A.toPInj
-  comp f g := f ≫ g
-  id_comp f := Category.id_comp f
-  comp_id f := Category.comp_id f
-  assoc f g h := Category.assoc f g h
-
-instance : RestrictionCategory PInjPow3 where
-  res f := res (C := PInj.{0}) f
-  res_comp_self f := res_comp_self (C := PInj.{0}) f
-  res_comm f g := res_comm (C := PInj.{0}) f g
-  res_comp_res f g := res_comp_res (C := PInj.{0}) f g
-  comp_res f g := comp_res (C := PInj.{0}) f g
-
-instance : InverseCategory PInjPow3 where
-  pinv f := pinv (C := PInj.{0}) f
-  comp_pinv f := comp_pinv (C := PInj.{0}) f
-  pinv_comp f := pinv_comp (C := PInj.{0}) f
-
-/-- Restriction order in `PInjPow3` agrees with `PInj`. -/
-theorem pinjPow3_resLE_iff {A B : PInjPow3} (f g : A ⟶ B) :
-    ResLE (C := PInjPow3) f g ↔ ResLE (C := PInj.{0}) f g := by
-  rw [resLE_iff, resLE_iff]
-  rfl
-
-/-- Inverse compatibility of morphism sets in `PInjPow3` agrees with `PInj`. -/
-theorem pinjPow3_setInvCompat_iff {A B : PInjPow3} {S : Set (A ⟶ B)} :
-    SetInvCompat (C := PInjPow3) S ↔ SetInvCompat (C := PInj.{0}) S := by
-  simp only [setInvCompat_iff, invCompat_iff, resCompat_iff]
-  rfl
-
-noncomputable instance : JoinInverseCategory PInjPow3 where
-  sJoin S hS := sJoin (C := PInj.{0}) S (pinjPow3_setInvCompat_iff.mp hS)
-  le_sJoin := fun {_ _} {_} hS _ hs ↦
-    (pinjPow3_resLE_iff _ _).mpr (le_sJoin (C := PInj.{0}) (pinjPow3_setInvCompat_iff.mp hS) hs)
-  sJoin_le := fun {_ _} {_} hS t ht ↦
-    (pinjPow3_resLE_iff _ _).mpr
-      (sJoin_le (C := PInj.{0}) (pinjPow3_setInvCompat_iff.mp hS)
-        (fun s hs ↦ (pinjPow3_resLE_iff s t).mp (ht s hs)))
-  res_sJoin := fun {_ _} {_} hS ↦
-    res_sJoin (C := PInj.{0}) (pinjPow3_setInvCompat_iff.mp hS)
-  sJoin_comp := fun {_ _ _} {_} hS f ↦
-    sJoin_comp (C := PInj.{0}) (pinjPow3_setInvCompat_iff.mp hS) f
-  comp_sJoin := fun {_ _ _} g {_} hS ↦
-    comp_sJoin (C := PInj.{0}) g (pinjPow3_setInvCompat_iff.mp hS)
-
-private theorem pinjPow3_zeroHom_apply (A B : PInjPow3) (a : Fin (3 ^ A.exp)) :
-    (zeroHom A B).toPEquiv a = none := by
-  rw [zeroHom_eq_sJoin]
-  change (sJoin (C := PInj.{0}) (∅ : Set (A.toPInj ⟶ B.toPInj)) _).toPEquiv a = none
-  rw [← zeroHom_eq_sJoin]
-  exact pinj_zeroHom_apply A.toPInj B.toPInj a
-
-/-- In `PInjPow3`, `𝟙 ⟨0⟩` (on `Fin 1`) is strongly non-decomposable (`ex:nocopro`). -/
-theorem pinjPow3_id1_snd : IsStronglyNonDecomposable (𝟙 (⟨0⟩ : PInjPow3)) := by
-  rw [isStronglyNonDecomposable_iff_le_eq_zero_or_eq]
-  intro f _
-  let z0 : Fin (3 ^ (0 : ℕ)) := ⟨0, by decide⟩
-  cases hf : f.toPEquiv z0 with
-  | none =>
-    left
-    refine PInjHom.ext_apply fun x ↦ ?_
-    have hx : x = z0 := Fin.ext (Nat.lt_one_iff.mp x.isLt)
-    rw [hx, hf]
-    exact (pinjPow3_zeroHom_apply ⟨0⟩ ⟨0⟩ z0).symm
-  | some y =>
-    right
-    refine PInjHom.ext_apply fun x ↦ ?_
-    have hx : x = z0 := Fin.ext (Nat.lt_one_iff.mp x.isLt)
-    have hy : y = z0 := Fin.ext (Nat.lt_one_iff.mp y.isLt)
-    rw [hx, hf, hy]
-    rfl
-
-private def finSingletonPEquiv {n : ℕ} (x : Fin n) : Fin n ≃. Fin 1 where
-  toFun a := if a = x then some ⟨0, by decide⟩ else none
-  invFun _ := some x
-  inv a b := by
-    have hb : b = ⟨0, by decide⟩ := Fin.ext (by omega)
-    subst hb
-    by_cases hax : a = x
-    · subst hax; simp
-    · simp [hax, Ne.symm hax]
-
-private theorem finSingletonPEquiv_apply {n : ℕ} (x a : Fin n) :
-    finSingletonPEquiv x a = if a = x then some ⟨0, by decide⟩ else none := rfl
-
-/-- Example `ex:nocopro` (`main.tex:1352-1354`): `PInjPow3` does not admit a binary coproduct of
-`⟨0⟩` (`Fin 1`) with itself. -/
-theorem pinjPow3_no_binary_coproduct :
-    ∀ (S : PInjPow3) (i₁ i₂ : (⟨0⟩ : PInjPow3) ⟶ S),
-      ¬ (∀ (Z : PInjPow3) (f₁ f₂ : (⟨0⟩ : PInjPow3) ⟶ Z),
-        ∃! u : S ⟶ Z, i₁ ≫ u = f₁ ∧ i₂ ≫ u = f₂) := by
-  rintro ⟨e⟩ i₁ i₂ hcop
-  let P0 : PInjPow3 := ⟨0⟩
-  let S : PInjPow3 := ⟨e⟩
-  let z0 : Fin (3 ^ (0 : ℕ)) := ⟨0, by decide⟩
-  cases h1 : i₁.toPEquiv z0 with
-  | none =>
-    rcases hcop P0 (𝟙 P0) (zeroHom P0 P0) with ⟨u, ⟨hu1, _⟩, _⟩
-    have hev := congrArg (fun k : P0 ⟶ P0 ↦ k.toPEquiv z0) hu1
-    change (i₁.toPEquiv z0).bind u.toPEquiv = some z0 at hev
-    rw [h1] at hev
-    cases hev
-  | some x₁ =>
-    cases h2 : i₂.toPEquiv z0 with
-    | none =>
-      rcases hcop P0 (zeroHom P0 P0) (𝟙 P0) with ⟨u, ⟨_, hu2⟩, _⟩
-      have hev := congrArg (fun k : P0 ⟶ P0 ↦ k.toPEquiv z0) hu2
-      change (i₂.toPEquiv z0).bind u.toPEquiv = some z0 at hev
-      rw [h2] at hev
-      cases hev
-    | some x₂ =>
-      have hne : x₁ ≠ x₂ := by
-        intro heq
-        rcases hcop P0 (𝟙 P0) (zeroHom P0 P0) with ⟨u, ⟨hu1, hu2⟩, _⟩
-        have hev1 := congrArg (fun k : P0 ⟶ P0 ↦ k.toPEquiv z0) hu1
-        have hev2 := congrArg (fun k : P0 ⟶ P0 ↦ k.toPEquiv z0) hu2
-        change (i₁.toPEquiv z0).bind u.toPEquiv = some z0 at hev1
-        change (i₂.toPEquiv z0).bind u.toPEquiv = (zeroHom P0 P0).toPEquiv z0 at hev2
-        rw [h1, Option.bind_some] at hev1
-        rw [h2, Option.bind_some, ← heq, hev1, pinjPow3_zeroHom_apply] at hev2
-        cases hev2
-      have hcard : 3 ≤ 3 ^ e := by
-        cases e with
-        | zero =>
-          exfalso
-          apply hne
-          exact Fin.ext ((Nat.lt_one_iff.mp x₁.isLt).trans (Nat.lt_one_iff.mp x₂.isLt).symm)
-        | succ k =>
-          calc 3 = 3 ^ 1 := by decide
-            _ ≤ 3 ^ (k + 1) := Nat.pow_le_pow_right (by decide) (Nat.succ_le_succ (Nat.zero_le k))
-      have hex3 : ∃ x₃ : Fin (3 ^ e), x₃ ≠ x₁ ∧ x₃ ≠ x₂ := by
-        let a0 : Fin (3 ^ e) := ⟨0, by omega⟩
-        let a1 : Fin (3 ^ e) := ⟨1, by omega⟩
-        let a2 : Fin (3 ^ e) := ⟨2, by omega⟩
-        have ha01 : a0 ≠ a1 := fun h ↦ by
-          have hv := congrArg Fin.val h; simp [a0, a1] at hv
-        have ha02 : a0 ≠ a2 := fun h ↦ by
-          have hv := congrArg Fin.val h; simp [a0, a2] at hv
-        have ha12 : a1 ≠ a2 := fun h ↦ by
-          have hv := congrArg Fin.val h; simp [a1, a2] at hv
-        by_cases h0 : a0 ≠ x₁ ∧ a0 ≠ x₂
-        · exact ⟨a0, h0⟩
-        · by_cases h1' : a1 ≠ x₁ ∧ a1 ≠ x₂
-          · exact ⟨a1, h1'⟩
-          · have hx0 : a0 = x₁ ∨ a0 = x₂ := by tauto
-            have hx1 : a1 = x₁ ∨ a1 = x₂ := by tauto
-            refine ⟨a2, ?_, ?_⟩
-            · intro ha2
-              rcases hx0 with rfl | rfl <;> rcases hx1 with h' | h'
-              · exact ha01 h'.symm
-              · exact ha02 ha2.symm
-              · exact ha12 (h'.trans ha2.symm)
-              · exact ha01 h'.symm
-            · intro ha2
-              rcases hx0 with rfl | rfl <;> rcases hx1 with h' | h'
-              · exact ha01 h'.symm
-              · exact ha12 (h'.trans ha2.symm)
-              · exact ha02 ha2.symm
-              · exact ha01 h'.symm
-      rcases hex3 with ⟨x₃, hx31, hx32⟩
-      let u₁ : S ⟶ P0 := zeroHom S P0
-      let u₂ : S ⟶ P0 := ⟨finSingletonPEquiv x₃⟩
-      have hu1_spec : i₁ ≫ u₁ = zeroHom P0 P0 ∧ i₂ ≫ u₁ = zeroHom P0 P0 :=
-        ⟨comp_zeroHom i₁, comp_zeroHom i₂⟩
-      have hu2_spec : i₁ ≫ u₂ = zeroHom P0 P0 ∧ i₂ ≫ u₂ = zeroHom P0 P0 := by
-        constructor
-        · refine PInjHom.ext_apply fun a ↦ ?_
-          have ha : a = z0 := Fin.ext (Nat.lt_one_iff.mp a.isLt)
-          rw [ha]
-          change (i₁.toPEquiv z0).bind u₂.toPEquiv = (zeroHom P0 P0).toPEquiv z0
-          rw [h1, Option.bind_some, pinjPow3_zeroHom_apply]
-          let x₁' : Fin (3 ^ e) := x₁
-          change (if x₁' = x₃ then some z0 else none) = none
-          have hne₁ : x₁' ≠ x₃ := Ne.symm hx31
-          simp [hne₁]
-        · refine PInjHom.ext_apply fun a ↦ ?_
-          have ha : a = z0 := Fin.ext (Nat.lt_one_iff.mp a.isLt)
-          rw [ha]
-          change (i₂.toPEquiv z0).bind u₂.toPEquiv = (zeroHom P0 P0).toPEquiv z0
-          rw [h2, Option.bind_some, pinjPow3_zeroHom_apply]
-          let x₂' : Fin (3 ^ e) := x₂
-          change (if x₂' = x₃ then some z0 else none) = none
-          have hne₂ : x₂' ≠ x₃ := Ne.symm hx32
-          simp [hne₂]
-      rcases hcop P0 (zeroHom P0 P0) (zeroHom P0 P0) with ⟨u, _, huniq⟩
-      have heq : u₁ = u₂ := (huniq u₁ hu1_spec).trans (huniq u₂ hu2_spec).symm
-      have hev := congrArg (fun k : S ⟶ P0 ↦ k.toPEquiv x₃) heq
-      have hz1 : u₁.toPEquiv x₃ = none := pinjPow3_zeroHom_apply S P0 x₃
-      have hz2 : u₂.toPEquiv x₃ = some z0 := by
-        change finSingletonPEquiv x₃ x₃ = some z0
-        rw [finSingletonPEquiv_apply]
-        simp [z0]
-      rw [hz1, hz2] at hev
-      cases hev
+`PInjPow3` and its symmetric monoidal, join-inverse, pattern-matching, and constant-model
+constructions live in `Papers.arxiv_2109_05837.PInjPow3` (publicly imported above). -/
 
 /-! ### Section 4: Examples `ex:nwc0` (`main.tex:1404-1419`) & `ex:nwc` (`main.tex:1503-1509`) -/
 
@@ -1039,6 +839,24 @@ theorem pinj_resCompat_no_upper_bound :
       ((invCompat_iff f g).mp hinv).2
     have h01 : (0 : Fin 2) = 1 := hsym PUnit.unit 0 1 rfl rfl
     exact absurd h01 (by decide)
+
+/-- Corollary of `pinj_resCompat_no_upper_bound`: `PInj.{0}` admits no `JoinRestrictionCategory`
+instance (joins for all `ResCompat` sets). -/
+theorem pinj_not_joinRestrictionCategory : IsEmpty (JoinRestrictionCategory PInj.{0}) :=
+  ⟨fun inst ↦ by
+    rcases pinj_resCompat_no_upper_bound with ⟨f, g, hfg, hno⟩
+    have hS : SetResCompat ({f, g} : Set ((⟨Fin 2⟩ : PInj.{0}) ⟶ ⟨PUnit⟩)) := by
+      rw [setResCompat_iff]
+      intro x hx y hy
+      rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
+      · exact resCompat_refl _
+      · exact hfg
+      · exact resCompat_symm hfg
+      · exact resCompat_refl _
+    exact hno (@JoinRestrictionCategory.rJoin _ _ _ inst _ _ {f, g} hS)
+      ⟨@JoinRestrictionCategory.le_rJoin _ _ _ inst _ _ {f, g} hS f (Set.mem_insert _ _),
+       @JoinRestrictionCategory.le_rJoin _ _ _ inst _ _ {f, g} hS g
+         (Set.mem_insert_of_mem _ (Set.mem_singleton _))⟩⟩
 
 /-- Counterexample 2 (`def:snd`, `main.tex:1375-1379`): under the literal definition of `snd`
 without `f ≠ g`, even `𝟙 (𝟙_ PInj.{0})` fails `IsStronglyNonDecomposableLiteral`, whereas it

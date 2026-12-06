@@ -46,15 +46,15 @@ Bertalan, Danimir T. Doncevic, Manuel Dahmen, Ioannis G. Kevrekidis, and Qianxia
 
 ## Source correspondence
 
-- `results.tex` (Section 4.2 `results.tex:122–147`,
-  ``): `diagSquareOrder3RKNN_step_linearTaskField`,
+- `results.tex` (Section 4.2 `results.tex:122–147`, Figure 3):
+  `diagSquareOrder3RKNN_step_linearTaskField`,
   `not_isBigO_diagSquareOrder3RKNN_linearTask_pow_four`, `linearSpecializedRKNN`,
   `linearSpecializedRKNN_isLinearAutonomousOrder_three`, `not_isOrderThree_linearSpecializedRKNN`,
   `isBigO_linearSpecializedRKNN_linearTask_pow_four`,
   `not_isBigO_linearSpecializedRKNN_squareTask_pow_four`.
-- `supplementary_materials.tex` (SM1 ``,
-  ``, `supplementary_materials.tex:22–42`): `squareOrder6RKNN`,
-  `finrank_rknnWeights_four`, `four_stage_explicit_not_isLinearAutonomousOrder_five_and_six`,
+- `supplementary_materials.tex` (SM1, Eq. (40), Figure 11, `supplementary_materials.tex:22–42`):
+  `squareOrder6RKNN`, `finrank_rknnWeights_four`,
+  `four_stage_explicit_not_isLinearAutonomousOrder_five_and_six`,
   `squareOrder6RKNN_step_squareTask_sub_geom`, `isBigO_squareOrder6RKNN_step_sub`,
   `taylorOrderRegularizer_squareOrder6RKNN_eq_zero`, `isBigO_squareOrder6RKNN_diagSquareField_sub`.
 
@@ -63,7 +63,7 @@ Bertalan, Danimir T. Doncevic, Manuel Dahmen, Ioannis G. Kevrekidis, and Qianxia
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_01303
 
@@ -108,9 +108,13 @@ theorem diagSquareOrder3RKNN_step_linearTaskField (a h y₀ : ℝ) :
   rw [RKNNWeights.step_apply, ButcherTableau.explicitStep_eq_add_smul, Fin.sum_univ_two]
   change y₀ + h * (T.weights 0 * linearTaskField a (T.explicitStages (linearTaskField a) h y₀ 0) +
       T.weights 1 * linearTaskField a (T.explicitStages (linearTaskField a) h y₀ 1)) = _
-  rw [show T.weights 0 = 3 / 4 from diagSquareOrder3RKNN_readoutWeights_zero,
-    show T.weights 1 = 1 / 4 from diagSquareOrder3RKNN_readoutWeights_one,
-    hst0, hst1, linearTaskField_apply, linearTaskField_apply]; ring
+  have hw0 : T.weights 0 = 3 / 4 := by
+    dsimp only [T]; rw [RKNNWeights.toButcherTableau_weights]
+    exact diagSquareOrder3RKNN_readoutWeights_zero
+  have hw1 : T.weights 1 = 1 / 4 := by
+    dsimp only [T]; rw [RKNNWeights.toButcherTableau_weights]
+    exact diagSquareOrder3RKNN_readoutWeights_one
+  rw [hw0, hw1, hst0, hst1, linearTaskField_apply, linearTaskField_apply]; ring
 /-- On `linearTaskField a`, `diagSquareOrder3RKNN` achieves `O(h ^ 3)` local truncation error. -/
 theorem isBigO_diagSquareOrder3RKNN_linearTask_pow_three (a y₀ : ℝ) :
     (fun h : ℝ ↦ diagSquareOrder3RKNN.step (linearTaskField a) h y₀ -
@@ -176,7 +180,9 @@ theorem linearSpecializedRKNN_isLinearAutonomousOrder_three :
       linearSpecializedRKNN_readoutWeights_apply]
   have hm : ∀ i j : Fin 3, linearSpecializedRKNN.toButcherTableau.matrix i j =
       match i.1, j.1 with | 1, 0 => 1 | 2, 0 => 1 / 3 | 2, 1 => 2 / 3 | _, _ => 0 := by
-    intro i j; fin_cases i <;> fin_cases j <;> rfl
+    intro i j
+    rw [RKNNWeights.toButcherTableau_matrix_apply]
+    fin_cases i <;> fin_cases j <;> simp [linearSpecializedRKNN]
   rw [ButcherTableau.isLinearAutonomousOrder_iff]
   intro l hl; rw [Finset.mem_range] at hl; interval_cases l
   · simp only [ButcherTableau.iterStageCoeff_zero, mul_one, Fin.sum_univ_three, hw]; norm_num
@@ -215,8 +221,9 @@ private lemma linearSpecializedRKNN_step_linearTaskField (a h y₀ : ℝ) :
   have hs := linearSpecializedRKNN.toButcherTableau.explicitStep_linearMap_eq_taylor
     linearSpecializedRKNN.toButcherTableau_isExplicit
     linearSpecializedRKNN_isLinearAutonomousOrder_three A h y₀
-  rw [RKNNWeights.step_apply]
-  change linearSpecializedRKNN.toButcherTableau.explicitStep (fun y ↦ A y) h y₀ = _
+  have hfun : (fun y ↦ A y) = linearTaskField a :=
+    funext fun y ↦ by rw [linearTaskField_apply]; rfl
+  rw [RKNNWeights.step_apply, ← hfun]
   rw [hs, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one,
     show (A ^ 0) y₀ = y₀ from rfl, show (A ^ 1) y₀ = -a * y₀ from rfl,
     show (A ^ 2) y₀ = a ^ 2 * y₀ by change -a * (-a * y₀) = a ^ 2 * y₀; ring,
@@ -252,8 +259,12 @@ private lemma linearSpecializedRKNN_step_squareTaskField_sub_cubic (a h y₀ : �
   have hw : ∀ i, T.weights i = ![1 / 2, 1 / 4, 1 / 4] i := fun i ↦ by
     rw [linearSpecializedRKNN.toButcherTableau_weights, linearSpecializedRKNN_readoutWeights_apply]
   have hst0 : T.explicitStages (squareTaskField a) h y₀ 0 = y₀ := T.explicitStages_zero _ h y₀
-  rcases (⟨rfl, rfl, rfl⟩ : T.matrix 1 0 = 1 ∧ T.matrix 2 0 = 1 / 3 ∧ T.matrix 2 1 = 2 / 3) with
-    ⟨hm10, hm20, hm21⟩
+  have hm10 : T.matrix 1 0 = 1 := by
+    simp [T, RKNNWeights.toButcherTableau_matrix_apply, linearSpecializedRKNN]
+  have hm20 : T.matrix 2 0 = 1 / 3 := by
+    simp [T, RKNNWeights.toButcherTableau_matrix_apply, linearSpecializedRKNN]
+  have hm21 : T.matrix 2 1 = 2 / 3 := by
+    simp [T, RKNNWeights.toButcherTableau_matrix_apply, linearSpecializedRKNN]
   have hst1 : T.explicitStages (squareTaskField a) h y₀ 1 = y₀ - a * y₀ ^ 2 * h := by
     rw [T.explicitStages_apply, Fin.sum_univ_three, hst0]
     simp only [Fin.isValue, Fin.val_zero, Fin.val_one, Fin.val_two, zero_lt_one, ↓reduceIte,
@@ -372,10 +383,18 @@ theorem squareOrder6RKNN_step_squareTask_sub_geom (a h y₀ : ℝ) :
   rcases (⟨rfl, rfl, rfl, rfl⟩ :
       (0 : Fin 4).1 = 0 ∧ (1 : Fin 4).1 = 1 ∧ (2 : Fin 4).1 = 2 ∧ (3 : Fin 4).1 = 3) with
     ⟨hv0, hv1, hv2, hv3⟩
-  rcases (⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ :
-      T.matrix 1 0 = 1 ∧ T.matrix 2 0 = 1 / 2 ∧ T.matrix 2 1 = 1 / 2 ∧
-        T.matrix 3 0 = -1 / 2 ∧ T.matrix 3 1 = -1 ∧ T.matrix 3 2 = 3 / 2) with
-    ⟨hm10, hm20, hm21, hm30, hm31, hm32⟩
+  have hm10 : T.matrix 1 0 = 1 := by
+    simp [T, RKNNWeights.toButcherTableau_matrix_apply, squareOrder6RKNN]
+  have hm20 : T.matrix 2 0 = 1 / 2 := by
+    simp [T, RKNNWeights.toButcherTableau_matrix_apply, squareOrder6RKNN]
+  have hm21 : T.matrix 2 1 = 1 / 2 := by
+    simp [T, RKNNWeights.toButcherTableau_matrix_apply, squareOrder6RKNN]
+  have hm30 : T.matrix 3 0 = -1 / 2 := by
+    simp [T, RKNNWeights.toButcherTableau_matrix_apply, squareOrder6RKNN]
+  have hm31 : T.matrix 3 1 = -1 := by
+    simp [T, RKNNWeights.toButcherTableau_matrix_apply, squareOrder6RKNN]
+  have hm32 : T.matrix 3 2 = 3 / 2 := by
+    simp [T, RKNNWeights.toButcherTableau_matrix_apply, squareOrder6RKNN]
   have hst0 : T.explicitStages (squareTaskField a) h y₀ 0 = y₀ := T.explicitStages_zero _ h y₀
   have hst1 : T.explicitStages (squareTaskField a) h y₀ 1 = y₀ * (1 + r) := by
     rw [T.explicitStages_apply, Fin.sum_univ_four, hv0, hv1, hv2, hv3, hst0, hm10]

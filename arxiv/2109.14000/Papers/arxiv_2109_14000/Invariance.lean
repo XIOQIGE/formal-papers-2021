@@ -25,8 +25,8 @@ time-domain bound $t \ge t_0$ in Lemma II.2 of C. H. Leung, María E. Gibbs, and
 
 ## Main declarations
 
-* `Papers.arxiv_2109_14000.IsSirsvSolutionOn`: differentiability predicate for trajectories solving
-  the grouped SIRS-$V_\kappa$ ODE on a time set.
+* `Papers.arxiv_2109_14000.«sirs-v».IsSirsvSolutionOn`: differentiability predicate for trajectories
+  solving the grouped SIRS-$V_\kappa$ ODE on a time set.
 * `Papers.arxiv_2109_14000.sum_eq_one_of_sirsvSolutionOn_Ici`: unit total population conservation
   for $t \ge t_0$.
 * `Papers.arxiv_2109_14000.vaccinated_mem_Icc_kappaBar`: permissible vaccinated range
@@ -56,6 +56,8 @@ open Filter Set Topology
 open scoped NNReal
 
 namespace Papers.arxiv_2109_14000
+
+open «sirs-v»
 
 /-! ### Smooth negative-part squared energy helper -/
 
@@ -286,11 +288,15 @@ private lemma pointwise_sirsv_energy_bound {β γ ρ κ ω M : ℝ}
 
 /-! ### Solution predicate and population conservation -/
 
+namespace «sirs-v»
+
 /-- A trajectory $z : \mathbb{R} \to \mathbb{R}^4$ solves the grouped SIRS-$V_\kappa$ ODE system on
 a time set $s \subseteq \mathbb{R}$. -/
 @[expose]
 def IsSirsvSolutionOn (β γ ρ κ ω : ℝ) (z : ℝ → EuclideanSpace ℝ (Fin 4)) (s : Set ℝ) : Prop :=
   ∀ t ∈ s, HasDerivAt z (sirsvField β γ ρ κ ω (z t)) t
+
+end «sirs-v»
 
 theorem isSirsvSolutionOn_def (β γ ρ κ ω : ℝ) (z : ℝ → EuclideanSpace ℝ (Fin 4)) (s : Set ℝ) :
     IsSirsvSolutionOn β γ ρ κ ω z s ↔
@@ -486,10 +492,14 @@ theorem compartments_mem_Icc_one_and_sum_eq_one {β γ ρ κ ω t₀ : ℝ}
 
 /-! ### Counterexample to unguarded t ≥ 0 bound -/
 
+namespace «sirs-v»
+
 /-- Closed-form global solution $z(t) = ((1 - e^{1-t})/2, 0, e^{1-t}/2, 1/2)$ on $\mathbb{R}$ for
 $(\beta, \gamma, \rho, \kappa, \omega) = (1, 1, 1, 1/2, 1)$. -/
 noncomputable def lemma22CounterexampleCurve (t : ℝ) : EuclideanSpace ℝ (Fin 4) :=
   mkState ((1 - Real.exp (1 - t)) / 2) 0 (Real.exp (1 - t) / 2) (1 / 2)
+
+end «sirs-v»
 
 /-- **Counterexample to unguarded $t \ge 0$ invariance**: for initial time $t_0 = 1$, positive
 parameters $(\beta, \gamma, \rho, \kappa, \omega) = (1, 1, 1, 1/2, 1)$, and admissible initial

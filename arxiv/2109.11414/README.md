@@ -46,22 +46,36 @@ self-contained counterexamples compiled under standard Lean axioms in
   having $\boldsymbol{X}^0 = \boldsymbol{X}^\natural$ is non-generic, whereas for general noisy or
   random realizations $\|\boldsymbol{Z}^0 - \boldsymbol{Z}^\natural\|_{\mathsf{F}}$ reflects both
   antidiagonal multiplicity weights $\sqrt{w_i}$ and non-Hankel truncation residuals.)
-- **Compiled counterexample**: `Papers.arxiv_2109_11414.erratum_thm31_rhs_counterexample`
-  (`Papers/arxiv_2109_11414/ErrataCounterexamples.lean`) constructs on
-  $(s, n, n_1, n_2, r) = (1, 6, 3, 4, 2)$ a two-spike unit-PSF point-source ground truth
-  $\boldsymbol{X}^\natural = \begin{bmatrix} 1 & 0 & 1 & 0 & 1 & 0 \end{bmatrix}$
-  ($\operatorname{rank}(\boldsymbol{Z}^\natural) = 2$, $\sigma_2(\boldsymbol{Z}^\natural) = \sqrt{2}$,
-  `IsHankelIncoherent` with $\mu_1 = 3$), unit sensing vectors $\boldsymbol{b}_j = [1]$ ($\mu_0 = 1$,
-  with exact tangent-space Local RIP deviation $0$ for every $\varepsilon > 0$), and the rational
-  rank-$2$ matrix
-  $$\boldsymbol{Z}^0 = \begin{bmatrix} 1 & 1/500 & 1 & 0 \\ -1/500 & 499/500 & -501/250000 & 499/500 \\ 501/500 & 501/250000 & 501/500 & 0 \end{bmatrix},$$
-  satisfying Section 5's local convergence basin Eq. (5.2)
-  $\|\boldsymbol{Z}^0 - \boldsymbol{Z}^\natural\|_{\mathsf{F}} \le \frac{\sigma_2(\boldsymbol{Z}^\natural)\varepsilon}{16\sqrt{(1+\varepsilon)\mu_0 s}}$
-  for every $\varepsilon \in [4/37, 1]$ (including both $\varepsilon = 4/37$ and $\varepsilon = 1/6$)
-  together with $\boldsymbol{X}^0 = \mathcal{H}^\dagger(\boldsymbol{Z}^0) = \boldsymbol{X}^\natural$
-  ($\|\boldsymbol{X}^0 - \boldsymbol{X}^\natural\|_{\mathsf{F}} = 0$), while one VHL-FIHT iteration
-  from $(\boldsymbol{Z}^0, \boldsymbol{X}^0)$ yields $\boldsymbol{X}^1 \ne \boldsymbol{X}^\natural$,
-  so $(1/2)^1 \|\boldsymbol{X}^0 - \boldsymbol{X}^\natural\|_{\mathsf{F}} = 0 < \|\boldsymbol{X}^1 - \boldsymbol{X}^\natural\|_{\mathsf{F}}$.
+- **Compiled counterexamples**:
+  - `Papers.arxiv_2109_11414.erratum_thm31_rhs_counterexample`
+    (`Papers/arxiv_2109_11414/ErrataCounterexamples.lean`) constructs on
+    $(s, n, n_1, n_2, r) = (1, 6, 3, 4, 2)$ a two-spike unit-PSF point-source ground truth
+    $\boldsymbol{X}^\natural = \begin{bmatrix} 1 & 0 & 1 & 0 & 1 & 0 \end{bmatrix}$
+    ($\operatorname{rank}(\boldsymbol{Z}^\natural) = 2$, $\sigma_2(\boldsymbol{Z}^\natural) = \sqrt{2}$,
+    `IsHankelIncoherent` with $\mu_1 = 3$), unit sensing vectors $\boldsymbol{b}_j = [1]$ ($\mu_0 = 1$,
+    with exact tangent-space Local RIP deviation $0$ for every $\varepsilon > 0$), and the rational
+    rank-$2$ matrix
+    $$\boldsymbol{Z}^0 = \begin{bmatrix} 1 & 1/500 & 1 & 0 \\ -1/500 & 499/500 & -501/250000 & 499/500 \\ 501/500 & 501/250000 & 501/500 & 0 \end{bmatrix},$$
+    satisfying Section 5's local convergence basin Eq. (5.2)
+    $\|\boldsymbol{Z}^0 - \boldsymbol{Z}^\natural\|_{\mathsf{F}} \le \frac{\sigma_2(\boldsymbol{Z}^\natural)\varepsilon}{16\sqrt{(1+\varepsilon)\mu_0 s}}$
+    for every $\varepsilon \in [4/37, 1]$ (including both $\varepsilon = 4/37$ and $\varepsilon = 1/6$)
+    together with $\boldsymbol{X}^0 = \mathcal{H}^\dagger(\boldsymbol{Z}^0) = \boldsymbol{X}^\natural$
+    ($\|\boldsymbol{X}^0 - \boldsymbol{X}^\natural\|_{\mathsf{F}} = 0$), while one VHL-FIHT iteration
+    from $(\boldsymbol{Z}^0, \boldsymbol{X}^0)$ yields $\boldsymbol{X}^1 \ne \boldsymbol{X}^\natural$,
+    so $(1/2)^1 \|\boldsymbol{X}^0 - \boldsymbol{X}^\natural\|_{\mathsf{F}} = 0 < \|\boldsymbol{X}^1 - \boldsymbol{X}^\natural\|_{\mathsf{F}}$.
+  - `Papers.arxiv_2109_11414.erratum_thm31_spectral_init_rhs_counterexample`
+    (`Papers/arxiv_2109_11414/ErrataCounterexamples.lean`) shows on
+    $(s, n, n_1, n_2, r) = (1, 4, 2, 3, 1)$ with unit ground truth
+    $\boldsymbol{X}^\natural = \begin{bmatrix} 1 & 1 & 1 & 1 \end{bmatrix}$ and
+    empirical-isotropic sensing $\boldsymbol{b} = \bigl[\frac{1+3i}{5}, \frac{2+6i}{5}, \frac{2+6i}{5}, \frac{1+3i}{5}\bigr]$
+    ($\frac{1}{4}\sum_{j=0}^3 \|\boldsymbol{b}_j\|_2^2 = 1$, $\|\boldsymbol{b}_j\|_2^2 \le 8/5$)
+    that the actual VHL-FIHT spectral initialization $\boldsymbol{Z}^0 = \mathcal{T}_1(\mathcal{H}(\mathcal{A}^*(\boldsymbol{y})))$
+    (`vhlFihtInitZ`, $\operatorname{rank}(\boldsymbol{Z}^0) = 1$) and
+    $\boldsymbol{X}^0 = \mathcal{H}^\dagger(\boldsymbol{Z}^0)$ (`vhlFihtInitX`) satisfy
+    $\|\boldsymbol{X}^0 - \boldsymbol{X}^\natural\|_{\mathsf{F}}^2 = 9/50$ and
+    $\|\boldsymbol{X}^1 - \boldsymbol{X}^\natural\|_{\mathsf{F}}^2 = 1053/20000$, so
+    $(1/2)^1 \|\boldsymbol{X}^0 - \boldsymbol{X}^\natural\|_{\mathsf{F}} < \|\boldsymbol{X}^1 - \boldsymbol{X}^\natural\|_{\mathsf{F}}$
+    already at $t = 1$ (without imposing Local RIP).
 - **Formalization**: `vhlFiht_deterministic_convergence` (`DeterministicConvergence.lean`),
   `vhlFiht_stochastic_convergence` (`ConcentrationBounds.lean`), and
   `vhlFiht_stochastic_convergence_prob_ge` / `vhlFiht_pointSource_convergence`
@@ -184,18 +198,18 @@ self-contained counterexamples compiled under standard Lean axioms in
 
 ## Module Map
 
-All declarations reside in `namespace Papers.arxiv_2109_11414` and are exported via
-`Papers/arxiv_2109_11414.lean`:
+All declarations reside in `namespace Papers.arxiv_2109_11414` across the modules under
+`Papers/arxiv_2109_11414/`:
 
 | Module | Contents |
 |:--- |:--- |
 | `Papers/arxiv_2109_11414/HankelLift.lean` | Block-row indexing `hankelRowEquiv`, Fourier steering vectors `steeringVec`, multi-spike signal `groundTruthSignal`, Khatri–Rao reindexing `khatriRao` (`Matrix.khatriRao`), vectorized Hankel lift `hankelLift` ($\mathcal{H}$), Frobenius adjoint `hankelAdjoint` ($\mathcal{H}^*$), multiplicity weights `hankelWeight`, diagonal scaling `hankelDiagScale` ($\mathcal{D}$), Moore–Penrose left inverse `hankelPseudoinv` ($\mathcal{H}^\dagger$), normalized lift/adjoint `hankelNormLift` ($\mathcal{G}$) and `hankelNormAdjoint` ($\mathcal{G}^*$), sensing operator `sensingOp` ($\mathcal{A}$) and adjoint `sensingAdjoint` ($\mathcal{A}^*$), and compact SVD interface `IsCompactSVD` with explicit formulas for `Matrix.colProj`, `Matrix.rowProj`, `Matrix.lowRankTangentProj`, and `Matrix.lowRankTangentSubspace`. |
-| `Papers/arxiv_2109_11414/DeterministicConvergence.lean` | VHL-FIHT Algorithm 1 (`vhlFihtInitZ`, `vhlFihtInitX`, `vhlFihtStepZ`, `vhlFihtStepX`, `vhlFihtIterZ`, `vhlFihtIterX`), noiseless lifted update identity `vhlFihtStepZ_noiseless_eq`, rank-$r$ tangent-space perturbation bounds (`l2_opNorm_colProj_sub_le`, `l2_opNorm_rowProj_sub_le`, `matrixFrobNorm_lowRankTangentProj_sub_le`), Lemma 5.3 (`norm_sensingOp_hankelNormAdjoint_lowRankTangentProj_le`, `matrixFrobNorm_tangentSensingDeviation_le`), one-step contraction (`matrixFrobNorm_vhlFihtStepZ_sub_le`, `matrixFrobNorm_vhlFihtStepZ_sub_le_half`), and deterministic linear convergence (`vhlFiht_deterministic_convergence`). |
+| `Papers/arxiv_2109_11414/DeterministicConvergence.lean` | VHL-FIHT Algorithm 1 with general step size `α : ℝ` (`vhlFihtInitZ`, `vhlFihtInitX`, `vhlFihtStepZWithStep`, `vhlFihtStepXWithStep`, `vhlFihtIterZWithStep`, `vhlFihtIterXWithStep`) and `α = 1` specializations (`vhlFihtStepZ`, `vhlFihtStepX`, `vhlFihtIterZ`, `vhlFihtIterX`), noiseless lifted update identity `vhlFihtStepZ_noiseless_eq`, rank-$r$ tangent-space perturbation bounds (`l2_opNorm_colProj_sub_le`, `l2_opNorm_rowProj_sub_le`, `matrixFrobNorm_lowRankTangentProj_sub_le`), Lemma 5.3 (`norm_sensingOp_hankelNormAdjoint_lowRankTangentProj_le`, `matrixFrobNorm_tangentSensingDeviation_le`), one-step contraction (`matrixFrobNorm_vhlFihtStepZ_sub_le`, `matrixFrobNorm_vhlFihtStepZ_sub_le_half`), and deterministic linear convergence (`vhlFiht_deterministic_convergence`). |
 | `Papers/arxiv_2109_11414/MatrixBernstein.lean` | Complex Hermitian and rectangular matrix Bernstein concentration inequalities (`l2_opNorm_realify`, `complex_hermitian_matrix_bernstein_norm`, `complex_rect_matrix_bernstein_norm`, `complex_rect_matrix_bernstein_norm_of_norm_le`), Assumption 3.1 (`IsIsotropicBoundedSensing`, `one_le_mu0_of_isIsotropicBoundedSensing`), and Assumption 3.2 (`IsHankelIncoherent`, `one_le_mu1_of_isHankelIncoherent`). |
 | `Papers/arxiv_2109_11414/LocalRIP.lean` | Column decomposition `sub_sensingAdjoint_sensingOp_eq_sum_colMatrix` and Lemma 5.1 tangent-space local restricted isometry concentration bound (`local_rip_prob_bound`). |
 | `Papers/arxiv_2109_11414/ConcentrationBounds.lean` | Lemma 5.2 spectral initialization concentration bound in both spectral and Frobenius norms (`spectral_init_prob_bound`) and Theorem 3.1 main stochastic linear convergence guarantee (`vhlFiht_stochastic_convergence`). |
 | `Papers/arxiv_2109_11414/PointSourceRecovery.lean` | Exact lifted rank `rank_hankelLift_groundTruthSignal_eq`, constrained least-squares objective `recoveryObjective` and Frobenius gradient expansion `recoveryObjective_add_real_smul` (Eq. (1.6) & Algorithm 1 step 1), `ProbabilityTheory.IsIIDSample` bridge `isIsotropicBoundedSensing_of_isIIDSample`, lower-tail probability forms (`local_rip_prob_ge`, `spectral_init_prob_ge`, `vhlFiht_stochastic_convergence_prob_ge`), specialization `vhlFiht_pointSource_convergence`, and multi-spike joint non-vacuity witness `exists_pointSource_vhlFiht_instance`. |
-| `Papers/arxiv_2109_11414/ErrataCounterexamples.lean` | Self-contained counterexamples and sharpness theorems (`erratum_thm31_rhs_counterexample`, `erratum_lemma52_hankel_proj_rank_gt`, `erratum_lemma52_frob_exceeds_op`, `erratum_sec5_contraction_threshold_at_one_sixth`, `erratum_sec5_hankelNormLift_proj_ne_self`). |
+| `Papers/arxiv_2109_11414/ErrataCounterexamples.lean` | Self-contained counterexamples and sharpness theorems (`erratum_thm31_rhs_counterexample`, `erratum_thm31_spectral_init_rhs_counterexample`, `erratum_lemma52_hankel_proj_rank_gt`, `erratum_lemma52_frob_exceeds_op`, `erratum_sec5_contraction_threshold_at_one_sixth`, `erratum_sec5_hankelNormLift_proj_ne_self`). |
 
 ## Source-to-Lean Correspondence
 
@@ -207,7 +221,7 @@ All declarations reside in `namespace Papers.arxiv_2109_11414` and are exported 
 | Sec. 1, Khatri–Rao factorization of $\mathcal{H}(\boldsymbol{X}^\natural)$ | `khatriRao`, `khatriRao_eq_submatrix`, `hankelLift_groundTruthSignal_eq` |
 | Sec. 1, $\mathcal{H}^*$, $\mathcal{D}$, $\mathcal{H}^\dagger$, $\mathcal{A}^*$, $\mathcal{G}$, $\mathcal{G}^*$ | `hankelAdjoint`, `hankelWeight`, `hankelDiagScale`, `hankelPseudoinv`, `hankelPseudoinv_hankelLift`, `sensingAdjoint`, `hankelNormLift`, `hankelNormAdjoint` |
 | Sec. 1, rank-$r$ tangent space $\mathfrak{T}$ and projector $\mathcal{P}_{\mathfrak{T}}$ | `IsCompactSVD`, `mem_lowRankTangentSubspace_iff_of_isCompactSVD`, `lowRankTangentProj_eq_of_isCompactSVD` |
-| Sec. 2, Algorithm 1 (FIHT-VHL) | `vhlFihtInitZ`, `vhlFihtInitX`, `vhlFihtStepZ`, `vhlFihtStepX`, `vhlFihtIterZ`, `vhlFihtIterX` |
+| Sec. 2, Algorithm 1 (FIHT-VHL) | `vhlFihtInitZ`, `vhlFihtInitX`, `vhlFihtStepZWithStep`, `vhlFihtStepXWithStep`, `vhlFihtIterZWithStep`, `vhlFihtIterXWithStep`, `vhlFihtStepZ`, `vhlFihtStepX`, `vhlFihtIterZ`, `vhlFihtIterX` |
 | Sec. 3, Assumption 3.1 | `IsIsotropicBoundedSensing`, `isIsotropicBoundedSensing_of_isIIDSample`, `one_le_mu0_of_isIsotropicBoundedSensing` |
 | Sec. 3, Assumption 3.2 | `IsHankelIncoherent`, `one_le_mu1_of_isHankelIncoherent` |
 | Sec. 3, Theorem 3.1 (Eq. (3.1)) | `vhlFiht_stochastic_convergence`, `vhlFiht_stochastic_convergence_prob_ge`, `vhlFiht_pointSource_convergence`, `exists_pointSource_vhlFiht_instance` |

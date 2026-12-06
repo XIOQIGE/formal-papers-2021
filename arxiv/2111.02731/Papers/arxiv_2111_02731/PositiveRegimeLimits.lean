@@ -12,6 +12,10 @@ module
 
 public import Papers.arxiv_2111_02731.PositiveRegimeAsymptotics
 
+import Papers.arxiv_2111_02731.AsymptoticHelpers
+import Papers.arxiv_2111_02731.PositiveRegimeDiversity
+import TauCeti.Probability.Distributions.Poisson.Basic
+
 /-!
 # Positive-Regime Coordinate Limits & Pitman's $\alpha$-Diversity (`arXiv:2111.02731v1`, Section 2)
 
@@ -23,11 +27,15 @@ limit theorems of Dolera and Favaro (`arXiv:2111.02731v1`, Section 2):
    $$M_{r+1}(\alpha, z, n) \stackrel{w}{\longrightarrow}
      P_{\alpha (1-\alpha)_{(r)} z / (r+1)!}$$
    in `ProbabilityMeasure ℝ` as $n \to \infty$.
-2. **Three-term Kolmogorov distance decomposition (`kolmogorovCdfDist_epBlockCount_div_le`) &
-Theorem 3 (i) (`tendsto_epBlockCount_div_rpow_pos`)**:
+2. **Kolmogorov distance decomposition (`kolmogorovCdfDist_epBlockCount_div_le`,
+   `kolmogorovCdfDist_epBlockCount_div_sml_le`), Theorem 2 (i) block-count mixture
+   (`epBlockCount_singleton_eq_integral_barX`), & Theorem 4 (i)
+   (`tendsto_epBlockCount_div_rpow_pos`)**:
    Pitman's $\alpha$-diversity weak limit
    $$\frac{K_n(\alpha, \theta)}{n^\alpha} \stackrel{w}{\longrightarrow} S_{\alpha, \theta}$$
-   in `ProbabilityMeasure ℝ` as $n \to \infty$.
+   in `ProbabilityMeasure ℝ` as $n \to \infty$, proved following `main.tex` via Theorem 2 (i),
+   Eq. (24) (`tendsto_tvDist_nbBlockCount_shifted_poisson`), Eq. (25), and Scheffé $L^1$
+   convergence of $d_n(t) / d_n^*(t)$ (`tendsto_integral_abs_sub_dStar`).
 -/
 
 open MeasureTheory Set Filter
@@ -35,7 +43,7 @@ open scoped ENNReal NNReal Topology Nat
 
 namespace Papers.arxiv_2111_02731
 
-@[expose] public section
+public section
 
 /-! ### 1. Theorem 1 (i), Coordinate Counts -/
 
@@ -325,10 +333,10 @@ theorem tendsto_nbCoord_pos {α z : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hz : 0
     · simp only [μs, hn, ↓reduceDIte]
       exact (hpois_mom k).symm
 
-/-! ### 2. Theorem 3 (i): Pitman's $\alpha$-Diversity via NB-CPSM -/
+/-! ### 2. Theorem 4 (i): Pitman's $\alpha$-Diversity via NB-CPSM -/
 
-/-- Three-term Kolmogorov distance decomposition (`main.tex`):
-for any four finite/probability measures $\mu, \nu, \rho, \pi$ on $\mathbb{R}$,
+/-- Three-term Kolmogorov distance triangle inequality (used to derive Eq. (25) in `main.tex`):
+for any four measures $\mu, \nu, \rho, \pi$ on $\mathbb{R}$,
 $$d_{\mathrm{Kol}}(F_\mu, F_\pi) \le d_{\mathrm{Kol}}(F_\mu, F_\nu)
   + d_{\mathrm{Kol}}(F_\nu, F_\rho) + d_{\mathrm{Kol}}(F_\rho, F_\pi).$$ -/
 theorem kolmogorovCdfDist_epBlockCount_div_le (μ ν ρ π : Measure ℝ) :
@@ -352,413 +360,600 @@ theorem kolmogorovCdfDist_epBlockCount_div_le (μ ν ρ π : Measure ℝ) :
     (ProbabilityTheory.cdf π x)
   linarith
 
-private lemma ascPochhammer_eval_shift_sub_pow (b : ℝ) (s : ℕ) :
-    ∃ c : ℕ → ℝ, ∀ x : ℝ,
-      (ascPochhammer ℝ s).eval (b + x) - x ^ s = ∑ j ∈ Finset.range s, c j * x ^ j := by
-  induction s with
-  | zero =>
-    refine ⟨fun _ ↦ 0, fun x ↦ by simp⟩
-  | succ s ih =>
-    obtain ⟨c, hc⟩ := ih
-    refine ⟨fun j ↦ (if j < s then (b + (s : ℝ)) * c j else 0) +
-        (if 1 ≤ j then c (j - 1) else 0) +
-        (if j = s then b + (s : ℝ) else 0), fun x ↦ ?_⟩
-    have hstep :
-        (ascPochhammer ℝ (s + 1)).eval (b + x) - x ^ (s + 1) =
-          (b + (s : ℝ)) * ((ascPochhammer ℝ s).eval (b + x) - x ^ s) +
-            x * ((ascPochhammer ℝ s).eval (b + x) - x ^ s) +
-            (b + (s : ℝ)) * x ^ s := by
-      rw [ascPochhammer_succ_eval, pow_succ]
-      ring
-    rw [hstep, hc x]
-    have h1 :
-        ∑ j ∈ Finset.range (s + 1),
-            (if j < s then (b + (s : ℝ)) * c j else 0) * x ^ j =
-          (b + (s : ℝ)) * (∑ j ∈ Finset.range s, c j * x ^ j) := by
-      rw [Finset.sum_range_succ, ite_eq_right (lt_irrefl s), zero_mul, add_zero, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun j hj ↦ ?_
-      rw [ite_eq_left (Finset.mem_range.mp hj)]
-      ring
-    have h2 :
-        ∑ j ∈ Finset.range (s + 1),
-            (if 1 ≤ j then c (j - 1) else 0) * x ^ j =
-          x * (∑ j ∈ Finset.range s, c j * x ^ j) := by
-      rw [Finset.sum_range_succ', ite_eq_right (by omega : ¬ 1 ≤ 0), zero_mul, add_zero,
-        Finset.mul_sum]
-      refine Finset.sum_congr rfl fun j _ ↦ ?_
-      rw [ite_eq_left (by omega : 1 ≤ j + 1), Nat.add_sub_cancel, pow_succ']
-      ring
-    have h3 :
-        ∑ j ∈ Finset.range (s + 1), (if j = s then b + (s : ℝ) else 0) * x ^ j =
-          (b + (s : ℝ)) * x ^ s := by
-      rw [Finset.sum_eq_single s]
-      · simp
-      · intro j _ hjs
-        rw [ite_eq_right hjs, zero_mul]
-      · intro hs
-        exact False.elim (hs (Finset.mem_range.mpr (Nat.lt_succ_self s)))
-    have hsplit :
-        ∑ j ∈ Finset.range (s + 1),
-            ((if j < s then (b + (s : ℝ)) * c j else 0) +
-              (if 1 ≤ j then c (j - 1) else 0) +
-              (if j = s then b + (s : ℝ) else 0)) * x ^ j =
-          (∑ j ∈ Finset.range (s + 1), (if j < s then (b + (s : ℝ)) * c j else 0) * x ^ j) +
-          (∑ j ∈ Finset.range (s + 1), (if 1 ≤ j then c (j - 1) else 0) * x ^ j) +
-          (∑ j ∈ Finset.range (s + 1), (if j = s then b + (s : ℝ) else 0) * x ^ j) := by
-      simp only [add_mul, Finset.sum_add_distrib]
-    rw [hsplit, h1, h2, h3]
+/-- **Equation (25) of `arXiv:2111.02731v1`**: concrete three-term Kolmogorov distance
+decomposition between the rescaled Ewens–Pitman block count $K_n(\alpha, \theta) / n^\alpha$,
+the $S_{\alpha,\theta}$-mixed NB-CPSM law $K(\alpha, n^\alpha S_{\alpha,\theta}, n) / n^\alpha$,
+the $S_{\alpha,\theta}$-mixed shifted Poisson law $(1 + P_{n^\alpha S_{\alpha,\theta}}) / n^\alpha$,
+and $S_{\alpha,\theta}$. -/
+theorem kolmogorovCdfDist_epBlockCount_div_sml_le (α θ : ℝ) (n : ℕ) :
+    ProbabilityTheory.kolmogorovCdfDist
+        (ProbabilityTheory.cdf
+          ((epSamplingMeasure α θ n).map
+            (fun x : Fin n → ℕ ↦ (blockCount x : ℝ) / (n : ℝ) ^ α)))
+        (ProbabilityTheory.cdf (scaledMittagLefflerMeasure α θ)) ≤
+      ProbabilityTheory.kolmogorovCdfDist
+          (ProbabilityTheory.cdf
+            ((epSamplingMeasure α θ n).map
+              (fun x : Fin n → ℕ ↦ (blockCount x : ℝ) / (n : ℝ) ^ α)))
+          (ProbabilityTheory.cdf
+            ((scaledMittagLefflerMeasure α θ).bind fun t : ℝ ↦
+              if 0 < t then
+                (nbSamplingMeasure α (t * (n : ℝ) ^ α) n).map
+                  (fun x : Fin n → ℕ ↦ (blockCount x : ℝ) / (n : ℝ) ^ α)
+              else Measure.dirac 0)) +
+        ProbabilityTheory.kolmogorovCdfDist
+          (ProbabilityTheory.cdf
+            ((scaledMittagLefflerMeasure α θ).bind fun t : ℝ ↦
+              if 0 < t then
+                (nbSamplingMeasure α (t * (n : ℝ) ^ α) n).map
+                  (fun x : Fin n → ℕ ↦ (blockCount x : ℝ) / (n : ℝ) ^ α)
+              else Measure.dirac 0))
+          (ProbabilityTheory.cdf
+            ((scaledMittagLefflerMeasure α θ).bind fun t : ℝ ↦
+              if 0 < t then
+                (ProbabilityTheory.poissonMeasure
+                  (Real.toNNReal (t * (n : ℝ) ^ α))).map
+                  (fun k : ℕ ↦ ((1 + k : ℕ) : ℝ) / (n : ℝ) ^ α)
+              else Measure.dirac 0)) +
+        ProbabilityTheory.kolmogorovCdfDist
+          (ProbabilityTheory.cdf
+            ((scaledMittagLefflerMeasure α θ).bind fun t : ℝ ↦
+              if 0 < t then
+                (ProbabilityTheory.poissonMeasure
+                  (Real.toNNReal (t * (n : ℝ) ^ α))).map
+                  (fun k : ℕ ↦ ((1 + k : ℕ) : ℝ) / (n : ℝ) ^ α)
+              else Measure.dirac 0))
+          (ProbabilityTheory.cdf (scaledMittagLefflerMeasure α θ)) :=
+  kolmogorovCdfDist_epBlockCount_div_le _ _ _ _
 
-private lemma ascPochhammer_eval_add_comm_mul (a : ℝ) (s m : ℕ) :
-    (ascPochhammer ℝ s).eval (a + (m : ℝ)) * (ascPochhammer ℝ m).eval a =
-      (ascPochhammer ℝ s).eval a * (ascPochhammer ℝ m).eval (a + (s : ℝ)) := by
-  induction s with
-  | zero => simp
-  | succ s ih =>
-    rw [ascPochhammer_succ_eval, ascPochhammer_succ_eval]
-    have hm1 : (ascPochhammer ℝ m).eval (a + (s : ℝ)) * (a + (s : ℝ) + (m : ℝ)) =
-        (ascPochhammer ℝ (m + 1)).eval (a + (s : ℝ)) := by
-      rw [ascPochhammer_succ_eval]
-    calc
-      (ascPochhammer ℝ s).eval (a + (m : ℝ)) * (a + (m : ℝ) + (s : ℝ)) *
-          (ascPochhammer ℝ m).eval a
-        = ((ascPochhammer ℝ s).eval (a + (m : ℝ)) * (ascPochhammer ℝ m).eval a) *
-            (a + (s : ℝ) + (m : ℝ)) := by ring
-      _ = (ascPochhammer ℝ s).eval a *
-            ((ascPochhammer ℝ m).eval (a + (s : ℝ)) * (a + (s : ℝ) + (m : ℝ))) := by
-          rw [ih]; ring
-      _ = (ascPochhammer ℝ s).eval a * (ascPochhammer ℝ (m + 1)).eval (a + (s : ℝ)) := by
-          rw [hm1]
-      _ = (ascPochhammer ℝ s).eval a * (a + (s : ℝ)) *
-            (ascPochhammer ℝ m).eval (a + ((s + 1 : ℕ) : ℝ)) := by
-          rw [ascPochhammer_succ_left, Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_comp,
-            Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-          simp only [Nat.cast_add, Nat.cast_one]
-          ring_nf
+/-- Block-count mixture corollary of **Theorem 2 (i)** (`epSamplingProb_eq_integral_nbSamplingProb`,
+`main.tex` line 462): $K_n(\alpha, \theta) \stackrel{d}{=} K(\alpha, \bar{X}_{\alpha,\theta,n}, n)$.
+-/
+theorem epBlockCount_singleton_eq_integral_barX {α θ : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
+    (hθ : -α < θ) {n : ℕ} (hn : 1 ≤ n) (k : ℕ) :
+    ((epSamplingMeasure α θ n).map blockCount).real {k} =
+      ∫ z in Set.Ioi (0 : ℝ),
+        ((nbSamplingMeasure α z n).map blockCount).real {k} * barXPDFReal α θ n z := by
+  have hpoch_ne : (ascPochhammer ℝ (n - 1)).eval (θ + 1) ≠ 0 := by
+    have hpos : ∀ m : ℕ, 0 < (ascPochhammer ℝ m).eval (θ + 1) := by
+      intro m
+      induction m with
+      | zero => simp
+      | succ m ih => rw [ascPochhammer_succ_eval]; exact mul_pos ih (by linarith)
+    exact (hpos (n - 1)).ne'
+  have hbar_int : Integrable (barXPDFReal α θ n) volume := by
+    have hprob := isProbabilityMeasure_barXMeasure hα0 hα1 hθ hn
+    have hwd := barXMeasure_eq_withDensity_barXPDFReal hα0 hα1 hθ hn
+    have hlt : ∫⁻ z, ENNReal.ofReal (barXPDFReal α θ n z) ∂volume < ⊤ := by
+      have huniv : barXMeasure α θ n Set.univ = 1 := measure_univ
+      rw [hwd, withDensity_apply _ MeasurableSet.univ, setLIntegral_univ] at huniv
+      rw [huniv]
+      exact ENNReal.one_lt_top
+    refine ⟨(measurable_barXPDFReal α θ n).aestronglyMeasurable, ?_⟩
+    rw [hasFiniteIntegral_iff_norm]
+    refine lt_of_le_of_lt (lintegral_mono fun z ↦ ?_) hlt
+    rw [Real.norm_of_nonneg (barXPDFReal_nonneg hα0 hα1 hθ hn z)]
+  have hep_lhs : ((epSamplingMeasure α θ n).map blockCount).real {k} =
+      ∑ x ∈ freqVecsWithBlocks n k, epSamplingProb α θ n x := by
+    have hmap : ((epSamplingMeasure α θ n).map blockCount) {k} =
+        epSamplingMeasure α θ n (blockCount ⁻¹' {k}) :=
+      Measure.map_apply (measurable_of_countable blockCount) (measurableSet_singleton k)
+    rw [Measure.real_def, hmap, epSamplingMeasure_def,
+      Measure.sum_apply _ (measurableSet_preimage (measurable_of_countable blockCount)
+        (measurableSet_singleton k))]
+    have hterm : ∀ x : Fin n → ℕ,
+        (ENNReal.ofReal (epSamplingProb α θ n x) • Measure.dirac x) (blockCount ⁻¹' {k}) =
+          if x ∈ freqVecsWithBlocks n k then ENNReal.ofReal (epSamplingProb α θ n x) else 0 := by
+      intro x
+      simp only [smul_apply, smul_eq_mul, Measure.dirac_apply' x
+        (measurableSet_preimage (measurable_of_countable blockCount) (measurableSet_singleton k))]
+      by_cases hx : x ∈ freqVecs n <;> by_cases hblk : blockCount x = k
+      · have hfw : x ∈ freqVecsWithBlocks n k :=
+          mem_freqVecsWithBlocks_iff.mpr ⟨mem_freqVecs_iff.mp hx, hblk⟩
+        simp [hfw, hblk]
+      · have hfw : x ∉ freqVecsWithBlocks n k := fun h ↦ hblk (mem_freqVecsWithBlocks_iff.mp h).2
+        simp [hfw, hblk]
+      · have hfw : x ∉ freqVecsWithBlocks n k :=
+          fun h ↦ hx (mem_freqVecs_iff.mpr (mem_freqVecsWithBlocks_iff.mp h).1)
+        simp [hfw, hblk, epSamplingProb_of_not_mem hx]
+      · have hfw : x ∉ freqVecsWithBlocks n k :=
+          fun h ↦ hx (mem_freqVecs_iff.mpr (mem_freqVecsWithBlocks_iff.mp h).1)
+        simp [hfw, hblk]
+    simp_rw [hterm]
+    rw [tsum_eq_sum (s := freqVecsWithBlocks n k) (fun x hx ↦ ite_eq_right hx)]
+    have hsum_ite :
+        (∑ x ∈ freqVecsWithBlocks n k,
+          if x ∈ freqVecsWithBlocks n k then ENNReal.ofReal (epSamplingProb α θ n x) else 0) =
+        ∑ x ∈ freqVecsWithBlocks n k, ENNReal.ofReal (epSamplingProb α θ n x) :=
+      Finset.sum_congr rfl fun x hx ↦ ite_eq_left hx
+    rw [hsum_ite, ← ENNReal.ofReal_sum_of_nonneg (fun x _ ↦
+      epSamplingProb_nonneg_of_pos hα0.le hα1 hθ n x), ENNReal.toReal_ofReal]
+    exact Finset.sum_nonneg fun x _ ↦ epSamplingProb_nonneg_of_pos hα0.le hα1 hθ n x
+  have hnb_pt : ∀ z ∈ Set.Ioi (0 : ℝ),
+      ((nbSamplingMeasure α z n).map blockCount).real {k} =
+        ∑ x ∈ freqVecsWithBlocks n k, nbSamplingProb α z n x := by
+    intro z (hz : 0 < z)
+    have hmap : ((nbSamplingMeasure α z n).map blockCount) {k} =
+        nbSamplingMeasure α z n (blockCount ⁻¹' {k}) :=
+      Measure.map_apply (measurable_of_countable blockCount) (measurableSet_singleton k)
+    rw [Measure.real_def, hmap, nbSamplingMeasure_def,
+      Measure.sum_apply _ (measurableSet_preimage (measurable_of_countable blockCount)
+        (measurableSet_singleton k))]
+    have hterm : ∀ x : Fin n → ℕ,
+        (ENNReal.ofReal (nbSamplingProb α z n x) • Measure.dirac x) (blockCount ⁻¹' {k}) =
+          if x ∈ freqVecsWithBlocks n k then ENNReal.ofReal (nbSamplingProb α z n x) else 0 := by
+      intro x
+      simp only [smul_apply, smul_eq_mul, Measure.dirac_apply' x
+        (measurableSet_preimage (measurable_of_countable blockCount) (measurableSet_singleton k))]
+      by_cases hx : x ∈ freqVecs n <;> by_cases hblk : blockCount x = k
+      · have hfw : x ∈ freqVecsWithBlocks n k :=
+          mem_freqVecsWithBlocks_iff.mpr ⟨mem_freqVecs_iff.mp hx, hblk⟩
+        simp [hfw, hblk]
+      · have hfw : x ∉ freqVecsWithBlocks n k := fun h ↦ hblk (mem_freqVecsWithBlocks_iff.mp h).2
+        simp [hfw, hblk]
+      · have hfw : x ∉ freqVecsWithBlocks n k :=
+          fun h ↦ hx (mem_freqVecs_iff.mpr (mem_freqVecsWithBlocks_iff.mp h).1)
+        simp [hfw, hblk, nbSamplingProb_of_not_mem hx]
+      · have hfw : x ∉ freqVecsWithBlocks n k :=
+          fun h ↦ hx (mem_freqVecs_iff.mpr (mem_freqVecsWithBlocks_iff.mp h).1)
+        simp [hfw, hblk]
+    simp_rw [hterm]
+    rw [tsum_eq_sum (s := freqVecsWithBlocks n k) (fun x hx ↦ ite_eq_right hx)]
+    have hsum_ite :
+        (∑ x ∈ freqVecsWithBlocks n k,
+          if x ∈ freqVecsWithBlocks n k then ENNReal.ofReal (nbSamplingProb α z n x) else 0) =
+        ∑ x ∈ freqVecsWithBlocks n k, ENNReal.ofReal (nbSamplingProb α z n x) :=
+      Finset.sum_congr rfl fun x hx ↦ ite_eq_left hx
+    rw [hsum_ite, ← ENNReal.ofReal_sum_of_nonneg (fun x _ ↦
+      nbSamplingProb_nonneg_of_pos hα0 hα1 hz hn x), ENNReal.toReal_ofReal]
+    exact Finset.sum_nonneg fun x _ ↦ nbSamplingProb_nonneg_of_pos hα0 hα1 hz hn x
+  have hint_x : ∀ x ∈ freqVecsWithBlocks n k,
+      IntegrableOn (fun z : ℝ ↦ nbSamplingProb α z n x * barXPDFReal α θ n z)
+        (Set.Ioi 0) volume := by
+    intro x _
+    refine hbar_int.integrableOn.mono' ?_ ?_
+    · have hm : Measurable (fun z : ℝ ↦ nbSamplingProb α z n x) := by
+        simp_rw [nbSamplingProb_def, nbNormalizer_def]
+        by_cases hx : x ∈ freqVecs n
+        · simp only [hx, ↓reduceIte]
+          have h1 : Measurable (fun z : ℝ ↦
+              ∑ j ∈ Finset.range (n + 1), genFactCoeff n j α * z ^ j) :=
+            Finset.measurable_sum _ fun j _ ↦ by fun_prop
+          exact (measurable_const.div h1).mul ((measurable_id.pow_const _).mul measurable_const)
+        · simp [hx]
+      exact (hm.mul (measurable_barXPDFReal α θ n)).aestronglyMeasurable
+    · filter_upwards [ae_restrict_mem measurableSet_Ioi] with z (hz : 0 < z)
+      have hnn := nbSamplingProb_nonneg_of_pos hα0 hα1 hz hn x
+      have hle : nbSamplingProb α z n x ≤ 1 := by
+        by_cases hx : x ∈ freqVecs n
+        · rw [← sum_freqVecs_nbSamplingProb (nbNormalizer_pos_of_pos hα0 hα1 hz hn).ne']
+          exact Finset.single_le_sum (fun w _ ↦ nbSamplingProb_nonneg_of_pos hα0 hα1 hz hn w) hx
+        · rw [nbSamplingProb_of_not_mem hx]; exact zero_le_one
+      have hbar_nn := barXPDFReal_nonneg hα0 hα1 hθ hn z
+      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hnn, abs_of_nonneg hbar_nn]
+      exact mul_le_of_le_one_left hbar_nn hle
+  rw [hep_lhs]
+  calc
+    ∑ x ∈ freqVecsWithBlocks n k, epSamplingProb α θ n x
+      = ∑ x ∈ freqVecsWithBlocks n k,
+          ∫ z in Set.Ioi (0 : ℝ), nbSamplingProb α z n x * barXPDFReal α θ n z :=
+        Finset.sum_congr rfl fun x _ ↦ epSamplingProb_eq_integral_nbSamplingProb hα0 hα1 hθ hn x
+    _ = ∫ z in Set.Ioi (0 : ℝ),
+          ∑ x ∈ freqVecsWithBlocks n k, nbSamplingProb α z n x * barXPDFReal α θ n z :=
+        (integral_finsetSum (freqVecsWithBlocks n k) hint_x).symm
+    _ = ∫ z in Set.Ioi (0 : ℝ),
+          ((nbSamplingMeasure α z n).map blockCount).real {k} * barXPDFReal α θ n z := by
+        refine setIntegral_congr_fun measurableSet_Ioi fun z hz ↦ ?_
+        rw [hnb_pt z hz, Finset.sum_mul]
 
-/-- **Theorem 3 (i)** (`main.tex`): for $\alpha \in (0, 1)$ and
-$\theta > -\alpha$, Pitman's $\alpha$-diversity limit holds:
-$$\frac{K_n(\alpha, \theta)}{n^\alpha} \stackrel{w}{\longrightarrow} S_{\alpha, \theta}$$
-in `ProbabilityMeasure ℝ` as $n \to \infty$. -/
-theorem tendsto_epBlockCount_div_rpow_pos {α θ : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hθ : -α < θ) :
+private lemma tendsto_term3_kolmogorov_poisson_sml {α θ : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
+    (hθ : -α < θ) :
     Tendsto (fun n : ℕ ↦
-      if hn : 1 ≤ n then
+      ProbabilityTheory.kolmogorovCdfDist
+        (ProbabilityTheory.cdf
+          ((scaledMittagLefflerMeasure α θ).bind fun t : ℝ ↦
+            if 0 < t then
+              (ProbabilityTheory.poissonMeasure
+                (Real.toNNReal (t * (n : ℝ) ^ α))).map
+                (fun k : ℕ ↦ ((1 + k : ℕ) : ℝ) / (n : ℝ) ^ α)
+            else Measure.dirac 0))
+        (ProbabilityTheory.cdf (scaledMittagLefflerMeasure α θ)))
+      atTop (𝓝 0) := by
+  have : IsProbabilityMeasure (scaledMittagLefflerMeasure α θ) :=
+    isProbabilityMeasure_scaledMittagLefflerMeasure hα0 hα1 hθ
+  let S : ProbabilityMeasure ℝ :=
+    ⟨scaledMittagLefflerMeasure α θ, isProbabilityMeasure_scaledMittagLefflerMeasure hα0 hα1 hθ⟩
+  have : NullSingletonClass (S : Measure ℝ) := nullSingletonClass_scaledMittagLefflerMeasure α θ
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  obtain ⟨η, hη, hη_ev⟩ :=
+    MeasureTheory.ProbabilityMeasure.eventually_forall_measureReal_Icc_lt_of_tendsto
+      (μ := S) (tendsto_const_nhds : Tendsto (fun _ : ℕ ↦ S) atTop (𝓝 S))
+      (by positivity : 0 < ε / 3)
+  have hS_small : ∀ c : ℝ,
+      (scaledMittagLefflerMeasure α θ).real (Set.Icc (c - η) (c + η)) < ε / 3 := by
+    obtain ⟨N₀, h⟩ := eventually_atTop.mp hη_ev
+    exact h N₀ le_rfl
+  let κ₂ : ℕ → ℝ → Measure ℝ := fun n t ↦
+    if 0 < t then
+      (ProbabilityTheory.poissonMeasure (Real.toNNReal (t * (n : ℝ) ^ α))).map
+        (fun k : ℕ ↦ ((1 + k : ℕ) : ℝ) / (n : ℝ) ^ α)
+    else Measure.dirac 0
+  let tail : ℕ → ℝ → ℝ := fun n t ↦ (κ₂ n t).real {y : ℝ | η < |y - t|}
+  have hk₂_prob : ∀ n : ℕ, ∀ t : ℝ, IsProbabilityMeasure (κ₂ n t) := by
+    intro n t
+    by_cases ht : 0 < t
+    · dsimp only [κ₂]; rw [ite_eq_left ht]
+      exact isProbabilityMeasure_map_of_discrete _ inferInstance _
+    · dsimp only [κ₂]; rw [ite_eq_right ht]; infer_instance
+  have htail_meas : ∀ n : ℕ, Measurable (tail n) := by
+    intro n
+    have hfun : tail n = fun t : ℝ ↦
+        if 0 < t then
+          (∑' k : ℕ,
+            if η < |((1 + k : ℕ) : ℝ) / (n : ℝ) ^ α - t| then
+              ENNReal.ofReal (Real.exp (-((Real.toNNReal (t * (n : ℝ) ^ α) : ℝ))) *
+                (Real.toNNReal (t * (n : ℝ) ^ α) : ℝ) ^ k / (k ! : ℝ))
+            else 0).toReal
+        else if η < |0 - t| then 1 else 0 := by
+      ext t
+      dsimp only [tail, κ₂]
+      by_cases ht : 0 < t
+      · rw [ite_eq_left ht, ite_eq_left ht]
+        have hS_meas : MeasurableSet {y : ℝ | η < |y - t|} :=
+          measurableSet_lt measurable_const (by fun_prop)
+        rw [Measure.real_def, Measure.map_apply Measurable.of_discrete hS_meas,
+          ProbabilityTheory.poissonMeasure, Measure.sum_apply _ (Measurable.of_discrete hS_meas)]
+        congr 1
+        refine tsum_congr fun k ↦ ?_
+        simp only [smul_apply, smul_eq_mul,
+          Measure.dirac_apply' k (Measurable.of_discrete hS_meas)]
+        by_cases hk : η < |(1 + (k : ℝ)) / (n : ℝ) ^ α - t| <;> simp [hk]
+      · rw [ite_eq_right ht, ite_eq_right ht]
+        have hS_meas : MeasurableSet {y : ℝ | η < |y - t|} :=
+          measurableSet_lt measurable_const (by fun_prop)
+        rw [Measure.real_def, Measure.dirac_apply' 0 hS_meas]
+        by_cases h0 : η < |t| <;> simp [h0]
+    rw [hfun]
+    refine Measurable.ite measurableSet_Ioi ?_ ?_
+    · refine Measurable.ennreal_toReal (Measurable.tsum fun k ↦ ?_)
+      have hset : MeasurableSet {t : ℝ | η < |((1 + k : ℕ) : ℝ) / (n : ℝ) ^ α - t|} :=
+        measurableSet_lt measurable_const (by fun_prop)
+      have hto : Measurable (fun t : ℝ ↦ (Real.toNNReal (t * (n : ℝ) ^ α) : ℝ)) :=
+        (measurable_id.mul measurable_const).real_toNNReal.coe_nnreal_real
+      have hite : (fun t : ℝ ↦
+          if η < |((1 + k : ℕ) : ℝ) / (n : ℝ) ^ α - t| then
+            ENNReal.ofReal (Real.exp (-((Real.toNNReal (t * (n : ℝ) ^ α) : ℝ))) *
+              (Real.toNNReal (t * (n : ℝ) ^ α) : ℝ) ^ k / (k ! : ℝ))
+          else 0) = fun t ↦ if t ∈ {t : ℝ | η < |((1 + k : ℕ) : ℝ) / (n : ℝ) ^ α - t|} then
+            ENNReal.ofReal (Real.exp (-((Real.toNNReal (t * (n : ℝ) ^ α) : ℝ))) *
+              (Real.toNNReal (t * (n : ℝ) ^ α) : ℝ) ^ k / (k ! : ℝ))
+          else 0 := rfl
+      rw [hite]
+      exact Measurable.ite hset
+        (Measurable.ennreal_ofReal
+          ((((Real.continuous_exp.measurable.comp hto.neg).mul (hto.pow_const k))).div_const _))
+        measurable_const
+    · have hset : MeasurableSet {t : ℝ | η < |0 - t|} :=
+        measurableSet_lt measurable_const (by fun_prop)
+      exact Measurable.ite hset measurable_const measurable_const
+  have htail_lim :
+      Tendsto (fun n : ℕ ↦ ∫ t : ℝ, tail n t ∂(scaledMittagLefflerMeasure α θ)) atTop (𝓝 0) := by
+    have h0 : ∫ _ : ℝ, (0 : ℝ) ∂(scaledMittagLefflerMeasure α θ) = 0 := by simp
+    rw [← h0]
+    refine tendsto_integral_filter_of_dominated_convergence (fun _ ↦ (1 : ℝ))
+      (Eventually.of_forall fun n ↦ (htail_meas n).aestronglyMeasurable) ?_
+      (integrable_const (1 : ℝ)) ?_
+    · refine Eventually.of_forall fun n ↦ ae_of_all _ fun t ↦ ?_
+      have := hk₂_prob n t
+      rw [Real.norm_of_nonneg measureReal_nonneg]
+      exact measureReal_le_one
+    · filter_upwards [ae_pos_scaledMittagLefflerMeasure α θ] with t (ht : 0 < t)
+      have hcheb : ∀ n : ℕ, 1 ≤ n →
+          tail n t ≤ (2 * t / (n : ℝ) ^ α + 2 / ((n : ℝ) ^ α) ^ 2) / η ^ 2 := by
+        intro n hn
+        have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
+        have hna_pos : 0 < (n : ℝ) ^ α := Real.rpow_pos_of_pos hn_pos α
+        let r : ℝ≥0 := Real.toNNReal (t * (n : ℝ) ^ α)
+        have hr_eq : (r : ℝ) = t * (n : ℝ) ^ α :=
+          Real.coe_toNNReal _ (mul_nonneg ht.le hna_pos.le)
+        let A : Set ℕ := {k : ℕ | η < |((1 + k : ℕ) : ℝ) / (n : ℝ) ^ α - t|}
+        have hA_meas : MeasurableSet A := MeasurableSet.of_discrete
+        have hS_meas : MeasurableSet {y : ℝ | η < |y - t|} :=
+          measurableSet_lt measurable_const (by fun_prop)
+        have htail_A : tail n t = (ProbabilityTheory.poissonMeasure r).real A := by
+          dsimp only [tail, κ₂]
+          rw [ite_eq_left ht, Measure.real_def, Measure.real_def,
+            Measure.map_apply Measurable.of_discrete hS_meas]
+          rfl
+        have hint_sq :
+            Integrable (fun k : ℕ ↦ (2 * ((k : ℝ) - (r : ℝ)) ^ 2 + 2) / ((n : ℝ) ^ α) ^ 2)
+              (ProbabilityTheory.poissonMeasure r) := by
+          have h2 := TauCeti.Probability.integrable_natCast_rpow_poissonMeasure r (p := 2)
+            (by norm_num)
+          have h1 := TauCeti.Probability.integrable_natCast_rpow_poissonMeasure r (p := 1)
+            (by norm_num)
+          have h0 : Integrable (fun _ : ℕ ↦ (1 : ℝ)) (ProbabilityTheory.poissonMeasure r) :=
+            integrable_const 1
+          have hkr : Integrable (fun k : ℕ ↦ ((k : ℝ) - (r : ℝ)) ^ 2)
+              (ProbabilityTheory.poissonMeasure r) := by
+            have hsub : (fun k : ℕ ↦ ((k : ℝ) - (r : ℝ)) ^ 2) =
+                fun k : ℕ ↦ (k : ℝ) ^ (2 : ℝ) - (2 * (r : ℝ)) * (k : ℝ) ^ (1 : ℝ) +
+                  (r : ℝ) ^ 2 * 1 := by
+              ext k; simp only [Real.rpow_two, Real.rpow_one]; ring
+            rw [hsub]
+            exact (h2.sub (h1.const_mul _)).add (h0.const_mul _)
+          exact ((hkr.const_mul 2).add (integrable_const (2 : ℝ))).div_const _
+        have hmarkov : η ^ 2 * (ProbabilityTheory.poissonMeasure r).real A ≤
+            ∫ k : ℕ, (2 * ((k : ℝ) - (r : ℝ)) ^ 2 + 2) / ((n : ℝ) ^ α) ^ 2
+              ∂(ProbabilityTheory.poissonMeasure r) := by
+          calc
+            η ^ 2 * (ProbabilityTheory.poissonMeasure r).real A
+              = ∫ _ in A, η ^ 2 ∂(ProbabilityTheory.poissonMeasure r) := by
+                  rw [setIntegral_const, smul_eq_mul, mul_comm]
+            _ ≤ ∫ k in A, (2 * ((k : ℝ) - (r : ℝ)) ^ 2 + 2) / ((n : ℝ) ^ α) ^ 2
+                  ∂(ProbabilityTheory.poissonMeasure r) := by
+                  refine setIntegral_mono_on integrableOn_const hint_sq.integrableOn hA_meas ?_
+                  intro k (hk : η < |((1 + k : ℕ) : ℝ) / (n : ℝ) ^ α - t|)
+                  have hsq1 : η ^ 2 ≤ (((1 + k : ℕ) : ℝ) / (n : ℝ) ^ α - t) ^ 2 := by
+                    simpa [sq_abs] using pow_le_pow_left₀ hη.le hk.le 2
+                  have hrew : ((1 + k : ℕ) : ℝ) / (n : ℝ) ^ α - t =
+                      (((k : ℝ) - (r : ℝ)) + 1) / (n : ℝ) ^ α := by
+                    push_cast [hr_eq]
+                    field_simp [hna_pos.ne']
+                    ring
+                  have hsq2 : ((((k : ℝ) - (r : ℝ)) + 1) / (n : ℝ) ^ α) ^ 2 ≤
+                      (2 * ((k : ℝ) - (r : ℝ)) ^ 2 + 2) / ((n : ℝ) ^ α) ^ 2 := by
+                    rw [div_pow]
+                    refine div_le_div_of_nonneg_right ?_ (sq_nonneg _)
+                    nlinarith [sq_nonneg (((k : ℝ) - (r : ℝ)) - 1)]
+                  rw [hrew] at hsq1
+                  exact hsq1.trans hsq2
+            _ ≤ ∫ k : ℕ, (2 * ((k : ℝ) - (r : ℝ)) ^ 2 + 2) / ((n : ℝ) ^ α) ^ 2
+                  ∂(ProbabilityTheory.poissonMeasure r) :=
+                  setIntegral_le_integral hint_sq (ae_of_all _ fun _ ↦ by positivity)
+        have hmean : ∫ k : ℕ, (k : ℝ) ∂(ProbabilityTheory.poissonMeasure r) = (r : ℝ) :=
+          TauCeti.Probability.integral_natCast_poissonMeasure r
+        have hvar : ∫ k : ℕ, ((k : ℝ) - (r : ℝ)) ^ 2 ∂(ProbabilityTheory.poissonMeasure r) =
+            (r : ℝ) := by
+          have hv := TauCeti.Probability.variance_natCast_poissonMeasure r
+          rw [ProbabilityTheory.variance_eq_integral Measurable.of_discrete.aemeasurable,
+            hmean] at hv
+          exact hv
+        have hint_val : ∫ k : ℕ, (2 * ((k : ℝ) - (r : ℝ)) ^ 2 + 2) / ((n : ℝ) ^ α) ^ 2
+            ∂(ProbabilityTheory.poissonMeasure r) =
+            2 * t / (n : ℝ) ^ α + 2 / ((n : ℝ) ^ α) ^ 2 := by
+          have hkr : Integrable (fun k : ℕ ↦ ((k : ℝ) - (r : ℝ)) ^ 2)
+              (ProbabilityTheory.poissonMeasure r) := by
+            have h2 := TauCeti.Probability.integrable_natCast_rpow_poissonMeasure r (p := 2)
+              (by norm_num)
+            have h1 := TauCeti.Probability.integrable_natCast_rpow_poissonMeasure r (p := 1)
+              (by norm_num)
+            have h0 : Integrable (fun _ : ℕ ↦ (1 : ℝ)) (ProbabilityTheory.poissonMeasure r) :=
+              integrable_const 1
+            have hsub : (fun k : ℕ ↦ ((k : ℝ) - (r : ℝ)) ^ 2) =
+                fun k : ℕ ↦ (k : ℝ) ^ (2 : ℝ) - (2 * (r : ℝ)) * (k : ℝ) ^ (1 : ℝ) +
+                  (r : ℝ) ^ 2 * 1 := by
+              ext k; simp only [Real.rpow_two, Real.rpow_one]; ring
+            rw [hsub]
+            exact (h2.sub (h1.const_mul _)).add (h0.const_mul _)
+          rw [integral_div, integral_add (hkr.const_mul 2) (integrable_const 2),
+            integral_const_mul, integral_const, hvar, hr_eq]
+          simp only [probReal_univ, smul_eq_mul, one_mul]
+          field_simp [hna_pos.ne']
+        rw [htail_A]
+        rw [hint_val] at hmarkov
+        exact (le_div_iff₀' (sq_pos_of_pos hη)).mpr hmarkov
+      have hrate_lim :
+          Tendsto (fun n : ℕ ↦ (2 * t / (n : ℝ) ^ α + 2 / ((n : ℝ) ^ α) ^ 2) / η ^ 2)
+            atTop (𝓝 0) := by
+        have hna_top : Tendsto (fun n : ℕ ↦ (n : ℝ) ^ α) atTop atTop :=
+          (tendsto_rpow_atTop hα0).comp tendsto_natCast_atTop_atTop
+        have ht1 : Tendsto (fun n : ℕ ↦ 2 * t / (n : ℝ) ^ α) atTop (𝓝 0) :=
+          tendsto_const_nhds.div_atTop hna_top
+        have ht2 : Tendsto (fun n : ℕ ↦ 2 / ((n : ℝ) ^ α) ^ 2) atTop (𝓝 0) :=
+          tendsto_const_nhds.div_atTop ((tendsto_pow_atTop (by norm_num : 2 ≠ 0)).comp hna_top)
+        simpa using (ht1.add ht2).div_const (η ^ 2)
+      refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hrate_lim
+        (Eventually.of_forall fun n ↦ measureReal_nonneg) ?_
+      filter_upwards [eventually_ge_atTop 1] with n hn
+      exact hcheb n hn
+  obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.mp htail_lim) (ε / 3) (by positivity)
+  refine ⟨N, fun n hn ↦ ?_⟩
+  let ρ_n : Measure ℝ := (scaledMittagLefflerMeasure α θ).bind (κ₂ n)
+  obtain ⟨hρ_prob, hρ_real⟩ := bind_isProbabilityMeasure_and_measureReal_Iic
+    (scaledMittagLefflerMeasure α θ) (κ₂ n) (measurable_shiftedPoisson_div_kernel α n) (hk₂_prob n)
+  have : IsProbabilityMeasure ρ_n := hρ_prob
+  have htail_int : Integrable (tail n) (scaledMittagLefflerMeasure α θ) := by
+    refine (integrable_const (1 : ℝ)).mono' (htail_meas n).aestronglyMeasurable
+      (ae_of_all _ fun t ↦ ?_)
+    have := hk₂_prob n t
+    rw [Real.norm_of_nonneg measureReal_nonneg]
+    exact measureReal_le_one
+  have htail_lt : ∫ t : ℝ, tail n t ∂(scaledMittagLefflerMeasure α θ) < ε / 3 := by
+    have h1 := hN n hn
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg (integral_nonneg fun _ ↦ measureReal_nonneg)] at h1
+    exact h1
+  have hkol_le : ProbabilityTheory.kolmogorovCdfDist (ProbabilityTheory.cdf ρ_n)
+      (ProbabilityTheory.cdf (scaledMittagLefflerMeasure α θ)) ≤
+      ∫ t : ℝ, tail n t ∂(scaledMittagLefflerMeasure α θ) + ε / 3 := by
+    rw [ProbabilityTheory.kolmogorovCdfDist_le_iff
+      (ProbabilityTheory.bddAbove_range_abs_cdf_sub _ _)]
+    intro x
+    have hS_cdf : ProbabilityTheory.cdf (scaledMittagLefflerMeasure α θ) x =
+        ∫ t : ℝ, (Set.Iic x).indicator (fun _ ↦ (1 : ℝ)) t
+          ∂(scaledMittagLefflerMeasure α θ) := by
+      rw [ProbabilityTheory.cdf_eq_real _ x, integral_indicator measurableSet_Iic,
+        setIntegral_const, smul_eq_mul, mul_one, Measure.real_def]
+    have hS_icc : (scaledMittagLefflerMeasure α θ).real (Set.Icc (x - η) (x + η)) =
+        ∫ t : ℝ, (Set.Icc (x - η) (x + η)).indicator (fun _ ↦ (1 : ℝ)) t
+          ∂(scaledMittagLefflerMeasure α θ) := by
+      rw [integral_indicator measurableSet_Icc, setIntegral_const, smul_eq_mul, mul_one,
+        Measure.real_def]
+    have hint_k : Integrable (fun t : ℝ ↦ (κ₂ n t).real (Set.Iic x))
+        (scaledMittagLefflerMeasure α θ) := by
+      refine (integrable_const (1 : ℝ)).mono'
+        (Measurable.ennreal_toReal
+          ((Measure.measurable_coe measurableSet_Iic).comp
+            (measurable_shiftedPoisson_div_kernel α n))).aestronglyMeasurable
+        (ae_of_all _ fun t ↦ ?_)
+      have := hk₂_prob n t
+      rw [Real.norm_of_nonneg measureReal_nonneg]
+      exact measureReal_le_one
+    have hint_iic : Integrable (fun t : ℝ ↦ (Set.Iic x).indicator (fun _ ↦ (1 : ℝ)) t)
+        (scaledMittagLefflerMeasure α θ) :=
+      (integrable_const 1).indicator measurableSet_Iic
+    have hint_icc : Integrable (fun t : ℝ ↦ (Set.Icc (x - η) (x + η)).indicator (fun _ ↦ (1 : ℝ)) t)
+        (scaledMittagLefflerMeasure α θ) :=
+      (integrable_const 1).indicator measurableSet_Icc
+    rw [ProbabilityTheory.cdf_eq_real ρ_n x, hρ_real x, hS_cdf, ← integral_sub hint_k hint_iic]
+    calc
+      |∫ t : ℝ, ((κ₂ n t).real (Set.Iic x) - (Set.Iic x).indicator (fun _ ↦ (1 : ℝ)) t)
+          ∂(scaledMittagLefflerMeasure α θ)|
+        ≤ ∫ t : ℝ, |(κ₂ n t).real (Set.Iic x) - (Set.Iic x).indicator (fun _ ↦ (1 : ℝ)) t|
+            ∂(scaledMittagLefflerMeasure α θ) := by
+            simpa [Real.norm_eq_abs] using norm_integral_le_integral_norm
+              (fun t : ℝ ↦ (κ₂ n t).real (Set.Iic x) - (Set.Iic x).indicator (fun _ ↦ (1 : ℝ)) t)
+      _ ≤ ∫ t : ℝ, (tail n t + (Set.Icc (x - η) (x + η)).indicator (fun _ ↦ (1 : ℝ)) t)
+            ∂(scaledMittagLefflerMeasure α θ) := by
+            refine integral_mono_of_nonneg (ae_of_all _ fun _ ↦ abs_nonneg _)
+              (htail_int.add hint_icc) (ae_of_all _ fun t ↦ ?_)
+            dsimp only
+            have := hk₂_prob n t
+            by_cases ht_icc : t ∈ Set.Icc (x - η) (x + η)
+            · rw [Set.indicator_of_mem ht_icc]
+              have h1 :
+                  |(κ₂ n t).real (Set.Iic x) - (Set.Iic x).indicator (fun _ ↦ (1 : ℝ)) t| ≤
+                    1 := by
+                have hk_le : 0 ≤ (κ₂ n t).real (Set.Iic x) ∧ (κ₂ n t).real (Set.Iic x) ≤ 1 :=
+                  ⟨measureReal_nonneg, measureReal_le_one⟩
+                by_cases htx : t ∈ Set.Iic x
+                · rw [Set.indicator_of_mem htx, abs_le]; constructor <;> linarith
+                · rw [Set.indicator_of_notMem htx, sub_zero, abs_of_nonneg hk_le.1]; exact hk_le.2
+              exact h1.trans (le_add_of_nonneg_left measureReal_nonneg)
+            · rw [Set.indicator_of_notMem ht_icc, add_zero]
+              simp only [Set.mem_Icc, not_and, not_le] at ht_icc
+              by_cases htl : t < x - η
+              · have htx : t ∈ Set.Iic x := by change t ≤ x; linarith
+                rw [Set.indicator_of_mem htx,
+                  abs_of_nonpos (sub_nonpos.mpr measureReal_le_one), neg_sub]
+                have hcompl : 1 - (κ₂ n t).real (Set.Iic x) = (κ₂ n t).real (Set.Ioi x) := by
+                  rw [← Set.compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ]
+                rw [hcompl]
+                refine measureReal_mono fun y (hy : x < y) ↦ ?_
+                change η < |y - t|
+                rw [abs_of_pos (by linarith)]
+                linarith
+              · have htr : x + η < t := ht_icc (not_lt.mp htl)
+                have htx : t ∉ Set.Iic x := by change ¬ t ≤ x; linarith
+                rw [Set.indicator_of_notMem htx, sub_zero, abs_of_nonneg measureReal_nonneg]
+                refine measureReal_mono fun y (hy : y ≤ x) ↦ ?_
+                change η < |y - t|
+                rw [abs_of_neg (by linarith)]
+                linarith
+      _ = ∫ t : ℝ, tail n t ∂(scaledMittagLefflerMeasure α θ) +
+            (scaledMittagLefflerMeasure α θ).real (Set.Icc (x - η) (x + η)) := by
+            rw [integral_add htail_int hint_icc, hS_icc]
+      _ ≤ ∫ t : ℝ, tail n t ∂(scaledMittagLefflerMeasure α θ) + ε / 3 :=
+            add_le_add le_rfl (hS_small x).le
+  rw [Real.dist_eq, sub_zero,
+    abs_of_nonneg ((abs_nonneg _).trans
+      (ProbabilityTheory.abs_sub_le_kolmogorovCdfDist
+        (ProbabilityTheory.bddAbove_range_abs_cdf_sub _ _) 0))]
+  linarith
+
+/-- **Theorem 4 (i) of `arXiv:2111.02731v1` (`main.tex` lines 447–498, Eqs. (22), (24), (25))**:
+Pitman's $\alpha$-diversity weak limit for $\alpha \in (0, 1)$ and $\theta > -\alpha$:
+$$\frac{K_n(\alpha, \theta)}{n^\alpha} \stackrel{w}{\longrightarrow} S_{\alpha, \theta}$$
+in `ProbabilityMeasure ℝ` as $n \to \infty$, proved via Theorem 2 (i)
+(`epBlockCount_singleton_eq_integral_barX`), Eq. (24)
+(`tendsto_tvDist_nbBlockCount_shifted_poisson`), Eq. (25)
+(`kolmogorovCdfDist_epBlockCount_div_sml_le`), and Scheffé $L^1$ convergence of
+$d_n(t) / d_n^*(t)$ (`tendsto_integral_abs_sub_dStar`). -/
+theorem tendsto_epBlockCount_div_rpow_pos {α θ : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
+    (hθ : -α < θ) :
+    Tendsto
+      (fun n : ℕ ↦
         (⟨(epSamplingMeasure α θ n).map
             (fun x : Fin n → ℕ ↦ (blockCount x : ℝ) / (n : ℝ) ^ α),
-          isProbabilityMeasure_map_of_discrete _
-            (isProbabilityMeasure_epSamplingMeasure hn
-              (epSamplingProb_nonneg_of_pos hα0.le hα1 hθ n)
-              (by
+          by
+            have : IsProbabilityMeasure (epSamplingMeasure α θ n) := by
+              by_cases hn : 1 ≤ n
+              · refine isProbabilityMeasure_epSamplingMeasure hn
+                  (epSamplingProb_nonneg_of_pos hα0.le hα1 hθ n) ?_
                 have hpos : ∀ m : ℕ, 0 < (ascPochhammer ℝ m).eval (θ + 1) := by
                   intro m
                   induction m with
                   | zero => simp
                   | succ m ih => rw [ascPochhammer_succ_eval]; exact mul_pos ih (by linarith)
-                exact (hpos (n - 1)).ne')) _⟩ : ProbabilityMeasure ℝ)
-      else
-        (⟨scaledMittagLefflerMeasure α θ,
-          isProbabilityMeasure_scaledMittagLefflerMeasure hα0 hα1 hθ⟩ : ProbabilityMeasure ℝ))
+                exact (hpos (n - 1)).ne'
+              · have hn0 : n = 0 := by omega
+                subst hn0
+                refine ⟨by
+                  rw [epSamplingMeasure_def, Measure.sum_apply _ MeasurableSet.univ]
+                  simp only [smul_apply, Measure.dirac_apply' _ MeasurableSet.univ,
+                    Set.indicator_univ, Pi.one_apply, smul_eq_mul, mul_one]
+                  rw [tsum_eq_single (0 : Fin 0 → ℕ)
+                    (fun y hy ↦ absurd (Subsingleton.elim y 0) hy)]
+                  simp [epSamplingProb, freqVecs_zero, epAscendingProd, epBlockWeightOne,
+                    blockCount]⟩
+            exact isProbabilityMeasure_map_of_discrete _ inferInstance _⟩ :
+          ProbabilityMeasure ℝ))
       atTop
       (nhds (X := ProbabilityMeasure ℝ)
         ⟨scaledMittagLefflerMeasure α θ,
           isProbabilityMeasure_scaledMittagLefflerMeasure hα0 hα1 hθ⟩) := by
-  have hpoch_θ1 : ∀ m : ℕ, 0 < (ascPochhammer ℝ m).eval (θ + 1) := by
-    intro m
-    induction m with
-    | zero => simp
-    | succ m ih => rw [ascPochhammer_succ_eval]; exact mul_pos ih (by linarith)
-  let μ_lim : ProbabilityMeasure ℝ :=
-    ⟨scaledMittagLefflerMeasure α θ,
-      isProbabilityMeasure_scaledMittagLefflerMeasure hα0 hα1 hθ⟩
-  let μs : ℕ → ProbabilityMeasure ℝ := fun n ↦
-    if hn : 1 ≤ n then
-      ⟨(epSamplingMeasure α θ n).map
-          (fun x : Fin n → ℕ ↦ (blockCount x : ℝ) / (n : ℝ) ^ α),
-        isProbabilityMeasure_map_of_discrete _
-          (isProbabilityMeasure_epSamplingMeasure hn
-            (epSamplingProb_nonneg_of_pos hα0.le hα1 hθ n)
-            (hpoch_θ1 (n - 1)).ne') _⟩
-    else μ_lim
-  change Tendsto μs atTop (𝓝 μ_lim)
-  refine ProbabilityTheory.tendsto_of_tendsto_integral_pow_of_isMomentDeterminate
-    (isMomentDeterminate_scaledMittagLefflerMeasure hα0 hα1 hθ) ?_ ?_
-  · intro k
-    refine Eventually.of_forall fun n ↦ ?_
-    by_cases hn : 1 ≤ n
-    · simp only [μs, hn, ↓reduceDIte]
-      exact (integrable_map_measure (by fun_prop : AEStronglyMeasurable (fun x : ℝ ↦ x ^ k) _)
-        Measurable.of_discrete.aemeasurable).2
-        (integrable_epSamplingMeasure_pos hα0 hα1 hθ hn _)
-    · simp only [μs, hn, ↓reduceDIte, μ_lim]
-      exact integrable_pow_scaledMittagLefflerMeasure hα0 hα1 hθ k
-  · have hα_ne : α ≠ 0 := hα0.ne'
-    have hθα1 : 0 < θ / α + 1 := by
-      have : -1 < θ / α := (lt_div_iff₀ hα0).mpr (by linarith)
-      linarith
-    have hshifted_id : ∀ s n : ℕ, 1 ≤ n →
-        (∑ x ∈ freqVecs n,
-          ((ascPochhammer ℝ s).eval (θ / α + (blockCount x : ℝ))) * epSamplingProb α θ n x) =
-        (ascPochhammer ℝ s).eval (θ / α + 1) *
-          ((Real.Gamma (θ + 1) / Real.Gamma (θ + (s : ℝ) * α + 1)) *
-            (Real.Gamma (θ + (s : ℝ) * α + (n : ℝ)) / Real.Gamma (θ + (n : ℝ)))) := by
-      intro s n hn
-      have hprod_poch : ∀ k : ℕ, 1 ≤ k →
-          ((ascPochhammer ℝ s).eval (θ / α + (k : ℝ))) * epAscendingProd α (θ + α) (k - 1) =
-            (ascPochhammer ℝ s).eval (θ / α + 1) *
-              epAscendingProd α (θ + (s : ℝ) * α + α) (k - 1) := by
-        intro k hk1
-        obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-        rw [Nat.succ_sub_one, epAscendingProd_eq_pow_mul_ascPochhammer hα_ne,
-          epAscendingProd_eq_pow_mul_ascPochhammer hα_ne]
-        have harg1 : (θ + α) / α = θ / α + 1 := by field_simp [hα_ne]
-        have harg2 : (θ + (s : ℝ) * α + α) / α = θ / α + 1 + (s : ℝ) := by
-          field_simp [hα_ne]; ring
-        rw [harg1, harg2]
-        have hadd_assoc : θ / α + ((m + 1 : ℕ) : ℝ) = (θ / α + 1) + (m : ℝ) := by
-          push_cast; ring
-        rw [hadd_assoc]
-        have hpoch_add := ascPochhammer_eval_add_comm_mul (θ / α + 1) s m
-        calc
-          (ascPochhammer ℝ s).eval ((θ / α + 1) + (m : ℝ)) *
-              (α ^ m * (ascPochhammer ℝ m).eval (θ / α + 1))
-            = α ^ m * ((ascPochhammer ℝ s).eval ((θ / α + 1) + (m : ℝ)) *
-                (ascPochhammer ℝ m).eval (θ / α + 1)) := by ring
-          _ = α ^ m * ((ascPochhammer ℝ s).eval (θ / α + 1) *
-                (ascPochhammer ℝ m).eval (θ / α + 1 + (s : ℝ))) := by rw [hpoch_add]
-          _ = (ascPochhammer ℝ s).eval (θ / α + 1) *
-                (α ^ m * (ascPochhammer ℝ m).eval (θ / α + 1 + (s : ℝ))) := by ring
-      have hden_ne : (ascPochhammer ℝ (n - 1)).eval (θ + 1) ≠ 0 :=
-        (hpoch_θ1 (n - 1)).ne'
-      have hsum1 :
-          (∑ x ∈ freqVecs n,
-            ((ascPochhammer ℝ s).eval (θ / α + (blockCount x : ℝ))) * epSamplingProb α θ n x) =
-          ((ascPochhammer ℝ s).eval (θ / α + 1) / (ascPochhammer ℝ (n - 1)).eval (θ + 1)) *
-            ∑ x ∈ freqVecs n,
-              (n ! : ℝ) * epAscendingProd α (θ + (s : ℝ) * α + α) (blockCount x - 1) *
-                epBlockWeightOne α x := by
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun x hx ↦ ?_
-        have hbc := blockCount_pos_of_mem_freqVecs hn hx
-        rw [epSamplingProb_def, ite_eq_left hx]
-        have hp := hprod_poch (blockCount x) hbc
-        calc
-          (ascPochhammer ℝ s).eval (θ / α + (blockCount x : ℝ)) *
-              ((n ! : ℝ) * epAscendingProd α (θ + α) (blockCount x - 1) *
-                epBlockWeightOne α x / (ascPochhammer ℝ (n - 1)).eval (θ + 1))
-            = ((n ! : ℝ) * (((ascPochhammer ℝ s).eval (θ / α + (blockCount x : ℝ))) *
-                epAscendingProd α (θ + α) (blockCount x - 1)) * epBlockWeightOne α x) /
-                (ascPochhammer ℝ (n - 1)).eval (θ + 1) := by ring
-          _ = ((n ! : ℝ) * ((ascPochhammer ℝ s).eval (θ / α + 1) *
-                epAscendingProd α (θ + (s : ℝ) * α + α) (blockCount x - 1)) *
-                epBlockWeightOne α x) / (ascPochhammer ℝ (n - 1)).eval (θ + 1) := by rw [hp]
-          _ = ((ascPochhammer ℝ s).eval (θ / α + 1) / (ascPochhammer ℝ (n - 1)).eval (θ + 1)) *
-                ((n ! : ℝ) * epAscendingProd α (θ + (s : ℝ) * α + α) (blockCount x - 1) *
-                  epBlockWeightOne α x) := by ring
-      have hden_s_pos : 0 < (ascPochhammer ℝ (n - 1)).eval (θ + (s : ℝ) * α + 1) := by
-        have hpos_arg : 0 < θ + (s : ℝ) * α + 1 := by
-          have : 0 ≤ (s : ℝ) * α := mul_nonneg (Nat.cast_nonneg s) hα0.le
-          linarith
-        induction (n - 1) with
-        | zero => simp
-        | succ m ih => rw [ascPochhammer_succ_eval]; exact mul_pos ih (by linarith)
-      have hsum2 :
-          (∑ x ∈ freqVecs n,
-            (n ! : ℝ) * epAscendingProd α (θ + (s : ℝ) * α + α) (blockCount x - 1) *
-              epBlockWeightOne α x) =
-          (ascPochhammer ℝ (n - 1)).eval (θ + (s : ℝ) * α + 1) := by
-        have h1 := sum_freqVecs_epSamplingProb (α := α) (θ := θ + (s : ℝ) * α) hn hden_s_pos.ne'
-        have hrew :
-            ∑ x ∈ freqVecs n, epSamplingProb α (θ + (s : ℝ) * α) n x =
-              (∑ x ∈ freqVecs n,
-                (n ! : ℝ) * epAscendingProd α (θ + (s : ℝ) * α + α) (blockCount x - 1) *
-                  epBlockWeightOne α x) /
-                (ascPochhammer ℝ (n - 1)).eval (θ + (s : ℝ) * α + 1) := by
-          rw [Finset.sum_div]
-          refine Finset.sum_congr rfl fun x hx ↦ ?_
-          rw [epSamplingProb_def, ite_eq_left hx]
-        rw [hrew, div_eq_iff hden_s_pos.ne', one_mul] at h1
-        exact h1
-      have hgamma_n1 :
-          (ascPochhammer ℝ (n - 1)).eval (θ + 1) =
-            Real.Gamma (θ + (n : ℝ)) / Real.Gamma (θ + 1) := by
-        obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-        rw [Nat.succ_sub_one, Nat.cast_succ,
-          show θ + ((m : ℝ) + 1) = (θ + 1) + (m : ℝ) by ring]
-        exact (gamma_add_nat_div_gamma (by linarith) m).symm
-      have hgamma_n2 :
-          (ascPochhammer ℝ (n - 1)).eval (θ + (s : ℝ) * α + 1) =
-            Real.Gamma (θ + (s : ℝ) * α + (n : ℝ)) / Real.Gamma (θ + (s : ℝ) * α + 1) := by
-        obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-        have hpos : 0 < θ + (s : ℝ) * α + 1 := by
-          have : 0 ≤ (s : ℝ) * α := mul_nonneg (Nat.cast_nonneg s) hα0.le
-          linarith
-        rw [Nat.succ_sub_one, Nat.cast_succ,
-          show θ + (s : ℝ) * α + ((m : ℝ) + 1) = (θ + (s : ℝ) * α + 1) + (m : ℝ) by ring]
-        exact (gamma_add_nat_div_gamma hpos m).symm
-      rw [hsum1, hsum2, hgamma_n1, hgamma_n2]
-      have hn1_real : (1 : ℝ) ≤ (n : ℝ) := Nat.one_le_cast.mpr hn
-      have hΓ1_ne := (Real.Gamma_pos_of_pos (by linarith : 0 < θ + 1)).ne'
-      have hΓ2_ne := (Real.Gamma_pos_of_pos (by linarith : 0 < θ + (n : ℝ))).ne'
-      have hΓ3_ne : Real.Gamma (θ + (s : ℝ) * α + 1) ≠ 0 := by
-        have : 0 ≤ (s : ℝ) * α := mul_nonneg (Nat.cast_nonneg s) hα0.le
-        exact (Real.Gamma_pos_of_pos (by linarith)).ne'
-      field_simp [hΓ1_ne, hΓ2_ne, hΓ3_ne]
-    have hshifted_lim : ∀ s : ℕ,
-        Tendsto (fun n : ℕ ↦
-          if 1 ≤ n then
-            (∑ x ∈ freqVecs n,
-              ((ascPochhammer ℝ s).eval (θ / α + (blockCount x : ℝ))) * epSamplingProb α θ n x) /
-              ((n : ℝ) ^ α) ^ s
-          else ∫ x : ℝ, x ^ s ∂(μ_lim : Measure ℝ))
-          atTop (𝓝 (∫ x : ℝ, x ^ s ∂(μ_lim : Measure ℝ))) := by
-      intro s
-      have hgamma_lim := tendsto_gamma_add_div_gamma_add_mul_rpow (θ + (s : ℝ) * α) θ
-      have hmul_lim := hgamma_lim.const_mul (∫ x : ℝ, x ^ s ∂(μ_lim : Measure ℝ))
-      rw [mul_one] at hmul_lim
-      refine hmul_lim.congr' ?_
-      filter_upwards [eventually_ge_atTop 1] with n hn
-      rw [ite_eq_left hn, hshifted_id s n hn]
-      have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
-      have hpoch_s :
-          (ascPochhammer ℝ s).eval (θ / α + 1) =
-            Real.Gamma (θ / α + (s : ℝ) + 1) / Real.Gamma (θ / α + 1) := by
-        rw [show θ / α + (s : ℝ) + 1 = (θ / α + 1) + (s : ℝ) by ring]
-        exact (gamma_add_nat_div_gamma hθα1 s).symm
-      have hpow_eq : ((n : ℝ) ^ α) ^ s = (n : ℝ) ^ ((θ + (s : ℝ) * α) - θ) := by
-        rw [← Real.rpow_natCast ((n : ℝ) ^ α) s, ← Real.rpow_mul hn_pos.le]
-        congr 1
-        ring
-      change (∫ x : ℝ, x ^ s ∂scaledMittagLefflerMeasure α θ) * _ = _
-      rw [integral_pow_scaledMittagLefflerMeasure hα0 hα1 hθ s, hpoch_s, hpow_eq]
-      ring_nf
-    intro s
-    induction s using Nat.strong_induction_on with
-    | ind s ih =>
-      obtain ⟨c, hc⟩ := ascPochhammer_eval_shift_sub_pow (θ / α) s
-      have hlower_lim :
-          Tendsto (fun n : ℕ ↦
-            ∑ j ∈ Finset.range s,
-              (c j / ((n : ℝ) ^ α) ^ (s - j)) *
-                (∫ x : ℝ, x ^ j ∂(μs n : Measure ℝ)))
-            atTop (𝓝 0) := by
-        have hsum_ind :
-            ∀ u : Finset ℕ, (∀ j ∈ u, j < s) →
-              Tendsto (fun n : ℕ ↦
-                ∑ j ∈ u,
-                  (c j / ((n : ℝ) ^ α) ^ (s - j)) *
-                    (∫ x : ℝ, x ^ j ∂(μs n : Measure ℝ)))
-                atTop (𝓝 0) := by
-          intro u
-          induction u using Finset.induction_on with
-          | empty => intro _; simp
-          | insert a u ha ih_u =>
-            intro hu
-            have has : a < s := hu a (Finset.mem_insert_self a u)
-            have hrpow_atTop : Tendsto (fun n : ℕ ↦ ((n : ℝ) ^ α) ^ (s - a)) atTop atTop :=
-              (tendsto_pow_atTop (by omega : s - a ≠ 0)).comp
-                ((tendsto_rpow_atTop hα0).comp tendsto_natCast_atTop_atTop)
-            have hc_zero : Tendsto (fun n : ℕ ↦ c a / ((n : ℝ) ^ α) ^ (s - a)) atTop (𝓝 0) :=
-              tendsto_const_nhds.div_atTop hrpow_atTop
-            have hterm_zero :
-                Tendsto (fun n : ℕ ↦
-                  (c a / ((n : ℝ) ^ α) ^ (s - a)) * (∫ x : ℝ, x ^ a ∂(μs n : Measure ℝ)))
-                  atTop (𝓝 0) := by
-              simpa using hc_zero.mul (ih a has)
-            simp_rw [Finset.sum_insert ha]
-            simpa using hterm_zero.add (ih_u fun j hj ↦ hu j (Finset.mem_insert_of_mem hj))
-        exact hsum_ind (Finset.range s) fun j hj ↦ Finset.mem_range.mp hj
-      have hdiff_lim :
-          Tendsto (fun n : ℕ ↦
-            (if 1 ≤ n then
-              (∑ x ∈ freqVecs n,
-                ((ascPochhammer ℝ s).eval (θ / α + (blockCount x : ℝ))) *
-                  epSamplingProb α θ n x) /
-                ((n : ℝ) ^ α) ^ s
-            else ∫ x : ℝ, x ^ s ∂(μ_lim : Measure ℝ)) -
-            ∑ j ∈ Finset.range s,
-              (c j / ((n : ℝ) ^ α) ^ (s - j)) *
-                (∫ x : ℝ, x ^ j ∂(μs n : Measure ℝ)))
-            atTop (𝓝 (∫ x : ℝ, x ^ s ∂(μ_lim : Measure ℝ))) := by
-        simpa using (hshifted_lim s).sub hlower_lim
-      refine hdiff_lim.congr' ?_
-      filter_upwards [eventually_ge_atTop 1] with n hn
-      rw [ite_eq_left hn]
-      have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
-      have hna_pos : 0 < (n : ℝ) ^ α := Real.rpow_pos_of_pos hn_pos α
-      have hna_ne : ((n : ℝ) ^ α) ^ s ≠ 0 := (pow_pos hna_pos s).ne'
-      have hmom_eval : ∀ m : ℕ,
-          (∫ x : ℝ, x ^ m ∂(μs n : Measure ℝ)) =
-            (∑ x ∈ freqVecs n, (blockCount x : ℝ) ^ m * epSamplingProb α θ n x) /
-              ((n : ℝ) ^ α) ^ m := by
-        intro m
-        simp only [μs, hn, ↓reduceDIte]
-        change (∫ x : ℝ, x ^ m ∂((epSamplingMeasure α θ n).map
-          (fun x : Fin n → ℕ ↦ (blockCount x : ℝ) / (n : ℝ) ^ α))) = _
-        have : IsProbabilityMeasure (epSamplingMeasure α θ n) :=
-          isProbabilityMeasure_epSamplingMeasure hn
-            (epSamplingProb_nonneg_of_pos hα0.le hα1 hθ n) (hpoch_θ1 (n - 1)).ne'
-        have hsupp_sum : ∑ x ∈ freqVecs n, (epSamplingMeasure α θ n).real {x} = 1 := by
-          have h1 : ∑ x ∈ freqVecs n, (epSamplingMeasure α θ n).real {x} =
-              ∑ x ∈ freqVecs n, epSamplingProb α θ n x := by
-            refine Finset.sum_congr rfl fun x _ ↦ ?_
-            rw [measureReal_def, epSamplingMeasure_singleton, ENNReal.toReal_ofReal
-              (epSamplingProb_nonneg_of_pos hα0.le hα1 hθ n x)]
-          rw [h1]
-          exact sum_freqVecs_epSamplingProb hn (hpoch_θ1 (n - 1)).ne'
-        rw [integral_map Measurable.of_discrete.aemeasurable
-          (by fun_prop : AEStronglyMeasurable (fun x : ℝ ↦ x ^ m) _),
-          integral_eq_sum_of_finset_support (epSamplingMeasure α θ n) (freqVecs n) hsupp_sum]
-        have heval_sum :
-            (∑ x ∈ freqVecs n, (epSamplingMeasure α θ n).real {x} *
-              ((blockCount x : ℝ) / (n : ℝ) ^ α) ^ m) =
-            ∑ x ∈ freqVecs n, epSamplingProb α θ n x *
-              ((blockCount x : ℝ) / (n : ℝ) ^ α) ^ m := by
-          refine Finset.sum_congr rfl fun x _ ↦ ?_
-          rw [measureReal_def, epSamplingMeasure_singleton, ENNReal.toReal_ofReal
-            (epSamplingProb_nonneg_of_pos hα0.le hα1 hθ n x)]
-        rw [heval_sum, Finset.sum_div]
-        refine Finset.sum_congr rfl fun x _ ↦ ?_
-        rw [div_pow]
-        ring
-      rw [hmom_eval s]
-      simp_rw [hmom_eval]
-      have hlow_re :
-          (∑ j ∈ Finset.range s,
-            (c j / ((n : ℝ) ^ α) ^ (s - j)) *
-              ((∑ x ∈ freqVecs n, (blockCount x : ℝ) ^ j * epSamplingProb α θ n x) /
-                ((n : ℝ) ^ α) ^ j)) =
-          (∑ x ∈ freqVecs n,
-            (∑ j ∈ Finset.range s, c j * (blockCount x : ℝ) ^ j) * epSamplingProb α θ n x) /
-            ((n : ℝ) ^ α) ^ s := by
-        have hstep_j :
-            (∑ j ∈ Finset.range s,
-              (c j / ((n : ℝ) ^ α) ^ (s - j)) *
-                ((∑ x ∈ freqVecs n, (blockCount x : ℝ) ^ j * epSamplingProb α θ n x) /
-                  ((n : ℝ) ^ α) ^ j)) =
-            ∑ j ∈ Finset.range s, ∑ x ∈ freqVecs n,
-              (c j * (blockCount x : ℝ) ^ j * epSamplingProb α θ n x) / ((n : ℝ) ^ α) ^ s := by
-          refine Finset.sum_congr rfl fun j hj ↦ ?_
-          have hjs : j < s := Finset.mem_range.mp hj
-          have hpow_split : ((n : ℝ) ^ α) ^ s =
-              ((n : ℝ) ^ α) ^ (s - j) * ((n : ℝ) ^ α) ^ j := by
-            rw [← pow_add, Nat.sub_add_cancel (by omega)]
-          rw [mul_div_assoc', Finset.mul_sum, Finset.sum_div]
-          refine Finset.sum_congr rfl fun x _ ↦ ?_
-          rw [hpow_split]
-          have h1_ne : ((n : ℝ) ^ α) ^ (s - j) ≠ 0 := (pow_pos hna_pos _).ne'
-          have h2_ne : ((n : ℝ) ^ α) ^ j ≠ 0 := (pow_pos hna_pos _).ne'
-          field_simp [h1_ne, h2_ne]
-        rw [hstep_j, Finset.sum_comm, Finset.sum_div]
-        refine Finset.sum_congr rfl fun x _ ↦ ?_
-        rw [Finset.sum_mul, Finset.sum_div]
-      rw [hlow_re, ← sub_div, ← Finset.sum_sub_distrib]
-      congr 1
-      refine Finset.sum_congr rfl fun x _ ↦ ?_
-      have hrew_x :
-          (ascPochhammer ℝ s).eval (θ / α + (blockCount x : ℝ)) -
-              ∑ j ∈ Finset.range s, c j * (blockCount x : ℝ) ^ j =
-            (blockCount x : ℝ) ^ s := by
-        linarith [hc (blockCount x : ℝ)]
-      rw [← sub_mul, hrew_x]
+  have : IsProbabilityMeasure (scaledMittagLefflerMeasure α θ) :=
+    isProbabilityMeasure_scaledMittagLefflerMeasure hα0 hα1 hθ
+  let S : ProbabilityMeasure ℝ :=
+    ⟨scaledMittagLefflerMeasure α θ, isProbabilityMeasure_scaledMittagLefflerMeasure hα0 hα1 hθ⟩
+  have : NullSingletonClass (S : Measure ℝ) := nullSingletonClass_scaledMittagLefflerMeasure α θ
+  refine (MeasureTheory.ProbabilityMeasure.tendsto_iff_tendsto_kolmogorovCdfDist (μ := S)).mpr ?_
+  have h1 := tendsto_kolmogorovCdfDist_ep_nb_mix hα0 hα1 hθ
+  have h2 := tendsto_kolmogorovCdfDist_nb_mix_poisson_mix hα0 hα1 hθ
+  have h3 := tendsto_term3_kolmogorov_poisson_sml hα0 hα1 hθ
+  have hsum : Tendsto (fun n : ℕ ↦
+      ProbabilityTheory.kolmogorovCdfDist
+          (ProbabilityTheory.cdf
+            ((epSamplingMeasure α θ n).map
+              (fun x : Fin n → ℕ ↦ (blockCount x : ℝ) / (n : ℝ) ^ α)))
+          (ProbabilityTheory.cdf
+            ((scaledMittagLefflerMeasure α θ).bind fun t : ℝ ↦
+              if 0 < t then
+                (nbSamplingMeasure α (t * (n : ℝ) ^ α) n).map
+                  (fun x : Fin n → ℕ ↦ (blockCount x : ℝ) / (n : ℝ) ^ α)
+              else Measure.dirac 0)) +
+        ProbabilityTheory.kolmogorovCdfDist
+          (ProbabilityTheory.cdf
+            ((scaledMittagLefflerMeasure α θ).bind fun t : ℝ ↦
+              if 0 < t then
+                (nbSamplingMeasure α (t * (n : ℝ) ^ α) n).map
+                  (fun x : Fin n → ℕ ↦ (blockCount x : ℝ) / (n : ℝ) ^ α)
+              else Measure.dirac 0))
+          (ProbabilityTheory.cdf
+            ((scaledMittagLefflerMeasure α θ).bind fun t : ℝ ↦
+              if 0 < t then
+                (ProbabilityTheory.poissonMeasure
+                  (Real.toNNReal (t * (n : ℝ) ^ α))).map
+                  (fun k : ℕ ↦ ((1 + k : ℕ) : ℝ) / (n : ℝ) ^ α)
+              else Measure.dirac 0)) +
+        ProbabilityTheory.kolmogorovCdfDist
+          (ProbabilityTheory.cdf
+            ((scaledMittagLefflerMeasure α θ).bind fun t : ℝ ↦
+              if 0 < t then
+                (ProbabilityTheory.poissonMeasure
+                  (Real.toNNReal (t * (n : ℝ) ^ α))).map
+                  (fun k : ℕ ↦ ((1 + k : ℕ) : ℝ) / (n : ℝ) ^ α)
+              else Measure.dirac 0))
+          (ProbabilityTheory.cdf (scaledMittagLefflerMeasure α θ)))
+      atTop (𝓝 0) := by
+    simpa using (h1.add h2).add h3
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hsum
+    (Eventually.of_forall fun n ↦
+      (abs_nonneg _).trans
+        (ProbabilityTheory.abs_sub_le_kolmogorovCdfDist
+          (ProbabilityTheory.bddAbove_range_abs_cdf_sub _ _) 0)) ?_
+  exact Eventually.of_forall fun n ↦ kolmogorovCdfDist_epBlockCount_div_sml_le α θ n
 
 end
 

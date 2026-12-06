@@ -34,7 +34,7 @@ specializations `hasAvgAoIR_thresholdPolicy_tsum`, `hasAvgEnergy_thresholdPolicy
 
 ## Source correspondence
 
-Supports Theorem 1 (`\label{thm:closed}`, Appendix K `\label{proof:closed}`) of
+Supports Theorem 1 (Appendix K) of
 `AgeVSenergy.tex` (`arXiv:2108.06007v1`).
 
 ## Formalization Notes

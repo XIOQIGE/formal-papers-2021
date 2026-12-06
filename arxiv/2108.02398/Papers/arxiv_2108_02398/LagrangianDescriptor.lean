@@ -49,7 +49,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `manuscript.tex`, Section 3.3 (`subsect:LD_delaytime`, Eq.
+- `manuscript.tex`, Section 3.4 (`subsect:LD_delaytime`, Eq.
   `eqn:2dsection_3dof`), Appendix B (Eq. `eqn:massscaled_vf3dof`), and Appendix C
   (`sect:ld_theory`, Eqs. `eq:gtp_dynSys`, `eq:Mp_function`–`eq:min_LD_manifolds`).
 -/
@@ -331,34 +331,34 @@ theorem dptAutonomousField_def (p : DptParameters) (v : Fin 6 → ℝ) :
 
 @[simp] theorem dptAutonomousField_apply_zero (p : DptParameters) (z : PhasePoint) :
     dptAutonomousField p (phasePointEquiv z) 0 = z.Ps + (p.massDiff / p.totalMass) * z.Pa := by
-  rw [dptAutonomousField_def]; simp
+  cases p; cases z; rw [dptAutonomousField_def]; simp
 @[simp] theorem dptAutonomousField_apply_one (p : DptParameters) (z : PhasePoint) :
     dptAutonomousField p (phasePointEquiv z) 1 = z.Pa + (p.massDiff / p.totalMass) * z.Ps := by
-  rw [dptAutonomousField_def]; simp
+  cases p; cases z; rw [dptAutonomousField_def]; simp
 @[simp] theorem dptAutonomousField_apply_two (p : DptParameters) (z : PhasePoint) :
     dptAutonomousField p (phasePointEquiv z) 2 = z.Py := by
-  rw [dptAutonomousField_def]; simp
+  cases p; cases z; rw [dptAutonomousField_def]; simp
 @[simp] theorem dptAutonomousField_apply_three (p : DptParameters) (z : PhasePoint) :
     dptAutonomousField p (phasePointEquiv z) 3 =
       -4 * (p.alphaBarS * (z.Xs ^ 3 - z.Xs * p.deltaXs ^ 2) + p.rBar * z.Xs * z.Xa ^ 2) +
         2 * p.lam * z.Xs *
           (z.Y - p.lam / p.ωY ^ 2 * z.Xs ^ 2 - p.lam' / p.ωY ^ 2 * z.Xa ^ 2) := by
-  rw [dptAutonomousField_def]; simp
+  cases p; cases z; rw [dptAutonomousField_def]; simp
 @[simp] theorem dptAutonomousField_apply_four (p : DptParameters) (z : PhasePoint) :
     dptAutonomousField p (phasePointEquiv z) 4 =
       -4 * (p.alphaBarA * (z.Xa ^ 3 - z.Xa * p.deltaXa ^ 2) + p.rBar * z.Xa * z.Xs ^ 2) +
         2 * p.lam' * z.Xa *
           (z.Y - p.lam / p.ωY ^ 2 * z.Xs ^ 2 - p.lam' / p.ωY ^ 2 * z.Xa ^ 2) := by
-  rw [dptAutonomousField_def]; simp
+  cases p; cases z; rw [dptAutonomousField_def]; simp
 @[simp] theorem dptAutonomousField_apply_five (p : DptParameters) (z : PhasePoint) :
     dptAutonomousField p (phasePointEquiv z) 5 =
       -p.ωY ^ 2 * (z.Y - p.lam / p.ωY ^ 2 * z.Xs ^ 2 - p.lam' / p.ωY ^ 2 * z.Xa ^ 2) := by
-  rw [dptAutonomousField_def]; simp
+  cases p; cases z; rw [dptAutonomousField_def]; simp
 
 /-- Exact identification between `dptAutonomousField` on `Fin 6 → ℝ` and `vectorField3D`. -/
 theorem dptAutonomousField_eq_vectorField3D (p : DptParameters) (z : PhasePoint) :
     dptAutonomousField p (phasePointEquiv z) = phasePointEquiv (vectorField3D p z) := by
-  ext i; fin_cases i <;> simp
+  cases p; cases z; ext i; fin_cases i <;> simp
 
 /-- Characterization of zeroes of `dptAutonomousField` in terms of `IsEquilibrium p z`. -/
 theorem dptAutonomousField_eq_zero_iff_isEquilibrium (p : DptParameters) (z : PhasePoint) :
@@ -381,10 +381,10 @@ theorem dptAutonomousField_eq_zero_iff_isEquilibrium (p : DptParameters) (z : Ph
 theorem continuous_dptAutonomousField (p : DptParameters) :
     Continuous (dptAutonomousField p) := by
   refine continuous_pi fun k ↦ ?_
-  fin_cases k <;> simp only [dptAutonomousField_def] <;> fun_prop
+  fin_cases k <;> simp only [dptAutonomousField_def p] <;> fun_prop
 
 /-- Forward-time $p$-norm LD $\mathcal{L}_{1/2}^f(\gamma, t_0, \tau)$ for the 3-DOF DPT system
-(Section 3.3 and Appendix C, Eq. 560). -/
+(Section 3.4 and Appendix C, Eq. (C.3)). -/
 def dptForwardLD (p : DptParameters) (γ : ℝ → PhasePoint) (t0 τ : ℝ) : ℝ :=
   forwardLD (fun v _ ↦ dptAutonomousField p v) (fun t ↦ phasePointEquiv (γ t)) (1 / 2) t0 τ
 theorem dptForwardLD_def (p : DptParameters) (γ : ℝ → PhasePoint) (t0 τ : ℝ) :
@@ -408,7 +408,7 @@ theorem dptLagrangianDescriptor_def (p : DptParameters) (γ : ℝ → PhasePoint
       (fun t ↦ phasePointEquiv (γ t)) (1 / 2) t0 τ := by
   unfold dptLagrangianDescriptor; rfl
 
-/-- Section 3.3 forward LD on $\Sigma_{X_s P_s}^+$ at $t_0 = 0$ and $\tau = 10$
+/-- Section 3.4 forward LD on $\Sigma_{X_s P_s}^+$ at $t_0 = 0$ and $\tau = 10$
 (`subsect:LD_delaytime`). -/
 def dptSectionForwardLD (p : DptParameters) (γ : ℝ → PhasePoint) : ℝ :=
   dptForwardLD p γ 0 ldBenchmarkHorizon
@@ -558,20 +558,21 @@ theorem dptLagrangianDescriptor_index1Saddle_eq_zero {p : DptParameters} (ha : p
 def timeReverse (z : PhasePoint) : PhasePoint := ⟨z.Xs, z.Xa, z.Y, -z.Ps, -z.Pa, -z.Py⟩
 
 theorem timeReverse_def (z : PhasePoint) :
-    timeReverse z = ⟨z.Xs, z.Xa, z.Y, -z.Ps, -z.Pa, -z.Py⟩ := by unfold timeReverse; rfl
+    timeReverse z = ⟨z.Xs, z.Xa, z.Y, -z.Ps, -z.Pa, -z.Py⟩ := by
+  cases z; unfold timeReverse; rfl
 
 @[simp] theorem timeReverse_Xs (z : PhasePoint) : (timeReverse z).Xs = z.Xs := by
-  unfold timeReverse; rfl
+  cases z; unfold timeReverse; rfl
 @[simp] theorem timeReverse_Xa (z : PhasePoint) : (timeReverse z).Xa = z.Xa := by
-  unfold timeReverse; rfl
+  cases z; unfold timeReverse; rfl
 @[simp] theorem timeReverse_Y (z : PhasePoint) : (timeReverse z).Y = z.Y := by
-  unfold timeReverse; rfl
+  cases z; unfold timeReverse; rfl
 @[simp] theorem timeReverse_Ps (z : PhasePoint) : (timeReverse z).Ps = -z.Ps := by
-  unfold timeReverse; rfl
+  cases z; unfold timeReverse; rfl
 @[simp] theorem timeReverse_Pa (z : PhasePoint) : (timeReverse z).Pa = -z.Pa := by
-  unfold timeReverse; rfl
+  cases z; unfold timeReverse; rfl
 @[simp] theorem timeReverse_Py (z : PhasePoint) : (timeReverse z).Py = -z.Py := by
-  unfold timeReverse; rfl
+  cases z; unfold timeReverse; rfl
 
 /-- Time-reversal invariance of the 3-DOF Hamiltonian `ham3D`. -/
 theorem ham3D_timeReverse (p : DptParameters) (z : PhasePoint) :
@@ -595,7 +596,7 @@ theorem ldIntegrand_dptAutonomousField_timeReverse (p : DptParameters) (γ : ℝ
       ldIntegrand (fun v _ ↦ dptAutonomousField p v) (fun s ↦ phasePointEquiv (γ s)) pExp t := by
   rw [ldIntegrand_def, ldIntegrand_def]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [dptAutonomousField_timeReverse]
+  rw [dptAutonomousField_timeReverse p]
   fin_cases k <;> dsimp <;> rw [abs_neg]
 
 /-- Duality between backward and forward Lagrangian descriptors under time reversal:
@@ -626,24 +627,26 @@ def centerModeTraj (p : DptParameters) (A t : ℝ) : PhasePoint :=
 theorem centerModeTraj_def (p : DptParameters) (A t : ℝ) :
     centerModeTraj p A t =
       ⟨0, 0, A * Real.cos (p.ωY * t), 0, 0, -A * p.ωY * Real.sin (p.ωY * t)⟩ := by
-  unfold centerModeTraj; rfl
+  cases p; unfold centerModeTraj; rfl
 
 @[simp] theorem centerModeTraj_Xs (p : DptParameters) (A t : ℝ) :
-    (centerModeTraj p A t).Xs = 0 := by unfold centerModeTraj; rfl
+    (centerModeTraj p A t).Xs = 0 := by cases p; unfold centerModeTraj; rfl
 @[simp] theorem centerModeTraj_Xa (p : DptParameters) (A t : ℝ) :
-    (centerModeTraj p A t).Xa = 0 := by unfold centerModeTraj; rfl
+    (centerModeTraj p A t).Xa = 0 := by cases p; unfold centerModeTraj; rfl
 @[simp] theorem centerModeTraj_Y (p : DptParameters) (A t : ℝ) :
-    (centerModeTraj p A t).Y = A * Real.cos (p.ωY * t) := by unfold centerModeTraj; rfl
+    (centerModeTraj p A t).Y = A * Real.cos (p.ωY * t) := by cases p; unfold centerModeTraj; rfl
 @[simp] theorem centerModeTraj_Ps (p : DptParameters) (A t : ℝ) :
-    (centerModeTraj p A t).Ps = 0 := by unfold centerModeTraj; rfl
+    (centerModeTraj p A t).Ps = 0 := by cases p; unfold centerModeTraj; rfl
 @[simp] theorem centerModeTraj_Pa (p : DptParameters) (A t : ℝ) :
-    (centerModeTraj p A t).Pa = 0 := by unfold centerModeTraj; rfl
+    (centerModeTraj p A t).Pa = 0 := by cases p; unfold centerModeTraj; rfl
 @[simp] theorem centerModeTraj_Py (p : DptParameters) (A t : ℝ) :
-    (centerModeTraj p A t).Py = -A * p.ωY * Real.sin (p.ωY * t) := by unfold centerModeTraj; rfl
+    (centerModeTraj p A t).Py = -A * p.ωY * Real.sin (p.ωY * t) := by
+  cases p; unfold centerModeTraj; rfl
 
 /-- At zero amplitude `A = 0`, `centerModeTraj p 0 t` reduces to `index2Saddle p`. -/
 theorem centerModeTraj_zero (p : DptParameters) (t : ℝ) :
-    centerModeTraj p 0 t = index2Saddle p := by ext <;> simp [index2Saddle_def]
+    centerModeTraj p 0 t = index2Saddle p := by
+  ext <;> simp [centerModeTraj_def p, index2Saddle_def p]
 
 /-- Exact global ODE solution verification: for all coupling strengths `(lam, lam')`,
 `centerModeTraj p A` is an integral curve of `vectorField3D p`. -/
@@ -687,7 +690,7 @@ theorem ham3D_centerModeTraj (p : DptParameters) (A t : ℝ) :
   rw [hrhs]; ring
 
 /-- Any non-trivial `(Y, P_y)` center-manifold oscillation (`A ≠ 0`, `0 < ω_Y`) has strictly
-positive Section 3.3 forward Lagrangian descriptor. -/
+positive Section 3.4 forward Lagrangian descriptor. -/
 theorem dptSectionForwardLD_centerModeTraj_pos {p : DptParameters} {A : ℝ}
     (hA : A ≠ 0) (hω : 0 < p.ωY) : 0 < dptSectionForwardLD p (centerModeTraj p A) := by
   rw [dptSectionForwardLD_def]
@@ -705,21 +708,21 @@ theorem dptSectionForwardLD_centerModeTraj_pos {p : DptParameters} {A : ℝ}
     mul_ne_zero (neg_ne_zero.mpr (pow_ne_zero 2 (ne_of_gt hω))) hA
   exact hne (by rw [← hPy]; ring)
 
-/-! ### Reactant-Side Poincaré Section $\Sigma_{X_s P_s}^+$ (Section 3.3) -/
+/-! ### Reactant-Side Poincaré Section $\Sigma_{X_s P_s}^+$ (Section 3.4) -/
 
 /-- Reactant-side restriction `X_s ≤ 0` of the 2D Poincaré section `Σ_{X_s P_s}^+` at energy `E`
-(Section 3.3, `subsect:LD_delaytime`). -/
+(Section 3.4, `subsect:LD_delaytime`). -/
 def poincareSectionReactantSide (p : DptParameters) (E : ℝ) : Set PhasePoint :=
   { z ∈ poincareSectionPlus p E | z.Xs ≤ 0 }
 
 theorem poincareSectionReactantSide_def (p : DptParameters) (E : ℝ) :
     poincareSectionReactantSide p E = { z ∈ poincareSectionPlus p E | z.Xs ≤ 0 } := by
-  unfold poincareSectionReactantSide; rfl
+  cases p; unfold poincareSectionReactantSide; rfl
 
 @[simp] theorem mem_poincareSectionReactantSide_iff (p : DptParameters) (E : ℝ)
     (z : PhasePoint) :
     z ∈ poincareSectionReactantSide p E ↔ z ∈ poincareSectionPlus p E ∧ z.Xs ≤ 0 := by
-  rw [poincareSectionReactantSide_def, Set.mem_sep_iff]
+  cases z; rw [poincareSectionReactantSide_def p, Set.mem_sep_iff]
 
 /-- Inclusion of `poincareSectionReactantSide` inside `poincareSectionPlus`. -/
 theorem poincareSectionReactantSide_subset_poincareSectionPlus (p : DptParameters) (E : ℝ) :

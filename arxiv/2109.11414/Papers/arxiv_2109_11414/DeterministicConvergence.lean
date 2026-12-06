@@ -21,11 +21,15 @@ This module formalizes Algorithm 1 (VHL-FIHT), the orthogonal projector perturba
 fixed-rank matrix tangent spaces, the perturbed tangent-space sensing bounds, and the deterministic
 linear convergence theorem for `arXiv:2109.11414v3`:
 
-1. **VHL-FIHT algorithm (`vhlFihtInitZ`, `vhlFihtStepZ`, `vhlFihtIterZ`, `vhlFihtIterX`)**:
+1. **VHL-FIHT algorithm (`vhlFihtInitZ`, `vhlFihtStepZWithStep`, `vhlFihtIterZWithStep`,
+   `vhlFihtStepZ`, `vhlFihtIterZ`, `vhlFihtIterX`)**:
    spectral initialization `Z^0 = 𝒯_r(ℋ(𝒜^*(y)))` and `X^0 = ℋ†(Z^0)`, tangent-space projected
-   gradient and hard-thresholding updates `Z^{t+1} = 𝒯_r(𝒫_{T(Z^t)}(ℋ(X^t - 𝒜^*(𝒜(X^t) - y))))`
-   and `X^{t+1} = ℋ†(Z^{t+1})`, rank bounds `≤ r`, and the exact noiseless lifted step identity in
-   terms of the normalized Hankel lift `𝒢 = ℋ 𝒟⁻¹` and `𝒢^* = 𝒟⁻¹ ℋ^*`.
+   gradient and hard-thresholding updates
+   `Z^{t+1} = 𝒯_r(𝒫_{T(Z^t)}(ℋ(X^t - α 𝒜^*(𝒜(X^t) - y))))` for arbitrary step size `α : ℝ`
+   (`vhlFihtStepZWithStep`, `vhlFihtIterZWithStep`, `vhlFihtIterXWithStep`) together with their
+   `α = 1` specializations (`vhlFihtStepZ`, `vhlFihtIterZ`, `vhlFihtIterX`), rank bounds `≤ r`, and
+   the exact noiseless lifted step identity in terms of the normalized Hankel lift `𝒢 = ℋ 𝒟⁻¹` and
+   `𝒢^* = 𝒟⁻¹ ℋ^*`.
 2. **Orthogonal projector and tangent-space perturbation**:
    equal-rank spectral projector bounds
    `‖colProj L - colProj X‖ ≤ ‖L - X‖ / X.minPosSingularValue` and
@@ -43,9 +47,13 @@ linear convergence theorem for `arXiv:2109.11414v3`:
 ## Main declarations
 
 - `Papers.arxiv_2109_11414.vhlFihtInitZ`, `Papers.arxiv_2109_11414.vhlFihtInitX`,
+  `Papers.arxiv_2109_11414.vhlFihtStepZWithStep`, `Papers.arxiv_2109_11414.vhlFihtStepXWithStep`,
+  `Papers.arxiv_2109_11414.vhlFihtIterZWithStep`, `Papers.arxiv_2109_11414.vhlFihtIterXWithStep`,
   `Papers.arxiv_2109_11414.vhlFihtStepZ`, `Papers.arxiv_2109_11414.vhlFihtStepX`,
   `Papers.arxiv_2109_11414.vhlFihtIterZ`, `Papers.arxiv_2109_11414.vhlFihtIterX`,
   `Papers.arxiv_2109_11414.rank_vhlFihtInitZ_le`,
+  `Papers.arxiv_2109_11414.rank_vhlFihtStepZWithStep_le`,
+  `Papers.arxiv_2109_11414.rank_vhlFihtIterZWithStep_le`,
   `Papers.arxiv_2109_11414.rank_vhlFihtStepZ_le`,
   `Papers.arxiv_2109_11414.rank_vhlFihtIterZ_le`,
   `Papers.arxiv_2109_11414.vhlFihtStepZ_noiseless_eq`.
@@ -63,8 +71,10 @@ linear convergence theorem for `arXiv:2109.11414v3`:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2109.11414v3`):
-  - Section 2, Algorithm 1: `vhlFihtInitZ`, `vhlFihtInitX`, `vhlFihtStepZ`,
-    `vhlFihtStepX`, `vhlFihtIterZ`, `vhlFihtIterX`, and `vhlFihtStepZ_noiseless_eq`.
+  - Section 2, Algorithm 1: `vhlFihtInitZ`, `vhlFihtInitX`, `vhlFihtStepZWithStep`,
+    `vhlFihtStepXWithStep`, `vhlFihtIterZWithStep`, `vhlFihtIterXWithStep`, and their `α = 1`
+    specializations `vhlFihtStepZ`, `vhlFihtStepX`, `vhlFihtIterZ`, `vhlFihtIterX`, together with
+    `vhlFihtStepZ_noiseless_eq`.
   - Section 5, Lemma 5.3: `tangentSensingDeviation`,
     `norm_sensingOp_hankelNormAdjoint_lowRankTangentProj_le`, and
     `matrixFrobNorm_tangentSensingDeviation_le`.
@@ -78,7 +88,7 @@ linear convergence theorem for `arXiv:2109.11414v3`:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -110,7 +120,7 @@ section Algorithm
 
 /-- Spectral initialization `Z^0 = 𝒯_r(ℋ(𝒜^*(y)))` of VHL-FIHT in the lifted block-Hankel
 domain. -/
-def vhlFihtInitZ (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+@[expose, nolint defsWithUnderscore] def vhlFihtInitZ (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
     (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) :
     Matrix (Fin (s * n₁)) (Fin n₂) ℂ :=
   Matrix.bestRankApprox r (hankelLift s n n₁ n₂ hn (sensingAdjoint B y))
@@ -123,7 +133,7 @@ theorem vhlFihtInitZ_def (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
 
 /-- Spectral initialization `X^0 = ℋ†(Z^0) = ℋ†(𝒯_r(ℋ(𝒜^*(y))))` of VHL-FIHT in the signal
 domain. -/
-def vhlFihtInitX (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+@[expose, nolint defsWithUnderscore] def vhlFihtInitX (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
     (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) :
     Matrix (Fin s) (Fin n) ℂ :=
   hankelPseudoinv s n n₁ n₂ hn (vhlFihtInitZ s n n₁ n₂ hn B y r)
@@ -134,9 +144,109 @@ theorem vhlFihtInitX_def (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
     vhlFihtInitX s n n₁ n₂ hn B y r =
       hankelPseudoinv s n n₁ n₂ hn (vhlFihtInitZ s n n₁ n₂ hn B y r) := rfl
 
-/-- One VHL-FIHT step `Z ↦ 𝒯_r(𝒫_{T(Z)}(ℋ(ℋ†(Z) - 𝒜^*(𝒜(ℋ†(Z)) - y))))` in the lifted
-block-Hankel domain. -/
-def vhlFihtStepZ (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+/-- One VHL-FIHT step `Z ↦ 𝒯_r(𝒫_{T(Z)}(ℋ(ℋ†(Z) - α 𝒜^*(𝒜(ℋ†(Z)) - y))))` with general step
+size `α : ℝ` in the lifted block-Hankel domain (Algorithm 1). -/
+@[expose, nolint defsWithUnderscore]
+def vhlFihtStepZWithStep (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+    (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) (α : ℝ)
+    (Z : Matrix (Fin (s * n₁)) (Fin n₂) ℂ) : Matrix (Fin (s * n₁)) (Fin n₂) ℂ :=
+  Matrix.bestRankApprox r
+    (Matrix.lowRankTangentProj Z
+      (hankelLift s n n₁ n₂ hn
+        (hankelPseudoinv s n n₁ n₂ hn Z -
+          (α : ℂ) • sensingAdjoint B (sensingOp B (hankelPseudoinv s n n₁ n₂ hn Z) - y))))
+
+/-- Definitional expansion of `vhlFihtStepZWithStep`. -/
+theorem vhlFihtStepZWithStep_def (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+    (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) (α : ℝ)
+    (Z : Matrix (Fin (s * n₁)) (Fin n₂) ℂ) :
+    vhlFihtStepZWithStep s n n₁ n₂ hn B y r α Z =
+      Matrix.bestRankApprox r
+        (Matrix.lowRankTangentProj Z
+          (hankelLift s n n₁ n₂ hn
+            (hankelPseudoinv s n n₁ n₂ hn Z -
+              (α : ℂ) •
+                sensingAdjoint B (sensingOp B (hankelPseudoinv s n n₁ n₂ hn Z) - y)))) := rfl
+
+/-- One VHL-FIHT step `X^{t+1} = ℋ†(Z^{t+1})` with general step size `α : ℝ` in the signal
+domain (Algorithm 1). -/
+@[expose, nolint defsWithUnderscore]
+def vhlFihtStepXWithStep (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+    (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) (α : ℝ)
+    (Z : Matrix (Fin (s * n₁)) (Fin n₂) ℂ) : Matrix (Fin s) (Fin n) ℂ :=
+  hankelPseudoinv s n n₁ n₂ hn (vhlFihtStepZWithStep s n n₁ n₂ hn B y r α Z)
+
+/-- Definitional expansion of `vhlFihtStepXWithStep`. -/
+theorem vhlFihtStepXWithStep_def (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+    (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) (α : ℝ)
+    (Z : Matrix (Fin (s * n₁)) (Fin n₂) ℂ) :
+    vhlFihtStepXWithStep s n n₁ n₂ hn B y r α Z =
+      hankelPseudoinv s n n₁ n₂ hn (vhlFihtStepZWithStep s n n₁ n₂ hn B y r α Z) := rfl
+
+/-- Lifted VHL-FIHT iterate sequence `t ↦ Z^t` with step size `α : ℝ` (Algorithm 1). -/
+@[expose, nolint defsWithUnderscore]
+def vhlFihtIterZWithStep (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+    (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) (α : ℝ) :
+    ℕ → Matrix (Fin (s * n₁)) (Fin n₂) ℂ
+  | 0 => vhlFihtInitZ s n n₁ n₂ hn B y r
+  | t + 1 => vhlFihtStepZWithStep s n n₁ n₂ hn B y r α (vhlFihtIterZWithStep s n n₁ n₂ hn B y r α t)
+
+/-- Base-case unfolding `vhlFihtIterZWithStep ... 0 = vhlFihtInitZ ...`. -/
+@[simp] theorem vhlFihtIterZWithStep_zero (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+    (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) (α : ℝ) :
+    vhlFihtIterZWithStep s n n₁ n₂ hn B y r α 0 = vhlFihtInitZ s n n₁ n₂ hn B y r := rfl
+
+/-- Step unfolding `vhlFihtIterZWithStep ... (t + 1)`. -/
+@[simp] theorem vhlFihtIterZWithStep_succ (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+    (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) (α : ℝ)
+    (t : ℕ) :
+    vhlFihtIterZWithStep s n n₁ n₂ hn B y r α (t + 1) =
+      vhlFihtStepZWithStep s n n₁ n₂ hn B y r α (vhlFihtIterZWithStep s n n₁ n₂ hn B y r α t) :=
+  rfl
+
+/-- Definitional pointwise unfolding of `vhlFihtIterZWithStep`. -/
+theorem vhlFihtIterZWithStep_def (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+    (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) (α : ℝ)
+    (t : ℕ) :
+    vhlFihtIterZWithStep s n n₁ n₂ hn B y r α t =
+      match t with
+      | 0 => vhlFihtInitZ s n n₁ n₂ hn B y r
+      | t + 1 =>
+          vhlFihtStepZWithStep s n n₁ n₂ hn B y r α
+            (vhlFihtIterZWithStep s n n₁ n₂ hn B y r α t) := by
+  cases t <;> rfl
+
+/-- Signal-domain VHL-FIHT iterate sequence `t ↦ X^t = ℋ†(Z^t)` with step size `α : ℝ`
+(Algorithm 1). -/
+@[expose, nolint defsWithUnderscore]
+def vhlFihtIterXWithStep (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+    (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) (α : ℝ)
+    (t : ℕ) : Matrix (Fin s) (Fin n) ℂ :=
+  hankelPseudoinv s n n₁ n₂ hn (vhlFihtIterZWithStep s n n₁ n₂ hn B y r α t)
+
+/-- Definitional expansion of `vhlFihtIterXWithStep`. -/
+theorem vhlFihtIterXWithStep_def (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+    (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) (α : ℝ)
+    (t : ℕ) :
+    vhlFihtIterXWithStep s n n₁ n₂ hn B y r α t =
+      hankelPseudoinv s n n₁ n₂ hn (vhlFihtIterZWithStep s n n₁ n₂ hn B y r α t) := rfl
+
+/-- Base-case unfolding `vhlFihtIterXWithStep ... 0 = vhlFihtInitX ...`. -/
+@[simp] theorem vhlFihtIterXWithStep_zero (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+    (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) (α : ℝ) :
+    vhlFihtIterXWithStep s n n₁ n₂ hn B y r α 0 = vhlFihtInitX s n n₁ n₂ hn B y r := rfl
+
+/-- Step unfolding `vhlFihtIterXWithStep ... (t + 1)`. -/
+@[simp] theorem vhlFihtIterXWithStep_succ (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+    (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) (α : ℝ)
+    (t : ℕ) :
+    vhlFihtIterXWithStep s n n₁ n₂ hn B y r α (t + 1) =
+      vhlFihtStepXWithStep s n n₁ n₂ hn B y r α (vhlFihtIterZWithStep s n n₁ n₂ hn B y r α t) :=
+  rfl
+
+/-- One VHL-FIHT step `Z ↦ 𝒯_r(𝒫_{T(Z)}(ℋ(ℋ†(Z) - 𝒜^*(𝒜(ℋ†(Z)) - y))))` at step size
+`α = 1` in the lifted block-Hankel domain (as used in Theorem 3.1). -/
+@[expose, nolint defsWithUnderscore] def vhlFihtStepZ (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
     (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ)
     (Z : Matrix (Fin (s * n₁)) (Fin n₂) ℂ) : Matrix (Fin (s * n₁)) (Fin n₂) ℂ :=
   Matrix.bestRankApprox r
@@ -156,8 +266,15 @@ theorem vhlFihtStepZ_def (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
             (hankelPseudoinv s n n₁ n₂ hn Z -
               sensingAdjoint B (sensingOp B (hankelPseudoinv s n n₁ n₂ hn Z) - y)))) := rfl
 
-/-- One VHL-FIHT step `X^{t+1} = ℋ†(Z^{t+1})` in the signal domain. -/
-def vhlFihtStepX (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+/-- `vhlFihtStepZ` is the `α = 1` specialization of `vhlFihtStepZWithStep`. -/
+theorem vhlFihtStepZ_eq_withStep_one (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+    (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ)
+    (Z : Matrix (Fin (s * n₁)) (Fin n₂) ℂ) :
+    vhlFihtStepZ s n n₁ n₂ hn B y r Z = vhlFihtStepZWithStep s n n₁ n₂ hn B y r 1 Z := by
+  simp [vhlFihtStepZ_def, vhlFihtStepZWithStep_def]
+
+/-- One VHL-FIHT step `X^{t+1} = ℋ†(Z^{t+1})` at step size `α = 1` in the signal domain. -/
+@[expose, nolint defsWithUnderscore] def vhlFihtStepX (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
     (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ)
     (Z : Matrix (Fin (s * n₁)) (Fin n₂) ℂ) : Matrix (Fin s) (Fin n) ℂ :=
   hankelPseudoinv s n n₁ n₂ hn (vhlFihtStepZ s n n₁ n₂ hn B y r Z)
@@ -169,22 +286,27 @@ theorem vhlFihtStepX_def (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
     vhlFihtStepX s n n₁ n₂ hn B y r Z =
       hankelPseudoinv s n n₁ n₂ hn (vhlFihtStepZ s n n₁ n₂ hn B y r Z) := rfl
 
-/-- Lifted VHL-FIHT iterate sequence `t ↦ Z^t`. -/
-def vhlFihtIterZ (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+/-- `vhlFihtStepX` is the `α = 1` specialization of `vhlFihtStepXWithStep`. -/
+theorem vhlFihtStepX_eq_withStep_one (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+    (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ)
+    (Z : Matrix (Fin (s * n₁)) (Fin n₂) ℂ) :
+    vhlFihtStepX s n n₁ n₂ hn B y r Z = vhlFihtStepXWithStep s n n₁ n₂ hn B y r 1 Z := by
+  rw [vhlFihtStepX_def, vhlFihtStepXWithStep_def, vhlFihtStepZ_eq_withStep_one]
+
+/-- Lifted VHL-FIHT iterate sequence `t ↦ Z^t` at step size `α = 1`. -/
+@[expose, nolint defsWithUnderscore] def vhlFihtIterZ (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
     (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) :
     ℕ → Matrix (Fin (s * n₁)) (Fin n₂) ℂ
   | 0 => vhlFihtInitZ s n n₁ n₂ hn B y r
   | t + 1 => vhlFihtStepZ s n n₁ n₂ hn B y r (vhlFihtIterZ s n n₁ n₂ hn B y r t)
 
 /-- Base-case unfolding `vhlFihtIterZ ... 0 = vhlFihtInitZ ...`. -/
-@[simp]
-theorem vhlFihtIterZ_zero (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+@[simp] theorem vhlFihtIterZ_zero (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
     (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) :
     vhlFihtIterZ s n n₁ n₂ hn B y r 0 = vhlFihtInitZ s n n₁ n₂ hn B y r := rfl
 
 /-- Step unfolding `vhlFihtIterZ ... (t + 1) = vhlFihtStepZ ... (vhlFihtIterZ ... t)`. -/
-@[simp]
-theorem vhlFihtIterZ_succ (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+@[simp] theorem vhlFihtIterZ_succ (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
     (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) (t : ℕ) :
     vhlFihtIterZ s n n₁ n₂ hn B y r (t + 1) =
       vhlFihtStepZ s n n₁ n₂ hn B y r (vhlFihtIterZ s n n₁ n₂ hn B y r t) := rfl
@@ -198,8 +320,16 @@ theorem vhlFihtIterZ_def (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
       | t + 1 => vhlFihtStepZ s n n₁ n₂ hn B y r (vhlFihtIterZ s n n₁ n₂ hn B y r t) := by
   cases t <;> rfl
 
-/-- Signal-domain VHL-FIHT iterate sequence `t ↦ X^t = ℋ†(Z^t)`. -/
-def vhlFihtIterX (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+/-- `vhlFihtIterZ` is the `α = 1` specialization of `vhlFihtIterZWithStep`. -/
+theorem vhlFihtIterZ_eq_withStep_one (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+    (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) (t : ℕ) :
+    vhlFihtIterZ s n n₁ n₂ hn B y r t = vhlFihtIterZWithStep s n n₁ n₂ hn B y r 1 t := by
+  induction t with
+  | zero => rfl
+  | succ t ih => rw [vhlFihtIterZ_succ, vhlFihtIterZWithStep_succ, vhlFihtStepZ_eq_withStep_one, ih]
+
+/-- Signal-domain VHL-FIHT iterate sequence `t ↦ X^t = ℋ†(Z^t)` at step size `α = 1`. -/
+@[expose, nolint defsWithUnderscore] def vhlFihtIterX (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
     (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) (t : ℕ) :
     Matrix (Fin s) (Fin n) ℂ :=
   hankelPseudoinv s n n₁ n₂ hn (vhlFihtIterZ s n n₁ n₂ hn B y r t)
@@ -211,23 +341,42 @@ theorem vhlFihtIterX_def (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
       hankelPseudoinv s n n₁ n₂ hn (vhlFihtIterZ s n n₁ n₂ hn B y r t) := rfl
 
 /-- Base-case unfolding `vhlFihtIterX ... 0 = vhlFihtInitX ...`. -/
-@[simp]
-theorem vhlFihtIterX_zero (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+@[simp] theorem vhlFihtIterX_zero (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
     (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) :
     vhlFihtIterX s n n₁ n₂ hn B y r 0 = vhlFihtInitX s n n₁ n₂ hn B y r := rfl
 
 /-- Step unfolding `vhlFihtIterX ... (t + 1) = vhlFihtStepX ... (vhlFihtIterZ ... t)`. -/
-@[simp]
-theorem vhlFihtIterX_succ (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+@[simp] theorem vhlFihtIterX_succ (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
     (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) (t : ℕ) :
     vhlFihtIterX s n n₁ n₂ hn B y r (t + 1) =
       vhlFihtStepX s n n₁ n₂ hn B y r (vhlFihtIterZ s n n₁ n₂ hn B y r t) := rfl
 
+/-- `vhlFihtIterX` is the `α = 1` specialization of `vhlFihtIterXWithStep`. -/
+theorem vhlFihtIterX_eq_withStep_one (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+    (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) (t : ℕ) :
+    vhlFihtIterX s n n₁ n₂ hn B y r t = vhlFihtIterXWithStep s n n₁ n₂ hn B y r 1 t := by
+  rw [vhlFihtIterX_def, vhlFihtIterXWithStep_def, vhlFihtIterZ_eq_withStep_one]
+
 /-- The spectral initialization `vhlFihtInitZ` has matrix rank at most `r`. -/
 theorem rank_vhlFihtInitZ_le (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
     (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) :
-    (vhlFihtInitZ s n n₁ n₂ hn B y r).rank ≤ r :=
-  Matrix.rank_bestRankApprox_le r _
+    (vhlFihtInitZ s n n₁ n₂ hn B y r).rank ≤ r := Matrix.rank_bestRankApprox_le r _
+
+/-- Every general-step-size output `vhlFihtStepZWithStep` has matrix rank at most `r`. -/
+theorem rank_vhlFihtStepZWithStep_le (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+    (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) (α : ℝ)
+    (Z : Matrix (Fin (s * n₁)) (Fin n₂) ℂ) :
+    (vhlFihtStepZWithStep s n n₁ n₂ hn B y r α Z).rank ≤ r := Matrix.rank_bestRankApprox_le r _
+
+/-- Every general-step-size lifted iterate `vhlFihtIterZWithStep ... t` has matrix rank at most
+`r`. -/
+theorem rank_vhlFihtIterZWithStep_le (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
+    (B : Fin n → EuclideanSpace ℂ (Fin s)) (y : EuclideanSpace ℂ (Fin n)) (r : ℕ) (α : ℝ)
+    (t : ℕ) :
+    (vhlFihtIterZWithStep s n n₁ n₂ hn B y r α t).rank ≤ r := by
+  cases t with
+  | zero => exact rank_vhlFihtInitZ_le s n n₁ n₂ hn B y r
+  | succ t => exact rank_vhlFihtStepZWithStep_le s n n₁ n₂ hn B y r α _
 
 /-- Every step output `vhlFihtStepZ` has matrix rank at most `r`. -/
 theorem rank_vhlFihtStepZ_le (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
@@ -504,6 +653,7 @@ section DeterministicConvergence
 
 /-- Tangent-restricted sensing deviation operator
 `𝒫_{T(Z)}(𝒢 𝒢^* - 𝒢 𝒜^* 𝒜 𝒢^*) 𝒫_{T(Z)}` on `ℂ^{(s * n₁) × n₂}`. -/
+@[expose, nolint defsWithUnderscore]
 def tangentSensingDeviation (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
     (B : Fin n → EuclideanSpace ℂ (Fin s)) (Z_true : Matrix (Fin (s * n₁)) (Fin n₂) ℂ)
     (H : Matrix (Fin (s * n₁)) (Fin n₂) ℂ) : Matrix (Fin (s * n₁)) (Fin n₂) ℂ :=

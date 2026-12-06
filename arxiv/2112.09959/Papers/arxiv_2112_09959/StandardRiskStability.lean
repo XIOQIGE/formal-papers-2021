@@ -784,7 +784,7 @@ private lemma standardRiskCoeff_nonneg_of_coherent_of_mem
 /-- **Proposition 5 (`prop:alpha:positive`) — Non-negativity of `standardRiskCoeff`**:
 if `R` is a law-invariant family of coherent risk measures on `M2 n` and `S` is a structural
 ambiguity set containing a symmetric distribution with positive definite covariance matrix, then
-`0 ≤ standardRiskCoeff S R μ S₀ w`. -/
+`0 ≤ standardRiskCoeff S R μ S₀ w` (whenever the standardized risk set is bounded above). -/
 theorem standardRiskCoeff_nonneg_of_coherent
     {S : Set (Measure (EuclideanSpace ℝ (Fin n)))} (hS : IsStructuralAmbiguitySet S)
     {R : Measure (EuclideanSpace ℝ (Fin n)) → (EuclideanSpace ℝ (Fin n) → ℝ) → ℝ}
@@ -792,34 +792,34 @@ theorem standardRiskCoeff_nonneg_of_coherent
     (hCoh : ∀ Q ∈ S, IsCoherentRisk Q (R Q))
     (hQsym : ∃ Q₀ ∈ S, IsSymmetricDist Q₀ ∧ (TauCeti.covMatrix Q₀).PosDef)
     (μ : EuclideanSpace ℝ (Fin n)) {S₀ : Matrix (Fin n) (Fin n) ℝ} (hS₀ : S₀.PosSemidef)
-    (w : EuclideanSpace ℝ (Fin n)) :
-    0 ≤ standardRiskCoeff S R μ S₀ w := by
-  by_cases hbdd : BddAbove
+    (w : EuclideanSpace ℝ (Fin n))
+    (hbdd : BddAbove
       ((fun Q ↦ R Q (fun ξ ↦ -⟪w, ξ - μ⟫ / Real.sqrt ⟪w, S₀.toEuclideanLin w⟫)) ''
-        structuredChebyshevSet S μ S₀)
-  · rcases hQsym with ⟨Q₀, hQ₀S, hsym₀, hC₀_pd⟩
-    have hQ₀M2 : Q₀ ∈ M2 n := hS.subset_M2 hQ₀S
-    let A : Matrix (Fin n) (Fin n) ℝ := optimalTransportMatrix (TauCeti.covMatrix Q₀) S₀
-    let b : EuclideanSpace ℝ (Fin n) := μ - A.toEuclideanLin (∫ x, x ∂Q₀)
-    have hA : A.PosSemidef := posSemidef_optimalTransportMatrix hC₀_pd S₀
-    let Q : Measure (EuclideanSpace ℝ (Fin n)) := Q₀.map (fun x ↦ A.toEuclideanLin x + b)
-    have hQS : Q ∈ S := hS.map_affine_of_posSemidef hQ₀S hA b
-    have hQm : ∫ x, x ∂Q = μ := by
-      rw [integral_id_map_affine_of_mem_M2 hQ₀M2 A b]
-      dsimp only [b]; abel
-    have hQc : TauCeti.covMatrix Q = S₀ := by
-      rw [covMatrix_map_affine_of_mem_M2 hQ₀M2 A b]
-      exact optimalTransportMatrix_mul_eq hC₀_pd hS₀
-    have hQmem : Q ∈ structuredChebyshevSet S μ S₀ := ⟨hQS, hQm, hQc⟩
-    have hQsym' : IsSymmetricDist Q :=
-      (isStructuralAmbiguitySet_symmetricDist n).map_affine_of_posSemidef hsym₀ hA b
-    exact standardRiskCoeff_nonneg_of_coherent_of_mem hS.subset_M2 hLaw hCoh hQmem hQsym' w hbdd
-  · rw [standardRiskCoeff_def, Real.sSup_of_not_bddAbove hbdd]
+        structuredChebyshevSet S μ S₀)) :
+    0 ≤ standardRiskCoeff S R μ S₀ w := by
+  rcases hQsym with ⟨Q₀, hQ₀S, hsym₀, hC₀_pd⟩
+  have hQ₀M2 : Q₀ ∈ M2 n := hS.subset_M2 hQ₀S
+  let A : Matrix (Fin n) (Fin n) ℝ := optimalTransportMatrix (TauCeti.covMatrix Q₀) S₀
+  let b : EuclideanSpace ℝ (Fin n) := μ - A.toEuclideanLin (∫ x, x ∂Q₀)
+  have hA : A.PosSemidef := posSemidef_optimalTransportMatrix hC₀_pd S₀
+  let Q : Measure (EuclideanSpace ℝ (Fin n)) := Q₀.map (fun x ↦ A.toEuclideanLin x + b)
+  have hQS : Q ∈ S := hS.map_affine_of_posSemidef hQ₀S hA b
+  have hQm : ∫ x, x ∂Q = μ := by
+    rw [integral_id_map_affine_of_mem_M2 hQ₀M2 A b]
+    dsimp only [b]; abel
+  have hQc : TauCeti.covMatrix Q = S₀ := by
+    rw [covMatrix_map_affine_of_mem_M2 hQ₀M2 A b]
+    exact optimalTransportMatrix_mul_eq hC₀_pd hS₀
+  have hQmem : Q ∈ structuredChebyshevSet S μ S₀ := ⟨hQS, hQm, hQc⟩
+  have hQsym' : IsSymmetricDist Q :=
+    (isStructuralAmbiguitySet_symmetricDist n).map_affine_of_posSemidef hsym₀ hA b
+  exact standardRiskCoeff_nonneg_of_coherent_of_mem hS.subset_M2 hLaw hCoh hQmem hQsym' w hbdd
 
 /-- **Proposition 5 (`prop:alpha:positive`) — Non-negativity of `standardRiskCoeff` for stable
 ambiguity sets**: if `R` is a law-invariant family of coherent risk measures on `M2 n` and `S` is
 a stable structural ambiguity set containing a symmetric distribution with non-zero covariance
-matrix, then `0 ≤ standardRiskCoeff S R μ S₀ w`. -/
+matrix, then `0 ≤ standardRiskCoeff S R μ S₀ w` (whenever the standardized risk set is bounded
+above). -/
 theorem standardRiskCoeff_nonneg_of_coherent_of_stable
     {S : Set (Measure (EuclideanSpace ℝ (Fin n)))} (hS : IsStableAmbiguitySet S)
     {R : Measure (EuclideanSpace ℝ (Fin n)) → (EuclideanSpace ℝ (Fin n) → ℝ) → ℝ}
@@ -827,111 +827,110 @@ theorem standardRiskCoeff_nonneg_of_coherent_of_stable
     (hCoh : ∀ Q ∈ S, IsCoherentRisk Q (R Q))
     (hQsym : ∃ Q₀ ∈ S, IsSymmetricDist Q₀ ∧ TauCeti.covMatrix Q₀ ≠ 0)
     (μ : EuclideanSpace ℝ (Fin n)) {S₀ : Matrix (Fin n) (Fin n) ℝ} (hS₀ : S₀.PosSemidef)
-    (w : EuclideanSpace ℝ (Fin n)) :
-    0 ≤ standardRiskCoeff S R μ S₀ w := by
-  by_cases hbdd : BddAbove
+    (w : EuclideanSpace ℝ (Fin n))
+    (hbdd : BddAbove
       ((fun Q ↦ R Q (fun ξ ↦ -⟪w, ξ - μ⟫ / Real.sqrt ⟪w, S₀.toEuclideanLin w⟫)) ''
-        structuredChebyshevSet S μ S₀)
-  · rcases hQsym with ⟨Q₀, hQ₀S, hsym₀, hcov_ne⟩
-    obtain ⟨Q, hQ⟩ := nonempty_structuredChebyshevSet_of_stable
-      (hS.inter (isStableAmbiguitySet_symmetricDist n)) ⟨Q₀, ⟨hQ₀S, hsym₀⟩, hcov_ne⟩ μ hS₀
-    exact standardRiskCoeff_nonneg_of_coherent_of_mem hS.subset_M2 hLaw hCoh
-      ⟨hQ.1.1, hQ.2.1, hQ.2.2⟩ hQ.1.2 w hbdd
-  · rw [standardRiskCoeff_def, Real.sSup_of_not_bddAbove hbdd]
+        structuredChebyshevSet S μ S₀)) :
+    0 ≤ standardRiskCoeff S R μ S₀ w := by
+  rcases hQsym with ⟨Q₀, hQ₀S, hsym₀, hcov_ne⟩
+  obtain ⟨Q, hQ⟩ := nonempty_structuredChebyshevSet_of_stable
+    (hS.inter (isStableAmbiguitySet_symmetricDist n)) ⟨Q₀, ⟨hQ₀S, hsym₀⟩, hcov_ne⟩ μ hS₀
+  exact standardRiskCoeff_nonneg_of_coherent_of_mem hS.subset_M2 hLaw hCoh
+    ⟨hQ.1.1, hQ.2.1, hQ.2.2⟩ hQ.1.2 w hbdd
 
 /-- **Proposition 5 (`prop:alpha:positive`) — Non-negativity of `intrinsicStandardRiskCoeff`**:
 if `R` is a law-invariant family of coherent risk measures on `M2 n` and `S ⊆ M2 n` is closed
 under PSD affine pushforwards (`IsStructuralAmbiguitySet S`) and contains a symmetric distribution
-with non-zero covariance, then `0 ≤ intrinsicStandardRiskCoeff S R`. -/
+with non-zero covariance, then `0 ≤ intrinsicStandardRiskCoeff S R` (whenever
+`intrinsicStandardRiskSet S R` is bounded above). -/
 theorem intrinsicStandardRiskCoeff_nonneg_of_coherent
     {S : Set (Measure (EuclideanSpace ℝ (Fin n)))} (hS : IsStructuralAmbiguitySet S)
     {R : Measure (EuclideanSpace ℝ (Fin n)) → (EuclideanSpace ℝ (Fin n) → ℝ) → ℝ}
     (hLaw : IsLawInvariantFamily (M2 n) R)
     (hCoh : ∀ Q ∈ S, IsCoherentRisk Q (R Q))
-    (hQsym : ∃ Q₀ ∈ S, IsSymmetricDist Q₀ ∧ TauCeti.covMatrix Q₀ ≠ 0) :
+    (hQsym : ∃ Q₀ ∈ S, IsSymmetricDist Q₀ ∧ TauCeti.covMatrix Q₀ ≠ 0)
+    (hbdd : BddAbove (intrinsicStandardRiskSet S R)) :
     0 ≤ intrinsicStandardRiskCoeff S R := by
-  by_cases hbdd : BddAbove (intrinsicStandardRiskSet S R)
-  · rcases hQsym with ⟨Q₀, hQ₀S, hsym₀, hcov_ne⟩
-    have hQ₀M2 : Q₀ ∈ M2 n := hS.subset_M2 hQ₀S
-    let C₀ := TauCeti.covMatrix Q₀
-    have hC₀ : C₀.PosSemidef := posSemidef_covMatrix_of_mem_M2 hQ₀M2
-    have hex_pos : ∃ u : EuclideanSpace ℝ (Fin n), 0 < ⟪u, C₀.toEuclideanLin u⟫ := by
-      by_contra! hall
-      have hzero_quad : ∀ u : EuclideanSpace ℝ (Fin n), ⟪u, C₀.toEuclideanLin u⟫ = 0 := fun u ↦
-        le_antisymm (hall u) (inner_posSemidef_nonneg_of_psd hC₀ u)
-      apply hcov_ne; ext i j
-      have hij_sym : C₀ j i = C₀ i j := (congrFun (congrFun hC₀.isHermitian.eq j) i).symm
-      let e_i : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 (Pi.single i (1 : ℝ))
-      let e_j : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 (Pi.single j (1 : ℝ))
-      have hii : C₀ i i = 0 := by
-        simpa [e_i, PiLp.inner_apply, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct] using
-          hzero_quad e_i
-      have hjj : C₀ j j = 0 := by
-        simpa [e_j, PiLp.inner_apply, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct] using
-          hzero_quad e_j
-      by_cases h_eq : i = j
-      · subst h_eq; exact hii
-      · have hsum := hzero_quad (e_i + e_j)
-        simp only [e_i, e_j, PiLp.inner_apply, RCLike.inner_apply, conj_trivial, PiLp.add_apply,
-          Pi.single_apply, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, mul_add, mul_ite,
-          mul_one, mul_zero, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ,
-          ↓reduceIte] at hsum
-        rw [hii, hjj, hij_sym] at hsum; change C₀ i j = 0; linarith
-    rcases hex_pos with ⟨u₀, hu₀⟩
-    let s₀ := Real.sqrt ⟪u₀, C₀.toEuclideanLin u₀⟫
-    have hs₀ : 0 < s₀ := Real.sqrt_pos.mpr hu₀
-    let v : EuclideanSpace ℝ (Fin n) := (1 / s₀) • u₀
-    let Q := Q₀.map (fun x ↦ (1 : Matrix (Fin n) (Fin n) ℝ).toEuclideanLin x + (-∫ y, y ∂Q₀))
-    have hQS : Q ∈ S := hS.map_affine_of_posSemidef hQ₀S Matrix.PosSemidef.one (-∫ y, y ∂Q₀)
-    have hQM2 : Q ∈ M2 n := hS.subset_M2 hQS
-    have _ : IsProbabilityMeasure Q := hQM2.1
-    have hQm : ∫ x, x ∂Q = 0 := by
-      rw [integral_id_map_affine_of_mem_M2 hQ₀M2 1 (-∫ y, y ∂Q₀), Matrix.toLpLin_one,
-        LinearMap.id_apply, add_neg_cancel]
-    have hQc : TauCeti.covMatrix Q = C₀ := by
-      rw [covMatrix_map_affine_of_mem_M2 hQ₀M2 1 (-∫ y, y ∂Q₀), Matrix.transpose_one,
-        Matrix.one_mul, Matrix.mul_one]
-    have hv_m : ∫ x, ⟪v, x⟫ ∂Q = 0 := by
-      rw [integral_inner_eq_of_mem_M2 hQM2 v, hQm, inner_zero_right]
-    have hv_sq : ∫ x, ⟪v, x⟫ ^ 2 ∂Q = 1 := by
-      have hsub : (fun x : EuclideanSpace ℝ (Fin n) ↦ ⟪v, x⟫ ^ 2) =
-          fun x ↦ ⟪v, x - ∫ y, y ∂Q⟫ ^ 2 := by rw [hQm]; ext x; simp
-      rw [hsub, integral_inner_sub_sq_eq_of_mem_M2 hQM2 v, hQc]
-      simp only [v, map_smul, inner_smul_left, inner_smul_right, conj_trivial]
-      have hsq : s₀ ^ 2 = ⟪u₀, C₀.toEuclideanLin u₀⟫ := Real.sq_sqrt hu₀.le
-      field_simp [hs₀.ne']; linarith
-    have hQ_sym : Q.map (fun x ↦ x) = Q.map (fun x ↦ -x) := by
-      have hsym_Q : IsSymmetricDist Q :=
-        (isStructuralAmbiguitySet_symmetricDist n).map_affine_of_posSemidef hsym₀
-          Matrix.PosSemidef.one (-∫ y, y ∂Q₀)
-      have h := symmetricDist_map_sub_mean_eq hsym_Q
-      rw [hQm] at h
-      simpa only [sub_zero, zero_sub] using h
-    have hmap_neg : Q.map (fun x ↦ ⟪v, x⟫) = Q.map (fun x ↦ -⟪v, x⟫) := by
-      have hneg_meas : Measurable (fun x : EuclideanSpace ℝ (Fin n) ↦ -x) :=
-        (by fun_prop : Continuous (fun x : EuclideanSpace ℝ (Fin n) ↦ -x)).measurable
-      have hv_meas : Measurable (fun z : EuclideanSpace ℝ (Fin n) ↦ ⟪v, z⟫) :=
-        (by fun_prop : Continuous (fun z : EuclideanSpace ℝ (Fin n) ↦ ⟪v, z⟫)).measurable
-      have hR : Q.map (fun x ↦ -⟪v, x⟫) = (Q.map (fun x ↦ -x)).map (fun z ↦ ⟪v, z⟫) := by
-        rw [Measure.map_map hv_meas hneg_meas]
-        exact congrArg (fun g ↦ Q.map g) (funext fun x ↦ (inner_neg_right v x).symm)
-      have hL : (Q.map (fun x ↦ x)).map (fun z ↦ ⟪v, z⟫) = Q.map (fun x ↦ ⟪v, x⟫) := by
-        have hid : Q.map (fun x : EuclideanSpace ℝ (Fin n) ↦ x) = Q := Measure.map_id
-        rw [hid]
-      rw [← hL, hQ_sym, hR]
-    have heq_risk : R Q (fun x ↦ ⟪v, x⟫) = R Q (fun x ↦ -⟪v, x⟫) :=
-      hLaw Q hQM2 Q hQM2 _ _ (by fun_prop) (by fun_prop) hmap_neg
-    obtain ⟨_, hpos_hom, _, hconv⟩ := hCoh Q hQS
-    have hv_lp : MemLp (fun x : EuclideanSpace ℝ (Fin n) ↦ ⟪v, x⟫) 2 Q :=
-      (innerSL ℝ v).comp_memLp' hQM2.2
-    have hcvx := hconv (fun x ↦ ⟪v, x⟫) (fun x ↦ -⟪v, x⟫) hv_lp hv_lp.neg (1 / 2)
-      ⟨by norm_num, by norm_num⟩
-    have hzero_fn : (fun x ↦ (1 / 2 : ℝ) * ⟪v, x⟫ + (1 - 1 / 2) * (-⟪v, x⟫)) =
-        fun _ ↦ (0 : ℝ) := by ext x; ring
-    rw [hzero_fn, hpos_hom.map_zero, show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num, ← heq_risk] at hcvx
-    have hnn : 0 ≤ R Q (fun x ↦ ⟪v, x⟫) := by linarith
-    exact hnn.trans (le_csSup hbdd ⟨Q, v, hQS, hv_m, hv_sq, rfl⟩)
-  · rw [intrinsicStandardRiskCoeff_def, Real.sSup_of_not_bddAbove hbdd]
+  rcases hQsym with ⟨Q₀, hQ₀S, hsym₀, hcov_ne⟩
+  have hQ₀M2 : Q₀ ∈ M2 n := hS.subset_M2 hQ₀S
+  let C₀ := TauCeti.covMatrix Q₀
+  have hC₀ : C₀.PosSemidef := posSemidef_covMatrix_of_mem_M2 hQ₀M2
+  have hex_pos : ∃ u : EuclideanSpace ℝ (Fin n), 0 < ⟪u, C₀.toEuclideanLin u⟫ := by
+    by_contra! hall
+    have hzero_quad : ∀ u : EuclideanSpace ℝ (Fin n), ⟪u, C₀.toEuclideanLin u⟫ = 0 := fun u ↦
+      le_antisymm (hall u) (inner_posSemidef_nonneg_of_psd hC₀ u)
+    apply hcov_ne; ext i j
+    have hij_sym : C₀ j i = C₀ i j := (congrFun (congrFun hC₀.isHermitian.eq j) i).symm
+    let e_i : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 (Pi.single i (1 : ℝ))
+    let e_j : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 (Pi.single j (1 : ℝ))
+    have hii : C₀ i i = 0 := by
+      simpa [e_i, PiLp.inner_apply, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct] using
+        hzero_quad e_i
+    have hjj : C₀ j j = 0 := by
+      simpa [e_j, PiLp.inner_apply, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct] using
+        hzero_quad e_j
+    by_cases h_eq : i = j
+    · subst h_eq; exact hii
+    · have hsum := hzero_quad (e_i + e_j)
+      simp only [e_i, e_j, PiLp.inner_apply, RCLike.inner_apply, conj_trivial, PiLp.add_apply,
+        Pi.single_apply, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, mul_add, mul_ite,
+        mul_one, mul_zero, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ,
+        ↓reduceIte] at hsum
+      rw [hii, hjj, hij_sym] at hsum; change C₀ i j = 0; linarith
+  rcases hex_pos with ⟨u₀, hu₀⟩
+  let s₀ := Real.sqrt ⟪u₀, C₀.toEuclideanLin u₀⟫
+  have hs₀ : 0 < s₀ := Real.sqrt_pos.mpr hu₀
+  let v : EuclideanSpace ℝ (Fin n) := (1 / s₀) • u₀
+  let Q := Q₀.map (fun x ↦ (1 : Matrix (Fin n) (Fin n) ℝ).toEuclideanLin x + (-∫ y, y ∂Q₀))
+  have hQS : Q ∈ S := hS.map_affine_of_posSemidef hQ₀S Matrix.PosSemidef.one (-∫ y, y ∂Q₀)
+  have hQM2 : Q ∈ M2 n := hS.subset_M2 hQS
+  have _ : IsProbabilityMeasure Q := hQM2.1
+  have hQm : ∫ x, x ∂Q = 0 := by
+    rw [integral_id_map_affine_of_mem_M2 hQ₀M2 1 (-∫ y, y ∂Q₀), Matrix.toLpLin_one,
+      LinearMap.id_apply, add_neg_cancel]
+  have hQc : TauCeti.covMatrix Q = C₀ := by
+    rw [covMatrix_map_affine_of_mem_M2 hQ₀M2 1 (-∫ y, y ∂Q₀), Matrix.transpose_one,
+      Matrix.one_mul, Matrix.mul_one]
+  have hv_m : ∫ x, ⟪v, x⟫ ∂Q = 0 := by
+    rw [integral_inner_eq_of_mem_M2 hQM2 v, hQm, inner_zero_right]
+  have hv_sq : ∫ x, ⟪v, x⟫ ^ 2 ∂Q = 1 := by
+    have hsub : (fun x : EuclideanSpace ℝ (Fin n) ↦ ⟪v, x⟫ ^ 2) =
+        fun x ↦ ⟪v, x - ∫ y, y ∂Q⟫ ^ 2 := by rw [hQm]; ext x; simp
+    rw [hsub, integral_inner_sub_sq_eq_of_mem_M2 hQM2 v, hQc]
+    simp only [v, map_smul, inner_smul_left, inner_smul_right, conj_trivial]
+    have hsq : s₀ ^ 2 = ⟪u₀, C₀.toEuclideanLin u₀⟫ := Real.sq_sqrt hu₀.le
+    field_simp [hs₀.ne']; linarith
+  have hQ_sym : Q.map (fun x ↦ x) = Q.map (fun x ↦ -x) := by
+    have hsym_Q : IsSymmetricDist Q :=
+      (isStructuralAmbiguitySet_symmetricDist n).map_affine_of_posSemidef hsym₀
+        Matrix.PosSemidef.one (-∫ y, y ∂Q₀)
+    have h := symmetricDist_map_sub_mean_eq hsym_Q
+    rw [hQm] at h
+    simpa only [sub_zero, zero_sub] using h
+  have hmap_neg : Q.map (fun x ↦ ⟪v, x⟫) = Q.map (fun x ↦ -⟪v, x⟫) := by
+    have hneg_meas : Measurable (fun x : EuclideanSpace ℝ (Fin n) ↦ -x) :=
+      (by fun_prop : Continuous (fun x : EuclideanSpace ℝ (Fin n) ↦ -x)).measurable
+    have hv_meas : Measurable (fun z : EuclideanSpace ℝ (Fin n) ↦ ⟪v, z⟫) :=
+      (by fun_prop : Continuous (fun z : EuclideanSpace ℝ (Fin n) ↦ ⟪v, z⟫)).measurable
+    have hR : Q.map (fun x ↦ -⟪v, x⟫) = (Q.map (fun x ↦ -x)).map (fun z ↦ ⟪v, z⟫) := by
+      rw [Measure.map_map hv_meas hneg_meas]
+      exact congrArg (fun g ↦ Q.map g) (funext fun x ↦ (inner_neg_right v x).symm)
+    have hL : (Q.map (fun x ↦ x)).map (fun z ↦ ⟪v, z⟫) = Q.map (fun x ↦ ⟪v, x⟫) := by
+      have hid : Q.map (fun x : EuclideanSpace ℝ (Fin n) ↦ x) = Q := Measure.map_id
+      rw [hid]
+    rw [← hL, hQ_sym, hR]
+  have heq_risk : R Q (fun x ↦ ⟪v, x⟫) = R Q (fun x ↦ -⟪v, x⟫) :=
+    hLaw Q hQM2 Q hQM2 _ _ (by fun_prop) (by fun_prop) hmap_neg
+  obtain ⟨_, hpos_hom, _, hconv⟩ := hCoh Q hQS
+  have hv_lp : MemLp (fun x : EuclideanSpace ℝ (Fin n) ↦ ⟪v, x⟫) 2 Q :=
+    (innerSL ℝ v).comp_memLp' hQM2.2
+  have hcvx := hconv (fun x ↦ ⟪v, x⟫) (fun x ↦ -⟪v, x⟫) hv_lp hv_lp.neg (1 / 2)
+    ⟨by norm_num, by norm_num⟩
+  have hzero_fn : (fun x ↦ (1 / 2 : ℝ) * ⟪v, x⟫ + (1 - 1 / 2) * (-⟪v, x⟫)) =
+      fun _ ↦ (0 : ℝ) := by ext x; ring
+  rw [hzero_fn, hpos_hom.map_zero, show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num, ← heq_risk] at hcvx
+  have hnn : 0 ≤ R Q (fun x ↦ ⟪v, x⟫) := by linarith
+  exact hnn.trans (le_csSup hbdd ⟨Q, v, hQS, hv_m, hv_sq, rfl⟩)
 
 end StandardRiskCoeffIndep
 

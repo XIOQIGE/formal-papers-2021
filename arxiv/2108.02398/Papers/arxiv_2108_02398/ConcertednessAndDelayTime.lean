@@ -38,12 +38,13 @@ Lean axioms.
   `delayTime_pos_of_continuous_not_isPureConcerted`.
 - `concertedFraction`, `pureConcertedFraction`, `IsReactiveTrajectory.concertedFraction_pos`,
   `pureConcertedWitness`, `dynConcertedWitness`, `dynSequentialWitness`,
-  `benchmark_concertedFraction_witness`.
+  `benchmark_concertedFraction_witness` (explicit piecewise-linear continuous kinematic curves,
+  not Hamiltonian integral curves of `vectorField3D`).
 
 ## Source correspondence
 
-- `manuscript.tex`, Section 3.1 (`subsect:compdetails`),
-  Section 3.2 (`subsect:delaytime`), and Section 3.3 (`subsect:LD_delaytime`).
+- `manuscript.tex`, Section 3.1 (`subsect:compdetails`), Section 3.2 (`subsect:fconc`),
+  Section 3.3 (`subsect:delaytime`), and Fig. `fig:fraction_conc`.
 -/
 
 namespace Papers.arxiv_2108_02398
@@ -54,7 +55,7 @@ public section
 
 /-! ### Benchmark Timing Constants -/
 
-/-- Conservative benchmark delay-time cutoff `Δτ_c = 5` (Section 3.2). -/
+/-- Conservative benchmark delay-time cutoff `Δτ_c = 5` (Section 3.3). -/
 def delayCutoffBenchmark : ℝ := 5
 
 theorem delayCutoffBenchmark_def : delayCutoffBenchmark = 5 := by unfold delayCutoffBenchmark; rfl
@@ -84,7 +85,8 @@ def IsReactiveTrajectory (p : DptParameters) (tf : ℝ) (γ : ℝ → PhasePoint
 theorem isReactiveTrajectory_iff (p : DptParameters) (tf : ℝ) (γ : ℝ → PhasePoint) :
     IsReactiveTrajectory p tf γ ↔
       (∃ t ∈ Set.Ioc 0 tf, InProductRegion p (γ t)) ∧
-        (∃ t ∈ Set.Ico (-tf) 0, InReactantRegion p (γ t)) := Iff.rfl
+        (∃ t ∈ Set.Ico (-tf) 0, InReactantRegion p (γ t)) := by
+  cases p; unfold IsReactiveTrajectory; exact Iff.rfl
 
 /-- First forward entry time `t_P = inf { t > 0 | γ(t) ∈ P }` into the product region. -/
 def firstProductTime (p : DptParameters) (γ : ℝ → PhasePoint) : ℝ :=
@@ -92,7 +94,7 @@ def firstProductTime (p : DptParameters) (γ : ℝ → PhasePoint) : ℝ :=
 
 theorem firstProductTime_def (p : DptParameters) (γ : ℝ → PhasePoint) :
     firstProductTime p γ = sInf { t : ℝ | 0 < t ∧ InProductRegion p (γ t) } := by
-  unfold firstProductTime; rfl
+  cases p; unfold firstProductTime; rfl
 
 /-- First forward entry time `t_I = inf { t > 0 | γ(t) ∈ I_1 ∪ I_2 }` into either intermediate
 region. -/
@@ -101,7 +103,7 @@ def firstIntermediateTime (p : DptParameters) (γ : ℝ → PhasePoint) : ℝ :=
 
 theorem firstIntermediateTime_def (p : DptParameters) (γ : ℝ → PhasePoint) :
     firstIntermediateTime p γ = sInf { t : ℝ | 0 < t ∧ InIntermediateRegion p (γ t) } := by
-  unfold firstIntermediateTime; rfl
+  cases p; unfold firstIntermediateTime; rfl
 
 /-- `firstProductTime` is always nonnegative. -/
 theorem firstProductTime_nonneg (p : DptParameters) (γ : ℝ → PhasePoint) :
@@ -137,7 +139,8 @@ def IsPureConcerted (p : DptParameters) (γ : ℝ → PhasePoint) : Prop :=
 theorem isPureConcerted_iff (p : DptParameters) (γ : ℝ → PhasePoint) :
     IsPureConcerted p γ ↔
       ∃ tP > 0, InProductRegion p (γ tP) ∧
-        ∀ t ∈ Set.Ioc 0 tP, ¬ InIntermediateRegion p (γ t) := Iff.rfl
+        ∀ t ∈ Set.Ioc 0 tP, ¬ InIntermediateRegion p (γ t) := by
+  cases p; unfold IsPureConcerted; exact Iff.rfl
 
 /-- If a pure concerted trajectory visits an intermediate region at some positive time, then
 `t_P ≤ t_I`. -/
@@ -161,11 +164,13 @@ theorem delayTime_def (p : DptParameters) (γ : ℝ → PhasePoint) [Decidable (
     delayTime p γ =
       if IsPureConcerted p γ then 0
       else max 0 (firstProductTime p γ - firstIntermediateTime p γ) := by
-  unfold delayTime; split_ifs <;> simp
+  change @ite ℝ (IsPureConcerted p γ) (Classical.propDecidable _) 0
+      (max 0 (firstProductTime p γ - firstIntermediateTime p γ)) = _
+  split_ifs <;> simp
 
 /-- The delay time `Δτ` is always nonnegative. -/
 theorem delayTime_nonneg (p : DptParameters) (γ : ℝ → PhasePoint) : 0 ≤ delayTime p γ := by
-  unfold delayTime; split_ifs; exacts [le_rfl, le_max_left 0 _]
+  cases p; unfold delayTime; split_ifs; exacts [le_rfl, le_max_left 0 _]
 
 /-- A pure concerted trajectory has zero delay time (`Δτ = 0`). -/
 theorem IsPureConcerted.delayTime_eq_zero {p : DptParameters} {γ : ℝ → PhasePoint}
@@ -190,7 +195,8 @@ def IsDynamicallyConcerted (p : DptParameters) (τc : ℝ) (γ : ℝ → PhasePo
 
 @[simp]
 theorem isDynamicallyConcerted_iff (p : DptParameters) (τc : ℝ) (γ : ℝ → PhasePoint) :
-    IsDynamicallyConcerted p τc γ ↔ delayTime p γ ≤ τc := Iff.rfl
+    IsDynamicallyConcerted p τc γ ↔ delayTime p γ ≤ τc := by
+  cases p; unfold IsDynamicallyConcerted; exact Iff.rfl
 
 /-- A trajectory is dynamically sequential at cutoff `Δτ_c` when `Δτ_c < Δτ`. -/
 def IsDynamicallySequential (p : DptParameters) (τc : ℝ) (γ : ℝ → PhasePoint) : Prop :=
@@ -198,7 +204,8 @@ def IsDynamicallySequential (p : DptParameters) (τc : ℝ) (γ : ℝ → PhaseP
 
 @[simp]
 theorem isDynamicallySequential_iff (p : DptParameters) (τc : ℝ) (γ : ℝ → PhasePoint) :
-    IsDynamicallySequential p τc γ ↔ τc < delayTime p γ := Iff.rfl
+    IsDynamicallySequential p τc γ ↔ τc < delayTime p γ := by
+  cases p; unfold IsDynamicallySequential; exact Iff.rfl
 
 /-- Every pure concerted trajectory is dynamically concerted for any cutoff `τ_c ≥ 0`. -/
 theorem IsPureConcerted.isDynamicallyConcerted {p : DptParameters} {τc : ℝ} {γ : ℝ → PhasePoint}
@@ -353,8 +360,11 @@ theorem concertedFraction_def (p : DptParameters) (τc tf : ℝ) {ι : Type*} (e
               IsDynamicallyConcerted p τc (traj i)).card : ℕ) : ℝ) /
         (((ens.filter fun i ↦ IsReactiveTrajectory p tf (traj i)).card : ℕ) : ℝ) := by
   unfold concertedFraction
-  rw [@Finset.filter_congr_decidable ι ens _ (Classical.decPred _) _,
-    @Finset.filter_congr_decidable ι ens _ (Classical.decPred _) _]
+  rw [@Finset.filter_congr_decidable ι ens
+      (fun i ↦ IsReactiveTrajectory p tf (traj i) ∧ IsDynamicallyConcerted p τc (traj i))
+      (Classical.decPred _) _,
+    @Finset.filter_congr_decidable ι ens
+      (fun i ↦ IsReactiveTrajectory p tf (traj i)) (Classical.decPred _) _]
 
 /-- Fraction of reactive trajectories in `ens` following a pure concerted pathway. -/
 def pureConcertedFraction (p : DptParameters) (tf : ℝ) {ι : Type*} (ens : Finset ι)
@@ -374,8 +384,11 @@ theorem pureConcertedFraction_def (p : DptParameters) (tf : ℝ) {ι : Type*} (e
             IsReactiveTrajectory p tf (traj i) ∧ IsPureConcerted p (traj i)).card : ℕ) : ℝ) /
         (((ens.filter fun i ↦ IsReactiveTrajectory p tf (traj i)).card : ℕ) : ℝ) := by
   unfold pureConcertedFraction
-  rw [@Finset.filter_congr_decidable ι ens _ (Classical.decPred _) _,
-    @Finset.filter_congr_decidable ι ens _ (Classical.decPred _) _]
+  rw [@Finset.filter_congr_decidable ι ens
+      (fun i ↦ IsReactiveTrajectory p tf (traj i) ∧ IsPureConcerted p (traj i))
+      (Classical.decPred _) _,
+    @Finset.filter_congr_decidable ι ens
+      (fun i ↦ IsReactiveTrajectory p tf (traj i)) (Classical.decPred _) _]
 
 /-- When there are no reactive trajectories (`N_reac = 0`), `concertedFraction` equals `0`. -/
 theorem concertedFraction_eq_zero_of_no_reactive (p : DptParameters) (τc tf : ℝ) {ι : Type*}
@@ -384,14 +397,15 @@ theorem concertedFraction_eq_zero_of_no_reactive (p : DptParameters) (τc tf : �
     (h0 : (ens.filter fun i ↦ IsReactiveTrajectory p tf (traj i)).card = 0) :
     concertedFraction p τc tf ens traj = 0 := by
   classical
-  rw [concertedFraction_def, @Finset.filter_congr_decidable ι ens _ _ _, h0, Nat.cast_zero,
-    div_zero]
+  rw [concertedFraction_def p τc tf ens traj, @Finset.filter_congr_decidable ι ens _ _ _, h0,
+    Nat.cast_zero, div_zero]
 
 /-- The dynamically concerted fraction is always nonnegative. -/
 theorem concertedFraction_nonneg (p : DptParameters) (τc tf : ℝ) {ι : Type*} (ens : Finset ι)
     (traj : ι → ℝ → PhasePoint) : 0 ≤ concertedFraction p τc tf ens traj := by
   classical
-  rw [concertedFraction_def]; exact div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+  rw [concertedFraction_def p τc tf ens traj]
+  exact div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
 
 /-- The dynamically concerted fraction never exceeds `1`. -/
 theorem concertedFraction_le_one (p : DptParameters) (τc tf : ℝ) {ι : Type*} (ens : Finset ι)
@@ -684,10 +698,11 @@ theorem dynSequentialWitness_isDynamicallySequential :
     exact dynSequentialWitness_not_inProduct_of_le_eleven (le_of_lt hlt) ht.2
   have htI_le := firstIntermediateTime_le (by norm_num) hI1; linarith
 
-/-- Non-vacuity benchmark witness over three continuous trajectories starting in
-`InSaddleEnsemble benchmarkParameters (11 / 10)` (`pureConcertedWitness`, `dynConcertedWitness`,
-and `dynSequentialWitness`): all three are reactive up to `t_f = 300`, yielding
-`pureConcertedFraction = 1 / 3` and `concertedFraction = 2 / 3` at cutoff `τ_c = 5`. -/
+/-- Non-vacuity benchmark witness over three piecewise-linear continuous kinematic trajectories
+starting in `InSaddleEnsemble benchmarkParameters (11 / 10)` (`pureConcertedWitness`,
+`dynConcertedWitness`, and `dynSequentialWitness`, not ODE solutions of `vectorField3D`): all
+three are reactive up to `t_f = 300`, yielding `pureConcertedFraction = 1 / 3` and
+`concertedFraction = 2 / 3` at cutoff `τ_c = 5`. -/
 theorem benchmark_concertedFraction_witness :
     let traj : Fin 3 → ℝ → PhasePoint :=
       ![pureConcertedWitness, dynConcertedWitness, dynSequentialWitness]

@@ -55,7 +55,7 @@ Anchored to `manuscript.tex` (`arXiv:2112.00413v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2112_00413
 
@@ -67,7 +67,7 @@ open scoped BigOperators ENNReal
 section LambdaGrid
 
 /-- Extended partition index sequence `λ₀ = 0`, `λ_{i+1} = lam ⟨i, hi⟩` for `i < r`. -/
-def lam0 (r : ℕ) (lam : Fin r → ℕ) : ℕ → ℕ
+@[expose] def lam0 (r : ℕ) (lam : Fin r → ℕ) : ℕ → ℕ
   | 0 => 0
   | i + 1 => if h : i < r then lam ⟨i, h⟩ else 0
 
@@ -140,7 +140,8 @@ variable {n m N : ℕ} {Ω : Finset ℕ} {d : ℕ → ℕ} {dN : ℕ}
   (P : DiscreteControlProblem n m N Ω d dN) {r : ℕ}
 
 /-- Partition boundary state map `x_{λ_0} = P.x₀`, `x_{λ_{i+1}} = xLambda ⟨i, hi⟩`. -/
-def xLambdaOrInit (xLambda : Fin r → EuclideanSpace ℝ (Fin n)) : ℕ → EuclideanSpace ℝ (Fin n)
+@[expose] def xLambdaOrInit (xLambda : Fin r → EuclideanSpace ℝ (Fin n)) :
+    ℕ → EuclideanSpace ℝ (Fin n)
   | 0 => P.x₀
   | i + 1 => if h : i < r then xLambda ⟨i, h⟩ else 0
 
@@ -161,7 +162,7 @@ theorem xLambdaOrInit_succ_of_ge
     P.xLambdaOrInit xLambda (i + 1) = 0 := dite_eq_right (Nat.not_lt_of_ge hi)
 
 /-- Mayer cost evaluated at `xLambda : Fin r → ℝⁿ` using `Ω ⊆ range lam`. -/
-noncomputable def mayerAtLambda (lam : Fin r → ℕ)
+@[expose] noncomputable def mayerAtLambda (lam : Fin r → ℕ)
     (hΩ : ∀ k ∈ Ω, ∃ i : Fin r, lam i = k) (xLambda : Fin r → EuclideanSpace ℝ (Fin n)) : ℝ :=
   P.mayer (fun k ↦ xLambda (Classical.choose (hΩ k.1 k.2)))
 
@@ -190,7 +191,7 @@ theorem mayerAtLambda_eq_of_strictMono {lam : Fin r → ℕ} (hlam : StrictMono 
   rw [hlam.injective ((Classical.choose_spec (hΩ k.1 k.2)).trans (hidx k).symm)]
 
 /-- Feasibility of all `r` independent block subproblems `S(λ_i, x_{λ_i}, λ_{i+1}, x_{λ_{i+1}})`. -/
-def IsLambdaBlockFeasible (r : ℕ) (lam : Fin r → ℕ)
+@[expose] def IsLambdaBlockFeasible (r : ℕ) (lam : Fin r → ℕ)
     (xLambda : Fin r → EuclideanSpace ℝ (Fin n)) : Prop :=
   ∀ i : Fin r, ∃ xMid uBlock,
     P.IsSubproblemFeasible (lam0 r lam i.1) (lam0 r lam (i.1 + 1))
@@ -209,7 +210,7 @@ theorem isLambdaBlockFeasible_def (r : ℕ) (lam : Fin r → ℕ)
         (P.xLambdaOrInit xLambda i.1) (P.xLambdaOrInit xLambda (i.1 + 1)) xMid uBlock := Iff.rfl
 
 /-- Feasibility of `xLambda : Fin r → ℝⁿ` for `(R^\Lambda)`. -/
-def IsLambdaReformFeasible (hr : 0 < r) (lam : Fin r → ℕ)
+@[expose] def IsLambdaReformFeasible (hr : 0 < r) (lam : Fin r → ℕ)
     (xLambda : Fin r → EuclideanSpace ℝ (Fin n)) : Prop :=
   P.IsLambdaBlockFeasible r lam xLambda ∧
     ∀ q : Fin dN, P.termCon (xLambda ⟨r - 1, Nat.sub_lt hr zero_lt_one⟩) q ≤ 0
@@ -226,7 +227,7 @@ theorem isLambdaReformFeasible_def (hr : 0 < r) (lam : Fin r → ℕ)
 
 /-- Objective of `(R^\Lambda)` in `EReal`, guarded against `⊤ + ⊥` by branching on block
 feasibility and `⊥` block values before coercing finite block lower bounds. -/
-noncomputable def lambdaReformObj (lam : Fin r → ℕ)
+@[expose] noncomputable def lambdaReformObj (lam : Fin r → ℕ)
     (hΩ : ∀ k ∈ Ω, ∃ i : Fin r, lam i = k)
     (xLambda : Fin r → EuclideanSpace ℝ (Fin n)) : EReal := by
   classical
@@ -276,7 +277,7 @@ theorem lambdaReformObj_eq_coe_of_finite {lam : Fin r → ℕ}
     ite_eq_right_iff.mpr fun h ↦ absurd h (not_exists.mpr hfin)]
 
 /-- Feasibility (`F`) of `(R^\Lambda)`. -/
-def IsLambdaReformF (hr : 0 < r) (lam : Fin r → ℕ) : Prop :=
+@[expose] def IsLambdaReformF (hr : 0 < r) (lam : Fin r → ℕ) : Prop :=
   ∃ xLambda : Fin r → EuclideanSpace ℝ (Fin n), P.IsLambdaReformFeasible hr lam xLambda
 
 theorem isLambdaReformF_def (hr : 0 < r) (lam : Fin r → ℕ) :
@@ -289,7 +290,7 @@ theorem isLambdaReformF_def (hr : 0 < r) (lam : Fin r → ℕ) :
   Iff.rfl
 
 /-- Feasible-definedness (`FD`) of `(R^\Lambda)`. -/
-def IsLambdaReformFD (hr : 0 < r) (lam : Fin r → ℕ)
+@[expose] def IsLambdaReformFD (hr : 0 < r) (lam : Fin r → ℕ)
     (hΩ : ∀ k ∈ Ω, ∃ i : Fin r, lam i = k) : Prop :=
   P.IsLambdaReformF hr lam ∧ Optimization.IsRealBddBelow
     (P.lambdaReformObj lam hΩ '' {xLambda | P.IsLambdaReformFeasible hr lam xLambda})
@@ -306,7 +307,7 @@ theorem isLambdaReformFD_def (hr : 0 < r) (lam : Fin r → ℕ)
   Iff.rfl
 
 /-- Global optimality of `xLambda` for `(R^\Lambda)`. -/
-def IsLambdaReformOpt (hr : 0 < r) (lam : Fin r → ℕ)
+@[expose] def IsLambdaReformOpt (hr : 0 < r) (lam : Fin r → ℕ)
     (hΩ : ∀ k ∈ Ω, ∃ i : Fin r, lam i = k) (xLambda : Fin r → EuclideanSpace ℝ (Fin n)) : Prop :=
   P.IsLambdaReformFeasible hr lam xLambda ∧ ⊥ < P.lambdaReformObj lam hΩ xLambda ∧
     ∀ xLambda', P.IsLambdaReformFeasible hr lam xLambda' →
@@ -327,7 +328,7 @@ theorem isLambdaReformOpt_def (hr : 0 < r) (lam : Fin r → ℕ)
           P.lambdaReformObj lam hΩ xLambda ≤ P.lambdaReformObj lam hΩ xLambda' := Iff.rfl
 
 /-- Feasible-well-definedness (`FWD`) of `(R^\Lambda)`. -/
-def IsLambdaReformFWD (hr : 0 < r) (lam : Fin r → ℕ)
+@[expose] def IsLambdaReformFWD (hr : 0 < r) (lam : Fin r → ℕ)
     (hΩ : ∀ k ∈ Ω, ∃ i : Fin r, lam i = k) : Prop :=
   P.IsLambdaReformFD hr lam hΩ ∧ ∃ xLambda, P.IsLambdaReformFeasible hr lam xLambda ∧
     ∀ xLambda', P.IsLambdaReformFeasible hr lam xLambda' →
@@ -367,7 +368,7 @@ end DiscreteControlProblem
 section PartitionCLEs
 
 /-- Embedding of partition indices `Fin r` into `Fin N` via `i ↦ ⟨lam i - 1, _⟩`. -/
-def lamFin {r N : ℕ} (hr : 0 < r) (lam : Fin r → ℕ) (hlam_mono : StrictMono lam)
+@[expose] def lamFin {r N : ℕ} (hr : 0 < r) (lam : Fin r → ℕ) (hlam_mono : StrictMono lam)
     (hlam_pos : ∀ i, 1 ≤ lam i) (hlam_last : lam ⟨r - 1, Nat.sub_lt hr zero_lt_one⟩ = N)
     (i : Fin r) : Fin N :=
   ⟨lam i - 1, by have := hlam_pos i; have := lam_le_horizon hr hlam_mono hlam_last i; omega⟩
@@ -392,7 +393,7 @@ theorem lam_card_le_horizon {r N : ℕ} (hr : 0 < r) (lam : Fin r → ℕ)
     (lamFin_strictMono hr lam hlam_mono hlam_pos hlam_last).injective
 
 /-- Finset of selected state indices `{lam i - 1 | i : Fin r} ⊆ Fin N`. -/
-def lamFinset {r N : ℕ} (hr : 0 < r) (lam : Fin r → ℕ) (hlam_mono : StrictMono lam)
+@[expose] def lamFinset {r N : ℕ} (hr : 0 < r) (lam : Fin r → ℕ) (hlam_mono : StrictMono lam)
     (hlam_pos : ∀ i, 1 ≤ lam i) (hlam_last : lam ⟨r - 1, Nat.sub_lt hr zero_lt_one⟩ = N) :
     Finset (Fin N) := Finset.univ.image (lamFin hr lam hlam_mono hlam_pos hlam_last)
 
@@ -414,8 +415,8 @@ theorem lamFinset_compl_card {r N : ℕ} (hr : 0 < r) (hrN : r ≤ N) (lam : Fin
 
 /-- Equivalence splitting `Fin N` into the `r` indices `lam i - 1` and their `N - r`
 complementary indices ordered via `Finset.orderIsoOfFin`. -/
-noncomputable def stateIndexEquiv (r N : ℕ) (hr : 0 < r) (hrN : r ≤ N) (lam : Fin r → ℕ)
-    (hlam_mono : StrictMono lam) (hlam_pos : ∀ i, 1 ≤ lam i)
+@[expose] noncomputable def stateIndexEquiv (r N : ℕ) (hr : 0 < r) (hrN : r ≤ N)
+    (lam : Fin r → ℕ) (hlam_mono : StrictMono lam) (hlam_pos : ∀ i, 1 ≤ lam i)
     (hlam_last : lam ⟨r - 1, Nat.sub_lt hr zero_lt_one⟩ = N) :
     Fin r ⊕ Fin (N - r) ≃ Fin N where
   toFun
@@ -470,7 +471,7 @@ noncomputable def stateIndexEquiv (r N : ℕ) (hr : 0 < r) (hrN : r ≤ N) (lam 
 /-- Continuous linear equivalence partitioning `(Fin N → ℝⁿ) × (Fin N → ℝᵐ)` into the singular
 boundary-state block `EuclideanSpace ℝ (Fin (r * n))` and the smooth interior-state and control
 block `EuclideanSpace ℝ (Fin ((N - r) * n + N * m))`. -/
-noncomputable def partitionControlCLE (N n m r : ℕ) (hr : 0 < r) (hrN : r ≤ N)
+@[expose] noncomputable def partitionControlCLE (N n m r : ℕ) (hr : 0 < r) (hrN : r ≤ N)
     (lam : Fin r → ℕ) (hlam_mono : StrictMono lam) (hlam_pos : ∀ i, 1 ≤ lam i)
     (hlam_last : lam ⟨r - 1, Nat.sub_lt hr zero_lt_one⟩ = N) :
     ((Fin N → EuclideanSpace ℝ (Fin n)) × (Fin N → EuclideanSpace ℝ (Fin m))) ≃L[ℝ]
@@ -568,7 +569,7 @@ variable {n m N : ℕ} {Ω : Finset ℕ} {d : ℕ → ℕ} {dN : ℕ}
 
 /-- Equivalence transferring `DiscreteControlProblem` pairs `(xVec, uVec)` to
 `EuclideanSpace ℝ (Fin (r * n + ((N - r) * n + N * m)))`. -/
-noncomputable def toNLPEquiv (r : ℕ) (hr : 0 < r) (hrN : r ≤ N) (lam : Fin r → ℕ)
+@[expose] noncomputable def toNLPEquiv (r : ℕ) (hr : 0 < r) (hrN : r ≤ N) (lam : Fin r → ℕ)
     (hlam_mono : StrictMono lam) (hlam_pos : ∀ i, 1 ≤ lam i)
     (hlam_last : lam ⟨r - 1, Nat.sub_lt hr zero_lt_one⟩ = N) :
     (Fin N → EuclideanSpace ℝ (Fin n)) × (Fin N → EuclideanSpace ℝ (Fin m)) ≃
@@ -593,7 +594,7 @@ theorem toNLPEquiv_def (r : ℕ) (hr : 0 < r) (hrN : r ≤ N) (lam : Fin r → �
 
 /-- Embedding of `DiscreteControlProblem` into `SingularNLP`, encoding each dynamic equality
 `x_{k+1} - f_k(x_k, u_k) = 0` via `v ≤ 0` and `-v ≤ 0`, plus `pathCon` and `termCon`. -/
-noncomputable def toSingularNLP (r : ℕ) (hr : 0 < r) (hrN : r ≤ N) (lam : Fin r → ℕ)
+@[expose] noncomputable def toSingularNLP (r : ℕ) (hr : 0 < r) (hrN : r ≤ N) (lam : Fin r → ℕ)
     (hlam_mono : StrictMono lam) (hlam_pos : ∀ i, 1 ≤ lam i)
     (hlam_last : lam ⟨r - 1, Nat.sub_lt hr zero_lt_one⟩ = N) :
     SingularNLP (r * n + ((N - r) * n + N * m)) (2 * (N * n) + (∑ k : Fin N, d k.1) + dN) where
@@ -758,7 +759,7 @@ end PrimalNLPCorrespondence
 section BlockExtractionAndEquivs
 
 /-- Extract interior states `Fin (λ_{i+1} - λ_i - 1) → ℝⁿ` for block `i` from `xVec`. -/
-def extractBlockMid {n N r : ℕ} (hr : 0 < r) (lam : Fin r → ℕ)
+@[expose] def extractBlockMid {n N r : ℕ} (hr : 0 < r) (lam : Fin r → ℕ)
     (hlam_mono : StrictMono lam) (hlam_pos : ∀ i, 1 ≤ lam i)
     (hlam_last : lam ⟨r - 1, Nat.sub_lt hr zero_lt_one⟩ = N)
     (xVec : Fin N → EuclideanSpace ℝ (Fin n)) (i : Fin r)
@@ -789,7 +790,7 @@ theorem extractBlockMid_def {n N r : ℕ} (hr : 0 < r) (lam : Fin r → ℕ)
         omega⟩ := rfl
 
 /-- Extract controls `Fin (λ_{i+1} - λ_i) → ℝᵐ` for block `i` from `uVec`. -/
-def extractBlockCtrl {m N r : ℕ} (hr : 0 < r) (lam : Fin r → ℕ)
+@[expose] def extractBlockCtrl {m N r : ℕ} (hr : 0 < r) (lam : Fin r → ℕ)
     (hlam_mono : StrictMono lam) (hlam_pos : ∀ i, 1 ≤ lam i)
     (hlam_last : lam ⟨r - 1, Nat.sub_lt hr zero_lt_one⟩ = N)
     (uVec : Fin N → EuclideanSpace ℝ (Fin m)) (i : Fin r)
@@ -820,7 +821,7 @@ theorem extractBlockCtrl_def {m N r : ℕ} (hr : 0 < r) (lam : Fin r → ℕ)
         omega⟩ := rfl
 
 /-- Partition block index and local offset associated to global step `k : Fin N`. -/
-def ctrlBlockForNat {r N : ℕ} (hr : 0 < r) (lam : Fin r → ℕ)
+@[expose] def ctrlBlockForNat {r N : ℕ} (hr : 0 < r) (lam : Fin r → ℕ)
     (hlam_last : lam ⟨r - 1, Nat.sub_lt hr zero_lt_one⟩ = N) (k : Fin N) :
     (i : Fin r) × Fin (lam0 r lam (i.1 + 1) - lam0 r lam i.1) :=
   let S : Finset (Fin r) := Finset.univ.filter (fun i : Fin r ↦ lam0 r lam i.1 ≤ k.1)
@@ -850,7 +851,7 @@ theorem ctrlBlockForNat_bounds {r N : ℕ} (hr : 0 < r) (lam : Fin r → ℕ)
     rw [Finset.mem_filter] at hnot; push Not at hnot; exact hnot (Finset.mem_univ _)
 
 /-- Equivalence between block-local step pairs `⟨i, t⟩` and global step indices `Fin N`. -/
-def ctrlBlockEquiv {r N : ℕ} (hr : 0 < r) (lam : Fin r → ℕ)
+@[expose] def ctrlBlockEquiv {r N : ℕ} (hr : 0 < r) (lam : Fin r → ℕ)
     (hlam_mono : StrictMono lam) (hlam_pos : ∀ i, 1 ≤ lam i)
     (hlam_last : lam ⟨r - 1, Nat.sub_lt hr zero_lt_one⟩ = N) :
     (i : Fin r) × Fin (lam0 r lam (i.1 + 1) - lam0 r lam i.1) ≃ Fin N where
@@ -894,7 +895,7 @@ def ctrlBlockEquiv {r N : ℕ} (hr : 0 < r) (lam : Fin r → ℕ)
     (ctrlBlockEquiv hr lam hlam_mono hlam_pos hlam_last p).1 = lam0 r lam p.1.1 + p.2.1 := rfl
 
 /-- Injection from block interior-state pairs `⟨i, t⟩` into the complement of `lamFinset`. -/
-def midToCompl {r N : ℕ} (hr : 0 < r) (lam : Fin r → ℕ)
+@[expose] def midToCompl {r N : ℕ} (hr : 0 < r) (lam : Fin r → ℕ)
     (hlam_mono : StrictMono lam) (hlam_pos : ∀ i, 1 ≤ lam i)
     (hlam_last : lam ⟨r - 1, Nat.sub_lt hr zero_lt_one⟩ = N)
     (p : (i : Fin r) × Fin (lam0 r lam (i.1 + 1) - lam0 r lam i.1 - 1)) :
@@ -950,7 +951,7 @@ theorem midToCompl_bijective {r N : ℕ} (hr : 0 < r) (lam : Fin r → ℕ)
 
 /-- Bijection between block interior state pairs `⟨i, t⟩` and complementary indices
 `Fin (N - r)`. -/
-noncomputable def midStateBlockEquiv {r N : ℕ} (hr : 0 < r) (hrN : r ≤ N)
+@[expose] noncomputable def midStateBlockEquiv {r N : ℕ} (hr : 0 < r) (hrN : r ≤ N)
     (lam : Fin r → ℕ) (hlam_mono : StrictMono lam) (hlam_pos : ∀ i, 1 ≤ lam i)
     (hlam_last : lam ⟨r - 1, Nat.sub_lt hr zero_lt_one⟩ = N) :
     (i : Fin r) × Fin (lam0 r lam (i.1 + 1) - lam0 r lam i.1 - 1) ≃ Fin (N - r) :=
@@ -971,7 +972,7 @@ theorem stateIndexEquiv_midStateBlockEquiv_val {r N : ℕ} (hr : 0 < r) (hrN : r
 
 /-- Equivalence decomposing the smooth vector `z : EuclideanSpace ℝ (Fin ((N - r) * n + N * m))`
 into block interior-state and control pairs `(xMid i, uBlock i)`. -/
-noncomputable def zToBlocksEquiv {n m r N : ℕ} (hr : 0 < r) (hrN : r ≤ N)
+@[expose] noncomputable def zToBlocksEquiv {n m r N : ℕ} (hr : 0 < r) (hrN : r ≤ N)
     (lam : Fin r → ℕ) (hlam_mono : StrictMono lam) (hlam_pos : ∀ i, 1 ≤ lam i)
     (hlam_last : lam ⟨r - 1, Nat.sub_lt hr zero_lt_one⟩ = N) :
     EuclideanSpace ℝ (Fin ((N - r) * n + N * m)) ≃
@@ -1037,7 +1038,7 @@ noncomputable def zToBlocksEquiv {n m r N : ℕ} (hr : 0 < r) (hrN : r ≤ N)
 
 /-- Assemble a full state sequence `Fin N → ℝⁿ` from boundary values `xLambda : Fin r → ℝⁿ` and
 interior block sequences `xMid`. -/
-def assembleStateFromBlocks {n N r : ℕ} (hr : 0 < r) (lam : Fin r → ℕ)
+@[expose] def assembleStateFromBlocks {n N r : ℕ} (hr : 0 < r) (lam : Fin r → ℕ)
     (hlam_mono : StrictMono lam) (hlam_pos : ∀ i, 1 ≤ lam i)
     (hlam_last : lam ⟨r - 1, Nat.sub_lt hr zero_lt_one⟩ = N)
     (xLambda : Fin r → EuclideanSpace ℝ (Fin n))
@@ -1070,7 +1071,7 @@ theorem assembleStateFromBlocks_apply {n N r : ℕ} (hr : 0 < r) (lam : Fin r �
       else xLambda p.1 := rfl
 
 /-- Assemble a full control sequence `Fin N → ℝᵐ` from block controls `uBlock`. -/
-def assembleCtrlFromBlocks {m N r : ℕ} (hr : 0 < r) (lam : Fin r → ℕ)
+@[expose] def assembleCtrlFromBlocks {m N r : ℕ} (hr : 0 < r) (lam : Fin r → ℕ)
     (hlam_mono : StrictMono lam) (hlam_pos : ∀ i, 1 ≤ lam i)
     (hlam_last : lam ⟨r - 1, Nat.sub_lt hr zero_lt_one⟩ = N)
     (uBlock : ∀ i : Fin r, Fin (lam0 r lam (i.1 + 1) - lam0 r lam i.1) →

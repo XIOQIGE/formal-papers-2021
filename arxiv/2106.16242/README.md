@@ -89,7 +89,6 @@ Notes on statement discrepancies encountered when formalizing *On proportional n
 
 ## Module Overview
 
-- `Papers/arxiv_2106_16242.lean`: Root export module importing all five paper modules.
 - `Papers/arxiv_2106_16242/Defs.lean`: Component order bounds, operating and failure states (`IsOperatingState`, `IsFailureState`), vertex and edge disconnecting sets (`copvd`, `coeds`), proportional connectivities (`cov`, `coe`), and extremal parameters (`covMax`, `covMin`, `coeMax`, `coeMin`) over `GraphClass n m`.
 - `Papers/arxiv_2106_16242/GeneralClasses.lean`: Exact `cov` and `coe` formulas for path graphs `P_n`, cycle graphs `C_n`, complete graphs `K_n`, and complete bipartite graphs `K_{a,b}`, plus counterexamples and repairs for `C_n` and `K_{a,b}` vertex connectivity.
 - `Papers/arxiv_2106_16242/MinExtremal.lean`: Maximal failure-state edge bound and construction, basic properties and exact threshold/piecewise characterizations of `covMin` and `coeMin`, plus counterexamples and repairs for Lemma 4.4, Lemma 4.5(d), and Theorem 4.7.

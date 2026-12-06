@@ -23,46 +23,48 @@ import Mathlib.Topology.Order.Basic
 # Effective Radius Tail Estimates and Main Scaling Theorem
 
 This module formalizes Section 5 (large-distance tail estimates), Section 6 (small-distance tail
-estimates), `Theorem \ref{th:main}`, and `Remark 1.3` ($\gamma = 0$) of Mueller and Neuman
+estimates), Theorem 1.1, and `Remark 1.3` ($\gamma = 0$) of Mueller and Neuman
 (*The Effective Radius of Self Repelling Elastic Manifolds*, `arXiv:2112.13007`):
 
-1. **Large-distance tail estimates (`Section \ref{sec-large-t}`)**:
+1. **Large-distance tail estimates (Section 5)**:
    `gaussianReal_abs_gt_le`, `dgffMeasure_effectiveRadius_gt_le`,
    `selfRepellingMeasure_effectiveRadius_gt_tendsto_zero_two` (`d = 2`),
    `selfRepellingMeasure_effectiveRadius_gt_tendsto_zero_three` (`d ≥ 3`), and the $\gamma = 0$
-   DGFF bounds `dgffMeasure_effectiveRadius_tendsto_one_of_gamma_zero_two` and
-   `dgffMeasure_effectiveRadius_tendsto_one_of_gamma_zero_three` (`Remark 1.3`).
-2. **Small-distance tail estimates (`Section \ref{sec-small}`)**:
-   `integral_localTime_sq_ge_of_effectiveRadius_lt` (`\eqref{l-lower}`),
+   DGFF bounds `dgffMeasure_effectiveRadius_tendsto_one_of_gamma_zero_two`,
+   `dgffMeasure_effectiveRadius_tendsto_one_of_gamma_zero_three`, and
+   `dgffMeasure_effectiveRadius_tendsto_one_of_gamma_zero` (`Remark 1.3`).
+2. **Small-distance tail estimates (Section 6)**:
+   `integral_localTime_sq_ge_of_effectiveRadius_lt` (eq. (6.4)),
    `selfRepellingMeasure_effectiveRadius_lt_tendsto_zero_two` (`d = 2`), and
    `selfRepellingMeasure_effectiveRadius_lt_tendsto_zero_three` (`d ≥ 3`).
-3. **Main theorem (`Theorem \ref{th:main}`)**:
-   `theorem_main_two` (`Theorem \ref{th:main}(i)`), `theorem_main_three`
-   (`Theorem \ref{th:main}(ii)`), and `theorem_main`.
+3. **Main theorem (Theorem 1.1)**:
+   `theorem_main_two` (Theorem 1.1(i)), `theorem_main_three`
+   (Theorem 1.1(ii)), and `theorem_main`.
 
 ## Main declarations
 
-* `Papers.arxiv_2112_13007.theorem_main_two`: `Theorem \ref{th:main}(i)` (`d = 2`).
-* `Papers.arxiv_2112_13007.theorem_main_three`: `Theorem \ref{th:main}(ii)` (`d ≥ 3`).
-* `Papers.arxiv_2112_13007.theorem_main`: unified statement of `Theorem \ref{th:main}`.
+* `Papers.arxiv_2112_13007.theorem_main_two`: Theorem 1.1(i) (`d = 2`).
+* `Papers.arxiv_2112_13007.theorem_main_three`: Theorem 1.1(ii) (`d ≥ 3`).
+* `Papers.arxiv_2112_13007.theorem_main`: unified statement of Theorem 1.1.
 
 ## Source correspondence
 
-* Section 5 (`\eqref{q-n-k}`, `\eqref{r-bnd-t}`, `main.tex` lines 1010--1063):
+* Section 5 (eq. (5.1), eq. (5.2), `main.tex` lines 1010--1063):
   `dgffMeasure_effectiveRadius_gt_le`,
   `selfRepellingMeasure_effectiveRadius_gt_tendsto_zero_two`,
   `selfRepellingMeasure_effectiveRadius_gt_tendsto_zero_three`.
-* Section 6 (`\eqref{d1}`--`\eqref{small}`, `main.tex` lines 1064--1113):
+* Section 6 (eq. (6.1)--eq. (6.5), `main.tex` lines 1064--1113):
   `integral_localTime_sq_ge_of_effectiveRadius_lt`,
   `selfRepellingMeasure_effectiveRadius_lt_tendsto_zero_two`,
   `selfRepellingMeasure_effectiveRadius_lt_tendsto_zero_three`.
-* Section 1.3 (`Theorem \ref{th:main}`, `Remark 1.3`, `main.tex` lines 298--340):
+* Section 1.3 (Theorem 1.1, `Remark 1.3`, `main.tex` lines 298--340):
   `theorem_main_two`, `theorem_main_three`, `theorem_main`,
   `dgffMeasure_effectiveRadius_tendsto_one_of_gamma_zero_two`,
-  `dgffMeasure_effectiveRadius_tendsto_one_of_gamma_zero_three`.
+  `dgffMeasure_effectiveRadius_tendsto_one_of_gamma_zero_three`,
+  `dgffMeasure_effectiveRadius_tendsto_one_of_gamma_zero`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -71,12 +73,12 @@ open scoped BigOperators ENNReal NNReal RealInnerProductSpace
 
 namespace Papers.arxiv_2112_13007
 
-/-! ### 1. Large-Distance Tail Estimates (`Section \ref{sec-large-t}`) -/
+/-! ### 1. Large-Distance Tail Estimates (Section 5) -/
 
 section LargeDistanceTail
 
 /-- Two-sided Gaussian tail bound for centered `W ~ N(0, v)` with `(v : ℝ) ≤ V` and `0 < V`:
-`P(|W| > r) ≤ exp(-r^2 / (2 * V))` for `0 < r` (`Section \ref{sec-large-t}`). -/
+`P(|W| > r) ≤ exp(-r^2 / (2 * V))` for `0 < r` (Section 5). -/
 theorem gaussianReal_abs_gt_le {v : ℝ≥0} {V r : ℝ} (hV : 0 < V) (hv_le : (v : ℝ) ≤ V)
     (hr : 0 < r) :
     (gaussianReal 0 v).real {y : ℝ | r < |y|} ≤ Real.exp (-r ^ 2 / (2 * V)) := by
@@ -250,7 +252,7 @@ private lemma dgffMeasure_map_increment (d D N : ℕ) (β : ℝ) (i : Fin D) (z 
   rw [hlaw.map_eq_gaussianReal, hmean]
 
 /-- Union-bound upper tail for `effectiveRadius d D N u` under `dgffMeasure d D N β`
-(`\eqref{r-bnd-t}`): if every coordinate increment variance is at most `V > 0`, then
+(eq. (5.2)): if every coordinate increment variance is at most `V > 0`, then
 `P_N(R_N > r) ≤ (2N+1)^{2d} D exp(-(r / D)^2 / (2 V))`. -/
 theorem dgffMeasure_effectiveRadius_gt_le {d D N : ℕ} (hD : 1 ≤ D) {β V r : ℝ}
     (hV : 0 < V) (hr : 0 < r)
@@ -408,7 +410,7 @@ private lemma tendsto_measureReal_zero_of_eventually_ge_three {α : ℕ → Type
   filter_upwards [eventually_ge_atTop 3] with N hN
   exact hdom N hN
 
-/-- Large-distance tail convergence in dimension `d = 2` (`Section \ref{sec-large-t}`):
+/-- Large-distance tail convergence in dimension `d = 2` (Section 5):
 there exists `K₀ > 0` independent of `β, γ, N` such that for all `β > 0, γ > 0`,
 `Q_N(R_N > K₀ √((β + γ)/β) N (log N)^{3/2}) → 0` as `N → ∞`. -/
 theorem selfRepellingMeasure_effectiveRadius_gt_tendsto_zero_two :
@@ -508,7 +510,7 @@ theorem selfRepellingMeasure_effectiveRadius_gt_tendsto_zero_two :
     _ ≤ (6 * (N : ℝ)) ^ 4 * Real.exp (-(β + γ) * (N : ℝ)) :=
         mul_le_mul hpoly_le hexp_le (by positivity) (by positivity)
 
-/-- Large-distance tail convergence in dimension `d ≥ 3` (`Section \ref{sec-large-t}`):
+/-- Large-distance tail convergence in dimension `d ≥ 3` (Section 5):
 there exists `K₀ > 0` independent of `β, γ, N` such that for all `β > 0, γ > 0`,
 `Q_N(R_N > K₀ √((β + γ)/β) N^{d/2}) → 0` as `N → ∞`. -/
 theorem selfRepellingMeasure_effectiveRadius_gt_tendsto_zero_three {d : ℕ} (hd : 3 ≤ d) :
@@ -609,7 +611,7 @@ theorem selfRepellingMeasure_effectiveRadius_gt_tendsto_zero_three {d : ℕ} (hd
         mul_le_mul hpoly_le hexp_le (by positivity) (by positivity)
 
 /-- Free-field ($\gamma = 0$) effective radius bound in dimension `d = 2` (`Remark 1.3`):
-under `dgffMeasure 2 D N β`, `P_N(R_N ≤ K √(β⁻¹) (log N)^{3/2}) → 1` as `N → ∞`. -/
+under `dgffMeasure 2 D N β`, `P_N(R_N ≤ K √(β⁻¹) log N) → 1` as `N → ∞`. -/
 theorem dgffMeasure_effectiveRadius_tendsto_one_of_gamma_zero_two {D : ℕ} (hD : 1 ≤ D) :
     ∃ K : ℝ, 0 < K ∧
       ∀ {β : ℝ}, 0 < β →
@@ -618,10 +620,10 @@ theorem dgffMeasure_effectiveRadius_tendsto_one_of_gamma_zero_two {D : ℕ} (hD 
             (dgffMeasure 2 D N β).real
               {u : FieldSpace 2 D N |
                 effectiveRadius 2 D N u ≤
-                  K * Real.sqrt β⁻¹ * (Real.log (N : ℝ)) ^ ((3 : ℝ) / 2)})
+                  K * Real.sqrt β⁻¹ * Real.log (N : ℝ)})
           atTop (nhds 1) := by
   have hD_pos : (0 : ℝ) < (D : ℝ) := by exact_mod_cast (by omega : 0 < D)
-  let K : ℝ := Real.sqrt (1440 * (D : ℝ) ^ 2)
+  let K : ℝ := Real.sqrt (720 * (D : ℝ) ^ 2)
   have hK_pos : 0 < K := Real.sqrt_pos.mpr (by positivity)
   refine ⟨K, hK_pos, fun {β} hβ ↦ ?_⟩
   have htail :
@@ -629,8 +631,7 @@ theorem dgffMeasure_effectiveRadius_tendsto_one_of_gamma_zero_two {D : ℕ} (hD 
         (fun N : ℕ ↦
           (dgffMeasure 2 D N β).real
             {u : FieldSpace 2 D N |
-              K * Real.sqrt β⁻¹ * (Real.log (N : ℝ)) ^ ((3 : ℝ) / 2) <
-                effectiveRadius 2 D N u})
+              K * Real.sqrt β⁻¹ * Real.log (N : ℝ) < effectiveRadius 2 D N u})
         atTop (nhds 0) := by
     have hconst_tendsto :
         Tendsto (fun N : ℕ ↦ (6 ^ 4 * (D : ℝ)) * (N : ℝ)⁻¹) atTop (nhds 0) := by
@@ -643,28 +644,23 @@ theorem dgffMeasure_effectiveRadius_tendsto_one_of_gamma_zero_two {D : ℕ} (hD 
     have hN_ge3 : (3 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
     have hlog_ge1 : (1 : ℝ) ≤ Real.log (N : ℝ) := one_le_log_natCast hN
     have hlog_pos : 0 < Real.log (N : ℝ) := by linarith
-    let r : ℝ := K * Real.sqrt β⁻¹ * (Real.log (N : ℝ)) ^ ((3 : ℝ) / 2)
+    let r : ℝ := K * Real.sqrt β⁻¹ * Real.log (N : ℝ)
     have hr_pos : 0 < r := by positivity
-    let V : ℝ := 144 * β⁻¹ * (Real.log (N : ℝ)) ^ 2
+    let V : ℝ := 72 * β⁻¹ * Real.log (N : ℝ)
     have hV_pos : 0 < V := by positivity
     have hP := dgffMeasure_effectiveRadius_gt_le (d := 2) (D := D) (N := N) hD
-      hV_pos hr_pos fun i z w ↦ variance_dgff_increment_le_two (by omega) hβ i w z
+      hV_pos hr_pos fun i z w ↦ variance_dgff_increment_le_two_log (by omega) hβ i w z
     have hr_sq : (r / (D : ℝ)) ^ 2 / (2 * V) = 5 * Real.log (N : ℝ) := by
-      have hK_sq : K ^ 2 = 1440 * (D : ℝ) ^ 2 := Real.sq_sqrt (by positivity)
+      have hK_sq : K ^ 2 = 720 * (D : ℝ) ^ 2 := Real.sq_sqrt (by positivity)
       have hsqrt_sq : (Real.sqrt β⁻¹) ^ 2 = β⁻¹ := Real.sq_sqrt (by positivity)
-      have hrpow_sq :
-          ((Real.log (N : ℝ)) ^ ((3 : ℝ) / 2)) ^ 2 = (Real.log (N : ℝ)) ^ 3 := by
-        rw [← Real.rpow_natCast ((Real.log (N : ℝ)) ^ ((3 : ℝ) / 2)) 2,
-          ← Real.rpow_mul hlog_pos.le]
-        norm_num
       calc
         (r / (D : ℝ)) ^ 2 / (2 * V)
-          = (K ^ 2 * (Real.sqrt β⁻¹) ^ 2 * ((Real.log (N : ℝ)) ^ ((3 : ℝ) / 2)) ^ 2) /
-            ((D : ℝ) ^ 2 * (2 * (144 * β⁻¹ * (Real.log (N : ℝ)) ^ 2))) := by
+          = (K ^ 2 * (Real.sqrt β⁻¹) ^ 2 * (Real.log (N : ℝ)) ^ 2) /
+            ((D : ℝ) ^ 2 * (2 * (72 * β⁻¹ * Real.log (N : ℝ)))) := by
               dsimp [r, V]; ring
-        _ = (1440 * (D : ℝ) ^ 2 * β⁻¹ * (Real.log (N : ℝ)) ^ 3) /
-            ((D : ℝ) ^ 2 * (288 * β⁻¹ * (Real.log (N : ℝ)) ^ 2)) := by
-              rw [hK_sq, hsqrt_sq, hrpow_sq]; ring
+        _ = (720 * (D : ℝ) ^ 2 * β⁻¹ * (Real.log (N : ℝ)) ^ 2) /
+            ((D : ℝ) ^ 2 * (144 * β⁻¹ * Real.log (N : ℝ))) := by
+              rw [hK_sq, hsqrt_sq]; ring
         _ = 5 * Real.log (N : ℝ) := by
               field_simp [hD_pos.ne', hβ.ne', hlog_pos.ne']
               norm_num
@@ -695,22 +691,22 @@ theorem dgffMeasure_effectiveRadius_tendsto_one_of_gamma_zero_two {D : ℕ} (hD 
         (dgffMeasure 2 D N β).real
           {u : FieldSpace 2 D N |
             effectiveRadius 2 D N u ≤
-              K * Real.sqrt β⁻¹ * (Real.log (N : ℝ)) ^ ((3 : ℝ) / 2)}) =
+              K * Real.sqrt β⁻¹ * Real.log (N : ℝ)}) =
       fun N : ℕ ↦
         1 - (dgffMeasure 2 D N β).real
           {u : FieldSpace 2 D N |
-            K * Real.sqrt β⁻¹ * (Real.log (N : ℝ)) ^ ((3 : ℝ) / 2) <
+            K * Real.sqrt β⁻¹ * Real.log (N : ℝ) <
               effectiveRadius 2 D N u} := by
     funext N
     let E : Set (FieldSpace 2 D N) :=
       {u : FieldSpace 2 D N |
-        K * Real.sqrt β⁻¹ * (Real.log (N : ℝ)) ^ ((3 : ℝ) / 2) < effectiveRadius 2 D N u}
+        K * Real.sqrt β⁻¹ * Real.log (N : ℝ) < effectiveRadius 2 D N u}
     have hE : MeasurableSet E :=
       measurableSet_lt measurable_const (measurable_effectiveRadius 2 D N)
     have hEc :
         {u : FieldSpace 2 D N |
           effectiveRadius 2 D N u ≤
-            K * Real.sqrt β⁻¹ * (Real.log (N : ℝ)) ^ ((3 : ℝ) / 2)} = Eᶜ := by
+            K * Real.sqrt β⁻¹ * Real.log (N : ℝ)} = Eᶜ := by
       ext u; simp [E]
     rw [hEc]
     have hadd := measureReal_add_measureReal_compl (μ := dgffMeasure 2 D N β) hE
@@ -836,13 +832,41 @@ theorem dgffMeasure_effectiveRadius_tendsto_one_of_gamma_zero_three {d D : ℕ} 
   rw [hcompl]
   simpa using tendsto_const_nhds.sub htail
 
+/-- Unified free-field ($\gamma = 0$) effective radius bound for any dimension `d ≥ 2`
+(`Remark 1.3`): under `dgffMeasure d D N β`, `P_N(R_N ≤ K √(β⁻¹) log N) → 1` as `N → ∞`. -/
+theorem dgffMeasure_effectiveRadius_tendsto_one_of_gamma_zero {d D : ℕ} (hd : 2 ≤ d)
+    (hD : 1 ≤ D) :
+    ∃ K : ℝ, 0 < K ∧
+      ∀ {β : ℝ}, 0 < β →
+        Tendsto
+          (fun N : ℕ ↦
+            (dgffMeasure d D N β).real
+              {u : FieldSpace d D N |
+                effectiveRadius d D N u ≤ K * Real.sqrt β⁻¹ * Real.log (N : ℝ)})
+          atTop (nhds 1) := by
+  by_cases hd2 : d = 2
+  · subst hd2
+    exact dgffMeasure_effectiveRadius_tendsto_one_of_gamma_zero_two hD
+  · have hd3 : 3 ≤ d := by omega
+    obtain ⟨K, hK, h3⟩ := dgffMeasure_effectiveRadius_tendsto_one_of_gamma_zero_three hd3 hD
+    refine ⟨K, hK, fun {β} hβ ↦ ?_⟩
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' (h3 hβ) tendsto_const_nhds ?_
+      (Eventually.of_forall fun _ ↦ measureReal_le_one)
+    filter_upwards [eventually_ge_atTop 3] with N hN
+    have hlog_ge1 : (1 : ℝ) ≤ Real.log (N : ℝ) := one_le_log_natCast hN
+    have hsqrt_le : Real.sqrt (Real.log (N : ℝ)) ≤ Real.log (N : ℝ) :=
+      Real.sqrt_le_iff.mpr ⟨by linarith, by nlinarith⟩
+    refine measureReal_mono fun u hu ↦ ?_
+    have hcoeff : 0 ≤ K * Real.sqrt β⁻¹ := by positivity
+    exact hu.trans (mul_le_mul_of_nonneg_left hsqrt_le hcoeff)
+
 end LargeDistanceTail
 
-/-! ### 2. Small-Distance Tail Estimates (`Section \ref{sec-small}`) -/
+/-! ### 2. Small-Distance Tail Estimates (Section 6) -/
 
 section SmallDistanceTail
 
-/-- Deterministic local-time $L^2$ lower bound (`\eqref{l-lower}`): if `effectiveRadius d d N u < R`
+/-- Deterministic local-time $L^2$ lower bound (eq. (6.4)): if `effectiveRadius d d N u < R`
 with `0 < R` and `1 ≤ d, N`, then all unit hypercubes `[u(x) - 1/2, u(x) + 1/2]` lie inside the
 hypercube of side `2 R + 1` centered at `u(0)`, so Cauchy-Schwarz gives
 `∫ y, ℓ_N(y, u)^2 dy ≥ (4/3)^d N^{2d} / (R ∨ 1)^d`. -/
@@ -1024,7 +1048,7 @@ theorem integral_localTime_sq_ge_of_effectiveRadius_lt {d N : ℕ} (hd : 1 ≤ d
     exact div_le_div₀ (by positivity) hnum hV_pos hden
   exact hfrac.trans (hcs.trans hfull)
 
-/-- Small-distance tail convergence in dimension `d = 2` (`Section \ref{sec-small}`):
+/-- Small-distance tail convergence in dimension `d = 2` (Section 6):
 there exists `ε₀ > 0` independent of `β, γ, N` such that for all `β > 0, γ > 0`,
 `Q_N(R_N < ε₀ √(γ/(β+γ)) N (log N)^{-1/2}) → 0` as `N → ∞`. -/
 theorem selfRepellingMeasure_effectiveRadius_lt_tendsto_zero_two :
@@ -1186,7 +1210,7 @@ theorem selfRepellingMeasure_effectiveRadius_lt_tendsto_zero_two :
         have hN_le : (N : ℝ) ≤ (N : ℝ) ^ 2 * Real.log (N : ℝ) := by nlinarith
         nlinarith
 
-/-- Small-distance tail convergence in dimension `d ≥ 3` (`Section \ref{sec-small}`):
+/-- Small-distance tail convergence in dimension `d ≥ 3` (Section 6):
 there exists `ε₀ > 0` independent of `β, γ, N` such that for all `β > 0, γ > 0`,
 `Q_N(R_N < ε₀ (γ/(β+γ))^{1/d} N) → 0` as `N → ∞`. -/
 theorem selfRepellingMeasure_effectiveRadius_lt_tendsto_zero_three {d : ℕ} (hd : 3 ≤ d) :
@@ -1326,7 +1350,7 @@ theorem selfRepellingMeasure_effectiveRadius_lt_tendsto_zero_three {d : ℕ} (hd
 
 end SmallDistanceTail
 
-/-! ### 3. Main Scaling Theorem (`Theorem \ref{th:main}`) -/
+/-! ### 3. Main Scaling Theorem (Theorem 1.1) -/
 
 section MainTheorem
 
@@ -1363,7 +1387,7 @@ private lemma tendsto_measureReal_Icc_one_of_tails {α : ℕ → Type*}
   rw [hAc] at hadd
   linarith
 
-/-- `Theorem \ref{th:main}(i)` (`d = 2`, `D = 2`): there exist constants `ε₀, K₀ > 0` independent
+/-- Theorem 1.1(i) (`d = 2`, `D = 2`): there exist constants `ε₀, K₀ > 0` independent
 of `β, γ, N` such that for all `β > 0, γ > 0`,
 `lim_{N → ∞} Q_N(ε₀ (γ/(β+γ))^{1/2} N (log N)^{-1/2} ≤ R_N ≤`
 `K₀ ((β+γ)/β)^{1/2} N (log N)^{3/2}) = 1`. -/
@@ -1391,7 +1415,7 @@ theorem theorem_main_two :
     (fun N ↦ measurable_effectiveRadius 2 2 N)
     _ _ (hlo hβ hγ) (hhi hβ hγ)
 
-/-- `Theorem \ref{th:main}(ii)` (`d ≥ 3`, `D = d`): there exist constants `ε₀, K₀ > 0` independent
+/-- Theorem 1.1(ii) (`d ≥ 3`, `D = d`): there exist constants `ε₀, K₀ > 0` independent
 of `β, γ, N` such that for all `β > 0, γ > 0`,
 `lim_{N → ∞} Q_N(ε₀ (γ/(β+γ))^{1/d} N ≤ R_N ≤ K₀ ((β+γ)/β)^{1/2} N^{d/2}) = 1`. -/
 theorem theorem_main_three {d : ℕ} (hd : 3 ≤ d) :
@@ -1417,7 +1441,7 @@ theorem theorem_main_three {d : ℕ} (hd : 3 ≤ d) :
     (fun N ↦ measurable_effectiveRadius d d N)
     _ _ (hlo hβ hγ) (hhi hβ hγ)
 
-/-- Unified statement of `Theorem \ref{th:main}` covering both `d = 2` (`(i)`) and `d ≥ 3` (`(ii)`).
+/-- Unified statement of Theorem 1.1 covering both `d = 2` (`(i)`) and `d ≥ 3` (`(ii)`).
 -/
 theorem theorem_main {d : ℕ} (hd : 2 ≤ d) :
     ∃ ε₀ K₀ : ℝ, 0 < ε₀ ∧ 0 < K₀ ∧

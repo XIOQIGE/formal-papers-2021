@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2108_11741"
+  description: "Lean 4 formalization of \"The singularities for a periodic transport equation\" (arXiv:2108.11741)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The singularities for a periodic transport equation"
+    authors:
+      - "Yong Zhang"
+      - "Fei Xu"
+      - "Fengquan Li"
+    id: "https://arxiv.org/abs/2108.11741"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2108.11741"
+    source_category: "arxiv"
+    arxiv: "2108.11741"
+    arxiv_version: "v1"
+    submitted_date: "2021-08-26"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

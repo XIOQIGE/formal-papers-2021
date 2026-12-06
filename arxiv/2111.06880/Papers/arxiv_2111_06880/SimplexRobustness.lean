@@ -26,27 +26,27 @@ Tommi Muller, Elina Robeva, and Konstantin Usevich, *Robust Eigenvectors of Symm
 
 ## Main declarations
 
-* `Papers.«arxiv-2111.06880».IsUnitRegularSimplexFrame.isUnitETF`,
-  `Papers.«arxiv-2111.06880».regularSimplexTensor_eq_etfAllOnesTensor`,
-  `Papers.«arxiv-2111.06880».IsUnitRegularSimplexFrame.mulVec_ones_eq_zero`: bridges from unit
+* `Papers.arxiv_2111_06880.IsUnitRegularSimplexFrame.isUnitETF`,
+  `Papers.arxiv_2111_06880.regularSimplexTensor_eq_etfAllOnesTensor`,
+  `Papers.arxiv_2111_06880.IsUnitRegularSimplexFrame.mulVec_ones_eq_zero`: bridges from unit
   regular $n$-simplex frames to unit equiangular tight frames, `etfAllOnesTensor`, and the all-ones
   kernel identity.
-* `Papers.«arxiv-2111.06880».simplexGamma`, `Papers.«arxiv-2111.06880».simplexGammaReal`,
-  `Papers.«arxiv-2111.06880».simplexGamma_lt_succ_right`,
-  `Papers.«arxiv-2111.06880».simplexGamma_lt_succ_left`,
-  `Papers.«arxiv-2111.06880».simplexGamma_pos`,
-  `Papers.«arxiv-2111.06880».hasDerivAt_simplexGammaReal_left`,
-  `Papers.«arxiv-2111.06880».hasDerivAt_simplexGammaReal_right`: integer and real versions of
+* `Papers.arxiv_2111_06880.simplexGamma`, `Papers.arxiv_2111_06880.simplexGammaReal`,
+  `Papers.arxiv_2111_06880.simplexGamma_lt_succ_right`,
+  `Papers.arxiv_2111_06880.simplexGamma_lt_succ_left`,
+  `Papers.arxiv_2111_06880.simplexGamma_pos`,
+  `Papers.arxiv_2111_06880.hasDerivAt_simplexGammaReal_left`,
+  `Papers.arxiv_2111_06880.hasDerivAt_simplexGammaReal_right`: integer and real versions of
   $\gamma(n, d) = n^{d - 1} + n - d - d n$, base evaluations, discrete strict monotonicity,
   positivity for $n \ge 2$, $d \ge 3$, $n + d \ge 7$, and partial derivatives.
-* `Papers.«arxiv-2111.06880».isRobustEigenvector_regularSimplexTensor`,
-  `Papers.«arxiv-2111.06880».isRobustEigenvector_canonicalRegularSimplexMatrix`,
-  `Papers.«arxiv-2111.06880».isRobustEigenvector_mercedesBenzMatrix_of_five_le`: robustness of
+* `Papers.arxiv_2111_06880.isRobustEigenvector_regularSimplexTensor`,
+  `Papers.arxiv_2111_06880.isRobustEigenvector_canonicalRegularSimplexMatrix`,
+  `Papers.arxiv_2111_06880.isRobustEigenvector_mercedesBenzMatrix_of_five_le`: robustness of
   every frame vector of a regular $n$-simplex tensor when $n \ge 2$, $d \ge 3$, and $n + d \ge 7$.
-* `Papers.«arxiv-2111.06880».not_isRobustEigenvector_regularSimplexTensor_two_two`,
-  `Papers.«arxiv-2111.06880».not_isRobustEigenvector_regularSimplexTensor_two_three`,
-  `Papers.«arxiv-2111.06880».not_isRobustEigenvector_regularSimplexTensor_two_four`,
-  `Papers.«arxiv-2111.06880».isRobustEigenvector_mercedesBenzMatrix_iff`: non-robustness at
+* `Papers.arxiv_2111_06880.not_isRobustEigenvector_regularSimplexTensor_two_two`,
+  `Papers.arxiv_2111_06880.not_isRobustEigenvector_regularSimplexTensor_two_three`,
+  `Papers.arxiv_2111_06880.not_isRobustEigenvector_regularSimplexTensor_two_four`,
+  `Papers.arxiv_2111_06880.isRobustEigenvector_mercedesBenzMatrix_iff`: non-robustness at
   $d \in \{2, 3, 4\}$ and the sharp characterization $d \ge 5$ on regular $2$-simplex frames and
   `mercedesBenzMatrix`.
 
@@ -88,7 +88,7 @@ Tommi Muller, Elina Robeva, and Konstantin Usevich, *Robust Eigenvectors of Symm
   $n + d \ge 7$ used to propagate positivity from $(2, 5)$, $(3, 4)$, and $(4, 3)$.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators InnerProductSpace Matrix Matrix.Norms.L2Operator Topology
 
@@ -134,12 +134,13 @@ section SimplexGamma
 
 /-- Integer polynomial-exponential quantity `γ(n, d) = n ^ (d - 1) + n - d - d * n` governing
 spectral-radius contraction for regular `n`-simplex tensors of order `d ≥ 1`. -/
+@[expose]
 def simplexGamma (n d : ℕ) : ℤ := (n : ℤ) ^ (d - 1) + (n : ℤ) - (d : ℤ) - (d : ℤ) * (n : ℤ)
 /-- Definitional unfolding of `simplexGamma`. -/
 theorem simplexGamma_def (n d : ℕ) :
     simplexGamma n d = (n : ℤ) ^ (d - 1) + (n : ℤ) - (d : ℤ) - (d : ℤ) * (n : ℤ) := rfl
 /-- Real-variable extension `γ(n, d) = n ^ (d - 1) + n - d - d * n` via `Real.rpow`. -/
-noncomputable def simplexGammaReal (n d : ℝ) : ℝ := n ^ (d - 1) + n - d - d * n
+@[expose] noncomputable def simplexGammaReal (n d : ℝ) : ℝ := n ^ (d - 1) + n - d - d * n
 /-- Definitional unfolding of `simplexGammaReal`. -/
 theorem simplexGammaReal_def (n d : ℝ) : simplexGammaReal n d = n ^ (d - 1) + n - d - d * n := rfl
 /-- Compatibility between `simplexGammaReal` and `simplexGamma` for natural numbers with
@@ -335,7 +336,7 @@ end SimplexGamma
 
 /-! ### Section 3: Robustness of regular `n`-simplex tensor eigenvectors (`n + d ≥ 7`) -/
 
-section Theorem45
+section Theorem46
 
 /-- Algebraic simplification of the even-order spectral-radius bound for a regular `n`-simplex
 frame (`2 ≤ n`, `3 ≤ d`). -/
@@ -423,7 +424,7 @@ theorem isRobustEigenvector_mercedesBenzMatrix_of_five_le {d : ℕ} (hd : 5 ≤ 
   isRobustEigenvector_regularSimplexTensor (by decide) (by omega) (by omega)
     isUnitRegularSimplexFrame_mercedesBenzMatrix j
 
-end Theorem45
+end Theorem46
 
 /-! ### Section 4: Sharpness at `d ∈ {2, 3, 4}` and complete characterization for `n = 2` -/
 

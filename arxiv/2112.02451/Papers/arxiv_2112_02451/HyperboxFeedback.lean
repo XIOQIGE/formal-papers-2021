@@ -13,6 +13,7 @@ module
 public import Papers.arxiv_2112_02451.LyapunovStabilization
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Explicit Decentralized Asymmetric-Hyperbox Feedback Synthesis
@@ -49,7 +50,7 @@ Section 3):
 
 Anchored to `main.tex` (`arXiv:2112.02451v2`):
 
-* Section 2.3, `\label{equation:feedback}` and `\label{equation:tau}` (lines 216–247):
+* Section 2.3, Eqs. (4)–(5) (lines 216–247):
   `leyvaCoordTerm`, `leyvaBetaR`, `leyvaOptimalVertex`, `leyvaLambda`, `leyvaTau`, `leyvaRho`,
   `leyvaHyperboxControl`, `HasHyperboxSmallControl`, `leyvaHyperboxControl_mem_box`,
   `leyvaHyperboxControl_zero`, `lieDeriv_leyvaHyperboxControl_neg`,
@@ -71,7 +72,7 @@ Anchored to `main.tex` (`arXiv:2112.02451v2`):
   bounds.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Set
 open scoped RealInnerProductSpace Topology
@@ -92,7 +93,7 @@ noncomputable def leyvaCoordTerm {m : ℕ} (rNeg rPos : Fin m → ℝ)
 @[grind =]
 theorem leyvaCoordTerm_def {m : ℕ} (rNeg rPos : Fin m → ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (i : Fin m) :
-    leyvaCoordTerm rNeg rPos b i = max 0 (b i) * rNeg i + max 0 (-b i) * rPos i := rfl
+    leyvaCoordTerm rNeg rPos b i = max 0 (b i) * rNeg i + max 0 (-b i) * rPos i := by rfl
 
 /-- Directional $\ell^1$-weighted control gain $|\beta| r := \sum_{i=1}^m q_i(b)$ on the asymmetric
 hyperbox $\prod_{i=1}^m [-r_i^-, r_i^+]$. -/
@@ -104,7 +105,7 @@ noncomputable def leyvaBetaR {m : ℕ} (rNeg rPos : Fin m → ℝ)
 @[grind =]
 theorem leyvaBetaR_def {m : ℕ} (rNeg rPos : Fin m → ℝ)
     (b : EuclideanSpace ℝ (Fin m)) :
-    leyvaBetaR rNeg rPos b = ∑ i : Fin m, leyvaCoordTerm rNeg rPos b i := rfl
+    leyvaBetaR rNeg rPos b = ∑ i : Fin m, leyvaCoordTerm rNeg rPos b i := by rfl
 
 /-- Optimal discontinuous bang-bang control $\overline{\omega}(b)$ minimizing $\langle b, u \rangle$
 over the asymmetric hyperbox $\prod_{i=1}^m [-r_i^-, r_i^+]$ (taking $0$ on inactive coordinates
@@ -118,13 +119,13 @@ noncomputable def leyvaOptimalVertex {m : ℕ} (rNeg rPos : Fin m → ℝ)
 theorem leyvaOptimalVertex_def {m : ℕ} (rNeg rPos : Fin m → ℝ)
     (b : EuclideanSpace ℝ (Fin m)) :
     leyvaOptimalVertex rNeg rPos b = (WithLp.equiv 2 (Fin m → ℝ)).symm
-      (fun i ↦ if 0 < b i then -rNeg i else if b i < 0 then rPos i else 0) := rfl
+      (fun i ↦ if 0 < b i then -rNeg i else if b i < 0 then rPos i else 0) := by rfl
 
 @[simp, grind =]
 theorem leyvaOptimalVertex_apply {m : ℕ} (rNeg rPos : Fin m → ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (i : Fin m) :
     leyvaOptimalVertex rNeg rPos b i =
-      if 0 < b i then -rNeg i else if b i < 0 then rPos i else 0 := rfl
+      if 0 < b i then -rNeg i else if b i < 0 then rPos i else 0 := by rfl
 
 /-- Stability margin factor $\lambda(a, S) := 1 - \frac{|a| + a}{2 S}$. -/
 noncomputable def leyvaLambda (a S : ℝ) : ℝ :=
@@ -133,7 +134,7 @@ noncomputable def leyvaLambda (a S : ℝ) : ℝ :=
 /-- Definitional equality for `leyvaLambda`. -/
 @[grind =]
 theorem leyvaLambda_def (a S : ℝ) :
-    leyvaLambda a S = 1 - (|a| + a) / (2 * S) := rfl
+    leyvaLambda a S = 1 - (|a| + a) / (2 * S) := by rfl
 
 /-- Nonpositive exponent function $\tau_i^\varepsilon := m \frac{\ln \lambda}{\lambda} -
 \varepsilon q_i$ when $S > 0$, and $0$ otherwise. -/
@@ -145,7 +146,7 @@ noncomputable def leyvaTau (m : ℕ) (ε a S q_i : ℝ) : ℝ :=
 theorem leyvaTau_def (m : ℕ) (ε a S q_i : ℝ) :
     leyvaTau m ε a S q_i =
       if 0 < S then (m : ℝ) * (Real.log (leyvaLambda a S) / leyvaLambda a S) - ε * q_i else 0 :=
-  rfl
+  by rfl
 
 /-- Decentralized regulating factor $\varrho_i^\varepsilon \in [0, 1]$ smoothing the bang-bang
 optimal control across switching hyperplanes $q_i = 0$. -/
@@ -160,7 +161,7 @@ theorem leyvaRho_def (m : ℕ) (ε a S q_i : ℝ) :
     leyvaRho m ε a S q_i =
       if 0 < q_i then
         1 - (1 - ((|a| + a) / (2 * S)) * (q_i / S)) * Real.exp (leyvaTau m ε a S q_i * (q_i / S))
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Explicit decentralized continuous hyperbox feedback controller $u^\varepsilon(x)$ of
 Leyva–Solís-Daun–Suárez. -/
@@ -184,7 +185,7 @@ theorem leyvaHyperboxControl_def {n m : ℕ} (rNeg rPos : Fin m → ℝ)
       (WithLp.equiv 2 (Fin m → ℝ)).symm (fun i ↦
         leyvaRho m ε (driftLieDeriv f V x) (leyvaBetaR rNeg rPos (inputLieDeriv G V x))
           (leyvaCoordTerm rNeg rPos (inputLieDeriv G V x) i) *
-          leyvaOptimalVertex rNeg rPos (inputLieDeriv G V x) i) := rfl
+          leyvaOptimalVertex rNeg rPos (inputLieDeriv G V x) i) := by rfl
 
 @[simp, grind =]
 theorem leyvaHyperboxControl_apply {n m : ℕ} (rNeg rPos : Fin m → ℝ)
@@ -195,7 +196,7 @@ theorem leyvaHyperboxControl_apply {n m : ℕ} (rNeg rPos : Fin m → ℝ)
     leyvaHyperboxControl rNeg rPos f G V ε x i =
       leyvaRho m ε (driftLieDeriv f V x) (leyvaBetaR rNeg rPos (inputLieDeriv G V x))
         (leyvaCoordTerm rNeg rPos (inputLieDeriv G V x) i) *
-        leyvaOptimalVertex rNeg rPos (inputLieDeriv G V x) i := rfl
+        leyvaOptimalVertex rNeg rPos (inputLieDeriv G V x) i := by rfl
 
 /-- Asymmetric hyperbox small control property: for every $\eta > 0$ there exists $\delta > 0$ such
 that $a(x) < \eta\, |\beta(x)| r$ whenever $0 < \|x\| < \delta$. -/
@@ -212,7 +213,7 @@ theorem hasHyperboxSmallControl_def {n m : ℕ} (rNeg rPos : Fin m → ℝ)
     (G : Fin m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (V : EuclideanSpace ℝ (Fin n) → ℝ) :
     HasHyperboxSmallControl rNeg rPos f G V = (∀ η > 0, ∃ δ > 0, ∀ x, 0 < ‖x‖ → ‖x‖ < δ →
-      driftLieDeriv f V x < η * leyvaBetaR rNeg rPos (inputLieDeriv G V x)) := rfl
+      driftLieDeriv f V x < η * leyvaBetaR rNeg rPos (inputLieDeriv G V x)) := by rfl
 
 @[simp, grind =]
 theorem hasHyperboxSmallControl_iff {n m : ℕ} {rNeg rPos : Fin m → ℝ}
@@ -220,7 +221,7 @@ theorem hasHyperboxSmallControl_iff {n m : ℕ} {rNeg rPos : Fin m → ℝ}
     {G : Fin m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     {V : EuclideanSpace ℝ (Fin n) → ℝ} :
     HasHyperboxSmallControl rNeg rPos f G V ↔ ∀ η > 0, ∃ δ > 0, ∀ x, 0 < ‖x‖ → ‖x‖ < δ →
-      driftLieDeriv f V x < η * leyvaBetaR rNeg rPos (inputLieDeriv G V x) := Iff.rfl
+      driftLieDeriv f V x < η * leyvaBetaR rNeg rPos (inputLieDeriv G V x) := by exact Iff.rfl
 
 /-- Nonnegativity of `leyvaCoordTerm` for nonnegative directional bounds. -/
 theorem leyvaCoordTerm_nonneg {m : ℕ} {rNeg rPos : Fin m → ℝ}
@@ -365,7 +366,7 @@ theorem leyvaOptimalVertex_not_mem_interior_box {m : ℕ} {rNeg rPos : Fin m →
     have hz_le : z i ≤ rPos i := (hball hz_ball i).2
     have hzi : z i = rPos i + δ / 2 := by
       have hz0 : z i = leyvaOptimalVertex rNeg rPos b i + (δ / 2) *
-          (EuclideanSpace.single i (1 : ℝ) i) := rfl
+          (EuclideanSpace.single i (1 : ℝ) i) := by rfl
       rw [hz0, hωi, show EuclideanSpace.single i (1 : ℝ) i = 1 by simp, mul_one]
     linarith
   · have hωi : leyvaOptimalVertex rNeg rPos b i = -rNeg i := by
@@ -380,7 +381,7 @@ theorem leyvaOptimalVertex_not_mem_interior_box {m : ℕ} {rNeg rPos : Fin m →
     have hz_ge : -rNeg i ≤ z i := (hball hz_ball i).1
     have hzi : z i = -rNeg i - δ / 2 := by
       have hz0 : z i = leyvaOptimalVertex rNeg rPos b i - (δ / 2) *
-          (EuclideanSpace.single i (1 : ℝ) i) := rfl
+          (EuclideanSpace.single i (1 : ℝ) i) := by rfl
       rw [hz0, hωi, show EuclideanSpace.single i (1 : ℝ) i = 1 by simp, mul_one]
     linarith
 
@@ -425,6 +426,7 @@ theorem isCLF_box_iff {n m : ℕ} {rNeg rPos : Fin m → ℝ}
     {V : EuclideanSpace ℝ (Fin n) → ℝ} :
     IsCLF f G {u | ∀ i, -rNeg i ≤ u i ∧ u i ≤ rPos i} V ↔
       ∀ x ≠ 0, driftLieDeriv f V x - leyvaBetaR rNeg rPos (inputLieDeriv G V x) < 0 := by
+  rw [isCLF_iff]
   constructor
   · intro hclf x hx
     obtain ⟨u, hu, hlt⟩ := hclf x hx
@@ -446,6 +448,7 @@ theorem hasHyperboxSmallControl_of_hasSCP {n m : ℕ} {rNeg rPos : Fin m → ℝ
     (hsub : ∀ u, φ u ≤ 1 → ∀ i, -rNeg i ≤ u i ∧ u i ≤ rPos i)
     (hscp : HasSCP f G φ V) :
     HasHyperboxSmallControl rNeg rPos f G V := by
+  rw [hasSCP_iff] at hscp
   intro η hη
   obtain ⟨δ, hδ, h⟩ := hscp η hη
   refine ⟨δ, hδ, fun x hx0 hxd ↦ ?_⟩
@@ -476,6 +479,7 @@ theorem hasSCP_of_hasHyperboxSmallControl {n m : ℕ} {rNeg rPos : Fin m → ℝ
     (hbound : ∀ u, (∀ i, -rNeg i ≤ u i ∧ u i ≤ rPos i) → φ u ≤ C)
     (hscp : HasHyperboxSmallControl rNeg rPos f G V) :
     HasSCP f G φ V := by
+  rw [hasSCP_iff]
   intro ε hε
   let η : ℝ := ε / (2 * C)
   have hη : 0 < η := div_pos hε (by positivity)

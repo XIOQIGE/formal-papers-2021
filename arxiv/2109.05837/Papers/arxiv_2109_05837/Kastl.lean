@@ -48,7 +48,7 @@ Lean axioms.
   non-decomposability of `𝟙 (𝟙_ PInj)`.
 - `kastlFunctor_faithful`, `kastlFunctor_isRestrictionFunctor`: faithfulness and restriction
   preservation of `kastlFunctor : C ⥤ PInj.{v}` for arbitrary locally small inverse categories.
-- `kastl_iso_subcategory`: Theorem `th:kastl` — every locally small inverse category is
+- `kastlIsoSubcategory`: Theorem `th:kastl` — every locally small inverse category is
   strictly isomorphic to a concrete subcategory of `PInjSet`.
 -/
 
@@ -1223,7 +1223,7 @@ variable {C : Type u} [Category.{v} C] [RestrictionCategory C] [InverseCategory 
 
 /-- Kastl's Representation Theorem (`th:kastl`, Kastl 1979): every locally small inverse
 category `C` is strictly isomorphic to a concrete subcategory of `PInjSet (KastlUniv C)`. -/
-noncomputable def kastl_iso_subcategory : StrictCatIso C (KastlSubcat C).Obj := by
+noncomputable def kastlIsoSubcategory : StrictCatIso C (KastlSubcat C).Obj := by
   let toF : C ⥤ (KastlSubcat C).Obj :=
     { obj := fun A ↦ ⟨kastlSetObj A, A, rfl⟩
       map := fun {A B} f ↦ ⟨kastlSetMap f, A, B, rfl, rfl, f, by simp⟩

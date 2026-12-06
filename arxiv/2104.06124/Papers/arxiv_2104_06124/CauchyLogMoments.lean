@@ -56,9 +56,9 @@ From `3-confidence_disc-revised.tex` (`arXiv:2104.06124`):
 
 ## Formalization Notes
 
-See Note #4 in `README.md ## Formalization Notes` and `Papers/arxiv_2104_06124/Errata.lean`
-for the branch-`k` phase factor `exp (2k p π i)` in Proposition 2.4(1)–(2)
-(`lines 309–313`) relative to Remark 2.1 (`line 230`).
+See Notes #4–5 in `README.md ## Formalization Notes` and `Papers/arxiv_2104_06124/Errata.lean`
+for the `p ≠ 0` guard in Proposition 2.4(1) (`lines 307–309`) and the branch-`k` phase factor
+`exp (2k p π i)` in Proposition 2.4(1)–(2) (`lines 309–313`) relative to Remark 2.1 (`line 230`).
 -/
 
 public section

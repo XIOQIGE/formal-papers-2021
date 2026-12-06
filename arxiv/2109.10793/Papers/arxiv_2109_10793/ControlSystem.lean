@@ -72,11 +72,10 @@ In `NicKFU21.tex` (`arXiv:2109.10793v1`):
 - Section 1, Notation (lines 201–205): `weightedQuadForm`, `weightedSeminorm`,
   `weightedMatrixSeminorm`, `weightedSeminorm_triangle`,
   `weightedSeminorm_eq_zero_iff_mulVec_eq_zero`, `weightedSeminorm_eq_zero_iff`.
-- ``, ``, ``,
-  `` (lines 207–230): `IsAdmissibleControlOn`, `IsCaratheodorySolutionOn`,
-  `exists_local_caratheodory_Icc`, `eqOn_of_isCaratheodorySolutionOn_locallyLipschitz`,
-  `existsUnique_caratheodory_Icc`, `controlFlow`, `elapsedFlow`,
-  `elapsedFlow_const_eq_flowOfLipschitz`, `daeResidual`.
+- Section 2 (*Problem formulation*, Equations (1), (2), (3), lines 207–230):
+  `IsAdmissibleControlOn`, `IsCaratheodorySolutionOn`, `exists_local_caratheodory_Icc`,
+  `eqOn_of_isCaratheodorySolutionOn_locallyLipschitz`, `existsUnique_caratheodory_Icc`,
+  `controlFlow`, `elapsedFlow`, `elapsedFlow_const_eq_flowOfLipschitz`, `daeResidual`.
 
 ## Formalization Notes
 
@@ -90,7 +89,7 @@ In `NicKFU21.tex` (`arXiv:2109.10793v1`):
   Lipschitz continuity (`existsUnique_caratheodory_Icc`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set intervalIntegral
 open scoped Matrix NNReal Nat Topology
@@ -104,7 +103,7 @@ section WeightedSeminorm
 variable {n : ℕ}
 
 /-- Quadratic form `xᵀ Q x` associated with `Q : Matrix (Fin n) (Fin n) ℝ`. -/
-def weightedQuadForm (Q : Matrix (Fin n) (Fin n) ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
+@[expose] def weightedQuadForm (Q : Matrix (Fin n) (Fin n) ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   dotProduct x.ofLp (Q.mulVec x.ofLp)
 
 theorem weightedQuadForm_def (Q : Matrix (Fin n) (Fin n) ℝ) (x : EuclideanSpace ℝ (Fin n)) :
@@ -139,7 +138,7 @@ theorem weightedQuadForm_pos_of_ne_zero {Q : Matrix (Fin n) (Fin n) ℝ} (hQ : Q
   simpa [weightedQuadForm] using hQ.dotProduct_mulVec_pos fun h ↦ hx (WithLp.ofLp_injective 2 h)
 
 /-- Weighted Euclidean seminorm `‖x‖_Q = √(xᵀ Q x)` on `EuclideanSpace ℝ (Fin n)`. -/
-noncomputable def weightedSeminorm (Q : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def weightedSeminorm (Q : Matrix (Fin n) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ := Real.sqrt (weightedQuadForm Q x)
 
 theorem weightedSeminorm_def (Q : Matrix (Fin n) (Fin n) ℝ) (x : EuclideanSpace ℝ (Fin n)) :
@@ -219,6 +218,7 @@ theorem weightedSeminorm_triangle {Q : Matrix (Fin n) (Fin n) ℝ} (hQ : Q.PosSe
     (Real.sqrt_sq (add_nonneg (weightedSeminorm_nonneg Q x) (weightedSeminorm_nonneg Q y)))
 
 /-- Bundled `Seminorm ℝ (EuclideanSpace ℝ (Fin n))` induced by a PSD matrix `Q`. -/
+@[expose]
 noncomputable def weightedMatrixSeminorm (Q : Matrix (Fin n) (Fin n) ℝ) (hQ : Q.PosSemidef) :
     Seminorm ℝ (EuclideanSpace ℝ (Fin n)) :=
   Seminorm.of (weightedSeminorm Q) (weightedSeminorm_triangle hQ) fun c x ↦ by
@@ -249,7 +249,7 @@ section AdmissibleControl
 variable {m : ℕ}
 
 /-- Admissibility of a measurable control input `u` in $L^\infty(T, U)$. -/
-def IsAdmissibleControlOn (T : Set ℝ) (U : Set (EuclideanSpace ℝ (Fin m)))
+@[expose] def IsAdmissibleControlOn (T : Set ℝ) (U : Set (EuclideanSpace ℝ (Fin m)))
     (u : ℝ → EuclideanSpace ℝ (Fin m)) : Prop :=
   MemLp u ⊤ (volume.restrict T) ∧ ∀ᵐ t ∂(volume.restrict T), u t ∈ U
 
@@ -257,7 +257,7 @@ theorem isAdmissibleControlOn_def (T : Set ℝ) (U : Set (EuclideanSpace ℝ (Fi
     (u : ℝ → EuclideanSpace ℝ (Fin m)) : IsAdmissibleControlOn T U u =
       (MemLp u ⊤ (volume.restrict T) ∧ ∀ᵐ t ∂(volume.restrict T), u t ∈ U) := rfl
 
-@[simp, grind =] theorem isAdmissibleControlOn_iff (T : Set ℝ) (U : Set (EuclideanSpace ℝ (Fin m)))
+@[grind =] theorem isAdmissibleControlOn_iff (T : Set ℝ) (U : Set (EuclideanSpace ℝ (Fin m)))
     (u : ℝ → EuclideanSpace ℝ (Fin m)) : IsAdmissibleControlOn T U u ↔
       MemLp u ⊤ (volume.restrict T) ∧ ∀ᵐ t ∂(volume.restrict T), u t ∈ U := Iff.rfl
 
@@ -278,7 +278,7 @@ section CaratheodoryControl
 variable {n m : ℕ}
 
 /-- Carathéodory (integral/weak) solution of `x'(t) = f(x(t), u(t))`, `x(t₀) = x₀` on `[t₀, T]`. -/
-def IsCaratheodorySolutionOn
+@[expose] def IsCaratheodorySolutionOn
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
     (u : ℝ → EuclideanSpace ℝ (Fin m)) (t₀ T : ℝ) (x₀ : EuclideanSpace ℝ (Fin n))
     (x : ℝ → EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -292,7 +292,7 @@ theorem isCaratheodorySolutionOn_def
       (ContinuousOn x (Icc t₀ T) ∧ IntegrableOn (fun s ↦ f (x s) (u s)) (Icc t₀ T) ∧
         ∀ t ∈ Icc t₀ T, x t = x₀ + ∫ s in t₀..t, f (x s) (u s)) := rfl
 
-@[simp, grind =] theorem isCaratheodorySolutionOn_iff
+@[grind =] theorem isCaratheodorySolutionOn_iff
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
     (u : ℝ → EuclideanSpace ℝ (Fin m)) (t₀ T : ℝ) (x₀ : EuclideanSpace ℝ (Fin n))
     (x : ℝ → EuclideanSpace ℝ (Fin n)) : IsCaratheodorySolutionOn f u t₀ T x₀ x ↔
@@ -459,7 +459,7 @@ private lemma hasDerivAt_of_isCaratheodorySolutionOn_const
 /-! #### Riccati finite-time blow-up counterexample -/
 
 /-- Scalar quadratic Riccati control field `f(x, u) = x₀²` on `EuclideanSpace ℝ (Fin 1)`. -/
-def riccatiControlField :
+@[expose] def riccatiControlField :
     EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
   fun x _ ↦ WithLp.toLp 2 (fun _ ↦ (x.ofLp 0) ^ 2)
 
@@ -645,7 +645,7 @@ theorem existsUnique_caratheodory_Icc
 
 /-- Canonical Carathéodory solution operator (control flow) `φ(t; t₀, u, x₀)` mapping `(t₀, t, u,
 x₀)` to `x(t)` when a Carathéodory solution exists on `[t₀, t]`, and returning `x₀` otherwise. -/
-noncomputable def controlFlow
+@[expose] noncomputable def controlFlow
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
     (t₀ t : ℝ) (u : ℝ → EuclideanSpace ℝ (Fin m)) (x₀ : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) := by
@@ -654,7 +654,7 @@ noncomputable def controlFlow
     then Classical.choose h.2 t else x₀
 
 /-- Elapsed-time solution operator `φ(τ, u, x₀) = controlFlow f 0 τ u x₀`. -/
-noncomputable def elapsedFlow
+@[expose] noncomputable def elapsedFlow
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
     (τ : ℝ) (u : ℝ → EuclideanSpace ℝ (Fin m)) (x₀ : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) := controlFlow f 0 τ u x₀
@@ -964,7 +964,7 @@ variable (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → Eucl
   (x dx : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m))
 
 /-- Implicit differential-algebraic equation (DAE) residual `F(x, dx, u) = dx - f(x, u)`. -/
-def daeResidual : EuclideanSpace ℝ (Fin n) := dx - f x u
+@[expose] def daeResidual : EuclideanSpace ℝ (Fin n) := dx - f x u
 
 theorem daeResidual_def : daeResidual f x dx u = dx - f x u := rfl
 

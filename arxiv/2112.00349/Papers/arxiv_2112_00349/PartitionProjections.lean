@@ -39,50 +39,50 @@ compact subsets of $X$.
 
 ## Main declarations
 
-* `Papers.«arxiv-2112.00349».partitionAvg`, `Papers.«arxiv-2112.00349».partitionProj`,
-  `Papers.«arxiv-2112.00349».partitionProjX`,
-  `Papers.«arxiv-2112.00349».partitionProjWithFNorm`: conditional averaging projection $P_K$ on
+* `Papers.arxiv_2112_00349.partitionAvg`, `Papers.arxiv_2112_00349.partitionProj`,
+  `Papers.arxiv_2112_00349.partitionProjX`,
+  `Papers.arxiv_2112_00349.partitionProjWithFNorm`: conditional averaging projection $P_K$ on
   `T →ₘ[μ] W`, on an $F$-admissible subspace `X`, and on `WithFNorm N`.
-* `Papers.«arxiv-2112.00349».partitionProjX_uniform_cauchy`: uniform Cauchy property of $P_K$
+* `Papers.arxiv_2112_00349.partitionProjX_uniform_cauchy`: uniform Cauchy property of $P_K$
   over all measurable partitions on bounded $\mu$-a.e. Cauchy sequences of simple functions.
-* `Papers.«arxiv-2112.00349».exists_boundedSimple_ae_and_fNorm_tendsto`: approximation of
+* `Papers.arxiv_2112_00349.exists_boundedSimple_ae_and_fNorm_tendsto`: approximation of
   $\mu$-essentially bounded $f \in X$ by simple functions in $W^{4M}$ both $\mu$-a.e. and in
   $F$-norm.
-* `Papers.«arxiv-2112.00349».tendstoInMeasure_of_tendsto_fNorm`,
-  `Papers.«arxiv-2112.00349».exists_subseq_ae_tendsto_of_tendsto_fNorm`: $F$-norm convergence in
+* `Papers.arxiv_2112_00349.tendstoInMeasure_of_tendsto_fNorm`,
+  `Papers.arxiv_2112_00349.exists_subseq_ae_tendsto_of_tendsto_fNorm`: $F$-norm convergence in
   an $F$-admissible space implies convergence in measure and $\mu$-a.e. convergence along a
   subsequence.
-* `Papers.«arxiv-2112.00349».tendsto_partitionProjX_of_boundedSimple_ae`,
-  `Papers.«arxiv-2112.00349».partitionProjX_limit_unique_of_boundedSimple_ae`: limit
+* `Papers.arxiv_2112_00349.tendsto_partitionProjX_of_boundedSimple_ae`,
+  `Papers.arxiv_2112_00349.partitionProjX_limit_unique_of_boundedSimple_ae`: limit
   representation and sequence-independence of $P_K(f)$.
-* `Papers.«arxiv-2112.00349».tendsto_partitionProjX_of_norm_le`,
-  `Papers.«arxiv-2112.00349».continuousOn_partitionProjWithFNorm`: continuity of $P_K$ on
+* `Papers.arxiv_2112_00349.tendsto_partitionProjX_of_norm_le`,
+  `Papers.arxiv_2112_00349.continuousOn_partitionProjWithFNorm`: continuity of $P_K$ on
   uniformly $\mu$-essentially bounded subsets of $X$.
-* `Papers.«arxiv-2112.00349».partitionProj_eq_self_of_le`: invariance $P_G(s) = s$ when $K \le G$
+* `Papers.arxiv_2112_00349.partitionProj_eq_self_of_le`: invariance $P_G(s) = s$ when $K \le G$
   and $s$ is constant on atoms of $K$.
-* `Papers.«arxiv-2112.00349».exists_partition_sup_partitionProjX_sub_lt`: uniform approximation by
+* `Papers.arxiv_2112_00349.exists_partition_sup_partitionProjX_sub_lt`: uniform approximation by
   $P_K$ on compact subsets of $X$ that are uniformly $\mu$-essentially bounded.
 
 ## Source correspondence
 
-* Section 2, Theorem 2.6 (`\label{thm31}`) -> `partitionAvg`, `partitionProj`, `partitionProjX`,
+* Section 2, Theorem 2.6 (`main.tex:183-237`) -> `partitionAvg`, `partitionProj`, `partitionProjX`,
   `partitionProjX_uniform_cauchy`
-* Section 2, Lemma 2.7 (`\label{lem33}`) -> `exists_boundedSimple_ae_and_fNorm_tendsto`
-* Section 2, Lemma 2.8 (`\label{lem33a}`) -> `tendstoInMeasure_of_tendsto_fNorm`,
+* Section 2, Lemma 2.7 (`main.tex:239-266`) -> `exists_boundedSimple_ae_and_fNorm_tendsto`
+* Section 2, Lemma 2.8 (`main.tex:268-292`) -> `tendstoInMeasure_of_tendsto_fNorm`,
   `exists_subseq_ae_tendsto_of_tendsto_fNorm`
-* Section 2, Lemma 2.9 (`\label{lem34}`) -> `tendsto_partitionProjX_of_boundedSimple_ae`,
+* Section 2, Lemma 2.9 (`main.tex:294-309`) -> `tendsto_partitionProjX_of_boundedSimple_ae`,
   `partitionProjX_limit_unique_of_boundedSimple_ae`
-* Section 2, Lemma 2.10 (`\label{lem35}`) -> `tendsto_partitionProjX_of_norm_le`,
+* Section 2, Lemma 2.10 (`main.tex:311-334`) -> `tendsto_partitionProjX_of_norm_le`,
   `continuousOn_partitionProjWithFNorm`
-* Section 2, Lemma 2.12 (`\label{lem36}`) -> `partitionProj_eq_self_of_le`
-* Section 2, Theorem 2.14 (`\label{thm33}`) -> `exists_partition_sup_partitionProjX_sub_lt`
+* Section 2, Lemma 2.12 (`main.tex:346-368`) -> `partitionProj_eq_self_of_le`
+* Section 2, Theorem 2.14 (`main.tex:382-422`) -> `exists_partition_sup_partitionProjX_sub_lt`
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology ENNReal
@@ -103,7 +103,7 @@ noncomputable def partitionAvg (_K : MeasurablePartition μ) (A : Set T) (f : T 
 
 theorem partitionAvg_def (K : MeasurablePartition μ) (A : Set T) (f : T →ₘ[μ] W) :
     partitionAvg K A f = (μ.real A)⁻¹ • ∫ t in A, f t ∂μ :=
-  rfl
+  by rfl
 
 /-- Conditional averaging projection $P_K(f) = \sum_{A \in K} z_A(f) \chi_A$ in `T →ₘ[μ] W`. -/
 noncomputable def partitionProj (μ : Measure T) (K : MeasurablePartition μ) (f : T →ₘ[μ] W) :
@@ -117,7 +117,7 @@ theorem partitionProj_eq_sum (K : MeasurablePartition μ) (f : T →ₘ[μ] W) :
       ∑ A ∈ K.parts,
         if hA : A ∈ K.parts then aeIndicator μ A (K.measurableSet_mem A hA) (partitionAvg K A f)
         else 0 :=
-  rfl
+  by rfl
 
 /-- Conditional averaging projection evaluated inside `simpleFiniteSupport 𝕜 μ W`. -/
 theorem partitionProj_mem_simpleFiniteSupport (K : MeasurablePartition μ) (f : T →ₘ[μ] W) :
@@ -136,6 +136,7 @@ theorem partitionProj_mem_of_isFAdmissible {X : Submodule 𝕜 (T →ₘ[μ] W)}
   hX.simple_le (partitionProj_mem_simpleFiniteSupport K f)
 
 /-- Conditional averaging projection viewed as a map into `X`. -/
+@[expose]
 noncomputable def partitionProjX {X : Submodule 𝕜 (T →ₘ[μ] W)} {N : FNorm 𝕜 X}
     (hX : IsFAdmissible 𝕜 μ W X N) (K : MeasurablePartition μ) (f : T →ₘ[μ] W) : X :=
   ⟨partitionProj μ K f, partitionProj_mem_of_isFAdmissible hX K f⟩
@@ -147,6 +148,7 @@ theorem partitionProjX_coe {X : Submodule 𝕜 (T →ₘ[μ] W)} {N : FNorm 𝕜
   rfl
 
 /-- Conditional averaging projection as a map on `WithFNorm N`. -/
+@[expose]
 noncomputable def partitionProjWithFNorm {X : Submodule 𝕜 (T →ₘ[μ] W)} {N : FNorm 𝕜 X}
     (hX : IsFAdmissible 𝕜 μ W X N) (K : MeasurablePartition μ) (x : WithFNorm N) :
     WithFNorm N :=

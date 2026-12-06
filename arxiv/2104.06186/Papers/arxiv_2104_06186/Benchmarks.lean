@@ -39,7 +39,7 @@ All declarations live in `Papers.arxiv_2104_06186.AttributedGraph`:
   `euc_matchingScore_eucOptY`, `euc_f2Cost_liftF2_eucOptY`, `euc_five_le_f1Cost`,
   `euc_minF1Cost`, `euc_minF2Cost`, `euc_graphEditDistance`, `euc_maxMatchingScore`,
   `euc_maxF2PrimeScore`, `eucOptY_isMatchingOptimal`, `eucOptEditPath`,
-  `eucOptEditPath_isOptimal`, `eucOptEditPath_cost`, `eucOptEditPath_digraphIso`,
+  `eucOptEditPath_isOptimal`, `eucOptEditPath_cost`, `eucOptEditPathDigraphIso`,
   `eucOptEditPath_vertexLabel_eq`, `eucOptEditPath_edgeLabel_eq`, and explicit vertex/arc
   substitution membership lemmas.
 - **Joint intended-domain unification and converse witnesses**:
@@ -49,14 +49,14 @@ All declarations live in `Papers.arxiv_2104_06186.AttributedGraph`:
 ## Source correspondence
 
 - `elsarticle-template-1-num.tex`:
-  - Section 5 (``): Figure 2 GED/GM comparison (`fig2OptY`,
-    `fig2AltY`, `fig2_gedGamma`, `fig2_editPathCost_trivialEditPath` [Solution 3],
-    `fig2_maxMatchingScore`, `fig2_graphEditDistance`, `fig2_isMatchingOptimal_unique`,
-    `fig2OptEditPath`, `fig2_f2Cost_liftF2_fig2AltY`).
-  - Section 5 (``) and Section 6 (GREC 2D Euclidean benchmark):
+  - Section 5 (Figure 2 / compiled Figure 1, `gmandsubgmproposition3v3.PNG`): Figure 2 GED/GM
+    comparison (`fig2OptY`, `fig2AltY`, `fig2_gedGamma`, `fig2_editPathCost_trivialEditPath`
+    [Solution 3], `fig2_maxMatchingScore`, `fig2_graphEditDistance`,
+    `fig2_isMatchingOptimal_unique`, `fig2OptEditPath`, `fig2_f2Cost_liftF2_fig2AltY`).
+  - Section 5 (Proposition 1) and Section 6 (GREC 2D Euclidean benchmark):
     3-vertex 2D Euclidean attributed digraphs `eucGraph₁`, `eucGraph₂`, edit cost `eucCost`,
     optimal correspondence `eucOptEquiv` / `eucOptY` / `eucOptEditPath` and its induced digraph
-    isomorphism `eucOptEditPath_digraphIso`, pigeonhole lower bound `euc_five_le_f1Cost`, and
+    isomorphism `eucOptEditPathDigraphIso`, pigeonhole lower bound `euc_five_le_f1Cost`, and
     converse `EditCost.ofSimilarity` witnesses.
 
 ## Formalization notes
@@ -66,7 +66,7 @@ strictly) and positive induced edge similarities, so all forward and converse un
 theorems apply without discrepancy.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_06186
 
@@ -98,7 +98,7 @@ theorem fig2_editPathCost_trivialEditPath :
 
 /-- Optimal matching matrix on `fig2Graph₁` and `fig2Graph₂`, assigning vertex `0` of `fig2Graph₁`
 to vertex `1` of `fig2Graph₂`. -/
-def fig2OptY : Matrix (Fin 1) (Fin 2) ℝ :=
+@[expose] def fig2OptY : Matrix (Fin 1) (Fin 2) ℝ :=
   Matrix.of fun _ k ↦ if k = 1 then 1 else 0
 
 @[simp]
@@ -107,7 +107,7 @@ theorem fig2OptY_apply (i : Fin 1) (k : Fin 2) :
 
 /-- Alternative matching matrix on `fig2Graph₁` and `fig2Graph₂`, assigning vertex `0` of
 `fig2Graph₁` to vertex `0` of `fig2Graph₂`. -/
-def fig2AltY : Matrix (Fin 1) (Fin 2) ℝ :=
+@[expose] def fig2AltY : Matrix (Fin 1) (Fin 2) ℝ :=
   Matrix.of fun _ k ↦ if k = 0 then 1 else 0
 
 @[simp]
@@ -246,19 +246,19 @@ end Figure2Benchmark
 section EuclideanBenchmark
 
 /-- Directed arc `(0, 1)` of `eucGraph₁` (with Euclidean edge length `3`). -/
-def eucArc101 : eucGraph₁.digraph.arcSet := ⟨(0, 1), Or.inl ⟨rfl, rfl⟩⟩
+@[expose] def eucArc101 : eucGraph₁.digraph.arcSet := ⟨(0, 1), Or.inl ⟨rfl, rfl⟩⟩
 
 /-- Directed arc `(1, 2)` of `eucGraph₁` (with Euclidean edge length `5`). -/
-def eucArc112 : eucGraph₁.digraph.arcSet := ⟨(1, 2), Or.inr ⟨rfl, rfl⟩⟩
+@[expose] def eucArc112 : eucGraph₁.digraph.arcSet := ⟨(1, 2), Or.inr ⟨rfl, rfl⟩⟩
 
 /-- Directed arc `(0, 2)` of `eucGraph₂` (with Euclidean edge length `3`). -/
-def eucArc202 : eucGraph₂.digraph.arcSet := ⟨(0, 2), Or.inl ⟨rfl, rfl⟩⟩
+@[expose] def eucArc202 : eucGraph₂.digraph.arcSet := ⟨(0, 2), Or.inl ⟨rfl, rfl⟩⟩
 
 /-- Directed arc `(2, 1)` of `eucGraph₂` (with Euclidean edge length `5`). -/
-def eucArc221 : eucGraph₂.digraph.arcSet := ⟨(2, 1), Or.inr (Or.inl ⟨rfl, rfl⟩)⟩
+@[expose] def eucArc221 : eucGraph₂.digraph.arcSet := ⟨(2, 1), Or.inr (Or.inl ⟨rfl, rfl⟩)⟩
 
 /-- Directed arc `(1, 0)` of `eucGraph₂` (with Euclidean edge length `4`). -/
-def eucArc210 : eucGraph₂.digraph.arcSet := ⟨(1, 0), Or.inr (Or.inr ⟨rfl, rfl⟩)⟩
+@[expose] def eucArc210 : eucGraph₂.digraph.arcSet := ⟨(1, 0), Or.inr (Or.inr ⟨rfl, rfl⟩)⟩
 
 @[simp]
 theorem eucArc101_fst : eucArc101.1 = (0, 1) := rfl
@@ -351,7 +351,7 @@ theorem euc_gedGamma : gedGamma eucCost = 85 := by
 
 /-- Isometry-preserving vertex bijection `Fin 3 ≃ Fin 3` mapping `0 ↦ 0`, `1 ↦ 2`, `2 ↦ 1`
 between `eucGraph₁` and `eucGraph₂`. -/
-def eucOptEquiv : Fin 3 ≃ Fin 3 where
+@[expose] def eucOptEquiv : Fin 3 ≃ Fin 3 where
   toFun
     | 0 => 0
     | 1 => 2
@@ -373,7 +373,7 @@ theorem eucOptEquiv_one : eucOptEquiv 1 = 2 := rfl
 theorem eucOptEquiv_two : eucOptEquiv 2 = 1 := rfl
 
 /-- Optimal permutation matching matrix induced by `eucOptEquiv`. -/
-noncomputable def eucOptY : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] noncomputable def eucOptY : Matrix (Fin 3) (Fin 3) ℝ :=
   equivToMatchingMatrix eucOptEquiv
 
 /-- Definitional unfolding of `eucOptY`. -/
@@ -530,27 +530,27 @@ theorem eucOptEditPath_cost : editPathCost eucCost eucOptEditPath = 5 :=
     eucOptEditPath_isOptimal).2.trans euc_graphEditDistance
 
 /-- Applying `eucOptEditPath` to `eucGraph₁` yields a digraph isomorphic to `eucGraph₂.digraph`. -/
-noncomputable def eucOptEditPath_digraphIso :
+noncomputable def eucOptEditPathDigraphIso :
     (applyEditPath eucGraph₁ eucGraph₂ eucOptEditPath
       eucOptEditPath_isOptimal.1).digraph.Iso eucGraph₂.digraph :=
   applyEditPathDigraphIso eucGraph₁ eucGraph₂ eucOptEditPath eucOptEditPath_isOptimal.1
 
 /-- Vertex labels of the edited graph under `eucOptEditPath` match `eucGraph₂.vertexLabel` along
-`eucOptEditPath_digraphIso`. -/
+`eucOptEditPathDigraphIso`. -/
 theorem eucOptEditPath_vertexLabel_eq
     (x : EditedVertex eucGraph₁ eucGraph₂ eucOptEditPath) :
     (applyEditPath eucGraph₁ eucGraph₂ eucOptEditPath
       eucOptEditPath_isOptimal.1).vertexLabel x =
-      eucGraph₂.vertexLabel (eucOptEditPath_digraphIso x) :=
+      eucGraph₂.vertexLabel (eucOptEditPathDigraphIso x) :=
   applyEditPath_vertexLabel_eq eucGraph₁ eucGraph₂ eucOptEditPath eucOptEditPath_isOptimal.1 x
 
 /-- Edge labels of the edited graph under `eucOptEditPath` match `eucGraph₂.edgeLabel` along
-`eucOptEditPath_digraphIso`. -/
+`eucOptEditPathDigraphIso`. -/
 theorem eucOptEditPath_edgeLabel_eq
     (e : (applyEditPath eucGraph₁ eucGraph₂ eucOptEditPath
       eucOptEditPath_isOptimal.1).digraph.arcSet)
     (e₂ : eucGraph₂.digraph.arcSet)
-    (he : e₂.1 = (eucOptEditPath_digraphIso e.1.1, eucOptEditPath_digraphIso e.1.2)) :
+    (he : e₂.1 = (eucOptEditPathDigraphIso e.1.1, eucOptEditPathDigraphIso e.1.2)) :
     (applyEditPath eucGraph₁ eucGraph₂ eucOptEditPath
       eucOptEditPath_isOptimal.1).edgeLabel e = eucGraph₂.edgeLabel e₂ :=
   applyEditPath_edgeLabel_eq eucGraph₁ eucGraph₂ eucOptEditPath

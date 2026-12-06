@@ -17,9 +17,9 @@ import CslibFrontier.Computability.QueryComplexity.Quantum.Polynomial
 /-!
 # Zero-Segment Counterexample and Non-Vacuity for Theorem 2
 
-This module formalizes the local Case 1 analysis for **Theorem 2**
-(``, `OIP-PRA.tex:113-120, 212-215`) of Leila Taghavi,
-*Simplified Quantum Algorithm for the Oracle Identification Problem* (`arXiv:2109.03902`),
+This module formalizes the zero-segment counterexample and non-vacuity analysis for **Theorem 2**
+(`OIP-PRA.tex:113-120, 212-215`) of Leila Taghavi,
+*Simplified Quantum Algorithm for the Oracle Identification Problem* (`arXiv:2109.03902v1`),
 under standard Lean axioms:
 
 * **Counterexample to the unshifted formula (`T_{g, x} = 0`)**: in `OIP-PRA.tex:212-215`, factoring
@@ -188,9 +188,9 @@ theorem not_exists_universal_bound_literalGColorCost :
     (literalGColorCost_orSuffixTree_guess_true_le_one N)
   rw [mul_one] at hub
   obtain ⟨W, hFW, U, ψ₀, hψ₀, S_out, hdisj, hprob⟩ :=
-    (hasBoundedErrorQuantumQueryAlg_iff_fintype Set.univ f
+    (hasBoundedErrorQuantumQueryAlg_iff_fintype hNpos Set.univ f
       (quantumQueryComplexity Set.univ f)).mp
-      (hasBoundedErrorQuantumQueryAlg_quantumQueryComplexity hNpos Set.univ f)
+      (hasBoundedErrorQuantumQueryAlg_quantumQueryComplexity Set.univ f)
   let instFW : Fintype (Fin N × Bool × W) :=
     @instFintypeProd _ _ inferInstance (@instFintypeProd _ _ inferInstance hFW)
   set q := quantumQueryComplexity Set.univ f
@@ -275,7 +275,7 @@ theorem nonvacuity_thm_binaryClassical2quantumW :
     decide
   refine ⟨4, t, c, Set.univ, f, 4, by omega, hnonconst, orSuffixTree_computes_threshold 4,
     by norm_num, fun x _ ↦ hcost x, ?_⟩
-  exact thm_binaryClassical2quantumW (by omega) t c Set.univ f
+  exact thm_binaryClassical2quantumW t c Set.univ f
     (orSuffixTree_computes_threshold 4) (by norm_num) (fun x _ ↦ hcost x)
 
 end Papers.arxiv_2109_03902

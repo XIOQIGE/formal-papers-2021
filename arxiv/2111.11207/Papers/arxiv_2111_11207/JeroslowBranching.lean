@@ -11,13 +11,16 @@ module
 -/
 
 
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Algebra.Order.Floor.Defs
-public import Mathlib.Analysis.Convex.Function
-public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Defs
+public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Data.Nat.Choose.Basic
 
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -57,7 +60,7 @@ Formalization under standard Lean axioms of Balcan, Prasad, Sandholm, and Viterc
   2^{(n + 1) / 2} - 1 > 2^{(n - 1) / 2}$ (e.g., $3 \ne 1$ at $n = 1$ and $11 \ne 2$ at $n = 3$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2111_11207
 
@@ -67,16 +70,16 @@ section Jeroslow
 
 /-- LP relaxation feasibility for Jeroslow's $n$-variable binary IP:
 $0 \le x_i \le 1$ for all $i$ and $2 \sum_{i=1}^n x_i = n$. -/
-def jeroslowLPFeasible (n : ℕ) (x : Fin n → ℝ) : Prop :=
+@[expose] def jeroslowLPFeasible (n : ℕ) (x : Fin n → ℝ) : Prop :=
   (∀ i, 0 ≤ x i ∧ x i ≤ 1) ∧ 2 * (∑ i, x i) = n
 
 /-- Binary IP feasibility for Jeroslow's $n$-variable binary IP:
 $x_i \in \{0, 1\}$ for all $i$ and $2 \sum_{i=1}^n x_i = n$. -/
-def jeroslowIPFeasible (n : ℕ) (x : Fin n → ℝ) : Prop :=
+@[expose] def jeroslowIPFeasible (n : ℕ) (x : Fin n → ℝ) : Prop :=
   (∀ i, x i = 0 ∨ x i = 1) ∧ 2 * (∑ i, x i) = n
 
 /-- Linear objective function $\sum_{i=1}^n x_i$ for Jeroslow's binary IP. -/
-def jeroslowObj {n : ℕ} (x : Fin n → ℝ) : ℝ := ∑ i, x i
+@[expose] def jeroslowObj {n : ℕ} (x : Fin n → ℝ) : ℝ := ∑ i, x i
 
 /-- Every LP-feasible vector for Jeroslow's IP has objective value $n / 2$. -/
 lemma jeroslowLPFeasible.obj_eq {n : ℕ} {x : Fin n → ℝ}
@@ -142,7 +145,7 @@ inductive SingleVarBBTree (n : ℕ) : Type
   | branch (var : Fin n) (left right : SingleVarBBTree n) : SingleVarBBTree n
 
 /-- Total number of nodes in a single-variable branch-and-bound tree. -/
-@[simp]
+@[expose, simp]
 def SingleVarBBTree.nodeCount {n : ℕ} : SingleVarBBTree n → ℕ
   | .fathom => 1
   | .branch _ l r => 1 + l.nodeCount + r.nodeCount
@@ -152,12 +155,24 @@ def SingleVarBBTree.nodeCount {n : ℕ} : SingleVarBBTree n → ℕ
 def jeroslowNodeLPFeasible (n : ℕ) (fixed0 fixed1 : Finset (Fin n)) (x : Fin n → ℝ) : Prop :=
   jeroslowLPFeasible n x ∧ (∀ i ∈ fixed0, x i = 0) ∧ (∀ i ∈ fixed1, x i = 1)
 
+lemma jeroslowNodeLPFeasible_iff (n : ℕ) (fixed0 fixed1 : Finset (Fin n)) (x : Fin n → ℝ) :
+    jeroslowNodeLPFeasible n fixed0 fixed1 x ↔
+      jeroslowLPFeasible n x ∧ (∀ i ∈ fixed0, x i = 0) ∧ (∀ i ∈ fixed1, x i = 1) :=
+  Iff.rfl
+
 /-- Fathoming condition at a node `(fixed0, fixed1)` of Jeroslow's binary IP: either the node LP
 relaxation is infeasible, or it admits an integral optimal solution. -/
 def jeroslowNodeFathomable (n : ℕ) (fixed0 fixed1 : Finset (Fin n)) : Prop :=
   (¬ ∃ x, jeroslowNodeLPFeasible n fixed0 fixed1 x) ∨
     (∃ x, jeroslowNodeLPFeasible n fixed0 fixed1 x ∧ (∀ i, x i = 0 ∨ x i = 1) ∧
       ∀ y, jeroslowNodeLPFeasible n fixed0 fixed1 y → jeroslowObj y ≤ jeroslowObj x)
+
+lemma jeroslowNodeFathomable_iff (n : ℕ) (fixed0 fixed1 : Finset (Fin n)) :
+    jeroslowNodeFathomable n fixed0 fixed1 ↔
+      (¬ ∃ x, jeroslowNodeLPFeasible n fixed0 fixed1 x) ∨
+        (∃ x, jeroslowNodeLPFeasible n fixed0 fixed1 x ∧ (∀ i, x i = 0 ∨ x i = 1) ∧
+          ∀ y, jeroslowNodeLPFeasible n fixed0 fixed1 y → jeroslowObj y ≤ jeroslowObj x) :=
+  Iff.rfl
 
 /-- Validity predicate for a single-variable branch-and-bound tree `T` starting from fixed-variable
 sets `fixed0` and `fixed1`. -/
@@ -170,12 +185,10 @@ def IsValidJeroslowSingleVarTree (n : ℕ) :
         IsValidJeroslowSingleVarTree n (insert var fixed0) fixed1 l ∧
         IsValidJeroslowSingleVarTree n fixed0 (insert var fixed1) r
 
-@[simp]
 lemma isValidJeroslowSingleVarTree_fathom (n : ℕ) (fixed0 fixed1 : Finset (Fin n)) :
     IsValidJeroslowSingleVarTree n fixed0 fixed1 .fathom ↔
       Disjoint fixed0 fixed1 ∧ jeroslowNodeFathomable n fixed0 fixed1 := Iff.rfl
 
-@[simp]
 lemma isValidJeroslowSingleVarTree_branch (n : ℕ) (fixed0 fixed1 : Finset (Fin n))
     (var : Fin n) (l r : SingleVarBBTree n) :
     IsValidJeroslowSingleVarTree n fixed0 fixed1 (.branch var l r) ↔
@@ -427,7 +440,7 @@ inductive MultivarBBTree (n : ℕ) : Type
   | branch (S : Finset (Fin n)) (left right : MultivarBBTree n) : MultivarBBTree n
 
 /-- Total number of nodes in a multivariable branch-and-bound tree. -/
-@[simp]
+@[expose, simp]
 def MultivarBBTree.nodeCount {n : ℕ} : MultivarBBTree n → ℕ
   | .fathom => 1
   | .branch _ l r => 1 + l.nodeCount + r.nodeCount

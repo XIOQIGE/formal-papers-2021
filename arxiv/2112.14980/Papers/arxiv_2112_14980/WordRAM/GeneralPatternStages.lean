@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aya Bernstine, Yehonatan Mizrahi,
-   "Efficiently Enumerating Scaled Copies of Point Set Patterns", arXiv:2112.14980,
+   "Efficiently Enumerating Scaled Copies of Point Set Patterns", arXiv:2112.14980v1,
    https://arxiv.org/abs/2112.14980. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -382,9 +382,10 @@ theorem decodedPairCopy_eq_empty_or_singleton {d : ℕ} {Q : Finset (Fin d → �
     decodedPairCopy S P ord k u wH = [] ∨
       ∃ C, decodedPairCopy S P ord k u wH = [C] := by
   classical
-  unfold decodedPairCopy
-  dsimp only
-  split_ifs <;> simp
+  dsimp only [decodedPairCopy]
+  split_ifs with hbd _ _ h0
+  · exact Or.inr ⟨scaledCopyOfFrame S (P[h0.choose]'h0.choose_spec.1) _, rfl⟩
+  all_goals exact Or.inl rfl
 
 /-- Full pure decoded enumeration across all stages `k = 1, …, d`. -/
 @[expose] noncomputable def allStagesDecoded {d : ℕ} {Q : Finset (Fin d → ℚ)}

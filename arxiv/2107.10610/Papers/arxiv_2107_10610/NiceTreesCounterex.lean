@@ -38,7 +38,7 @@ Lean axioms.
 * `treeCounterex6`, `treeCounterex6_def`, `isPaperNiceTree_treeCounterex6`,
   `not_eventually_pinnedCopyCount_le_treeCounterex6`.
 * `isPaperNiceTree_pathGraph_four`, `not_eventually_pinnedCopyCount_le_pathGraph_four`.
-* `glueGraph_path3_treeCounterex6_iso`, `not_isFurediGood_glueGraph_path3_treeCounterex6`.
+* `glueGraphPath3TreeCounterex6Iso`, `not_isFurediGood_glueGraph_path3_treeCounterex6`.
 -/
 
 public section
@@ -616,7 +616,7 @@ theorem not_eventually_pinnedCopyCount_le_pathGraph_four {t : ℕ} (ht : 2 ≤ t
 
 /-- Identifying the middle vertex `1` of `pathGraph 3` with leaf `0` of `treeCounterex6` yields a
 graph isomorphic to `treeCounterex8`. -/
-def glueGraph_path3_treeCounterex6_iso :
+def glueGraphPath3TreeCounterex6Iso :
     glueGraph (pathGraph 3) ⟨1, by omega⟩ treeCounterex6 0 ≃g treeCounterex8 where
   toFun
     | .inl ⟨0, _⟩ => 1
@@ -663,7 +663,7 @@ them at vertex `1` of `pathGraph 3` and leaf `0` of `treeCounterex6` is not $t$-
 any `t ≥ 2`. -/
 theorem not_isFurediGood_glueGraph_path3_treeCounterex6 {t : ℕ} (ht : 2 ≤ t) :
     ¬ IsFurediGood t (glueGraph (pathGraph 3) ⟨1, by omega⟩ treeCounterex6 0) := by
-  rw [isFurediGood_iso_congr glueGraph_path3_treeCounterex6_iso]
+  rw [isFurediGood_iso_congr glueGraphPath3TreeCounterex6Iso]
   exact not_isFurediGood_treeCounterex8 ht
 
 end Counterexamples

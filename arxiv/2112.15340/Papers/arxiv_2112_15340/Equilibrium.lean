@@ -9,8 +9,9 @@ Original paper copyright (c) 2021 the author(s), licensed under CC BY 4.0
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
 is implied. See README.md. -/
 
-public import PaperLib.Optimization.GameTheory.ParametricVariationalInequality
 public import Papers.arxiv_2112_15340.Energy
+
+import PaperLib.Optimization.GameTheory.ParametricVariationalInequality
 
 /-!
 # Admissible Contact Set, Energy Minimization, and Variational Inequalities
@@ -100,7 +101,7 @@ and Section 6 (irreversible-adhesion sliding relaxation, lines 236--240) of `arX
   `Papers.arxiv_2112_15340.existsUnique_adhesion_equilibrium`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped Real RealInnerProductSpace
@@ -113,6 +114,7 @@ namespace Papers.arxiv_2112_15340
 $\mathcal{U} = \{V = (\vec{v}_i)_{i=2}^n \in \mathbb{R}^{2n-2} :
 (\overrightarrow{OP_i} + \vec{v}_i) \cdot \vec{e}_2 \ge 0 \text{ for all } 2 \le i \le n\}$
 in `DispSpace n`, encoding non-penetration of the flat rigid substrate $\{y = 0\}$. -/
+@[expose, nolint defsWithUnderscore]
 def admissibleSet {n : ℕ} (poly : Polygon PlanarVec n) : Set (DispSpace n) :=
   {V | ∀ j : Fin (n - 1),
     0 ≤ inner ℝ (poly (freeVertexIdx j) + toNodalDisp V j) e2}
@@ -179,6 +181,7 @@ theorem convex_admissibleSet {n : ℕ} (poly : Polygon PlanarVec n) :
 /-! ### Total potential energy, minimization, and variational inequalities -/
 
 /-- Total potential energy functional $V \mapsto J(V) - F^T V$ on `DispSpace n`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def totalPotential {n : ℕ} (poly : Polygon PlanarVec n)
     (k κ C : ℝ) (F V : DispSpace n) : ℝ :=
   totalEnergy poly k κ C V - inner ℝ F V
@@ -196,6 +199,7 @@ theorem totalPotential_eq_sub_dotProduct {n : ℕ} (poly : Polygon PlanarVec n)
   rw [totalPotential_def, EuclideanSpace.inner_eq_star_dotProduct, star_trivial, dotProduct_comm]
 
 /-- Predicate stating that $U$ is a global minimizer of $V \mapsto J(V) - F^T V$ over $K$. -/
+@[nolint defsWithUnderscore]
 def IsEnergyMinimizer {n : ℕ} (poly : Polygon PlanarVec n)
     (k κ C : ℝ) (F : DispSpace n) (K : Set (DispSpace n)) (U : DispSpace n) : Prop :=
   U ∈ K ∧ ∀ V ∈ K, totalPotential poly k κ C F U ≤ totalPotential poly k κ C F V
@@ -236,6 +240,7 @@ theorem isGLB_image_totalPotential_of_isEnergyMinimizer {n : ℕ} {poly : Polygo
 /-- Euclidean action of the total stiffness matrix
 $A = k \Sigma^T \Sigma + \kappa C^2 \Theta^T \Theta$ on a displacement vector
 $U \in \mathbb{R}^{2n-2}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def applyStiffness {n : ℕ} (poly : Polygon PlanarVec n)
     (k κ C : ℝ) (U : DispSpace n) : DispSpace n :=
   WithLp.toLp 2 (totalEnergyMatrix poly k κ C *ᵥ U.ofLp)
@@ -255,6 +260,7 @@ theorem inner_applyStiffness {n : ℕ} (poly : Polygon PlanarVec n)
 /-- Predicate stating that $U \in K$ solves the variational inequality
 $\big((k \Sigma^T \Sigma + \kappa C^2 \Theta^T \Theta) U\big) \cdot (V - U) \ge F \cdot (V - U)$
 for all $V \in K$. -/
+@[nolint defsWithUnderscore]
 def IsVariationalSol {n : ℕ} (poly : Polygon PlanarVec n)
     (k κ C : ℝ) (F : DispSpace n) (K : Set (DispSpace n)) (U : DispSpace n) : Prop :=
   U ∈ K ∧ ∀ V ∈ K,
@@ -521,6 +527,7 @@ theorem existsUnique_isVariationalSol_admissibleSet {n : ℕ} (hn : 3 ≤ n) {�
 relaxation problem of Section 6: free vertices $j \in I$ that engaged contact
 with the substrate remain pinned on $\{y = 0\}$ while being free to slide horizontally, whereas
 non-adhered vertices $j \notin I$ remain constrained to the upper half-plane $\{y \ge 0\}$. -/
+@[expose, nolint defsWithUnderscore]
 def adhesionAdmissibleSet {n : ℕ} (poly : Polygon PlanarVec n)
     (contactSet : Set (Fin (n - 1))) : Set (DispSpace n) :=
   {V | (∀ j ∈ contactSet, inner ℝ (poly (freeVertexIdx j) + toNodalDisp V j) e2 = 0) ∧
@@ -593,15 +600,16 @@ theorem convex_adhesionAdmissibleSet {n : ℕ} (poly : Polygon PlanarVec n)
 
 /-- **Well-Posedness of Irreversible-Adhesion Relaxation (Section 6 of `arXiv:2112.15340v1`)**:
 After the external body force is removed ($F = 0$), minimizing the total elastic energy $J(V)$
-over the adhesion-constrained sliding set $\mathcal{U}_{\mathrm{adh}}(I)$ admits a unique
-equilibrium, equivalently characterized as the unique solution of the corresponding variational
-inequality. -/
-theorem existsUnique_adhesion_equilibrium {n : ℕ} (hn : 3 ≤ n) (ℓ : ℝ) {k κ : ℝ}
-    (hk : 0 < k) (hκ : 0 < κ) (contactSet : Set (Fin (n - 1))) :
+over the adhesion-constrained sliding set $\mathcal{U}_{\mathrm{adh}}(I)$ for a regular $n$-gon
+($n \ge 3$, $\ell > 0$) admits a unique equilibrium, equivalently characterized as the unique
+solution of the corresponding variational inequality. -/
+theorem existsUnique_adhesion_equilibrium {n : ℕ} (hn : 3 ≤ n) {ℓ k κ : ℝ}
+    (hℓ : 0 < ℓ) (hk : 0 < k) (hκ : 0 < κ) (contactSet : Set (Fin (n - 1))) :
     ∃! U, IsEnergyMinimizer (regularPolygon n ℓ) k κ (bendingConst n ℓ) 0
         (adhesionAdmissibleSet (regularPolygon n ℓ) contactSet) U ∧
       IsVariationalSol (regularPolygon n ℓ) k κ (bendingConst n ℓ) 0
         (adhesionAdmissibleSet (regularPolygon n ℓ) contactSet) U := by
+  have : 0 < bendingConst n ℓ := bendingConst_pos hn hℓ
   have hconv := convex_adhesionAdmissibleSet (regularPolygon n ℓ) contactSet
   obtain ⟨U, hUmin, huniq⟩ :=
     existsUnique_isEnergyMinimizer (by omega) (regularPolygon n ℓ) hk hκ.le (bendingConst n ℓ) 0
@@ -616,6 +624,7 @@ theorem existsUnique_adhesion_equilibrium {n : ℕ} (hn : 3 ≤ n) (ℓ : ℝ) {
 
 /-- Uniform downward normal body force $F = (0, -f, \dots, 0, -f)^T \in \mathbb{R}^{2n-2}$
 modelling uniaxial AFM pressure (Section 5 of `arXiv:2112.15340v1`). -/
+@[expose, nolint defsWithUnderscore]
 def uniformDownwardForce (n : ℕ) (f : ℝ) : DispSpace n :=
   WithLp.toLp 2 (fun p ↦ if p.2 = 1 then -f else 0)
 

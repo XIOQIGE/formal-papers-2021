@@ -25,22 +25,22 @@ of `arXiv:2108.06007v1`.
 
 - **Threshold definitions**: `iThreshold0`, `iThreshold0Pos`, `jThreshold0`, `one_le_jThreshold0`,
   `iThresholdAlpha`, `one_le_iThresholdAlpha`, `iThresholdAlpha_le_iThreshold0Pos`.
-- **Lemma 3 (`\label{lemma:i0}`, Eqs. (21)–(22))**: `dpPolicy3Ext_ne_retransmit_of_ge`,
+- **Lemma 3 (Eqs. (24)–(25))**: `dpPolicy3Ext_ne_retransmit_of_ge`,
   `dpPolicy3Ext_eq_succ_of_ge`, `dpVal3Ext_eq_succ_of_ge`.
-- **Lemma 4 (`\label{lemma:j0}`, Eqs. (23)–(24))**: `exists_dpThreshold_of_ge_j0`,
+- **Lemma 4 (Eqs. (26)–(27))**: `exists_dpThreshold_of_ge_j0`,
   `dpVal3Ext_sub_of_ge_j0`.
-- **Corollary 1 (`\label{coro:i0j0}`, Eqs. (25)–(28))**:
+- **Corollary 1 (Eqs. (28)–(31))**:
   `optDiscPolicy3Ext_ne_retransmit_of_ge`, `optDiscPolicy3Ext_eq_succ_of_ge`,
   `optDiscVal3Ext_eq_succ_of_ge`, `optDiscPolicy3Ext_threshold_of_ge_j0`,
   `optDiscVal3Ext_sub_of_ge_j0`.
-- **Concavity and Lemma 5 (`\label{lemma:LD}`, Eqs. (30)–(31), (38)–(39))**:
+- **Concavity and Lemma 5 (Eqs. (35)–(36), (45)–(46))**:
   `dpVal3Ext_concave_j`, `optDiscVal3Ext_concave_j`, `horizDiff`, `diagDiff`,
   `diagDiff_antitone`, `horizDiff_eq_succ_of_ge_j0`, `horizDiff_lt_diagDiff_of_ge_j0`.
 
 ## Source correspondence
 
 Anchored to `AgeVSenergy.tex` (`arXiv:2108.06007v1`, Section IV
-`\label{sec:threshold}` and Appendices E–G).
+and Appendices E–G).
 
 ## Formalization Notes
 
@@ -57,55 +57,52 @@ open MeasureTheory ProbabilityTheory
 
 /-- Critical AoIT threshold `i₀ = ⌈ω E_s / (α (1 - p))⌉` above which retransmission is
 dominated by sense-and-transmit. -/
+@[expose]
 noncomputable def iThreshold0 (params : StatusUpdateParams) (α : ℝ) : ℕ :=
   Nat.ceil (params.ω * params.eS / (α * (1 - params.p)))
 
 theorem iThreshold0_def (params : StatusUpdateParams) (α : ℝ) :
-    iThreshold0 params α = Nat.ceil (params.ω * params.eS / (α * (1 - params.p))) := by
-  unfold iThreshold0; rfl
+    iThreshold0 params α = Nat.ceil (params.ω * params.eS / (α * (1 - params.p))) := rfl
 
 @[simp]
 theorem iThreshold0_apply (params : StatusUpdateParams) (α : ℝ) :
-    iThreshold0 params α = Nat.ceil (params.ω * params.eS / (α * (1 - params.p))) := by
-  unfold iThreshold0; rfl
+    iThreshold0 params α = Nat.ceil (params.ω * params.eS / (α * (1 - params.p))) := rfl
 
 /-- Positive AoIT threshold `max 1 i₀` ensuring validity on the state space `i ≥ 1`. -/
+@[expose]
 noncomputable def iThreshold0Pos (params : StatusUpdateParams) (α : ℝ) : ℕ :=
   max 1 (iThreshold0 params α)
 
 theorem iThreshold0Pos_def (params : StatusUpdateParams) (α : ℝ) :
-    iThreshold0Pos params α = max 1 (iThreshold0 params α) := by
-  unfold iThreshold0Pos; rfl
+    iThreshold0Pos params α = max 1 (iThreshold0 params α) := rfl
 
 @[simp]
 theorem iThreshold0Pos_apply (params : StatusUpdateParams) (α : ℝ) :
     iThreshold0Pos params α =
-      max 1 (Nat.ceil (params.ω * params.eS / (α * (1 - params.p)))) := by
-  unfold iThreshold0Pos iThreshold0; rfl
+      max 1 (Nat.ceil (params.ω * params.eS / (α * (1 - params.p)))) := rfl
 
 theorem one_le_iThreshold0Pos (params : StatusUpdateParams) (α : ℝ) :
     1 ≤ iThreshold0Pos params α := by
-  rw [iThreshold0Pos_def]; exact le_max_left 1 _
+  rw [iThreshold0Pos_def params α]; exact le_max_left 1 _
 
 theorem iThreshold0_le_iThreshold0Pos (params : StatusUpdateParams) (α : ℝ) :
     iThreshold0 params α ≤ iThreshold0Pos params α := by
-  rw [iThreshold0Pos_def]; exact le_max_right 1 _
+  rw [iThreshold0Pos_def params α]; exact le_max_right 1 _
 
 /-- Critical AoIR threshold `j₀ = ⌈(ω E_t + ω E_s) / (α (1 - p))⌉` above which sleeping is
 dominated by sense-and-transmit. -/
+@[expose]
 noncomputable def jThreshold0 (params : StatusUpdateParams) (α : ℝ) : ℕ :=
   Nat.ceil ((params.ω * params.eT + params.ω * params.eS) / (α * (1 - params.p)))
 
 theorem jThreshold0_def (params : StatusUpdateParams) (α : ℝ) :
     jThreshold0 params α =
-      Nat.ceil ((params.ω * params.eT + params.ω * params.eS) / (α * (1 - params.p))) := by
-  unfold jThreshold0; rfl
+      Nat.ceil ((params.ω * params.eT + params.ω * params.eS) / (α * (1 - params.p))) := rfl
 
 @[simp]
 theorem jThreshold0_apply (params : StatusUpdateParams) (α : ℝ) :
     jThreshold0 params α =
-      Nat.ceil ((params.ω * params.eT + params.ω * params.eS) / (α * (1 - params.p))) := by
-  unfold jThreshold0; rfl
+      Nat.ceil ((params.ω * params.eT + params.ω * params.eS) / (α * (1 - params.p))) := rfl
 
 /-- For `0 < α`, the AoIR threshold `j₀` is at least `1`. -/
 theorem one_le_jThreshold0 (params : StatusUpdateParams) {α : ℝ} (hα0 : 0 < α) :
@@ -282,7 +279,7 @@ private lemma dpVal3Ext_mono_j_one (params : StatusUpdateParams) {α : ℝ} (hα
     ∀ a b, 1 ≤ dpVal3Ext params α n a (b + 1) - dpVal3Ext params α n a b :=
   fun a b ↦ dpVal3Ext_mono_j params hα0 hn a b
 
-/-! ### Lemma 3 (`\label{lemma:i0}`, Eqs. (21)–(22)) -/
+/-! ### Lemma 3 (Eqs. (24)–(25)) -/
 
 private lemma dp_lemma_i0_aux (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (m : ℕ) :
@@ -328,7 +325,7 @@ private lemma dp_lemma_i0_aux (params : StatusUpdateParams) {α : ℝ}
     | senseTransmit => simp [qVal3Ext_senseTransmit]
 
 /-- Under `i ≥ i₀` or `i ≥ j`, the finite-horizon 3-action greedy policy never selects
-`.retransmit` (`\label{lemma:i0}`, Eq. (21)). -/
+`.retransmit` (Lemma 3, Eq. (24)). -/
 theorem dpPolicy3Ext_ne_retransmit_of_ge (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (m i j : ℕ) (hi : 1 ≤ i) (hj : 1 ≤ j)
     (hge : iThreshold0 params α ≤ i ∨ j ≤ i) :
@@ -336,7 +333,7 @@ theorem dpPolicy3Ext_ne_retransmit_of_ge (params : StatusUpdateParams) {α : ℝ
   (dp_lemma_i0_aux params hα0 m).1 i j hi hj hge |>.1
 
 /-- Under `i ≥ i₀` or `i ≥ j`, the finite-horizon 3-action greedy policy is invariant under
-`i ↦ i + 1` (`\label{lemma:i0}`, Eq. (21)). -/
+`i ↦ i + 1` (Lemma 3, Eq. (24)). -/
 theorem dpPolicy3Ext_eq_succ_of_ge (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (m i j : ℕ) (hi : 1 ≤ i) (hj : 1 ≤ j)
     (hge : iThreshold0 params α ≤ i ∨ j ≤ i) :
@@ -344,14 +341,14 @@ theorem dpPolicy3Ext_eq_succ_of_ge (params : StatusUpdateParams) {α : ℝ}
   (dp_lemma_i0_aux params hα0 m).1 i j hi hj hge |>.2
 
 /-- Under `i ≥ i₀` or `i ≥ j`, the finite-horizon 3-action value function is invariant under
-`i ↦ i + 1` (`\label{lemma:i0}`, Eq. (22)). -/
+`i ↦ i + 1` (Lemma 3, Eq. (25)). -/
 theorem dpVal3Ext_eq_succ_of_ge (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (m i j : ℕ) (hi : 1 ≤ i) (hj : 1 ≤ j)
     (hge : iThreshold0 params α ≤ i ∨ j ≤ i) :
     dpVal3Ext params α (m + 1) i j = dpVal3Ext params α (m + 1) (i + 1) j :=
   (dp_lemma_i0_aux params hα0 m).2 i j hi hj hge
 
-/-! ### Lemma 4 (`\label{lemma:j0}`, Eqs. (23)–(24)) -/
+/-! ### Lemma 4 (Eqs. (26)–(27)) -/
 
 private lemma dpPolicy3Ext_ne_sleep_of_ge_j0 (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (m i : ℕ) {j : ℕ} (hj : jThreshold0 params α ≤ j) :
@@ -361,7 +358,7 @@ private lemma dpPolicy3Ext_ne_sleep_of_ge_j0 (params : StatusUpdateParams) {α :
       (dpVal3Ext_mono_i_le params hα0.le (m + 1))
       (dpVal3Ext_mono_j_one params hα0.le (Nat.succ_pos m)) i hj) (by simp)
 
-/-- Finite-horizon value-difference identity for `j ≥ j₀` (`\label{lemma:j0}`, Eq. (24)). -/
+/-- Finite-horizon value-difference identity for `j ≥ j₀` (Lemma 4, Eq. (27)). -/
 theorem dpVal3Ext_sub_of_ge_j0 (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (m j : ℕ) (hj : jThreshold0 params α ≤ j) :
     ∀ i : ℕ, 1 ≤ i →
@@ -404,7 +401,7 @@ theorem dpVal3Ext_sub_of_ge_j0 (params : StatusUpdateParams) {α : ℝ}
       rw [qVal3Ext_senseTransmit, qVal3Ext_senseTransmit, eq_add_of_sub_eq hsub_1]
       push_cast; field_simp; ring
 
-/-- Finite-horizon threshold structure for `j ≥ j₀` (`\label{lemma:j0}`, Eq. (23)). -/
+/-- Finite-horizon threshold structure for `j ≥ j₀` (Lemma 4, Eq. (26)). -/
 theorem exists_dpThreshold_of_ge_j0 (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (m j : ℕ) (hj : jThreshold0 params α ≤ j) :
     ∃ i_n : ℕ, 1 ≤ i_n ∧ i_n ≤ iThreshold0Pos params α ∧
@@ -432,7 +429,7 @@ theorem exists_dpThreshold_of_ge_j0 (params : StatusUpdateParams) {α : ℝ}
     qVal3Ext_threshold_of_mono params hα0 (dpVal3Ext_mono_i_le params hα0.le (m + 1))
       (dpVal3Ext_mono_j_one params hα0.le (Nat.succ_pos m)) hj (fun _ _ ↦ rfl) hne hi⟩
 
-/-! ### Corollary 1 (`\label{coro:i0j0}`, Eqs. (25)–(28)) -/
+/-! ### Corollary 1 (Eqs. (28)–(31)) -/
 
 private lemma optDiscVal3Ext_mono_i_le (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 ≤ α) (hα1 : α < 1) :
@@ -445,7 +442,7 @@ private lemma optDiscVal3Ext_mono_j_one (params : StatusUpdateParams) {α : ℝ}
   fun a b ↦ optDiscVal3Ext_mono_j params hα0 hα1 a b
 
 /-- Under `i ≥ i₀` or `i ≥ j`, the infinite-horizon 3-action optimal policy never selects
-`.retransmit` (`\label{coro:i0j0}`, Eq. (25)). -/
+`.retransmit` (Corollary 1, Eq. (28)). -/
 theorem optDiscPolicy3Ext_ne_retransmit_of_ge (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (i j : ℕ)
     (hge : iThreshold0 params α ≤ i ∨ j ≤ i) :
@@ -455,7 +452,7 @@ theorem optDiscPolicy3Ext_ne_retransmit_of_ge (params : StatusUpdateParams) {α 
     (optDiscVal3Ext_mono_i_le params hα0.le hα1) (optDiscVal3Ext_mono_j_one params hα0.le hα1) hge
 
 /-- Under `i ≥ i₀` or `i ≥ j`, the infinite-horizon 3-action value function is invariant under
-`i ↦ i + 1` (`\label{coro:i0j0}`, Eq. (26)). -/
+`i ↦ i + 1` (Corollary 1, Eq. (29)). -/
 theorem optDiscVal3Ext_eq_succ_of_ge (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (i j : ℕ) (hi : 1 ≤ i) (hj : 1 ≤ j)
     (hge : iThreshold0 params α ≤ i ∨ j ≤ i) :
@@ -467,7 +464,7 @@ theorem optDiscVal3Ext_eq_succ_of_ge (params : StatusUpdateParams) {α : ℝ}
     ((tendsto_dpVal3Ext params hα0.le hα1 (i + 1) j).comp (Filter.tendsto_add_atTop_nat 1))
 
 /-- Under `i ≥ i₀` or `i ≥ j`, the infinite-horizon 3-action optimal policy is invariant under
-`i ↦ i + 1` (`\label{coro:i0j0}`, Eq. (25)). -/
+`i ↦ i + 1` (Corollary 1, Eq. (28)). -/
 theorem optDiscPolicy3Ext_eq_succ_of_ge (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (i j : ℕ) (hi : 1 ≤ i) (hj : 1 ≤ j)
     (hge : iThreshold0 params α ≤ i ∨ j ≤ i) :
@@ -481,7 +478,7 @@ theorem optDiscPolicy3Ext_eq_succ_of_ge (params : StatusUpdateParams) {α : ℝ}
     (Nat.le_succ_of_le hi) (Nat.le_succ_of_le hj) (hge.imp Nat.le_succ_of_le Nat.succ_le_succ)
   simp only [qVal3Ext_sleep, qVal3Ext_senseTransmit]; rw [hv]
 
-/-- Infinite-horizon value-difference identity for `j ≥ j₀` (`\label{coro:i0j0}`, Eq. (28)). -/
+/-- Infinite-horizon value-difference identity for `j ≥ j₀` (Corollary 1, Eq. (31)). -/
 theorem optDiscVal3Ext_sub_of_ge_j0 (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (j : ℕ) (hj : jThreshold0 params α ≤ j)
     (i : ℕ) (hi : 1 ≤ i) :
@@ -498,7 +495,7 @@ theorem optDiscVal3Ext_sub_of_ge_j0 (params : StatusUpdateParams) {α : ℝ}
     simpa only [sub_zero] using (tendsto_const_nhds.sub hpow).div_const (1 - α * params.p)
   exact tendsto_nhds_unique hsub hrhs
 
-/-- Optimal discounted AoIT threshold `i_α` (`\label{coro:i0j0}`, Eq. (27)), defined as the
+/-- Optimal discounted AoIT threshold `i_α` (Corollary 1, Eq. (30)), defined as the
 smallest `i ≥ 1` at which `senseTransmit` beats or ties `retransmit` at `j = j₀`. -/
 noncomputable def iThresholdAlpha (params : StatusUpdateParams) (α : ℝ) : ℕ :=
   max 1 (sInf {i : ℕ | 1 ≤ i ∧
@@ -583,7 +580,7 @@ private lemma opt_retransmit_sub_senseTransmit_eq_of_ge_j0 (params : StatusUpdat
       optDiscVal3Ext params α (i + 1) (k + 1) - optDiscVal3Ext params α 1 (k + 1))
     simp only [qVal3Ext_retransmit, qVal3Ext_senseTransmit] at ih ⊢; linarith
 
-/-- Infinite-horizon threshold structure for `j ≥ j₀` (`\label{coro:i0j0}`, Eq. (27)). -/
+/-- Infinite-horizon threshold structure for `j ≥ j₀` (Corollary 1, Eq. (30)). -/
 theorem optDiscPolicy3Ext_threshold_of_ge_j0 (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (j : ℕ) (hj : jThreshold0 params α ≤ j)
     (i : ℕ) (hi : 1 ≤ i) :
@@ -599,10 +596,10 @@ theorem optDiscPolicy3Ext_threshold_of_ge_j0 (params : StatusUpdateParams) {α :
     (optDiscVal3Ext_mono_j_one params hα0.le hα1) hj
     (fun _ hk ↦ opt_retransmit_sub_senseTransmit_eq_of_ge_j0 params hα0 hα1 hk hj) hne hi
 
-/-! ### Concavity and Lemma 5 (`\label{lemma:LD}`, Eqs. (30)–(31), (38)–(39)) -/
+/-! ### Concavity and Lemma 5 (Eqs. (35)–(36), (45)–(46)) -/
 
-/-- Discrete concavity of finite-horizon 3-action DP values in `j` (`\label{lemma:LD}`,
-Eq. (38)). -/
+/-- Discrete concavity of finite-horizon 3-action DP values in `j` (Proof of Lemma 5,
+Eq. (45)). -/
 theorem dpVal3Ext_concave_j (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 ≤ α) (n i j : ℕ) :
     dpVal3Ext params α n i (j + 2) - dpVal3Ext params α n i (j + 1) ≤
@@ -629,8 +626,8 @@ theorem dpVal3Ext_concave_j (params : StatusUpdateParams) {α : ℝ}
       have hm := mul_le_mul_of_nonneg_left (ih 1 (j + 1)) (mul_nonneg hα0 hp0)
       simp only [qVal3Ext_senseTransmit] at h2 h0 ⊢; push_cast at h2 h0 hm ⊢; linarith
 
-/-- Discrete concavity of infinite-horizon 3-action optimal values in `j` (`\label{lemma:LD}`,
-Eq. (39)). -/
+/-- Discrete concavity of infinite-horizon 3-action optimal values in `j` (Proof of Lemma 5,
+Eq. (46)). -/
 theorem optDiscVal3Ext_concave_j (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 ≤ α) (hα1 : α < 1) (i j : ℕ) :
     optDiscVal3Ext params α i (j + 2) - optDiscVal3Ext params α i (j + 1) ≤
@@ -642,35 +639,33 @@ theorem optDiscVal3Ext_concave_j (params : StatusUpdateParams) {α : ℝ}
     (Filter.Eventually.of_forall fun n ↦ dpVal3Ext_concave_j params hα0 n i j)
 
 /-- Horizontal first difference `L_α(i, j) = J_α(i + 1, j) - J_α(i, j)`. -/
+@[expose]
 noncomputable def horizDiff (params : StatusUpdateParams) (α : ℝ) (i j : ℕ) : ℝ :=
   optDiscVal3Ext params α (i + 1) j - optDiscVal3Ext params α i j
 
 theorem horizDiff_def (params : StatusUpdateParams) (α : ℝ) (i j : ℕ) :
-    horizDiff params α i j = optDiscVal3Ext params α (i + 1) j - optDiscVal3Ext params α i j := by
-  unfold horizDiff; rfl
+    horizDiff params α i j = optDiscVal3Ext params α (i + 1) j - optDiscVal3Ext params α i j := rfl
 
 @[simp]
 theorem horizDiff_apply (params : StatusUpdateParams) (α : ℝ) (i j : ℕ) :
-    horizDiff params α i j = optDiscVal3Ext params α (i + 1) j - optDiscVal3Ext params α i j := by
-  unfold horizDiff; rfl
+    horizDiff params α i j = optDiscVal3Ext params α (i + 1) j - optDiscVal3Ext params α i j := rfl
 
 /-- Diagonal first difference `D_α(i) = J_α(i + 1, i + 1) - J_α(i, i)`. -/
+@[expose]
 noncomputable def diagDiff (params : StatusUpdateParams) (α : ℝ) (i : ℕ) : ℝ :=
   optDiscVal3Ext params α (i + 1) (i + 1) - optDiscVal3Ext params α i i
 
 theorem diagDiff_def (params : StatusUpdateParams) (α : ℝ) (i : ℕ) :
     diagDiff params α i =
-      optDiscVal3Ext params α (i + 1) (i + 1) - optDiscVal3Ext params α i i := by
-  unfold diagDiff; rfl
+      optDiscVal3Ext params α (i + 1) (i + 1) - optDiscVal3Ext params α i i := rfl
 
 @[simp]
 theorem diagDiff_apply (params : StatusUpdateParams) (α : ℝ) (i : ℕ) :
     diagDiff params α i =
-      optDiscVal3Ext params α (i + 1) (i + 1) - optDiscVal3Ext params α i i := by
-  unfold diagDiff; rfl
+      optDiscVal3Ext params α (i + 1) (i + 1) - optDiscVal3Ext params α i i := rfl
 
-/-- Diagonal differences are nonincreasing: `D_α(i + 1) ≤ D_α(i)` (`\label{lemma:LD}`,
-Eq. (30)). -/
+/-- Diagonal differences are nonincreasing: `D_α(i + 1) ≤ D_α(i)` (Lemma 5,
+Eq. (35)). -/
 theorem diagDiff_antitone (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (i : ℕ) (hi : 1 ≤ i) :
     diagDiff params α (i + 1) ≤ diagDiff params α i := by
@@ -683,7 +678,7 @@ theorem diagDiff_antitone (params : StatusUpdateParams) {α : ℝ}
   have hconc := optDiscVal3Ext_concave_j params hα0.le hα1 (i + 2) i
   linarith
 
-/-- For `j ≥ j₀`, horizontal differences are constant in `j` (`\label{lemma:LD}`, Eq. (31)). -/
+/-- For `j ≥ j₀`, horizontal differences are constant in `j` (Lemma 5, Eq. (36)). -/
 theorem horizDiff_eq_succ_of_ge_j0 (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (i j : ℕ) (hi : 1 ≤ i) (hj : jThreshold0 params α ≤ j) :
     horizDiff params α i j = horizDiff params α i (j + 1) := by
@@ -693,7 +688,7 @@ theorem horizDiff_eq_succ_of_ge_j0 (params : StatusUpdateParams) {α : ℝ}
   linarith
 
 /-- For `j ≥ j₀`, horizontal differences are strictly bounded by diagonal differences:
-`L_α(i, j) < D_α(i)` (`\label{lemma:LD}`, Eq. (31)). -/
+`L_α(i, j) < D_α(i)` (Lemma 5, Eq. (36)). -/
 theorem horizDiff_lt_diagDiff_of_ge_j0 (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (i j : ℕ) (hi : 1 ≤ i) (hj : jThreshold0 params α ≤ j) :
     horizDiff params α i j < diagDiff params α i := by

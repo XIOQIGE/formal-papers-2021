@@ -18,9 +18,9 @@ import TauCeti.Geometry.Convex.Cone.Basic
 # Bier Fans, Braid Refinement, and Radial Coincidence
 
 Section 1 of `arXiv:2108.00618v1` (`bier_fans-3.tex`), formalizing
-the Bier fan `Fan(K)` (``), braid refinement (`braidFan_refines_bierFan`), ray
+the Bier fan `Fan(K)` (Theorem 1), braid refinement (`braidFan_refines_bierFan`), ray
 generators, sharp faithfulness (`bierFan_injective` / `exists_ne_bierFan_eq_two`), and radial
-coincidence (``).
+coincidence (Proposition 3).
 
 ## Main declarations
 
@@ -43,16 +43,16 @@ coincidence (``).
 ## Source correspondence
 
 Source file: `bier_fans-3.tex` (`arXiv:2108.00618v1`).
-- ``: `bierFan`, `isComplete_bierFan`, `isSimplicial_bierFan`,
+- Theorem 1 (`bier_fans-3.tex:181-211`): `bierFan`, `isComplete_bierFan`, `isSimplicial_bierFan`,
   `braidFan_refines_bierFan`, `bierFanFaceOrderIso`, `bierFan_injective`,
   `exists_ne_bierFan_eq_two`.
-- ``: `radialSimplexCone`, `negRadialBierCones`,
+- Proposition 3 (`bier_fans-3.tex:255-280`): `radialSimplexCone`, `negRadialBierCones`,
   `bierFan_cones_eq_negRadialBierCones`, `bierCone_eq_hull_oppFacetBarycenter`,
   `hasRayGenerators_bierFan_oppFacetBarycenter`, `neg_bierFan_cones_eq_posRadialBierCones`.
 
 ## Formalization Notes
 
-- Faithfulness in Theorem 1 (``, `bier_fans-3.tex:187,191`) fails for `n = 2`
+- Faithfulness in Theorem 1 (`bier_fans-3.tex:187,191`) fails for `n = 2`
   (`exists_ne_bierFan_eq_two`) and holds sharply for all `n ≠ 2` (`bierFan_injective`).
 -/
 
@@ -63,7 +63,7 @@ namespace Papers.arxiv_2108_00618
 open Finset Function Set Sum
 open scoped Pointwise
 
-/-! ### 1. The Bier fan `Fan(K)` and Theorem 1 (``) -/
+/-! ### 1. The Bier fan `Fan(K)` and Theorem 1 (`bier_fans-3.tex:181-211`) -/
 
 section BierFan
 
@@ -88,7 +88,7 @@ theorem mem_braidPermCone_sort (x : ConvexBody.zeroSumSubspace n) :
     x ∈ braidPermCone (Tuple.sort x.1) :=
   mem_braidPermCone_iff.mpr (Tuple.monotone_sort x.1)
 
-/-- **Theorem 1** (``): the canonical Bier fan `Fan(K)` in
+/-- **Theorem 1** (`bier_fans-3.tex:181-188`): the canonical Bier fan `Fan(K)` in
 `ConvexBody.zeroSumSubspace n`, whose cones are `bierCone τ` as `τ` ranges over
 `BierExtendedFace K`. -/
 noncomputable def bierFan (hK : IsProperComplex K) :
@@ -120,7 +120,7 @@ theorem isComplete_bierFan (hK : IsProperComplex K) : (bierFan hK).IsComplete :=
 theorem isSimplicial_bierFan (hK : IsProperComplex K) : (bierFan hK).IsSimplicial := by
   rw [Convex.PolyhedralFan.isSimplicial_iff]; rintro _ ⟨τ, rfl⟩; exact isSimplicial_bierCone hK τ
 
-/-- `braidFan n` refines `bierFan hK` (``). -/
+/-- `braidFan n` refines `bierFan hK` (`bier_fans-3.tex:195-211`). -/
 theorem braidFan_refines_bierFan (hK : IsProperComplex K) :
     (braidFan n).Refines (bierFan hK) := by
   classical
@@ -164,6 +164,26 @@ noncomputable def bierFanFaceOrderIso (hK : IsProperComplex K) :
   map_rel_iff' {σ₁ σ₂} := by
     change σ₁.2.choose ≤ σ₂.2.choose ↔ σ₁.1 ≤ σ₂.1
     rw [← bierCone_le_bierCone_iff hK, σ₁.2.choose_spec, σ₂.2.choose_spec]
+
+/-- Characterization of `bierFanFaceOrderIso` via `bierCone`. -/
+@[simp] theorem bierCone_bierFanFaceOrderIso (hK : IsProperComplex K)
+    (σ : {σ : PointedCone ℝ (ConvexBody.zeroSumSubspace n) // σ ∈ (bierFan hK).cones}) :
+    bierCone (bierFanFaceOrderIso hK σ) = σ.1 :=
+  σ.2.choose_spec
+
+/-- Inverse of `bierFanFaceOrderIso`. -/
+@[simp] theorem bierFanFaceOrderIso_symm_apply (hK : IsProperComplex K)
+    (τ : BierExtendedFace K) :
+    ((bierFanFaceOrderIso hK).symm τ).1 = bierCone τ := by
+  rfl
+
+/-- Characterization of `bierFanFaceOrderIso` equality via `bierCone`. -/
+theorem bierFanFaceOrderIso_eq_iff (hK : IsProperComplex K)
+    (σ : {σ : PointedCone ℝ (ConvexBody.zeroSumSubspace n) // σ ∈ (bierFan hK).cones})
+    (τ : BierExtendedFace K) :
+    bierFanFaceOrderIso hK σ = τ ↔ σ.1 = bierCone τ :=
+  ⟨fun h ↦ h ▸ (bierCone_bierFanFaceOrderIso hK σ).symm,
+   fun h ↦ (bierCone_inj hK).mp ((bierCone_bierFanFaceOrderIso hK σ).trans h)⟩
 
 private lemma stdCircuit_mem_bierCone_imp' (hK : IsProperComplex K) (τ : BierExtendedFace K)
     (s : Bool) {k : Fin n}
@@ -530,7 +550,7 @@ theorem hasRayGenerators_neg_bierFan (hK : IsProperComplex K) :
 
 end BierFan
 
-/-! ### 2. Coincidence with the radial fan (Proposition 3, ``) -/
+/-! ### 2. Coincidence with the radial fan (Proposition 3, `bier_fans-3.tex:255-280`) -/
 
 section PropCoincidence
 
@@ -570,7 +590,7 @@ private lemma radialSimplexCone_neg_eq {n : ℕ} (S T : Finset (Fin n)) :
   have hneg : (-(-stdCircuit : Fin n → ConvexBody.zeroSumSubspace n)) = stdCircuit := neg_neg _
   rw [hneg]; rfl
 
-/-- **Proposition 3** (``): `(bierFan hK).cones = negRadialBierCones K`. -/
+/-- **Proposition 3** (`bier_fans-3.tex:255-263`): `(bierFan hK).cones = negRadialBierCones K`. -/
 theorem bierFan_cones_eq_negRadialBierCones {n : ℕ} {K : PreAbstractSimplicialComplex (Fin n)}
     (hK : IsProperComplex K) : (bierFan hK).cones = negRadialBierCones K := by
   ext C; rw [mem_bierFan_cones, negRadialBierCones_def]; constructor

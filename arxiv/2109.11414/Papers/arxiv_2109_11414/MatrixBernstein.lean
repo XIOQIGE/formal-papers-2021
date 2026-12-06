@@ -68,7 +68,7 @@ concentration helpers for `arXiv:2109.11414v3`:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -676,6 +676,7 @@ section Assumptions
 /-- Standing statistical model for the sensing vectors `B j : Ω → EuclideanSpace ℂ (Fin s)`:
 independent and identically distributed, a.e. measurable, isotropic (`𝔼[b_j b_jᴴ] = I_s`), and
 entrywise bounded (`|b_j[ℓ]|^2 ≤ μ₀` a.s.). -/
+@[expose, nolint defsWithUnderscore]
 def IsIsotropicBoundedSensing {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (s n : ℕ)
     (B : Fin n → Ω → EuclideanSpace ℂ (Fin s)) (μ₀ : ℝ) : Prop :=
   iIndepFun B μ ∧ (∀ j, AEMeasurable (B j) μ) ∧ (∀ i j, IdentDistrib (B i) (B j) μ μ) ∧
@@ -773,6 +774,7 @@ theorem one_le_mu0_of_isIsotropicBoundedSensing {Ω : Type*} [MeasurableSpace Ω
 /-- Incoherence condition for the rank-`r` compact singular value decomposition of `hankelLift X`:
 each `s × r` block row `blockRow U i` has squared Frobenius norm at most `μ₁ * r / n`, and each
 row of `V` has squared `ℓ²` norm at most `μ₁ * r / n`. -/
+@[expose, nolint defsWithUnderscore]
 def IsHankelIncoherent (s n n₁ n₂ r : ℕ) (hn : n₁ + n₂ = n + 1)
     (X : Matrix (Fin s) (Fin n) ℂ) (μ₁ : ℝ) : Prop :=
   0 < μ₁ ∧ ∃ U V σ, IsCompactSVD (hankelLift s n n₁ n₂ hn X) r U V σ ∧

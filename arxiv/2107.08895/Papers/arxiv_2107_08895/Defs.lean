@@ -162,6 +162,21 @@ theorem ElasticDomain.exists_korn_clamped :
       cK * ‖u‖ ^ 2 ≤ ‖TauCeti.PDE.sobolevSymmStrainL (u : TauCeti.PDE.SobolevH1Vec D.dom)‖ ^ 2 :=
   TauCeti.PDE.korn_first_clamped_inequality D.hd D.hLip D.hconn D.hDirMeas D.hDirSub D.hDirPos
 
+/-- Canonical clamped Korn constant `c_K > 0` depending only on `D : ElasticDomain d`. -/
+def ElasticDomain.kornConst : ℝ :=
+  D.exists_korn_clamped.choose
+
+theorem ElasticDomain.kornConst_def :
+    D.kornConst = D.exists_korn_clamped.choose := by rfl
+
+theorem ElasticDomain.kornConst_pos : 0 < D.kornConst :=
+  D.exists_korn_clamped.choose_spec.1
+
+theorem ElasticDomain.korn_clamped (u : D.TestSpace) :
+    D.kornConst * ‖u‖ ^ 2 ≤
+      ‖TauCeti.PDE.sobolevSymmStrainL (u : TauCeti.PDE.SobolevH1Vec D.dom)‖ ^ 2 :=
+  D.exists_korn_clamped.choose_spec.2 u
+
 end DomainAPI
 
 /-! ### 2. Non-Degenerate Hooke Elasticity Tensors and `L²` Strain Forms -/

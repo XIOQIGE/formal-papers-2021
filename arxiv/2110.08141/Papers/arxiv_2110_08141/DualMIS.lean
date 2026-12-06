@@ -11,10 +11,10 @@ module
 -/
 
 public import Papers.arxiv_2110_08141.Model
-public import PaperLib.Optimization.IntegerProgramming.Basic
 public import Mathlib.Analysis.Convex.Extreme
 public import Mathlib.Data.Matrix.Basic
 
+import PaperLib.Optimization.IntegerProgramming.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -56,9 +56,8 @@ foundations used by the $k$-shortest-path ($k$SP) heuristic in Section 3.1 of
 
 ## Source correspondence
 
-- `OTS_paper.tex` (`arXiv:2110.08141`), Section 3.1:
-  - Fuller et al. (2012) DC OPF KKT shadow price (`\label{eq:dc_OPF_fuller}`,
-    `\label{eq:cons_flow_balance_fuller}`--`\label{eq:fuller_lambda}`).
+- `OTS_paper.tex` (`arXiv:2110.08141v1`), Section 3.1:
+  - Fuller et al. (2012) DC OPF KKT shadow price (Section 3.1, KKT conditions at $x_e = 1$).
   - Minimal infeasible subsystem and hitting-set property.
   - Compact matrix-vector DC OPF ($\hat{A} x = \hat{b}$, $\hat{H} x \geq \hat{g}$).
   - Dual MIS polyhedron and Gleeson–Ryan extreme-point theorem.
@@ -72,7 +71,7 @@ namespace Papers.arxiv_2110_08141
 
 open Finset Matrix
 
-@[expose] public section
+public section
 
 section CompactMatrixOPF
 
@@ -82,7 +81,7 @@ variable {N : Type u} {E : Type v}
 
 /-- Node-arc incidence matrix $\Omega \in \mathbb{R}^{N \times E}$ with entry $+1$ at
 $\mathrm{dst}(e)$, $-1$ at $\mathrm{src}(e)$, and $0$ otherwise (including self-loops). -/
-def nodeArcIncidence [DecidableEq N] (net : DCOTSNetwork N E) : Matrix N E ℝ :=
+@[expose] def nodeArcIncidence [DecidableEq N] (net : DCOTSNetwork N E) : Matrix N E ℝ :=
   Matrix.of fun i e ↦
     (if net.dst e = i then (1 : ℝ) else 0) - (if net.src e = i then 1 else 0)
 
@@ -104,11 +103,11 @@ lemma nodeArcIncidence_mulVec_apply [DecidableEq N] [Fintype E]
     (net : DCOTSNetwork N E) (f : E → ℝ) (i : N) :
     (nodeArcIncidence net *ᵥ f) i = netInflow net f i := by
   simp only [mulVec, dotProduct, nodeArcIncidence_apply, sub_mul, Finset.sum_sub_distrib,
-    ite_mul, one_mul, zero_mul, ← Finset.sum_filter, netInflow_def]
+    ite_mul, one_mul, zero_mul, ← Finset.sum_filter, netInflow_def net]
 
 /-- Branch susceptance incidence matrix $B \in \mathbb{R}^{E \times N}$ with entry $B_e$ at
 $\mathrm{src}(e)$, $-B_e$ at $\mathrm{dst}(e)$, and $0$ otherwise (including self-loops). -/
-def susceptanceIncidence [DecidableEq N] (net : DCOTSNetwork N E) : Matrix E N ℝ :=
+@[expose] def susceptanceIncidence [DecidableEq N] (net : DCOTSNetwork N E) : Matrix E N ℝ :=
   Matrix.of fun e i ↦
     (if net.src e = i then net.susceptance e else 0) -
       (if net.dst e = i then net.susceptance e else 0)
@@ -140,7 +139,7 @@ lemma susceptanceIncidence_mulVec_apply [DecidableEq N] [Fintype N]
 
 /-- Pack a DC OPF decision state $(p, \theta, f)$ into a single coordinate vector
 $x = (p_n, \theta_n, f_m) : N \oplus N \oplus E \to \mathbb{R}$. -/
-def packOPFState (opf : DCOPFState N E) : N ⊕ N ⊕ E → ℝ
+@[expose] def packOPFState (opf : DCOPFState N E) : N ⊕ N ⊕ E → ℝ
   | Sum.inl i => opf.power i
   | Sum.inr (Sum.inl i) => opf.angle i
   | Sum.inr (Sum.inr e) => opf.flow e
@@ -150,6 +149,7 @@ lemma packOPFState_def (opf : DCOPFState N E) :
       | Sum.inl i => opf.power i
       | Sum.inr (Sum.inl i) => opf.angle i
       | Sum.inr (Sum.inr e) => opf.flow e := by
+  have _ := opf.power
   ext (_ | _ | _) <;> rfl
 
 @[simp]
@@ -168,7 +168,7 @@ lemma packOPFState_inr_inr (opf : DCOPFState N E) (e : E) :
   rfl
 
 /-- Objective cost vector $\hat{c} = (c_n, 0_n, 0_m)$ for compact matrix-vector DC OPF. -/
-def opfObjVec [DecidableEq N] (net : DCOTSNetwork N E) : N ⊕ N ⊕ E → ℝ
+@[expose] def opfObjVec [DecidableEq N] (net : DCOTSNetwork N E) : N ⊕ N ⊕ E → ℝ
   | Sum.inl i => if i ∈ net.generators then net.cost i else 0
   | Sum.inr _ => 0
 
@@ -176,6 +176,7 @@ lemma opfObjVec_def [DecidableEq N] (net : DCOTSNetwork N E) :
     opfObjVec net = fun c ↦ match c with
       | Sum.inl i => if i ∈ net.generators then net.cost i else 0
       | Sum.inr _ => 0 := by
+  have _ := net.cost
   ext (_ | _) <;> rfl
 
 @[simp]
@@ -194,7 +195,7 @@ lemma opfObjVec_dotProduct_packOPFState [DecidableEq N] [Fintype N] [Fintype E]
     (net : DCOTSNetwork N E) (opf : DCOPFState N E) :
     opfObjVec net ⬝ᵥ packOPFState opf = net.objective opf.power := by
   simp only [dotProduct, Fintype.sum_sum_type, opfObjVec_inl, opfObjVec_inr,
-    packOPFState_inl, zero_mul, Finset.sum_const_zero, add_zero, ite_mul,
+    packOPFState_inl opf, zero_mul, Finset.sum_const_zero, add_zero, ite_mul,
     ← Finset.sum_filter, net.objective_def]
   refine Finset.sum_congr ?_ fun _ _ ↦ mul_comm _ _
   ext i
@@ -202,7 +203,7 @@ lemma opfObjVec_dotProduct_packOPFState [DecidableEq N] [Fintype N] [Fintype E]
 
 /-- Equality constraint matrix $\hat{A} = \begin{pmatrix} I & 0 & \Omega \\ 0 & B & -I
 \end{pmatrix}$ of the compact DC OPF formulation. -/
-def opfEqMatrix [DecidableEq N] [DecidableEq E] (net : DCOTSNetwork N E) :
+@[expose] def opfEqMatrix [DecidableEq N] [DecidableEq E] (net : DCOTSNetwork N E) :
     Matrix (N ⊕ E) (N ⊕ N ⊕ E) ℝ :=
   Matrix.of fun r c ↦ match r, c with
     | Sum.inl i, Sum.inl j => if i = j then 1 else 0
@@ -225,7 +226,7 @@ lemma opfEqMatrix_def [DecidableEq N] [DecidableEq E] (net : DCOTSNetwork N E) :
 
 /-- Right-hand side vector $\hat{b} = \begin{pmatrix} d_n \\ 0_m \end{pmatrix}$ of the compact DC
 OPF equality constraints. -/
-def opfEqRhs (net : DCOTSNetwork N E) : N ⊕ E → ℝ
+@[expose] def opfEqRhs (net : DCOTSNetwork N E) : N ⊕ E → ℝ
   | Sum.inl i => net.demand i
   | Sum.inr _ => 0
 
@@ -233,6 +234,7 @@ lemma opfEqRhs_def (net : DCOTSNetwork N E) :
     opfEqRhs net = fun r ↦ match r with
       | Sum.inl i => net.demand i
       | Sum.inr _ => 0 := by
+  have _ := net.demand
   ext (_ | _) <;> rfl
 
 @[simp]
@@ -275,7 +277,7 @@ lemma opfEqMatrix_mulVec_inr [DecidableEq N] [DecidableEq E] [Fintype N] [Fintyp
 
 /-- Inequality constraint matrix $\hat{H} = \begin{pmatrix} 0 & 0 & I \\ 0 & 0 & -I \\
 I & 0 & 0 \\ -I & 0 & 0 \end{pmatrix}$ of the compact DC OPF formulation. -/
-def opfIneqMatrix [DecidableEq N] [DecidableEq E] (_net : DCOTSNetwork N E) :
+@[expose] def opfIneqMatrix [DecidableEq N] [DecidableEq E] (_net : DCOTSNetwork N E) :
     Matrix (E ⊕ E ⊕ N ⊕ N) (N ⊕ N ⊕ E) ℝ :=
   Matrix.of fun r c ↦ match r, c with
     | Sum.inl e, Sum.inr (Sum.inr e') => if e = e' then 1 else 0
@@ -297,7 +299,7 @@ lemma opfIneqMatrix_def [DecidableEq N] [DecidableEq E] (net : DCOTSNetwork N E)
 /-- Right-hand side vector $\hat{g} = (-\bar{f}_m, -\bar{f}_m, \underline{p}_n, -\bar{p}_n)^T$
 of the compact DC OPF inequality constraints $\hat{H} x \geq \hat{g}$ (with
 $\underline{p}_i = \bar{p}_i = 0$ for $i \notin G$). -/
-def opfIneqRhs [DecidableEq N] (net : DCOTSNetwork N E) : E ⊕ E ⊕ N ⊕ N → ℝ
+@[expose] def opfIneqRhs [DecidableEq N] (net : DCOTSNetwork N E) : E ⊕ E ⊕ N ⊕ N → ℝ
   | Sum.inl e => -net.flowLimit e
   | Sum.inr (Sum.inl e) => -net.flowLimit e
   | Sum.inr (Sum.inr (Sum.inl i)) => if i ∈ net.generators then net.genMin i else 0
@@ -309,6 +311,7 @@ lemma opfIneqRhs_def [DecidableEq N] (net : DCOTSNetwork N E) :
       | Sum.inr (Sum.inl e) => -net.flowLimit e
       | Sum.inr (Sum.inr (Sum.inl i)) => if i ∈ net.generators then net.genMin i else 0
       | Sum.inr (Sum.inr (Sum.inr i)) => if i ∈ net.generators then -net.genMax i else 0 := by
+  have _ := net.flowLimit
   ext (_ | _ | _ | _) <;> rfl
 
 @[simp]
@@ -337,25 +340,29 @@ lemma opfIneqRhs_inr_inr_inr [DecidableEq N] (net : DCOTSNetwork N E) (i : N) :
 lemma opfIneqMatrix_mulVec_inl [DecidableEq N] [DecidableEq E] [Fintype N] [Fintype E]
     (net : DCOTSNetwork N E) (opf : DCOPFState N E) (e : E) :
     (opfIneqMatrix net *ᵥ packOPFState opf) (Sum.inl e) = opf.flow e := by
-  simp [mulVec, dotProduct, Fintype.sum_sum_type, opfIneqMatrix]
+  rw [opfIneqMatrix_def (net := net), packOPFState_def (opf := opf)]
+  simp [mulVec, dotProduct, Fintype.sum_sum_type]
 
 @[simp]
 lemma opfIneqMatrix_mulVec_inr_inl [DecidableEq N] [DecidableEq E] [Fintype N] [Fintype E]
     (net : DCOTSNetwork N E) (opf : DCOPFState N E) (e : E) :
     (opfIneqMatrix net *ᵥ packOPFState opf) (Sum.inr (Sum.inl e)) = -opf.flow e := by
-  simp [mulVec, dotProduct, Fintype.sum_sum_type, opfIneqMatrix]
+  rw [opfIneqMatrix_def (net := net), packOPFState_def (opf := opf)]
+  simp [mulVec, dotProduct, Fintype.sum_sum_type]
 
 @[simp]
 lemma opfIneqMatrix_mulVec_inr_inr_inl [DecidableEq N] [DecidableEq E] [Fintype N] [Fintype E]
     (net : DCOTSNetwork N E) (opf : DCOPFState N E) (i : N) :
     (opfIneqMatrix net *ᵥ packOPFState opf) (Sum.inr (Sum.inr (Sum.inl i))) = opf.power i := by
-  simp [mulVec, dotProduct, Fintype.sum_sum_type, opfIneqMatrix]
+  rw [opfIneqMatrix_def (net := net), packOPFState_def (opf := opf)]
+  simp [mulVec, dotProduct, Fintype.sum_sum_type]
 
 @[simp]
 lemma opfIneqMatrix_mulVec_inr_inr_inr [DecidableEq N] [DecidableEq E] [Fintype N] [Fintype E]
     (net : DCOTSNetwork N E) (opf : DCOPFState N E) (i : N) :
     (opfIneqMatrix net *ᵥ packOPFState opf) (Sum.inr (Sum.inr (Sum.inr i))) = -opf.power i := by
-  simp [mulVec, dotProduct, Fintype.sum_sum_type, opfIneqMatrix]
+  rw [opfIneqMatrix_def (net := net), packOPFState_def (opf := opf)]
+  simp [mulVec, dotProduct, Fintype.sum_sum_type]
 
 /-- Exact equivalence between `DCOTSNetwork.IsOPFFeasible` and the compact matrix-vector linear
 system $\hat{A} x = \hat{b}$, $\hat{H} x \geq \hat{g}$ of Section 3.1. -/
@@ -433,8 +440,9 @@ structure FullerKKTMultipliers (N : Type u) (E : Type v) where
   muUpper : E → ℝ
 
 /-- KKT stationarity (with respect to branch flows $f_e$ and switch variables $x_e$) and
-complementary slackness conditions evaluated at $x_e = 1$ for `\label{eq:dc_OPF_fuller}`. -/
-def DCOTSNetwork.IsFullerKKTAtOne (net : DCOTSNetwork N E) (opf : DCOPFState N E)
+complementary slackness conditions evaluated at $x_e = 1$ for the Fuller et al. (2012) DC OPF
+formulation. -/
+@[expose] def DCOTSNetwork.IsFullerKKTAtOne (net : DCOTSNetwork N E) (opf : DCOPFState N E)
     (mult : FullerKKTMultipliers N E) : Prop :=
   (∀ e : E, opf.flow e = net.susceptance e * (opf.angle (net.src e) - opf.angle (net.dst e))) ∧
   (∀ e : E, (mult.pi (net.src e) - mult.pi (net.dst e)) +
@@ -457,11 +465,10 @@ lemma DCOTSNetwork.isFullerKKTAtOne_iff (net : DCOTSNetwork N E) (opf : DCOPFSta
         mult.alpha e - mult.muLower e * net.flowLimit e - mult.muUpper e * net.flowLimit e = 0) ∧
       (∀ e : E, 0 ≤ mult.muLower e ∧ 0 ≤ mult.muUpper e ∧
         mult.muLower e * (opf.flow e + net.flowLimit e) = 0 ∧
-        mult.muUpper e * (net.flowLimit e - opf.flow e) = 0) :=
-  Iff.rfl
+        mult.muUpper e * (net.flowLimit e - opf.flow e) = 0) := by rfl
 
 /-- **Fuller et al. (2012) KKT shadow-price theorem** (Section 3.1): at $x_e = 1$, the dual
-shadow price $\alpha_e$ of $1 - x_e = 0$ in `\label{eq:dc_OPF_fuller}` satisfies
+shadow price $\alpha_e$ of $1 - x_e = 0$ in the Fuller et al. (2012) DC OPF formulation satisfies
 $\alpha_e = (\pi_{\mathrm{src}(e)} - \pi_{\mathrm{dst}(e)}) f_e$. -/
 theorem shadowPrice_eq_duality_diff_mul_flow (net : DCOTSNetwork N E) (opf : DCOPFState N E)
     (mult : FullerKKTMultipliers N E) (hkkt : net.IsFullerKKTAtOne opf mult) (e : E) :
@@ -482,18 +489,17 @@ section DualMIS
 universe u v w
 
 /-- Feasibility of the linear equality-inequality system $\{x \mid A x = b,\ H x \geq g\}$. -/
-def LinearSystemFeasible {m : Type u} {n : Type v} {k : Type w} [Fintype n]
+@[expose] def LinearSystemFeasible {m : Type u} {n : Type v} {k : Type w} [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (H : Matrix k n ℝ) (g : k → ℝ) : Prop :=
   ∃ x : n → ℝ, A *ᵥ x = b ∧ g ≤ H *ᵥ x
 
 lemma linearSystemFeasible_iff {m : Type u} {n : Type v} {k : Type w} [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (H : Matrix k n ℝ) (g : k → ℝ) :
-    LinearSystemFeasible A b H g ↔ ∃ x : n → ℝ, A *ᵥ x = b ∧ g ≤ H *ᵥ x :=
-  Iff.rfl
+    LinearSystemFeasible A b H g ↔ ∃ x : n → ℝ, A *ᵥ x = b ∧ g ≤ H *ᵥ x := by rfl
 
 /-- Feasibility of a subsystem indexed by equality rows `I_eq : Set m` and inequality rows
 `I_ineq : Set k`. -/
-def SubsystemFeasible {m : Type u} {n : Type v} {k : Type w} [Fintype n]
+@[expose] def SubsystemFeasible {m : Type u} {n : Type v} {k : Type w} [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (H : Matrix k n ℝ) (g : k → ℝ)
     (I_eq : Set m) (I_ineq : Set k) : Prop :=
   ∃ x : n → ℝ, (∀ i ∈ I_eq, (A *ᵥ x) i = b i) ∧ (∀ j ∈ I_ineq, g j ≤ (H *ᵥ x) j)
@@ -502,8 +508,7 @@ lemma subsystemFeasible_iff {m : Type u} {n : Type v} {k : Type w} [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (H : Matrix k n ℝ) (g : k → ℝ)
     (I_eq : Set m) (I_ineq : Set k) :
     SubsystemFeasible A b H g I_eq I_ineq ↔
-      ∃ x : n → ℝ, (∀ i ∈ I_eq, (A *ᵥ x) i = b i) ∧ (∀ j ∈ I_ineq, g j ≤ (H *ᵥ x) j) :=
-  Iff.rfl
+      ∃ x : n → ℝ, (∀ i ∈ I_eq, (A *ᵥ x) i = b i) ∧ (∀ j ∈ I_ineq, g j ≤ (H *ᵥ x) j) := by rfl
 
 /-- Dropping constraints preserves subsystem feasibility. -/
 lemma SubsystemFeasible.mono {m : Type u} {n : Type v} {k : Type w} [Fintype n]
@@ -526,7 +531,7 @@ lemma subsystemFeasible_univ_iff {m : Type u} {n : Type v} {k : Type w} [Fintype
 /-- A pair `(I_eq, I_ineq)` is a minimal infeasible subsystem (MIS) of
 $\{x \mid A x = b,\ H x \geq g\}$ if it has no feasible solution, whereas every strict
 sub-pair `(I_eq', I_ineq') ⊂ (I_eq, I_ineq)` is feasible. -/
-def IsMinimalInfeasibleSubsystem {m : Type u} {n : Type v} {k : Type w} [Fintype n]
+@[expose] def IsMinimalInfeasibleSubsystem {m : Type u} {n : Type v} {k : Type w} [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (H : Matrix k n ℝ) (g : k → ℝ)
     (I_eq : Set m) (I_ineq : Set k) : Prop :=
   ¬ SubsystemFeasible A b H g I_eq I_ineq ∧
@@ -541,8 +546,7 @@ lemma isMinimalInfeasibleSubsystem_iff {m : Type u} {n : Type v} {k : Type w} [F
       ¬ SubsystemFeasible A b H g I_eq I_ineq ∧
         ∀ (I_eq' : Set m) (I_ineq' : Set k),
           I_eq' ⊆ I_eq → I_ineq' ⊆ I_ineq → (I_eq' ≠ I_eq ∨ I_ineq' ≠ I_ineq) →
-            SubsystemFeasible A b H g I_eq' I_ineq' :=
-  Iff.rfl
+            SubsystemFeasible A b H g I_eq' I_ineq' := by rfl
 
 /-- Inclusion-minimality of an infeasible subsystem is equivalent to feasibility upon removing
 any single equality or inequality constraint. -/
@@ -589,7 +593,7 @@ theorem mis_hitting_set {m : Type u} {n : Type v} {k : Type w} [Fintype n]
 
 /-- The dual MIS polyhedron:
 $\{(y, u) \mid H^T y + A^T u = 0,\ y^T g + u^T b = 1,\ y \geq 0\}$. -/
-def dualMISPolyhedron {m : Type u} {n : Type v} {k : Type w} [Fintype m] [Fintype k]
+@[expose] def dualMISPolyhedron {m : Type u} {n : Type v} {k : Type w} [Fintype m] [Fintype k]
     (A : Matrix m n ℝ) (b : m → ℝ) (H : Matrix k n ℝ) (g : k → ℝ) :
     Set ((k → ℝ) × (m → ℝ)) :=
   { p | Hᵀ *ᵥ p.1 + Aᵀ *ᵥ p.2 = 0 ∧ p.1 ⬝ᵥ g + p.2 ⬝ᵥ b = 1 ∧ 0 ≤ p.1 }
@@ -600,13 +604,11 @@ lemma dualMISPolyhedron_def {m : Type u} {n : Type v} {k : Type w} [Fintype m] [
       { p | Hᵀ *ᵥ p.1 + Aᵀ *ᵥ p.2 = 0 ∧ p.1 ⬝ᵥ g + p.2 ⬝ᵥ b = 1 ∧ 0 ≤ p.1 } :=
   rfl
 
-@[simp]
 lemma mem_dualMISPolyhedron_iff {m : Type u} {n : Type v} {k : Type w} [Fintype m] [Fintype k]
     {A : Matrix m n ℝ} {b : m → ℝ} {H : Matrix k n ℝ} {g : k → ℝ}
     {p : (k → ℝ) × (m → ℝ)} :
     p ∈ dualMISPolyhedron A b H g ↔
-      Hᵀ *ᵥ p.1 + Aᵀ *ᵥ p.2 = 0 ∧ p.1 ⬝ᵥ g + p.2 ⬝ᵥ b = 1 ∧ 0 ≤ p.1 :=
-  Iff.rfl
+      Hᵀ *ᵥ p.1 + Aᵀ *ᵥ p.2 = 0 ∧ p.1 ⬝ᵥ g + p.2 ⬝ᵥ b = 1 ∧ 0 ≤ p.1 := by rfl
 
 private def combinedIneqMatrix {m : Type u} {n : Type v} {k : Type w}
     (A : Matrix m n ℝ) (H : Matrix k n ℝ) : Matrix (k ⊕ m ⊕ m) n ℝ :=
@@ -921,7 +923,7 @@ private lemma not_mem_extremePoints_dualMISPolyhedron
     · exact False.elim (hε_pos.ne' hε0)
     · exact sub_eq_zero.mp hdiff0
 
-/-- **Gleeson–Ryan (1990) extreme-point MIS theorem** (`\label{eq:poly_find_MIS}`, Section 3.1):
+/-- **Gleeson–Ryan (1990) extreme-point MIS theorem** (Section 3.1):
 for every vertex $(y, u)$ of the dual MIS polyhedron, the nonzero support
 $(\{j \mid u_j \neq 0\}, \{i \mid y_i \neq 0\})$ is a minimal infeasible subsystem of
 $\{x \mid A x = b,\ H x \geq g\}$. -/
@@ -955,7 +957,7 @@ variable {N : Type u} {E : Type v}
 
 /-- Feasibility of a reduced DC OPF problem on an active branch set $S \subseteq E$: branches in
 $S$ satisfy the DC Kirchhoff law, while removed branches $e \notin S$ carry zero flow $f_e = 0$. -/
-def DCOTSNetwork.IsReducedOPFFeasible [DecidableEq N] [Fintype E]
+@[expose] def DCOTSNetwork.IsReducedOPFFeasible [DecidableEq N] [Fintype E]
     (net : DCOTSNetwork N E) (S : Set E) (opf : DCOPFState N E) : Prop :=
   (∀ i : N, netInflow net opf.flow i + opf.power i = net.demand i) ∧
   (∀ i ∉ net.generators, opf.power i = 0) ∧
@@ -973,20 +975,19 @@ lemma DCOTSNetwork.isReducedOPFFeasible_iff [DecidableEq N] [Fintype E]
         opf.flow e = net.susceptance e * (opf.angle (net.src e) - opf.angle (net.dst e))) ∧
       (∀ e ∉ S, opf.flow e = 0) ∧
       (∀ e : E, -net.flowLimit e ≤ opf.flow e ∧ opf.flow e ≤ net.flowLimit e) ∧
-      (∀ i ∈ net.generators, net.genMin i ≤ opf.power i ∧ opf.power i ≤ net.genMax i) :=
-  Iff.rfl
+      (∀ i ∈ net.generators, net.genMin i ≤ opf.power i ∧ opf.power i ≤ net.genMax i) := by rfl
 
 /-- When all branches are active ($S = \mathrm{univ}$), `IsReducedOPFFeasible` coincides with
 `IsOPFFeasible`. -/
 lemma DCOTSNetwork.isReducedOPFFeasible_univ_iff [DecidableEq N] [Fintype E]
     (net : DCOTSNetwork N E) (opf : DCOPFState N E) :
     net.IsReducedOPFFeasible Set.univ opf ↔ net.IsOPFFeasible opf := by
-  simp [DCOTSNetwork.isReducedOPFFeasible_iff, DCOTSNetwork.isOPFFeasible_iff]
+  simp [net.isReducedOPFFeasible_iff Set.univ opf, net.isOPFFeasible_iff opf]
 
 /-- Equality constraint matrix $\hat{A}_S$ of the reduced DC OPF on active branch set $S$:
 for $e \in S$, row `Sum.inr e` enforces Kirchhoff $B_e(\theta_{\mathrm{src}(e)} -
 \theta_{\mathrm{dst}(e)}) - f_e = 0$; for $e \notin S$, it enforces $-f_e = 0$. -/
-noncomputable def reducedOpfEqMatrix [DecidableEq N] [DecidableEq E]
+@[expose] noncomputable def reducedOpfEqMatrix [DecidableEq N] [DecidableEq E]
     (net : DCOTSNetwork N E) (S : Set E) : Matrix (N ⊕ E) (N ⊕ N ⊕ E) ℝ :=
   by
     classical
@@ -1014,7 +1015,8 @@ lemma reducedOpfEqMatrix_def [DecidableEq N] [DecidableEq E]
 
 lemma reducedOpfEqMatrix_univ [DecidableEq N] [DecidableEq E] (net : DCOTSNetwork N E) :
     reducedOpfEqMatrix net Set.univ = opfEqMatrix net := by
-  ext (i | e) (j | j | e') <;> simp [reducedOpfEqMatrix, opfEqMatrix]
+  rw [reducedOpfEqMatrix_def (net := net), opfEqMatrix_def (net := net)]
+  ext (i | e) (j | j | e') <;> simp
 
 private lemma reducedOpfEqMatrix_mulVec_inl [DecidableEq N] [DecidableEq E] [Fintype N] [Fintype E]
     (net : DCOTSNetwork N E) (S : Set E) (opf : DCOPFState N E) (i : N) :

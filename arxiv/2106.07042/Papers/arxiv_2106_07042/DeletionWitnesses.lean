@@ -18,7 +18,7 @@ import Papers.arxiv_2106_07042.NeverOdd
 /-!
 # Edge-Deletion Energy Trichotomy Witnesses for Hypergraphs
 
-Formalizes Section 5 Part 2 (Example 5.3 `\label{ExAresta}`: all three single-edge deletion energy
+Formalizes Section 5 Part 2 (Example 5.3: all three single-edge deletion energy
 phenomena) of Cardoso, Del-Vecchio, Portugal, and Trevisan, *Adjacency energy of hypergraphs*
 (`arXiv:2106.07042v1`). Exact spectral proofs under standard Lean axioms establish:
 1. Strict energy decrease on **every** hyperedge of `completeUniform 5 3` (`K_5^[3]`, energy `24`
@@ -47,21 +47,29 @@ phenomena) of Cardoso, Del-Vecchio, Portugal, and Trevisan, *Adjacency energy of
   `Hypergraph.bridgedTwoCompleteFiveThree_energy`,
   `Hypergraph.bridgedTwoCompleteFiveThree_deleteEdge_zero_energy`,
   `Hypergraph.bridgedTwoCompleteFiveThree_energy_eq_deleteEdge_zero`.
+- **Vertex-deletion edge-collision counterexample**: `Hypergraph.shrinkDeleteVertexCounterexample`,
+  `Hypergraph.not_forall_shrinkDeleteVertex_energy_le`.
 
 ## Source correspondence
 
-`Energia_hipergrafos.tex`, `\label{deletion}` Example 5.3
-`\label{ExAresta}` (lines 474–488):
-- (1) `completeUniform 5 3` (`K_5^[3]`).
-- (2) `completeTripartiteThree`.
-- (3) `bridgedTwoCompleteFiveThree`.
+`Energia_hipergrafos.tex`, Section 5:
+- Definition 5.1 & Theorem 10 (lines 409–423): `Hypergraph.shrinkDeleteVertexCounterexample`,
+  `Hypergraph.not_forall_shrinkDeleteVertex_energy_le`.
+- Example 5.3 (lines 474–488):
+  - (1) `completeUniform 5 3` (`K_5^[3]`).
+  - (2) `completeTripartiteThree`.
+  - (3) `bridgedTwoCompleteFiveThree`.
 
 ## Formalization Notes
 
-None.
+- **Definition 5.1 & Theorem 10 (lines 409–423)**: On non-uniform simple hypergraphs, set-union
+  deletion `shrinkDeleteVertex` deduplicates colliding shrunk edges (`e \ {v} ∈ E(H)`), which
+  can strictly increase adjacency energy (`not_forall_shrinkDeleteVertex_energy_le`, witnessed on
+  `shrinkDeleteVertexCounterexample` at `v = 0`). See `Deletion` for the unconditional
+  `MultiHypergraph` repair and non-collision guard.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_07042
 
@@ -471,7 +479,7 @@ section CompleteTripartiteThree
 
 /-- The complete `3`-partite `3`-uniform hypergraph on `Fin 6` with parts `{0, 1}`, `{2, 3}`, and
 `{4, 5}`, having `8` hyperedges `{a, b, c}`. -/
-def completeTripartiteThree : Hypergraph (Fin 6) where
+@[expose] def completeTripartiteThree : Hypergraph (Fin 6) where
   vertexSet := Set.univ
   edgeSet := {e | ∃ a ∈ ({0, 1} : Set (Fin 6)), ∃ b ∈ ({2, 3} : Set (Fin 6)),
     ∃ c ∈ ({4, 5} : Set (Fin 6)), e = {a, b, c}}
@@ -716,7 +724,7 @@ section BridgedTwoCompleteFiveThree
 /-- Two disjoint copies of `completeUniform 5 3` on `Fin 5 ⊕ Fin 5` joined by the three
 vertex-disjoint bridge `2`-edges `{Sum.inl 0, Sum.inr 0}`, `{Sum.inl 1, Sum.inr 1}`, and
 `{Sum.inl 2, Sum.inr 2}`. -/
-def bridgedTwoCompleteFiveThree : Hypergraph (Fin 5 ⊕ Fin 5) where
+@[expose] def bridgedTwoCompleteFiveThree : Hypergraph (Fin 5 ⊕ Fin 5) where
   vertexSet := Set.univ
   edgeSet := {f | (∃ e ∈ E(completeUniform 5 3), f = Sum.inl '' e) ∨
     (∃ e ∈ E(completeUniform 5 3), f = Sum.inr '' e) ∨
@@ -983,6 +991,488 @@ theorem bridgedTwoCompleteFiveThree_energy_eq_deleteEdge_zero :
   rw [bridgedTwoCompleteFiveThree_energy, bridgedTwoCompleteFiveThree_deleteEdge_zero_energy]
 
 end BridgedTwoCompleteFiveThree
+
+/-! ### 5. Non-Uniform Edge-Collision Counterexample to Set-Based Vertex Deletion -/
+
+section ShrinkDeleteVertexCounterexample
+
+/-- Seven-vertex non-uniform simple hypergraph on `Fin 7` (`V = Set.univ`, `18` hyperedges of
+sizes `2` and `3`), witnessing that `shrinkDeleteVertex` can strictly increase adjacency energy
+when deleting vertex `0` shrinks `{0, 1, 2}` onto the existing edge `{1, 2}`:
+`E(H) < 26 < 2 + √41 + √313 = E(shrinkDeleteVertex H 0)`. -/
+@[expose] def shrinkDeleteVertexCounterexample : Hypergraph (Fin 7) where
+  vertexSet := Set.univ
+  edgeSet := ((↑) : Finset (Fin 7) → Set (Fin 7)) ''
+    (({{0, 1, 2}, {1, 2}, {1, 3}, {1, 4}, {2, 5}, {2, 6}, {3, 6}, {4, 5},
+        {1, 3, 4}, {1, 3, 5}, {1, 3, 6}, {1, 4, 5}, {1, 4, 6},
+        {2, 3, 5}, {2, 3, 6}, {2, 4, 5}, {2, 4, 6}, {2, 5, 6}} :
+      Finset (Finset (Fin 7))) : Set _)
+  subset_vertexSet_of_mem_edgeSet' _ _ := Set.subset_univ _
+
+private def shrinkCollisionEdges : Finset (Finset (Fin 7)) :=
+  {{0, 1, 2}, {1, 2}, {1, 3}, {1, 4}, {2, 5}, {2, 6}, {3, 6}, {4, 5},
+    {1, 3, 4}, {1, 3, 5}, {1, 3, 6}, {1, 4, 5}, {1, 4, 6},
+    {2, 3, 5}, {2, 3, 6}, {2, 4, 5}, {2, 4, 6}, {2, 5, 6}}
+
+private def shrinkCollisionDeletedEdges : Finset (Finset (Fin 7)) :=
+  shrinkCollisionEdges.image fun s ↦ s.erase 0
+
+@[simp]
+theorem shrinkDeleteVertexCounterexample_vertexSet :
+    V(shrinkDeleteVertexCounterexample) = Set.univ := rfl
+
+private lemma shrinkDeleteVertexCounterexample_edgeSet_eq :
+    E(shrinkDeleteVertexCounterexample) =
+      ((↑) : Finset (Fin 7) → Set (Fin 7)) '' (shrinkCollisionEdges : Set _) := rfl
+
+private lemma shrinkDeleteVertexCounterexample_ncard_ge_two :
+    ∀ e ∈ E(shrinkDeleteVertexCounterexample), 2 ≤ e.ncard := by
+  rintro _ ⟨s, hs, rfl⟩
+  rw [Set.ncard_coe_finset]
+  simp only [Finset.mem_coe, Finset.mem_insert, Finset.mem_singleton] at hs
+  rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+
+private def shrinkDelVertEquiv :
+    Fin 6 ≃ V(shrinkDeleteVertex shrinkDeleteVertexCounterexample 0) where
+  toFun i := ⟨i.succ, by simp⟩
+  invFun v := ⟨v.1.1 - 1, by
+    have hv := v.2
+    simp only [shrinkDeleteVertex_vertexSet, shrinkDeleteVertexCounterexample_vertexSet,
+      Set.mem_sdiff, Set.mem_univ, Set.mem_singleton_iff, true_and] at hv
+    have hlt := v.1.isLt
+    have hne : v.1.1 ≠ 0 := fun h ↦ hv (Fin.ext h)
+    omega⟩
+  left_inv i := by ext; simp
+  right_inv v := by
+    apply Subtype.ext; ext
+    have hv := v.2
+    simp only [shrinkDeleteVertex_vertexSet, shrinkDeleteVertexCounterexample_vertexSet,
+      Set.mem_sdiff, Set.mem_univ, Set.mem_singleton_iff, true_and] at hv
+    have hne : v.1.1 ≠ 0 := fun h ↦ hv (Fin.ext h)
+    dsimp; omega
+
+private lemma setDegree_of_edgeSet_coe {V : Type*} [DecidableEq V] {H : Hypergraph V}
+    {S : Finset (Finset V)} (hE : E(H) = ((↑) : Finset V → Set V) '' (S : Set _))
+    (u w : V) :
+    setDegree H {u, w} = (S.filter fun s ↦ u ∈ s ∧ w ∈ s).card := by
+  have hset : {e ∈ E(H) | ({u, w} : Set V) ⊆ e} =
+      ((↑) : Finset V → Set V) '' ((S.filter fun s ↦ u ∈ s ∧ w ∈ s) : Set _) := by
+    ext e; simp only [hE, Set.mem_image, Finset.mem_coe, Finset.mem_filter]
+    constructor
+    · rintro ⟨⟨s, hs, rfl⟩, huw⟩
+      exact ⟨s, ⟨hs, huw (by simp), huw (by simp)⟩, rfl⟩
+    · rintro ⟨s, ⟨hs, hu, hw⟩, rfl⟩
+      exact ⟨⟨s, hs, rfl⟩, Set.pair_subset hu hw⟩
+  rw [setDegree_def, hset, Set.ncard_image_of_injective _ Finset.coe_injective,
+    Set.ncard_coe_finset]
+
+private lemma shrinkDeleteVertexCounterexample_del_edgeSet :
+    E(shrinkDeleteVertex shrinkDeleteVertexCounterexample 0) =
+      ((↑) : Finset (Fin 7) → Set (Fin 7)) '' (shrinkCollisionDeletedEdges : Set _) := by
+  ext f
+  simp only [mem_shrinkDeleteVertex_edgeSet_iff, shrinkDeleteVertexCounterexample_edgeSet_eq,
+    Set.mem_image, Finset.mem_coe, shrinkCollisionDeletedEdges, Finset.mem_image]
+  constructor
+  · rintro ⟨e, ⟨s, hs, rfl⟩, rfl⟩
+    exact ⟨s.erase 0, ⟨s, hs, rfl⟩, by ext x; simp⟩
+  · rintro ⟨t, ⟨s, hs, rfl⟩, rfl⟩
+    exact ⟨(s : Set (Fin 7)), ⟨s, hs, rfl⟩, by ext x; simp⟩
+
+private def shrinkMatBInt : Matrix (Fin 6) (Fin 6) ℤ :=
+  Matrix.of ![
+    ![0, 1, 4, 4, 2, 2],
+    ![1, 0, 2, 2, 4, 4],
+    ![4, 2, 0, 1, 2, 3],
+    ![4, 2, 1, 0, 3, 2],
+    ![2, 4, 2, 3, 0, 1],
+    ![2, 4, 3, 2, 1, 0]]
+
+private def shrinkPBInt : Matrix (Fin 6) (Fin 6) ℤ :=
+  Matrix.of ![
+    ![0, 0,  1,  0, 1, 0],
+    ![0, 0, -1,  0, 1, 0],
+    ![1, 1,  0,  1, 0, 1],
+    ![-1, -1, 0, 1, 0, 1],
+    ![1, -1, 0, -1, 0, 1],
+    ![-1, 1, 0, -1, 0, 1]]
+
+private def shrinkPBInv4Int : Matrix (Fin 6) (Fin 6) ℤ :=
+  Matrix.of ![
+    ![0, 0, 1, -1, 1, -1],
+    ![0, 0, 1, -1, -1, 1],
+    ![2, -2, 0, 0, 0, 0],
+    ![0, 0, 1, 1, -1, -1],
+    ![2, 2, 0, 0, 0, 0],
+    ![0, 0, 1, 1, 1, 1]]
+
+private def shrinkBlockBInt : Matrix (Fin 6) (Fin 6) ℤ :=
+  Matrix.of ![
+    ![-2, 0,  0,  0, 0,  0],
+    ![ 0, 0,  0,  0, 0,  0],
+    ![ 0, 0, -1,  4, 0,  0],
+    ![ 0, 0,  2, -4, 0,  0],
+    ![ 0, 0,  0,  0, 1, 12],
+    ![ 0, 0,  0,  0, 6,  6]]
+
+private def shrinkBlockBEquiv : Fin 2 ⊕ (Fin 2 ⊕ Fin 2) ≃ Fin 6 where
+  toFun | .inl 0 => 0 | .inl 1 => 1
+        | .inr (.inl 0) => 2 | .inr (.inl 1) => 3
+        | .inr (.inr 0) => 4 | .inr (.inr 1) => 5
+  invFun | 0 => .inl 0 | 1 => .inl 1
+         | 2 => .inr (.inl 0) | 3 => .inr (.inl 1)
+         | 4 => .inr (.inr 0) | 5 => .inr (.inr 1)
+  left_inv x := by rcases x with i | (i | i) <;> fin_cases i <;> rfl
+  right_inv y := by fin_cases y <;> rfl
+
+private def shrinkCoreB1 : Matrix (Fin 2) (Fin 2) ℝ :=
+  Matrix.of ![![-1, 4], ![2, -4]]
+
+private def shrinkCoreB2 : Matrix (Fin 2) (Fin 2) ℝ :=
+  Matrix.of ![![1, 12], ![6, 6]]
+
+private lemma shrinkPBInv4Int_mul_self :
+    shrinkPBInv4Int * shrinkPBInt = (4 : ℤ) • (1 : Matrix (Fin 6) (Fin 6) ℤ) := by
+  ext i j; revert i j; decide
+
+private lemma shrinkMatBInt_mul_PBInt :
+    shrinkMatBInt * shrinkPBInt = shrinkPBInt * shrinkBlockBInt := by
+  ext i j; revert i j; decide
+
+private lemma shrinkDelVert_adj_eq_int (i j : Fin 6) :
+    (if i = j then (0 : ℤ)
+      else ((shrinkCollisionDeletedEdges.filter fun s ↦ i.succ ∈ s ∧ j.succ ∈ s).card : ℤ)) =
+      shrinkMatBInt i j := by
+  fin_cases i <;> fin_cases j <;> decide
+
+private lemma charpoly_conj_int_four {n : ℕ} (A P P4 B : Matrix (Fin n) (Fin n) ℤ)
+    (hinv : P4 * P = (4 : ℤ) • (1 : Matrix (Fin n) (Fin n) ℤ)) (hconj : A * P = P * B) :
+    (A.map (Int.castRingHom ℝ)).charpoly = (B.map (Int.castRingHom ℝ)).charpoly := by
+  let f := Int.castRingHom ℝ
+  let Pinv : Matrix (Fin n) (Fin n) ℝ := (1 / 4 : ℝ) • P4.map f
+  have hmul : P4.map f * P.map f = (P4 * P).map f := by simp [Matrix.map_mul]
+  have hm : P4.map f * P.map f = (4 : ℝ) • (1 : Matrix (Fin n) (Fin n) ℝ) := by
+    rw [hmul, hinv]
+    ext i j
+    simp [f, Matrix.ofNat_apply, Matrix.one_apply]
+  have hP : Pinv * P.map f = 1 := by
+    dsimp [Pinv]; rw [Matrix.smul_mul, hm, smul_smul]; norm_num
+  have hAB : A.map f * P.map f = P.map f * B.map f := by
+    simpa [Matrix.map_mul] using congrArg (Matrix.map · f) hconj
+  rw [← charpoly_conj_of_left_inv hP, Matrix.mul_assoc, hAB, ← Matrix.mul_assoc, hP, Matrix.one_mul]
+
+private lemma shrinkDeleteVertexCounterexample_del_energy :
+    energy (shrinkDeleteVertex shrinkDeleteVertexCounterexample 0) =
+      2 + Real.sqrt 41 + Real.sqrt 313 := by
+  let H' := shrinkDeleteVertex shrinkDeleteVertexCounterexample 0
+  let _ : Fintype V(H') := Fintype.ofEquiv _ shrinkDelVertEquiv
+  have hre : Matrix.reindex shrinkDelVertEquiv.symm shrinkDelVertEquiv.symm (adjMatrix H') =
+      shrinkMatBInt.map (Int.castRingHom ℝ) := by
+    ext i j
+    change adjMatrix H' (shrinkDelVertEquiv i) (shrinkDelVertEquiv j) =
+      (shrinkMatBInt i j : ℝ)
+    by_cases hij : i = j
+    · subst hij
+      rw [adjMatrix_apply_self, ← shrinkDelVert_adj_eq_int i i]
+      simp
+    · rw [adjMatrix_apply_of_ne H' (shrinkDelVertEquiv.injective.ne hij),
+        setDegree_of_edgeSet_coe shrinkDeleteVertexCounterexample_del_edgeSet,
+        ← shrinkDelVert_adj_eq_int i j]
+      simp [hij]
+      congr 1
+  have hblock :
+      Matrix.reindex shrinkBlockBEquiv.symm shrinkBlockBEquiv.symm
+        (shrinkBlockBInt.map (Int.castRingHom ℝ)) =
+        Matrix.fromBlocks (Matrix.diagonal ![-2, (0 : ℝ)]) 0 0
+          (Matrix.fromBlocks shrinkCoreB1 0 0 shrinkCoreB2) := by
+    ext x y
+    rcases x with i | (i | i) <;> rcases y with j | (j | j) <;>
+      fin_cases i <;> fin_cases j <;>
+      simp [shrinkBlockBEquiv, shrinkBlockBInt, shrinkCoreB1, shrinkCoreB2, Matrix.diagonal]
+  have hcp : charpoly H' =
+      (Polynomial.X + Polynomial.C (2 : ℝ)) * Polynomial.X *
+        shrinkCoreB1.charpoly * shrinkCoreB2.charpoly := by
+    rw [charpoly_eq_adjMatrix_charpoly H', ← Matrix.charpoly_reindex shrinkDelVertEquiv.symm, hre,
+      charpoly_conj_int_four _ _ _ _ shrinkPBInv4Int_mul_self shrinkMatBInt_mul_PBInt,
+      ← Matrix.charpoly_reindex shrinkBlockBEquiv.symm, hblock,
+      Matrix.charpoly_fromBlocks_zero₁₂, Matrix.charpoly_fromBlocks_zero₁₂,
+      Matrix.charpoly_diagonal, Fin.prod_univ_two]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, map_neg, map_zero, map_ofNat]
+    ring
+  have he1 : shrinkCoreB1.charpolyEnergy = Real.sqrt 41 := by
+    have hdet : shrinkCoreB1.det < 0 := by
+      rw [Matrix.det_fin_two]; simp [shrinkCoreB1]
+    rw [Matrix.charpolyEnergy_two_by_two_of_det_lt_zero hdet, Matrix.trace_fin_two,
+      Matrix.det_fin_two]
+    simp [shrinkCoreB1]; norm_num
+  have he2 : shrinkCoreB2.charpolyEnergy = Real.sqrt 313 := by
+    have hdet : shrinkCoreB2.det < 0 := by
+      rw [Matrix.det_fin_two]; simp [shrinkCoreB2]
+    rw [Matrix.charpolyEnergy_two_by_two_of_det_lt_zero hdet, Matrix.trace_fin_two,
+      Matrix.det_fin_two]
+    simp [shrinkCoreB2]; norm_num
+  have hp1 : (Polynomial.X + Polynomial.C (2 : ℝ)) * Polynomial.X ≠ 0 :=
+    mul_ne_zero (Polynomial.X_add_C_ne_zero _) Polynomial.X_ne_zero
+  have hp12 : shrinkCoreB1.charpoly * shrinkCoreB2.charpoly ≠ 0 :=
+    mul_ne_zero shrinkCoreB1.charpoly_monic.ne_zero shrinkCoreB2.charpoly_monic.ne_zero
+  rw [energy_eq_sum_abs_roots_charpoly, hcp, mul_assoc,
+    Matrix.sum_abs_roots_mul hp1 hp12,
+    Matrix.sum_abs_roots_mul (Polynomial.X_add_C_ne_zero _) Polynomial.X_ne_zero,
+    Matrix.sum_abs_roots_mul shrinkCoreB1.charpoly_monic.ne_zero
+      shrinkCoreB2.charpoly_monic.ne_zero,
+    ← Matrix.charpolyEnergy_def, ← Matrix.charpolyEnergy_def, he1, he2]
+  simp only [Polynomial.roots_X_add_C, Polynomial.roots_X, Multiset.map_singleton,
+    Multiset.sum_singleton]
+  norm_num; ring
+
+private def shrinkMatHInt : Matrix (Fin 7) (Fin 7) ℤ :=
+  Matrix.of ![
+    ![0, 1, 1, 0, 0, 0, 0],
+    ![1, 0, 2, 4, 4, 2, 2],
+    ![1, 2, 0, 2, 2, 4, 4],
+    ![0, 4, 2, 0, 1, 2, 3],
+    ![0, 4, 2, 1, 0, 3, 2],
+    ![0, 2, 4, 2, 3, 0, 1],
+    ![0, 2, 4, 3, 2, 1, 0]]
+
+private def shrinkPHInt : Matrix (Fin 7) (Fin 7) ℤ :=
+  Matrix.of ![
+    ![0, 0,  0,  0, 1, 0, 0],
+    ![0, 0,  1,  0, 0, 1, 0],
+    ![0, 0, -1,  0, 0, 1, 0],
+    ![1, 1,  0,  1, 0, 0, 1],
+    ![-1, -1, 0, 1, 0, 0, 1],
+    ![1, -1, 0, -1, 0, 0, 1],
+    ![-1, 1, 0, -1, 0, 0, 1]]
+
+private def shrinkPHInv4Int : Matrix (Fin 7) (Fin 7) ℤ :=
+  Matrix.of ![
+    ![0, 0, 0, 1, -1, 1, -1],
+    ![0, 0, 0, 1, -1, -1, 1],
+    ![0, 2, -2, 0, 0, 0, 0],
+    ![0, 0, 0, 1, 1, -1, -1],
+    ![4, 0, 0, 0, 0, 0, 0],
+    ![0, 2, 2, 0, 0, 0, 0],
+    ![0, 0, 0, 1, 1, 1, 1]]
+
+private def shrinkBlockHInt : Matrix (Fin 7) (Fin 7) ℤ :=
+  Matrix.of ![
+    ![-2, 0,  0,  0, 0,  0,  0],
+    ![ 0, 0,  0,  0, 0,  0,  0],
+    ![ 0, 0, -2,  4, 0,  0,  0],
+    ![ 0, 0,  2, -4, 0,  0,  0],
+    ![ 0, 0,  0,  0, 0,  2,  0],
+    ![ 0, 0,  0,  0, 1,  2, 12],
+    ![ 0, 0,  0,  0, 0,  6,  6]]
+
+private def shrinkBlockHEquiv : Fin 2 ⊕ (Fin 2 ⊕ Fin 3) ≃ Fin 7 where
+  toFun | .inl 0 => 0 | .inl 1 => 1
+        | .inr (.inl 0) => 2 | .inr (.inl 1) => 3
+        | .inr (.inr 0) => 4 | .inr (.inr 1) => 5 | .inr (.inr 2) => 6
+  invFun | 0 => .inl 0 | 1 => .inl 1
+         | 2 => .inr (.inl 0) | 3 => .inr (.inl 1)
+         | 4 => .inr (.inr 0) | 5 => .inr (.inr 1) | 6 => .inr (.inr 2)
+  left_inv x := by rcases x with i | (i | i) <;> fin_cases i <;> rfl
+  right_inv y := by fin_cases y <;> rfl
+
+private def shrinkCoreH2 : Matrix (Fin 2) (Fin 2) ℝ :=
+  Matrix.of ![![-2, 4], ![2, -4]]
+
+private def shrinkCoreH3 : Matrix (Fin 3) (Fin 3) ℝ :=
+  Matrix.of ![![0, 2, 0], ![1, 2, 12], ![0, 6, 6]]
+
+private lemma shrinkPHInv4Int_mul_self :
+    shrinkPHInv4Int * shrinkPHInt = (4 : ℤ) • (1 : Matrix (Fin 7) (Fin 7) ℤ) := by
+  ext i j; revert i j; decide
+
+private lemma shrinkMatHInt_mul_PHInt :
+    shrinkMatHInt * shrinkPHInt = shrinkPHInt * shrinkBlockHInt := by
+  ext i j; revert i j; decide
+
+private lemma shrinkMatH_adj_eq_int (i j : Fin 7) :
+    (if i = j then (0 : ℤ)
+      else ((shrinkCollisionEdges.filter fun s ↦ i ∈ s ∧ j ∈ s).card : ℤ)) =
+      shrinkMatHInt i j := by
+  fin_cases i <;> fin_cases j <;> decide
+
+private lemma shrinkCoreH3_charpoly :
+    shrinkCoreH3.charpoly =
+      Polynomial.X ^ 3 - Polynomial.C (8 : ℝ) * Polynomial.X ^ 2 -
+        Polynomial.C (62 : ℝ) * Polynomial.X + Polynomial.C (12 : ℝ) := by
+  rw [Matrix.charpoly, Matrix.det_fin_three]
+  simp only [Matrix.charmatrix_apply_eq,
+    Matrix.charmatrix_apply_ne _ _ _ (by decide : (0 : Fin 3) ≠ 1),
+    Matrix.charmatrix_apply_ne _ _ _ (by decide : (0 : Fin 3) ≠ 2),
+    Matrix.charmatrix_apply_ne _ _ _ (by decide : (1 : Fin 3) ≠ 0),
+    Matrix.charmatrix_apply_ne _ _ _ (by decide : (1 : Fin 3) ≠ 2),
+    Matrix.charmatrix_apply_ne _ _ _ (by decide : (2 : Fin 3) ≠ 0),
+    Matrix.charmatrix_apply_ne _ _ _ (by decide : (2 : Fin 3) ≠ 1),
+    shrinkCoreH3, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val, Fin.isValue, map_zero, map_one, map_ofNat]
+  ring
+
+private lemma shrinkCoreH3_charpolyEnergy_lt_18 (hsplits : shrinkCoreH3.charpoly.Splits) :
+    shrinkCoreH3.charpolyEnergy < 18 := by
+  have hcard : shrinkCoreH3.charpoly.roots.card = 3 := by
+    rw [Polynomial.splits_iff_card_roots.mp hsplits, shrinkCoreH3_charpoly]
+    compute_degree!
+  obtain ⟨r₁, r₂, r₃, hroots⟩ := Multiset.card_eq_three.mp hcard
+  have hfac : shrinkCoreH3.charpoly =
+      (Polynomial.X - Polynomial.C r₁) * (Polynomial.X - Polynomial.C r₂) *
+        (Polynomial.X - Polynomial.C r₃) := by
+    have h1 := hsplits.eq_prod_roots_of_monic shrinkCoreH3.charpoly_monic
+    rw [hroots] at h1
+    simpa [Multiset.insert_eq_cons, mul_assoc] using h1
+  have hexp :
+      (Polynomial.X - Polynomial.C r₁) * (Polynomial.X - Polynomial.C r₂) *
+          (Polynomial.X - Polynomial.C r₃) =
+        Polynomial.X ^ 3 - Polynomial.C (r₁ + r₂ + r₃) * Polynomial.X ^ 2 +
+          Polynomial.C (r₁ * r₂ + r₁ * r₃ + r₂ * r₃) * Polynomial.X -
+          Polynomial.C (r₁ * r₂ * r₃) := by
+    simp only [map_add, map_mul]; ring
+  have hpoly := hexp.symm.trans (hfac.symm.trans shrinkCoreH3_charpoly)
+  have hcoeff (k : ℕ) := congrArg (fun p : ℝ[X] ↦ p.coeff k) hpoly
+  have hsum : r₁ + r₂ + r₃ = 8 := by
+    have h2 := hcoeff 2
+    simp only [Polynomial.coeff_sub, Polynomial.coeff_add, Polynomial.coeff_C_mul,
+      Polynomial.coeff_X_pow, Polynomial.coeff_X, Polynomial.coeff_C] at h2
+    norm_num at h2; linarith
+  have hprod : r₁ * r₂ * r₃ = -12 := by
+    have h0 := hcoeff 0
+    simp only [Polynomial.coeff_sub, Polynomial.coeff_add, Polynomial.coeff_C_mul,
+      Polynomial.coeff_X_pow, Polynomial.coeff_X, Polynomial.coeff_C] at h0
+    norm_num at h0; linarith
+  have hgt_neg5 : ∀ r : ℝ, (Polynomial.X - Polynomial.C r₁) * (Polynomial.X - Polynomial.C r₂) *
+      (Polynomial.X - Polynomial.C r₃) = shrinkCoreH3.charpoly → r ∈ ({r₁, r₂, r₃} : Multiset ℝ) →
+      -5 < r := by
+    intro r _ hr
+    have heval : shrinkCoreH3.charpoly.eval r = 0 := by
+      rw [hfac]
+      rcases (by simpa using hr : r = r₁ ∨ r = r₂ ∨ r = r₃) with rfl | rfl | rfl <;> simp
+    rw [shrinkCoreH3_charpoly] at heval
+    simp only [Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_pow,
+      Polynomial.eval_X, Polynomial.eval_C] at heval
+    by_contra hle; push Not at hle
+    have hid : r ^ 3 - 8 * r ^ 2 - 62 * r + 12 = (r + 5) * (r ^ 2 - 13 * r + 3) - 3 := by ring
+    have hsq : 0 < r ^ 2 - 13 * r + 3 := by nlinarith
+    nlinarith
+  have hbound : ∀ a b c : ℝ, a + b + c = 8 → a * b * c = -12 →
+      -5 < a → -5 < b → -5 < c → |a| + |b| + |c| < 18 := by
+    intro a b c hs hp ha5 hb5 hc5
+    by_cases ha : 0 ≤ a <;> by_cases hb : 0 ≤ b <;> by_cases hc : 0 ≤ c
+    · nlinarith [mul_nonneg ha (mul_nonneg hb hc)]
+    · rw [abs_of_nonneg ha, abs_of_nonneg hb, abs_of_neg (lt_of_not_ge hc)]; linarith
+    · rw [abs_of_nonneg ha, abs_of_neg (lt_of_not_ge hb), abs_of_nonneg hc]; linarith
+    · nlinarith [mul_nonneg ha (mul_nonneg_of_nonpos_of_nonpos
+        (le_of_not_ge hb) (le_of_not_ge hc))]
+    · rw [abs_of_neg (lt_of_not_ge ha), abs_of_nonneg hb, abs_of_nonneg hc]; linarith
+    · nlinarith [mul_nonneg hb (mul_nonneg_of_nonpos_of_nonpos
+        (le_of_not_ge ha) (le_of_not_ge hc))]
+    · nlinarith [mul_nonneg hc (mul_nonneg_of_nonpos_of_nonpos
+        (le_of_not_ge ha) (le_of_not_ge hb))]
+    · linarith
+  rw [Matrix.charpolyEnergy_def, hroots]
+  simp only [Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton,
+    Multiset.sum_cons, Multiset.sum_singleton]
+  simpa [add_assoc] using hbound r₁ r₂ r₃ hsum hprod
+    (hgt_neg5 r₁ hfac.symm (by simp))
+    (hgt_neg5 r₂ hfac.symm (by simp))
+    (hgt_neg5 r₃ hfac.symm (by simp))
+
+private lemma shrinkDeleteVertexCounterexample_energy_lt_26 :
+    energy shrinkDeleteVertexCounterexample < 26 := by
+  let H := shrinkDeleteVertexCounterexample
+  let eV : Fin 7 ≃ V(H) :=
+    ⟨fun i ↦ ⟨i, Set.mem_univ i⟩, Subtype.val, fun _ ↦ rfl, fun ⟨_, _⟩ ↦ rfl⟩
+  let _ : Fintype V(H) := Fintype.ofEquiv _ eV
+  have hre : Matrix.reindex eV.symm eV.symm (adjMatrix H) =
+      shrinkMatHInt.map (Int.castRingHom ℝ) := by
+    ext i j
+    change adjMatrix H (eV i) (eV j) = (shrinkMatHInt i j : ℝ)
+    by_cases hij : i = j
+    · subst hij
+      rw [adjMatrix_apply_self, ← shrinkMatH_adj_eq_int i i]
+      simp
+    · rw [adjMatrix_apply_of_ne H (eV.injective.ne hij),
+        setDegree_of_edgeSet_coe shrinkDeleteVertexCounterexample_edgeSet_eq,
+        ← shrinkMatH_adj_eq_int i j]
+      simp [hij, eV]
+  have hblock :
+      Matrix.reindex shrinkBlockHEquiv.symm shrinkBlockHEquiv.symm
+        (shrinkBlockHInt.map (Int.castRingHom ℝ)) =
+        Matrix.fromBlocks (Matrix.diagonal ![-2, (0 : ℝ)]) 0 0
+          (Matrix.fromBlocks shrinkCoreH2 0 0 shrinkCoreH3) := by
+    ext x y
+    rcases x with i | (i | i) <;> rcases y with j | (j | j) <;>
+      fin_cases i <;> fin_cases j <;>
+      simp [shrinkBlockHEquiv, shrinkBlockHInt, shrinkCoreH2, shrinkCoreH3, Matrix.diagonal]
+  have hcpH2 : shrinkCoreH2.charpoly = Polynomial.X * (Polynomial.X + Polynomial.C (6 : ℝ)) := by
+    rw [Matrix.charpoly, Matrix.det_fin_two]
+    simp only [Matrix.charmatrix_apply_eq,
+      Matrix.charmatrix_apply_ne _ _ _ (by decide : (0 : Fin 2) ≠ 1),
+      Matrix.charmatrix_apply_ne _ _ _ (by decide : (1 : Fin 2) ≠ 0),
+      shrinkCoreH2, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue,
+      map_neg, map_ofNat]
+    ring
+  have heH2 : shrinkCoreH2.charpolyEnergy = 6 := by
+    rw [Matrix.charpolyEnergy_def, hcpH2,
+      Matrix.sum_abs_roots_mul Polynomial.X_ne_zero (Polynomial.X_add_C_ne_zero _),
+      Polynomial.roots_X, Polynomial.roots_X_add_C]
+    norm_num
+  have hcp : charpoly H =
+      (Polynomial.X + Polynomial.C (2 : ℝ)) * Polynomial.X *
+        shrinkCoreH2.charpoly * shrinkCoreH3.charpoly := by
+    rw [charpoly_eq_adjMatrix_charpoly H, ← Matrix.charpoly_reindex eV.symm, hre,
+      charpoly_conj_int_four _ _ _ _ shrinkPHInv4Int_mul_self shrinkMatHInt_mul_PHInt,
+      ← Matrix.charpoly_reindex shrinkBlockHEquiv.symm, hblock,
+      Matrix.charpoly_fromBlocks_zero₁₂, Matrix.charpoly_fromBlocks_zero₁₂,
+      Matrix.charpoly_diagonal, Fin.prod_univ_two]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, map_neg, map_zero, map_ofNat]
+    ring
+  have hsplitsH : (charpoly H).Splits := by
+    rw [charpoly_eq_prod_adjEigenvalues]
+    exact Polynomial.Splits.prod fun _ _ ↦ Polynomial.Splits.X_sub_C _
+  have hp1 : (Polynomial.X + Polynomial.C (2 : ℝ)) * Polynomial.X ≠ 0 :=
+    mul_ne_zero (Polynomial.X_add_C_ne_zero _) Polynomial.X_ne_zero
+  have hp23 : shrinkCoreH2.charpoly * shrinkCoreH3.charpoly ≠ 0 :=
+    mul_ne_zero shrinkCoreH2.charpoly_monic.ne_zero shrinkCoreH3.charpoly_monic.ne_zero
+  have hsplits3 : shrinkCoreH3.charpoly.Splits := by
+    rw [hcp, mul_assoc] at hsplitsH
+    exact hsplitsH.of_dvd (mul_ne_zero hp1 hp23)
+      ⟨(Polynomial.X + Polynomial.C 2) * Polynomial.X * shrinkCoreH2.charpoly, by ring⟩
+  have he_eq : energy H = 8 + shrinkCoreH3.charpolyEnergy := by
+    rw [energy_eq_sum_abs_roots_charpoly, hcp, mul_assoc,
+      Matrix.sum_abs_roots_mul hp1 hp23,
+      Matrix.sum_abs_roots_mul (Polynomial.X_add_C_ne_zero _) Polynomial.X_ne_zero,
+      Matrix.sum_abs_roots_mul shrinkCoreH2.charpoly_monic.ne_zero
+        shrinkCoreH3.charpoly_monic.ne_zero,
+      ← Matrix.charpolyEnergy_def, ← Matrix.charpolyEnergy_def, heH2]
+    simp only [Polynomial.roots_X_add_C, Polynomial.roots_X, Multiset.map_singleton,
+      Multiset.sum_singleton]
+    norm_num; ring
+  linarith [shrinkCoreH3_charpolyEnergy_lt_18 hsplits3]
+
+/-- Disproof of set-union vertex-deletion energy monotonicity `E(H - v) ≤ E(H)` on general
+non-uniform simple hypergraphs (Theorem 10 under Definition 5.1 without edge-collision
+deduplication guard), witnessed on `shrinkDeleteVertexCounterexample` at vertex `0` where
+`E(H) < 26 < 2 + √41 + √313 = E(shrinkDeleteVertex H 0)`. -/
+theorem not_forall_shrinkDeleteVertex_energy_le :
+    ¬ ∀ (n : ℕ) (H : Hypergraph (Fin n)), (∀ e ∈ E(H), 2 ≤ e.ncard) →
+      ∀ v ∈ V(H), energy (shrinkDeleteVertex H v) ≤ energy H := by
+  intro hall
+  have hle := hall 7 shrinkDeleteVertexCounterexample
+    shrinkDeleteVertexCounterexample_ncard_ge_two 0 (Set.mem_univ 0)
+  have h1 : (6.4 : ℝ) < Real.sqrt 41 := by
+    rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 6.4)]
+    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  have h2 : (17.6 : ℝ) < Real.sqrt 313 := by
+    rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 17.6)]
+    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  linarith [shrinkDeleteVertexCounterexample_del_energy,
+    shrinkDeleteVertexCounterexample_energy_lt_26]
+
+end ShrinkDeleteVertexCounterexample
+
 end Hypergraph
 
 end Papers.arxiv_2106_07042

@@ -205,8 +205,8 @@ counterexample and boundary witness referenced below is proved under standard Le
 
 ## Module Layout
 
-All paper declarations live inside `namespace Papers.arxiv_2107_11847` and are re-exported by
-`Papers/arxiv_2107_11847.lean`:
+All paper declarations live inside `namespace Papers.arxiv_2107_11847` across the seven modules under
+`Papers/arxiv_2107_11847/`:
 
 - `PaperLib/InformationTheory/Coding/MDSCoveringRadius.lean`: reusable MDS length and
   covering-radius bounds (`TauCeti.IsMDS.card_sub_finrank_add_one_le_card_field`,

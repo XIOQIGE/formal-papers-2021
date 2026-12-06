@@ -80,16 +80,17 @@ amended formulation proved in Lean 4 under standard Lean axioms.
   (`Papers.arxiv_2110_01377.not_hasGeneralIntervalBase_example3Coarse`,
   `Papers.arxiv_2110_01377.not_hasIntervalBase_example3Coarse`).
 
-### 4. Section 4 — Right $E$-End Definition (`main.tex`, line 398) and Example 4 (`main.tex`, lines 404–411)
+### 4. Section 4 — Right $E$-End Definition (`main.tex`, line 398), Example 4 (`main.tex`, lines 404–411), and Metric Selector Corollary (`main.tex`, lines 52, 444)
 
-- **Compiled text (`arXiv:2110.01377v1`, `main.tex`, line 398 and lines 404–411)**:
+- **Compiled text (`arXiv:2110.01377v1`, `main.tex`, line 398, lines 404–411, line 52, line 444)**:
   1. Line 398 defines $a \in A$ to be a right $E$-end of $A$ if $x < a$ for each
      $x \in A \setminus E[x]$ (rather than $x \in A \setminus E[a]$).
   2. Example 4 (lines 404–411) states that for any linearly ordered coarse space $(X, \mathcal{E},
      \le)$ metrizable by a metric $d$ on $X$ and any $\varepsilon > 0$, every right-bounded subset
      $A$ of $X$ has a right $\varepsilon$-end, arguing by choosing $a_0 < a_1 < \dots$ with
-     $d(a_i, a_{i+1}) > \varepsilon$ and claiming termination after finitely many steps; line 444
-     deduces a selector on the family of right-bounded subsets of a linearly ordered metric space.
+     $d(a_i, a_{i+1}) > \varepsilon$ and claiming termination after finitely many steps; lines 52
+     and 444 deduce a selector on the family of right-bounded subsets of a metrizable linearly
+     ordered coarse space.
 - **Counterexamples (`Selectors.lean` and `MetricEnds.lean`)**:
   1. For any reflexive entourage $E$ ($\Delta_X \subseteq E$), $A \setminus E[x] = \emptyset$, so
      every $a \in A$ satisfies the literal definition `IsRightEndLiteral`
@@ -104,23 +105,46 @@ amended formulation proved in Lean 4 under standard Lean axioms.
      (`Papers.arxiv_2110_01377.ofPseudoMetricSpace_jumpMetricReal_eq`,
      `Papers.arxiv_2110_01377.isOrderCompatible_ofPseudoMetricSpace_jumpMetricReal`), yet the
      nonempty, bounded-above, coarsely bounded interval $A = (0, 1)$ has no right $(1/2)$-end
-     (`Papers.arxiv_2110_01377.example4_counterexample_jumpMetricReal`). Moreover, on
+     (`Papers.arxiv_2110_01377.example4_counterexample_jumpMetricReal`), even though
+     `rightBoundedFamily ℝ` still admits a coarse selector
+     (`Papers.arxiv_2110_01377.hasSelector_rightBoundedFamily_jumpMetricReal`). Moreover, on
      $\mathrm{Lex}(\mathbb{N} \times \mathbb{N})$, `Papers.arxiv_2110_01377.stepMetricNatProd`
      induces a connected order-compatible metric coarse space in which for *every* controlled
      entourage $E$ there exists $n \in \mathbb{N}$ such that the nonempty, bounded-above, coarsely
      bounded fiber $\{n\} \times \mathbb{N}$ has no right $E$-end
      (`Papers.arxiv_2110_01377.example4_counterexample_stepMetricNatProd`).
+  3. On $\mathrm{Lex}(\mathbb{N} \times \mathbb{Z})$, the metric
+     `Papers.arxiv_2110_01377.boundedFiberMetricNatInt` (with fiber distance
+     $\min(|i - j|, n + 1)$) induces a connected, order-compatible metrizable linearly ordered
+     coarse space (`Papers.arxiv_2110_01377.isConnected_ofPseudoMetricSpace_boundedFiberMetricNatInt`,
+     `Papers.arxiv_2110_01377.isOrderCompatible_ofPseudoMetricSpace_boundedFiberMetricNatInt`) in
+     which `rightBoundedFamily (Lex (ℕ × ℤ))` admits *no* coarse selector at all
+     (`Papers.arxiv_2110_01377.not_hasSelector_rightBoundedFamily_boundedFiberMetricNatInt`),
+     directly refuting the unguarded Section 4 metric selector corollary.
 - **Amended statements (`Selectors.lean` and `MetricEnds.lean`)**:
   1. Defining a right $E$-end by $a \in A$ and $\forall x \in A \setminus E[a],\; x < a$
      (`Papers.arxiv_2110_01377.IsRightEnd`) validates both Example 5
      (`Papers.arxiv_2110_01377.hasRightEnd_id_union_prod_iff_minLocallyConvexCoarse`) and
      Theorem 3 (`Papers.arxiv_2110_01377.hasSelector_of_forall_exists_isRightEnd`).
-  2. When the metric is order-additive ($x \le y \le z \implies d(x, y) + d(y, z) = d(x, z)$,
-     `Papers.arxiv_2110_01377.IsOrderAdditiveMetric`), $n \varepsilon < d(a_0, a_n) \le d(a_0, u)$
-     forces termination for every $\varepsilon > 0$, proving Example 4
-     (`Papers.arxiv_2110_01377.exists_isRightEnd_of_isOrderAdditiveMetric`) and the Section 4
-     selector corollary (`Papers.arxiv_2110_01377.hasSelector_rightBoundedFamily_of_isOrderAdditiveMetric`),
-     instantiated on $\mathbb{R}$, $\mathbb{Z}$, $\mathbb{Q}$, and arbitrary subsets $S \subseteq
+  2. Whenever `ofPseudoMetricSpace X` is order-compatible and every closed order interval
+     $[a, b]$ can be covered by finitely many balls of a fixed uniform radius $r > 0$ (in
+     particular, whenever every $[a, b]$ is `TotallyBounded`), `rightBoundedFamily X` admits a
+     coarse selector
+     (`Papers.arxiv_2110_01377.hasSelector_rightBoundedFamily_of_isOrderCompatible_of_exists_finset_cover`,
+     `Papers.arxiv_2110_01377.hasSelector_rightBoundedFamily_of_isOrderCompatible_of_totallyBounded_Icc`).
+  3. Whenever the metric is order-monotone ($x \le y \le z \implies d(x, y) \le d(x, z) \land
+     d(y, z) \le d(x, z)$, `Papers.arxiv_2110_01377.IsOrderMonotoneMetric`) and every closed
+     interval $[a, b]$ is `TotallyBounded`, `ofPseudoMetricSpace X` is order-compatible, every
+     right-bounded nonempty subset admits a right $\varepsilon$-end for every $\varepsilon > 0$
+     (`Papers.arxiv_2110_01377.exists_isRightEnd_of_isOrderMonotoneMetric`), and
+     `rightBoundedFamily X` admits a selector
+     (`Papers.arxiv_2110_01377.hasSelector_rightBoundedFamily_of_isOrderMonotoneMetric`). Both
+     generalizations strictly extend the order-additive case
+     (`Papers.arxiv_2110_01377.IsOrderAdditiveMetric`, which implies both conditions via
+     `IsOrderAdditiveMetric.isOrderMonotoneMetric` and
+     `totallyBounded_Icc_of_isOrderAdditiveMetric`), as witnessed on $\mathbb{R}$ by the
+     snowflake metric `Papers.arxiv_2110_01377.sqrtMetricReal` ($d(x, y) = \sqrt{|x - y|}$), and
+     specialize to $\mathbb{R}$, $\mathbb{Z}$, $\mathbb{Q}$, and arbitrary subsets $S \subseteq
      \mathbb{R}$.
 
 ## Source & Attribution
@@ -143,9 +167,9 @@ Questions 1–3) consists of survey remarks and open problems rather than proved
 
 Four statement/proof discrepancies in `arXiv:2110.01377v1` — the unordered-interval convexity
 observation in Section 2, pointwise reflexivity `x ∈ φ(x)` in Example 2, an auxiliary containment
-claim in the proof of Example 3, and the `A \ E[a]` typo and metric order-additivity hypothesis in
-Section 4 / Example 4 — are documented alongside compiling counterexamples and adjusted formulations in
-`## Formalization Notes`.
+claim in the proof of Example 3, and the `A \ E[a]` typo together with the missing metric/interval
+hypotheses in Section 4 / Example 4 — are documented alongside compiling counterexamples and
+adjusted formulations in `## Formalization Notes`.
 
 ## Module Map
 
@@ -153,8 +177,7 @@ Shared coarse-geometric foundations (coarse bases, asymorphisms, bornology compa
 hyperballean `(exp X, exp ℰ)`, and coarse selectors) live in
 `PaperLib/Topology/Coarse/Hyperballean.lean`, and Gromov asymptotic dimension lives in
 `PaperLib/Topology/Coarse/AsymptoticDimension.lean`. All paper-specific declarations reside in
-`namespace Papers.arxiv_2110_01377` across six modules exported by
-`Papers/arxiv_2110_01377.lean`:
+`namespace Papers.arxiv_2110_01377` across six modules under `Papers/arxiv_2110_01377/`:
 
 | Module | Contents |
 |:--- |:--- |
@@ -163,4 +186,4 @@ hyperballean `(exp X, exp ℰ)`, and coarse selectors) live in
 | `Papers/arxiv_2110_01377/IntervalBases.lean` | Example 3 (`Example3Space`, `example3Coarse`, `isLocallyConvex_example3Coarse`, `not_hasGeneralIntervalBase_example3Coarse`, `not_hasIntervalBase_example3Coarse`), counterexample to the auxiliary proof step (`example3_line314_counterexample`), and ambient open-interval-base coarse structure on `ℝ` (`example3AmbientRealCoarse`, `hasGeneralIntervalBase_example3AmbientRealCoarse`, `comap_val_example3AmbientRealCoarse`). |
 | `Papers/arxiv_2110_01377/AsymptoticDim.lean` | `E`-bounded / `E`-disjoint cover formulation (`HasProtasovAsdimLE`, `hasProtasovAsdimLE_iff_forall_hasScaleColoring`), Theorem 2 (`hasProtasovAsdimLE_one_of_isOrderCompatible`, `asymptoticDim_eq_zero_or_one_of_isOrderCompatible`), discrete vanishing (`asymptoticDim_minLocallyConvexCoarse_eq_zero`), and exact evaluation `asdim(ℕ, ↑ℰ_≤) = 1` (`asymptoticDim_univLocallyFiniteCoarse`, `asymptoticDim_maxLocallyConvexCoarse_nat`). |
 | `Papers/arxiv_2110_01377/Selectors.lean` | Right and left `E`-ends (`IsRightEnd`, `IsLeftEnd`, `isRightEnd_of_isGreatest`, `isLeftEnd_of_isLeast`), Theorem 3 and its left-end dual (`hasSelector_of_forall_exists_isRightEnd`, `hasSelector_of_forall_exists_isLeftEnd`), Example 5 (`hasRightEnd_id_union_prod_iff_minLocallyConvexCoarse`), and counterexamples to the literal `A \ E[x]` definition (`IsRightEndLiteral`). |
-| `Papers/arxiv_2110_01377/MetricEnds.lean` | Repaired Example 4 and metric selector corollary for order-additive metrics (`IsOrderAdditiveMetric`, `exists_isRightEnd_of_isOrderAdditiveMetric`, `hasSelector_rightBoundedFamily_of_isOrderAdditiveMetric`, plus specializations to `ℝ`, `ℤ`, `ℚ`, and `S : Set ℝ`), together with counterexamples (`jumpMetricReal` and `stepMetricNatProd`) to the unguarded metric claim. |
+| `Papers/arxiv_2110_01377/MetricEnds.lean` | Generalized and repaired Example 4 and Section 4 metric selector theorems (`hasSelector_rightBoundedFamily_of_isOrderCompatible_of_exists_finset_cover`, `hasSelector_rightBoundedFamily_of_isOrderCompatible_of_totallyBounded_Icc`, `IsOrderMonotoneMetric`, `IsOrderAdditiveMetric`, `sqrtMetricReal`, plus specializations to `ℝ`, `ℤ`, `ℚ`, and `S : Set ℝ`), together with counterexamples (`jumpMetricReal`, `stepMetricNatProd`, and `boundedFiberMetricNatInt`) to the unguarded Example 4 and metric selector claims. |

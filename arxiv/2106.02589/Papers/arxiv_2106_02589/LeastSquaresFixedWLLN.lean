@@ -46,12 +46,11 @@ Supporting asymptotic and probabilistic machinery for the fixed-dimension OLS an
 ## Source correspondence
 
 * `main.tex` (`arXiv:2106.02589`):
-  - Section 2.2 & Appendix A.4 (``, lines 600--667)
-  - Section 2.2 & Appendix A.5 (``, lines 249--258,
-    785--814)
+  - Section 2.2 & Appendix A.4 (Lemma 4, lines 600--667)
+  - Section 2.2 & Appendix A.5 (Theorem 2, lines 249--258, 785--814)
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -641,8 +640,9 @@ theorem tendstoInMeasure_mul_ensembleAvgCondVar {Ω : Type*} [MeasurableSpace Ω
     exact hnum.inv₀ hF_den_pos.ne'
   have hX_meas : ∀ N t, AEMeasurable (fun ω ↦ X N t ω) P := fun N t ↦
     aemeasurable_matrix_of_rows fun i ↦ (hlaw N t i).aemeasurable
-  have hY_meas : ∀ N t, AEMeasurable (fun ω ↦ Y N ω t) P := fun N t ↦
-    ((measurable_matrix_inv_trace.comp measurable_gramMatrix).const_mul _).comp_aemeasurable
+  have hY_meas : ∀ N t, AEMeasurable (fun ω ↦ Y N ω t) P := fun N t ↦ by
+    simp_rw [Y, clusterAvgVar_def]
+    exact ((measurable_matrix_inv_trace.comp measurable_gramMatrix).const_mul _).comp_aemeasurable
       (hX_meas N t)
   have hF_meas : ∀ N, AEMeasurable (fun ω ↦ F (Y N ω) (c N)) P := fun N ↦
     (Finset.aemeasurable_fun_sum Finset.univ fun t _ ↦

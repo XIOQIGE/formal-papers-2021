@@ -201,7 +201,8 @@ variable {n : ℕ}
 /-- **Definition 15 (`def:spectral-risk-measure`)**: An admissible spectrum is a right-continuous
 risk spectrum on `[0, 1)`, i.e., nonnegative, nondecreasing on `[0, 1)`, unit-normalized on
 `(0, 1)`, and right-continuous at every `t ∈ [0, 1)`. -/
-@[expose] def IsAdmissibleSpectrum (ψ : ℝ → ℝ) : Prop :=
+@[expose]
+def IsAdmissibleSpectrum (ψ : ℝ → ℝ) : Prop :=
   ProbabilityTheory.IsRiskSpectrum ψ ∧
     ∀ t ∈ Set.Ico (0 : ℝ) 1, ContinuousWithinAt ψ (Set.Ici t) t
 
@@ -267,7 +268,8 @@ theorem isAdmissibleSpectrum_cvarSpectrum {β : ℝ} (hβ : β ∈ Set.Ioo (0 : 
 
 /-- **Definition 15 (`def:spectral-risk-measure`)**: Spectral risk measure family induced by `ψ`
 on `M2 n` (and arbitrary measures on `EuclideanSpace ℝ (Fin n)`). -/
-@[expose] def spectralRiskFamily (ψ : ℝ → ℝ) :
+@[expose]
+def spectralRiskFamily (ψ : ℝ → ℝ) :
     Measure (EuclideanSpace ℝ (Fin n)) → (EuclideanSpace ℝ (Fin n) → ℝ) → ℝ :=
   lawInvariantFamilyOfRealRisk fun ν ↦ ProbabilityTheory.spectralRiskMeasure ψ ν
 
@@ -834,7 +836,8 @@ variable {n : ℕ}
 
 /-- **Definition 16**: Risk measure family admitting a Kusuoka representation induced by a set `Ψ`
 of admissible spectra. -/
-@[expose] def kusuokaRiskFamily (Ψ : Set (ℝ → ℝ)) :
+@[expose]
+def kusuokaRiskFamily (Ψ : Set (ℝ → ℝ)) :
     Measure (EuclideanSpace ℝ (Fin n)) → (EuclideanSpace ℝ (Fin n) → ℝ) → ℝ :=
   lawInvariantFamilyOfRealRisk
     fun ν ↦ sSup ((fun ψ ↦ ProbabilityTheory.spectralRiskMeasure ψ ν) '' Ψ)

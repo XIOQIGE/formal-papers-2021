@@ -74,8 +74,8 @@ Roth (`arXiv:2110.10730v1`):
 ## Source correspondence
 
 - `main.tex` (`arXiv:2110.10730v1`):
-  - `\label{lem:1}`, `\label{eq:bound}`, `\label{eq:1}`, `\label{eq:chebyshev}` (lines 312–326,
-    373–402): `Polynomial.norm_eval_zero_le_sq_of_nonneg_of_bound`,
+  - Lemma 1.1, Eqs. (1.1)–(1.3) (lines 312–326, 373–402):
+    `Polynomial.norm_eval_zero_le_sq_of_nonneg_of_bound`,
     `Polynomial.re_eval_zero_le_sq_of_nonneg_of_bound`,
     `Polynomial.abs_eval_zero_le_sq_of_nonneg_of_bound`,
     `Polynomial.sharp_bernstein_posRay_lemma`.
@@ -87,8 +87,8 @@ Roth (`arXiv:2110.10730v1`):
     `Polynomial.eval_cayleyAuxPoly_of_one_add_ne_zero`,
     `Polynomial.circleSupNorm_cayleyAuxPoly_le_one`,
     `Polynomial.nonneg_zpow_mul_eval_cayleyAuxPoly`.
-  - `\label{eq:bct}` (lines 329–332): `Polynomial.norm_eval_zero_le_exp_sq_mul_sq_of_bound`.
-  - `\label{eq:b1}` (lines 359–365, 404–421):
+  - Eq. (1.4) (lines 329–332): `Polynomial.norm_eval_zero_le_exp_sq_mul_sq_of_bound`.
+  - Remark 1, Eq. (1.5) (lines 359–365, 404–421):
     `Polynomial.norm_eval_zero_le_two_mul_sq_sub_of_bound`,
     `Polynomial.abs_eval_zero_le_two_mul_sq_sub_of_bound`,
     `Polynomial.exists_poly_bound_gt_sq_without_nonneg`.
@@ -98,7 +98,7 @@ Roth (`arXiv:2110.10730v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -118,12 +118,12 @@ def posKoebeFun (z : ℂ) : ℂ :=
 
 /-- Definitional formula for `Complex.posKoebeFun` as a function `ℂ → ℂ`. -/
 theorem posKoebeFun_def : posKoebeFun = fun z : ℂ ↦ z / (1 + z) ^ 2 :=
-  rfl
+  by rfl
 
 /-- Pointwise evaluation formula `posKoebeFun z = z / (1 + z) ^ 2`. -/
 @[simp, grind =]
 theorem posKoebeFun_apply (z : ℂ) : posKoebeFun z = z / (1 + z) ^ 2 :=
-  rfl
+  by rfl
 
 /-- Cayley-square identity $z / (1 + z)^2 = \frac{1}{4}\bigl(1 - ((1 - z) / (1 + z))^2\bigr)$ for
 every $z \in \mathbb{C}$ with $1 + z \ne 0$. -/
@@ -325,7 +325,7 @@ theorem cayleyAuxPoly_def (n : ℕ) (p : ℂ[X]) :
       C ((4 : ℂ)⁻¹ ^ n) *
         ∑ k ∈ Finset.Icc 1 n, C ((X * p).coeff k * (-1 : ℂ) ^ k) * (1 - X) ^ (2 * k) *
           (1 + X) ^ (2 * (n - k)) :=
-  rfl
+  by rfl
 
 private lemma natDegree_one_sub_X_pow_le_complex (m : ℕ) :
     ((1 - X : ℂ[X]) ^ m).natDegree ≤ m :=

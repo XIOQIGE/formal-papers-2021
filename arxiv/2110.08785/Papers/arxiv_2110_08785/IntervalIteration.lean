@@ -116,11 +116,11 @@ def transBellmanOpQ (M : MDP S) (opt : OptDir) (v : S → ℚ) (s : S) : ℚ :=
 
 theorem expectQ_le_transBellmanOpQ_max (M : MDP S) (v : S → ℚ) {s : S} {μ : RatDist S}
     (hμ : μ ∈ M.trans s) : μ.expectQ v ≤ M.transBellmanOpQ .max v s :=
-  Finset.le_sup' (f := fun ν : RatDist S => ν.expectQ v) hμ
+  Finset.le_sup' (s := M.trans s) (f := fun ν : RatDist S => ν.expectQ v) hμ
 
 theorem transBellmanOpQ_min_le_expectQ (M : MDP S) (v : S → ℚ) {s : S} {μ : RatDist S}
     (hμ : μ ∈ M.trans s) : M.transBellmanOpQ .min v s ≤ μ.expectQ v :=
-  Finset.inf'_le (f := fun ν : RatDist S => ν.expectQ v) hμ
+  Finset.inf'_le (s := M.trans s) (f := fun ν : RatDist S => ν.expectQ v) hμ
 
 theorem exists_trans_eq_transBellmanOpQ (M : MDP S) (opt : OptDir) (v : S → ℚ) (s : S) :
     ∃ μ ∈ M.trans s, μ.expectQ v = M.transBellmanOpQ opt v s := by
@@ -194,22 +194,26 @@ noncomputable def iiInitUpper (M : MDP S) (G : Finset S) (opt : OptDir) (s : S) 
 theorem iiInitLower_of_mem (M : MDP S) (G : Finset S) (opt : OptDir) {s : S}
     (hs : s ∈ M.probOneStates G opt) : M.iiInitLower G opt s = 1 := by
   classical
-  simp [iiInitLower, hs]
+  change (if s ∈ M.probOneStates G opt then (1 : ℚ) else 0) = 1
+  simp [hs]
 
 theorem iiInitLower_of_notMem (M : MDP S) (G : Finset S) (opt : OptDir) {s : S}
     (hs : s ∉ M.probOneStates G opt) : M.iiInitLower G opt s = 0 := by
   classical
-  simp [iiInitLower, hs]
+  change (if s ∈ M.probOneStates G opt then (1 : ℚ) else 0) = 0
+  simp [hs]
 
 theorem iiInitUpper_of_mem (M : MDP S) (G : Finset S) (opt : OptDir) {s : S}
     (hs : s ∈ M.probZeroStates G opt) : M.iiInitUpper G opt s = 0 := by
   classical
-  simp [iiInitUpper, hs]
+  change (if s ∈ M.probZeroStates G opt then (0 : ℚ) else 1) = 0
+  simp [hs]
 
 theorem iiInitUpper_of_notMem (M : MDP S) (G : Finset S) (opt : OptDir) {s : S}
     (hs : s ∉ M.probZeroStates G opt) : M.iiInitUpper G opt s = 1 := by
   classical
-  simp [iiInitUpper, hs]
+  change (if s ∈ M.probZeroStates G opt then (0 : ℚ) else 1) = 1
+  simp [hs]
 
 /-- Exact Interval Iteration update operator: preserves `S_0 ∪ S_1` and applies `transBellmanOpQ`
 on `S \ (S_0 ∪ S_1)` (`alg:II:Foreach`–`Upper`, `main.tex:373-375`). -/

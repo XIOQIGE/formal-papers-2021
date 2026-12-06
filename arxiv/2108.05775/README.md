@@ -8,7 +8,7 @@ The notes below record five grouped mathematical statement discrepancies in Quen
 
 ### 1. Pointwise Connexity Implication Without Local Jacobian Non-Degeneracy (`Section 2.2`, Proposition 1)
 
-- **Source location**: `Manuscript.tex`, Section 2.2, Proposition 1 (``, lines 238–247).
+- **Source location**: `Manuscript.tex`, Section 2.2, Proposition 1 (lines 238–247).
 - **Note**: Proposition 1 states pointwise that if the split SDE is hypoelliptic (satisfies the weak Hörmander condition), then at $(Z_t, t)$ there exists a chain $(q_1, \dots, q_{m_l})$ and rough index $j$ such that the first-order partial derivative product
   $$\frac{\partial g_{\theta,l}(Z_t,t)}{\partial V_{q_1}} \frac{\partial g_{\theta,q_1}(Z_t,t)}{\partial V_{q_2}} \cdots \frac{\partial g_{\theta,q_{m_l}}(Z_t,t)}{\partial U_j} \neq 0.$$
   Without an open-neighborhood non-degeneracy hypothesis (such as `HasJacobianDichotomyOn`, requiring each partial derivative of $g_\theta$ on an open set containing $Z_t$ to be either identically zero or nowhere zero), higher-order brackets can generate $\mathbb{R}^d$ at points where all first-order partial derivatives of $g_\theta$ vanish.
@@ -33,7 +33,7 @@ The notes below record five grouped mathematical statement discrepancies in Quen
 
 ### 4. Summation Index, Matrix Dimension, and Riccati Range in the Tikhonov Control Problem (`Sections 4.1–4.2`)
 
-- **Source location**: `Manuscript.tex`, Section 4.1 (lines 478 & 484, ``), Section 4.2.1 (lines 540 & 548), and Section 4.2.2 (line 570, ``).
+- **Source location**: `Manuscript.tex`, Section 4.1 (lines 478 & 484), Section 4.2.1 (lines 540 & 548), and Section 4.2.2 (line 570).
 - **Note**:
   1. The displayed cost sums at lines 478, 484, and 570 write $\sum_{j=1}^{n-1}$ (with summand indexed by $i$), omitting the $i = 0$ stage error and $u_0$ penalty, whereas lines 466 & 474 sum over $i = 0, \dots, n-1$ and line 554 uses $E_0, h_0$ (which requires running the backward Riccati recursion down to $i = 0$, whereas line 540 states $i = n-1, \dots, 1$).
   2. Line 548 writes $G(E_{i+1}) = [\frac{1}{w} I_d + \Delta \Gamma(t_i)^\top E_{i+1} \Gamma(t_i)]^{-1}$ with $I_d$ instead of $I_{d_U}$, whereas $\Gamma(t_i)^\top E_{i+1} \Gamma(t_i)$ has dimension $d_U \times d_U$.
@@ -58,7 +58,7 @@ The notes below record five grouped mathematical statement discrepancies in Quen
 - **Source**: https://arxiv.org/abs/2108.05775 (`arXiv:2108.05775v1`, submitted `2021-08-12`; `arXiv math.OC`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Overview & Scope
 
@@ -74,10 +74,9 @@ Empirical Monte Carlo summary tables, CPU execution times, and illustrative simu
 
 ## Module Map
 
-- `Papers/arxiv_2108_05775.lean`: Top-level umbrella importing and re-exporting all six formalization modules.
 - `Papers/arxiv_2108_05775/HypoellipticModel.lean`: Split state spaces `Fin dV ⊕ Fin dU`, weak Hörmander condition, connexity chains (`Proposition 1`), Lyapunov dissipativity, Euler–Maruyama minimal propagation delay (`Proposition 2`), and lagged pseudo-linear expansion (`Proposition 3`).
 - `Papers/arxiv_2108_05775/OptimalControlPredictor.lean`: Discrete affine rollout, Tikhonov-regularized tracking cost, extended state-space block Riccati recursion, completion of squares, global optimality, and closed-loop state predictor (`Sections 4.1–4.2.1`).
 - `Papers/arxiv_2108_05775/OptimalControlSelection.lean`: Profiled initial-state estimator $\widehat{Z}_0 = -E_0^{-1} h_0$, continuity in parameters and observations, iterative pseudo-linear (SDRE) algorithm (`Section 4.2.2`), $\chi^2(d_U)$ weight selection criterion $K(w)$ (`Section 4.3`), and three-level nested estimator optimality (`Section 4.4`).
 - `Papers/arxiv_2108_05775/LaggedContrast.lean`: Lagged observability Assumption (H1) (`Section 2.3`), lagged innovation and covariance positive definiteness, Gaussian law and density, contrast minimizer equivalence, mutual independence, and elliptic / $1$-step hypoelliptic formulas (`Section 3`).
 - `Papers/arxiv_2108_05775/NeuronalDynamics.lean`: Lie brackets, weak Hörmander hypoellipticity, connexity chains, dissipativity, and Riccati initial-state observability for the neuronal monotone cyclic feedback model (`Section 5.2.1`), the hypoelliptic FitzHugh–Nagumo model (`Section 5.2.2`), and the synaptic-conductance model (`Section 5.2.3`).
-- `Papers/arxiv_2108_05775/BenchmarkEstimation.lean`: Uniform time grid $\Delta = T / (n - 1)$, Monte Carlo sample mean, bias, variance, and bias–variance MSE decomposition (`Section 5.1`), plus lagged Assumption (H1), Gaussian contrast covariance, innovation independence, and joint intended-domain parameter verifications for all three neuronal models (`Section 5.2`).
+- `Papers/arxiv_2108_05775/BenchmarkEstimation.lean`: Uniform time grid $\Delta = T / (n - 1)$, Monte Carlo sample mean, bias, variance, and bias–variance MSE decomposition (`Section 5.1`), plus lagged Assumption (H1), Gaussian contrast covariance, innovation Gaussian law and independence (with nonzero benchmark residuals and exact non-frozen nonlinear Euler–Maruyama rollout results for FitzHugh–Nagumo), and joint intended-domain parameter verifications for all three neuronal models (`Section 5.2`).

@@ -71,7 +71,7 @@ of the even-index extremal polynomials $p_{2d}$.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2110.10730v1`):
-  - `\label{eq:chebyshev}` and equality case of `\label{lem:1}` (lines 312–326, 399–401):
+  - Eq. (1.3) and equality case of Lemma 1.1 (lines 312–326, 399–401):
     `Polynomial.chebyshevPosRayPoly`, `Polynomial.eval_chebyshevPosRayPoly_of_ne_zero`,
     `Polynomial.eval_chebyshevPosRayPoly_pos_real_arccos`,
     `Polynomial.eval_chebyshevPosRayPoly_nonneg`, `Polynomial.norm_eval_chebyshevPosRayPoly_le`,
@@ -94,7 +94,7 @@ of the even-index extremal polynomials $p_{2d}$.
   by the authors and the sharp normalized equivalence are formalized here.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2110_10730
 
@@ -119,7 +119,7 @@ theorem chebyshevPosRayNumRealPoly_def (n : ℕ) :
       C (1 / 2 : ℝ) *
         ((X + 1) ^ n -
           ∑ k ∈ Finset.range (n + 1), C ((T ℝ n).coeff k) * (1 - X) ^ k * (1 + X) ^ (n - k)) :=
-  rfl
+  by rfl
 
 private lemma sum_coeff_T_real_eq_one (n : ℕ) :
     ∑ k ∈ Finset.range (n + 1), (T ℝ n).coeff k = 1 := by
@@ -146,7 +146,7 @@ noncomputable def chebyshevPosRayRealPoly (n : ℕ) : ℝ[X] :=
 
 theorem chebyshevPosRayRealPoly_def (n : ℕ) :
     chebyshevPosRayRealPoly n = (chebyshevPosRayNumRealPoly n).divX :=
-  rfl
+  by rfl
 
 /-- Multiplying `chebyshevPosRayRealPoly n` by `X` recovers `chebyshevPosRayNumRealPoly n`. -/
 theorem X_mul_chebyshevPosRayRealPoly (n : ℕ) :
@@ -166,7 +166,7 @@ noncomputable def chebyshevPosRayPoly (n : ℕ) : ℂ[X] :=
 
 theorem chebyshevPosRayPoly_def (n : ℕ) :
     chebyshevPosRayPoly n = (chebyshevPosRayRealPoly n).map (algebraMap ℝ ℂ) :=
-  rfl
+  by rfl
 
 private lemma eval_map_ofReal (p : ℝ[X]) (x : ℝ) :
     (p.map (algebraMap ℝ ℂ)).eval (x : ℂ) = ((p.eval x : ℝ) : ℂ) := by
@@ -484,7 +484,7 @@ theorem chebyshevEvenHalfRealPoly_def (d : ℕ) :
     chebyshevEvenHalfRealPoly d =
       2 * ∑ k ∈ Finset.range d,
         C ((U ℝ ((d : ℤ) - 1)).coeff k) * (1 - X) ^ k * (1 + X) ^ (d - 1 - k) :=
-  rfl
+  by rfl
 
 /-- Half-degree complex polynomial $h_d \in \mathbb{C}[X]$ whose square equals
 `chebyshevPosRayPoly (2 * d)`. -/
@@ -493,7 +493,7 @@ noncomputable def chebyshevEvenHalfPoly (d : ℕ) : ℂ[X] :=
 
 theorem chebyshevEvenHalfPoly_def (d : ℕ) :
     chebyshevEvenHalfPoly d = (chebyshevEvenHalfRealPoly d).map (algebraMap ℝ ℂ) :=
-  rfl
+  by rfl
 
 private lemma eval_chebyshevEvenHalfRealPoly_of_ne_neg_one {d : ℕ} (hd : 0 < d) {x : ℝ}
     (h1x : 1 + x ≠ 0) :

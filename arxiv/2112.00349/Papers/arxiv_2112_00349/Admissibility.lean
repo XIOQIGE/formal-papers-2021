@@ -23,9 +23,9 @@ This module formalizes Theorems 3.4, 3.5, and 3.6 of Maciej Ciesielski and Grzeg
 *"Admissibility of Frechet spaces"* (`arXiv:2112.00349v1`), under standard Lean axioms.
 
 Using Proposition 3.1 and Lemmas 3.2--3.3 from
-`Papers/arxiv-2112.00349/FinitePartitionAndTruncations.lean` together with the conditional
+`Papers/arxiv_2112_00349/FinitePartitionAndTruncations.lean` together with the conditional
 averaging approximation theorem (`exists_partition_sup_partitionProjX_sub_lt`) from
-`Papers/arxiv-2112.00349/PartitionProjections.lean`, we prove:
+`Papers/arxiv_2112_00349/PartitionProjections.lean`, we prove:
 1. **Theorem 3.4**: Every $F$-admissible $F$-space `(X, N)` over a $\sigma$-finite measure space
    `(T, μ)` with Banach codomain `W` is Klee admissible (`IsAdmissibleSpace 𝕜 (WithFNorm N)`).
 2. **Theorem 3.5**: Every continuous compact self-map on an admissible Hausdorff topological
@@ -36,30 +36,30 @@ averaging approximation theorem (`exists_partition_sup_partitionProjX_sub_lt`) f
    space has a fixed point in `Z`.
 
 Concrete $L^p$ examples (`1 ≤ p < ∞` and `0 < p ≤ 1`) and modular-space Klee admissibility
-applications are formalized in `Papers/arxiv-2112.00349/ModularFixedPoints.lean`,
-`Papers/arxiv-2112.00349/Examples.lean`, and `Papers/arxiv-2112.00349/RiedrichLp.lean`.
+applications are formalized in `Papers/arxiv_2112_00349/ModularFixedPoints.lean`,
+`Papers/arxiv_2112_00349/Examples.lean`, and `Papers/arxiv_2112_00349/RiedrichLp.lean`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2112.00349».isAdmissibleSpace_of_isFAdmissible`: main theorem showing every
+* `Papers.arxiv_2112_00349.isAdmissibleSpace_of_isFAdmissible`: main theorem showing every
   $F$-admissible $F$-space is Klee admissible.
-* `Papers.«arxiv-2112.00349».IsAdmissibleSubset.restrictScalars_real`,
-  `Papers.«arxiv-2112.00349».IsAdmissibleSpace.restrictScalars_real`: scalar restriction of Klee
+* `Papers.arxiv_2112_00349.IsAdmissibleSubset.restrictScalars_real`,
+  `Papers.arxiv_2112_00349.IsAdmissibleSpace.restrictScalars_real`: scalar restriction of Klee
   admissibility from `𝕜` (`RCLike 𝕜`) to `ℝ`.
-* `Papers.«arxiv-2112.00349».exists_fixedPoint_of_isAdmissibleSpace_tvs`,
-  `Papers.«arxiv-2112.00349».exists_fixedPoint_of_isAdmissible_fSpace`,
-  `Papers.«arxiv-2112.00349».exists_fixedPoint_of_retract`: fixed-point theorems for compact
+* `Papers.arxiv_2112_00349.exists_fixedPoint_of_isAdmissibleSpace_tvs`,
+  `Papers.arxiv_2112_00349.exists_fixedPoint_of_isAdmissible_fSpace`,
+  `Papers.arxiv_2112_00349.exists_fixedPoint_of_retract`: fixed-point theorems for compact
   continuous self-maps on admissible spaces and their continuous retracts over `𝕜`.
 
 ## Source correspondence
 
-* Section 3, Theorem 3.4 (`\label{thm1}`) -> `isAdmissibleSpace_of_isFAdmissible`
-* Section 3, Theorem 3.5 (`\label{fixpoint}`) -> `exists_fixedPoint_of_isAdmissibleSpace_tvs`,
+* Section 3, Theorem 3.4 (`main.tex:622-655`) -> `isAdmissibleSpace_of_isFAdmissible`
+* Section 3, Theorem 3.5 (`main.tex:657-682`) -> `exists_fixedPoint_of_isAdmissibleSpace_tvs`,
   `exists_fixedPoint_of_isAdmissible_fSpace`
-* Section 3, Theorem 3.6 (`\label{fixpoint2}`) -> `exists_fixedPoint_of_retract`
+* Section 3, Theorem 3.6 (`main.tex:683-691`) -> `exists_fixedPoint_of_retract`
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology ENNReal NNReal

@@ -22,7 +22,7 @@ import TauCeti.Analysis.Matrix.PosDef
 Mean squared error (MSE) decompositions under correlated interference and uniqueness of the
 minimum mean squared error distortionless-response (MMSE-DR) beamformer from Kono, Yukawa, and
 Piotrowski, *Relaxed Zero-Forcing Beamformer under Temporally-Correlated Interference*
-(`arXiv:2109.05342v1`), Section 3 (eqs. (2), (4)) and Section 4.1 (Lemma 1, eqs. (9)--(11)).
+(`arXiv:2109.05342v1`), Section 3 (eqs. (3), (5)) and Section 4.1 (Lemma 1, eqs. (10)--(12)).
 
 ## Main declarations
 
@@ -35,8 +35,8 @@ Piotrowski, *Relaxed Zero-Forcing Beamformer under Temporally-Correlated Interfe
 ## Source correspondence
 
 Anchored to `yukawa_correctionSept11.tex`:
-- Section 3, eqs. (2) and (4): `mseCost_eq_quadForm`, `mseCost_eq_outputVariance_sub`.
-- Section 4.1, Lemma 1 (eqs. (9)--(11)): `mseCost_eq_expanded`, `distortionlessMseMatrix`,
+- Section 3, eqs. (3) and (5): `mseCost_eq_quadForm`, `mseCost_eq_outputVariance_sub`.
+- Section 4.1, Lemma 1 (eqs. (10)--(12)): `mseCost_eq_expanded`, `distortionlessMseMatrix`,
   `beamformerMSE`, `mseCost_eq_beamformerMSE`, `beamformerMSE_eq_quadForm`, `mmseDrBeamformer`,
   `mmseDrBeamformer_isUniqueMinOn`.
 
@@ -45,7 +45,7 @@ Anchored to `yukawa_correctionSept11.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Set
 open scoped InnerProductSpace Matrix ComplexOrder
@@ -57,6 +57,7 @@ section MSEDecompositions
 variable {𝕜 : Type*} [RCLike 𝕜] {Ω : Type*} [MeasureSpace Ω] {N J : ℕ}
 
 /-- Mean squared error `E[‖⟪w, y(0)⟫_𝕜 - s₀(0)‖²]` of beamformer `w`. -/
+@[expose]
 noncomputable def mseCost (m : CorrelatedSignalModel 𝕜 Ω N J)
     (w : EuclideanSpace 𝕜 (Fin N)) : ℝ :=
   ∫ ω, ‖⟪w, receivedSignal m 0 ω⟫_𝕜 - m.s₀ 0 ω‖ ^ 2 ∂ℙ
@@ -67,6 +68,7 @@ theorem mseCost_def (m : CorrelatedSignalModel 𝕜 Ω N J) (w : EuclideanSpace 
   rfl
 
 /-- Interference-only covariance matrix `R̃ = σₙ² I + H_I C_Iᵀ H_Iᴴ` for distortionless MSE. -/
+@[expose]
 def distortionlessMseMatrix (σnSq : ℝ) (hI : Fin J → EuclideanSpace 𝕜 (Fin N))
     (C_I : Matrix (Fin J) (Fin J) 𝕜) : Matrix (Fin N) (Fin N) 𝕜 :=
   (σnSq : 𝕜) • 1 + interferenceMatrix hI * C_Iᵀ * (interferenceMatrix hI)ᴴ
@@ -79,6 +81,7 @@ theorem distortionlessMseMatrix_def (σnSq : ℝ) (hI : Fin J → EuclideanSpace
   rfl
 
 /-- Distortionless MSE formula `σₙ² ‖w‖² + Re(∑ l j, C_I l j ⟪hI l, w⟫_𝕜 ⟪w, hI j⟫_𝕜)`. -/
+@[expose]
 noncomputable def beamformerMSE (σnSq : ℝ) (hI : Fin J → EuclideanSpace 𝕜 (Fin N))
     (C_I : Matrix (Fin J) (Fin J) 𝕜) (w : EuclideanSpace 𝕜 (Fin N)) : ℝ :=
   σnSq * ‖w‖ ^ 2 + RCLike.re (∑ l, ∑ j, C_I l j * ⟪hI l, w⟫_𝕜 * ⟪w, hI j⟫_𝕜)
@@ -219,9 +222,9 @@ private lemma inner_signalCovMatrix_eq (m : CorrelatedSignalModel 𝕜 Ω N J)
       (m.σ₀Sq : 𝕜) * ⟪w, m.h₀⟫_𝕜 * ⟪m.h₀, w⟫_𝕜 +
         (∑ j, star (m.c j) * ⟪w, m.h₀⟫_𝕜 * ⟪m.hI j, w⟫_𝕜) +
         (∑ l, m.c l * ⟪w, m.hI l⟫_𝕜 * ⟪m.h₀, w⟫_𝕜) +
-        ⟪w, (distortionlessMseMatrix m.σnSq m.hI m.C_I).toEuclideanLin w⟫_𝕜 := by
+        ⟪w, (distortionlessMseMatrix m.σnSq m.hI m.cI).toEuclideanLin w⟫_𝕜 := by
   have hsplit : signalCovMatrix m =
-      distortionlessMseMatrix m.σnSq m.hI m.C_I +
+      distortionlessMseMatrix m.σnSq m.hI m.cI +
         Matrix.of fun i i' =>
           (m.σ₀Sq : 𝕜) * m.h₀ i * star (m.h₀ i') +
             (∑ j, star (m.c j) * m.h₀ i * star (m.hI j i')) +
@@ -232,8 +235,8 @@ private lemma inner_signalCovMatrix_eq (m : CorrelatedSignalModel 𝕜 Ω N J)
       smul_eq_mul, mul_ite, mul_one, mul_zero]
     simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.conjTranspose_apply,
       interferenceMatrix_apply]
-    have hs : (∑ x : Fin J, ∑ x_1 : Fin J, m.C_I x_1 x * m.hI x i * star (m.hI x_1 i')) =
-        ∑ j : Fin J, (∑ x : Fin J, m.hI x i * m.C_I j x) * star (m.hI j i') := by
+    have hs : (∑ x : Fin J, ∑ x_1 : Fin J, m.cI x_1 x * m.hI x i * star (m.hI x_1 i')) =
+        ∑ j : Fin J, (∑ x : Fin J, m.hI x i * m.cI j x) * star (m.hI j i') := by
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [Finset.sum_mul]
@@ -357,7 +360,7 @@ private lemma mseCost_expanded_at_time (m : CorrelatedSignalModel 𝕜 Ω N J) (
         m.σnSq * ‖w‖ ^ 2 +
         RCLike.re (∑ j, m.c j * (⟪m.h₀, w⟫_𝕜 - 1) * ⟪w, m.hI j⟫_𝕜 +
           ∑ j, star (m.c j) * (⟪w, m.h₀⟫_𝕜 - 1) * ⟪m.hI j, w⟫_𝕜 +
-          ∑ l, ∑ j, m.C_I l j * ⟪m.hI l, w⟫_𝕜 * ⟪w, m.hI j⟫_𝕜) := by
+          ∑ l, ∑ j, m.cI l j * ⟪m.hI l, w⟫_𝕜 * ⟪w, m.hI j⟫_𝕜) := by
   let z : Ω → 𝕜 := fun ω => ⟪w, receivedSignal m k ω⟫_𝕜 - m.s₀ k ω
   have hzMem : MemLp z 2 ℙ :=
     ((innerSL 𝕜 w).comp_memLp' (receivedSignal_memLp m k)).sub (m.s₀_memLp k)
@@ -479,27 +482,27 @@ private lemma mseCost_expanded_at_time (m : CorrelatedSignalModel 𝕜 Ω N J) (
       integral_mul_const, m.s₀_sI_corr]
     ring
   have hpIpI : ∀ j l, ∫ ω, pI j ω * star (pI l ω) ∂ℙ =
-      m.C_I l j * ⟪m.hI l, w⟫_𝕜 * ⟪w, m.hI j⟫_𝕜 := fun j l => by
+      m.cI l j * ⟪m.hI l, w⟫_𝕜 * ⟪w, m.hI j⟫_𝕜 := fun j l => by
     rw [show (fun ω => pI j ω * star (pI l ω)) =
       fun ω => (star (m.sI l k ω) * m.sI j k ω) * (⟪m.hI l, w⟫_𝕜 * ⟪w, m.hI j⟫_𝕜) from
         funext fun ω => by simp [pI, star_mul, hconj_hI]; ring,
       integral_mul_const, m.sI_corr]
     ring
   simp_rw [hnn, hnp₀, hnpI, hp₀n, hpIn, hp₀p₀, hp₀pI, hpIp₀, hpIpI]
-  have hswap : (∑ j : Fin J, ∑ l : Fin J, m.C_I l j * ⟪m.hI l, w⟫_𝕜 * ⟪w, m.hI j⟫_𝕜) =
-      ∑ l : Fin J, ∑ j : Fin J, m.C_I l j * ⟪m.hI l, w⟫_𝕜 * ⟪w, m.hI j⟫_𝕜 :=
+  have hswap : (∑ j : Fin J, ∑ l : Fin J, m.cI l j * ⟪m.hI l, w⟫_𝕜 * ⟪w, m.hI j⟫_𝕜) =
+      ∑ l : Fin J, ∑ j : Fin J, m.cI l j * ⟪m.hI l, w⟫_𝕜 * ⟪w, m.hI j⟫_𝕜 :=
     Finset.sum_comm
   simp only [Finset.sum_add_distrib, Finset.sum_const_zero, add_zero, zero_add]
   have hsumK : (m.σ₀Sq : 𝕜) * (1 + ((‖⟪w, m.h₀⟫_𝕜‖ ^ 2 : ℝ) : 𝕜) - ⟪w, m.h₀⟫_𝕜 - ⟪m.h₀, w⟫_𝕜) +
       (∑ j, star (m.c j) * (⟪w, m.h₀⟫_𝕜 - 1) * ⟪m.hI j, w⟫_𝕜) +
       ((∑ j, m.c j * (⟪m.h₀, w⟫_𝕜 - 1) * ⟪w, m.hI j⟫_𝕜) +
-        ∑ j, ∑ l, m.C_I l j * ⟪m.hI l, w⟫_𝕜 * ⟪w, m.hI j⟫_𝕜) +
+        ∑ j, ∑ l, m.cI l j * ⟪m.hI l, w⟫_𝕜 * ⟪w, m.hI j⟫_𝕜) +
       (m.σnSq : 𝕜) * ((‖w‖ ^ 2 : ℝ) : 𝕜) =
       (m.σ₀Sq : 𝕜) * (1 + ((‖⟪w, m.h₀⟫_𝕜‖ ^ 2 : ℝ) : 𝕜) - ⟪w, m.h₀⟫_𝕜 - ⟪m.h₀, w⟫_𝕜) +
         (m.σnSq : 𝕜) * ((‖w‖ ^ 2 : ℝ) : 𝕜) +
         ((∑ j, m.c j * (⟪m.h₀, w⟫_𝕜 - 1) * ⟪w, m.hI j⟫_𝕜) +
           (∑ j, star (m.c j) * (⟪w, m.h₀⟫_𝕜 - 1) * ⟪m.hI j, w⟫_𝕜) +
-          (∑ l, ∑ j, m.C_I l j * ⟪m.hI l, w⟫_𝕜 * ⟪w, m.hI j⟫_𝕜)) := by
+          (∑ l, ∑ j, m.cI l j * ⟪m.hI l, w⟫_𝕜 * ⟪w, m.hI j⟫_𝕜)) := by
     rw [hswap]; ring
   rw [hsumK]
   simp only [map_add, RCLike.re_ofReal_mul, RCLike.ofReal_re]
@@ -517,7 +520,7 @@ theorem mseCost_eq_expanded (m : CorrelatedSignalModel 𝕜 Ω N J) (w : Euclide
         m.σnSq * ‖w‖ ^ 2 +
         RCLike.re (∑ j, m.c j * (⟪m.h₀, w⟫_𝕜 - 1) * ⟪w, m.hI j⟫_𝕜 +
           ∑ j, star (m.c j) * (⟪w, m.h₀⟫_𝕜 - 1) * ⟪m.hI j, w⟫_𝕜 +
-          ∑ l, ∑ j, m.C_I l j * ⟪m.hI l, w⟫_𝕜 * ⟪w, m.hI j⟫_𝕜) :=
+          ∑ l, ∑ j, m.cI l j * ⟪m.hI l, w⟫_𝕜 * ⟪w, m.hI j⟫_𝕜) :=
   mseCost_expanded_at_time m 0 w
 
 /-- Quadratic-form MSE decomposition in terms of `signalCovMatrix m`. -/
@@ -547,12 +550,12 @@ theorem mseCost_eq_quadForm (m : CorrelatedSignalModel 𝕜 Ω N J) (w : Euclide
       (m.σnSq : 𝕜) * ((‖w‖ ^ 2 : ℝ) : 𝕜) +
       ((∑ j, m.c j * (⟪m.h₀, w⟫_𝕜 - 1) * ⟪w, m.hI j⟫_𝕜) +
         (∑ j, star (m.c j) * (⟪w, m.h₀⟫_𝕜 - 1) * ⟪m.hI j, w⟫_𝕜) +
-        (∑ l, ∑ j, m.C_I l j * ⟪m.hI l, w⟫_𝕜 * ⟪w, m.hI j⟫_𝕜)) =
+        (∑ l, ∑ j, m.cI l j * ⟪m.hI l, w⟫_𝕜 * ⟪w, m.hI j⟫_𝕜)) =
       (m.σ₀Sq : 𝕜) * ⟪w, m.h₀⟫_𝕜 * ⟪m.h₀, w⟫_𝕜 +
         (∑ j, star (m.c j) * ⟪w, m.h₀⟫_𝕜 * ⟪m.hI j, w⟫_𝕜) +
         (∑ l, m.c l * ⟪w, m.hI l⟫_𝕜 * ⟪m.h₀, w⟫_𝕜) +
         ((m.σnSq : 𝕜) * ((‖w‖ ^ 2 : ℝ) : 𝕜) +
-          ∑ l, ∑ j, m.C_I l j * ⟪m.hI l, w⟫_𝕜 * ⟪w, m.hI j⟫_𝕜) +
+          ∑ l, ∑ j, m.cI l j * ⟪m.hI l, w⟫_𝕜 * ⟪w, m.hI j⟫_𝕜) +
         (m.σ₀Sq : 𝕜) * (1 - ⟪w, m.h₀⟫_𝕜 - ⟪m.h₀, w⟫_𝕜) -
         ∑ j, (m.c j * ⟪w, m.hI j⟫_𝕜 + star (m.c j) * ⟪m.hI j, w⟫_𝕜) := by
     rw [hsum]
@@ -572,11 +575,11 @@ theorem mseCost_eq_outputVariance_sub (m : CorrelatedSignalModel 𝕜 Ω N J)
   simp only [sub_self, zero_sub, mul_neg, mul_one, map_add, map_sub, map_neg, RCLike.ofReal_re]
   ring
 
-/-- Reduction of `mseCost m w` to `beamformerMSE m.σnSq m.hI m.C_I w` on `DistortionlessSet m.h₀`.
+/-- Reduction of `mseCost m w` to `beamformerMSE m.σnSq m.hI m.cI w` on `DistortionlessSet m.h₀`.
 -/
 theorem mseCost_eq_beamformerMSE (m : CorrelatedSignalModel 𝕜 Ω N J)
     {w : EuclideanSpace 𝕜 (Fin N)} (hw : w ∈ DistortionlessSet m.h₀) :
-    mseCost m w = beamformerMSE m.σnSq m.hI m.C_I w := by
+    mseCost m w = beamformerMSE m.σnSq m.hI m.cI w := by
   rw [mem_distortionlessSet_iff] at hw
   have hw' : ⟪m.h₀, w⟫_𝕜 = 1 := by rw [← inner_conj_symm, hw, map_one]
   rw [mseCost_eq_expanded, beamformerMSE_def, hw, hw']
@@ -584,7 +587,7 @@ theorem mseCost_eq_beamformerMSE (m : CorrelatedSignalModel 𝕜 Ω N J)
 
 /-- Positive definiteness of the distortionless MSE matrix `distortionlessMseMatrix`. -/
 theorem distortionlessMseMatrix_posDef (m : CorrelatedSignalModel 𝕜 Ω N J) :
-    (distortionlessMseMatrix m.σnSq m.hI m.C_I).PosDef := by
+    (distortionlessMseMatrix m.σnSq m.hI m.cI).PosDef := by
   rw [distortionlessMseMatrix_def]
   have hpos : (0 : 𝕜) < (m.σnSq : 𝕜) := by
     rw [RCLike.pos_iff]
@@ -594,6 +597,7 @@ theorem distortionlessMseMatrix_posDef (m : CorrelatedSignalModel 𝕜 Ω N J) :
 
 /-- Minimum mean squared error distortionless-response (MMSE-DR) beamformer
 `R̃⁻¹ h₀ / ⟪h₀, R̃⁻¹ h₀⟫_𝕜`. -/
+@[expose]
 noncomputable def mmseDrBeamformer (Rtilde : Matrix (Fin N) (Fin N) 𝕜)
     (h₀ : EuclideanSpace 𝕜 (Fin N)) : EuclideanSpace 𝕜 (Fin N) :=
   (⟪h₀, Rtilde⁻¹.toEuclideanLin h₀⟫_𝕜)⁻¹ • Rtilde⁻¹.toEuclideanLin h₀
@@ -706,7 +710,7 @@ theorem posDef_distortionless_isUniqueMinOn {M : Matrix (Fin N) (Fin N) 𝕜} (h
 /-- The MMSE-DR beamformer is the unique global minimizer of `mseCost m` on
 `DistortionlessSet m.h₀`. -/
 theorem mmseDrBeamformer_isUniqueMinOn (m : CorrelatedSignalModel 𝕜 Ω N J) :
-    let Rtilde := distortionlessMseMatrix m.σnSq m.hI m.C_I
+    let Rtilde := distortionlessMseMatrix m.σnSq m.hI m.cI
     let wStar := mmseDrBeamformer Rtilde m.h₀
     wStar ∈ DistortionlessSet m.h₀ ∧
       IsMinOn (mseCost m) (DistortionlessSet m.h₀) wStar ∧

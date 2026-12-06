@@ -54,21 +54,21 @@ Danimir T. Doncevic, Manuel Dahmen, Ioannis G. Kevrekidis, and Qianxiao Li
 
 ## Source correspondence
 
-- `formulation.tex` (``):
-  - ``, ``, ``:
+- `formulation.tex` (Section 2):
+  - Section 2.1 (`Ordinary Differential Equations and Integrators`, Eqs. (5)–(7)):
     `localTruncationError`, `IsConsistentIntegrator`, `globalTruncationError`,
     `maxStepTruncationError`, `IsConvergentOnHorizon`, `HasGlobalOrderOnHorizon`,
     `isConvergentOnHorizon_iff_tendsto_maxStepTruncationError`,
     `hasGlobalOrderOnHorizon_iff_isBigO_maxStepTruncationError`,
     `isConvergentOnHorizon_of_uniform_consistent`, `hasGlobalOrderOnHorizon_of_local_order`,
     `exists_fixed_step_tendsto_and_not_horizon_convergent`.
-  - ``, ``, ``:
+  - Section 2.2 (`Explicit Runge-Kutta Integrators`, Eqs. (10)–(11)):
     `flowOfLipschitz_add_eq_add_smul_unit_integral`, `erkExactStageQuadrature`,
     `norm_explicitStep_sub_erkExactStageQuadrature_le`, `erk_explicitStages_zero_eq`,
     `erk_explicitStages_eq_sum_filter_lt`, `erk_explicitStep_eq_add_smul`,
     `isOrderOne_iff_forall_isConsistentIntegrator_explicitStep`.
-  - ``: `IsProperPointwiseLoss`, `populationIntegratorObjective`,
-    `odeRolloutObjective`, `isLeast_populationIntegratorObjective`,
+  - Section 2.3 (`Learning Integrators`, Eq. (14)): `IsProperPointwiseLoss`,
+    `populationIntegratorObjective`, `odeRolloutObjective`, `isLeast_populationIntegratorObjective`,
     `populationIntegratorObjective_eq_iterated_integral`,
     `populationIntegratorObjective_const_reg_eq_add`,
     `populationIntegratorObjective_zero_loss_const_reg`.
@@ -78,7 +78,7 @@ Danimir T. Doncevic, Manuel Dahmen, Ioannis G. Kevrekidis, and Qianxiao Li
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_01303
 
@@ -98,7 +98,7 @@ def localTruncationError (Φ φ : ℝ → E → E) (h : ℝ) (y₀ : E) : ℝ :=
   ‖localTruncationDefect Φ φ h y₀‖
 /-- Definitional unfolding of `localTruncationError`. -/
 lemma localTruncationError_def (Φ φ : ℝ → E → E) :
-    localTruncationError Φ φ = fun h y₀ ↦ ‖localTruncationDefect Φ φ h y₀‖ := rfl
+    localTruncationError Φ φ = fun h y₀ ↦ ‖localTruncationDefect Φ φ h y₀‖ := by rfl
 /-- Evaluation formula for `localTruncationError`. -/
 @[simp, grind =] lemma localTruncationError_apply (Φ φ : ℝ → E → E) (h : ℝ) (y₀ : E) :
     localTruncationError Φ φ h y₀ = ‖Φ h y₀ - φ h y₀‖ := by
@@ -108,30 +108,31 @@ theorem localTruncationError_nonneg (Φ φ : ℝ → E → E) (h : ℝ) (y₀ : 
     0 ≤ localTruncationError Φ φ h y₀ := norm_nonneg _
 
 /-- A one-step integrator `Φ` is consistent with exact flow `φ` if the local truncation defect is
-`o(h)` as `h → 0` for every initial state `y₀ : E`. -/
+`o(h)` as `h → 0⁺` (`𝓝[>] 0`) for every initial state `y₀ : E`. -/
 def IsConsistentIntegrator (Φ φ : ℝ → E → E) : Prop :=
-  ∀ y₀ : E, (fun h ↦ localTruncationDefect Φ φ h y₀) =o[𝓝 0] id
+  ∀ y₀ : E, (fun h ↦ localTruncationDefect Φ φ h y₀) =o[𝓝[>] (0 : ℝ)] id
 /-- Definitional unfolding of `IsConsistentIntegrator`. -/
 lemma isConsistentIntegrator_def (Φ φ : ℝ → E → E) :
-    IsConsistentIntegrator Φ φ = ∀ y₀ : E, (fun h ↦ localTruncationDefect Φ φ h y₀) =o[𝓝 0] id :=
+    IsConsistentIntegrator Φ φ =
+      ∀ y₀ : E, (fun h ↦ localTruncationDefect Φ φ h y₀) =o[𝓝[>] (0 : ℝ)] id := by
   rfl
 /-- Characterization of `IsConsistentIntegrator`. -/
-@[simp, grind =] lemma isConsistentIntegrator_iff {Φ φ : ℝ → E → E} :
+@[grind =] lemma isConsistentIntegrator_iff {Φ φ : ℝ → E → E} :
     IsConsistentIntegrator Φ φ ↔
-      ∀ y₀ : E, (fun h ↦ localTruncationDefect Φ φ h y₀) =o[𝓝 0] id := Iff.rfl
+      ∀ y₀ : E, (fun h ↦ localTruncationDefect Φ φ h y₀) =o[𝓝[>] (0 : ℝ)] id := Iff.rfl
 
 /-- Scalar `localTruncationError` characterization of `IsConsistentIntegrator` (`E_{h,1}(y₀) =
-o(h)`). -/
+o(h)` along `𝓝[>] 0`). -/
 theorem isConsistentIntegrator_iff_localTruncationError {Φ φ : ℝ → E → E} :
     IsConsistentIntegrator Φ φ ↔
-      ∀ y₀ : E, (fun h ↦ localTruncationError Φ φ h y₀) =o[𝓝 0] id := by
+      ∀ y₀ : E, (fun h ↦ localTruncationError Φ φ h y₀) =o[𝓝[>] (0 : ℝ)] id := by
   simp_rw [isConsistentIntegrator_iff, localTruncationError_def, Asymptotics.isLittleO_norm_left]
 
 /-- Every consistent integrator has positive-step local truncation error `o(h)` along `𝓝[>] 0`. -/
 theorem IsConsistentIntegrator.isLittleO_nhdsGT {Φ φ : ℝ → E → E}
     (hΦ : IsConsistentIntegrator Φ φ) (y₀ : E) :
     (fun h ↦ localTruncationError Φ φ h y₀) =o[𝓝[>] 0] id :=
-  ((isConsistentIntegrator_iff_localTruncationError.mp hΦ) y₀).mono nhdsWithin_le_nhds
+  isConsistentIntegrator_iff_localTruncationError.mp hΦ y₀
 
 /-- Multi-step global truncation error `E_{h,n}(y₀) = ‖(Φ h)^[n] y₀ - y (n * h)‖` after `n` steps
 of step size `h`. -/
@@ -139,10 +140,10 @@ def globalTruncationError (Φ : ℝ → E → E) (y : ℝ → E) (h : ℝ) (n : 
   ‖(Φ h)^[n] y₀ - y (n * h)‖
 /-- Definitional unfolding of `globalTruncationError`. -/
 lemma globalTruncationError_def (Φ : ℝ → E → E) (y : ℝ → E) :
-    globalTruncationError Φ y = fun h n y₀ ↦ ‖(Φ h)^[n] y₀ - y (n * h)‖ := rfl
+    globalTruncationError Φ y = fun h n y₀ ↦ ‖(Φ h)^[n] y₀ - y (n * h)‖ := by rfl
 /-- Evaluation formula for `globalTruncationError`. -/
 @[simp, grind =] lemma globalTruncationError_apply (Φ : ℝ → E → E) (y : ℝ → E) (h : ℝ) (n : ℕ)
-    (y₀ : E) : globalTruncationError Φ y h n y₀ = ‖(Φ h)^[n] y₀ - y (n * h)‖ := rfl
+    (y₀ : E) : globalTruncationError Φ y h n y₀ = ‖(Φ h)^[n] y₀ - y (n * h)‖ := by rfl
 /-- At `n = 0` steps, `globalTruncationError Φ y h 0 y₀` equals `‖y₀ - y 0‖`. -/
 lemma globalTruncationError_zero (Φ : ℝ → E → E) (y : ℝ → E) (h : ℝ) (y₀ : E) :
     globalTruncationError Φ y h 0 y₀ = ‖y₀ - y 0‖ := by simp [globalTruncationError_apply]
@@ -163,7 +164,7 @@ noncomputable def maxStepTruncationError (Φ : ℝ → E → E) (y : ℝ → E) 
 lemma maxStepTruncationError_def (Φ : ℝ → E → E) (y : ℝ → E) (h : ℝ) (n : ℕ) (y₀ : E) :
     maxStepTruncationError Φ y h n y₀ =
       (Finset.range (n + 1)).sup' Finset.nonempty_range_add_one
-        (fun m ↦ globalTruncationError Φ y h m y₀) := rfl
+        (fun m ↦ globalTruncationError Φ y h m y₀) := by rfl
 
 /-- Every intermediate step `m ≤ n` is bounded by `maxStepTruncationError Φ y h n y₀`. -/
 theorem le_maxStepTruncationError (Φ : ℝ → E → E) (y : ℝ → E) (h : ℝ) {m n : ℕ} (hmn : m ≤ n)
@@ -173,7 +174,7 @@ theorem le_maxStepTruncationError (Φ : ℝ → E → E) (y : ℝ → E) (h : �
     (Finset.mem_range.mpr (Nat.lt_succ_of_le hmn))
 
 /-- Upper-bound characterization of `maxStepTruncationError`. -/
-@[simp, grind =] lemma maxStepTruncationError_le_iff {Φ : ℝ → E → E} {y : ℝ → E} {h : ℝ} {n : ℕ}
+@[grind =] lemma maxStepTruncationError_le_iff {Φ : ℝ → E → E} {y : ℝ → E} {h : ℝ} {n : ℕ}
     {y₀ : E} {B : ℝ} :
     maxStepTruncationError Φ y h n y₀ ≤ B ↔
       ∀ m ≤ n, globalTruncationError Φ y h m y₀ ≤ B := by
@@ -189,9 +190,9 @@ def IsConvergentOnHorizon (Φ : ℝ → E → E) (y : ℝ → E) (T : ℝ) (y₀
 lemma isConvergentOnHorizon_def (Φ : ℝ → E → E) (y : ℝ → E) (T : ℝ) (y₀ : E) :
     IsConvergentOnHorizon Φ y T y₀ =
       (∀ ε > 0, ∀ᶠ h in 𝓝[>] (0 : ℝ), ∀ m : ℕ, (m : ℝ) * h ≤ T →
-        globalTruncationError Φ y h m y₀ < ε) := rfl
+        globalTruncationError Φ y h m y₀ < ε) := by rfl
 /-- Characterization of `IsConvergentOnHorizon`. -/
-@[simp, grind =] lemma isConvergentOnHorizon_iff {Φ : ℝ → E → E} {y : ℝ → E} {T : ℝ} {y₀ : E} :
+@[grind =] lemma isConvergentOnHorizon_iff {Φ : ℝ → E → E} {y : ℝ → E} {T : ℝ} {y₀ : E} :
     IsConvergentOnHorizon Φ y T y₀ ↔
       ∀ ε > 0, ∀ᶠ h in 𝓝[>] (0 : ℝ), ∀ m : ℕ, (m : ℝ) * h ≤ T →
         globalTruncationError Φ y h m y₀ < ε := Iff.rfl
@@ -205,9 +206,9 @@ def HasGlobalOrderOnHorizon (Φ : ℝ → E → E) (y : ℝ → E) (T p : ℝ) (
 lemma hasGlobalOrderOnHorizon_def (Φ : ℝ → E → E) (y : ℝ → E) (T p : ℝ) (y₀ : E) :
     HasGlobalOrderOnHorizon Φ y T p y₀ =
       (∃ C ≥ 0, ∀ᶠ h in 𝓝[>] (0 : ℝ), ∀ m : ℕ, (m : ℝ) * h ≤ T →
-        globalTruncationError Φ y h m y₀ ≤ C * h ^ p) := rfl
+        globalTruncationError Φ y h m y₀ ≤ C * h ^ p) := by rfl
 /-- Characterization of `HasGlobalOrderOnHorizon`. -/
-@[simp, grind =] lemma hasGlobalOrderOnHorizon_iff {Φ : ℝ → E → E} {y : ℝ → E} {T p : ℝ}
+@[grind =] lemma hasGlobalOrderOnHorizon_iff {Φ : ℝ → E → E} {y : ℝ → E} {T p : ℝ}
     {y₀ : E} :
     HasGlobalOrderOnHorizon Φ y T p y₀ ↔
       ∃ C ≥ 0, ∀ᶠ h in 𝓝[>] (0 : ℝ), ∀ m : ℕ, (m : ℝ) * h ≤ T →
@@ -531,11 +532,11 @@ def erkExactStageQuadrature (b c : Fin s → ℝ) (f : E → E) (y : ℝ → E) 
 /-- Definitional unfolding of `erkExactStageQuadrature`. -/
 lemma erkExactStageQuadrature_def (b c : Fin s → ℝ) (f : E → E) (y : ℝ → E) :
     erkExactStageQuadrature b c f y =
-      fun t h ↦ y t + h • ∑ i : Fin s, b i • f (y (t + c i * h)) := rfl
+      fun t h ↦ y t + h • ∑ i : Fin s, b i • f (y (t + c i * h)) := by rfl
 /-- Evaluation formula for `erkExactStageQuadrature`. -/
 @[simp, grind =] lemma erkExactStageQuadrature_apply (b c : Fin s → ℝ) (f : E → E) (y : ℝ → E)
     (t h : ℝ) :
-    erkExactStageQuadrature b c f y t h = y t + h • ∑ i : Fin s, b i • f (y (t + c i * h)) := rfl
+    erkExactStageQuadrature b c f y t h = y t + h • ∑ i : Fin s, b i • f (y (t + c i * h)) := by rfl
 
 /-- First stage identity `ξ₀ = y_n` of an explicit Runge–Kutta tableau `T`. -/
 theorem erk_explicitStages_zero_eq [NeZero s] (T : ButcherTableau s) (f : E → E) (h : ℝ)
@@ -590,17 +591,45 @@ consistent explicit Runge–Kutta integrator `T.explicitStep v` for every global
 field `v`. -/
 theorem isConsistentIntegrator_explicitStep {T : ButcherTableau s} (hT : T.IsOrderOne)
     {v : E → E} {K : ℝ≥0} (hv : LipschitzWith K v) :
-    IsConsistentIntegrator (T.explicitStep v) (TauCeti.flowOfLipschitz v hv) :=
-  T.isLittleO_localTruncationDefect_flowOfLipschitz_of_isOrderOne hT hv
+    IsConsistentIntegrator (T.explicitStep v) (TauCeti.flowOfLipschitz v hv) := fun y₀ ↦
+  (T.isLittleO_localTruncationDefect_flowOfLipschitz_of_isOrderOne hT hv y₀).mono
+    nhdsWithin_le_nhds
 
 /-- On any nontrivial Banach space `E`, `T.IsOrderOne` (`∑_i b_i = 1`) holds if and only if
 `T.explicitStep v` is consistent for every globally Lipschitz vector field `v` on `E`. -/
 theorem isOrderOne_iff_forall_isConsistentIntegrator_explicitStep [Nontrivial E]
     (T : ButcherTableau s) :
     T.IsOrderOne ↔ ∀ (v : E → E) (K : ℝ≥0) (hv : LipschitzWith K v),
-      IsConsistentIntegrator (T.explicitStep v) (TauCeti.flowOfLipschitz v hv) :=
-  T.isOrderOne_iff_forall_flowOfLipschitz_isLittleO.trans
-    ⟨fun h v K hv y₀ ↦ h v (K := K) hv y₀, fun h v {K} hv y₀ ↦ h v K hv y₀⟩
+      IsConsistentIntegrator (T.explicitStep v) (TauCeti.flowOfLipschitz v hv) := by
+  refine ⟨fun hT v _ hv ↦ isConsistentIntegrator_explicitStep hT hv, fun hcons ↦ ?_⟩
+  obtain ⟨v₀, hv₀⟩ := exists_ne (0 : E)
+  have hconst := hcons (fun _ ↦ v₀) 0 (LipschitzWith.const v₀) 0
+  rw [ButcherTableau.isOrderOne_iff]
+  by_contra hne
+  let c : ℝ := |∑ i : Fin s, T.weights i - 1| * ‖v₀‖ / 2
+  have hc_pos : 0 < c := by
+    have h1 : |∑ i : Fin s, T.weights i - 1| ≠ 0 := abs_ne_zero.mpr (sub_ne_zero.mpr hne)
+    have h2 : 0 < |∑ i : Fin s, T.weights i - 1| := lt_of_le_of_ne (abs_nonneg _) h1.symm
+    have h3 : 0 < ‖v₀‖ := norm_pos_iff.mpr hv₀
+    positivity
+  have hev : ∀ᶠ h in 𝓝[>] (0 : ℝ),
+      ‖localTruncationDefect (T.explicitStep (fun _ ↦ v₀))
+        (TauCeti.flowOfLipschitz (fun _ ↦ v₀) (LipschitzWith.const v₀)) h 0‖ ≤
+        c * ‖(id h : ℝ)‖ ∧ h ∈ Set.Ioo 0 1 := by
+    filter_upwards [hconst.bound hc_pos, Ioo_mem_nhdsGT zero_lt_one] with h h1 h2 using ⟨h1, h2⟩
+  rcases hev.exists with ⟨h, hle, hh_pos, _⟩
+  have hdef : localTruncationDefect (T.explicitStep (fun _ ↦ v₀))
+      (TauCeti.flowOfLipschitz (fun _ ↦ v₀) (LipschitzWith.const v₀)) h 0 =
+      ((∑ i : Fin s, T.weights i - 1) * h) • v₀ := by
+    rw [localTruncationDefect_apply, T.explicitStep_eq_add_smul, flowOfLipschitz_const, zero_add,
+      zero_add, ← Finset.sum_smul, smul_smul, ← sub_smul]
+    congr 1; ring
+  rw [hdef, norm_smul, Real.norm_eq_abs, abs_mul, abs_of_pos hh_pos, id_eq, Real.norm_eq_abs,
+    abs_of_pos hh_pos] at hle
+  have hprod : |∑ i : Fin s, T.weights i - 1| * h * ‖v₀‖ = (2 * c) * h := by
+    dsimp only [c]; ring
+  rw [hprod] at hle
+  nlinarith
 
 end Complete
 end Normed
@@ -621,9 +650,9 @@ def IsProperPointwiseLoss (loss : E → E → ℝ) : Prop :=
   (∀ y yHat : E, 0 ≤ loss y yHat) ∧ ∀ y : E, loss y y = 0
 /-- Definitional unfolding of `IsProperPointwiseLoss`. -/
 lemma isProperPointwiseLoss_def (loss : E → E → ℝ) :
-    IsProperPointwiseLoss loss = ((∀ y yHat : E, 0 ≤ loss y yHat) ∧ ∀ y : E, loss y y = 0) := rfl
+    IsProperPointwiseLoss loss = ((∀ y yHat : E, 0 ≤ loss y yHat) ∧ ∀ y : E, loss y y = 0) := by rfl
 /-- Characterization of `IsProperPointwiseLoss`. -/
-@[simp, grind =] lemma isProperPointwiseLoss_iff {loss : E → E → ℝ} :
+@[grind =] lemma isProperPointwiseLoss_iff {loss : E → E → ℝ} :
     IsProperPointwiseLoss loss ↔ (∀ y yHat : E, 0 ≤ loss y yHat) ∧ ∀ y : E, loss y y = 0 :=
   Iff.rfl
 /-- Non-negativity projection of `IsProperPointwiseLoss`. -/
@@ -689,14 +718,14 @@ lemma populationIntegratorObjective_def (μ : Measure P) (ν : Measure ℝ) (los
     (exactSol : P → ℝ → E) (approxSol : Θ → P → ℝ → E) (reg : Θ → P → ℝ → ℝ) :
     populationIntegratorObjective μ ν loss exactSol approxSol reg = fun θ ↦
       ∫ q : P × ℝ, (loss (exactSol q.1 q.2) (approxSol θ q.1 q.2) + reg θ q.1 q.2)
-        ∂(μ.prod ν) := rfl
+        ∂(μ.prod ν) := by rfl
 /-- Evaluation formula for `populationIntegratorObjective`. -/
 @[simp, grind =] lemma populationIntegratorObjective_apply (μ : Measure P) (ν : Measure ℝ)
     (loss : E → E → ℝ) (exactSol : P → ℝ → E) (approxSol : Θ → P → ℝ → E)
     (reg : Θ → P → ℝ → ℝ) (θ : Θ) :
     populationIntegratorObjective μ ν loss exactSol approxSol reg θ =
       ∫ q : P × ℝ, (loss (exactSol q.1 q.2) (approxSol θ q.1 q.2) + reg θ q.1 q.2)
-        ∂(μ.prod ν) := rfl
+        ∂(μ.prod ν) := by rfl
 
 /-- Concrete `n`-step ODE rollout population risk objective comparing `TauCeti.flowOfLipschitz` at
 horizon `n * h` against the `n`-step iterator `(step θ (field p) h)^[n] (init p)`. -/
@@ -715,7 +744,7 @@ lemma odeRolloutObjective_def [NormedAddCommGroup E] [NormedSpace ℝ E] [Comple
     odeRolloutObjective μ ν loss field hf init step reg n = fun θ ↦
       populationIntegratorObjective μ ν loss
         (fun p h ↦ TauCeti.flowOfLipschitz (field p) (hf p) ((n : ℝ) * h) (init p))
-        (fun θ p h ↦ (step θ (field p) h)^[n] (init p)) reg θ := rfl
+        (fun θ p h ↦ (step θ (field p) h)^[n] (init p)) reg θ := by rfl
 /-- Evaluation formula for `odeRolloutObjective`. -/
 @[simp, grind =] lemma odeRolloutObjective_apply [NormedAddCommGroup E] [NormedSpace ℝ E]
     [CompleteSpace E] (μ : Measure P) (ν : Measure ℝ) (loss : E → E → ℝ) (field : P → E → E)
@@ -724,7 +753,7 @@ lemma odeRolloutObjective_def [NormedAddCommGroup E] [NormedSpace ℝ E] [Comple
     odeRolloutObjective μ ν loss field hf init step reg n θ =
       ∫ q : P × ℝ,
         (loss (TauCeti.flowOfLipschitz (field q.1) (hf q.1) ((n : ℝ) * q.2) (init q.1))
-            ((step θ (field q.1) q.2)^[n] (init q.1)) + reg θ q.1 q.2) ∂(μ.prod ν) := rfl
+            ((step θ (field q.1) q.2)^[n] (init q.1)) + reg θ q.1 q.2) ∂(μ.prod ν) := by rfl
 
 /-- When `loss` and `reg θ` are pointwise non-negative, `populationIntegratorObjective` is
 non-negative. -/

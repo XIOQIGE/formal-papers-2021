@@ -46,17 +46,17 @@ orthogonal noise-signal quadratic inequality.
 ## Source correspondence
 
 `paper.ltx`:
-- `\label{eqn:gradlip}` (ll. 918–922): repaired by `abs_rayleigh_sub_rayleigh_le` and refuted by
+- eq. (46) (ll. 918–922): repaired by `abs_rayleigh_sub_rayleigh_le` and refuted by
   `rayleigh_symes_bound_false`.
-- Algebraic peak calculation and `\label{eqn:mnoisebndrev}` (ll. 923–926, 990–1028):
+- Algebraic peak calculation and eq. (50) (ll. 923–926, 990–1028):
   `abs_div_one_add_sq_sq_le`, `abs_div_one_add_sq_sq_optimal`, `one_add_sq_sq_div_le_optimal`,
   `one_add_sq_sq_div_optimal`, `inv_le_div_one_add_sq_sq_of_le`,
   `exists_pos_one_add_sq_sq_div_le`, and `two_mul_le_div_two_add_iff`.
-- `\label{thm:ipnoisesuf}` (ll. 1093–1199): `sq_weighted_sum_le_add_mul_sum_sq`.
+- Theorem 6 (ll. 1093–1199): `sq_weighted_sum_le_add_mul_sum_sq`.
 
 ## Formalization Notes
 
-In `paper.ltx`, `\label{eqn:gradlip}` (l. 921) writes
+In `paper.ltx`, eq. (46) (l. 921) writes
 $|\langle d + d_*, B(d - d_*) \rangle| \le \max_t |b(t; m, \alpha)| \eta (1 + \eta) \|d_*\|^2$
 for the difference of two Rayleigh quotients $\langle d, B d \rangle / \|d\|^2 -
 \langle d_*, B d_* \rangle / \|d_*\|^2$, omitting the distinct denominators $\|d\|^2$ and

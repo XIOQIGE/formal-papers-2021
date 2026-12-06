@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2106.11937"
+  description: "Lean 4 formalization of Jiayin Liu's 'On the dimension of Kakeya sets in the first Heisenberg group' (arXiv:2106.11937), proving that every Kakeya set in the first Heisenberg group equipped with the Korányi metric has Hausdorff dimension at least 3 and that this lower bound is sharp (attained by the {xoy}-plane), together with a counterexample and G_δ repair for an intermediate openness assertion in Claim I."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the dimension of Kakeya sets in the first Heisenberg group"
+    authors:
+      - "Jiayin Liu"
+    id: "https://arxiv.org/abs/2106.11937"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2106.11937"
+    source_category: "arxiv"
+    arxiv: "2106.11937"
+    arxiv_version: "v1"
+    language: "en"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "Autonomous Lean 4 formalization verified by independent kernel and static faithfulness gates."
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."

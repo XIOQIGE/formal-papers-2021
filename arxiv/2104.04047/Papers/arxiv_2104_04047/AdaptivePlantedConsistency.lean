@@ -18,7 +18,7 @@ public import Papers.arxiv_2104_04047.AdaptiveConsistencyBounds
 This module establishes the expectation-shift bounds for $A_{\mathcal{V}}$ and $A_{D^*_S,
 (D^*_S)^c}$ and the resulting relative consistency $\widehat{p}_{D^*_{S_k}, m} = (1 +
 o_{\mathbb{P}_{S_k}}(1)) \mathbb{E}_0[A_{D^*_{S_k}}]$ under the planted alternative
-$\mathbb{P}_{S_k}$, as required by Theorem 3.1 (``) of Mingao Yuan and Zuofeng
+$\mathbb{P}_{S_k}$, as required by Theorem 3.1 (`main.tex:387–391`) of Mingao Yuan and Zuofeng
 Shang, *Heterogeneous Dense Subhypergraph Detection* (`arXiv:2104.04047v1`):
 
 - `Papers.arxiv_2104_04047.rank1_plantedMeasure_adaptiveEdgeEstimator_consistent_at`: under
@@ -30,7 +30,7 @@ Shang, *Heterogeneous Dense Subhypergraph Detection* (`arXiv:2104.04047v1`):
 ## Source correspondence
 
 - `main.tex`:
-  - Section 3 (``, Proof of Theorem 3.1 ``, lines 484–505):
+  - Section 3 (Proof of Theorem 3.1, `main.tex:484–505`):
     `rank1_plantedMeasure_adaptiveEdgeEstimator_consistent_at`.
 
 ## Formalization Notes

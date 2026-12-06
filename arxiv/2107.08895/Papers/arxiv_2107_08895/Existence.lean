@@ -934,7 +934,7 @@ theorem regObjective_eq (F : FilterKernel d) {p : ℝ} (hp : 0 ≤ p)
     regObjective D F hp C_s C_r₁ C_r₂ epsStar₁ epsStar₂ f₁ f₂ u₀₁ u₀₂ Obar φ =
       Obar (regCompliance D F hp C_s C_r₁ epsStar₁ f₁ u₀₁ hφ,
         regCompliance D F hp C_s C_r₂ epsStar₂ f₂ u₀₂ hφ) := by
-  rw [regObjective_def, dite_eq_left]
+  rw [regObjective_def D F, dite_eq_left]
 
 /-- Direct method of calculus of variations: any weakly sequentially continuous functional attains
 its infimum on a nonempty bounded weakly sequentially closed subset of a Hilbert space. -/

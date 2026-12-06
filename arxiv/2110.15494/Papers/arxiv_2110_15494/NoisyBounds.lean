@@ -12,42 +12,42 @@ module
 -/
 
 public import Papers.arxiv_2110_15494.NoiseFree
-public import Papers.arxiv_2110_15494.Rayleigh
 
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Topology.Order.IntermediateValue
+import Papers.arxiv_2110_15494.Rayleigh
 
 /-!
 # Noisy Gradient Perturbation and Stationary-Point Slowness Bounds (`arXiv:2110.15494`)
 
-Formalization of the high-`α` `α_max` corollary (`\label{eqn:elimit}`, ll. 858–863) and Section 5
+Formalization of the high-`α` `α_max` corollary (eq. (41), ll. 858–863) and Section 5
 noisy-data analysis (`paper.ltx`, ll. 870–959) of William W.
 Symes, *Error Bounds for Extended Source Inversion applied to an Acoustic Transmission Inverse
 Problem* (`arXiv:2110.15494`).
 
 ## Source correspondence (`paper.ltx`)
 
-- `\label{eqn:elimit}` (ll. 858–863): `exists_alphaMax_uniform_Icc_of_relError_le`,
+- eq. (41) (ll. 858–863): `exists_alphaMax_uniform_Icc_of_relError_le`,
   `exists_alphaMax_of_relError_le`, disproof `elimit_alphaMax_unnormalized_false`.
-- `\label{eqn:defdatanoisy}` (ll. 871–879): `exists_noisy_normalSol_not_mem_waveletSuppSubmodule`,
+- eq. (42) (ll. 871–879): `exists_noisy_normalSol_not_mem_waveletSuppSubmodule`,
   `normalSol_not_mem_waveletSuppSubmodule_of_noisy`.
-- `\label{eqn:gradlip}` (ll. 910–926): `gradMultFun`, `gradMultLInfty`, `gradMultOp`,
+- eq. (46) (ll. 910–926): `gradMultFun`, `gradMultLInfty`, `gradMultOp`,
   `deriv_vpmObj_ramp_eq_rayleigh`, `abs_deriv_vpmObj_ramp_sub_le`, `gradlip_symes_bound_false`.
-- `\label{thm:mnoise}` (ll. 892–941): `abs_sub_le_of_deriv_vpmObj_ramp_eq_zero_noisy`,
+- Proposition 6 (ll. 892–941): `abs_sub_le_of_deriv_vpmObj_ramp_eq_zero_noisy`,
   `abs_sub_le_of_deriv_vpmObj_ramp_eq_zero_noisy_mem_Icc`,
   `abs_sub_le_of_deriv_vpmObj_ramp_eq_zero_noisy_small_alpha`,
   `abs_sub_le_of_deriv_vpmObj_ramp_eq_zero_noisy_small_alpha_Icc`, `mnoise_symes_false`.
-- `\label{thm:mnoisecor}` (ll. 943–958): `abs_sub_le_mnoisecor`,
+- Corollary 2 (ll. 943–958): `abs_sub_le_mnoisecor`,
   `abs_sub_le_mnoisecor_small_alpha`, `mnoisecor_symes_false`, `noisyBounds_intendedWitness`.
 
 ## Formalization Notes
 
 - ll. 858–863: states `e[m, w_α[m; d]; d] ≤ ½ ε² ‖d‖²` instead of `≤ ½ ε²`
   (`elimit_alphaMax_unnormalized_false`).
-- `\label{eqn:gradlip}` (ll. 913–926): omits `r` in `b`, distinct denominators `‖d‖² ≠ ‖d_*‖²`,
+- eq. (46) (ll. 913–926): omits `r` in `b`, distinct denominators `‖d‖² ≠ ‖d_*‖²`,
   and uses `η(1 + η)` vs `2η` (`gradlip_symes_bound_false`).
-- `\label{thm:mnoise}`, `\label{thm:mnoisecor}` (ll. 892–958): omit domain-width dependence in
-  `(1 + (4πrα((mMax - mMin) r + μ))²)²` and use `η(1 + η)` / `(1 + η) / (64πr²)` vs
+- Proposition 6, Corollary 2 (ll. 892–958): omit domain-width dependence in
+  `(1 + (4πrα((mMax - mMin) r + μ))²)²` and use `η(1 + η)` / `3√3 (1 + η) / (64πr²)` vs
   `2η` / `3√3 / (32πr²)` (`mnoise_symes_false`, `mnoisecor_symes_false`).
 -/
 
@@ -260,7 +260,7 @@ theorem exists_alphaMax_of_relError_le {tMin tMax r : ℝ} (hr : 0 < r)
   exact ⟨alphaMax, hmax m (Set.left_mem_Icc.2 le_rfl)⟩
 
 /-- Compiling erratum disproof for the unnormalized `α_max` implication following
-`\label{eqn:elimit}`: since `e[m, w_α[m; d]; d] ≤ 1/2` holds unconditionally, the unnormalized
+eq. (41): since `e[m, w_α[m; d]; d] ≤ 1/2` holds unconditionally, the unnormalized
 condition `e[m, w_α[m; d]; d] ≤ (1/2) ε² ‖d‖²` holds for every `α : ℝ` whenever `ε ‖d‖ ≥ 1`. -/
 theorem elimit_alphaMax_unnormalized_false :
     ¬ ∀ (tMin tMax r mMin mMax lamMax lam mStar m eps : ℝ)
@@ -435,7 +435,7 @@ theorem normalSol_not_mem_waveletSuppSubmodule_of_noisy :
 /-! ### 3. Rayleigh Gradient Perturbation and Disproof -/
 
 /-- Gradient multiplier function `b(t; m, α) = -r (4πrα)² (t - mr) / (1 + (4πrα (t - mr))²)²`
-(including the chain-rule factor `r` omitted in `\label{eqn:gradlip}`). -/
+(including the chain-rule factor `r` omitted in eq. (46)). -/
 def gradMultFun (r alpha m t : ℝ) : ℝ :=
   -r * (4 * Real.pi * r * alpha) ^ 2 * (t - m * r) /
     (1 + (4 * Real.pi * r * alpha * (t - m * r)) ^ 2) ^ 2
@@ -689,7 +689,7 @@ private lemma ae_sq_disjoint_combo {tMin tMax a₁ b₁ a₂ b₂ : ℝ} {μ₀ 
   · simp [hmem1, Set.disjoint_left.1 hdisj hmem1]
   · by_cases hmem2 : t ∈ Set.Icc a₂ b₂ <;> simp [hmem1, hmem2]
 
-/-- Compiling erratum disproof for `\label{eqn:gradlip}`: under `FullRecordCondition`, `0 < mMin`,
+/-- Compiling erratum disproof for eq. (46): under `FullRecordCondition`, `0 < mMin`,
 and forward-modeled `d_* = F[m_*] w_*` on `[tMin, tMax] = [-2, 10]`, `[mMin, mMax] = [1, 5]`,
 `r = 1`, `α = 1`, `m_* = m = 2`, `w_* = 4π (1_{[-1/20, -1/24]} + 1_{[1/24, 1/20]})`, and
 `n = (1/10)(1_{[39/20, 47/24]} - 1_{[49/24, 41/20]})`, both the normalized `M η (1 + η)` and
@@ -940,7 +940,7 @@ private lemma abs_sub_le_of_deriv_vpmObj_ramp_eq_zero_noisy_of_gt
   linarith [noisy_stationary_grad_lower_bound hrec hr hmu hmStar hm hwStar hwStar_ne hdStar hη
     hd halpha hstat hbnd, hgt_of ((div_lt_iff₀ hr).1 (not_le.mp hlt))]
 
-/-- Repaired Proposition `\label{thm:mnoise}` with pointwise-distance denominator
+/-- Repaired Proposition 6 with pointwise-distance denominator
 `(|m - m_*| r + μ)²`: if `m ∈ [mMin, mMax]` is a stationary point of `\tilde{J}_α[·; d]` for
 `d = F[m_*] w_* + n` with `w_* ≠ 0`, `‖n‖ < ‖d_*‖`, and
 `2 η ≤ (16 / (3√3)) · 4πrα (λ - μ) / (1 + (4πrα (|m - m_*| r + μ))²)²`,
@@ -995,8 +995,8 @@ theorem abs_sub_le_of_deriv_vpmObj_ramp_eq_zero_noisy_mem_Icc
   have : 0 ≤ lam - mu := sub_nonneg.mpr hlam
   exact div_le_div_of_nonneg_left (by positivity) (by positivity) hden_le
 
-/-- Small-`α` validation of Symes's `(λ + μ)²` denominator in `\label{thm:mnoise}` /
-`\label{eqn:mnoisebnd}` under `4πrα (|m - m_*| r + μ) ≤ 1 / √3` (with `2 η` on the left). -/
+/-- Small-`α` validation of Symes's `(λ + μ)²` denominator in Proposition 6 /
+eq. (44) under `4πrα (|m - m_*| r + μ) ≤ 1 / √3` (with `2 η` on the left). -/
 theorem abs_sub_le_of_deriv_vpmObj_ramp_eq_zero_noisy_small_alpha
     {tMin tMax r mMin mMax lamMax lam mu mStar m alpha : ℝ}
     {wStar : Lp ℝ 2 (volume : Measure ℝ)}
@@ -1020,7 +1020,7 @@ theorem abs_sub_le_of_deriv_vpmObj_ramp_eq_zero_noisy_small_alpha
         hwStar hwStar_ne hdStar halpha hsep hsmall
       rwa [mul_div_assoc] at hgt
 
-/-- Uniform-in-`m` small-`α` validation of Symes's `(λ + μ)²` denominator in `\label{thm:mnoise}`
+/-- Uniform-in-`m` small-`α` validation of Symes's `(λ + μ)²` denominator in Proposition 6
 under `4πrα ((mMax - mMin) r + μ) ≤ 1 / √3`. -/
 theorem abs_sub_le_of_deriv_vpmObj_ramp_eq_zero_noisy_small_alpha_Icc
     {tMin tMax r mMin mMax lamMax lam mu mStar m alpha : ℝ}
@@ -1225,7 +1225,7 @@ private lemma exists_wide_domain_noisy_stationary :
     hw_mem, hw_ne, rfl, hn_norm, hn_lt, hm_zero, by linarith, by linarith,
     by rw [abs_of_pos (by linarith [hm_icc.1])]; linarith [hm_icc.1]⟩
 
-/-- Compiling erratum disproof for Symes's unguarded Proposition `\label{thm:mnoise}`: even with
+/-- Compiling erratum disproof for Symes's unguarded Proposition 6: even with
 `w_* ≠ 0`, `0 < mMin`, `0 < α`, `‖n‖ < ‖d_*‖`, and
 `2 η ≤ RHS`, the `(λ + μ)²` denominator fails on a wide slowness domain (`n = (1/10) F[1000] w_*`
 produces a stationary point `m ∈ [999, 1000]` with `|m - m_*| ≥ 997 > λ / r = 3/2`). -/
@@ -1270,7 +1270,7 @@ private lemma mnoisecor_aux {r alpha mu eta D : ℝ}
   exact ⟨by field_simp [hsqrt.ne', Real.pi_ne_zero, hr.ne', halpha.ne', hD.ne']; ring,
     by field_simp [hr.ne', halpha.ne']⟩
 
-/-- Repaired Corollary `\label{thm:mnoisecor}` on any slowness domain `[mMin, mMax]` without
+/-- Repaired Corollary 2 on any slowness domain `[mMin, mMax]` without
 requiring small `α` or small noise:
 `|m - m_*| ≤ μ / r + (η / α) · (3√3 / (32π r²)) (1 + (4πrα ((mMax - mMin) r + μ))²)²`. -/
 theorem abs_sub_le_mnoisecor {tMin tMax r mMin mMax lamMax mu mStar m alpha : ℝ}
@@ -1298,7 +1298,7 @@ theorem abs_sub_le_mnoisecor {tMin tMax r mMin mMax lamMax mu mStar m alpha : �
     (le_add_of_nonneg_right (by positivity)) hmStar hm hwStar hwStar_ne hdStar hη hd halpha
     hstat (le_of_eq hbnd_eq)).trans_eq hdiv_eq
 
-/-- Small-`α`, small-noise validation of Symes's `(8πrα λ_max)²` factor in `\label{eqn:mnoisecor}`
+/-- Small-`α`, small-noise validation of Symes's `(8πrα λ_max)²` factor in eq. (47)
 (with the repaired `3√3 / (32π r²)` constant): under `4πrα ((mMax - mMin) r + μ) ≤ 1 / √3` and
 `μ + η · (3√3 / (32πrα)) (1 + (8πrα λ_max)²)² ≤ λ_max`,
 `|m - m_*| ≤ μ / r + (η / α) · (3√3 / (32π r²)) (1 + (8πrα λ_max)²)²`. -/
@@ -1344,10 +1344,10 @@ theorem abs_sub_le_mnoisecor_small_alpha
   exact (abs_sub_le_of_deriv_vpmObj_ramp_eq_zero_noisy_small_alpha_Icc hrec hr hmu hlam
     hmStar hm hwStar hwStar_ne hdStar hη hd halpha hstat hsmall hbnd).trans_eq hdiv_eq
 
-/-- Compiling erratum disproof for Symes's unguarded Corollary `\label{thm:mnoisecor}`: even
+/-- Compiling erratum disproof for Symes's unguarded Corollary 2: even
 when `w_* ≠ 0`, `0 < mMin`, `0 < α`, `‖n‖ < ‖d_*‖`, and
-`2 η ≤ RHS` of `\label{eqn:mnoisebnd}` all hold, the `(8πrα λ_max)²` bound fails on a wide
-slowness domain (`|m - m_*| ≥ 997`, whereas the right-hand side of `\label{eqn:mnoisecor}` is
+`2 η ≤ RHS` of eq. (44) all hold, the `(8πrα λ_max)²` bound fails on a wide
+slowness domain (`|m - m_*| ≥ 997`, whereas the right-hand side of eq. (47) is
 strictly less than `20`). -/
 theorem mnoisecor_symes_false :
     ¬ ∀ (tMin tMax r mMin mMax lamMax lam mu mStar m alpha : ℝ)

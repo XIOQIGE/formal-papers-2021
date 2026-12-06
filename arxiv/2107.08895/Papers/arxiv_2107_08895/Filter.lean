@@ -317,13 +317,13 @@ theorem filterConv_eq_integral (F : FilterKernel d) (φ : DensityField D)
 theorem filterConv_add (F : FilterKernel d) (φ₁ φ₂ : DensityField D)
     (x : EuclideanSpace ℝ (Fin d)) :
     filterConv D F (φ₁ + φ₂) x = filterConv D F φ₁ x + filterConv D F φ₂ x := by
-  simp only [filterConv_def, inner_add_right]
+  simp only [filterConv_def D F, inner_add_right]
 
 @[simp]
 theorem filterConv_smul (F : FilterKernel d) (r : ℝ) (φ : DensityField D)
     (x : EuclideanSpace ℝ (Fin d)) :
     filterConv D F (r • φ) x = r * filterConv D F φ x := by
-  simp only [filterConv_def, real_inner_smul_right]
+  simp only [filterConv_def D F, real_inner_smul_right]
 
 /-- Spatial continuity of `x ↦ (F * φ)(x)` on `ℝ^d`. -/
 theorem continuous_filterConv (F : FilterKernel d) (φ : DensityField D) :
@@ -335,7 +335,7 @@ theorem abs_filterConv_sub_le (F : FilterKernel d) (φ : DensityField D)
     (x y : EuclideanSpace ℝ (Fin d)) :
     |filterConv D F φ x - filterConv D F φ y| ≤
       ‖filterKernelLp D F x - filterKernelLp D F y‖ * ‖φ‖ := by
-  rw [filterConv_def, filterConv_def, ← inner_sub_left]
+  rw [filterConv_def D F, filterConv_def D F, ← inner_sub_left]
   exact abs_real_inner_le_norm _ _
 
 /-- Nonnegativity preservation `0 ≤ φ a.e. ⇒ 0 ≤ (F * φ)(x)`. -/
@@ -544,7 +544,7 @@ theorem renormFilterConv_def (F : FilterKernel d) (φ : DensityField D)
 theorem renormFilterConv_one (F : FilterKernel d) {x : EuclideanSpace ℝ (Fin d)}
     (hx : 0 < filterConv D F (DensityField.const D 1) x) :
     renormFilterConv D F (DensityField.const D 1) x = 1 := by
-  rw [renormFilterConv_def, div_self hx.ne']
+  rw [renormFilterConv_def D F, div_self hx.ne']
 
 /-- The renormalized filter maps `[0, 1]`-valued densities into `[0, 1]` wherever
 `(F * 1)(x) > 0`. -/
@@ -586,7 +586,7 @@ theorem discreteRenormFilter_one {m : ℕ} (F : FilterKernel d)
     (k : Fin m)
     (hden : 0 < ∑ i ∈ nbrs k, ∫ y in elem i, TauCeti.W1p.value F.kernel (y - centers k)) :
     discreteRenormFilter F elem nbrs centers (fun _ ↦ 1) k = 1 := by
-  rw [discreteRenormFilter_def]
+  rw [discreteRenormFilter_def F]
   simp only [one_mul, div_self hden.ne']
 
 /-- Discrete renormalized filter maps element densities in `[0, 1]` to `[0, 1]`. -/

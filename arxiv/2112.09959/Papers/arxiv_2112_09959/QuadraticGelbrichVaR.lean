@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viet Anh Nguyen, Soroosh Shafiee, Damir
-   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v1),
+   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v3),
    https://arxiv.org/abs/2112.09959. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,9 +18,9 @@ import PaperLib.Optimization.Conic.YakubovichSLemma
 /-!
 # Quadratic Gelbrich VaR and CVaR (Theorems 9 and 10)
 
-Formalization of Section 5.2 (`sect:quadVaR`, Theorems 9 and 10, `arxiv.tex:812–845,
-1846–1865`) of Nguyen, Shafiee, Filipović, and Kuhn, *"Mean-Covariance Robust Risk Measurement"*
-(`arXiv:2112.09959v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+Formalization of Section 5.2 (`sect:quadVaR`, Theorems 9 and 10, `arxiv.tex:931–971,
+2292–2338`) of Nguyen, Shafiee, Filipović, and Kuhn, *"Mean-Covariance Robust Risk Measurement"*
+(`arXiv:2112.09959v3`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Main declarations
@@ -32,13 +32,13 @@ Formalization of Section 5.2 (`sect:quadVaR`, Theorems 9 and 10, `arxiv.tex:812�
 
 ## Source correspondence
 
-- `sect:quadVaR` (`arxiv.tex:817`): `quadLoss`.
-- `theorem:quad-var` (`arxiv.tex:821–836, 1846–1860`): `quadGelbrichVaR_eq_sInf_sdp`.
-- `theorem:quad-cvar` (`arxiv.tex:840–845, 1863–1865`): `quadGelbrichCVaR_eq_gelbrichVaR`.
+- `sect:quadVaR` (`arxiv.tex:936`): `quadLoss`.
+- `theorem:quad-var` (`arxiv.tex:947–962, 2292–2333`): `quadGelbrichVaR_eq_sInf_sdp`.
+- `theorem:quad-cvar` (`arxiv.tex:966–971, 2336–2338`): `quadGelbrichCVaR_eq_gelbrichVaR`.
 
 ## Formalization Notes
 
-None. Note that `0 < ρ` is a standing assumption in Section 5 (`arxiv.tex:756`), and Theorem 9
+None. Note that `0 < ρ` is a standing assumption in Section 5 (`arxiv.tex:868`), and Theorem 9
 holds for all symmetric `Γ` (even when `¬ ∃ ξ₀, τ < ℓ(ξ₀)`, where `η = 0` is feasible).
 -/
 
@@ -54,8 +54,9 @@ namespace Papers.arxiv_2112_09959
 section QuadraticVaRAndCVaR
 
 /-- Quadratic portfolio loss function
-`ℓ(ξ) = -θ - ⟪Δ, ξ⟫ - (1 / 2) * ⟪ξ, Γ.toEuclideanLin ξ⟫` (`sect:quadVaR`, `arxiv.tex:817`). -/
-@[expose] def quadLoss {n : ℕ} (θ : ℝ) (Δ : EuclideanSpace ℝ (Fin n))
+`ℓ(ξ) = -θ - ⟪Δ, ξ⟫ - (1 / 2) * ⟪ξ, Γ.toEuclideanLin ξ⟫` (`sect:quadVaR`, `arxiv.tex:936`). -/
+@[expose]
+def quadLoss {n : ℕ} (θ : ℝ) (Δ : EuclideanSpace ℝ (Fin n))
     (Γ : Matrix (Fin n) (Fin n) ℝ) (ξ : EuclideanSpace ℝ (Fin n)) : ℝ :=
   -θ - ⟪Δ, ξ⟫ - (1 / 2 : ℝ) * ⟪ξ, Γ.toEuclideanLin ξ⟫
 
@@ -393,7 +394,7 @@ private lemma quadTge_nonempty {n : ℕ} {ρ β : ℝ} (hβ : β ∈ Set.Ioo (0 
 /-- **Theorem 9 (`theorem:quad-var`) — Quadratic Gelbrich VaR**:
 for `ℓ(ξ) = -θ - ⟪Δ, ξ⟫ - (1 / 2) * ⟪ξ, Γ ξ⟫` with `Γ ∈ S^n` (possibly indefinite),
 `β ∈ (0, 1)`, `0 < ρ`, and `SHat ∈ S_+^n`, `sup_{Q ∈ G_ρ(μHat, SHat)} Q-VaR_β(ℓ(ξ))` equals
-the tractable semidefinite program in `arxiv.tex:824–835`. -/
+the tractable semidefinite program in `arxiv.tex:950–960`. -/
 theorem quadGelbrichVaR_eq_sInf_sdp {n : ℕ} {ρ β : ℝ} (hρ : 0 < ρ)
     (hβ : β ∈ Set.Ioo (0 : ℝ) 1) (μHat : EuclideanSpace ℝ (Fin n))
     {SHat : Matrix (Fin n) (Fin n) ℝ} (hSHat : SHat.PosSemidef)
@@ -438,7 +439,7 @@ theorem quadGelbrichVaR_eq_sInf_sdp {n : ℕ} {ρ β : ℝ} (hρ : 0 < ρ)
 under the assumptions of Theorem 9 (for any symmetric, possibly indefinite matrix `Γ`), the
 worst-case CVaR and worst-case VaR of the quadratic loss
 `ℓ(ξ) = -θ - ⟪Δ, ξ⟫ - (1 / 2) * ⟪ξ, Γ ξ⟫` over `G_ρ(μHat, SHat)` coincide
-(`arxiv.tex:840–845`). -/
+(`arxiv.tex:966–971`). -/
 theorem quadGelbrichCVaR_eq_gelbrichVaR {n : ℕ} {ρ β : ℝ} (hρ : 0 < ρ)
     (hβ : β ∈ Set.Ioo (0 : ℝ) 1) (μHat : EuclideanSpace ℝ (Fin n))
     {SHat : Matrix (Fin n) (Fin n) ℝ} (hSHat : SHat.PosSemidef)

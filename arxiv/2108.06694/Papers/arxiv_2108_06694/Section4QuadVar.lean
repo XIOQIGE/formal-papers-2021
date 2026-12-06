@@ -27,61 +27,61 @@ quadratic-variation smoothing and spatial-gradient bound (`QuadVarBound`), and t
 Liouville theorem (`ParabolicLiouville`):
 
 1. **Parabolic quadratic-variation characterization of space-time Brownian martingales**:
-   * `Papers.«arxiv-2108.06694».quadVar_bound_martingale_iff_isHeatPolynomialOfDegreeLE`:
+   * `Papers.arxiv_2108_06694.quadVar_bound_martingale_iff_isHeatPolynomialOfDegreeLE`:
      for a Brownian motion `W` on `(Ω, ℱ, P)`, `1 ≤ n`, and `f : ℝ≥0 → ℝ → ℝ` with continuous
      spatial slices, `f(t, W_t) - E[f(t, W_t)]` is an integrable `(ℱ, P)`-martingale admitting a
      predictable quadratic variation `A` such that
      `t ↦ A_t - C ∫_0^t (1 + s + W_s^2)^{n-1} ds` is `P`-a.s. antitone for some `C > 0` if and
      only if `f(t, x) = P(t, x) + c(t)` on `(0, ∞) × ℝ` for some backward heat polynomial `P` of
      degree at most `n` and deterministic function `c(t)`.
-   * `Papers.«arxiv-2108.06694».quadVar_bound_martingale_iff_isHeatPolynomialOfDegreeLE_on_nnreal`:
+   * `Papers.arxiv_2108_06694.quadVar_bound_martingale_iff_isHeatPolynomialOfDegreeLE_on_nnreal`:
      jointly continuous extension onto `[0, ∞) × ℝ` with `c(t) = f(t, 0) - P(t, 0)`.
-   * `Papers.«arxiv-2108.06694».quadVar_bound_martingale_iff_exists_sum_scaledHermite`:
+   * `Papers.arxiv_2108_06694.quadVar_bound_martingale_iff_exists_sum_scaledHermite`:
      Hermite-polynomial series form `f(t, x) = ∑_{k=0}^n C_k H_k(t, x) + c(t)`.
 2. **Degree-`2` quadratic specialization**:
-   * `Papers.«arxiv-2108.06694».quadVar_bound_linear_martingale_iff_quadratic` and
-     `Papers.«arxiv-2108.06694».quadVar_bound_linear_martingale_iff_quadratic_on_nnreal`:
+   * `Papers.arxiv_2108_06694.quadVar_bound_linear_martingale_iff_quadratic` and
+     `Papers.arxiv_2108_06694.quadVar_bound_linear_martingale_iff_quadratic_on_nnreal`:
      the `n = 2` case characterizing `f(t, x) = a x^2 + b x + c(t)`.
 3. **Measurable `a.e.` version without continuity**:
-   * `Papers.«arxiv-2108.06694».quadVar_bound_martingale_iff_ae_eq_isHeatPolynomialOfDegreeLE` and
-     `Papers.«arxiv-2108.06694».quadVar_bound_linear_martingale_iff_ae_eq_quadratic`.
+   * `Papers.arxiv_2108_06694.quadVar_bound_martingale_iff_ae_eq_isHeatPolynomialOfDegreeLE` and
+     `Papers.arxiv_2108_06694.quadVar_bound_linear_martingale_iff_ae_eq_quadratic`.
 4. **Intended-domain witness on standard Wiener space**:
-   * `Papers.«arxiv-2108.06694».exists_gluedWiener_degree_three_heatPoly_quadVar_witness`
+   * `Papers.arxiv_2108_06694.exists_gluedWiener_degree_three_heatPoly_quadVar_witness`
      realizes `f(t, x) = x^3 - 3 t x + sin t` on `(gluedWienerNaturalFiltration,
      gluedWienerProcess, stdWienerInfinitePi)`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2108.06694».quadVar_bound_martingale_iff_isHeatPolynomialOfDegreeLE`,
-  `Papers.«arxiv-2108.06694».quadVar_bound_martingale_iff_isHeatPolynomialOfDegreeLE_on_nnreal`,
-  `Papers.«arxiv-2108.06694».quadVar_bound_martingale_iff_exists_sum_scaledHermite`.
-* `Papers.«arxiv-2108.06694».quadVar_bound_linear_martingale_iff_quadratic`,
-  `Papers.«arxiv-2108.06694».quadVar_bound_linear_martingale_iff_quadratic_on_nnreal`.
-* `Papers.«arxiv-2108.06694».quadVar_bound_martingale_iff_ae_eq_isHeatPolynomialOfDegreeLE`,
-  `Papers.«arxiv-2108.06694».quadVar_bound_linear_martingale_iff_ae_eq_quadratic`.
-* `Papers.«arxiv-2108.06694».exists_gluedWiener_degree_three_heatPoly_quadVar_witness`.
+* `Papers.arxiv_2108_06694.quadVar_bound_martingale_iff_isHeatPolynomialOfDegreeLE`,
+  `Papers.arxiv_2108_06694.quadVar_bound_martingale_iff_isHeatPolynomialOfDegreeLE_on_nnreal`,
+  `Papers.arxiv_2108_06694.quadVar_bound_martingale_iff_exists_sum_scaledHermite`.
+* `Papers.arxiv_2108_06694.quadVar_bound_linear_martingale_iff_quadratic`,
+  `Papers.arxiv_2108_06694.quadVar_bound_linear_martingale_iff_quadratic_on_nnreal`.
+* `Papers.arxiv_2108_06694.quadVar_bound_martingale_iff_ae_eq_isHeatPolynomialOfDegreeLE`,
+  `Papers.arxiv_2108_06694.quadVar_bound_linear_martingale_iff_ae_eq_quadratic`.
+* `Papers.arxiv_2108_06694.exists_gluedWiener_degree_three_heatPoly_quadVar_witness`.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2108.06694v1`), Section 4:
   * Theorem 5 (Eq. (45)):
-    `Papers.«arxiv-2108.06694».quadVar_bound_martingale_iff_isHeatPolynomialOfDegreeLE`,
-    `Papers.«arxiv-2108.06694».quadVar_bound_martingale_iff_isHeatPolynomialOfDegreeLE_on_nnreal`.
+    `Papers.arxiv_2108_06694.quadVar_bound_martingale_iff_isHeatPolynomialOfDegreeLE`,
+    `Papers.arxiv_2108_06694.quadVar_bound_martingale_iff_isHeatPolynomialOfDegreeLE_on_nnreal`.
   * Corollary 2 (Eq. (47)):
-    `Papers.«arxiv-2108.06694».quadVar_bound_linear_martingale_iff_quadratic`,
-    `Papers.«arxiv-2108.06694».quadVar_bound_linear_martingale_iff_quadratic_on_nnreal`.
+    `Papers.arxiv_2108_06694.quadVar_bound_linear_martingale_iff_quadratic`,
+    `Papers.arxiv_2108_06694.quadVar_bound_linear_martingale_iff_quadratic_on_nnreal`.
   * Remark 2:
-    `Papers.«arxiv-2108.06694».quadVar_bound_martingale_iff_ae_eq_isHeatPolynomialOfDegreeLE`,
-    `Papers.«arxiv-2108.06694».quadVar_bound_linear_martingale_iff_ae_eq_quadratic`.
+    `Papers.arxiv_2108_06694.quadVar_bound_martingale_iff_ae_eq_isHeatPolynomialOfDegreeLE`,
+    `Papers.arxiv_2108_06694.quadVar_bound_linear_martingale_iff_ae_eq_quadratic`.
   * Remark 4:
-    `Papers.«arxiv-2108.06694».quadVar_bound_martingale_iff_exists_sum_scaledHermite`.
+    `Papers.arxiv_2108_06694.quadVar_bound_martingale_iff_exists_sum_scaledHermite`.
 
 ## Formalization notes
 
 See `HeatPolynomial.lean` for the Remark 4 degree-`≤ n` convention.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

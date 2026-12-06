@@ -65,6 +65,7 @@ namespace Papers.arxiv_2104_06124
 /-! ### 1. Argument Branch `[0, 2π)` on `ℂ` -/
 
 /-- Argument in `[0, 2π)` corresponding to `0 ≤ arg z < 2π` on `ℂ`. -/
+@[nolint defsWithUnderscore]
 def cauchyBranchArg (z : ℂ) : ℝ :=
   if 0 ≤ Complex.arg z then Complex.arg z else Complex.arg z + 2 * Real.pi
 
@@ -196,6 +197,7 @@ theorem measurable_cauchyBranchArg : Measurable cauchyBranchArg := by
 
 /-- The `k`-th branch of the complex logarithm on `ℂ \ {0}` using `0 ≤ arg z < 2π`
 (totalized to `0` at `z = 0`). -/
+@[nolint defsWithUnderscore]
 def cauchyBranchLog (k : ℤ) (z : ℂ) : ℂ :=
   if z = 0 then 0
   else (Real.log ‖z‖ : ℂ) +
@@ -391,6 +393,7 @@ theorem norm_cauchyBranchLog_le (k : ℤ) {z : ℂ} (hz : z ≠ 0) :
 
 /-- The `k`-th branch of `z ^ p` for `z : ℂ`, `p : ℝ`, defined as `exp (p * cauchyBranchLog k z)`
 for `z ≠ 0` (and `1` if `p = 0`, `0` otherwise when `z = 0`). -/
+@[nolint defsWithUnderscore]
 def cauchyBranchPow (k : ℤ) (z : ℂ) (p : ℝ) : ℂ :=
   if z = 0 then (if p = 0 then 1 else 0)
   else Complex.exp ((p : ℂ) * cauchyBranchLog k z)

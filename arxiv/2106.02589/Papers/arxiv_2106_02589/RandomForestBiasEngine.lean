@@ -23,7 +23,7 @@ Cauchy--Schwarz estimates, `Bin(n - 1, p_cell)` diagonal second-moment bounds, a
 Young's-inequality decay.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -31,6 +31,8 @@ open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped BigOperators ENNReal NNReal unitInterval
 
 namespace Papers.arxiv_2106_02589
+
+open scoped Papers.arxiv_2106_02589
 
 /-! ### Section 1: Joint Measurability, Outer Integrability, and Weight Helpers -/
 
@@ -323,8 +325,11 @@ private lemma integral_diag_theta_le {K n p : ℕ} [NeZero K] {a b : Fin K → �
       · rwa [← hD' k hk1]
       · rwa [hD' k hk1]
     rw [hf]
+  have hDMeas : DMeas = Measure.pi fun _ : Fin n ↦ ZMeas := trainingDataMeasure_def K n p a b
   have hmono := integral_mono hint_lhs hFG_int hdom
-  have hsplit1 := integral_pi_splitOne ZMeas i₀ F G hG_indep hF_int hG_int
+  have hsplit1 : ∫ D, F (D i₀) * G D ∂DMeas = (∫ z, F z ∂ZMeas) * ∫ D, G D ∂DMeas := by
+    rw [hDMeas]
+    exact integral_pi_splitOne ZMeas i₀ F G hG_indep hF_int (by rwa [← hDMeas])
   have hF_le : ∫ z, F z ∂ZMeas ≤ ZMeas.real {z | E_fn z} * (4 * Cw ^ 2 * s ^ 2) := by
     have hpt : ∀ z, F z ≤ (if E_fn z then (1 : ℝ) else 0) * (4 * Cw ^ 2 * s ^ 2) := fun z ↦ by
       dsimp only [F]
@@ -348,8 +353,9 @@ private lemma integral_diag_theta_le {K n p : ℕ} [NeZero K] {a b : Fin K → �
     rwa [hind_eq] at hm
   have hpE : 0 < ZMeas.real {z | E_fn z} := hpmin.trans_le hp_lb
   have hlaw : HasLaw T1 Bin(n - 1,
-      ⟨ZMeas.real {z | E_fn z}, measureReal_nonneg, measureReal_le_one⟩) DMeas :=
-    hasLaw_count_filter_ne_one ZMeas i₀ hE_meas rfl
+      ⟨ZMeas.real {z | E_fn z}, measureReal_nonneg, measureReal_le_one⟩) DMeas := by
+    rw [hDMeas]
+    exact hasLaw_count_filter_ne_one ZMeas i₀ hE_meas rfl
   have hbin : ∫ D, G D ∂DMeas ≤ 2 / ((n : ℝ) * ((n : ℝ) + 1) * ZMeas.real {z | E_fn z} ^ 2) := by
     have hcomp : ∫ D, G D ∂DMeas =
         ∫ z : ℕ, ((1 + (z : ℝ)) ^ 2)⁻¹
@@ -506,14 +512,21 @@ private lemma integral_offdiag_theta_le {K n p : ℕ} [NeZero K] {a b : Fin K �
       (∀ k, k ≠ i₁ → k ≠ i₂ → D k = D' k) → G D = G D' := fun D D' hD' ↦ by
     dsimp only [G, T1, T2]
     rw [filter_ne_two_congr hD', filter_ne_two_congr (Q := E₂) hD']
+  have hDMeas : DMeas = Measure.pi fun _ : Fin n ↦ ZMeas := trainingDataMeasure_def K n p a b
   have hmono := integral_mono hint_lhs hRHS_int hdom
-  have hsplit2 := integral_pi_splitTwo ZMeas hne F1 F2 G hG_indep hF1_int hF2_int hG_int hF2G_int
+  have hsplit2 : ∫ D, F1 (D i₁) * F2 (D i₂) * G D ∂DMeas =
+      (∫ z, F1 z ∂ZMeas) * (∫ z, F2 z ∂ZMeas) * ∫ D, G D ∂DMeas := by
+    rw [hDMeas]
+    exact integral_pi_splitTwo ZMeas hne F1 F2 G hG_indep hF1_int hF2_int (by rwa [← hDMeas])
+      (by rwa [← hDMeas])
   have hlaw1 : HasLaw T1 Bin(n - 2,
-      ⟨ZMeas.real {z | E₁ z}, measureReal_nonneg, measureReal_le_one⟩) DMeas :=
-    hasLaw_count_filter_ne_two ZMeas hne hE₁ rfl
+      ⟨ZMeas.real {z | E₁ z}, measureReal_nonneg, measureReal_le_one⟩) DMeas := by
+    rw [hDMeas]
+    exact hasLaw_count_filter_ne_two ZMeas hne hE₁ rfl
   have hlaw2 : HasLaw T2 Bin(n - 2,
-      ⟨ZMeas.real {z | E₂ z}, measureReal_nonneg, measureReal_le_one⟩) DMeas :=
-    hasLaw_count_filter_ne_two ZMeas hne hE₂ rfl
+      ⟨ZMeas.real {z | E₂ z}, measureReal_nonneg, measureReal_le_one⟩) DMeas := by
+    rw [hDMeas]
+    exact hasLaw_count_filter_ne_two ZMeas hne hE₂ rfl
   have hCS := integral_inv_one_add_mul_cauchy_schwarz hpmin hp₁ hp₂ hlaw1 hlaw2
   have hcast1 : ((n - 2 : ℕ) : ℝ) + 1 = (n : ℝ) - 1 := by rw [Nat.cast_sub hn]; ring
   have hcast2 : ((n - 2 : ℕ) : ℝ) + 2 = (n : ℝ) := by rw [Nat.cast_sub hn]; ring
@@ -590,7 +603,8 @@ private lemma integral_training_nonempty_coord_le {K n p L : ℕ} [NeZero K]
       _ ≤ |z.2 j| + |zStar.2 j| := abs_sub _ _
       _ ≤ M_x := by dsimp only [M_x]; linarith
   have hD_bdd : ∀ᵐ D ∂DMeas, ∀ i : Fin n, |Δ (D i)| ≤ M_x := by
-    rw [eventually_all]
+    dsimp only [DMeas]
+    rw [trainingDataMeasure_def, eventually_all]
     intro i
     have hev := (measurePreserving_eval (fun _ : Fin n ↦ ZMeas) i).quasiMeasurePreserving
     exact hev.ae hZ_bdd

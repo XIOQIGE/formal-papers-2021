@@ -78,8 +78,8 @@ CC0 1.0).
 
 ## Source correspondence
 
-* Section 4.0 (`\label{LS. family I_3'}`, lines 464–501).
-* Section 4.1 (`\label{evolution equation}`, lines 502–529).
+* Section 4 preamble, Eqs. (4.1)–(4.5) (lines 464–501).
+* Section 4.1, Eq. (4.6) (lines 502–529).
 
 ## Formalization Notes
 
@@ -120,6 +120,7 @@ variable {H₁ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁]
 
 /-- Discrepancy-thresholded structured iterative regularization family `ℐ₃'` (`1 ≤ k`, strict
 descent steps `d i` relative to `g` with `ε ≤ D (iterFromSteps x₀ d (i + 1))`). -/
+@[nolint defsWithUnderscore]
 def structuredFamilyI3Prime (D : H₁ → ℝ) (g : H₁ → H₁) (x₀ : H₁) (ε : ℝ) : Set H₁ :=
   {x | ∃ (d : ℕ → H₁) (k : ℕ), 1 ≤ k ∧
     (∀ i < k, IsDescentDir g (iterFromSteps x₀ d i) (d i) ∧
@@ -189,6 +190,7 @@ end FamilyI3Prime
 section DiscrepancyBandAndFamilies
 
 /-- Two-sided discrepancy-band predicate `ε₁ ≤ D x ∧ D x ≤ ε₂`. -/
+@[nolint defsWithUnderscore]
 def IsDiscrepancyBand {X : Type*} (D : X → ℝ) (ε₁ ε₂ : ℝ) (x : X) : Prop :=
   ε₁ ≤ D x ∧ D x ≤ ε₂
 theorem isDiscrepancyBand_def {X : Type*} (D : X → ℝ) (ε₁ ε₂ : ℝ) (x : X) :
@@ -238,6 +240,7 @@ variable {H₁ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁]
 
 /-- Generalized discrepancy-band step condition at 0-indexed step `i` from `x` along displacement
 `d`. -/
+@[nolint defsWithUnderscore]
 def IsGenDescentStep (D : H₁ → ℝ) (g : H₁ → H₁) (ε₁ ε₂ : ℝ) (k_δ i : ℕ) (x d : H₁) : Prop :=
   ((ε₂ < D x ∨ i < k_δ) → IsDescentDir g x d) ∧ ((D x ≤ ε₂ ∨ k_δ ≤ i) → ε₁ ≤ D (x + d))
 theorem isGenDescentStep_def (D : H₁ → ℝ) (g : H₁ → H₁) (ε₁ ε₂ : ℝ) (k_δ i : ℕ) (x d : H₁) :
@@ -256,6 +259,7 @@ theorem isGenDescentStep_zero_iff {D : H₁ → ℝ} {g : H₁ → H₁} {ε₁ 
       (ε₂ < D x → IsDescentDir g x d) ∧ ε₁ ≤ D (x + d) := by simp
 
 /-- Generalized discrepancy-band iterative regularization family `ℐ₄` starting from `x₀`. -/
+@[nolint defsWithUnderscore]
 def structuredFamilyI4 (D : H₁ → ℝ) (g : H₁ → H₁) (x₀ : H₁) (ε₁ ε₂ : ℝ) (k_δ : ℕ) : Set H₁ :=
   {x | ∃ (d : ℕ → H₁) (k : ℕ), 1 ≤ k ∧
     (∀ i < k, IsGenDescentStep D g ε₁ ε₂ k_δ i (iterFromSteps x₀ d i) (d i)) ∧
@@ -282,6 +286,7 @@ theorem le_apply_of_mem_structuredFamilyI4_zero {D : H₁ → ℝ} {g : H₁ →
 
 /-- Initial-state-indexed iterative regularization family `ℐ₅`, uniting `structuredFamilyI4` across
 `x₀ ∈ X₀`. -/
+@[nolint defsWithUnderscore]
 def structuredFamilyI5 (D : H₁ → ℝ) (g : H₁ → H₁) (ε₁ ε₂ : ℝ) (k_δ : ℕ) (X₀ : Set H₁) : Set H₁ :=
   ⋃ x₀ ∈ X₀, structuredFamilyI4 D g x₀ ε₁ ε₂ k_δ
 theorem structuredFamilyI5_def (D : H₁ → ℝ) (g : H₁ → H₁) (ε₁ ε₂ : ℝ) (k_δ : ℕ) (X₀ : Set H₁) :
@@ -596,6 +601,7 @@ end HierarchyAndErratum5
 section StateDependentDiscreteStability
 
 /-- Discrete state-dependent iteration `x_{k + 1} = x_k + f k x_k` starting from `x₀`. -/
+@[nolint defsWithUnderscore]
 def stateStepIter {E : Type*} [Add E] (f : ℕ → E → E) (x₀ : E) : ℕ → E
   | 0 => x₀
   | k + 1 => stateStepIter f x₀ k + f k (stateStepIter f x₀ k)
@@ -665,6 +671,7 @@ section ContinuousEvolution
 
 /-- Right-differentiable evolution trajectory solving `(∂/∂t) x(t) = f t (x t)` on `[t₀, T]` with
 `x t₀ = x₀` (`t₀ ≤ T`). -/
+@[nolint defsWithUnderscore]
 def IsEvolutionTrajectory {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : ℝ → E → E) (x₀ : E) (t₀ T : ℝ) (x : ℝ → E) : Prop :=
   t₀ ≤ T ∧ ContinuousOn x (Set.Icc t₀ T) ∧ x t₀ = x₀ ∧
@@ -841,6 +848,7 @@ theorem norm_evolution_sub_le_mul_exp_of_lipschitz {f : ℝ → E → E} {K : �
 maps `w : ℝ → E` arising from evolution trajectories `x_δ δ` on `[t₀, T]` (`0 < δ`) with initial
 states `x₀_δ δ → x₀` and uniform trajectory drift error `η δ → 0` relative to `-(τ t) • g` as
 `δ → 0⁺`. -/
+@[nolint defsWithUnderscore]
 def evolutionFamilyI6 (g : E → E) (τ : ℝ → ℝ) (x₀ : E) (t₀ T : ℝ) : Set (ℝ → E) :=
   {w | ∃ (f_δ : ℝ → ℝ → E → E) (x₀_δ : ℝ → E) (x_δ : ℝ → ℝ → E) (η : ℝ → ℝ),
     t₀ ≤ T ∧

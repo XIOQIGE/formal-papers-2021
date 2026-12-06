@@ -2,14 +2,18 @@
 
 ## Formalization Notes
 
-All compiled mathematical statements in Mengmeng Song and Yong Xia, *"Polyak's convexity theorem, Yuan's lemma and S-lemma: extensions and applications"* (`arXiv:2108.08517v1`, `SOC3.tex`) are formalized faithfully, with two implicit regularity hypotheses made explicit as noted below.
+All compiled mathematical statements in Mengmeng Song and Yong Xia, *"Polyak's convexity theorem, Yuan's lemma and S-lemma: extensions and applications"* (`arXiv:2108.08517v1`, `SOC3.tex`) are formalized faithfully, with four implicit regularity or feasibility hypotheses made explicit as noted below.
 
 ### Implicit Hypotheses Made Explicit
 
 1. **Nonemptiness of the KKT multiplier set in Corollary 1 (`SecondOrderOptimality.lean`, `isBounded_kktMultiplierSet_iff_no_singular`)**:
-   In `SOC3.tex`, Corollary 1 states that the Lagrange multiplier set $\Lambda(\bar x)$ is bounded if and only if the set of singular Lagrange multipliers is empty, inheriting the nonemptiness hypothesis $\Lambda(\bar x) \neq \emptyset$ from the preceding Lemma 1. Without `(hne : (P.kktMultiplierSet xBar).Nonempty)`, an empty multiplier set is trivially bounded even when singular Lagrange multipliers exist; the Lean formalization makes this nonemptiness guard explicit.
+   In `SOC3.tex`, Corollary 1 states that the Lagrange multiplier set $\Lambda(\bar x)$ is bounded if and only if the set of singular Lagrange multipliers is empty, inheriting the nonemptiness hypothesis $\Lambda(\bar x) \neq \emptyset$ from the preceding Lemma 1. Without `(hne : (P.kktMultiplierSet xBar).Nonempty)`, an empty multiplier set is trivially bounded even when singular Lagrange multipliers exist (witnessed by `exists_bounded_empty_kktMultiplierSet_with_singular_fin1`); the Lean formalization makes this nonemptiness guard explicit.
 2. **Nonnegativity bound `0 ≤ m` in Example 2 (`(TRTLS)`, `TotalLeastSquares.lean`)**:
-   In `SOC3.tex`, Example 2 states $m < M$ for the two-sided constraint $m \le \|x\|^2 \le M$ without explicitly writing $0 \le m$, while its Charnes–Cooper reformulation on $y^T y + z^2 = 1$ relies on the equivalence $m z^2 \le y^T y \le M z^2 \iff \frac{1}{M+1} \le z^2 \le \frac{1}{m+1}$ (which fails if $m \le -1$). The Lean formalization makes `0 ≤ m` explicit (and generalizes the matrix `A` from symmetric $\mathcal{S}^n$ to an arbitrary `Matrix n n ℝ`).
+   In `SOC3.tex`, Example 2 states $m < M$ for the two-sided constraint $m \le \|x\|^2 \le M$ without explicitly writing $0 \le m$, while its Charnes–Cooper reformulation on $y^T y + z^2 = 1$ relies on the equivalence $m z^2 \le y^T y \le M z^2 \iff \frac{1}{M+1} \le z^2 \le \frac{1}{m+1}$ (which fails if $m \le -1$, witnessed by `exists_trtls_cone_bounds_ne_z_sq_bounds_of_lt_neg_one`) and `(HQPB)` Slater regularity (which fails if $M \le 0$). The Lean formalization makes `0 ≤ m` explicit (and generalizes the matrix `A` from symmetric $\mathcal{S}^n$ to an arbitrary `Matrix n n ℝ`).
+3. **Homogenization feasibility `tStar ^ 2 = 1` in Example 1 (`(HbGTRS)`, `TrustRegionBounds.lean`, `isHbgtrsGlobalMin_iff_sq_eq_one_and_isBgtrsGlobalMin`)**:
+   In `SOC3.tex` Example 1 (line 862), the correspondence between $t^* x^*$ solving `(bGTRS)` and $(x^*, t^*)$ solving `(HbGTRS)` assumes $t^*$ satisfies the homogenizing constraint $(t^*)^2 = 1$; when $(t^*)^2 \neq 1$, $t^* x^*$ can solve `(bGTRS)` while $(x^*, t^*)$ is infeasible for `(HbGTRS)` (witnessed by `exists_bgtrsGlobalMin_not_hbgtrsGlobalMin_of_sq_ne_one`). The Lean formalization makes `tStar ^ 2 = 1` explicit on the right-hand side.
+4. **Critical-cone dimension `3 ≤ dim` in Remarks 6 and 7 (`SecondOrderOptimality.lean`)**:
+   In `SOC3.tex`, Remark 6 (lines 688–691) specializes Theorem 3.5 to $K = C(x^*)$, implicitly inheriting $\dim C(x^*) \ge 3$ (without which Remark 6 fails in dimension $2$, witnessed by `exists_regularCone_criticalCone_finrank_two_not_standardSecondOrder_fin3`). Similarly, Remark 7 (`exists_isKKTPoint_secondOrder_on_regularCone_of_finrank_le_two`) mirrors the derivation from Theorem 3.5 with `3 ≤ Module.finrank ℝ (Submodule.span ℝ K)`, while `exists_isKKTPoint_secondOrder_on_regularCone_of_finrank_le_two_any_dim` establishes Haeser's standalone rank-$\le 2$ theorem in arbitrary dimension via `extended_yuan_lemma_regularCone_iff`.
 
 ### Routine Convention Alignments
 
@@ -30,7 +34,7 @@ All compiled mathematical statements in Mengmeng Song and Yong Xia, *"Polyak's c
 
 ## Scope
 
-This formalization covers all compiled mathematical definitions, lemmas, propositions, theorems, corollaries, remarks, and worked examples in Sections 2, 3, and 4 of `arXiv:2108.08517v1` (`SOC3.tex`). All declarations are isolated inside `namespace Papers.arxiv_2108_08517`, exported via `Papers/arxiv_2108_08517.lean`, and proved unconditionally **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external axioms or conjectures.
+This formalization covers all compiled mathematical definitions, lemmas, propositions, theorems, corollaries, remarks, and worked examples in Sections 2, 3, and 4 of `arXiv:2108.08517v1` (`SOC3.tex`). All declarations are isolated inside `namespace Papers.arxiv_2108_08517` across the eight modules in `Papers/arxiv_2108_08517/`, and proved unconditionally **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external axioms or conjectures.
 
 ## Module Structure & Source Correspondence
 
@@ -43,19 +47,19 @@ This formalization covers all compiled mathematical definitions, lemmas, proposi
 | Recovery of Dines's theorem (Remark 2) | `ExtendedPolyak.lean` | `range_quadFormPair_fromBlocks_zero`, `dines_convex_quadFormPair_of_extendedPolyak` |
 | Non-acuteness & non-closedness (Remarks 3–4) + `Fin 4` witness | `ExtendedPolyakExamples.lean` | `exists_isGeneratedBy_posDef_not_salient_quadFormFamilyRange`, `exists_isGeneratedBy_posDef_not_isClosed_quadFormFamilyRange`, `exists_fin_four_isMatrixFamilyBasis_posDef_convex_fin_three` |
 | Yuan's lemma (Theorem 3.1) | `ExtendedYuan.lean` | `yuan_lemma_iff` |
-| Regular cones & first-order cones (Definition 2) | `ExtendedYuan.lean` | `IsRegularCone`, `IsFirstOrderCone`, `isRegularCone_iff_isFirstOrderCone` |
+| Regular cones & first-order cones (Definition 2) | `ExtendedYuan.lean` | `IsRegularCone`, `IsFirstOrderCone`, `IsFirstOrderCone.isRegularCone` |
 | Extended Yuan's lemma (Theorem 3.2) | `ExtendedYuan.lean` | `extended_yuan_lemma_regularCone_iff`, `extended_yuan_lemma_firstOrderCone_iff` |
 | Further extended Yuan's lemma (Theorem 3.3) | `ExtendedYuan.lean` | `further_extended_yuan_lemma_iff`, `further_extended_yuan_lemma_euclidean_iff` |
 | Recovery remark (Remark 5) & `Fin 3` witness | `ExtendedYuan.lean` | `extended_yuan_lemma_of_further_extended`, `yuan_lemma_of_further_extended`, `exists_further_extended_yuan_witness_fin_three` |
-| Recession cone & boundedness of KKT multipliers (Lemma 1, Corollary 1) | `SecondOrderOptimality.lean` | `recessionCone_kktMultiplierSet_eq_insert_singular`, `isBounded_kktMultiplierSet_iff_no_singular` |
+| Recession cone & boundedness of KKT multipliers (Lemma 1, Corollary 1) | `SecondOrderOptimality.lean` | `recessionCone_kktMultiplierSet_eq_insert_singular`, `isBounded_kktMultiplierSet_iff_no_singular`, `exists_bounded_empty_kktMultiplierSet_with_singular_fin1` |
 | Fritz–John second-order necessity (Lemma 2) | `SecondOrderOptimality.lean` | `fritzJohn_secondOrder_necessary_of_isLocalMinOn` |
 | LICQ, MFCQ, Gauvin's theorem & directional KKT (Theorem 3.4, Lemma 3) | `SecondOrderOptimality.lean` | `hasLICQ_iff_no_nonzero_singular_active`, `hasMFCQ_iff_gradient_system`, `gauvin_hasMFCQ_iff_nonempty_and_isBounded_kktMultiplierSet`, `kkt_secondOrder_necessary_directional_of_hasMFCQ` |
 | Main second-order optimality theorem (Theorem 3.5) | `SecondOrderOptimality.lean` | `exists_isKKTPoint_secondOrder_on_regularCone_of_isGeneratedBy_posDef`, `exists_isKKTPoint_secondOrder_on_regularCone_of_extremePoints_generated` |
-| Regular critical cone & Haeser rank-`≤ 2` (Remarks 6–7) + `Fin 4` witness | `SecondOrderOptimality.lean` | `SatisfiesStandardSecondOrderNecessary`, `satisfiesStandardSecondOrderNecessary_of_isRegularCone_criticalCone`, `exists_isKKTPoint_secondOrder_on_regularCone_of_finrank_le_two`, `exists_secondOrder_regularCone_multi_multiplier_witness_fin4` |
+| Regular critical cone & Haeser rank-`≤ 2` (Remarks 6–7) + witnesses | `SecondOrderOptimality.lean` | `SatisfiesStandardSecondOrderNecessary`, `satisfiesStandardSecondOrderNecessary_of_isRegularCone_criticalCone`, `exists_regularCone_criticalCone_finrank_two_not_standardSecondOrder_fin3`, `exists_isKKTPoint_secondOrder_on_regularCone_of_finrank_le_two`, `exists_isKKTPoint_secondOrder_on_regularCone_of_finrank_le_two_any_dim`, `exists_secondOrder_regularCone_multi_multiplier_witness_fin4` |
 | Homogeneous S-lemma (Theorem 4.1) | `ExtendedSLemma.lean` | `sLemma_homog_const_iff` |
 | Extended rank-`≤ 2` S-lemma (Theorem 4.2) | `ExtendedSLemma.lean` | `sLemma_extended_rank_le_two_iff`, `exists_sLemma_extended_rank_le_two_without_slater_counterexample` |
 | Further extended S-lemma & `m = 2` remark (Theorem 4.3, Remark 8) | `ExtendedSLemma.lean` | `sLemma_further_extended_iff`, `sLemma_polyak_fin_two_iff` |
 | Equality + inequality further extended S-lemma (Theorem 4.4) | `ExtendedSLemma.lean` | `sLemma_further_extended_eq_iff`, `exists_posDef_triple_generators_of_hqpb` |
 | Strong duality for `(HQPB)` (Theorem 4.5) | `BilateralQuadratic.lean` | `hqpbPrimalVal_eq_hqpbDualVal`, `bddBelow_hqpbFeasibleSet_iff_dual_nonempty`, `hqpb_strong_duality_real`, `exists_hqpb_unbounded_below_fin_three` |
-| Interval-bounded GTRS `(bGTRS)` & `(HbGTRS)` (Example 1) | `TrustRegionBounds.lean` | `hbgtrsVal_eq_bgtrsVal`, `isHbgtrsGlobalMin_iff_sq_eq_one_and_isBgtrsGlobalMin`, `bgtrs_strong_duality_real` |
-| Two-sided regularized TLS `(TRTLS)` (Example 2) | `TotalLeastSquares.lean` | `trtls_cone_bounds_iff_z_sq_bounds`, `sInf_trtlsHomog_eq_sInf_trtls`, `isTrtlsGlobalMin_iff_charnesCooper`, `trtls_strong_duality_real` |
+| Interval-bounded GTRS `(bGTRS)` & `(HbGTRS)` (Example 1) | `TrustRegionBounds.lean` | `hbgtrsVal_eq_bgtrsVal`, `isHbgtrsGlobalMin_iff_sq_eq_one_and_isBgtrsGlobalMin`, `exists_bgtrsGlobalMin_not_hbgtrsGlobalMin_of_sq_ne_one`, `bgtrs_strong_duality_real` |
+| Two-sided regularized TLS `(TRTLS)` (Example 2) | `TotalLeastSquares.lean` | `trtls_cone_bounds_iff_z_sq_bounds`, `exists_trtls_cone_bounds_ne_z_sq_bounds_of_lt_neg_one`, `sInf_trtlsHomog_eq_sInf_trtls`, `isTrtlsGlobalMin_iff_charnesCooper`, `trtls_strong_duality_real` |

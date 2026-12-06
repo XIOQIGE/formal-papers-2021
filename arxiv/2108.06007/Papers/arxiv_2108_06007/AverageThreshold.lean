@@ -19,8 +19,8 @@ import Mathlib.Topology.Order.Basic
 # Average-Cost Threshold Policy Structure
 
 Formalization of Section IV Lemma 6, Lemma 7, the
-discounted threshold policy `discThresholdPolicy`, and Proposition 3 (`\label{thm:average}`,
-Eq. (25)) together with Appendices I–J of `arXiv:2108.06007v1`, under standard Lean axioms.
+discounted threshold policy `discThresholdPolicy`, and Proposition 3
+(Eq. (38)) together with Appendices I–J of `arXiv:2108.06007v1`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ Eq. (25)) together with Appendices I–J of `arXiv:2108.06007v1`, under standard
 ## Source correspondence
 
 Anchored to `AgeVSenergy.tex` (`arXiv:2108.06007v1`, Section IV
-`\label{sec:threshold}` and Appendices I–J).
+and Appendices I–J).
 
 ## Formalization Notes
 
@@ -461,8 +461,8 @@ private lemma lemma_jAlpha_aux (params : StatusUpdateParams) {α : ℝ}
     · have ⟨ih_pol, ih_sub, _, ih_lt⟩ := ih (j + 1) (Nat.le_succ_of_le hj) (by omega)
       exact lemma_jAlpha_step params hα0 hα1 hj ih_pol ih_sub ih_lt
 
-/-- Optimal discounted 3-action threshold structure for `j ≥ j_α` (`\label{lemma:jalpha}`,
-Eq. (27)). -/
+/-- Optimal discounted 3-action threshold structure for `j ≥ j_α` (Lemma 6,
+Eq. (30)). -/
 theorem optDiscPolicy3Ext_threshold_of_ge_jAlpha (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) {j : ℕ} (hj : jThresholdAlpha params α ≤ j)
     {i : ℕ} (hi : 1 ≤ i) :
@@ -470,8 +470,8 @@ theorem optDiscPolicy3Ext_threshold_of_ge_jAlpha (params : StatusUpdateParams) {
       if i < iThresholdAlpha params α then .retransmit else .senseTransmit :=
   (lemma_jAlpha_aux params hα0 hα1 (jThreshold0 params α - j) j hj (by omega)).1 i hi
 
-/-- Infinite-horizon value-difference identity for `j ≥ j_α` (`\label{lemma:jalpha}`,
-Eq. (28)). -/
+/-- Infinite-horizon value-difference identity for `j ≥ j_α` (Lemma 6,
+Eq. (31)). -/
 theorem optDiscVal3Ext_sub_of_ge_jAlpha (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) {j : ℕ} (hj : jThresholdAlpha params α ≤ j)
     {i : ℕ} (hi : 1 ≤ i) :
@@ -479,8 +479,8 @@ theorem optDiscVal3Ext_sub_of_ge_jAlpha (params : StatusUpdateParams) {α : ℝ}
       1 / (1 - α * params.p) :=
   (lemma_jAlpha_aux params hα0 hα1 (jThreshold0 params α - j) j hj (by omega)).2.1 i hi
 
-/-- For `j ≥ j_α`, horizontal differences are constant in `j` (`\label{lemma:jalpha}`,
-Eq. (31)). -/
+/-- For `j ≥ j_α`, horizontal differences are constant in `j` (Lemma 6,
+Eq. (36)). -/
 theorem horizDiff_eq_succ_of_ge_jAlpha (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) {i j : ℕ} (hi : 1 ≤ i)
     (hj : jThresholdAlpha params α ≤ j) :
@@ -488,7 +488,7 @@ theorem horizDiff_eq_succ_of_ge_jAlpha (params : StatusUpdateParams) {α : ℝ}
   (lemma_jAlpha_aux params hα0 hα1 (jThreshold0 params α - j) j hj (by omega)).2.2.1 i hi
 
 /-- For `j ≥ j_α`, horizontal differences are strictly bounded by diagonal differences:
-`L_α(i, j) < D_α(i)` (`\label{lemma:jalpha}`, Eq. (31)). -/
+`L_α(i, j) < D_α(i)` (Lemma 6, Eq. (36)). -/
 theorem horizDiff_lt_diagDiff_of_ge_jAlpha (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) {i j : ℕ} (hi : 1 ≤ i)
     (hj : jThresholdAlpha params α ≤ j) :
@@ -798,8 +798,8 @@ private lemma lemma_ij_aux (params : StatusUpdateParams) {α : ℝ}
       rw [ite_eq_left_iff.mpr (by omega)]
       exact lemma_ij_step params hα0 hα1 ih_pol ih_horiz
 
-/-- Optimal discounted 3-action threshold structure for `1 ≤ j < j_α` (`\label{lemma:ij}`,
-Eq. (34)). -/
+/-- Optimal discounted 3-action threshold structure for `1 ≤ j < j_α` (Lemma 7,
+Eq. (37)). -/
 theorem optDiscPolicy3Ext_threshold_of_lt_jAlpha (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (j : ℕ) (hj1 : 1 ≤ j) (hj2 : j < jThresholdAlpha params α)
     (i : ℕ) (hi : 1 ≤ i) :
@@ -854,7 +854,8 @@ theorem iThresholdAlpha_le_jThresholdAlpha (params : StatusUpdateParams) {α : �
   exact absurd hpol (optDiscPolicy3Ext_ne_retransmit_of_ge params hα0 hα1 jα jα (Or.inr le_rfl))
 
 /-- Threshold policy parameters `(i_α, j_α, I_α)` representing the optimal `α`-discounted
-policy (`\label{proof:average}`, Eq. (52)). -/
+policy (Appendix J, Eq. (50)). -/
+@[expose]
 noncomputable def discThresholdPolicy (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) : ThresholdPolicy where
   θT := iThresholdAlpha params α
@@ -885,20 +886,17 @@ theorem discThresholdPolicy_def (params : StatusUpdateParams) {α : ℝ}
 /-- Transmitter AoI threshold `θT` of `discThresholdPolicy` equals `iThresholdAlpha params α`. -/
 theorem discThresholdPolicy_θT (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) :
-    (discThresholdPolicy params hα0 hα1).θT = iThresholdAlpha params α := by
-  unfold discThresholdPolicy; rfl
+    (discThresholdPolicy params hα0 hα1).θT = iThresholdAlpha params α := rfl
 
 /-- Receiver AoI threshold `θR` of `discThresholdPolicy` equals `jThresholdAlpha params α`. -/
 theorem discThresholdPolicy_θR (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) :
-    (discThresholdPolicy params hα0 hα1).θR = jThresholdAlpha params α := by
-  unfold discThresholdPolicy; rfl
+    (discThresholdPolicy params hα0 hα1).θR = jThresholdAlpha params α := rfl
 
 /-- Sub-threshold `θSub` of `discThresholdPolicy` equals `subThresholdAlpha params α`. -/
 theorem discThresholdPolicy_θSub (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) :
-    (discThresholdPolicy params hα0 hα1).θSub = subThresholdAlpha params α := by
-  unfold discThresholdPolicy; rfl
+    (discThresholdPolicy params hα0 hα1).θSub = subThresholdAlpha params α := rfl
 
 /-- The canonical discounted-optimal policy `optDiscPolicy params α` coincides pointwise on
 `AoIState` with `(discThresholdPolicy params hα0 hα1).toPolicy`. -/
@@ -933,7 +931,7 @@ theorem optDiscPolicy_eq_discThresholdPolicy (params : StatusUpdateParams) {α :
         rw [discThresholdPolicy_θT]; exact Nat.le_of_not_lt hi
       exact (ThresholdPolicy.toPolicy_senseTransmit_of_ge _ hj' hi').symm
 
-/-! ### Proposition 3 (`\label{thm:average}`, Eq. (25)) -/
+/-! ### Proposition 3 (Eq. (38)) -/
 
 private lemma twoPointPMF_self {β : Type*} (q : ℝ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (z : β) :
     twoPointPMF q hq0 hq1 z z = PMF.pure z := by
@@ -1018,7 +1016,7 @@ private lemma exists_senseTransmit_of_hasAvgCost (params : StatusUpdateParams)
     push_cast at hcast; linarith
   linarith [hK₀ K hKK₀, havg_ge K hK1]
 
-/-- Proposition 3 (`\label{thm:average}`, Eq. (25)): There exists an average-cost optimal
+/-- Proposition 3 (Eq. (38)): There exists an average-cost optimal
 multi-threshold stationary deterministic policy `tp : ThresholdPolicy` and optimal average cost
 `gStar : ℝ` achieving `HasAvgCost` from every initial state and minimizing `avgCostLimsup`
 (and any existing `HasAvgCost`) across all Markov policies. -/

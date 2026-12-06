@@ -86,7 +86,7 @@ Section 2 of `SOC3.tex` (lines 356–397):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2108_08517
 
@@ -99,6 +99,7 @@ section NonAcuteCounterexample
 
 /-- First `3 × 3` symmetric matrix in the non-acuteness example for extended Polyak convexity,
 with entries `1` at `(0, 0)`, `(0, 1)`, and `(1, 0)` and `0` elsewhere. -/
+@[nolint defsWithUnderscore]
 def nonAcuteExampleB₁ : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦
     if (i = 0 ∧ j = 0) ∨ (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then 1 else 0
@@ -107,15 +108,16 @@ def nonAcuteExampleB₁ : Matrix (Fin 3) (Fin 3) ℝ :=
 lemma nonAcuteExampleB₁_def :
     nonAcuteExampleB₁ =
       Matrix.of fun i j : Fin 3 ↦
-        if (i = 0 ∧ j = 0) ∨ (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then 1 else 0 := rfl
+        if (i = 0 ∧ j = 0) ∨ (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then 1 else 0 := by rfl
 
 @[simp, grind =]
 lemma nonAcuteExampleB₁_apply (i j : Fin 3) :
     nonAcuteExampleB₁ i j =
-      if (i = 0 ∧ j = 0) ∨ (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then 1 else 0 := rfl
+      if (i = 0 ∧ j = 0) ∨ (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then 1 else 0 := by rfl
 
 /-- Second `3 × 3` symmetric matrix in the non-acuteness example for extended Polyak convexity,
 with entries `1` at `(1, 1)`, `(0, 1)`, and `(1, 0)` and `0` elsewhere. -/
+@[nolint defsWithUnderscore]
 def nonAcuteExampleB₂ : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦
     if (i = 1 ∧ j = 1) ∨ (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then 1 else 0
@@ -124,12 +126,12 @@ def nonAcuteExampleB₂ : Matrix (Fin 3) (Fin 3) ℝ :=
 lemma nonAcuteExampleB₂_def :
     nonAcuteExampleB₂ =
       Matrix.of fun i j : Fin 3 ↦
-        if (i = 1 ∧ j = 1) ∨ (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then 1 else 0 := rfl
+        if (i = 1 ∧ j = 1) ∨ (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then 1 else 0 := by rfl
 
 @[simp, grind =]
 lemma nonAcuteExampleB₂_apply (i j : Fin 3) :
     nonAcuteExampleB₂ i j =
-      if (i = 1 ∧ j = 1) ∨ (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then 1 else 0 := rfl
+      if (i = 1 ∧ j = 1) ∨ (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then 1 else 0 := by rfl
 
 /-- Symmetry of `nonAcuteExampleB₁`. -/
 theorem isSymm_nonAcuteExampleB₁ : nonAcuteExampleB₁.IsSymm := by
@@ -286,19 +288,21 @@ section NonClosedCounterexample
 
 /-- First `3 × 3` symmetric matrix `diagonal ![1, -1, 0]` in the non-closedness example for
 extended Polyak convexity. -/
+@[nolint defsWithUnderscore]
 def nonClosedExampleB₁ : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.diagonal ![1, -1, 0]
 
 /-- Definitional expansion of `nonClosedExampleB₁`. -/
 lemma nonClosedExampleB₁_def :
-    nonClosedExampleB₁ = Matrix.diagonal ![1, -1, 0] := rfl
+    nonClosedExampleB₁ = Matrix.diagonal ![1, -1, 0] := by rfl
 
 @[simp, grind =]
 lemma nonClosedExampleB₁_apply (i j : Fin 3) :
-    nonClosedExampleB₁ i j = Matrix.diagonal (![1, -1, 0] : Fin 3 → ℝ) i j := rfl
+    nonClosedExampleB₁ i j = Matrix.diagonal (![1, -1, 0] : Fin 3 → ℝ) i j := by rfl
 
 /-- Second `3 × 3` symmetric matrix in the non-closedness example for extended Polyak convexity,
 with entry `2` at `(0, 0)`, `-1` at `(0, 1)` and `(1, 0)`, and `0` elsewhere. -/
+@[nolint defsWithUnderscore]
 def nonClosedExampleB₂ : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦
     if i = 0 ∧ j = 0 then 2
@@ -311,14 +315,14 @@ lemma nonClosedExampleB₂_def :
       Matrix.of fun i j : Fin 3 ↦
         if i = 0 ∧ j = 0 then 2
         else if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then -1
-        else 0 := rfl
+        else 0 := by rfl
 
 @[simp, grind =]
 lemma nonClosedExampleB₂_apply (i j : Fin 3) :
     nonClosedExampleB₂ i j =
       if i = 0 ∧ j = 0 then 2
       else if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then -1
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Symmetry of `nonClosedExampleB₁`. -/
 theorem isSymm_nonClosedExampleB₁ : nonClosedExampleB₁.IsSymm :=
@@ -379,6 +383,7 @@ theorem one_one_notMem_range_quadFormPair_nonClosedExample :
 
 /-- Witnessing sequence in `Fin 3 → ℝ` (shifted to `k + 1` for `0`-indexed `ℕ`) whose quadratic
 values under `nonClosedExampleB₁` and `nonClosedExampleB₂` converge to `(1, 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nonClosedExampleSeq (k : ℕ) : Fin 3 → ℝ :=
   ![(Real.sqrt 2)⁻¹ * (((k : ℝ) + 1) + ((k : ℝ) + 1)⁻¹),
     (Real.sqrt 2)⁻¹ * ((k : ℝ) + 1),
@@ -389,19 +394,19 @@ lemma nonClosedExampleSeq_def (k : ℕ) :
     nonClosedExampleSeq k =
       ![(Real.sqrt 2)⁻¹ * (((k : ℝ) + 1) + ((k : ℝ) + 1)⁻¹),
         (Real.sqrt 2)⁻¹ * ((k : ℝ) + 1),
-        0] := rfl
+        0] := by rfl
 
 @[simp, grind =]
 lemma nonClosedExampleSeq_zero (k : ℕ) :
-    nonClosedExampleSeq k 0 = (Real.sqrt 2)⁻¹ * (((k : ℝ) + 1) + ((k : ℝ) + 1)⁻¹) := rfl
+    nonClosedExampleSeq k 0 = (Real.sqrt 2)⁻¹ * (((k : ℝ) + 1) + ((k : ℝ) + 1)⁻¹) := by rfl
 
 @[simp, grind =]
 lemma nonClosedExampleSeq_one (k : ℕ) :
-    nonClosedExampleSeq k 1 = (Real.sqrt 2)⁻¹ * ((k : ℝ) + 1) := rfl
+    nonClosedExampleSeq k 1 = (Real.sqrt 2)⁻¹ * ((k : ℝ) + 1) := by rfl
 
 @[simp, grind =]
 lemma nonClosedExampleSeq_two (k : ℕ) :
-    nonClosedExampleSeq k 2 = 0 := rfl
+    nonClosedExampleSeq k 2 = 0 := by rfl
 
 private lemma dotProduct_nonClosedExampleB₁_seq (k : ℕ) :
     nonClosedExampleSeq k ⬝ᵥ nonClosedExampleB₁ *ᵥ nonClosedExampleSeq k =
@@ -544,8 +549,9 @@ theorem exists_fin_four_isMatrixFamilyBasis_posDef_convex_fin_three :
       ⟨![1, 0, 0, 1], ![0, 1, 0, 1], ![0, 0, 1, -1], fun i ↦ by
         fin_cases i <;> simp [B, sub_eq_add_neg, add_assoc]⟩
   have hgen_rev : IsGeneratedBy ![A₁, A₂, A₃] B :=
-    ⟨fun j i ↦ if (i : ℕ) = (j : ℕ) then 1 else 0, fun j ↦ by
-      fin_cases j <;> simp [B, Fin.sum_univ_four]⟩
+    isGeneratedBy_iff.mpr
+      ⟨fun j i ↦ if (i : ℕ) = (j : ℕ) then 1 else 0, fun j ↦ by
+        fin_cases j <;> simp [B, Fin.sum_univ_four]⟩
   have hLI : LinearIndependent ℝ ![A₁, A₂, A₃] := by
     rw [Fintype.linearIndependent_iff]
     intro c hc
@@ -561,7 +567,8 @@ theorem exists_fin_four_isMatrixFamilyBasis_posDef_convex_fin_three :
     le_antisymm (isGeneratedBy_iff_span_le.mp hgen) (isGeneratedBy_iff_span_le.mp hgen_rev)
   have hrank : matrixFamilyRank B = 3 := by
     rw [matrixFamilyRank_def, hspan_eq, finrank_span_eq_card hLI, Fintype.card_fin]
-  have hbasis : IsMatrixFamilyBasis B ![A₁, A₂, A₃] := ⟨hgen, hrank.symm⟩
+  have hbasis : IsMatrixFamilyBasis B ![A₁, A₂, A₃] :=
+    isMatrixFamilyBasis_iff.mpr ⟨hgen, hrank.symm⟩
   have hB_symm : ∀ i, (B i).IsSymm := hgen.isSymm fun j ↦ by
     fin_cases j
     · exact hA₁

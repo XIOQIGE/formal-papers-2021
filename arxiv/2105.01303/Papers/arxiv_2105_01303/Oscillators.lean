@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2105_01303.Architecture
+import Mathlib.Analysis.ODE.ExistUnique
 
 /-!
 # Van der Pol Oscillator and Brusselator Planar Benchmarks (`arXiv:2105.01303v1`, §4.4 & SM2)
@@ -49,9 +50,7 @@ and Qianxiao Li (`results.tex` and
 
 ## Source correspondence
 
-- `results.tex` (Section 4.4, ``,
-  ``, ``,
-  ``, `results.tex:261–398`): `vanDerPolField`,
+- `results.tex` (Section 4.4, Figures 5–8, `results.tex:261–398`): `vanDerPolField`,
   `forall_hasDerivAt_vanDerPolField_iff`, `vanDerPol_second_order_of_hasDerivAt`,
   `hasDerivAt_vanDerPolField_of_second_order`, `vanDerPolField_eq_zero_iff`,
   `vanDerPolField_ne_zero_of_mem_trainingBox`, `vanDerPolField_neg`,
@@ -59,16 +58,16 @@ and Qianxiao Li (`results.tex` and
   `forall_hasDerivAt_brusselatorField_iff`, `brusselatorField_add_ofLp`,
   `brusselatorField_eq_zero_iff`, `brusselatorField_ne_zero_of_mem_trainingBox`,
   `isBigO_autonomousTaylorStep_brusselatorField`.
-- `supplementary_materials.tex` (SM2 ``,
-  ``, `supplementary_materials.tex:44–64`): `brusselatorEquilibrium`,
-  `brusselatorLowerTestBox`, `brusselatorEquilibrium_mem_frontier_lowerTestBox`.
+- `supplementary_materials.tex` (SM2, Figure 12, `supplementary_materials.tex:44–64`):
+  `brusselatorEquilibrium`, `brusselatorLowerTestBox`,
+  `brusselatorEquilibrium_mem_frontier_lowerTestBox`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_01303
 
@@ -84,7 +83,7 @@ private noncomputable def coordCLM (d : ℕ) (i : Fin d) : EuclideanSpace ℝ (F
     (EuclideanSpace.equiv (Fin d) ℝ).toContinuousLinearMap
 
 private lemma coordCLM_apply {d : ℕ} (i : Fin d) (y : EuclideanSpace ℝ (Fin d)) :
-    coordCLM d i y = y.ofLp i := rfl
+    coordCLM d i y = y.ofLp i := by rfl
 
 private lemma contDiff_ofLp_coord {d : ℕ} (i : Fin d) :
     ContDiff ℝ ⊤ (fun y : EuclideanSpace ℝ (Fin d) ↦ y.ofLp i) :=
@@ -126,11 +125,11 @@ noncomputable def vanDerPolField (a : ℝ) (y : EuclideanSpace ℝ (Fin 2)) :
 lemma vanDerPolField_def (a : ℝ) :
     vanDerPolField a = fun y : EuclideanSpace ℝ (Fin 2) ↦
       (EuclideanSpace.equiv (Fin 2) ℝ).symm
-        ![y.ofLp 1, a * (1 - (y.ofLp 0) ^ 2) * y.ofLp 1 - y.ofLp 0] := rfl
+        ![y.ofLp 1, a * (1 - (y.ofLp 0) ^ 2) * y.ofLp 1 - y.ofLp 0] := by rfl
 @[simp, grind =] lemma vanDerPolField_ofLp_zero (a : ℝ) (y : EuclideanSpace ℝ (Fin 2)) :
-    (vanDerPolField a y).ofLp 0 = y.ofLp 1 := rfl
+    (vanDerPolField a y).ofLp 0 = y.ofLp 1 := by rfl
 @[simp, grind =] lemma vanDerPolField_ofLp_one (a : ℝ) (y : EuclideanSpace ℝ (Fin 2)) :
-    (vanDerPolField a y).ofLp 1 = a * (1 - (y.ofLp 0) ^ 2) * y.ofLp 1 - y.ofLp 0 := rfl
+    (vanDerPolField a y).ofLp 1 = a * (1 - (y.ofLp 0) ^ 2) * y.ofLp 1 - y.ofLp 0 := by rfl
 
 /-- Planar box `{y | y.ofLp 0 ∈ (-4, -3) ∧ y.ofLp 1 ∈ (0, 2)}` of Van der Pol training initial
 conditions in `EuclideanSpace ℝ (Fin 2)`. -/
@@ -140,8 +139,8 @@ def vanDerPolTrainingBox : Set (EuclideanSpace ℝ (Fin 2)) :=
 lemma vanDerPolTrainingBox_def :
     vanDerPolTrainingBox =
       {y : EuclideanSpace ℝ (Fin 2) |
-        y.ofLp 0 ∈ Ioo (-4 : ℝ) (-3) ∧ y.ofLp 1 ∈ Ioo (0 : ℝ) 2} := rfl
-@[simp, grind =] lemma mem_vanDerPolTrainingBox_iff {y : EuclideanSpace ℝ (Fin 2)} :
+        y.ofLp 0 ∈ Ioo (-4 : ℝ) (-3) ∧ y.ofLp 1 ∈ Ioo (0 : ℝ) 2} := by rfl
+@[grind =] lemma mem_vanDerPolTrainingBox_iff {y : EuclideanSpace ℝ (Fin 2)} :
     y ∈ vanDerPolTrainingBox ↔ y.ofLp 0 ∈ Ioo (-4 : ℝ) (-3) ∧ y.ofLp 1 ∈ Ioo (0 : ℝ) 2 := Iff.rfl
 
 /-- Odd-reflected planar box `{y | y.ofLp 0 ∈ (3, 4) ∧ y.ofLp 1 ∈ (-2, 0)}` of Van der Pol test
@@ -152,8 +151,8 @@ def vanDerPolSymmTestBox : Set (EuclideanSpace ℝ (Fin 2)) :=
 lemma vanDerPolSymmTestBox_def :
     vanDerPolSymmTestBox =
       {y : EuclideanSpace ℝ (Fin 2) |
-        y.ofLp 0 ∈ Ioo (3 : ℝ) 4 ∧ y.ofLp 1 ∈ Ioo (-2 : ℝ) 0} := rfl
-@[simp, grind =] lemma mem_vanDerPolSymmTestBox_iff {y : EuclideanSpace ℝ (Fin 2)} :
+        y.ofLp 0 ∈ Ioo (3 : ℝ) 4 ∧ y.ofLp 1 ∈ Ioo (-2 : ℝ) 0} := by rfl
+@[grind =] lemma mem_vanDerPolSymmTestBox_iff {y : EuclideanSpace ℝ (Fin 2)} :
     y ∈ vanDerPolSymmTestBox ↔ y.ofLp 0 ∈ Ioo (3 : ℝ) 4 ∧ y.ofLp 1 ∈ Ioo (-2 : ℝ) 0 := Iff.rfl
 
 /-- Pointwise derivative equivalence between the planar Van der Pol vector ODE for
@@ -174,32 +173,37 @@ theorem forall_hasDerivAt_vanDerPolField_iff {a : ℝ} {u v : ℝ → ℝ} :
       ∀ t : ℝ, HasDerivAt u (v t) t ∧ HasDerivAt v (a * (1 - (u t) ^ 2) * v t - u t) t :=
   forall_congr' fun _ ↦ hasDerivAt_vanDerPolField_iff
 
-/-- Every global solution `y(t) = (u(t), v(t))` of the planar Van der Pol system satisfies
-`v = deriv u` and the second-order scalar Van der Pol differential equation
-`deriv (deriv u) t - a * (1 - (u t) ^ 2) * deriv u t + u t = 0` for all `t : ℝ`. -/
-theorem vanDerPol_second_order_of_hasDerivAt {a : ℝ} {u v : ℝ → ℝ}
-    (hy : ∀ t : ℝ, HasDerivAt (fun s : ℝ ↦ (EuclideanSpace.equiv (Fin 2) ℝ).symm ![u s, v s])
+/-- Every local solution `y(t) = (u(t), v(t))` of the planar Van der Pol system on an open set
+`s : Set ℝ` satisfies `v = deriv u` on `s` and the second-order scalar Van der Pol differential
+equation `deriv (deriv u) t - a * (1 - (u t) ^ 2) * deriv u t + u t = 0` for all `t ∈ s`. -/
+theorem vanDerPol_second_order_of_hasDerivAt {a : ℝ} {u v : ℝ → ℝ} {s : Set ℝ}
+    (hs : IsOpen s)
+    (hy : ∀ t ∈ s, HasDerivAt (fun r : ℝ ↦ (EuclideanSpace.equiv (Fin 2) ℝ).symm ![u r, v r])
       (vanDerPolField a ((EuclideanSpace.equiv (Fin 2) ℝ).symm ![u t, v t])) t) :
-    v = deriv u ∧ ∀ t : ℝ, deriv (deriv u) t - a * (1 - (u t) ^ 2) * deriv u t + u t = 0 := by
-  have hsys := forall_hasDerivAt_vanDerPolField_iff.mp hy
-  have hv_eq : v = deriv u := funext fun t ↦ (hsys t).1.deriv.symm
-  refine ⟨hv_eq, fun t ↦ ?_⟩
-  have hdv : deriv (deriv u) t = a * (1 - (u t) ^ 2) * v t - u t := by
-    rw [← hv_eq]; exact (hsys t).2.deriv
-  rw [hdv, hv_eq]; ring
+    Set.EqOn v (deriv u) s ∧
+      ∀ t ∈ s, deriv (deriv u) t - a * (1 - (u t) ^ 2) * deriv u t + u t = 0 := by
+  have hsys : ∀ t ∈ s, HasDerivAt u (v t) t ∧ HasDerivAt v (a * (1 - (u t) ^ 2) * v t - u t) t :=
+    fun t ht ↦ hasDerivAt_vanDerPolField_iff.mp (hy t ht)
+  have hv_eq : Set.EqOn v (deriv u) s := fun t ht ↦ (hsys t ht).1.deriv.symm
+  refine ⟨hv_eq, fun t ht ↦ ?_⟩
+  have hdv : HasDerivAt (deriv u) (a * (1 - (u t) ^ 2) * v t - u t) t :=
+    (hsys t ht).2.congr_of_eventuallyEq
+      (Filter.eventuallyEq_of_mem (hs.mem_nhds ht) fun z hz ↦ (hv_eq hz).symm)
+  rw [hdv.deriv, ← hv_eq ht]; ring
 
-/-- Converse planar lift: any twice-differentiable scalar function `u : ℝ → ℝ` solving
-`deriv (deriv u) t - a * (1 - (u t) ^ 2) * deriv u t + u t = 0` lifts via `v = deriv u` to a
-global solution of the planar `vanDerPolField a` system on `EuclideanSpace ℝ (Fin 2)`. -/
-theorem hasDerivAt_vanDerPolField_of_second_order {a : ℝ} {u : ℝ → ℝ}
-    (hu : Differentiable ℝ u) (hdu : Differentiable ℝ (deriv u))
-    (heq : ∀ t : ℝ, deriv (deriv u) t - a * (1 - (u t) ^ 2) * deriv u t + u t = 0) :
-    ∀ t : ℝ,
-      HasDerivAt (fun s : ℝ ↦ (EuclideanSpace.equiv (Fin 2) ℝ).symm ![u s, deriv u s])
+/-- Converse planar lift: any twice-differentiable scalar function `u : ℝ → ℝ` on `s : Set ℝ`
+solving `deriv (deriv u) t - a * (1 - (u t) ^ 2) * deriv u t + u t = 0` for all `t ∈ s` lifts via
+`v = deriv u` to a local solution of the planar `vanDerPolField a` system on `s`. -/
+theorem hasDerivAt_vanDerPolField_of_second_order {a : ℝ} {u : ℝ → ℝ} {s : Set ℝ}
+    (hu : ∀ t ∈ s, DifferentiableAt ℝ u t) (hdu : ∀ t ∈ s, DifferentiableAt ℝ (deriv u) t)
+    (heq : ∀ t ∈ s, deriv (deriv u) t - a * (1 - (u t) ^ 2) * deriv u t + u t = 0) :
+    ∀ t ∈ s,
+      HasDerivAt (fun r : ℝ ↦ (EuclideanSpace.equiv (Fin 2) ℝ).symm ![u r, deriv u r])
         (vanDerPolField a ((EuclideanSpace.equiv (Fin 2) ℝ).symm ![u t, deriv u t])) t := by
-  refine forall_hasDerivAt_vanDerPolField_iff.mpr fun t ↦ ⟨(hu t).hasDerivAt, ?_⟩
-  have hdd : deriv (deriv u) t = a * (1 - (u t) ^ 2) * deriv u t - u t := by linarith [heq t]
-  exact hdd ▸ (hdu t).hasDerivAt
+  intro t ht
+  refine hasDerivAt_vanDerPolField_iff.mpr ⟨(hu t ht).hasDerivAt, ?_⟩
+  have hdd : deriv (deriv u) t = a * (1 - (u t) ^ 2) * deriv u t - u t := by linarith [heq t ht]
+  exact hdd ▸ (hdu t ht).hasDerivAt
 
 /-- `vanDerPolField a` is `C^∞` (`ContDiff ℝ ⊤`) on `EuclideanSpace ℝ (Fin 2)` for every `a : ℝ`. -/
 theorem contDiff_vanDerPolField (a : ℝ) : ContDiff ℝ ⊤ (vanDerPolField a) := by
@@ -259,48 +263,75 @@ theorem vanDerPol_neg_mem_symmTestBox_iff (y₀ : EuclideanSpace ℝ (Fin 2)) :
   constructor <;> rintro ⟨⟨h1, h2⟩, ⟨h3, h4⟩⟩ <;>
     exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
 
-/-- Along any Van der Pol trajectory `y'(t) = vanDerPolField a (y t)` with `y 0 = y₀`, the
-3rd-order autonomous Taylor integrator achieves `O(h ^ 4)` local truncation error as `h → 0`. -/
+/-- Along any local Van der Pol trajectory `y'(t) = vanDerPolField a (y t)` on an open
+neighborhood `s` of `0` with `y 0 = y₀`, the 3rd-order autonomous Taylor integrator achieves
+`O(h ^ 4)` local truncation error as `h → 0`. -/
 theorem isBigO_autonomousTaylorStep_vanDerPolField {a : ℝ}
-    {y : ℝ → EuclideanSpace ℝ (Fin 2)} {y₀ : EuclideanSpace ℝ (Fin 2)}
-    (hy : ∀ t : ℝ, HasDerivAt y (vanDerPolField a (y t)) t) (hy0 : y 0 = y₀) :
+    {y : ℝ → EuclideanSpace ℝ (Fin 2)} {s : Set ℝ} {y₀ : EuclideanSpace ℝ (Fin 2)}
+    (hs : IsOpen s) (hs0 : (0 : ℝ) ∈ s)
+    (hy : ∀ t ∈ s, HasDerivAt y (vanDerPolField a (y t)) t) (hy0 : y 0 = y₀) :
     (fun h : ℝ ↦ ODE.autonomousTaylorStep (vanDerPolField a) 3 y₀ h - y h) =O[𝓝 0]
       fun h : ℝ ↦ h ^ 4 :=
-  ODE.isBigO_autonomousTaylorStep_sub_of_hasDerivAt
-    ((contDiff_vanDerPolField a).of_le le_top) hy hy0
+  isBigO_autonomousTaylorStep_sub_of_hasDerivAt_on
+    ((contDiff_vanDerPolField a).of_le le_top) hs hs0 hy hy0
 
-/-- Along any Van der Pol trajectory `y'(t) = vanDerPolField a (y t)` with `y 0 = y₀`, the
-3rd-order autonomous Taylor integrator identically annihilates `taylorOrderRegularizer 3`. -/
+/-- Along any local Van der Pol trajectory `y'(t) = vanDerPolField a (y t)` on an open
+neighborhood `s` of `0` with `y 0 = y₀`, the 3rd-order autonomous Taylor integrator identically
+annihilates `taylorOrderRegularizer 3`. -/
 theorem taylorOrderRegularizer_autonomousTaylorStep_vanDerPolField {a : ℝ}
-    {y : ℝ → EuclideanSpace ℝ (Fin 2)} {y₀ : EuclideanSpace ℝ (Fin 2)}
-    (hy : ∀ t : ℝ, HasDerivAt y (vanDerPolField a (y t)) t) (hy0 : y 0 = y₀) :
+    {y : ℝ → EuclideanSpace ℝ (Fin 2)} {s : Set ℝ} {y₀ : EuclideanSpace ℝ (Fin 2)}
+    (hs : IsOpen s) (hs0 : (0 : ℝ) ∈ s)
+    (hy : ∀ t ∈ s, HasDerivAt y (vanDerPolField a (y t)) t) (hy0 : y 0 = y₀) :
     taylorOrderRegularizer 3 y (fun h z ↦ ODE.autonomousTaylorStep (vanDerPolField a) 3 z h) y₀ =
       0 := by
   have hΦ_cd : ContDiffAt ℝ 3 (ODE.autonomousTaylorStep (vanDerPolField a) 3 y₀) 0 :=
     (ODE.contDiff_autonomousTaylorStep (vanDerPolField a) 3 y₀).contDiffAt
-  rw [taylorOrderRegularizer_surrogate_eq ((contDiff_vanDerPolField a).of_le le_top) hy hy0 hΦ_cd
-    le_rfl]
+  rw [taylorOrderRegularizer_surrogate_eq ((contDiff_vanDerPolField a).of_le le_top) hs hs0 hy hy0
+    hΦ_cd le_rfl]
   simp [taylorOrderRegularizer_apply]
 
-/-- Explicit non-constant periodic orbit `(cos t, -sin t)` of `vanDerPolField 0`, witnessing
-non-vacuity of the global Van der Pol trajectory and 3rd-order Taylor accuracy theorems. -/
+/-- Explicit non-constant local trajectory of the Van der Pol system inside the intended training
+regime (`a = 3 / 2 ∈ (1, 2)`, `y₀ = (-7 / 2, 1) ∈ vanDerPolTrainingBox`), witnessing non-vacuity
+of the local Van der Pol 3rd-order Taylor accuracy theorems via Picard–Lindelöf existence. -/
 theorem exists_nonconst_orbit_vanDerPolField :
-    ∃ (y : ℝ → EuclideanSpace ℝ (Fin 2)) (y₀ : EuclideanSpace ℝ (Fin 2)),
-      y 0 = y₀ ∧ y (Real.pi / 2) ≠ y₀ ∧
-        (∀ t : ℝ, HasDerivAt y (vanDerPolField 0 (y t)) t) ∧
-        ((fun h : ℝ ↦ ODE.autonomousTaylorStep (vanDerPolField 0) 3 y₀ h - y h) =O[𝓝 0]
+    ∃ (a : ℝ) (y₀ : EuclideanSpace ℝ (Fin 2)) (ε : ℝ) (y : ℝ → EuclideanSpace ℝ (Fin 2)),
+      a ∈ Ioo (1 : ℝ) 2 ∧ y₀ ∈ vanDerPolTrainingBox ∧ 0 < ε ∧ y 0 = y₀ ∧
+        (∃ t ∈ Ioo (-ε) ε, y t ≠ y₀) ∧
+        (∀ t ∈ Ioo (-ε) ε, HasDerivAt y (vanDerPolField a (y t)) t) ∧
+        ((fun h : ℝ ↦ ODE.autonomousTaylorStep (vanDerPolField a) 3 y₀ h - y h) =O[𝓝 0]
           fun h : ℝ ↦ h ^ 4) ∧
         taylorOrderRegularizer 3 y
-          (fun h z ↦ ODE.autonomousTaylorStep (vanDerPolField 0) 3 z h) y₀ = 0 := by
-  let y : ℝ → EuclideanSpace ℝ (Fin 2) :=
-    fun t ↦ (EuclideanSpace.equiv (Fin 2) ℝ).symm ![Real.cos t, -Real.sin t]
-  have hy : ∀ t : ℝ, HasDerivAt y (vanDerPolField 0 (y t)) t :=
-    forall_hasDerivAt_vanDerPolField_iff.mpr fun t ↦ ⟨Real.hasDerivAt_cos t, by
-      simpa using (Real.hasDerivAt_sin t).fun_neg⟩
-  refine ⟨y, y 0, rfl, fun heq ↦ ?_, hy, isBigO_autonomousTaylorStep_vanDerPolField hy rfl,
-    taylorOrderRegularizer_autonomousTaylorStep_vanDerPolField hy rfl⟩
-  have h0 : (y (Real.pi / 2)).ofLp 0 = (y 0).ofLp 0 := congrArg (fun z ↦ z.ofLp 0) heq
-  simp [y] at h0
+          (fun h z ↦ ODE.autonomousTaylorStep (vanDerPolField a) 3 z h) y₀ = 0 := by
+  let a : ℝ := 3 / 2
+  let y₀ : EuclideanSpace ℝ (Fin 2) := (EuclideanSpace.equiv (Fin 2) ℝ).symm ![-7 / 2, 1]
+  have hy₀_mem : y₀ ∈ vanDerPolTrainingBox := by
+    rw [mem_vanDerPolTrainingBox_iff]
+    have h0 : y₀.ofLp 0 = -7 / 2 := rfl
+    have h1 : y₀.ofLp 1 = 1 := rfl
+    rw [h0, h1]; exact ⟨by norm_num, by norm_num⟩
+  have hf_cd : ContDiffAt ℝ 1 (vanDerPolField a) y₀ :=
+    ((contDiff_vanDerPolField a).of_le (by exact_mod_cast (le_top : (1 : ℕ∞ω) ≤ ⊤))).contDiffAt
+  obtain ⟨r, hr, ε, hε, hex⟩ :=
+    hf_cd.exists_forall_mem_closedBall_exists_eq_forall_mem_Ioo_hasDerivAt 0
+  obtain ⟨y, hy0, hy⟩ := hex y₀ (Metric.mem_closedBall_self hr.le)
+  have hs0 : (0 : ℝ) ∈ Ioo (-ε) ε := ⟨neg_lt_zero.mpr hε, hε⟩
+  have hnonconst : ∃ t ∈ Ioo (-ε) ε, y t ≠ y₀ := by
+    by_contra hconst
+    push Not at hconst
+    have hev : y =ᶠ[𝓝 0] fun _ ↦ y₀ :=
+      Filter.eventuallyEq_of_mem (Ioo_mem_nhds (neg_lt_zero.mpr hε) hε) hconst
+    have hd0 : HasDerivAt y 0 0 := (hasDerivAt_const (0 : ℝ) y₀).congr_of_eventuallyEq hev
+    have hfv : vanDerPolField a y₀ = 0 := by
+      have hy' := hy 0 (by simpa using hs0)
+      rw [hy0] at hy'
+      exact hy'.unique hd0
+    exact vanDerPolField_ne_zero_of_mem_trainingBox a hy₀_mem hfv
+  refine ⟨a, y₀, ε, y, by norm_num [a], hy₀_mem, hε, hy0, hnonconst, ?_, ?_, ?_⟩
+  · intro t ht; exact hy t (by simpa using ht)
+  · exact isBigO_autonomousTaylorStep_vanDerPolField isOpen_Ioo hs0
+      (fun t ht ↦ hy t (by simpa using ht)) hy0
+  · exact taylorOrderRegularizer_autonomousTaylorStep_vanDerPolField isOpen_Ioo hs0
+      (fun t ht ↦ hy t (by simpa using ht)) hy0
 end VanDerPol
 
 /-! ### Section 4.4 & SM2: The Brusselator, Equilibrium, and Out-of-Distribution Boundary -/
@@ -319,12 +350,12 @@ lemma brusselatorField_def (a b : ℝ) :
     brusselatorField a b = fun y : EuclideanSpace ℝ (Fin 2) ↦
       (EuclideanSpace.equiv (Fin 2) ℝ).symm
         ![1 - (b + 1) * y.ofLp 0 + a * (y.ofLp 0) ^ 2 * y.ofLp 1,
-          b * y.ofLp 0 - a * (y.ofLp 0) ^ 2 * y.ofLp 1] := rfl
+          b * y.ofLp 0 - a * (y.ofLp 0) ^ 2 * y.ofLp 1] := by rfl
 @[simp, grind =] lemma brusselatorField_ofLp_zero (a b : ℝ) (y : EuclideanSpace ℝ (Fin 2)) :
     (brusselatorField a b y).ofLp 0 =
-      1 - (b + 1) * y.ofLp 0 + a * (y.ofLp 0) ^ 2 * y.ofLp 1 := rfl
+      1 - (b + 1) * y.ofLp 0 + a * (y.ofLp 0) ^ 2 * y.ofLp 1 := by rfl
 @[simp, grind =] lemma brusselatorField_ofLp_one (a b : ℝ) (y : EuclideanSpace ℝ (Fin 2)) :
-    (brusselatorField a b y).ofLp 1 = b * y.ofLp 0 - a * (y.ofLp 0) ^ 2 * y.ofLp 1 := rfl
+    (brusselatorField a b y).ofLp 1 = b * y.ofLp 0 - a * (y.ofLp 0) ^ 2 * y.ofLp 1 := by rfl
 
 /-- Steady-state equilibrium vector `(1, b / a)` of `brusselatorField a b` in
 `EuclideanSpace ℝ (Fin 2)`. -/
@@ -332,11 +363,11 @@ noncomputable def brusselatorEquilibrium (a b : ℝ) : EuclideanSpace ℝ (Fin 2
   (EuclideanSpace.equiv (Fin 2) ℝ).symm ![1, b / a]
 
 lemma brusselatorEquilibrium_def (a b : ℝ) :
-    brusselatorEquilibrium a b = (EuclideanSpace.equiv (Fin 2) ℝ).symm ![1, b / a] := rfl
+    brusselatorEquilibrium a b = (EuclideanSpace.equiv (Fin 2) ℝ).symm ![1, b / a] := by rfl
 @[simp, grind =] lemma brusselatorEquilibrium_ofLp_zero (a b : ℝ) :
-    (brusselatorEquilibrium a b).ofLp 0 = 1 := rfl
+    (brusselatorEquilibrium a b).ofLp 0 = 1 := by rfl
 @[simp, grind =] lemma brusselatorEquilibrium_ofLp_one (a b : ℝ) :
-    (brusselatorEquilibrium a b).ofLp 1 = b / a := rfl
+    (brusselatorEquilibrium a b).ofLp 1 = b / a := by rfl
 
 /-- Planar box `{y | y.ofLp 0 ∈ (3 / 2, 3) ∧ y.ofLp 1 ∈ (2, 3)}` of Brusselator training initial
 conditions in `EuclideanSpace ℝ (Fin 2)`. -/
@@ -346,8 +377,8 @@ def brusselatorTrainingBox : Set (EuclideanSpace ℝ (Fin 2)) :=
 lemma brusselatorTrainingBox_def :
     brusselatorTrainingBox =
       {y : EuclideanSpace ℝ (Fin 2) |
-        y.ofLp 0 ∈ Ioo (3 / 2 : ℝ) 3 ∧ y.ofLp 1 ∈ Ioo (2 : ℝ) 3} := rfl
-@[simp, grind =] lemma mem_brusselatorTrainingBox_iff {y : EuclideanSpace ℝ (Fin 2)} :
+        y.ofLp 0 ∈ Ioo (3 / 2 : ℝ) 3 ∧ y.ofLp 1 ∈ Ioo (2 : ℝ) 3} := by rfl
+@[grind =] lemma mem_brusselatorTrainingBox_iff {y : EuclideanSpace ℝ (Fin 2)} :
     y ∈ brusselatorTrainingBox ↔ y.ofLp 0 ∈ Ioo (3 / 2 : ℝ) 3 ∧ y.ofLp 1 ∈ Ioo (2 : ℝ) 3 := Iff.rfl
 
 /-- Lower-concentration planar box `{y | y.ofLp 0 ∈ (1 / 2, 1) ∧ y.ofLp 1 ∈ (1, 2)}` in
@@ -358,8 +389,8 @@ def brusselatorLowerTestBox : Set (EuclideanSpace ℝ (Fin 2)) :=
 lemma brusselatorLowerTestBox_def :
     brusselatorLowerTestBox =
       {y : EuclideanSpace ℝ (Fin 2) |
-        y.ofLp 0 ∈ Ioo (1 / 2 : ℝ) 1 ∧ y.ofLp 1 ∈ Ioo (1 : ℝ) 2} := rfl
-@[simp, grind =] lemma mem_brusselatorLowerTestBox_iff {y : EuclideanSpace ℝ (Fin 2)} :
+        y.ofLp 0 ∈ Ioo (1 / 2 : ℝ) 1 ∧ y.ofLp 1 ∈ Ioo (1 : ℝ) 2} := by rfl
+@[grind =] lemma mem_brusselatorLowerTestBox_iff {y : EuclideanSpace ℝ (Fin 2)} :
     y ∈ brusselatorLowerTestBox ↔ y.ofLp 0 ∈ Ioo (1 / 2 : ℝ) 1 ∧ y.ofLp 1 ∈ Ioo (1 : ℝ) 2 :=
   Iff.rfl
 
@@ -473,50 +504,76 @@ theorem brusselatorEquilibrium_mem_frontier_lowerTestBox {b : ℝ} (hb : b ∈ I
     · have hlt : (brusselatorEquilibrium 1 b).ofLp 0 < 1 := (interior_subset hint).1.2
       rw [brusselatorEquilibrium_ofLp_zero] at hlt; exact lt_irrefl 1 hlt
 
-/-- Along any Brusselator trajectory `y'(t) = brusselatorField a b (y t)` with `y 0 = y₀`, the
-3rd-order autonomous Taylor integrator achieves `O(h ^ 4)` local truncation error as `h → 0`. -/
+/-- Along any local Brusselator trajectory `y'(t) = brusselatorField a b (y t)` on an open
+neighborhood `s` of `0` with `y 0 = y₀`, the 3rd-order autonomous Taylor integrator achieves
+`O(h ^ 4)` local truncation error as `h → 0`. -/
 theorem isBigO_autonomousTaylorStep_brusselatorField {a b : ℝ}
-    {y : ℝ → EuclideanSpace ℝ (Fin 2)} {y₀ : EuclideanSpace ℝ (Fin 2)}
-    (hy : ∀ t : ℝ, HasDerivAt y (brusselatorField a b (y t)) t) (hy0 : y 0 = y₀) :
+    {y : ℝ → EuclideanSpace ℝ (Fin 2)} {s : Set ℝ} {y₀ : EuclideanSpace ℝ (Fin 2)}
+    (hs : IsOpen s) (hs0 : (0 : ℝ) ∈ s)
+    (hy : ∀ t ∈ s, HasDerivAt y (brusselatorField a b (y t)) t) (hy0 : y 0 = y₀) :
     (fun h : ℝ ↦ ODE.autonomousTaylorStep (brusselatorField a b) 3 y₀ h - y h) =O[𝓝 0]
       fun h : ℝ ↦ h ^ 4 :=
-  ODE.isBigO_autonomousTaylorStep_sub_of_hasDerivAt
-    ((contDiff_brusselatorField a b).of_le le_top) hy hy0
+  isBigO_autonomousTaylorStep_sub_of_hasDerivAt_on
+    ((contDiff_brusselatorField a b).of_le le_top) hs hs0 hy hy0
 
-/-- Along any Brusselator trajectory `y'(t) = brusselatorField a b (y t)` with `y 0 = y₀`, the
-3rd-order autonomous Taylor integrator identically annihilates `taylorOrderRegularizer 3`. -/
+/-- Along any local Brusselator trajectory `y'(t) = brusselatorField a b (y t)` on an open
+neighborhood `s` of `0` with `y 0 = y₀`, the 3rd-order autonomous Taylor integrator identically
+annihilates `taylorOrderRegularizer 3`. -/
 theorem taylorOrderRegularizer_autonomousTaylorStep_brusselatorField {a b : ℝ}
-    {y : ℝ → EuclideanSpace ℝ (Fin 2)} {y₀ : EuclideanSpace ℝ (Fin 2)}
-    (hy : ∀ t : ℝ, HasDerivAt y (brusselatorField a b (y t)) t) (hy0 : y 0 = y₀) :
+    {y : ℝ → EuclideanSpace ℝ (Fin 2)} {s : Set ℝ} {y₀ : EuclideanSpace ℝ (Fin 2)}
+    (hs : IsOpen s) (hs0 : (0 : ℝ) ∈ s)
+    (hy : ∀ t ∈ s, HasDerivAt y (brusselatorField a b (y t)) t) (hy0 : y 0 = y₀) :
     taylorOrderRegularizer 3 y
       (fun h z ↦ ODE.autonomousTaylorStep (brusselatorField a b) 3 z h) y₀ = 0 := by
   have hΦ_cd : ContDiffAt ℝ 3 (ODE.autonomousTaylorStep (brusselatorField a b) 3 y₀) 0 :=
     (ODE.contDiff_autonomousTaylorStep (brusselatorField a b) 3 y₀).contDiffAt
-  rw [taylorOrderRegularizer_surrogate_eq ((contDiff_brusselatorField a b).of_le le_top) hy hy0
-    hΦ_cd le_rfl]
+  rw [taylorOrderRegularizer_surrogate_eq ((contDiff_brusselatorField a b).of_le le_top)
+    hs hs0 hy hy0 hΦ_cd le_rfl]
   simp [taylorOrderRegularizer_apply]
 
-/-- Explicit non-constant global Brusselator trajectory `(1 + exp (-t), 0)` for `a = 0, b = 0`,
-witnessing non-vacuity of the Brusselator 3rd-order Taylor accuracy theorems. -/
+/-- Explicit non-constant local trajectory of the Brusselator system inside the intended training
+regime (`a = 1`, `b = 1 ∈ (1 / 2, 2)`, `y₀ = (2, 5 / 2) ∈ brusselatorTrainingBox`), witnessing
+non-vacuity of the local Brusselator 3rd-order Taylor accuracy theorems via Picard–Lindelöf
+existence. -/
 theorem exists_nonconst_orbit_brusselatorField :
-    ∃ (y : ℝ → EuclideanSpace ℝ (Fin 2)) (y₀ : EuclideanSpace ℝ (Fin 2)),
-      y 0 = y₀ ∧ y 1 ≠ y₀ ∧
-        (∀ t : ℝ, HasDerivAt y (brusselatorField 0 0 (y t)) t) ∧
-        ((fun h : ℝ ↦ ODE.autonomousTaylorStep (brusselatorField 0 0) 3 y₀ h - y h) =O[𝓝 0]
+    ∃ (b : ℝ) (y₀ : EuclideanSpace ℝ (Fin 2)) (ε : ℝ) (y : ℝ → EuclideanSpace ℝ (Fin 2)),
+      b ∈ Ioo (1 / 2 : ℝ) 2 ∧ y₀ ∈ brusselatorTrainingBox ∧ 0 < ε ∧ y 0 = y₀ ∧
+        (∃ t ∈ Ioo (-ε) ε, y t ≠ y₀) ∧
+        (∀ t ∈ Ioo (-ε) ε, HasDerivAt y (brusselatorField 1 b (y t)) t) ∧
+        ((fun h : ℝ ↦ ODE.autonomousTaylorStep (brusselatorField 1 b) 3 y₀ h - y h) =O[𝓝 0]
           fun h : ℝ ↦ h ^ 4) ∧
         taylorOrderRegularizer 3 y
-          (fun h z ↦ ODE.autonomousTaylorStep (brusselatorField 0 0) 3 z h) y₀ = 0 := by
-  let y : ℝ → EuclideanSpace ℝ (Fin 2) :=
-    fun t ↦ (EuclideanSpace.equiv (Fin 2) ℝ).symm ![1 + Real.exp (-t), 0]
-  have hy : ∀ t : ℝ, HasDerivAt y (brusselatorField 0 0 (y t)) t :=
-    forall_hasDerivAt_brusselatorField_iff.mpr fun t ↦ ⟨by
-      have hd := ((hasDerivAt_id t).fun_neg.exp).const_add 1
-      refine hd.congr_deriv ?_; dsimp only [id]; ring,
-      by simpa using hasDerivAt_const t (0 : ℝ)⟩
-  refine ⟨y, y 0, rfl, fun heq ↦ ?_, hy, isBigO_autonomousTaylorStep_brusselatorField hy rfl,
-    taylorOrderRegularizer_autonomousTaylorStep_brusselatorField hy rfl⟩
-  have h0 : (y 1).ofLp 0 = (y 0).ofLp 0 := congrArg (fun z ↦ z.ofLp 0) heq
-  simp [y] at h0
+          (fun h z ↦ ODE.autonomousTaylorStep (brusselatorField 1 b) 3 z h) y₀ = 0 := by
+  let b : ℝ := 1
+  let y₀ : EuclideanSpace ℝ (Fin 2) := (EuclideanSpace.equiv (Fin 2) ℝ).symm ![2, 5 / 2]
+  have hy₀_mem : y₀ ∈ brusselatorTrainingBox := by
+    rw [mem_brusselatorTrainingBox_iff]
+    have h0 : y₀.ofLp 0 = 2 := rfl
+    have h1 : y₀.ofLp 1 = 5 / 2 := rfl
+    rw [h0, h1]; exact ⟨by norm_num, by norm_num⟩
+  have hf_cd : ContDiffAt ℝ 1 (brusselatorField 1 b) y₀ :=
+    ((contDiff_brusselatorField 1 b).of_le (by exact_mod_cast (le_top : (1 : ℕ∞ω) ≤ ⊤))).contDiffAt
+  obtain ⟨r, hr, ε, hε, hex⟩ :=
+    hf_cd.exists_forall_mem_closedBall_exists_eq_forall_mem_Ioo_hasDerivAt 0
+  obtain ⟨y, hy0, hy⟩ := hex y₀ (Metric.mem_closedBall_self hr.le)
+  have hs0 : (0 : ℝ) ∈ Ioo (-ε) ε := ⟨neg_lt_zero.mpr hε, hε⟩
+  have hnonconst : ∃ t ∈ Ioo (-ε) ε, y t ≠ y₀ := by
+    by_contra hconst
+    push Not at hconst
+    have hev : y =ᶠ[𝓝 0] fun _ ↦ y₀ :=
+      Filter.eventuallyEq_of_mem (Ioo_mem_nhds (neg_lt_zero.mpr hε) hε) hconst
+    have hd0 : HasDerivAt y 0 0 := (hasDerivAt_const (0 : ℝ) y₀).congr_of_eventuallyEq hev
+    have hfv : brusselatorField 1 b y₀ = 0 := by
+      have hy' := hy 0 (by simpa using hs0)
+      rw [hy0] at hy'
+      exact hy'.unique hd0
+    exact brusselatorField_ne_zero_of_mem_trainingBox b hy₀_mem hfv
+  refine ⟨b, y₀, ε, y, by norm_num [b], hy₀_mem, hε, hy0, hnonconst, ?_, ?_, ?_⟩
+  · intro t ht; exact hy t (by simpa using ht)
+  · exact isBigO_autonomousTaylorStep_brusselatorField isOpen_Ioo hs0
+      (fun t ht ↦ hy t (by simpa using ht)) hy0
+  · exact taylorOrderRegularizer_autonomousTaylorStep_brusselatorField isOpen_Ioo hs0
+      (fun t ht ↦ hy t (by simpa using ht)) hy0
 end Brusselator
 
 end Papers.arxiv_2105_01303

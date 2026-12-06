@@ -47,10 +47,10 @@ All declarations live in `Papers.arxiv_2104_06186.AttributedGraph`:
 ## Source correspondence
 
 - `elsarticle-template-1-num.tex`:
-  - Section 2.1 (``, `\eqref{eq:subgmgmc}`, `\eqref{eq:subgmgmd}`):
+  - Section 2.1 (Model 1 `GMM`, Eqs. `(1a)`–`(1d)`):
     `IsMatchingFeasible`, `IsMatchingOptimal`, `maxMatchingScore`, `exists_isMatchingOptimal`.
-  - Section 2.1 (`\eqref{eq:matchingfunction}`): `matchingScore`.
-  - Section 5 (``, similarity matrix `K` of size `|V₁|·|V₂| × |V₁|·|V₂|`):
+  - Section 2.1 (Eq. `(2)`): `matchingScore`.
+  - Section 5 (Model 3 `GMM'`, similarity matrix `K` of size `|V₁|·|V₂| × |V₁|·|V₂|`):
     `affinityMatrix`, `dotProduct_mulVec_affinityMatrix_eq`.
 
 ## Formalization notes
@@ -58,7 +58,7 @@ All declarations live in `Papers.arxiv_2104_06186.AttributedGraph`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_06186
 
@@ -75,7 +75,7 @@ variable {V₁ V₂ : Type*}
 /-- Predicate asserting that `Y : Matrix V₁ V₂ ℝ` is a feasible partial-assignment matrix for
 graph matching: every entry is binary (`0` or `1`), every column sum is at most `1`, and every
 row sum is at most `1`. -/
-def IsMatchingFeasible [Fintype V₁] [Fintype V₂] (Y : Matrix V₁ V₂ ℝ) : Prop :=
+@[expose] def IsMatchingFeasible [Fintype V₁] [Fintype V₂] (Y : Matrix V₁ V₂ ℝ) : Prop :=
   UnitCommitment.IsBinaryMatrix Y ∧
     (∀ k : V₂, UnitCommitment.colSum Y k ≤ 1) ∧
     ∀ i : V₁, UnitCommitment.rowSum Y i ≤ 1
@@ -88,12 +88,13 @@ lemma isMatchingFeasible_def [Fintype V₁] [Fintype V₂] (Y : Matrix V₁ V₂
         ∀ i : V₁, UnitCommitment.rowSum Y i ≤ 1) := rfl
 
 /-- Equivalence characterization of `IsMatchingFeasible`. -/
-@[simp, grind =]
+@[grind =]
 theorem isMatchingFeasible_iff [Fintype V₁] [Fintype V₂] (Y : Matrix V₁ V₂ ℝ) :
     IsMatchingFeasible Y ↔
       UnitCommitment.IsBinaryMatrix Y ∧
         (∀ k : V₂, UnitCommitment.colSum Y k ≤ 1) ∧
-        ∀ i : V₁, UnitCommitment.rowSum Y i ≤ 1 := .rfl
+        ∀ i : V₁, UnitCommitment.rowSum Y i ≤ 1 := by
+  rw [isMatchingFeasible_def Y]
 
 namespace IsMatchingFeasible
 
@@ -190,7 +191,7 @@ variable {V₁ V₂ : Type*}
 
 /-- Binary assignment matrix associated to a partial equivalence `f : V₁ ≃. V₂`, placing `1` at
 `(i, k)` whenever `f i = some k` and `0` otherwise. -/
-noncomputable def pequivToMatchingMatrix (f : V₁ ≃. V₂) : Matrix V₁ V₂ ℝ :=
+@[expose] noncomputable def pequivToMatchingMatrix (f : V₁ ≃. V₂) : Matrix V₁ V₂ ℝ :=
   Matrix.of fun i k ↦ by classical exact if f i = some k then 1 else 0
 
 /-- Definitional unfolding of `pequivToMatchingMatrix`. -/
@@ -250,7 +251,7 @@ end PEquivBridge
 
 /-- Explicit bijection between feasible matching matrices on finite vertex types `V₁`, `V₂` and
 partial equivalences `V₁ ≃. V₂`. -/
-noncomputable def matchingEquivPEquiv (V₁ V₂ : Type*) [Fintype V₁] [Fintype V₂] :
+@[expose] noncomputable def matchingEquivPEquiv (V₁ V₂ : Type*) [Fintype V₁] [Fintype V₂] :
     {Y : Matrix V₁ V₂ ℝ // IsMatchingFeasible Y} ≃ (V₁ ≃. V₂) where
   toFun Y :=
     { toFun := fun i ↦ by
@@ -339,7 +340,7 @@ theorem matchingEquivPEquiv_symm_apply [Fintype V₁] [Fintype V₂] (f : V₁ �
     ((matchingEquivPEquiv V₁ V₂).symm f : Matrix V₁ V₂ ℝ) = pequivToMatchingMatrix f := rfl
 
 /-- Binary permutation/matching matrix associated to a total vertex bijection `e : V₁ ≃ V₂`. -/
-noncomputable def equivToMatchingMatrix (e : V₁ ≃ V₂) : Matrix V₁ V₂ ℝ :=
+@[expose] noncomputable def equivToMatchingMatrix (e : V₁ ≃ V₂) : Matrix V₁ V₂ ℝ :=
   pequivToMatchingMatrix e.toPEquiv
 
 /-- Definitional unfolding of `equivToMatchingMatrix`. -/
@@ -369,7 +370,7 @@ variable {V₁ V₂ L_V L_E : Type*}
 /-- Quadratic graph-matching score `S(G₁, G₂, Y)` combining first-order vertex similarities
 `s.vertexSim i k * Y i k` and second-order directed-arc similarities
 `s.edgeSim e₁ e₂ * Y e₁.1.1 e₂.1.1 * Y e₁.1.2 e₂.1.2`. -/
-noncomputable def matchingScore [Fintype V₁] [Fintype V₂]
+@[expose] noncomputable def matchingScore [Fintype V₁] [Fintype V₂]
     {G₁ : AttributedGraph V₁ L_V L_E} {G₂ : AttributedGraph V₂ L_V L_E}
     (s : GraphSimilarity G₁ G₂) (Y : Matrix V₁ V₂ ℝ) : ℝ :=
   (∑ i : V₁, ∑ k : V₂, s.vertexSim i k * Y i k) +
@@ -391,13 +392,13 @@ theorem matchingScore_zero [Fintype V₁] [Fintype V₂]
     {G₁ : AttributedGraph V₁ L_V L_E} {G₂ : AttributedGraph V₂ L_V L_E}
     (s : GraphSimilarity G₁ G₂) :
     matchingScore s 0 = 0 := by
-  rw [matchingScore_def]
+  rw [matchingScore_def s]
   simp
 
 /-- Affinity matrix `K` of dimension `(|V₁| · |V₂|) × (|V₁| · |V₂|)` encoding vertex similarities
 on the diagonal (`p = q`) and directed-arc similarities on compatible arc pairs `(p.1, q.1)` and
 `(p.2, q.2)` (adding both terms if self-loops are present). -/
-noncomputable def affinityMatrix (G₁ : AttributedGraph V₁ L_V L_E)
+@[expose] noncomputable def affinityMatrix (G₁ : AttributedGraph V₁ L_V L_E)
     (G₂ : AttributedGraph V₂ L_V L_E) (s : GraphSimilarity G₁ G₂) :
     Matrix (V₁ × V₂) (V₁ × V₂) ℝ :=
   Matrix.of fun p q ↦ by
@@ -540,7 +541,7 @@ variable {G₁ : AttributedGraph V₁ L_V L_E} {G₂ : AttributedGraph V₂ L_V 
 /-- Predicate stating that `YStar` is an optimal solution to the Graph Matching Model (GMM)
 for similarity `s`: it is matching feasible and maximizes `matchingScore s` among all feasible
 matching matrices. -/
-def IsMatchingOptimal (s : GraphSimilarity G₁ G₂) (YStar : Matrix V₁ V₂ ℝ) : Prop :=
+@[expose] def IsMatchingOptimal (s : GraphSimilarity G₁ G₂) (YStar : Matrix V₁ V₂ ℝ) : Prop :=
   IsMatchingFeasible YStar ∧ ∀ Y, IsMatchingFeasible Y → matchingScore s Y ≤ matchingScore s YStar
 
 /-- Definitional unfolding of `IsMatchingOptimal`. -/
@@ -550,15 +551,16 @@ lemma isMatchingOptimal_def (s : GraphSimilarity G₁ G₂) (YStar : Matrix V₁
         ∀ Y, IsMatchingFeasible Y → matchingScore s Y ≤ matchingScore s YStar) := rfl
 
 /-- Equivalence characterization of `IsMatchingOptimal`. -/
-@[simp, grind =]
+@[grind =]
 theorem isMatchingOptimal_iff (s : GraphSimilarity G₁ G₂) (YStar : Matrix V₁ V₂ ℝ) :
     IsMatchingOptimal s YStar ↔
       IsMatchingFeasible YStar ∧
-        ∀ Y, IsMatchingFeasible Y → matchingScore s Y ≤ matchingScore s YStar := .rfl
+        ∀ Y, IsMatchingFeasible Y → matchingScore s Y ≤ matchingScore s YStar := by
+  rw [isMatchingOptimal_def s YStar]
 
 /-- Maximum achievable matching score over all feasible partial-assignment matrices on finite
 graphs `G₁` and `G₂`. -/
-noncomputable def maxMatchingScore (s : GraphSimilarity G₁ G₂) : ℝ :=
+@[expose] noncomputable def maxMatchingScore (s : GraphSimilarity G₁ G₂) : ℝ :=
   sSup (matchingScore s '' {Y | IsMatchingFeasible Y})
 
 /-- Definitional unfolding of `maxMatchingScore`. -/

@@ -1035,6 +1035,16 @@ def IsGreedyChain {W : Type*} [Fintype W] [DecidableEq W] (T : SimpleGraph W) [D
       #(T.neighborFinset v \ s i) ≤ 2) ∧
     (∀ v ∉ s m, T.degree v ≠ 1 → 2 < #(T.neighborFinset v \ s m))
 
+/-- Definitional unfolding of `IsGreedyChain`. -/
+theorem isGreedyChain_def {W : Type*} [Fintype W] [DecidableEq W] (T : SimpleGraph W)
+    [DecidableRel T.Adj] (s : ℕ → Finset W) (m : ℕ) :
+    IsGreedyChain T s m ↔
+      s 0 = Finset.univ.filter (fun v ↦ T.degree v = 2) ∧
+        (∀ i < m, ∃ v : W, s (i + 1) = insert v (s i) ∧ T.degree v ≠ 1 ∧
+          #(T.neighborFinset v \ s i) ≤ 2) ∧
+        (∀ v ∉ s m, T.degree v ≠ 1 → 2 < #(T.neighborFinset v \ s m)) := by
+  unfold IsGreedyChain; rfl
+
 /-- **Confluence of the greedy $A/B$ process** (`main.tex:191`): every terminating sequential
 greedy chain produces the exact same `greedyTreeA T`. -/
 theorem greedyTreeA_eq_of_isGreedyChain {W : Type*} [Fintype W] [DecidableEq W]

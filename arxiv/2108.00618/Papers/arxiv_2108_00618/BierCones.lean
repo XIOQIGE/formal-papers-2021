@@ -47,9 +47,9 @@ embedding theorems for `bierCone τ` in `arXiv:2108.00618v1`
 ## Source correspondence
 
 Source file: `bier_fans-3.tex` (`arXiv:2108.00618v1`).
-- ``: extended Bier faces, facets, interval notation.
-- ``: `transversal_of_notMem_faceIdeal`.
-- ``, ``: cone-hull, saliency, simpliciality, and face
+- Section 1 (`bier_fans-3.tex:135-144`): extended Bier faces, facets, interval notation.
+- Eq. (8) (`bier_fans-3.tex:232-234`): `transversal_of_notMem_faceIdeal`.
+- Eq. (3), Eq. (4) (`bier_fans-3.tex:166-176`): cone-hull, saliency, simpliciality, and face
   characterization of `bierCone`.
 
 ## Formalization Notes
@@ -89,7 +89,7 @@ theorem BierExtendedFace.rest_nonempty (hK : IsProperComplex K) (τ : BierExtend
     fun hf ↦ Finset.mem_compl.mpr (Finset.disjoint_left.mp τ.disjoint hf)⟩
   exact ((mem_dual_ideal_iff hK τ.snd).mp τ.snd_mem) (hc ▸ τ.fst_mem)
 
-/-- **Equation ``**: if `X ∉ K.faceIdeal` and `Y ∉ K°.faceIdeal` under
+/-- **Eq. (8)** (`bier_fans-3.tex:232-234`): if `X ∉ K.faceIdeal` and `Y ∉ K°.faceIdeal` under
 `IsProperComplex K`, then `X ∩ Y` is nonempty. -/
 theorem transversal_of_notMem_faceIdeal (hK : IsProperComplex K) {X Y : Set (Fin n)}
     (hX : X ∉ K.faceIdeal) (hY : Y ∉ K.alexanderDual.faceIdeal) : (X ∩ Y).Nonempty := by

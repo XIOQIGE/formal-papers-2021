@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 This module develops the Bernoulli tilt, cumulant generating function, binary KL divergence,
 likelihood ratio $L_S$, truncated averaged likelihood ratio $\widetilde{L}$, Radon–Nikodym
 change-of-measure identities, and second-moment testing risk lower bound from Section 2
-(``, lines 270–300) of Mingao Yuan and Zuofeng Shang, *Heterogeneous Dense
+(Proof of Theorem 2.1, `main.tex:270–300`) of Mingao Yuan and Zuofeng Shang, *Heterogeneous Dense
 Subhypergraph Detection* (`arXiv:2104.04047v1`).
 
 ## Main declarations
@@ -44,7 +44,7 @@ Subhypergraph Detection* (`arXiv:2104.04047v1`).
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2 (``, Proof of Theorem 2.1 ``, lines 270–300):
+  - Section 2 (Proof of Theorem 2.1, `main.tex:270–300`):
     `logOddsTilt`, `bernoulliCGF`, `bernoulliKL`, `subhypergraphLR`, `avgLR`, `truncAvgLR`,
     `integral_truncAvgLR_nullMeasure`, `testRisk_ge_of_second_moment`.
 
@@ -65,6 +65,7 @@ namespace Papers.arxiv_2104_04047
 section TiltAndKL
 
 /-- The Bernoulli log-odds tilt parameter $\theta_p(q) = \log \frac{q(1 - p)}{p(1 - q)}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def logOddsTilt (p q : ℝ) : ℝ := log (q * (1 - p) / (p * (1 - q)))
 
 /-- Definitional unfolding of `logOddsTilt`. -/
@@ -102,6 +103,7 @@ theorem logOddsTilt_pos_of_lt {p q : ℝ} (hp0 : 0 < p) (hpq : p < q) (hq1 : q <
   exact log_pos ((one_lt_div (mul_pos hp0 (sub_pos.mpr hq1))).mpr (by nlinarith))
 
 /-- The Bernoulli cumulant generating function $\Lambda_p(\theta) = \log(1 - p + p e^\theta)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bernoulliCGF (p θ : ℝ) : ℝ := log (1 - p + p * rexp θ)
 
 /-- Definitional unfolding of `bernoulliCGF`. -/
@@ -123,6 +125,7 @@ theorem bernoulliCGF_logOddsTilt {p q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hq0 : 
   rw [hinner, ← log_inv, inv_div]
 
 /-- The binary KL divergence $H_p(q) = q \log \frac{q}{p} + (1 - q) \log \frac{1 - q}{1 - p}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bernoulliKL (p q : ℝ) : ℝ := InformationTheory.binaryKLDiv q p
 
 /-- Definitional unfolding of `bernoulliKL`. -/
@@ -146,7 +149,7 @@ theorem bernoulliKL_nonneg {p q : ℝ} (hp : p ∈ Ioo 0 1) (hq : q ∈ Icc 0 1)
 $p \, h(q / p - 1) \le H_p(q)$. -/
 theorem mul_klRate_le_bernoulliKL {p q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hq0 : 0 ≤ q)
     (hq1 : q ≤ 1) : p * klRate (q / p - 1) ≤ bernoulliKL p q := by
-  have h1 := InformationTheory.binaryKLDiv_ge_mul_log_div_add_sub hq0 hq1 hp0 hp1
+  have h1 := PaperLib.InformationTheory.binaryKLDiv_ge_mul_log_div_add_sub hq0 hq1 hp0 hp1
   have h2 : p * klRate (q / p - 1) = q * log (q / p) + (p - q) := by
     rw [klRate_apply, sub_add_cancel]
     field_simp [hp0.ne']
@@ -185,6 +188,7 @@ theorem mul_logOddsTilt_sub_bernoulliCGF {p q : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
 
 /-- The untitled second-moment edge exponent
 $\Delta_p^{(1)}(\rho) = \log\bigl(1 + \frac{p(\rho - 1)^2}{1 - p}\bigr)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def deltaOne (p ρ : ℝ) : ℝ := log (1 + p * (ρ - 1) ^ 2 / (1 - p))
 
 /-- Definitional unfolding of `deltaOne`. -/
@@ -207,6 +211,7 @@ theorem deltaOne_le {p ρ : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) :
 
 /-- The tilted second-moment edge exponent
 $\Delta_p^{(2)}(\rho, \zeta) = H_p(\zeta p) - 2 H_{\rho p}(\zeta p)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def deltaTwo (p ρ ζ : ℝ) : ℝ :=
   bernoulliKL p (ζ * p) - 2 * bernoulliKL (ρ * p) (ζ * p)
 
@@ -242,6 +247,7 @@ end TiltAndKL
 section LikelihoodRatioAndRisk
 
 /-- Single-edge likelihood ratio factor $(q / p)^a ((1 - q) / (1 - p))^{1 - a}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def edgeLRFactor (p q : ℝ) (a : ℕ) : ℝ :=
   (q / p) ^ a * ((1 - q) / (1 - p)) ^ (1 - a)
 
@@ -305,6 +311,7 @@ theorem edgeLRFactor_mul_bernoulliMeasure_real_singleton (p q : unitInterval) (h
 
 /-- The likelihood ratio statistic $L_S(\omega)$ for a candidate planted vertex set `S` and
 multiplier `ρ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def subhypergraphLR {m N : ℕ} (p : Hyperedge m N → unitInterval) (S : Finset (Fin N))
     (ρ : ℝ) (ω : HypergraphSample m N) : ℝ :=
   ∏ e ∈ subHyperedges m S, edgeLRFactor (p e : ℝ) (ρ * (p e : ℝ)) (ω e)
@@ -339,6 +346,7 @@ theorem subhypergraphLR_eq_exp_sum {m N : ℕ} (p : Hyperedge m N → unitInterv
 
 /-- The unconditional (averaged) likelihood ratio statistic
 $L(\omega) = \binom{N}{n}^{-1} \sum_{|S| = n} L_S(\omega)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def avgLR {m N : ℕ} (p : Hyperedge m N → unitInterval) (n : ℕ)
     (ρ : Finset (Fin N) → ℝ) (ω : HypergraphSample m N) : ℝ :=
   (N.choose n : ℝ)⁻¹ *
@@ -353,6 +361,7 @@ theorem avgLR_def {m N : ℕ} (p : Hyperedge m N → unitInterval) (n : ℕ) (ρ
 /-- The truncated averaged likelihood ratio statistic
 $\tilde{L}(\omega) = \binom{N}{n}^{-1} \sum_{|S| = n} L_S(\omega) \mathbf{1}_{\Gamma_S}(\omega)$.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def truncAvgLR {m N : ℕ} (p : Hyperedge m N → unitInterval) (n : ℕ)
     (ρ : Finset (Fin N) → ℝ) (Γ : Finset (Fin N) → Set (HypergraphSample m N))
     (ω : HypergraphSample m N) : ℝ :=
@@ -368,6 +377,7 @@ theorem truncAvgLR_def {m N : ℕ} (p : Hyperedge m N → unitInterval) (n : ℕ
 
 /-- Finite support finset $\{0, 1\}^{\mathrm{Hyperedge}\ m\ N}$ of `{0, 1}`-valued hypergraph
 samples. -/
+@[nolint defsWithUnderscore]
 def binarySampleFinset (m N : ℕ) : Finset (HypergraphSample m N) :=
   Fintype.piFinset fun _ : Hyperedge m N ↦ ({0, 1} : Finset ℕ)
 

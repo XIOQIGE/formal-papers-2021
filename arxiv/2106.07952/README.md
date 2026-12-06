@@ -22,17 +22,16 @@ Lean 4 (`v4.36.0`, `module` system) formalization of Placido Mursia, Italo Atzen
 ### Reusable Library Modules (`PaperLib/`)
 
 - `PaperLib.Analysis.Matrix.GeneralizedRayleigh`: Positive-semidefinite trace reality/Cauchy–Schwarz/zero-product theorems (`Matrix.PosSemidef.ofReal_re_trace_mul`, `re_trace_mul_le_trace_mul_trace`, `trace_eq_zero_iff_mul_eq_zero`), canonical unit minimum eigenvector `Matrix.IsHermitian.minEigenvector`, and generalized Hermitian Rayleigh quotient minimization via whitening (`Matrix.euclideanGenRayleigh`, `Matrix.IsHermitian.minGenRayleigh`, `minGenRayleighVec`, `isMinOn_sphere_minGenRayleighVec`, `isMinOn_puncturedBall_minGenRayleighVec`).
-- `PaperLib.Optimization.BlockGaussSeidel.MultiBlock`: Sequential cyclic `K`-block nonlinear Gauss–Seidel sequences (`Optimization.IsMultiBlockGSSeq`, `multiBlockGSSeq`), monotone sweep descent, compact cluster-point existence, Bertsekas coordinatewise optimality under unique slice minimizers, and `K = 2` equivalence with `Optimization.IsTwoBlockGSSeq`.
+- `PaperLib.Optimization.FirstOrder.BlockGaussSeidel.Basic` & `PaperLib.Optimization.FirstOrder.BlockGaussSeidel.MultiBlock`: Two-block and sequential cyclic `K`-block nonlinear Gauss–Seidel sequences (`Optimization.IsTwoBlockGSSeq`, `Optimization.IsMultiBlockGSSeq`, `multiBlockGSSeq`), monotone sweep descent, compact cluster-point existence, Bertsekas coordinatewise optimality under unique slice minimizers, and `K = 2` equivalence (`isMultiBlockGSSeq_finTwo_iff_isTwoBlockGSSeq`).
 
 ### Paper Modules (`Papers.arxiv_2106_07952`)
 
 | Module | File | Content & Key Declarations |
 | :--- | :--- | :--- |
-| Top-level export | [`Papers/arxiv_2106_07952.lean`](Papers/arxiv_2106_07952/) | Re-exports all nine paper modules |
 | Channel & estimation | [`SystemModel.lean`](Papers/arxiv_2106_07952/SystemModel.lean) | `vecColMajor`, `covBlock`, `ueCovariance`, `bsCovariance`, `effChannel`, `effCov`, `trace_effCov`, `hasLaw_effChannelHerm_properComplexGaussian`, `pilotNormCov`, `mmseEstMulti`, `mmseEstEff`, `mmseEstEff_lmmse_optimality`, `effChannelNMSE`, `multiChannelNMSE`, `ulaResponse`, `upaResponse`, `steeringResponse_literal_realExp_counterexample`, `discretePhysicalChannel`, `integral_discretePhysicalChannel_nlos_cov` |
 | Downlink & UatF | [`Downlink.lean`](Papers/arxiv_2106_07952/Downlink.lean) | `downlinkSignalMulti`, `multiStreamSumRate`, `shapedDownlinkSignal`, `shapedSumRate`, `multiStreamSumRate_one_eq_shapedSumRate`, `uatfEffectiveNoise`, `integral_uatfEffectiveNoise_eq_zero`, `integral_uatfEffectiveNoise_mul_conj_symbol_eq_zero`, `integral_norm_uatfEffectiveNoise_sq`, `effectiveSINR`, `mrtEffectiveSINR`, `effectiveSINR_mrt_eq` |
 | Appendix A moments | [`ErgodicRate.lean`](Papers/arxiv_2106_07952/ErgodicRate.lean) | `effChannelLaw`, `pilotNoiseLaw`, `jointChannelNoiseMeasure`, `integral_frobNormSq_effChannel`, `effChannelInnerEst`, `integral_effChannel_inner_mmseEst`, `variance_effChannel_inner_mmseEst`, `integral_normSq_effChannel_inner_mmseEst` |
-| Closed-form SINR | [`ClosedFormSINR.lean`](Papers/arxiv_2106_07952/ClosedFormSINR.lean) | `imperfectCSITSINR`, `imperfectCSITSINR_nonneg`, `liftChannel`, `mrtEffectiveSINR_eq_imperfectCSITSINR`, `mrtEffectiveSINR_eq_imperfectCSITSINR_of_hasLaw`, `im_trace_mul_inv_mul_eq_zero_of_two_ue_pilot`, `pilotContam_complex_trace_counterexample`, `perfectCSITSINR`, `mrtEffectiveSINR_eq_perfectCSITSINR`, `mrtEffectiveSINR_eq_perfectCSITSINR_of_hasLaw`, `tendsto_imperfectCSITSINR_atTop`, `ergodicSumRateLB`, `ergodicSumRateLB_imperfectCSIT`, `ergodicSumRateLB_perfectCSIT`, `tendsto_ergodicSumRateLB_imperfectCSIT_atTop` |
+| Closed-form SINR | [`ClosedFormSINR.lean`](Papers/arxiv_2106_07952/ClosedFormSINR.lean) | `imperfectCSITSINR`, `imperfectCSITSINR_nonneg`, `liftChannel`, `mrtEffectiveSINR_eq_imperfectCSITSINR`, `mrtEffectiveSINR_eq_imperfectCSITSINR_of_hasLaw`, `im_trace_mul_inv_mul_eq_zero_of_two_ue_pilot`, `pilotContam_complex_trace_counterexample`, `pilotContam_complex_trace_re_ne_norm_sq`, `perfectCSITSINR`, `mrtEffectiveSINR_eq_perfectCSITSINR`, `mrtEffectiveSINR_eq_perfectCSITSINR_of_hasLaw`, `tendsto_imperfectCSITSINR_atTop`, `ergodicSumRateLB`, `ergodicSumRateLBImperfectCSIT`, `ergodicSumRateLBPerfectCSIT`, `tendsto_ergodicSumRateLB_imperfectCSIT_atTop` |
 | UatF achievability | [`UatFAchievability.lean`](Papers/arxiv_2106_07952/UatFAchievability.lean) | `uatf_mutualInfo_lower_bound`, `hasLaw_shapingNoise_complexGaussian1D`, `uatf_mutualInfo_ne_top_and_bits_ge`, `sum_logb_effectiveSINR_le_sum_mutualInfo`, `ergodicSumRateLB_le_sum_mutualInfo_imperfectCSIT`, `ergodicSumRateLB_le_sum_mutualInfo_perfectCSIT` |
 | Channel hardening | [`ChannelHardening.lean`](Papers/arxiv_2106_07952/ChannelHardening.lean) | `tendsto_ergodicSumRateLB_sub_expected_shapedSumRate`, `tendsto_rayleigh_iid_ergodicSumRateLB_sub_expected`, `prop1_rank1_los_counterexample` |
 | Spatial correlation | [`SpatialCorrelation.lean`](Papers/arxiv_2106_07952/SpatialCorrelation.lean) | `interUEInterference`, `spatialCorrelation`, `integral_interUEInterference_prod_eq_zero`, `integral_norm_sq_interUEInterference_prod_eq_spatialCorrelation`, `spatialCorrelation_nonneg`, `spatialCorrelation_le_one`, `spatialCorrelation_eq_zero_iff`, `spatialCorrelation_eq_block_sum`, `kroneckerChannelCov`, `effCov_kroneckerChannelCov`, `spatialCorrelation_kronecker_eq` |
@@ -50,7 +49,7 @@ Lean 4 (`v4.36.0`, `module` system) formalization of Placido Mursia, Italo Atzen
 | Sec. III.A (Eqs. (8)–(9)) | Effective uplink pilot reception and LMMSE estimator | `pilotNormCov`, `pilotNormCov_posDef`, `uplinkPilotSignalEff`, `mmseEstEff`, `mmseEstEff_lmmse_optimality` |
 | Sec. III.B (Eqs. (10)–(11)) | Single-stream shaped downlink signal and sum rate | `shapedDownlinkSignal`, `shapedSumRate`, `multiStreamSumRate_one_eq_shapedSumRate` |
 | Sec. III.C (Eqs. (12)–(15)) | UatF effective noise, orthogonality, variance, and MRT SINR | `uatfEffectiveNoise`, `shapedDownlinkSignal_eq_mean_add_effNoise`, `integral_uatfEffectiveNoise_mul_conj_symbol_eq_zero`, `integral_norm_uatfEffectiveNoise_sq`, `effectiveSINR`, `mrtEffectiveSINR`, `effectiveSINR_mrt_eq` |
-| Sec. III.C (Eqs. (16)–(17)) & App. A (Eqs. (41)–(54)) | Exact Appendix A moments, closed-form imperfect/perfect-CSIT SINR, complex-trace counterexample, and perfect-CSIT limit | `jointChannelNoiseMeasure`, `integral_frobNormSq_effChannel`, `integral_effChannel_inner_mmseEst`, `variance_effChannel_inner_mmseEst`, `integral_normSq_effChannel_inner_mmseEst`, `imperfectCSITSINR`, `mrtEffectiveSINR_eq_imperfectCSITSINR_of_hasLaw`, `im_trace_mul_inv_mul_eq_zero_of_two_ue_pilot`, `pilotContam_complex_trace_counterexample`, `perfectCSITSINR`, `mrtEffectiveSINR_eq_perfectCSITSINR_of_hasLaw`, `tendsto_imperfectCSITSINR_atTop` (see [Formalization Notes](#formalization-notes) §1) |
+| Sec. III.C (Eqs. (16)–(17)) & App. A (Eqs. (41)–(54)) | Exact Appendix A moments, closed-form imperfect/perfect-CSIT SINR, complex-trace counterexample, and perfect-CSIT limit | `jointChannelNoiseMeasure`, `integral_frobNormSq_effChannel`, `integral_effChannel_inner_mmseEst`, `variance_effChannel_inner_mmseEst`, `integral_normSq_effChannel_inner_mmseEst`, `imperfectCSITSINR`, `mrtEffectiveSINR_eq_imperfectCSITSINR_of_hasLaw`, `im_trace_mul_inv_mul_eq_zero_of_two_ue_pilot`, `pilotContam_complex_trace_counterexample`, `pilotContam_complex_trace_re_ne_norm_sq`, `perfectCSITSINR`, `mrtEffectiveSINR_eq_perfectCSITSINR_of_hasLaw`, `tendsto_imperfectCSITSINR_atTop` (see [Formalization Notes](#formalization-notes) §1) |
 | Sec. III.C, Proposition 1 (Eqs. (18)–(19)) | UatF mutual-information achievability bound (imperfect & perfect CSIT), asymptotic hardening (`L¹` & Rayleigh i.i.d.), and rank-1 LoS counterexample | `ergodicSumRateLB`, `ergodicSumRateLB_le_sum_mutualInfo_imperfectCSIT`, `ergodicSumRateLB_le_sum_mutualInfo_perfectCSIT`, `tendsto_ergodicSumRateLB_sub_expected_shapedSumRate`, `tendsto_rayleigh_iid_ergodicSumRateLB_sub_expected`, `prop1_rank1_los_counterexample` (see [Formalization Notes](#formalization-notes) §2) |
 | Sec. IV (Eqs. (20)–(26), Kronecker model Eqs. (30)–(32)) | Inter-UE interference `Ω`, `Var[Ω] = δ`, statistical orthogonality, and Kronecker invariance | `interUEInterference`, `spatialCorrelation`, `integral_norm_sq_interUEInterference_prod_eq_spatialCorrelation`, `spatialCorrelation_eq_zero_iff`, `kroneckerChannelCov`, `effCov_kroneckerChannelCov`, `spatialCorrelation_kronecker_eq` |
 | Sec. IV.A (Problem `(P1)`, Eqs. (27)–(29), Algorithm 1, Proposition 2) | Two-UE optimization, slice Rayleigh minimizer, `0`-singularity witness, Algorithm 1, and Proposition 2 | `twoUEObjective`, `etaCoeff`, `twoUESliceNum`, `twoUEObjective_eq_euclideanGenRayleigh_left`, `twoUESliceMinVec`, `twoUEObjective_discontinuous_at_zero_witness`, `algA1Seq`, `prop_twoUE_algA1` (see [Formalization Notes](#formalization-notes) §3) |
@@ -62,16 +61,31 @@ Lean 4 (`v4.36.0`, `module` system) formalization of Placido Mursia, Italo Atzen
 Verified on a frozen `HEAD` commit with:
 
 ```bash
-lake build \
-  PaperLib.Analysis.Matrix.GeneralizedRayleigh \
-  PaperLib.Optimization.BlockGaussSeidel.MultiBlock
+lake build
 lake exe runLinter --no-build \
-  PaperLib.Analysis.Matrix.GeneralizedRayleigh \
-  PaperLib.Optimization.BlockGaussSeidel.MultiBlock
-lake exe module-system 'Papers.arxiv_2106_07952' \
-  PaperLib.Analysis.Matrix.GeneralizedRayleigh \
-  PaperLib.Optimization.BlockGaussSeidel.MultiBlock
-lake exe axioms --module 'Papers.arxiv_2106_07952'
+  Papers.arxiv_2106_07952.SystemModel \
+  Papers.arxiv_2106_07952.Downlink \
+  Papers.arxiv_2106_07952.ErgodicRate \
+  Papers.arxiv_2106_07952.ClosedFormSINR \
+  Papers.arxiv_2106_07952.UatFAchievability \
+  Papers.arxiv_2106_07952.ChannelHardening \
+  Papers.arxiv_2106_07952.SpatialCorrelation \
+  Papers.arxiv_2106_07952.OptimizationTwoUE \
+  Papers.arxiv_2106_07952.OptimizationMultiUE
+lake exe module-system \
+  Papers.arxiv_2106_07952.SystemModel \
+  Papers.arxiv_2106_07952.Downlink \
+  Papers.arxiv_2106_07952.ErgodicRate \
+  Papers.arxiv_2106_07952.ClosedFormSINR \
+  Papers.arxiv_2106_07952.UatFAchievability \
+  Papers.arxiv_2106_07952.ChannelHardening \
+  Papers.arxiv_2106_07952.SpatialCorrelation \
+  Papers.arxiv_2106_07952.OptimizationTwoUE \
+  Papers.arxiv_2106_07952.OptimizationMultiUE
+lake exe axioms \
+  --module Papers.arxiv_2106_07952.ChannelHardening \
+  --module Papers.arxiv_2106_07952.OptimizationMultiUE
+python3 .lake/packages/PaperLib/scripts/pre_commit.py --repo-root .
 ```
 
 All declarations depend strictly on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -87,7 +101,7 @@ All notes below concern the compiled LaTeX source `main.tex` (`arXiv:2106.07952v
 - **Compiled source location**: Eq. (16) (`main.tex:191`), prose following Eq. (15) (`main.tex:249`), and Appendix A Eqs. (52)–(54) (`main.tex:668–671`).
 - **Discrepancy**: In the evaluation of $\mathbb{E}\big[|\bar{\mathbf{g}}_k \hat{\bar{\mathbf{g}}}_j^{\mathrm{H}}|^2\big]$ and the resulting imperfect-CSIT effective SINR $\gamma_k$, the pilot-contamination cross-term for $j \in \mathcal{S}_p \setminus \{k\}$ is written as $\mathrm{tr}(\bar{\mathbf{\Phi}}_k \mathbf{Q}_j^{-1} \bar{\mathbf{\Phi}}_j)^2$ rather than $|\mathrm{tr}(\bar{\mathbf{\Phi}}_k \mathbf{Q}_j^{-1} \bar{\mathbf{\Phi}}_j)|^2 = \|\mathrm{tr}(\bar{\mathbf{\Phi}}_k \mathbf{Q}_j^{-1} \bar{\mathbf{\Phi}}_j)\|^2$.
   - When $j = k$, or more generally whenever the pilot group $\mathcal{S}_p$ contains at most two UEs, $\bar{\mathbf{\Phi}}_k \mathbf{Q}_j^{-1} \bar{\mathbf{\Phi}}_j$ has real trace, so $\mathrm{tr}(\cdot)^2 = \|\mathrm{tr}(\cdot)\|^2$ (`Papers.arxiv_2106_07952.im_trace_mul_inv_mul_eq_zero_of_two_ue_pilot`).
-  - When $|\mathcal{S}_p| \ge 3$ UEs share a pilot, the product of three non-commuting Hermitian positive-definite matrices need not have real trace, so $\mathrm{tr}(\bar{\mathbf{\Phi}}_k \mathbf{Q}_j^{-1} \bar{\mathbf{\Phi}}_j)^2$ is generally non-real and differs from the real squared modulus yielded by Wick's theorem for proper complex Gaussians.
+  - When $|\mathcal{S}_p| \ge 3$ UEs share a pilot, the product of three non-commuting Hermitian positive-definite matrices need not have real trace, so $\mathrm{tr}(\bar{\mathbf{\Phi}}_k \mathbf{Q}_j^{-1} \bar{\mathbf{\Phi}}_j)^2$ is generally non-real (and even its real part differs from $\|\mathrm{tr}(\bar{\mathbf{\Phi}}_k \mathbf{Q}_j^{-1} \bar{\mathbf{\Phi}}_j)\|^2$, as `pilotContam_complex_trace_re_ne_norm_sq` confirms), diverging from the real squared modulus yielded by Wick's theorem for proper complex Gaussians.
 - **Counterexample (`ClosedFormSINR.lean`)**: `Papers.arxiv_2106_07952.pilotContam_complex_trace_counterexample` constructs three non-commuting $2 \times 2$ Hermitian positive-definite covariances (`K = 3`, `P = 1`, `τ = 1`, `ϱ_UE = 1`) sharing a pilot and proves
   $$\mathrm{Im}\,\mathrm{tr}(\bar{\mathbf{\Phi}}_0 \mathbf{Q}_1^{-1} \bar{\mathbf{\Phi}}_1) = -\frac{1}{40} \neq 0, \qquad \mathrm{tr}(\bar{\mathbf{\Phi}}_0 \mathbf{Q}_1^{-1} \bar{\mathbf{\Phi}}_1)^2 \neq \|\mathrm{tr}(\bar{\mathbf{\Phi}}_0 \mathbf{Q}_1^{-1} \bar{\mathbf{\Phi}}_1)\|^2.$$
 - **Repaired formalization**: `Papers.arxiv_2106_07952.integral_normSq_effChannel_inner_mmseEst` (`ErgodicRate.lean`) and `Papers.arxiv_2106_07952.imperfectCSITSINR` / `Papers.arxiv_2106_07952.mrtEffectiveSINR_eq_imperfectCSITSINR_of_hasLaw` (`ClosedFormSINR.lean`) formalize the exact modulus-squared cross-term `‖tr(Φ_k Q_j⁻¹ Φ_j)‖ ^ 2`, which reduces to `tr(...)^2` whenever `|S_p| ≤ 2`.
@@ -100,7 +114,7 @@ All notes below concern the compiled LaTeX source `main.tex` (`arXiv:2106.07952v
 - **Discrepancy**: Proposition 1 states $\lim_{M \to \infty} \bar{R}^{\mathrm{lb}} = \mathbb{E}[\bar{R}]$ under MRT precoding without imposing a channel-hardening or spatial-diversity assumption on the sequence of channel covariances $\{\bar{\mathbf{\Phi}}_{k,M}\}_{M \ge 1}$. If all spatial power concentrates on a fixed low-rank direction as $M \to \infty$, the effective scalar channel fails to harden around its mean and Jensen's strict gap separates $\bar{R}^{\mathrm{lb}}_M$ from $\mathbb{E}[\bar{R}_M]$ uniformly in $M$.
 - **Counterexample (`ChannelHardening.lean`)**: `Papers.arxiv_2106_07952.prop1_rank1_los_counterexample` constructs a single-UE (`K = 1`, `τ = 1`, `ρ_UE = σ_BS^2 = 1`, `ϱ_BS = 2^{2000}`) sequence with fixed rank-1 unit-trace LoS covariance $\bar{\mathbf{\Phi}}_{0,M} = \mathbf{e}_0 \mathbf{e}_0^{\mathrm{H}}$ for every antenna count $M + 1 \ge 1$, proving:
   1. `(Φ M 0).PosSemidef ∧ (Φ M 0).trace = 1` for all `M`;
-  2. `ergodicSumRateLB_imperfectCSIT ... < 1` for all `M`;
+  2. `ergodicSumRateLBImperfectCSIT ... < 1` for all `M`;
   3. `1 < 𝔼[shapedSumRate ...]` (in fact `2 ≤ 𝔼[shapedSumRate ...]`) for all `M`;
   4. `¬ Tendsto (fun M ↦ RBar^{lb}_M - 𝔼[RBar_M]) atTop (𝓝 0)`.
 - **Repaired formalization**:

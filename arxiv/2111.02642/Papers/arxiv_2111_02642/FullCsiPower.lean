@@ -229,8 +229,8 @@ theorem snrRatioO_indoorFirst_eq_powerRatioO {M N : ℕ} (C : StarRisChannel M N
     (S : StarRisSurface N) (w : ReceiveBeamformer M) (pI pO : ℝ) :
     snrRatioO C S w .indoorFirst pI pO =
       powerRatioO (legGainO C S w) (eveGainO C S) C.noiseVar pO := by
-  rw [snrRatioO_def, sinrO_indoorFirst, eveSnrO_def, powerRatioO_def,
-    one_add_div C.noiseVar_ne_zero, one_add_div C.noiseVar_ne_zero,
+  rw [snrRatioO_def C S w .indoorFirst pI pO, sinrO_indoorFirst C S w pI pO, eveSnrO_def,
+    powerRatioO_def, one_add_div C.noiseVar_ne_zero, one_add_div C.noiseVar_ne_zero,
     div_div_div_cancel_right₀ C.noiseVar_ne_zero]; ring_nf
 
 private lemma snrRatioO_outdoorFirst_eq_powerRatioI {M N : ℕ} (C : StarRisChannel M N)

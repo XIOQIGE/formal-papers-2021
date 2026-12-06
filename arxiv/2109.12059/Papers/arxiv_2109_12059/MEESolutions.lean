@@ -11,8 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2109_12059.Defs
-public import Papers.arxiv_2109_12059.GMEESolutions
 
+import Papers.arxiv_2109_12059.GMEESolutions
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -39,15 +39,15 @@ proves global real-valuedness across under-damped (`η < 1`), critical (`η = 1`
 
 ## Main declarations
 
-- `meeSolComplex_solves_meeComplex`: complex two-parameter general solution of `MEE1` (eq. 28).
+- `meeSolComplex_solves_meeComplex`: complex two-parameter general solution of `MEE1` (eq. 29).
 - `meeSolComplex_spec_eq_meeTrigSolComplex`, `meeTrigSolComplex_eq_meeHypSolComplex`:
   reparameterization (`B = 1 / C₁`, `A = βtilde C₂ / C₁`) and trigonometric-to-hyperbolic
-  equivalence (eq. 29).
+  equivalence (eq. 30).
 - `meeHypSolComplex_im_eq_zero`, `dhoMinusSolComplex_im_eq_zero`:
   global real-valuedness across all damping regimes.
-- `meeHypSol_solves_mee`: real exact general solution of `MEE1` across damping regimes (eq. 29).
+- `meeHypSol_solves_mee`: real exact general solution of `MEE1` across damping regimes (eq. 30).
 - `hasDerivAt_meeAntideriv`, `nonlocalTransform_meeHypSol_eq_dhoMinusSol`,
-  `dhoMinusSol_solves_dhoPlus`: nonlocal transformation `U-MEE` and induced DHO solution (eq. 30).
+  `dhoMinusSol_solves_dhoPlus`: nonlocal transformation `U-MEE` and induced DHO solution (eq. 31).
 - `meeTrigSol_chandrasekar2012_special_case`: recovery of the Chandrasekar et al. (2012) MEE
   solution at `A = 0`.
 

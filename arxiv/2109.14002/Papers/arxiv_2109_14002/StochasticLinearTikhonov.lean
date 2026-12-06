@@ -12,8 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2109_14002.Defs
-public import Mathlib.Analysis.Calculus.FDeriv.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
 
+import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -56,11 +57,11 @@ Newman, Chung, Chung, and Ruthotto (`arXiv:2109.14002`):
 ## Source correspondence
 
 Corresponds to `slimTrain_arXiv.tex`:
-- Section 2.1 (`\label{eqn:objFctnReducedphi}`,
+- Section 2.1 (Eq. (2.5),
   lines 169–185): `optimalLinearWeights`, `reducedLSObj`,
   `forall_separableLSObj_le_iff_eq_optimalLinearWeights`,
   `forall_separableLSObj_le_iff_reducedLSObj`.
-- Appendix A (`\label{sec:stochlinearTik}`, lines 656–677): `featureMean`, `featureCov`,
+- Appendix A (lines 656–677): `featureMean`, `featureCov`,
   `targetMean`, `targetCov`, `targetFeatureCross`, `featureRegularizedGram`,
   `separableLSObj_eq_moment_trace`, `hasFDerivAt_separableLSObj_weights`,
   `optimalLinearWeights_mul_featureRegularizedGram`, `separableLSObj_sub_optimalLinearWeights`.

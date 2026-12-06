@@ -32,7 +32,8 @@ strict energy ordering.
 - `index1SaddleEnergy_ne_erratum`: disproof witness for the extraneous `1 / M^2` factor in
   Appendix B, Eq. (B.3) (`123 / 230 ≠ -14883 / 15640`).
 - `isEquilibrium_iff_nineEquilibria`, `nineEquilibria_pairwise_ne`,
-  `no_index1Saddle_when_D_le_twoG_sub_one`: complete equilibrium classification and boundary.
+  `no_index1Saddle_when_D_le_twoG_sub_one`, `isEquilibrium_iff_fiveEquilibria_of_D_le_twoG_sub_one`:
+  complete equilibrium classification and boundary.
 - `ham3D_reactantMin_lt_intermediateMin1`, `ham3D_intermediateMin1_lt_index1Saddle`,
   `ham3D_index1Saddle_lt_index2Saddle`: strict energy ordering across minima and saddles.
 
@@ -48,7 +49,8 @@ strict energy ordering.
   parameters `M = 2`, `123 / 230 ≠ -14883 / 15640`; see `index1SaddleEnergy_ne_erratum`).
 - In Section 2 (`manuscript.tex`), `0 < G < 1 / 2` and `|D| < 2 G` yields nine critical points
   only when `2 G - 1 < D` (automatic for `G ≤ 1 / 4`); for `1 / 4 < G < 1 / 2` and
-  `-2 G < D ≤ 2 G - 1`, only five equilibria exist (`no_index1Saddle_when_D_le_twoG_sub_one`).
+  `-2 G < D ≤ 2 G - 1`, only five equilibria exist (`no_index1Saddle_when_D_le_twoG_sub_one`,
+  `isEquilibrium_iff_fiveEquilibria_of_D_le_twoG_sub_one`).
 -/
 
 namespace Papers.arxiv_2108_02398
@@ -61,7 +63,7 @@ public section
 def index2Saddle (_p : DptParameters) : PhasePoint := ⟨0, 0, 0, 0, 0, 0⟩
 
 theorem index2Saddle_def (p : DptParameters) : index2Saddle p = ⟨0, 0, 0, 0, 0, 0⟩ := by
-  unfold index2Saddle; rfl
+  cases p; unfold index2Saddle; rfl
 
 /-- Total energy of the index-2 saddle equals `1` (Table 1). -/
 theorem ham3D_index2Saddle (p : DptParameters) : ham3D p (index2Saddle p) = 1 := by
@@ -75,7 +77,7 @@ def reactantMin (p : DptParameters) : PhasePoint :=
 
 theorem reactantMin_def (p : DptParameters) :
     reactantMin p = ⟨-p.deltaXs, 0, p.lam / p.ωY ^ 2 * p.deltaXs ^ 2, 0, 0, 0⟩ := by
-  unfold reactantMin; rfl
+  cases p; unfold reactantMin; rfl
 
 /-- Product minimum `(ΔX_s, 0, (λ / ω_Y^2) (ΔX_s)^2, 0, 0, 0)` (Table 1). -/
 def productMin (p : DptParameters) : PhasePoint :=
@@ -83,7 +85,7 @@ def productMin (p : DptParameters) : PhasePoint :=
 
 theorem productMin_def (p : DptParameters) :
     productMin p = ⟨p.deltaXs, 0, p.lam / p.ωY ^ 2 * p.deltaXs ^ 2, 0, 0, 0⟩ := by
-  unfold productMin; rfl
+  cases p; unfold productMin; rfl
 
 /-- Total energy of the reactant minimum equals `1 - ᾱ_s (ΔX_s)^4` (Table 1). -/
 theorem ham3D_reactantMin (p : DptParameters) :
@@ -114,7 +116,7 @@ def intermediateMin1 (p : DptParameters) : PhasePoint :=
 
 theorem intermediateMin1_def (p : DptParameters) :
     intermediateMin1 p = ⟨0, p.deltaXa, p.lam' / p.ωY ^ 2 * p.deltaXa ^ 2, 0, 0, 0⟩ := by
-  unfold intermediateMin1; rfl
+  cases p; unfold intermediateMin1; rfl
 
 /-- Second intermediate minimum `(0, -ΔX_a, (λ' / ω_Y^2) (ΔX_a)^2, 0, 0, 0)` (Table 1). -/
 def intermediateMin2 (p : DptParameters) : PhasePoint :=
@@ -122,7 +124,7 @@ def intermediateMin2 (p : DptParameters) : PhasePoint :=
 
 theorem intermediateMin2_def (p : DptParameters) :
     intermediateMin2 p = ⟨0, -p.deltaXa, p.lam' / p.ωY ^ 2 * p.deltaXa ^ 2, 0, 0, 0⟩ := by
-  unfold intermediateMin2; rfl
+  cases p; unfold intermediateMin2; rfl
 
 /-- Total energy of `intermediateMin1` equals `1 - ᾱ_a (ΔX_a)^4` (Table 1). -/
 theorem ham3D_intermediateMin1 (p : DptParameters) :
@@ -160,7 +162,7 @@ theorem saddle1Xs_def (p : DptParameters) :
       Real.sqrt
         ((p.alphaBarS * p.alphaBarA * p.deltaXs ^ 2 - p.alphaBarA * p.rBar * p.deltaXa ^ 2) /
           (p.alphaBarS * p.alphaBarA - p.rBar ^ 2)) := by
-  unfold saddle1Xs; rfl
+  cases p; unfold saddle1Xs; rfl
 
 /-- Positive antisymmetric coordinate magnitude `X_a^‡` of the four index-1 saddles (Eq. (B.2)). -/
 def saddle1Xa (p : DptParameters) : ℝ :=
@@ -173,7 +175,7 @@ theorem saddle1Xa_def (p : DptParameters) :
       Real.sqrt
         ((p.alphaBarS * p.alphaBarA * p.deltaXa ^ 2 - p.alphaBarS * p.rBar * p.deltaXs ^ 2) /
           (p.alphaBarS * p.alphaBarA - p.rBar ^ 2)) := by
-  unfold saddle1Xa; rfl
+  cases p; unfold saddle1Xa; rfl
 
 end DptParameters
 
@@ -189,7 +191,7 @@ theorem index1Saddle_def (p : DptParameters) (σs σa : ℝ) :
       ⟨σs * p.saddle1Xs, σa * p.saddle1Xa,
         p.lam / p.ωY ^ 2 * (σs * p.saddle1Xs) ^ 2 + p.lam' / p.ωY ^ 2 * (σa * p.saddle1Xa) ^ 2,
         0, 0, 0⟩ := by
-  unfold index1Saddle; rfl
+  cases p; unfold index1Saddle; rfl
 
 private theorem alphaBar_det_eq {p : DptParameters} (ha : p.IsAdmissible) :
     p.alphaBarS * p.alphaBarA - p.rBar ^ 2 = -(8 * (1 + p.D)) / p.totalMass ^ 4 := by
@@ -363,7 +365,7 @@ theorem index1SaddleEnergy_ne_erratum :
 
 /-- The index-2 saddle `(0, 0, 0, 0, 0, 0)` is an equilibrium for all parameters. -/
 theorem index2Saddle_isEquilibrium (p : DptParameters) : IsEquilibrium p (index2Saddle p) := by
-  simp [isEquilibrium_iff, index2Saddle_def]
+  simp [index2Saddle_def p]
 
 /-- The reactant minimum is an equilibrium for all parameters. -/
 theorem reactantMin_isEquilibrium (p : DptParameters) : IsEquilibrium p (reactantMin p) := by
@@ -624,6 +626,101 @@ theorem no_index1Saddle_when_D_le_twoG_sub_one :
   have hG2 : p.G = 2 / 5 := rfl
   rw [hM2, hD7, hG2] at hcomb
   linarith
+
+/-- Universal boundary classification for `0 < G < 1/2`, `|D| < 2 G`: whenever `D ≤ 2 G - 1`
+(which occurs for `1/4 < G < 1/2` and `-2 G < D ≤ 2 G - 1`), no off-axis equilibria (hence no
+real index-1 saddles) exist, and the equilibrium set reduces to the five on-axis equilibria. -/
+theorem isEquilibrium_iff_fiveEquilibria_of_D_le_twoG_sub_one {p : DptParameters}
+    (ha : p.IsAdmissible) (hs : p.IsSymmetricMass) (hD : p.D ≤ 2 * p.G - 1) (z : PhasePoint) :
+    IsEquilibrium p z ↔
+      z = index2Saddle p ∨
+        z = reactantMin p ∨
+        z = productMin p ∨
+        z = intermediateMin1 p ∨
+        z = intermediateMin2 p := by
+  constructor
+  · intro heq
+    rw [isEquilibrium_iff] at heq
+    rcases heq with ⟨hXs, hXa, hY, hPs, hPa, hPy⟩
+    have hω : p.ωY ≠ 0 := ha.ωY_ne_zero
+    simp only [vectorField3D_Xs, vectorField3D_Xa, vectorField3D_Y, vectorField3D_Ps,
+      vectorField3D_Pa, vectorField3D_Py, hs.massDiff_eq_zero, zero_div, zero_mul, add_zero]
+      at hXs hXa hY hPs hPa hPy
+    have hY_eq : z.Y = p.lam / p.ωY ^ 2 * z.Xs ^ 2 + p.lam' / p.ωY ^ 2 * z.Xa ^ 2 := by
+      have hω2 : -p.ωY ^ 2 ≠ 0 := neg_ne_zero.mpr (pow_ne_zero 2 hω)
+      have h0 := (mul_eq_zero.mp hPy).resolve_left hω2
+      linarith
+    have hsub : z.Y - p.lam / p.ωY ^ 2 * z.Xs ^ 2 - p.lam' / p.ωY ^ 2 * z.Xa ^ 2 = 0 := by
+      linarith
+    have hPs0 : z.Xs * (p.alphaBarS * (z.Xs ^ 2 - p.deltaXs ^ 2) + p.rBar * z.Xa ^ 2) = 0 := by
+      rw [hsub, mul_zero, add_zero] at hPs; linarith
+    have hPa0 : z.Xa * (p.alphaBarA * (z.Xa ^ 2 - p.deltaXa ^ 2) + p.rBar * z.Xs ^ 2) = 0 := by
+      rw [hsub, mul_zero, add_zero] at hPa; linarith
+    rcases (em (z.Xs = 0)) with hXs0 | hXs_ne <;> rcases (em (z.Xa = 0)) with hXa0 | hXa_ne
+    · apply Or.inl
+      ext <;> simp [index2Saddle_def, hXs0, hXa0, hY_eq, hXs, hXa, hY]
+    · have hA_eq : p.alphaBarA * (z.Xa ^ 2 - p.deltaXa ^ 2) + p.rBar * z.Xs ^ 2 = 0 :=
+        (mul_eq_zero.mp hPa0).resolve_left hXa_ne
+      have haA : p.alphaBarA ≠ 0 := ne_of_gt ha.alphaBarA_pos
+      rw [hXs0] at hA_eq
+      have hXa_sq : z.Xa ^ 2 = p.deltaXa ^ 2 := by
+        have h1 : p.alphaBarA * (z.Xa ^ 2 - p.deltaXa ^ 2) = 0 := by linarith
+        linarith [(mul_eq_zero.mp h1).resolve_left haA]
+      rcases sq_eq_sq_iff_eq_or_eq_neg.mp hXa_sq with hpos | hneg
+      · apply Or.inr ∘ Or.inr ∘ Or.inr ∘ Or.inl
+        ext <;> simp [intermediateMin1_def, hXs0, hpos, hY_eq, hXs, hXa, hY]
+      · apply Or.inr ∘ Or.inr ∘ Or.inr ∘ Or.inr
+        ext <;> simp [intermediateMin2_def, hXs0, hneg, hY_eq, hXs, hXa, hY]
+    · have hS_eq : p.alphaBarS * (z.Xs ^ 2 - p.deltaXs ^ 2) + p.rBar * z.Xa ^ 2 = 0 :=
+        (mul_eq_zero.mp hPs0).resolve_left hXs_ne
+      have haS : p.alphaBarS ≠ 0 := ne_of_gt ha.alphaBarS_pos
+      rw [hXa0] at hS_eq
+      have hXs_sq : z.Xs ^ 2 = p.deltaXs ^ 2 := by
+        have h1 : p.alphaBarS * (z.Xs ^ 2 - p.deltaXs ^ 2) = 0 := by linarith
+        linarith [(mul_eq_zero.mp h1).resolve_left haS]
+      rcases sq_eq_sq_iff_eq_or_eq_neg.mp hXs_sq with hpos | hneg
+      · apply Or.inr ∘ Or.inr ∘ Or.inl
+        ext <;> simp [productMin_def, hpos, hXa0, hY_eq, hXs, hXa, hY]
+      · apply Or.inr ∘ Or.inl
+        ext <;> simp [reactantMin_def, hneg, hXa0, hY_eq, hXs, hXa, hY]
+    · exfalso
+      have hS_eq : p.alphaBarS * (z.Xs ^ 2 - p.deltaXs ^ 2) + p.rBar * z.Xa ^ 2 = 0 :=
+        (mul_eq_zero.mp hPs0).resolve_left hXs_ne
+      have hA_eq : p.alphaBarA * (z.Xa ^ 2 - p.deltaXa ^ 2) + p.rBar * z.Xs ^ 2 = 0 :=
+        (mul_eq_zero.mp hPa0).resolve_left hXa_ne
+      have hM : p.totalMass ≠ 0 := ha.totalMass_ne_zero
+      have h1D : 1 - p.D ≠ 0 := ne_of_gt ha.one_sub_D_pos
+      simp only [DptParameters.alphaBarS_eq, DptParameters.alphaBarA_eq, DptParameters.rBar_eq,
+        ha.deltaXs_sq, ha.deltaXa_sq] at hS_eq hA_eq
+      have hcomb : p.totalMass ^ 2 * ((1 - p.D) *
+          ((1 - p.D) / p.totalMass ^ 2 * (z.Xs ^ 2 - p.totalMass * (1 + p.G) / (1 - p.D)) +
+            (3 + p.D) / p.totalMass ^ 2 * z.Xa ^ 2) -
+          (3 + p.D) *
+          ((1 - p.D) / p.totalMass ^ 2 * (z.Xa ^ 2 - p.totalMass * (1 - p.G) / (1 - p.D)) +
+            (3 + p.D) / p.totalMass ^ 2 * z.Xs ^ 2)) = 0 := by
+        rw [hS_eq, hA_eq]; ring
+      have hid : p.totalMass ^ 2 * ((1 - p.D) *
+          ((1 - p.D) / p.totalMass ^ 2 * (z.Xs ^ 2 - p.totalMass * (1 + p.G) / (1 - p.D)) +
+            (3 + p.D) / p.totalMass ^ 2 * z.Xa ^ 2) -
+          (3 + p.D) *
+          ((1 - p.D) / p.totalMass ^ 2 * (z.Xa ^ 2 - p.totalMass * (1 - p.G) / (1 - p.D)) +
+            (3 + p.D) / p.totalMass ^ 2 * z.Xs ^ 2)) =
+          -8 * (1 + p.D) * z.Xs ^ 2 + 2 * p.totalMass * (1 + p.D - 2 * p.G) := by
+        field_simp [hM, h1D]; ring
+      rw [hid] at hcomb
+      have hXs_sq_pos : 0 < z.Xs ^ 2 := sq_pos_of_ne_zero hXs_ne
+      have h1pD : 0 < 1 + p.D := ha.one_add_D_pos
+      have hM_pos : 0 < p.totalMass := ha.totalMass_pos
+      have hterm1 : -8 * (1 + p.D) * z.Xs ^ 2 < 0 := by nlinarith
+      have hterm2 : 2 * p.totalMass * (1 + p.D - 2 * p.G) ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)
+      linarith
+  · rintro (rfl | rfl | rfl | rfl | rfl)
+    · exact index2Saddle_isEquilibrium p
+    · exact reactantMin_isEquilibrium p
+    · exact productMin_isEquilibrium p
+    · exact intermediateMin1_isEquilibrium p
+    · exact intermediateMin2_isEquilibrium p
 
 /-- Strict energy ordering `H(R) < H(I_1)` under `p.IsAdmissible`. -/
 theorem ham3D_reactantMin_lt_intermediateMin1 {p : DptParameters} (ha : p.IsAdmissible) :

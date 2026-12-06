@@ -14,6 +14,8 @@ public import Mathlib.Data.List.TFAE
 public import Mathlib.MeasureTheory.Function.LpSpace.Complete
 public import Papers.arxiv_2112_00349.AssociateDuality
 public import TauCeti.Analysis.Normed.Module.TensorProduct.Approximable
+import Papers.arxiv_2112_00349.LInfinityApproximation
+import Papers.arxiv_2112_00349.LInfinityDualApproximation
 import Mathlib.Analysis.LocallyConvex.WeakSpace
 import Mathlib.Analysis.Normed.Operator.Compact.FiniteDimension
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -37,68 +39,52 @@ import TauCeti.MeasureTheory.Function.Lp.UniformConvex
 /-!
 # Metric Approximation Corollaries and $L^p(I)$ Instantiations
 
-This module completes the formalization of Section 5 ("metric approximation property") of Maciej
-Ciesielski and Grzegorz Lewicki, *Admissibility of Fréchet spaces* (`arXiv:2112.00349v1`), under
-standard Lean axioms, building on the Köthe associate space and associate-duality theory developed
-in `AssociateSpace.lean` and `AssociateDuality.lean`:
+Completes Section 5 of Maciej Ciesielski and Grzegorz Lewicki, *Admissibility of Fréchet spaces*
+(`arXiv:2112.00349v1`), under standard Lean axioms, building on `MetricApproximation.lean`,
+`AssociateSpace.lean`, `AssociateDuality.lean`, `LInfinityApproximation.lean`, and
+`LInfinityDualApproximation.lean`:
 
-* order continuity and the metric approximation property for reflexive symmetric Banach function
-  spaces on $I = [0, \alpha)$ and their associate spaces;
-* approximable operators, $\mathcal{K}(E, X) \simeq E^* \mathbin{\widehat{\otimes}_\varepsilon} X$
-  when $E$ and its associate space $E'$ are order continuous, the reflexivity equivalence for
-  $\mathcal{K}(E, E)$, $E \mathbin{\widehat{\otimes}_\varepsilon} E^*$,
-  $E \mathbin{\widehat{\otimes}_\pi} E^*$, and compactness of endomorphisms, and approximability of
-  compact operators into order-continuous symmetric spaces;
-* concrete instantiations on $L^p(I)$ ($1 \le p \le \infty$), Hölder-conjugate associate spaces
-  $(L^p(I))' = L^q(I)$, and the non-order-continuous $L^\infty(I)$ counterexample showing
-  $(L^\infty(I))' = L^1(I) \subsetneq (L^\infty(I))^*$.
+* order continuity and MAP for reflexive symmetric BFS on $I = [0, \alpha)$ and their associates;
+* $\mathcal{K}(E, X) \simeq E^* \mathbin{\widehat{\otimes}_\varepsilon} X$ (associate-space and
+  literal dual-BFS forms), reflexivity equivalence (`reflexive_compactOperator_tfae`), and
+  approximability of compact operators;
+* $L^p(I)$ and $(L^p(I))^*$ ($1 \le p \le \infty$), $(L^p(I))' = L^q(I)$,
+  $\mathcal{K}(L^p(I), X) \simeq (L^p(I))^* \mathbin{\widehat{\otimes}_\varepsilon} X$
+  ($1 \le p \le \infty$), and $(L^\infty(I))' = L^1(I) \subsetneq (L^\infty(I))^*$.
 
 ## Main declarations
 
-* `IsApproximableOperator`, `isApproximableOperator_iff_mem_closure`: approximable operators.
-* `isOrderContinuous_of_reflexive`, `hasMetricApproximationProperty_of_reflexive`,
-  `isOrderContinuous_associate_of_reflexive`: reflexive symmetric Banach function spaces on $I$
-  and their associate spaces are order continuous and possess MAP.
-* `range_toOperator_eq_compactOperator`, `range_toOperator_eq_compactOperator_of_associateSpace`,
+`IsApproximableOperator`, `isApproximableOperator_iff_mem_closure`,
+`isOrderContinuous_of_reflexive`, `hasMetricApproximationProperty_of_reflexive`,
+`isOrderContinuous_associate_of_reflexive`, `range_toOperator_eq_compactOperator`,
+`range_toOperator_eq_compactOperator_of_associateSpace`,
+`range_toOperator_eq_compactOperator_of_dualBFS`, `completedInjectiveTensorEquivCompactOperator`,
+`completedInjectiveTensorEquivCompactOperatorOfAssociateSpace`,
+`completedInjectiveTensorEquivCompactOperatorOfDualBFS`,
+`isApproximableOperator_of_isCompactOperator`,
+`completedInjectiveTensorSelfDualEquivCompactEndomorphism`, `reflexive_compactOperator_tfae`,
+`instBanachFunctionSpaceLp`, `instIsSymmetricSpaceLp`, `isOrderContinuous_lp`,
+`hasFatouProperty_lp`, `hasMetricApproximationProperty_lp`, `associateENorm_lp_eq_eLpNorm`,
+`isAssociateSpace_lp`, `isAssociateSpace_lp_top_one`,
+`hasMetricApproximationProperty_strongDual_lp_one`, `hasMetricApproximationProperty_strongDual_lp`,
+`completedInjectiveTensorEquivCompactOperatorLp`,
+`completedInjectiveTensorEquivCompactOperatorLpTop`, `not_isOrderContinuous_lp_top`,
+`not_surjective_associateToDual_lp_top`, `reflexive_L2`.
+
+## Source & Formalization Notes
+
+* Sec. 5 (l. 896): `IsApproximableOperator`; Cor. 5.2 (ll. 972–978):
   `completedInjectiveTensorEquivCompactOperator`,
-  `completedInjectiveTensorEquivCompactOperatorOfAssociateSpace`,
-  `isApproximableOperator_of_isCompactOperator`: compact operators and injective tensor products.
-* `completedInjectiveTensorSelfDualEquivCompactEndomorphism`,
-  `reflexive_compactOperator_iff_reflexive_completedInjectiveTensor`,
-  `reflexive_completedInjectiveTensor_iff_reflexive_completedProjectiveTensor`,
-  `reflexive_completedProjectiveTensor_iff_forall_isCompactOperator`,
-  `reflexive_compactOperator_iff_forall_isCompactOperator`, `reflexive_compactOperator_tfae`:
-  reflexivity equivalence on $E$.
-* `instBanachFunctionSpaceLp`, `instIsSymmetricSpaceLp`, `isOrderContinuous_lp`,
-  `hasFatouProperty_lp`, `hasMetricApproximationProperty_lp`, `associateENorm_lp_eq_eLpNorm`,
-  `isAssociateSpace_lp`, `isAssociateSpace_lp_top_one`,
-  `completedInjectiveTensorEquivCompactOperator_lp`, `not_isOrderContinuous_lp_top`,
-  `not_surjective_associateToDual_lp_top`, `reflexive_L2`: concrete $L^p(I)$ results and the
-  $L^\infty(I)$ associate-duality counterexample.
-
-## Source correspondence
-
-* Section 5 definition (line 896): `IsApproximableOperator`.
-* Corollary 5.2 (`\label{coro:approx:1}`, lines 972–978):
-  `range_toOperator_eq_compactOperator`, `completedInjectiveTensorEquivCompactOperator`.
-* Corollary 5.3 (`\label{coro:approx:2}`, lines 980–995):
-  `isOrderContinuous_of_reflexive`, `isOrderContinuous_associate_of_reflexive`,
-  `completedInjectiveTensorSelfDualEquivCompactEndomorphism`,
-  `reflexive_compactOperator_iff_reflexive_completedInjectiveTensor`,
-  `reflexive_completedInjectiveTensor_iff_reflexive_completedProjectiveTensor`,
-  `reflexive_completedProjectiveTensor_iff_forall_isCompactOperator`,
-  `reflexive_compactOperator_iff_forall_isCompactOperator`, `reflexive_compactOperator_tfae`.
-* Corollary 5.4 (`\label{coro:approx:3}`, lines 998–1000):
+  `completedInjectiveTensorEquivCompactOperatorOfDualBFS`; Cor. 5.3 (ll. 980–995):
+  `reflexive_compactOperator_tfae`; Cor. 5.4 (ll. 998–1000):
   `isApproximableOperator_of_isCompactOperator`.
-
-## Formalization notes
-
-See `README.md#formalization-notes` (Section 4): in Corollary 5.2 (`main.tex`, lines 972–978),
-identifying the Banach dual $E^*$ with the symmetric associate Banach function space $E'$ requires
-$E$ itself to be order continuous (`surjective_associateToDual_iff`); for $E = L^\infty(I)$, the
-associate space $E' = L^1(I)$ (`isAssociateSpace_lp_top_one`) is order continuous
-(`isOrderContinuous_lp`), whereas $E$ is not (`not_isOrderContinuous_lp_top`) and
-`associateToDual` is not surjective (`not_surjective_associateToDual_lp_top`).
+* See `README.md#formalization-notes` (§4): $E^* \simeq E'$ iff $E$ is order continuous
+  (`surjective_associateToDual_iff`); $L^\infty(I)$ fails this while $E' = L^1(I)$ is order
+  continuous (`not_isOrderContinuous_lp_top`, `not_surjective_associateToDual_lp_top`). Still,
+  $\mathcal{K}(E, X) \simeq E^* \mathbin{\widehat{\otimes}_\varepsilon} X$ holds literally for
+  order-continuous symmetric $E^*$ (`completedInjectiveTensorEquivCompactOperatorOfDualBFS`), for
+  $E = L^\infty(I)$ (`completedInjectiveTensorEquivCompactOperatorLpTop`), and for all $L^p(I)$
+  ($1 \le p \le \infty$, `completedInjectiveTensorEquivCompactOperatorLp`).
 -/
 
 public section
@@ -438,7 +424,7 @@ noncomputable def completedInjectiveTensorEquivCompactOperatorOfAP
         ← range_toOperator_eq_compactOperator_of_hasApproximationProperty_strongDual hAP] at hT
       obtain ⟨u, rfl⟩ := hT; exact ⟨u, rfl⟩
 
-/-- Corollary 5.2 (`\label{coro:approx:1}`, range form): if $E$ is an order-continuous symmetric
+/-- Corollary 5.2 (`main.tex:972-978`, range form): if $E$ is an order-continuous symmetric
 Banach function space on $I = [0, \alpha)$ and $E'$ is an order-continuous associate space of $E$
 (identifying $E^*$ isometrically with the symmetric associate space $E'$), then for every Banach
 space $X$ the range of $E^* \mathbin{\widehat{\otimes}_\varepsilon} X \hookrightarrow
@@ -466,7 +452,7 @@ theorem range_toOperator_eq_compactOperator_of_associateSpace {α : IntervalEndp
       (compactOperator (RingHom.id ℝ) E X : Set (E →L[ℝ] X)) :=
   range_toOperator_eq_compactOperator hOC_E (isAssociateSpace_associateSpace α E) hOC_dual
 
-/-- Corollary 5.2 (`\label{coro:approx:1}`): isometric identification
+/-- Corollary 5.2 (`main.tex:972-978`): isometric identification
 $E^* \mathbin{\widehat{\otimes}_\varepsilon} X \simeq \mathcal{K}(E, X)$ for an order-continuous
 symmetric Banach function space $E$ on $I = [0, \alpha)$ with order-continuous associate space
 $E'$ and any Banach space $X$. -/
@@ -505,6 +491,46 @@ noncomputable def completedInjectiveTensorEquivCompactOperatorOfAssociateSpace
       compactOperator (RingHom.id ℝ) E X :=
   completedInjectiveTensorEquivCompactOperator E X hOC_E (isAssociateSpace_associateSpace α E)
     hOC_dual
+
+/-- Literal dual-BFS Corollary 5.2 (`main.tex:972-978`, range form): if $E^*$ is an
+order-continuous symmetric BFS on $I = [0, \alpha)$, then without assuming order continuity of $E$,
+the range of $E^* \mathbin{\widehat{\otimes}_\varepsilon} X \hookrightarrow \mathcal{L}(E, X)$
+is $\mathcal{K}(E, X)$. -/
+theorem range_toOperator_eq_compactOperator_of_dualBFS {α : IntervalEndpoint} {E X : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [BanachFunctionSpace α (StrongDual ℝ E)] [IsSymmetricSpace α (StrongDual ℝ E)]
+    (hOC_dual : IsOrderContinuous α (StrongDual ℝ E))
+    [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X] :
+    Set.range (TauCeti.CompletedInjectiveTensor.toOperator ℝ E X) =
+      (compactOperator (RingHom.id ℝ) E X : Set (E →L[ℝ] X)) :=
+  range_toOperator_eq_compactOperator_of_hasApproximationProperty_strongDual
+    (hasMetricApproximationProperty_of_isOrderContinuous
+      hOC_dual).hasBoundedApproximationProperty.hasApproximationProperty
+
+/-- Literal dual-BFS Corollary 5.2 (`main.tex:972-978`):
+$E^* \mathbin{\widehat{\otimes}_\varepsilon} X \simeq \mathcal{K}(E, X)$ whenever $E^*$ is an
+order-continuous symmetric BFS on $I = [0, \alpha)$, without requiring order continuity of $E$. -/
+noncomputable def completedInjectiveTensorEquivCompactOperatorOfDualBFS {α : IntervalEndpoint}
+    (E X : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [BanachFunctionSpace α (StrongDual ℝ E)] [IsSymmetricSpace α (StrongDual ℝ E)]
+    (hOC_dual : IsOrderContinuous α (StrongDual ℝ E))
+    [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X] :
+    TauCeti.CompletedInjectiveTensor ℝ (StrongDual ℝ E) X ≃ₗᵢ[ℝ]
+      compactOperator (RingHom.id ℝ) E X :=
+  completedInjectiveTensorEquivCompactOperatorOfAP
+    (hasMetricApproximationProperty_of_isOrderContinuous
+      hOC_dual).hasBoundedApproximationProperty.hasApproximationProperty
+
+@[simp, grind =]
+theorem coe_completedInjectiveTensorEquivCompactOperatorOfDualBFS_apply {α : IntervalEndpoint}
+    {E X : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [BanachFunctionSpace α (StrongDual ℝ E)] [IsSymmetricSpace α (StrongDual ℝ E)]
+    (hOC_dual : IsOrderContinuous α (StrongDual ℝ E))
+    [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
+    (u : TauCeti.CompletedInjectiveTensor ℝ (StrongDual ℝ E) X) :
+    ((completedInjectiveTensorEquivCompactOperatorOfDualBFS E X hOC_dual u :
+      compactOperator (RingHom.id ℝ) E X) : E →L[ℝ] X) =
+      TauCeti.CompletedInjectiveTensor.toOperator ℝ E X u := by rfl
 
 /-- For any order continuous symmetric Banach function space $E$ on $I$ and any Banach space $X$,
 every compact operator from $X$ into $E$ is approximable. -/
@@ -998,7 +1024,7 @@ theorem reflexive_compactOperator_iff_forall_isCompactOperator (α : IntervalEnd
     (reflexive_completedInjectiveTensor_iff_reflexive_completedProjectiveTensor α hRefl).trans
       (reflexive_completedProjectiveTensor_iff_forall_isCompactOperator α hRefl)
 
-/-- Corollary 5.3 (`\label{coro:approx:2}`): for a reflexive symmetric Banach function space $E$
+/-- Corollary 5.3 (`main.tex:980-995`): for a reflexive symmetric Banach function space $E$
 on $I$, reflexivity of $\mathcal{K}(E, E)$, of $E \mathbin{\widehat{\otimes}_\varepsilon} E^*$,
 of $E \mathbin{\widehat{\otimes}_\pi} E^*$, and compactness of every bounded endomorphism on $E$
 are all equivalent. -/
@@ -1316,17 +1342,86 @@ theorem isAssociateSpace_lp_top_one (α : IntervalEndpoint) :
   have : ENNReal.HolderConjugate ⊤ 1 := .top_one
   exact isAssociateSpace_lp α ⊤ 1
 
-/-- Concrete instantiation of Corollary 5.2 for $L^p(I)$ ($1 < p < \infty$, with Hölder conjugate
-$1 < q < \infty$): $(L^p(I))^* \mathbin{\widehat{\otimes}_\varepsilon} X \simeq
-\mathcal{K}(L^p(I), X)$ for every Banach space $X$. -/
-noncomputable def completedInjectiveTensorEquivCompactOperator_lp (α : IntervalEndpoint)
-    (p q : ℝ≥0∞) [Fact (1 ≤ p)] [Fact (1 ≤ q)] [p.HolderConjugate q]
-    (hp : p ≠ ⊤) (hq : q ≠ ⊤) (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X]
+/-- $(L^1(I))^*$ has MAP on $I$, via $L^\infty(I) \simeq (L^1(I))^*$. -/
+theorem hasMetricApproximationProperty_strongDual_lp_one (α : IntervalEndpoint) :
+    TauCeti.HasMetricApproximationProperty ℝ (StrongDual ℝ (Lp ℝ 1 α.measure)) := by
+  have : ENNReal.HolderConjugate 1 ⊤ := .one_top
+  exact (associateDualEquiv (isAssociateSpace_lp α 1 ⊤)
+    (isOrderContinuous_lp α ENNReal.one_ne_top)).hasMetricApproximationProperty_iff.mp
+    (hasMetricApproximationProperty_lp_top α)
+
+/-- For every $1 \le p \le \infty$, $(L^p(I))^*$ has the metric approximation property on $I$. -/
+theorem hasMetricApproximationProperty_strongDual_lp (α : IntervalEndpoint) (p : ℝ≥0∞)
+    [Fact (1 ≤ p)] :
+    TauCeti.HasMetricApproximationProperty ℝ (StrongDual ℝ (Lp ℝ p α.measure)) := by
+  rcases eq_or_ne p ⊤ with rfl | hp_top
+  · exact hasMetricApproximationProperty_strongDual_lp_top α
+  · rcases eq_or_ne p 1 with rfl | hp_one
+    · exact hasMetricApproximationProperty_strongDual_lp_one α
+    · let q : ℝ≥0∞ := ENNReal.conjExponent p
+      have : Fact (1 ≤ q) := ⟨ENNReal.HolderConjugate.one_le q p⟩
+      have hq_top : q ≠ ⊤ := fun hq ↦ hp_one ((ENNReal.HolderConjugate.eq_top_iff_eq_one q p).1 hq)
+      exact hasMetricApproximationProperty_strongDual_of_isAssociateSpace
+        (isOrderContinuous_lp α hp_top) (isAssociateSpace_lp α p q)
+        (isOrderContinuous_lp α hq_top)
+
+/-- Corollary 5.2 for $L^\infty(I)$: $(L^\infty(I))^* \mathbin{\widehat{\otimes}_\varepsilon} X
+\simeq \mathcal{K}(L^\infty(I), X)$ even though $L^\infty(I)$ is not order continuous. -/
+noncomputable def completedInjectiveTensorEquivCompactOperatorLpTop (α : IntervalEndpoint)
+    (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X] :
+    TauCeti.CompletedInjectiveTensor ℝ (StrongDual ℝ (Lp ℝ ⊤ α.measure)) X ≃ₗᵢ[ℝ]
+      compactOperator (RingHom.id ℝ) (Lp ℝ ⊤ α.measure) X :=
+  completedInjectiveTensorEquivCompactOperatorOfAP
+    (hasMetricApproximationProperty_strongDual_lp_top
+      α).hasBoundedApproximationProperty.hasApproximationProperty
+
+@[simp, grind =]
+theorem coe_completedInjectiveTensorEquivCompactOperatorLpTop_apply (α : IntervalEndpoint)
+    {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
+    (u : TauCeti.CompletedInjectiveTensor ℝ (StrongDual ℝ (Lp ℝ ⊤ α.measure)) X) :
+    ((completedInjectiveTensorEquivCompactOperatorLpTop α X u :
+      compactOperator (RingHom.id ℝ) (Lp ℝ ⊤ α.measure) X) : Lp ℝ ⊤ α.measure →L[ℝ] X) =
+      TauCeti.CompletedInjectiveTensor.toOperator ℝ (Lp ℝ ⊤ α.measure) X u := by rfl
+
+/-- Corollary 5.2 for $L^p(I)$ across all $1 \le p \le \infty$. -/
+noncomputable def completedInjectiveTensorEquivCompactOperatorLp (α : IntervalEndpoint)
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X]
     [CompleteSpace X] :
     TauCeti.CompletedInjectiveTensor ℝ (StrongDual ℝ (Lp ℝ p α.measure)) X ≃ₗᵢ[ℝ]
       compactOperator (RingHom.id ℝ) (Lp ℝ p α.measure) X :=
-  completedInjectiveTensorEquivCompactOperator (Lp ℝ p α.measure) X
-    (isOrderContinuous_lp α hp) (isAssociateSpace_lp α p q) (isOrderContinuous_lp α hq)
+  completedInjectiveTensorEquivCompactOperatorOfAP
+    (hasMetricApproximationProperty_strongDual_lp
+      α p).hasBoundedApproximationProperty.hasApproximationProperty
+
+private example (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X] :
+    Nonempty (TauCeti.CompletedInjectiveTensor ℝ
+      (StrongDual ℝ (Lp ℝ 2 IntervalEndpoint.one.measure)) X ≃ₗᵢ[ℝ]
+      compactOperator (RingHom.id ℝ) (Lp ℝ 2 IntervalEndpoint.one.measure) X) := by
+  let e := l2DualEquiv .one
+  let toL0 := (BanachFunctionSpace.toL0 (α := .one)
+    (E := Lp ℝ 2 IntervalEndpoint.one.measure)).comp e.symm.toLinearEquiv.toLinearMap
+  let bfs : BanachFunctionSpace .one (StrongDual ℝ (Lp ℝ 2 IntervalEndpoint.one.measure)) :=
+    { toL0 := toL0
+      toL0_injective :=
+        (BanachFunctionSpace.toL0_injective (α := .one)).comp e.symm.injective
+      ideal := fun f y h ↦ by
+        obtain ⟨x, hx, hn⟩ := BanachFunctionSpace.ideal f (e.symm y) h
+        exact ⟨e x, by simpa [toL0] using hx, by simpa using hn⟩
+      exists_strictly_pos := by
+        obtain ⟨u, hu⟩ := BanachFunctionSpace.exists_strictly_pos
+          (α := .one) (E := Lp ℝ 2 IntervalEndpoint.one.measure)
+        exact ⟨e u, by simpa [toL0] using hu⟩ }
+  have hOC : @IsOrderContinuous .one (StrongDual ℝ (Lp ℝ 2 IntervalEndpoint.one.measure))
+      _ _ _ bfs := by
+    rw [isOrderContinuous_def]; intro y; rw [isOrderContinuousPoint_def]; intro xn hdom hlim
+    have h0 := isOrderContinuous_def.mp
+      (isOrderContinuous_lp (p := 2) .one (by norm_num)) (e.symm y)
+    rw [isOrderContinuousPoint_def] at h0
+    simpa using h0 (fun n ↦ e.symm (xn n)) hdom hlim
+  exact ⟨@completedInjectiveTensorEquivCompactOperatorOfDualBFS .one _ X _ _ bfs
+    ⟨fun f y hy ↦ by
+      obtain ⟨x, hx, hn⟩ := IsSymmetricSpace.mem_and_norm_eq_of_equimeasurable f (e.symm y) hy
+      exact ⟨e x, by change toL0 (e x) = f; simpa [toL0] using hx, by simpa using hn⟩⟩ hOC _ _ _⟩
 
 /-- $L^\infty(I)$ is not order continuous on $I = [0, \alpha)$ (witnessed by the disjoint dyadic
 indicators $\chi_{[2^{-(n+1)}, 2^{-n})}$, which are dominated by $\chi_{[0, 1)}$, converge a.e. to
@@ -1389,11 +1484,11 @@ theorem not_isOrderContinuous_lp_top (α : IntervalEndpoint) :
     hzero
   exact one_ne_zero h10
 
-/-- Although the associate space $(L^\infty(I))' = L^1(I)$ is symmetric and order continuous on
-$I = [0, \alpha)$, the canonical isometric embedding
+/-- Although $(L^\infty(I))' = L^1(I)$ is symmetric and order continuous on $I = [0, \alpha)$,
 `associateToDual : L^1(I) →ₗᵢ[ℝ] (L^\infty(I))^*` is not surjective
-(`(L^\infty(I))' ⊊ (L^\infty(I))^*`), illustrating why Corollary 5.2 requires $E$ to be order
-continuous in addition to its associate space $E'$. -/
+(`(L^\infty(I))' ⊊ (L^\infty(I))^*`), showing why identifying $E^*$ with $E'$ in Corollary 5.2
+requires $E$ to be order continuous (unlike
+`completedInjectiveTensorEquivCompactOperatorLpTop`). -/
 theorem not_surjective_associateToDual_lp_top (α : IntervalEndpoint) :
     ¬ Function.Surjective (associateToDual (isAssociateSpace_lp_top_one α)) :=
   mt (surjective_associateToDual_iff (isAssociateSpace_lp_top_one α)).mp

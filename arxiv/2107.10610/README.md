@@ -8,9 +8,9 @@ Lean 4 formalization of Dániel Gerbner, *Generalized Turán problems for $K_{2,
 - **Fidelity & Formalization notes**: Every compiled definition, construction, proposition, theorem, corollary,
   and small-$n$ benchmark in `main.tex` (lines 1–502) is formalized.
   Where literal statements in `arXiv:2107.10610v1` fail mathematically (Theorems 1.1, 1.2, 2.1,
-  Corollary 2.2, Proposition 3.1 at $r = 0$, Claim 3.2, Proposition 3.3's second equality at
-  $t = 2$, and Theorem 1.3 branch 4 on stars $K_{1, t + 1}$), explicit counterexamples and sharp
-  repairs are proved and documented in `## Formalization Notes`.
+  Corollary 2.2, Proposition 3.1 at $r = 0$ and $t = 1$, Claim 3.2, Proposition 3.3's second
+  equality at $t = 2$, and Theorem 1.3 branch 4 on stars $K_{1, t + 1}$), explicit counterexamples
+  and complete/sharp repairs are proved and documented in `## Formalization Notes`.
 
 ## Formalization Notes
 
@@ -33,12 +33,21 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.a
 - **Lean 4 counterexample and formalization**:
   - `Papers.arxiv_2107_10610.isPaperNiceTree_treeCounterex8`
   - `Papers.arxiv_2107_10610.not_isFurediGood_treeCounterex8`
-- **Formalization**: Requiring recursive degree-2 pinned reducibility
-  (`IsPinnedDegreeTwoReducible T {v₀}`, which holds for all spiders with legs of length 2 and all
-  paths $P_k$, $k \ge 3$) yields $t$-Füredi-goodness for every $t \ge 2$:
-  - `Papers.arxiv_2107_10610.isFurediGood_of_isPinnedDegreeTwoReducible_singleton`
-  - `Papers.arxiv_2107_10610.isFurediGood_of_isSpiderLengthTwo`
-  - `Papers.arxiv_2107_10610.isFurediGood_pathGraph`
+- **Complete characterization and sufficient subclass**:
+  - **Exact iff characterization**: A finite tree $T$ is $t$-Füredi-good ($t \ge 2$) if and only if
+    $\alpha_2(T, \emptyset) = |V(T)| + 1$:
+    `Papers.arxiv_2107_10610.isFurediGood_isTree_iff_alpha2_eq`.
+  - **Strict generality over degree-2 reducibility**: `treeCounterex6` satisfies
+    $\alpha_2(\mathrm{treeCounterex6}, \emptyset) = 7$ (`alpha2_treeCounterex6_empty`) and is
+    $t$-Füredi-good for all $t \ge 2$ (`isFurediGood_treeCounterex6`), even though it is not
+    `IsPinnedDegreeTwoReducible` at $\emptyset$ or $\{0\}$
+    (`not_isPinnedDegreeTwoReducible_treeCounterex6_zero_and_empty`).
+  - **Inductive sufficient subclass**: Requiring recursive degree-2 pinned reducibility
+    (`IsPinnedDegreeTwoReducible T {v₀}`, which holds for all spiders with legs of length 2 and
+    all paths $P_k$, $k \ge 3$) also implies $t$-Füredi-goodness for every $t \ge 2$:
+    `Papers.arxiv_2107_10610.isFurediGood_of_isPinnedDegreeTwoReducible_singleton`,
+    `Papers.arxiv_2107_10610.isFurediGood_of_isSpiderLengthTwo`,
+    `Papers.arxiv_2107_10610.isFurediGood_pathGraph`.
 
 ### 2. Theorem 2.1 ("Moreover" pinned-leaf bound): fails for both $\ell = 1$ and $\ell = 2$ (`main.tex:296–299`, `arXiv:2107.10610v1`)
 
@@ -57,12 +66,19 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.a
     `Papers.arxiv_2107_10610.not_eventually_pinnedCopyCount_le_treeCounterex6`
   - `Papers.arxiv_2107_10610.isPaperNiceTree_pathGraph_four`,
     `Papers.arxiv_2107_10610.not_eventually_pinnedCopyCount_le_pathGraph_four`
-- **Formalization**: Under `IsPinnedDegreeTwoReducible T S` (and non-asymptotically under
-  `IsOddPinnedDegreeTwoReducible T S`, including all length-2 spiders), the exact pinned bound
-  holds:
-  - `Papers.arxiv_2107_10610.eventually_pinnedCopyCount_le_of_isPinnedDegreeTwoReducible`
-  - `Papers.arxiv_2107_10610.pinnedCopyCount_le_of_isOddPinnedDegreeTwoReducible`
-  - `Papers.arxiv_2107_10610.pinnedCopyCount_le_of_isSpiderLengthTwo`
+- **Complete characterization and sufficient subclasses**:
+  - **Exact iff characterization**: For any finite tree $T$, pinned set $S \subseteq V(T)$, and
+    $t \ge 2$, the $(1 + o(1)) (t - 1)^{(|V(T)| - 1)/2} n^{(|V(T)| - 2|S| + 1)/2}$ pinned-copy upper
+    bound holds if and only if $\alpha_2(T, S) + 2|S| = |V(T)| + 1$:
+    `Papers.arxiv_2107_10610.eventually_pinnedCopyCount_le_iff_alpha2_eq` (with one-way bound
+    `eventually_pinnedCopyCount_le_of_alpha2`; witnessed positively on `treeCounterex6` at leaf `4`
+    by `alpha2_treeCounterex6_four`).
+  - **Inductive sufficient subclasses**: Under `IsPinnedDegreeTwoReducible T S` (and
+    non-asymptotically under `IsOddPinnedDegreeTwoReducible T S`, including all length-2 spiders),
+    the exact pinned bound holds:
+    `Papers.arxiv_2107_10610.eventually_pinnedCopyCount_le_of_isPinnedDegreeTwoReducible`,
+    `Papers.arxiv_2107_10610.pinnedCopyCount_le_of_isOddPinnedDegreeTwoReducible`,
+    `Papers.arxiv_2107_10610.pinnedCopyCount_le_of_isSpiderLengthTwo`.
 
 ### 3. Corollary 2.2: attaching a literal nice tree need not preserve $t$-Füredi-goodness (`main.tex:336–338`, `arXiv:2107.10610v1`)
 
@@ -72,11 +88,13 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.a
   the literal nice tree $T = \mathrm{treeCounterex6}$ yields a graph isomorphic to `treeCounterex8`,
   which is not $t$-Füredi-good for any $t \ge 2$.
 - **Lean 4 counterexample and formalization**:
-  - `Papers.arxiv_2107_10610.glueGraph_path3_treeCounterex6_iso`
+  - `Papers.arxiv_2107_10610.glueGraphPath3TreeCounterex6Iso`
   - `Papers.arxiv_2107_10610.not_isFurediGood_glueGraph_path3_treeCounterex6`
 - **Formalization**: Identifying any vertex $u_0$ of a $t$-Füredi-good graph $H$ with a vertex $v_0$
-  of a tree $T$ satisfying `IsPinnedDegreeTwoReducible T {v₀}` preserves $t$-Füredi-goodness for
-  every $t \ge 2$:
+  of a tree $T$ preserves $t$-Füredi-goodness ($t \ge 2$) under the sharp pinned exponent condition
+  $\alpha_2(T, \{v_0\}) + 2 = |V(T)| + 1$ (and in particular under `IsPinnedDegreeTwoReducible T {v₀}`):
+  - `Papers.arxiv_2107_10610.isFurediGood_glueGraph_of_alpha2`
+  - `Papers.arxiv_2107_10610.isFurediGood_glueGraph_treeCounterex6_four`
   - `Papers.arxiv_2107_10610.isFurediGood_glueGraph`
 
 ### 4. Theorem 1.2: exponent formula for non-nice trees (`main.tex:206–209`, `arXiv:2107.10610v1`)
@@ -108,23 +126,34 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.a
     `Papers.arxiv_2107_10610.generalizedExtremalNumber_isTree_isTheta_paper_of_greedyTreeA_eq_empty`
     and `Papers.arxiv_2107_10610.generalizedExtremalNumber_completeBipartiteGraph_one_isTheta`.
 
-### 5. Proposition 3.1 and Theorem 1.3 (branch 2): boundary case $r = 0$ (`main.tex:230, 240, 383–386`, `arXiv:2107.10610v1`)
+### 5. Proposition 3.1 and Theorem 1.3 (branch 2): boundary cases $r = 0$ and $t = 1$ (`main.tex:158, 230, 234, 240, 380–386`, `arXiv:2107.10610v1`)
 
 - **Compiled claim**: With the explicit convention that $p, q, r$ can be $0$ (`main.tex:230`), if
   $r \le t$ and $p + q + r > t$, then
   $\mathrm{ex}(n, K_{2, t}, K_{2, r}^{p, q}) = \lfloor n / (p + q + r + 1) \rfloor \mathcal{N}(K_{2, t}, K_{p + q + r + 1}) + O(1)$,
-  with exact equality when $(p + q + r + 1) \mid n$.
-- **Note**: When $r = 0$, $K_{2, 0}^{p, q} = K_{1, p} \sqcup K_{1, q}$ is disconnected, so a
-  disjoint union of cliques of order $p + q + 1$ contains $K_{2, 0}^{p, q}$ as soon as there are at
-  least two components. For $(p, q, r, t) = (2, 1, 0, 2)$,
-  $\mathrm{ex}(n, K_{2, 2}, K_{2, 0}^{2, 1}) \le 3$ for every $n$, giving a counterexample to both the divisibility
-  identity at $n = 8$ ($3 < 6$) and the $+ O(1)$ asymptotic claim.
-- **Lean 4 counterexample and formalization**:
+  with exact equality when $(p + q + r + 1) \mid n$. Proposition 3.1 (`main.tex:383–386`) omits an
+  explicit lower bound on $t$, inheriting the standing assumption $t \ge 2$ from `main.tex:158, 234, 380`.
+- **Notes**:
+  - **Boundary $r = 0$**: When $r = 0$, $K_{2, 0}^{p, q} = K_{1, p} \sqcup K_{1, q}$ is disconnected,
+    so a disjoint union of cliques of order $p + q + 1$ contains $K_{2, 0}^{p, q}$ as soon as there
+    are at least two components. For $(p, q, r, t) = (2, 1, 0, 2)$,
+    $\mathrm{ex}(n, K_{2, 2}, K_{2, 0}^{2, 1}) \le 3$ for every $n$, giving a counterexample to both
+    the divisibility identity at $n = 8$ ($3 < 6$) and the $+ O(1)$ asymptotic claim.
+  - **Standing condition $t \ge 2$ (failure at $t = 1$)**: When $t = 1$ and $(p, q, r) = (1, 0, 1)$,
+    $K_{2, 1}^{1, 0} \cong P_4$, and every star $K_{1, n - 1}$ is $K_{2, 1}^{1, 0}$-free
+    (`free_k21Pendant_star`) while containing $\binom{n - 1}{2} = \Omega(n^2)$ copies of
+    $K_{2, 1} = P_3$, strictly exceeding $\lfloor n / 3 \rfloor \mathcal{N}(K_{2, 1}, K_3) + O(1) = O(n)$
+    (and failing the divisibility claim already at $n = 6$: $6 < 10$). Thus the `ht : 2 ≤ t`
+    hypothesis (inherited from `main.tex:158, 234, 380`) is essential.
+- **Lean 4 counterexamples and formalization**:
   - `Papers.arxiv_2107_10610.generalizedExtremalNumber_k22_k20Pendant_le_three`
   - `Papers.arxiv_2107_10610.prop31_r_zero_counterexample_div`
   - `Papers.arxiv_2107_10610.prop31_r_zero_counterexample_isBigO`
-- **Formalization**: Requiring $r \ge 1$ ($2 \le t$, $1 \le r \le t < p + q + r$), Proposition 3.1
-  and Theorem 1.3 branch 2 hold verbatim:
+  - `Papers.arxiv_2107_10610.free_k21Pendant_star`
+  - `Papers.arxiv_2107_10610.prop31_t_one_counterexample_div`
+  - `Papers.arxiv_2107_10610.prop31_t_one_counterexample_isBigO`
+- **Formalization**: Requiring $r \ge 1$ and $t \ge 2$ ($2 \le t$, $1 \le r \le t < p + q + r$),
+  Proposition 3.1 and Theorem 1.3 branch 2 hold verbatim:
   - `Papers.arxiv_2107_10610.generalizedExtremalNumber_k2t_k2rPendant_bounds`
   - `Papers.arxiv_2107_10610.generalizedExtremalNumber_k2t_k2rPendant_eq_of_dvd`
   - `Papers.arxiv_2107_10610.generalizedExtremalNumber_k2t_k2rPendant_isBigO`
@@ -219,7 +248,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.a
   the Gerbner–Palmer chromatic reduction
   $\mathrm{ex}(n, H, F) - \mathrm{ex}(n, H, K_k) = o(n^{|V(H)|})$ for $\chi(F) = k \ge 2$.
 
-### Paper Modules (`Papers.arxiv_2107_10610`, exported via `Papers/arxiv_2107_10610.lean`)
+### Paper Modules (`Papers.arxiv_2107_10610`)
 
 - `Defs.lean`: `IsFurediGood`, `pinnedCopyCount`, asymptotic copy count of any finite tree in
   $F(n, t)$ (`copyCount_isTree_furediGraph_isEquivalent`, `copyCount_isTree_furediGraph_isTheta`),
@@ -227,14 +256,14 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.a
   literal nice trees (`IsPaperNiceTree`), and the 2-closure / $\alpha_2$ invariants (`IsTwoClosed`,
   `twoClosure`, `score2`, `alpha2`).
 - `NiceTrees.lean`: Recursive degree-2 pinned reducibility (`IsPinnedDegreeTwoReducible`,
-  `IsOddPinnedDegreeTwoReducible`) and adjusted formulations of Theorems 1.1 and 2.1
+  `IsOddPinnedDegreeTwoReducible`) and sufficient-subclass formulations of Theorems 1.1 and 2.1
   (`pinnedCopyCount_le_of_isOddPinnedDegreeTwoReducible`,
   `eventually_pinnedCopyCount_le_of_isPinnedDegreeTwoReducible`,
   `isFurediGood_of_isPinnedDegreeTwoReducible_singleton`).
 - `NiceTreesGlue.lean`: Spiders with legs of length 2 (`IsSpiderLengthTwo`,
   `pinnedCopyCount_le_of_isSpiderLengthTwo`, `isFurediGood_of_isSpiderLengthTwo`), paths $P_k$ for
-  $k \ge 3$ (`isFurediGood_pathGraph`), vertex gluing (`glueGraph`), and adjusted formulation of
-  Corollary 2.2 (`isFurediGood_glueGraph`).
+  $k \ge 3$ (`isFurediGood_pathGraph`), vertex gluing (`glueGraph`), and Corollary 2.2 gluing
+  theorems (`isFurediGood_glueGraph_of_eventually_pinnedCopyCount_le`, `isFurediGood_glueGraph`).
 - `NiceTreesCounterex.lean`: Girth-6 book graphs (`girth6Book`,
   `free_completeBipartiteGraph_two_girth6Book`) and explicit counterexamples refuting the literal
   statements of Theorem 1.1 (`not_isFurediGood_treeCounterex8`), Theorem 2.1 at $\ell = 1$
@@ -242,29 +271,37 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.a
   (`not_eventually_pinnedCopyCount_le_pathGraph_four`), and Corollary 2.2
   (`not_isFurediGood_glueGraph_path3_treeCounterex6`).
 - `NonNiceTreesCover.lean`, `NonNiceTreesDecomp.lean`, `NonNiceTreesUpper.lean`: 2-cover framework
-  (`HasTwoCover`, `pinnedCopyCount_le_of_hasTwoCover`), rooted tree decomposition, and 3-state
-  dynamic program proving `exists_hasTwoCover_alpha2` and the universal upper bound
-  `generalizedExtremalNumber_isTree_isBigO_alpha2`.
-- `NonNiceTreesLower.lean`, `NonNiceTreesCounterex.lean`: Universal sharp lower bound
-  (`generalizedExtremalNumber_isTree_isOmega_alpha2`) and exact order of magnitude
-  $\mathrm{ex}(n, T, K_{2, t}) = \Theta(n^{\alpha_2(T, \emptyset) / 2})$ for every finite tree
-  (`generalizedExtremalNumber_isTree_isTheta_alpha2`), necessity of nice trees for
-  $t$-Füredi-goodness (`card_add_two_le_alpha2_of_not_isPaperNiceTree`,
+  (`HasTwoCover`, `exists_minimal_twoCover_disjoint`, `pinnedCopyCount_le_of_hasTwoCover`,
+  `pinnedCopyCount_le_of_hasTwoCover_exact`), rooted tree decomposition, and 3-state dynamic program
+  proving `exists_hasTwoCover_alpha2` and `generalizedExtremalNumber_isTree_isBigO_alpha2`.
+- `NonNiceTreesLower.lean`, `NonNiceTreesCounterex.lean`: Universal sharp lower bounds
+  (`exists_pinnedCopyCount_isOmega_alpha2`, `generalizedExtremalNumber_isTree_isOmega_alpha2`) and
+  exact order of magnitude $\mathrm{ex}(n, T, K_{2, t}) = \Theta(n^{\alpha_2(T, \emptyset) / 2})$
+  for every finite tree (`generalizedExtremalNumber_isTree_isTheta_alpha2`), necessity of nice trees
+  for $t$-Füredi-goodness (`card_add_two_le_alpha2_of_not_isPaperNiceTree`,
   `copyCount_furediGraph_isLittleO_generalizedExtremalNumber_of_not_isPaperNiceTree`,
   `not_isFurediGood_of_not_isPaperNiceTree`), refutations of both readings of literal
   Theorem 1.2 (`not_theorem_1_2_literal_completeBipartiteGraph_one_three`,
   `not_theorem_1_2_nonLeaf_nonNiceCounterex6`), and the exact validity regime when
   `greedyTreeA T = ∅` (`generalizedExtremalNumber_isTree_isTheta_paper_of_greedyTreeA_eq_empty`,
   witnessed by `generalizedExtremalNumber_completeBipartiteGraph_one_isTheta`).
+- `TreeCharacterization.lean`: Complete iff characterizations of Theorem 1.1
+  (`isFurediGood_isTree_iff_alpha2_eq`) and Theorem 2.1
+  (`eventually_pinnedCopyCount_le_iff_alpha2_eq`, `eventually_pinnedCopyCount_le_of_alpha2`), sharp
+  Corollary 2.2 repair (`isFurediGood_glueGraph_of_alpha2`), and separation witnesses on
+  `treeCounterex6` (`alpha2_treeCounterex6_empty`, `isFurediGood_treeCounterex6`,
+  `alpha2_treeCounterex6_four`, `isFurediGood_glueGraph_treeCounterex6_four`,
+  `not_isPinnedDegreeTwoReducible_treeCounterex6_zero_and_empty`).
 - `CountingLinear.lean`, `CountingLinearMain.lean`: Pendant graphs $K_{2, r}^{p, q}$
-  (`k2rPendant`), disjoint cliques (`disjointCliquesFin`), Proposition 3.1 for $1 \le r \le t < p + q + r$
-  (`generalizedExtremalNumber_k2t_k2rPendant_bounds`,
+  (`k2rPendant`), disjoint cliques (`disjointCliquesFin`), Proposition 3.1 for
+  $2 \le t$, $1 \le r \le t < p + q + r$ (`generalizedExtremalNumber_k2t_k2rPendant_bounds`,
   `generalizedExtremalNumber_k2t_k2rPendant_eq_of_dvd`,
   `generalizedExtremalNumber_k2t_k2rPendant_isBigO`,
   `generalizedExtremalNumber_k2t_k2rPendant_isEquivalent`), Claim 3.2 counterexample and repair
-  (`hubFiveK4_claim32_counterexample`, `claim32_repair`), $r = 0$ counterexample to literal
-  Proposition 3.1 (`prop31_r_zero_counterexample_div`, `prop31_r_zero_counterexample_isBigO`), and
-  the $n = 14$ benchmark comparing $K_9 \sqcup K_5$ ($36$ copies) with $K_{7, 7}$ ($42$ copies;
+  (`hubFiveK4_claim32_counterexample`, `claim32_repair`), $r = 0$ and $t = 1$ counterexamples to
+  literal Proposition 3.1 (`prop31_r_zero_counterexample_div`, `prop31_r_zero_counterexample_isBigO`,
+  `free_k21Pendant_star`, `prop31_t_one_counterexample_div`, `prop31_t_one_counterexample_isBigO`),
+  and the $n = 14$ benchmark comparing $K_9 \sqcup K_5$ ($36$ copies) with $K_{7, 7}$ ($42$ copies;
   `copyCount_k27_k9DisjointK5`, `copyCount_k27_completeBipartiteGraph_seven_seven`,
   `le_generalizedExtremalNumber_fourteen_k27_k22Pendant`).
 - `CountingQuadratic.lean`: Proposition 3.3 for $2 \le t < r$
@@ -283,12 +320,12 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.a
 | Greedy $(A, B)$ order-independence (L191) | Proved | `greedyTreeA_eq_of_isGreedyChain` |
 | Tree copy count in $F(n, t)$ (L211, L285–288) | Proved | `copyCount_isTree_furediGraph_isEquivalent`, `copyCount_isTree_furediGraph_isTheta` |
 | Non-nice trees not $t$-Füredi-good (L189, L211) | Proved | `card_add_two_le_alpha2_of_not_isPaperNiceTree`, `copyCount_furediGraph_isLittleO_generalizedExtremalNumber_of_not_isPaperNiceTree`, `not_isFurediGood_of_not_isPaperNiceTree` |
-| Theorem 1.1 (``, L195–197) | Disproved & Repaired | `not_isFurediGood_treeCounterex8`; `isFurediGood_of_isPinnedDegreeTwoReducible_singleton`, `isFurediGood_of_isSpiderLengthTwo`, `isFurediGood_pathGraph` |
-| Theorem 2.1 (``, L295–299) | Disproved & Repaired | `not_eventually_pinnedCopyCount_le_treeCounterex6`, `not_eventually_pinnedCopyCount_le_pathGraph_four`; `eventually_pinnedCopyCount_le_of_isPinnedDegreeTwoReducible` |
-| Corollary 2.2 (L336–338) | Disproved & Repaired | `not_isFurediGood_glueGraph_path3_treeCounterex6`; `isFurediGood_glueGraph` |
-| Theorem 1.2 (``, L206–209) | Disproved & Repaired | `not_theorem_1_2_literal_completeBipartiteGraph_one_three`, `not_theorem_1_2_nonLeaf_nonNiceCounterex6`; `generalizedExtremalNumber_isTree_isTheta_alpha2`, `generalizedExtremalNumber_isTree_isTheta_paper_of_greedyTreeA_eq_empty` |
-| Proposition 3.1 (``, L383–386) | Disproved ($r=0$) & Repaired ($r \ge 1$) | `prop31_r_zero_counterexample_div`, `prop31_r_zero_counterexample_isBigO`; `generalizedExtremalNumber_k2t_k2rPendant_bounds`, `generalizedExtremalNumber_k2t_k2rPendant_eq_of_dvd`, `generalizedExtremalNumber_k2t_k2rPendant_isBigO`, `generalizedExtremalNumber_k2t_k2rPendant_isEquivalent` |
+| Theorem 1.1 (L195–197) | Disproved & Characterized | `not_isFurediGood_treeCounterex8`; `isFurediGood_isTree_iff_alpha2_eq`, `isFurediGood_treeCounterex6`, `isFurediGood_of_isPinnedDegreeTwoReducible_singleton`, `isFurediGood_of_isSpiderLengthTwo`, `isFurediGood_pathGraph` |
+| Theorem 2.1 (L295–299) | Disproved & Characterized | `not_eventually_pinnedCopyCount_le_treeCounterex6`, `not_eventually_pinnedCopyCount_le_pathGraph_four`; `eventually_pinnedCopyCount_le_iff_alpha2_eq`, `eventually_pinnedCopyCount_le_of_isPinnedDegreeTwoReducible` |
+| Corollary 2.2 (L336–338) | Disproved & Repaired | `not_isFurediGood_glueGraph_path3_treeCounterex6`; `isFurediGood_glueGraph_of_alpha2`, `isFurediGood_glueGraph_treeCounterex6_four`, `isFurediGood_glueGraph` |
+| Theorem 1.2 (L206–209) | Disproved & Repaired | `not_theorem_1_2_literal_completeBipartiteGraph_one_three`, `not_theorem_1_2_nonLeaf_nonNiceCounterex6`; `generalizedExtremalNumber_isTree_isTheta_alpha2`, `generalizedExtremalNumber_isTree_isTheta_paper_of_greedyTreeA_eq_empty` |
+| Proposition 3.1 (L383–386) | Disproved ($r=0$, $t=1$) & Repaired ($r \ge 1, t \ge 2$) | `prop31_r_zero_counterexample_div`, `prop31_r_zero_counterexample_isBigO`, `prop31_t_one_counterexample_div`, `prop31_t_one_counterexample_isBigO`; `generalizedExtremalNumber_k2t_k2rPendant_bounds`, `generalizedExtremalNumber_k2t_k2rPendant_eq_of_dvd`, `generalizedExtremalNumber_k2t_k2rPendant_isBigO`, `generalizedExtremalNumber_k2t_k2rPendant_isEquivalent` |
 | Claim 3.2 (L400–402) | Disproved & Repaired | `hubFiveK4_claim32_counterexample`; `claim32_repair` |
 | Small-$n$ benchmark (L420) | Proved | `copyCount_k27_k9DisjointK5`, `copyCount_k27_completeBipartiteGraph_seven_seven`, `le_generalizedExtremalNumber_fourteen_k27_k22Pendant` |
-| Proposition 3.3 (``, L422–424) | Proved + $t = 2$ Repaired | `generalizedExtremalNumber_k2t_k2rPendant_quadratic_isEquivalent`, `generalizedExtremalNumber_k2t_k2rPendant_quadratic_ge_three`, `generalizedExtremalNumber_k22_k2rPendant_quadratic`, `not_isEquivalent_k22_quadratic_literal` |
-| Theorem 1.3 (``, L233–248) | Proved + Branches 2 & 4 Repaired | `generalizedExtremalNumber_k2t_eq_zero_of_isContained`, `generalizedExtremalNumber_k2t_k2rPendant_isEquivalent`, `generalizedExtremalNumber_k2t_k2rPendant_quadratic_isEquivalent`, `generalizedExtremalNumber_k2t_isOmega_of_isBetaAtLeastThree`, `not_isOmega_generalizedExtremalNumber_k2t_star_succ`, `generalizedExtremalNumber_k2t_chromaticNumber_isEquivalent` |
+| Proposition 3.3 (L422–424) | Proved + $t = 2$ Repaired | `generalizedExtremalNumber_k2t_k2rPendant_quadratic_isEquivalent`, `generalizedExtremalNumber_k2t_k2rPendant_quadratic_ge_three`, `generalizedExtremalNumber_k22_k2rPendant_quadratic`, `not_isEquivalent_k22_quadratic_literal` |
+| Theorem 1.3 (L233–248) | Proved + Branches 2 & 4 Repaired | `generalizedExtremalNumber_k2t_eq_zero_of_isContained`, `generalizedExtremalNumber_k2t_k2rPendant_isEquivalent`, `generalizedExtremalNumber_k2t_k2rPendant_quadratic_isEquivalent`, `generalizedExtremalNumber_k2t_isOmega_of_isBetaAtLeastThree`, `not_isOmega_generalizedExtremalNumber_k2t_star_succ`, `generalizedExtremalNumber_k2t_chromaticNumber_isEquivalent` |

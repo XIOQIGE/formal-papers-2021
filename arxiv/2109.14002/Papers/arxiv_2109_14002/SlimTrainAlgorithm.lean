@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elizabeth Newman, Julianne Chung, Matthias
    Chung, Lars Ruthotto, "slimTrain---A Stochastic Approximation Method for Training Separable
-   Deep Neural Networks", arXiv:2109.14002, https://arxiv.org/abs/2109.14002, DOI:
+   Deep Neural Networks", arXiv:2109.14002 (v2), https://arxiv.org/abs/2109.14002, DOI:
    https://doi.org/10.1137/21m1452512. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,12 +23,13 @@ import Mathlib.Data.Finset.Max
 /-!
 # Sampled Limited-Memory Training (`slimTrain`) for Separable Deep Neural Networks
 
-Formalization of Section 3.2 (`\label{sub:saslimtik}`, lines 340–400) and Algorithm 1 of Newman,
-Chung, Chung, and Ruthotto (`arXiv:2109.14002`):
-cached vs recomputed feature memory (`\label{eq:updateM}` vs Chung et al. 2019), the nonlinear
-`slimTik` subproblem, Algorithm 1 (`SlimTrainIterate`, `sGCV`
-selection, SGD/Adam directions, rolling-cache `slimTrainEpoch`, and operator variant), `γ = 0`
-full-memory one-epoch exactness, and a `Fin 2` separation witness.
+Formalization of Section 3.2 (lines 340–400) and Algorithm 3.1 of Newman,
+Chung, Chung, and Ruthotto (`arXiv:2109.14002v2`):
+cached vs recomputed feature memory (Eq. (3.8) vs Chung et al. 2019), the nonlinear
+`slimTik` subproblem, Algorithm 3.1 (`SlimTrainIterate`, continuous-interval and finite-grid
+`sGCV` selection, SGD/Adam directions, rolling-cache scheduled `slimTrainEpoch`, inline-`sGCV`
+adaptive `slimTrainSGCVEpoch`/`slimTrainGridSGCVEpoch`, multi-epoch `slimTrainSGCVMultiEpoch`,
+and operator variant), `γ = 0` full-memory one-epoch exactness, and a `Fin 2` separation witness.
 
 ## Main declarations
 
@@ -42,22 +43,34 @@ full-memory one-epoch exactness, and a `Fin 2` separation witness.
   `Papers.arxiv_2109_14002.isMinOn_slimTrainUnscaledTikObj_iff`,
   `Papers.arxiv_2109_14002.slimTrainMatrixWeightStep`,
   `Papers.arxiv_2109_14002.vecLinearEquiv_symm_sampledTikStep_batchKroneckerMatrix`.
-- `Papers.arxiv_2109_14002.SlimTrainIterate`, `Papers.arxiv_2109_14002.slimTrainSelectReg`,
+- `Papers.arxiv_2109_14002.SlimTrainIterate`,
+  `Papers.arxiv_2109_14002.slimTrainSelectRegOn`,
+  `Papers.arxiv_2109_14002.slimTrainSelectRegIcc`,
+  `Papers.arxiv_2109_14002.isMinOn_slimTrainSelectRegIcc_repairedKroneckerSGCVObj`,
+  `Papers.arxiv_2109_14002.isMinOn_slimTrainSelectRegIcc_featureSGCVObj`,
+  `Papers.arxiv_2109_14002.slimTrainSelectReg`,
   `Papers.arxiv_2109_14002.isMinOn_slimTrainSelectReg_repairedKroneckerSGCVObj`,
   `Papers.arxiv_2109_14002.isMinOn_slimTrainSelectReg_featureSGCVObj`,
   `Papers.arxiv_2109_14002.slimTrainSGDDirection`,
   `Papers.arxiv_2109_14002.slimTrainAdamDirection`, `Papers.arxiv_2109_14002.slimTrainStep`,
+  `Papers.arxiv_2109_14002.slimTrainStep_selectRegIcc`,
   `Papers.arxiv_2109_14002.slimTrainStep_selectReg`,
-  `Papers.arxiv_2109_14002.slimTrainEpoch`, `Papers.arxiv_2109_14002.slimTrainOperatorStep`.
+  `Papers.arxiv_2109_14002.slimTrainEpoch`, `Papers.arxiv_2109_14002.slimTrainAdaptiveEpoch`,
+  `Papers.arxiv_2109_14002.slimTrainSGCVEpoch`,
+  `Papers.arxiv_2109_14002.slimTrainGridSGCVEpoch`,
+  `Papers.arxiv_2109_14002.slimTrainSGCVMultiEpoch`,
+  `Papers.arxiv_2109_14002.slimTrainOperatorStep`.
 - `Papers.arxiv_2109_14002.isMinOn_slimTrainStep_weights_vec`,
   `Papers.arxiv_2109_14002.slimTrainEpoch_cumReg_of_zero`,
+  `Papers.arxiv_2109_14002.slimTrainSGCVEpoch_step_spec`,
+  `Papers.arxiv_2109_14002.slimTrainSGCVEpoch_zero_lr_full_memory_weights`,
   `Papers.arxiv_2109_14002.slimTrainEpoch_zero_lr_full_memory_weights`,
   `Papers.arxiv_2109_14002.exists_slimTrain_cached_ne_recomputed_fin_two`.
 
 ## Source correspondence
 
 Corresponds to `slimTrain_arXiv.tex` Section 3.2
-(`\label{eq:slimTik_nonlin}`, Algorithm 1 `\label{alg:decoupledSA}`, lines
+(Eq. (3.7), Algorithm 3.1, lines
 340–400) and Section 3.3 (lines 407–410).
 
 ## Formalization Notes
@@ -150,14 +163,14 @@ section NonlinearSlimTikSubproblem
 variable {p q n : Type*} [Fintype p] [Fintype q] [Fintype n]
   (M : Matrix p n ℝ) (A : Matrix q n ℝ) (b : q → ℝ) (w_prev : n → ℝ)
 
-/-- Unscaled nonlinear `slimTik` objective (`\label{eq:slimTik_nonlin}`, lines 345–353). -/
+/-- Unscaled nonlinear `slimTik` objective (Eq. (3.7), lines 345–353). -/
 def slimTrainUnscaledTikObj (Λ Λ_prev : ℝ) (w : n → ℝ) : ℝ :=
   2 * Matrix.sampledTikObj M A b w_prev Λ Λ_prev w
 theorem slimTrainUnscaledTikObj_def (Λ Λ_prev : ℝ) (w : n → ℝ) :
     slimTrainUnscaledTikObj M A b w_prev Λ Λ_prev w =
       2 * Matrix.sampledTikObj M A b w_prev Λ Λ_prev w := by rfl
 
-/-- Exact stacked squared-`ℓ²`-norm expansion matching `\label{eq:slimTik_nonlin}`. -/
+/-- Exact stacked squared-`ℓ²`-norm expansion matching Eq. (3.7). -/
 theorem slimTrainUnscaledTikObj_eq_stacked_norm_sq (Λ Λ_prev : ℝ) (w : n → ℝ) :
     slimTrainUnscaledTikObj M A b w_prev Λ Λ_prev w =
       ‖WithLp.toLp 2 (M *ᵥ w - M *ᵥ w_prev)‖ ^ 2 + ‖WithLp.toLp 2 (A *ᵥ w - b)‖ ^ 2 +
@@ -201,7 +214,7 @@ theorem sampledTikStep_batchKroneckerMatrix_eq_vec [Fintype nTarget] [DecidableE
   rw [batchKroneckerMatrix_def, batchKroneckerMatrix_def, batchTargetVec_def,
     Matrix.sampledTikStep_kronecker_one_vec, slimTrainMatrixWeightStep_def]
 
-/-- **Kronecker `mat` equivalence** (`mat(w_k(Λ_k))` in Algorithm 1 line 11). -/
+/-- **Kronecker `mat` equivalence** (`mat(w_k(Λ_k))` in Algorithm 3.1 line 11). -/
 theorem vecLinearEquiv_symm_sampledTikStep_batchKroneckerMatrix
     [Fintype nTarget] [DecidableEq nTarget] :
     (vecLinearEquiv ℝ nTarget nOut).symm (Matrix.sampledTikStep (batchKroneckerMatrix Z_M)
@@ -218,9 +231,9 @@ theorem slimTrainMatrixWeightStep_isEmpty_mem {mem' : Type*} [IsEmpty mem] [Fint
     Matrix.sampledTikNormal_def, transpose_transpose, h1, h2]
 end MatrixWeightStep
 
-/-! ### 2. Algorithm 1: `SlimTrainIterate`, Steps, and Operators -/
+/-! ### 2. Algorithm 3.1: `SlimTrainIterate`, Steps, and Operators -/
 
-/-- Iterate triple `(θ_k, W_k, ∑_{i=1}^k Λ_i)` maintained by Algorithm 1 (`slimTrain`). -/
+/-- Iterate triple `(θ_k, W_k, ∑_{i=1}^k Λ_i)` maintained by Algorithm 3.1 (`slimTrain`). -/
 @[ext] structure SlimTrainIterate (nTarget nOut nTheta : Type*) where
   /-- Current nonlinear network weight vector `θ_k`. -/
   theta : EuclideanSpace ℝ nTheta
@@ -231,7 +244,7 @@ end MatrixWeightStep
 
 section IterateInit
 variable {nTarget nOut nTheta : Type*} (θ₀ : EuclideanSpace ℝ nTheta) (W₀ : Matrix nTarget nOut ℝ)
-/-- Initial `SlimTrainIterate` `(θ₀, W₀, 0)` (Algorithm 1 line 3). -/
+/-- Initial `SlimTrainIterate` `(θ₀, W₀, 0)` (Algorithm 3.1 line 3). -/
 def SlimTrainIterate.init : SlimTrainIterate nTarget nOut nTheta := ⟨θ₀, W₀, 0⟩
 theorem SlimTrainIterate.init_def : SlimTrainIterate.init θ₀ W₀ = ⟨θ₀, W₀, 0⟩ := by rfl
 @[simp, grind =] theorem SlimTrainIterate.init_theta :
@@ -245,10 +258,68 @@ end IterateInit
 section RegSelector
 variable {p q n : Type*} [Fintype p] [Fintype q] [Fintype n] [DecidableEq n]
   (M : Matrix p n ℝ) (A : Matrix q n ℝ) (b : q → ℝ) (w_prev : n → ℝ) (Λ_prev : ℝ)
-  (grid : Finset ℝ) (hgrid : grid.Nonempty)
-/-- Adaptive `sGCV` regularization selector (`\label{eq:sGCV}`, Algorithm 1 line 10) over `grid`. -/
+
+/-- General `sGCV` regularization selector (Eq. (3.4)) over any set `S : Set ℝ` admitting
+a minimizer. -/
+def slimTrainSelectRegOn (S : Set ℝ)
+    (hmin : ∃ Λ ∈ S, IsMinOn (fun Λ ↦ Matrix.sGcvObj M A b w_prev Λ Λ_prev) S Λ) : ℝ :=
+  hmin.choose
+theorem slimTrainSelectRegOn_def (S : Set ℝ)
+    (hmin : ∃ Λ ∈ S, IsMinOn (fun Λ ↦ Matrix.sGcvObj M A b w_prev Λ Λ_prev) S Λ) :
+    slimTrainSelectRegOn M A b w_prev Λ_prev S hmin = hmin.choose := by rfl
+theorem slimTrainSelectRegOn_mem (S : Set ℝ)
+    (hmin : ∃ Λ ∈ S, IsMinOn (fun Λ ↦ Matrix.sGcvObj M A b w_prev Λ Λ_prev) S Λ) :
+    slimTrainSelectRegOn M A b w_prev Λ_prev S hmin ∈ S :=
+  hmin.choose_spec.1
+theorem isMinOn_slimTrainSelectRegOn (S : Set ℝ)
+    (hmin : ∃ Λ ∈ S, IsMinOn (fun Λ ↦ Matrix.sGcvObj M A b w_prev Λ Λ_prev) S Λ) :
+    IsMinOn (fun Λ ↦ Matrix.sGcvObj M A b w_prev Λ Λ_prev) S
+      (slimTrainSelectRegOn M A b w_prev Λ_prev S hmin) :=
+  hmin.choose_spec.2
+theorem sGcvObj_slimTrainSelectRegOn_le (S : Set ℝ)
+    (hmin : ∃ Λ ∈ S, IsMinOn (fun Λ ↦ Matrix.sGcvObj M A b w_prev Λ Λ_prev) S Λ)
+    {Λ : ℝ} (hΛ : Λ ∈ S) :
+    Matrix.sGcvObj M A b w_prev (slimTrainSelectRegOn M A b w_prev Λ_prev S hmin) Λ_prev ≤
+      Matrix.sGcvObj M A b w_prev Λ Λ_prev :=
+  (isMinOn_slimTrainSelectRegOn M A b w_prev Λ_prev S hmin) hΛ
+
+/-- Continuous compact-interval `sGCV` regularization selector (Eq. (3.4), Algorithm 3.1
+line 10) over `Set.Icc Λ_min Λ_max`, via `exists_isMinOn_sGcvObj_Icc`. -/
+def slimTrainSelectRegIcc [Nonempty q] (Λ_min Λ_max : ℝ) (hle : Λ_min ≤ Λ_max)
+    (hpos : 0 < Λ_min + Λ_prev) : ℝ :=
+  slimTrainSelectRegOn M A b w_prev Λ_prev (Set.Icc Λ_min Λ_max)
+    (exists_isMinOn_sGcvObj_Icc M A b w_prev Λ_prev hle hpos).2
+theorem slimTrainSelectRegIcc_def [Nonempty q] (Λ_min Λ_max : ℝ) (hle : Λ_min ≤ Λ_max)
+    (hpos : 0 < Λ_min + Λ_prev) :
+    slimTrainSelectRegIcc M A b w_prev Λ_prev Λ_min Λ_max hle hpos =
+      slimTrainSelectRegOn M A b w_prev Λ_prev (Set.Icc Λ_min Λ_max)
+        (exists_isMinOn_sGcvObj_Icc M A b w_prev Λ_prev hle hpos).2 := by rfl
+theorem slimTrainSelectRegIcc_mem [Nonempty q] (Λ_min Λ_max : ℝ) (hle : Λ_min ≤ Λ_max)
+    (hpos : 0 < Λ_min + Λ_prev) :
+    slimTrainSelectRegIcc M A b w_prev Λ_prev Λ_min Λ_max hle hpos ∈ Set.Icc Λ_min Λ_max :=
+  slimTrainSelectRegOn_mem M A b w_prev Λ_prev (Set.Icc Λ_min Λ_max) _
+theorem isMinOn_slimTrainSelectRegIcc [Nonempty q] (Λ_min Λ_max : ℝ) (hle : Λ_min ≤ Λ_max)
+    (hpos : 0 < Λ_min + Λ_prev) :
+    IsMinOn (fun Λ ↦ Matrix.sGcvObj M A b w_prev Λ Λ_prev) (Set.Icc Λ_min Λ_max)
+      (slimTrainSelectRegIcc M A b w_prev Λ_prev Λ_min Λ_max hle hpos) :=
+  isMinOn_slimTrainSelectRegOn M A b w_prev Λ_prev (Set.Icc Λ_min Λ_max) _
+theorem slimTrainSelectRegIcc_pos [Nonempty q] {Λ_min Λ_max : ℝ} (hle : Λ_min ≤ Λ_max)
+    (hpos : 0 < Λ_min + Λ_prev) (hΛ_min : 0 < Λ_min) :
+    0 < slimTrainSelectRegIcc M A b w_prev Λ_prev Λ_min Λ_max hle hpos :=
+  lt_of_lt_of_le hΛ_min (slimTrainSelectRegIcc_mem M A b w_prev Λ_prev Λ_min Λ_max hle hpos).1
+theorem slimTrainSelectRegIcc_add_pos [Nonempty q] {Λ_min Λ_max : ℝ} (hle : Λ_min ≤ Λ_max)
+    (hpos : 0 < Λ_min + Λ_prev) :
+    0 < slimTrainSelectRegIcc M A b w_prev Λ_prev Λ_min Λ_max hle hpos + Λ_prev := by
+  linarith [(slimTrainSelectRegIcc_mem M A b w_prev Λ_prev Λ_min Λ_max hle hpos).1]
+
+variable (grid : Finset ℝ) (hgrid : grid.Nonempty)
+/-- Adaptive `sGCV` regularization selector (Eq. (3.4), Algorithm 3.1 line 10) over `grid`. -/
 def slimTrainSelectReg : ℝ :=
   (grid.exists_min_image (fun Λ ↦ Matrix.sGcvObj M A b w_prev Λ Λ_prev) hgrid).choose
+theorem slimTrainSelectReg_def :
+    slimTrainSelectReg M A b w_prev Λ_prev grid hgrid =
+      (grid.exists_min_image (fun Λ ↦ Matrix.sGcvObj M A b w_prev Λ Λ_prev) hgrid).choose := by
+  rfl
 theorem slimTrainSelectReg_mem : slimTrainSelectReg M A b w_prev Λ_prev grid hgrid ∈ grid :=
   (grid.exists_min_image (fun Λ ↦ Matrix.sGcvObj M A b w_prev Λ Λ_prev) hgrid).choose_spec.1
 theorem sGcvObj_slimTrainSelectReg_le {Λ : ℝ} (hΛ : Λ ∈ grid) :
@@ -264,7 +335,35 @@ section KroneckerRegSelector
 variable {nTarget nOut mem batch : Type*} [Fintype nTarget] [DecidableEq nTarget]
   [Fintype nOut] [DecidableEq nOut] [Fintype mem] [Fintype batch]
   (Z_M : Matrix nOut mem ℝ) (Z_k : Matrix nOut batch ℝ) (C_k : Matrix nTarget batch ℝ)
-  (W_prev : Matrix nTarget nOut ℝ) (Λ_prev : ℝ) (grid : Finset ℝ) (hgrid : grid.Nonempty)
+  (W_prev : Matrix nTarget nOut ℝ) (Λ_prev : ℝ)
+
+/-- **Continuous-interval `sGCV` minimizer agreement (`repairedKroneckerSGCVObj`)**:
+`slimTrainSelectRegIcc` minimizes `repairedKroneckerSGCVObj` over `Set.Icc Λ_min Λ_max`. -/
+theorem isMinOn_slimTrainSelectRegIcc_repairedKroneckerSGCVObj [Nonempty batch] [Nonempty nTarget]
+    {Λ_min Λ_max : ℝ} (hle : Λ_min ≤ Λ_max) (hpos : 0 < Λ_min + Λ_prev) :
+    IsMinOn (fun Λ ↦ repairedKroneckerSGCVObj Z_M Z_k C_k W_prev Λ Λ_prev)
+      (Set.Icc Λ_min Λ_max)
+      (slimTrainSelectRegIcc (batchKroneckerMatrix (nTarget := nTarget) Z_M)
+        (batchKroneckerMatrix (nTarget := nTarget) Z_k) (batchTargetVec C_k) W_prev.vec Λ_prev
+        Λ_min Λ_max hle hpos) :=
+  isMinOn_iff.mpr fun Λ hΛ ↦ by
+    simp_rw [repairedKroneckerSGCVObj_def]
+    exact isMinOn_slimTrainSelectRegIcc (batchKroneckerMatrix Z_M)
+      (batchKroneckerMatrix Z_k) (batchTargetVec C_k) W_prev.vec Λ_prev Λ_min Λ_max hle hpos hΛ
+
+/-- **Continuous-interval `sGCV` minimizer agreement (`featureSGCVObj`)**:
+`slimTrainSelectRegIcc` minimizes `featureSGCVObj` over `Set.Icc Λ_min Λ_max`. -/
+theorem isMinOn_slimTrainSelectRegIcc_featureSGCVObj [Nonempty batch] [Nonempty nTarget]
+    {Λ_min Λ_max : ℝ} (hle : Λ_min ≤ Λ_max) (hpos : 0 < Λ_min + Λ_prev) :
+    IsMinOn (fun Λ ↦ featureSGCVObj Z_M Z_k C_k W_prev Λ Λ_prev) (Set.Icc Λ_min Λ_max)
+      (slimTrainSelectRegIcc (batchKroneckerMatrix (nTarget := nTarget) Z_M)
+        (batchKroneckerMatrix (nTarget := nTarget) Z_k) (batchTargetVec C_k) W_prev.vec Λ_prev
+        Λ_min Λ_max hle hpos) :=
+  (isMinOn_repairedKroneckerSGCVObj_iff_featureSGCVObj Z_M Z_k C_k W_prev Λ_prev
+    (Set.Icc Λ_min Λ_max) _).mp
+    (isMinOn_slimTrainSelectRegIcc_repairedKroneckerSGCVObj Z_M Z_k C_k W_prev Λ_prev hle hpos)
+
+variable (grid : Finset ℝ) (hgrid : grid.Nonempty)
 
 /-- **sGCV minimizer agreement (`repairedKroneckerSGCVObj`)**: `slimTrainSelectReg` on the
 Kronecker mini-batch matrices minimizes `repairedKroneckerSGCVObj` over `grid`. -/
@@ -299,7 +398,7 @@ theorem slimTrainSGDDirection_def : slimTrainSGDDirection g = -g := by rfl
 @[simp, grind =] theorem slimTrainSGDDirection_apply (i : nTheta) :
     slimTrainSGDDirection g i = -g i := by rfl
 
-/-- Preconditioned Adam direction rule via `Optimization.adamStep` (Algorithm 1 line 13). -/
+/-- Preconditioned Adam direction rule via `Optimization.adamStep` (Algorithm 3.1 line 13). -/
 def slimTrainAdamDirection : EuclideanSpace ℝ nTheta :=
   let st_next := Optimization.adamStep cfg st g.ofLp
   WithLp.toLp 2 fun i ↦ -(Optimization.adamFirstMomentHat cfg st_next i /
@@ -340,7 +439,7 @@ variable {Y mem batch nTarget nOut nTheta nReg : Type*}
   (y_k : batch → Y) (c_k : batch → EuclideanSpace ℝ nTarget) (Z_M : Matrix nOut mem ℝ)
   (L : EuclideanSpace ℝ nTheta →L[ℝ] EuclideanSpace ℝ nReg) (α : ℝ)
 
-/-- Partial `θ`-gradient `[D_θ Φ_k(W, θ)]ᵀ` of `batchLSObj` (Algorithm 1 line 12). -/
+/-- Partial `θ`-gradient `[D_θ Φ_k(W, θ)]ᵀ` of `batchLSObj` (Algorithm 3.1 line 12). -/
 def slimTrainBatchGradTheta (W : Matrix nTarget nOut ℝ) (θ : EuclideanSpace ℝ nTheta) :
     EuclideanSpace ℝ nTheta := gradient (fun τ ↦ batchLSObj y_k c_k F L α 0 W τ) θ
 theorem slimTrainBatchGradTheta_def (W : Matrix nTarget nOut ℝ) (θ : EuclideanSpace ℝ nTheta) :
@@ -378,7 +477,7 @@ end OpStep
 section DenseStep
 variable (Λ_k γ : ℝ) (dirFn : EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
   (it : SlimTrainIterate nTarget nOut nTheta)
-/-- Single `slimTrain` iteration (Algorithm 1 lines 7–15). -/
+/-- Single `slimTrain` iteration (Algorithm 3.1 lines 7–15). -/
 def slimTrainStep : SlimTrainIterate nTarget nOut nTheta :=
   let W_next := slimTrainMatrixWeightStep Z_M (batchFeatureMatrix F y_k it.theta)
     (batchTargetMatrix c_k) it.weights Λ_k it.cumReg
@@ -423,7 +522,7 @@ theorem isMinOn_slimTrainStep_weights_vec [DecidableEq nTarget] {Λ_k : ℝ} (γ
   rw [isMinOn_slimTrainUnscaledTikObj_iff _ _ _ _ hΛ,
     sampledTikStep_batchKroneckerMatrix_eq_vec, slimTrainStep_weights]
 
-/-- **Adaptive `sGCV` `slimTrain` Step** (Algorithm 1 lines 10–15): selecting `Λ_k` via
+/-- **Adaptive `sGCV` `slimTrain` Step** (Algorithm 3.1 lines 10–15): selecting `Λ_k` via
 `slimTrainSelectReg` over a positive candidate `grid` yields simultaneous `sGCV` optimality for
 both `repairedKroneckerSGCVObj` and `featureSGCVObj`, strict regularization progress
 (`0 < Λ_k` and `it.cumReg < step.cumReg`), and unique global optimality of `step.weights.vec` for
@@ -457,6 +556,43 @@ theorem slimTrainStep_selectReg [DecidableEq nTarget] [Nonempty nTarget] (γ : �
   refine ⟨hmem, hΛpos, hcum, hrep, hfeat, fun w ↦ ?_⟩
   exact isMinOn_slimTrainStep_weights_vec F y_k c_k Z_M L α γ dirFn it
     (add_pos_of_pos_of_nonneg hΛpos hit)
+
+/-- **Continuous-Interval Adaptive `sGCV` `slimTrain` Step** (Algorithm 3.1 lines 10–15):
+selecting `Λ_k` via `slimTrainSelectRegIcc` over `Set.Icc Λ_min Λ_max` yields simultaneous
+`sGCV` optimality for both `repairedKroneckerSGCVObj` and `featureSGCVObj` over the entire
+compact interval, strict regularization progress (`0 < Λ_k` and `it.cumReg < step.cumReg`), and
+unique global optimality of `step.weights.vec` for `slimTrainUnscaledTikObj`. -/
+theorem slimTrainStep_selectRegIcc [DecidableEq nTarget] [Nonempty batch] [Nonempty nTarget]
+    (γ : ℝ) (dirFn : EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    (it : SlimTrainIterate nTarget nOut nTheta) (hit : 0 ≤ it.cumReg)
+    (Λ_min Λ_max : ℝ) (hle : Λ_min ≤ Λ_max) (hΛ_min : 0 < Λ_min) :
+    let Z_k := batchFeatureMatrix F y_k it.theta
+    let C_k := batchTargetMatrix c_k
+    let Λ_k := slimTrainSelectRegIcc (batchKroneckerMatrix (nTarget := nTarget) Z_M)
+      (batchKroneckerMatrix (nTarget := nTarget) Z_k) (batchTargetVec C_k)
+      it.weights.vec it.cumReg Λ_min Λ_max hle (add_pos_of_pos_of_nonneg hΛ_min hit)
+    let step := slimTrainStep F y_k c_k Z_M L α Λ_k γ dirFn it
+    Λ_k ∈ Set.Icc Λ_min Λ_max ∧ 0 < Λ_k ∧ it.cumReg < step.cumReg ∧
+      IsMinOn (fun Λ ↦ repairedKroneckerSGCVObj Z_M Z_k C_k it.weights Λ it.cumReg)
+        (Set.Icc Λ_min Λ_max) Λ_k ∧
+      IsMinOn (fun Λ ↦ featureSGCVObj Z_M Z_k C_k it.weights Λ it.cumReg)
+        (Set.Icc Λ_min Λ_max) Λ_k ∧
+      ∀ w : nOut × nTarget → ℝ,
+        IsMinOn (slimTrainUnscaledTikObj (batchKroneckerMatrix Z_M) (batchKroneckerMatrix Z_k)
+          (batchTargetVec C_k) it.weights.vec Λ_k it.cumReg) Set.univ w ↔ w = step.weights.vec := by
+  intro Z_k C_k Λ_k step
+  have hpos := add_pos_of_pos_of_nonneg hΛ_min hit
+  have hmem : Λ_k ∈ Set.Icc Λ_min Λ_max :=
+    slimTrainSelectRegIcc_mem _ _ _ _ _ Λ_min Λ_max hle hpos
+  have hΛpos : 0 < Λ_k := slimTrainSelectRegIcc_pos _ _ _ _ _ hle hpos hΛ_min
+  have hcum : it.cumReg < step.cumReg := by simp [step, slimTrainStep_cumReg, hΛpos]
+  have hrep := isMinOn_slimTrainSelectRegIcc_repairedKroneckerSGCVObj Z_M Z_k C_k it.weights
+    it.cumReg hle hpos
+  have hfeat := isMinOn_slimTrainSelectRegIcc_featureSGCVObj Z_M Z_k C_k it.weights
+    it.cumReg hle hpos
+  refine ⟨hmem, hΛpos, hcum, hrep, hfeat, fun w ↦ ?_⟩
+  exact isMinOn_slimTrainStep_weights_vec F y_k c_k Z_M L α γ dirFn it
+    (add_pos_of_pos_of_nonneg hΛpos hit)
 end StepAPI
 
 /-! ### 3. Rolling-Cache Epoch, Cumulative Regularization, and `γ = 0` One-Epoch Exactness -/
@@ -486,7 +622,9 @@ private def slimTrainEpochAux :
         Function.update prev.2 j (batchFeatureMatrix F (y_p j) prev.1.theta))
     else prev
 
-/-- Full-epoch `slimTrain` trajectory (Algorithm 1 lines 6–16) maintaining a rolling cache. -/
+/-- Scheduled-regularization `slimTrain` epoch trajectory maintaining a rolling feature cache
+for a given parameter sequence `Λ : Fin K → ℝ` (see `slimTrainSGCVEpoch` and
+`slimTrainGridSGCVEpoch` below for Algorithm 3.1 with inline `sGCV` selection). -/
 def slimTrainEpoch (m : ℕ) : SlimTrainIterate nTarget nOut nTheta :=
   (slimTrainEpochAux F r y_p c_p L α Λ γ dirFn it₀ m).1
 @[simp, grind =] theorem slimTrainEpoch_zero :
@@ -641,6 +779,499 @@ theorem slimTrainEpoch_zero_lr_full_memory_weights {r : ℕ}
     rw [hvec, hkron_sum, hinv_kron, hrhs, kronecker_mulVec_vec, Matrix.one_mul, hGinv_symm]
   ext r_idx l_idx; exact congrFun hvec2 (l_idx, r_idx)
 end EpochAPI
+
+section AdaptiveEpochAPI
+variable {K : ℕ} {Y batch nTarget nOut nTheta nReg : Type*}
+  [Fintype batch] [Fintype nTarget] [Fintype nOut] [DecidableEq nOut]
+  [Fintype nTheta] [Fintype nReg]
+  (F : Y → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nOut) (r : ℕ)
+  (y_p : Fin K → batch → Y) (c_p : Fin K → batch → EuclideanSpace ℝ nTarget)
+  (L : EuclideanSpace ℝ nTheta →L[ℝ] EuclideanSpace ℝ nReg) (α : ℝ)
+
+section AdaptiveGeneral
+variable (regSel : ∀ j : Fin K,
+    Matrix nOut (↑(NumericalAnalysis.slimTikWindow r j) × batch) ℝ →
+    Matrix nOut batch ℝ → Matrix nTarget batch ℝ → Matrix nTarget nOut ℝ → ℝ → ℝ)
+  (γ : ℝ) (dirFn : Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+  (it₀ : SlimTrainIterate nTarget nOut nTheta)
+
+private def slimTrainAdaptiveEpochAux :
+    ℕ → SlimTrainIterate nTarget nOut nTheta × (Fin K → Matrix nOut batch ℝ)
+  | 0 => (it₀, fun _ ↦ 0)
+  | m + 1 =>
+    let prev := slimTrainAdaptiveEpochAux m
+    if hm : m < K then
+      let j : Fin K := ⟨m, hm⟩
+      let Z_M : Matrix nOut (↑(NumericalAnalysis.slimTikWindow r j) × batch) ℝ :=
+        Matrix.of fun l ib ↦ prev.2 ib.1.1 l ib.2
+      let Z_k := batchFeatureMatrix F (y_p j) prev.1.theta
+      let C_k := batchTargetMatrix (c_p j)
+      let Λ_k := regSel j Z_M Z_k C_k prev.1.weights prev.1.cumReg
+      (slimTrainStep F (y_p j) (c_p j) Z_M L α Λ_k γ (dirFn j) prev.1,
+        Function.update prev.2 j Z_k)
+    else prev
+
+/-- Adaptive-regularization `slimTrain` epoch trajectory (Algorithm 3.1 lines 6–16) invoking
+`regSel` inline at each mini-batch step while maintaining the rolling feature cache. -/
+def slimTrainAdaptiveEpoch (m : ℕ) : SlimTrainIterate nTarget nOut nTheta :=
+  (slimTrainAdaptiveEpochAux F r y_p c_p L α regSel γ dirFn it₀ m).1
+
+@[simp, grind =] theorem slimTrainAdaptiveEpoch_zero :
+    slimTrainAdaptiveEpoch F r y_p c_p L α regSel γ dirFn it₀ 0 = it₀ := by rfl
+
+/-- Endogenous regularization parameter `Λ_j` selected inline at step `j : Fin K` along
+`slimTrainAdaptiveEpoch`. -/
+def slimTrainAdaptiveSchedule (j : Fin K) : ℝ :=
+  let it := slimTrainAdaptiveEpoch F r y_p c_p L α regSel γ dirFn it₀ j.val
+  let Z_M := slimTrainCachedFeatureMemory r F y_p
+    (fun i ↦ (slimTrainAdaptiveEpoch F r y_p c_p L α regSel γ dirFn it₀ i.val).theta) j
+  regSel j Z_M (batchFeatureMatrix F (y_p j) it.theta) (batchTargetMatrix (c_p j))
+    it.weights it.cumReg
+
+theorem slimTrainAdaptiveSchedule_def (j : Fin K) :
+    slimTrainAdaptiveSchedule F r y_p c_p L α regSel γ dirFn it₀ j =
+      let it := slimTrainAdaptiveEpoch F r y_p c_p L α regSel γ dirFn it₀ j.val
+      let Z_M := slimTrainCachedFeatureMemory r F y_p
+        (fun i ↦ (slimTrainAdaptiveEpoch F r y_p c_p L α regSel γ dirFn it₀ i.val).theta) j
+      regSel j Z_M (batchFeatureMatrix F (y_p j) it.theta) (batchTargetMatrix (c_p j))
+        it.weights it.cumReg := by rfl
+
+private lemma slimTrainAdaptiveEpochAux_cache_eq (m : ℕ) {i : Fin K} (hi : i.val < m) :
+    (slimTrainAdaptiveEpochAux F r y_p c_p L α regSel γ dirFn it₀ m).2 i =
+      batchFeatureMatrix F (y_p i)
+        (slimTrainAdaptiveEpoch F r y_p c_p L α regSel γ dirFn it₀ i.val).theta := by
+  induction m with
+  | zero => omega
+  | succ m ih =>
+    by_cases hm : m < K
+    · simp only [slimTrainAdaptiveEpochAux, hm, dite_true]
+      by_cases him : i.val = m
+      · subst him; simp [slimTrainAdaptiveEpoch]
+      · rw [Function.update_of_ne (fun h ↦ him (congrArg Fin.val h))]; exact ih (by omega)
+    · simp only [slimTrainAdaptiveEpochAux, hm, dite_false]; exact ih (by have := i.2; omega)
+
+private lemma slimTrainAdaptiveEpochAux_mem_eq (j : Fin K) :
+    Matrix.of (fun l (ib : ↑(NumericalAnalysis.slimTikWindow r j) × batch) ↦
+        (slimTrainAdaptiveEpochAux F r y_p c_p L α regSel γ dirFn it₀ j.val).2 ib.1.1 l ib.2) =
+      slimTrainCachedFeatureMemory r F y_p
+        (fun i ↦ (slimTrainAdaptiveEpoch F r y_p c_p L α regSel γ dirFn it₀ i.val).theta) j := by
+  ext l ⟨⟨i, hi⟩, s⟩
+  rw [of_apply, slimTrainAdaptiveEpochAux_cache_eq F r y_p c_p L α regSel γ dirFn it₀ j.val
+      (NumericalAnalysis.mem_slimTikWindow.mp hi).1, slimTrainCachedFeatureMemory_apply,
+    batchFeatureMatrix_apply]
+
+/-- Exact single-batch transition along `slimTrainAdaptiveEpoch` using
+`slimTrainCachedFeatureMemory` and `slimTrainAdaptiveSchedule`. -/
+theorem slimTrainAdaptiveEpoch_step (j : Fin K) :
+    slimTrainAdaptiveEpoch F r y_p c_p L α regSel γ dirFn it₀ (j.val + 1) =
+      slimTrainStep F (y_p j) (c_p j)
+        (slimTrainCachedFeatureMemory r F y_p
+          (fun i ↦ (slimTrainAdaptiveEpoch F r y_p c_p L α regSel γ dirFn it₀ i.val).theta) j)
+        L α (slimTrainAdaptiveSchedule F r y_p c_p L α regSel γ dirFn it₀ j) γ (dirFn j)
+        (slimTrainAdaptiveEpoch F r y_p c_p L α regSel γ dirFn it₀ j.val) := by
+  have hmem := slimTrainAdaptiveEpochAux_mem_eq F r y_p c_p L α regSel γ dirFn it₀ j
+  change (slimTrainAdaptiveEpochAux F r y_p c_p L α regSel γ dirFn it₀ (j.val + 1)).1 = _
+  rw [slimTrainAdaptiveEpochAux]
+  simp only [j.2, dite_true]
+  change slimTrainStep F (y_p j) (c_p j)
+    (Matrix.of fun l (ib : ↑(NumericalAnalysis.slimTikWindow r j) × batch) ↦
+      (slimTrainAdaptiveEpochAux F r y_p c_p L α regSel γ dirFn it₀ j.val).2 ib.1.1 l ib.2)
+    L α _ γ (dirFn j) _ = _
+  rw [hmem]
+  rfl
+
+private lemma slimTrainAdaptiveEpochAux_eq_slimTrainEpochAux (m : ℕ) :
+    slimTrainAdaptiveEpochAux F r y_p c_p L α regSel γ dirFn it₀ m =
+      slimTrainEpochAux F r y_p c_p L α
+        (slimTrainAdaptiveSchedule F r y_p c_p L α regSel γ dirFn it₀) γ dirFn it₀ m := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    by_cases hm : m < K
+    · let j : Fin K := ⟨m, hm⟩
+      have hmem := slimTrainAdaptiveEpochAux_mem_eq F r y_p c_p L α regSel γ dirFn it₀ j
+      simp only [slimTrainAdaptiveEpochAux, slimTrainEpochAux, hm, dite_true]
+      rw [← ih]
+      change (slimTrainStep F (y_p j) (c_p j) _ L α _ γ (dirFn j) _, _) =
+        (slimTrainStep F (y_p j) (c_p j) _ L α
+          (slimTrainAdaptiveSchedule F r y_p c_p L α regSel γ dirFn it₀ j) γ (dirFn j) _, _)
+      dsimp only [slimTrainAdaptiveSchedule]
+      rw [hmem]
+      rfl
+    · simp only [slimTrainAdaptiveEpochAux, slimTrainEpochAux, hm, dite_false, ih]
+
+/-- **Equivalence with Scheduled `slimTrainEpoch`**: `slimTrainAdaptiveEpoch` coincides at every
+step with `slimTrainEpoch` evaluated at its endogenously generated schedule
+`slimTrainAdaptiveSchedule`. -/
+theorem slimTrainAdaptiveEpoch_eq_slimTrainEpoch (m : ℕ) :
+    slimTrainAdaptiveEpoch F r y_p c_p L α regSel γ dirFn it₀ m =
+      slimTrainEpoch F r y_p c_p L α
+        (slimTrainAdaptiveSchedule F r y_p c_p L α regSel γ dirFn it₀) γ dirFn it₀ m :=
+  congrArg Prod.fst (slimTrainAdaptiveEpochAux_eq_slimTrainEpochAux F r y_p c_p L α regSel γ
+    dirFn it₀ m)
+
+theorem slimTrainAdaptiveEpoch_cumReg {m : ℕ} (hm : m ≤ K) :
+    (slimTrainAdaptiveEpoch F r y_p c_p L α regSel γ dirFn it₀ m).cumReg =
+      it₀.cumReg + ∑ i : Fin K with i.val < m,
+        slimTrainAdaptiveSchedule F r y_p c_p L α regSel γ dirFn it₀ i := by
+  rw [slimTrainAdaptiveEpoch_eq_slimTrainEpoch, slimTrainEpoch_cumReg _ _ _ _ _ _ _ _ _ _ hm]
+end AdaptiveGeneral
+
+section InlineSGCVEpoch
+variable [DecidableEq nTarget]
+
+/-- Inline continuous compact-interval `sGCV` step selector (Eq. (3.4), Algorithm 3.1
+line 10) over `Set.Icc Λ_min Λ_max`. -/
+def slimTrainSGCVStepSelector [Nonempty batch] [Nonempty nTarget] (Λ_min Λ_max : ℝ) (j : Fin K)
+    (Z_M : Matrix nOut (↑(NumericalAnalysis.slimTikWindow r j) × batch) ℝ)
+    (Z_k : Matrix nOut batch ℝ) (C_k : Matrix nTarget batch ℝ)
+    (W_prev : Matrix nTarget nOut ℝ) (Λ_prev : ℝ) : ℝ :=
+  if h : Λ_min ≤ Λ_max ∧ 0 < Λ_min + Λ_prev then
+    slimTrainSelectRegIcc (batchKroneckerMatrix (nTarget := nTarget) Z_M)
+      (batchKroneckerMatrix (nTarget := nTarget) Z_k) (batchTargetVec C_k)
+      W_prev.vec Λ_prev Λ_min Λ_max h.1 h.2
+  else Λ_min
+
+theorem slimTrainSGCVStepSelector_def [Nonempty batch] [Nonempty nTarget] (Λ_min Λ_max : ℝ)
+    (j : Fin K) (Z_M : Matrix nOut (↑(NumericalAnalysis.slimTikWindow r j) × batch) ℝ)
+    (Z_k : Matrix nOut batch ℝ) (C_k : Matrix nTarget batch ℝ)
+    (W_prev : Matrix nTarget nOut ℝ) (Λ_prev : ℝ) :
+    slimTrainSGCVStepSelector r Λ_min Λ_max j Z_M Z_k C_k W_prev Λ_prev =
+      if h : Λ_min ≤ Λ_max ∧ 0 < Λ_min + Λ_prev then
+        slimTrainSelectRegIcc (batchKroneckerMatrix (nTarget := nTarget) Z_M)
+          (batchKroneckerMatrix (nTarget := nTarget) Z_k) (batchTargetVec C_k)
+          W_prev.vec Λ_prev Λ_min Λ_max h.1 h.2
+      else Λ_min := by rfl
+
+/-- Algorithm 3.1 (lines 6–16) full-epoch `slimTrain` trajectory with
+inline continuous-interval `sGCV` regularization selection on `Set.Icc Λ_min Λ_max`. -/
+def slimTrainSGCVEpoch [Nonempty batch] [Nonempty nTarget] (Λ_min Λ_max γ : ℝ)
+    (dirFn : Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    (it₀ : SlimTrainIterate nTarget nOut nTheta) (m : ℕ) :
+    SlimTrainIterate nTarget nOut nTheta :=
+  slimTrainAdaptiveEpoch F r y_p c_p L α (slimTrainSGCVStepSelector r Λ_min Λ_max) γ dirFn it₀ m
+
+theorem slimTrainSGCVEpoch_def [Nonempty batch] [Nonempty nTarget] (Λ_min Λ_max γ : ℝ)
+    (dirFn : Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    (it₀ : SlimTrainIterate nTarget nOut nTheta) (m : ℕ) :
+    slimTrainSGCVEpoch F r y_p c_p L α Λ_min Λ_max γ dirFn it₀ m =
+      slimTrainAdaptiveEpoch F r y_p c_p L α
+        (slimTrainSGCVStepSelector r Λ_min Λ_max) γ dirFn it₀ m := by rfl
+
+@[simp, grind =] theorem slimTrainSGCVEpoch_zero [Nonempty batch] [Nonempty nTarget]
+    (Λ_min Λ_max γ : ℝ) (dirFn : Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    (it₀ : SlimTrainIterate nTarget nOut nTheta) :
+    slimTrainSGCVEpoch F r y_p c_p L α Λ_min Λ_max γ dirFn it₀ 0 = it₀ := by rfl
+
+/-- Endogenous `sGCV`-selected regularization parameter `Λ_j` at mini-batch `j : Fin K` along
+`slimTrainSGCVEpoch`. -/
+def slimTrainSGCVSchedule [Nonempty batch] [Nonempty nTarget] (Λ_min Λ_max γ : ℝ)
+    (dirFn : Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    (it₀ : SlimTrainIterate nTarget nOut nTheta) (j : Fin K) : ℝ :=
+  slimTrainAdaptiveSchedule F r y_p c_p L α (slimTrainSGCVStepSelector r Λ_min Λ_max) γ dirFn it₀ j
+
+theorem slimTrainSGCVSchedule_def [Nonempty batch] [Nonempty nTarget] (Λ_min Λ_max γ : ℝ)
+    (dirFn : Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    (it₀ : SlimTrainIterate nTarget nOut nTheta) (j : Fin K) :
+    slimTrainSGCVSchedule F r y_p c_p L α Λ_min Λ_max γ dirFn it₀ j =
+      slimTrainAdaptiveSchedule F r y_p c_p L α
+        (slimTrainSGCVStepSelector r Λ_min Λ_max) γ dirFn it₀ j := by rfl
+
+theorem slimTrainSGCVEpoch_eq_slimTrainEpoch [Nonempty batch] [Nonempty nTarget]
+    (Λ_min Λ_max γ : ℝ) (dirFn : Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    (it₀ : SlimTrainIterate nTarget nOut nTheta) (m : ℕ) :
+    slimTrainSGCVEpoch F r y_p c_p L α Λ_min Λ_max γ dirFn it₀ m =
+      slimTrainEpoch F r y_p c_p L α
+        (slimTrainSGCVSchedule F r y_p c_p L α Λ_min Λ_max γ dirFn it₀) γ dirFn it₀ m :=
+  slimTrainAdaptiveEpoch_eq_slimTrainEpoch F r y_p c_p L α
+    (slimTrainSGCVStepSelector r Λ_min Λ_max) γ dirFn it₀ m
+
+private lemma slimTrainSGCVStepSelector_nonneg [Nonempty batch] [Nonempty nTarget]
+    {Λ_min Λ_max : ℝ} (hΛ_min : 0 ≤ Λ_min) (j : Fin K)
+    (Z_M : Matrix nOut (↑(NumericalAnalysis.slimTikWindow r j) × batch) ℝ)
+    (Z_k : Matrix nOut batch ℝ) (C_k : Matrix nTarget batch ℝ)
+    (W_prev : Matrix nTarget nOut ℝ) (Λ_prev : ℝ) :
+    0 ≤ slimTrainSGCVStepSelector r Λ_min Λ_max j Z_M Z_k C_k W_prev Λ_prev := by
+  unfold slimTrainSGCVStepSelector
+  split_ifs with h
+  · exact hΛ_min.trans (slimTrainSelectRegIcc_mem _ _ _ _ _ Λ_min Λ_max h.1 h.2).1
+  · exact hΛ_min
+
+theorem slimTrainSGCVEpoch_cumReg_nonneg [Nonempty batch] [Nonempty nTarget]
+    {Λ_min Λ_max : ℝ} (hΛ_min : 0 ≤ Λ_min) (γ : ℝ)
+    (dirFn : Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    {it₀ : SlimTrainIterate nTarget nOut nTheta} (hit₀ : 0 ≤ it₀.cumReg) (m : ℕ) :
+    0 ≤ (slimTrainSGCVEpoch F r y_p c_p L α Λ_min Λ_max γ dirFn it₀ m).cumReg := by
+  induction m with
+  | zero => simpa using hit₀
+  | succ m ih =>
+    by_cases hm : m < K
+    · let j : Fin K := ⟨m, hm⟩
+      change 0 ≤ (slimTrainAdaptiveEpoch F r y_p c_p L α
+        (slimTrainSGCVStepSelector r Λ_min Λ_max) γ dirFn it₀ (j.val + 1)).cumReg
+      rw [slimTrainAdaptiveEpoch_step, slimTrainStep_cumReg]
+      exact add_nonneg ih (slimTrainSGCVStepSelector_nonneg r hΛ_min j _ _ _ _ _)
+    · simpa [slimTrainSGCVEpoch, slimTrainAdaptiveEpoch, slimTrainAdaptiveEpochAux, hm] using ih
+
+/-- **Algorithm 3.1 Inline-`sGCV` Stepwise Specification (`slimTrainSGCVEpoch`)**: for every
+mini-batch `j : Fin K`, `slimTrainSGCVEpoch` computes the cached memory `Z_M`, selects `Λ_j`
+inline as a continuous `Set.Icc Λ_min Λ_max` minimizer of both `repairedKroneckerSGCVObj` and
+`featureSGCVObj`, strictly increases cumulative regularization, and updates `weights` to the
+unique global minimizer of `slimTrainUnscaledTikObj`. -/
+theorem slimTrainSGCVEpoch_step_spec [Nonempty batch] [Nonempty nTarget]
+    {Λ_min Λ_max : ℝ} (hle : Λ_min ≤ Λ_max) (hΛ_min : 0 < Λ_min) (γ : ℝ)
+    (dirFn : Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    {it₀ : SlimTrainIterate nTarget nOut nTheta} (hit₀ : 0 ≤ it₀.cumReg) (j : Fin K) :
+    let ep := slimTrainSGCVEpoch F r y_p c_p L α Λ_min Λ_max γ dirFn it₀
+    let it := ep j.val
+    let next := ep (j.val + 1)
+    let Z_M := slimTrainCachedFeatureMemory r F y_p (fun i ↦ (ep i.val).theta) j
+    let Z_k := batchFeatureMatrix F (y_p j) it.theta
+    let C_k := batchTargetMatrix (c_p j)
+    let Λ_j := slimTrainSGCVSchedule F r y_p c_p L α Λ_min Λ_max γ dirFn it₀ j
+    next = slimTrainStep F (y_p j) (c_p j) Z_M L α Λ_j γ (dirFn j) it ∧
+      Λ_j ∈ Set.Icc Λ_min Λ_max ∧ 0 < Λ_j ∧ it.cumReg < next.cumReg ∧
+      IsMinOn (fun Λ ↦ repairedKroneckerSGCVObj Z_M Z_k C_k it.weights Λ it.cumReg)
+        (Set.Icc Λ_min Λ_max) Λ_j ∧
+      IsMinOn (fun Λ ↦ featureSGCVObj Z_M Z_k C_k it.weights Λ it.cumReg)
+        (Set.Icc Λ_min Λ_max) Λ_j ∧
+      ∀ w : nOut × nTarget → ℝ,
+        IsMinOn (slimTrainUnscaledTikObj (batchKroneckerMatrix Z_M) (batchKroneckerMatrix Z_k)
+          (batchTargetVec C_k) it.weights.vec Λ_j it.cumReg) Set.univ w ↔ w = next.weights.vec := by
+  intro ep it next Z_M Z_k C_k Λ_j
+  have hit_j : 0 ≤ it.cumReg :=
+    slimTrainSGCVEpoch_cumReg_nonneg F r y_p c_p L α hΛ_min.le γ dirFn hit₀ j.val
+  have hpos_j : 0 < Λ_min + it.cumReg := add_pos_of_pos_of_nonneg hΛ_min hit_j
+  have hΛ_eq : Λ_j = slimTrainSelectRegIcc (batchKroneckerMatrix (nTarget := nTarget) Z_M)
+      (batchKroneckerMatrix (nTarget := nTarget) Z_k) (batchTargetVec C_k)
+      it.weights.vec it.cumReg Λ_min Λ_max hle hpos_j := by
+    dsimp only [Λ_j, slimTrainSGCVSchedule, slimTrainAdaptiveSchedule, slimTrainSGCVStepSelector,
+      ep, slimTrainSGCVEpoch, it, Z_M, Z_k, C_k]
+    split_ifs with h
+    · rfl
+    · exact absurd ⟨hle, hpos_j⟩ h
+  have hstep : next = slimTrainStep F (y_p j) (c_p j) Z_M L α Λ_j γ (dirFn j) it :=
+    slimTrainAdaptiveEpoch_step F r y_p c_p L α (slimTrainSGCVStepSelector r Λ_min Λ_max)
+      γ dirFn it₀ j
+  have hspec := slimTrainStep_selectRegIcc F (y_p j) (c_p j) Z_M L α γ (dirFn j) it hit_j
+    Λ_min Λ_max hle hΛ_min
+  dsimp only at hspec
+  rw [← hΛ_eq, ← hstep] at hspec
+  exact ⟨hstep, hspec⟩
+
+/-- **Zero-Learning-Rate (`γ = 0`) Full-Memory Exactness for Inline-`sGCV` `slimTrainSGCVEpoch`**:
+when `γ = 0`, `it₀.cumReg = 0`, `0 < Λ_min ≤ Λ_max`, `K ≤ r + 1`, and `0 < K`, the epoch-end
+linear weights equal the exact full-epoch Tikhonov solution with `λ = ∑ i, Λ_i` where `Λ_i` is
+the inline `sGCV`-selected schedule. -/
+theorem slimTrainSGCVEpoch_zero_lr_full_memory_weights [Nonempty batch] [Nonempty nTarget]
+    {Λ_min Λ_max : ℝ} (hle : Λ_min ≤ Λ_max) (hΛ_min : 0 < Λ_min)
+    (dirFn : Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    (it₀ : SlimTrainIterate nTarget nOut nTheta) (hit₀ : it₀.cumReg = 0)
+    (hr : K ≤ r + 1) (hK : 0 < K) :
+    let Λ := slimTrainSGCVSchedule F r y_p c_p L α Λ_min Λ_max 0 dirFn it₀
+    let Z : Fin K → Matrix nOut batch ℝ := fun i ↦ batchFeatureMatrix F (y_p i) it₀.theta
+    let C : Fin K → Matrix nTarget batch ℝ := fun i ↦ batchTargetMatrix (c_p i)
+    (slimTrainSGCVEpoch F r y_p c_p L α Λ_min Λ_max 0 dirFn it₀ K).weights =
+      (∑ i : Fin K, C i * (Z i)ᵀ) *
+        ((∑ i : Fin K, Λ i) • (1 : Matrix nOut nOut ℝ) + ∑ i : Fin K, Z i * (Z i)ᵀ)⁻¹ := by
+  intro Λ Z C
+  have hpos : ∀ j : Fin K, 0 < ∑ i : Fin K with i ≤ j, Λ i := fun j ↦
+    Finset.sum_pos
+      (fun i _ ↦ (slimTrainSGCVEpoch_step_spec F r y_p c_p L α hle hΛ_min 0 dirFn
+        hit₀.ge i).2.2.1)
+      ⟨j, by simp⟩
+  rw [slimTrainSGCVEpoch_eq_slimTrainEpoch]
+  exact slimTrainEpoch_zero_lr_full_memory_weights F y_p c_p L α Λ dirFn it₀ hit₀ hr hK hpos
+
+/-- Algorithm 3.1 (lines 6–16) epoch trajectory using finite-grid inline
+`sGCV` regularization selection (`slimTrainSelectReg`) over `grid`. -/
+def slimTrainGridSGCVEpoch (grid : Finset ℝ) (hgrid : grid.Nonempty) (γ : ℝ)
+    (dirFn : Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    (it₀ : SlimTrainIterate nTarget nOut nTheta) (m : ℕ) :
+    SlimTrainIterate nTarget nOut nTheta :=
+  slimTrainAdaptiveEpoch F r y_p c_p L α
+    (fun _ Z_M Z_k C_k W_prev Λ_prev ↦
+      slimTrainSelectReg (batchKroneckerMatrix (nTarget := nTarget) Z_M)
+        (batchKroneckerMatrix (nTarget := nTarget) Z_k) (batchTargetVec C_k)
+        W_prev.vec Λ_prev grid hgrid)
+    γ dirFn it₀ m
+
+theorem slimTrainGridSGCVEpoch_def (grid : Finset ℝ) (hgrid : grid.Nonempty) (γ : ℝ)
+    (dirFn : Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    (it₀ : SlimTrainIterate nTarget nOut nTheta) (m : ℕ) :
+    slimTrainGridSGCVEpoch F r y_p c_p L α grid hgrid γ dirFn it₀ m =
+      slimTrainAdaptiveEpoch F r y_p c_p L α
+        (fun _ Z_M Z_k C_k W_prev Λ_prev ↦
+          slimTrainSelectReg (batchKroneckerMatrix (nTarget := nTarget) Z_M)
+            (batchKroneckerMatrix (nTarget := nTarget) Z_k) (batchTargetVec C_k)
+            W_prev.vec Λ_prev grid hgrid)
+        γ dirFn it₀ m := by rfl
+
+@[simp, grind =] theorem slimTrainGridSGCVEpoch_zero (grid : Finset ℝ) (hgrid : grid.Nonempty)
+    (γ : ℝ) (dirFn : Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    (it₀ : SlimTrainIterate nTarget nOut nTheta) :
+    slimTrainGridSGCVEpoch F r y_p c_p L α grid hgrid γ dirFn it₀ 0 = it₀ := by rfl
+
+/-- Endogenous finite-grid `sGCV` schedule selected inline along `slimTrainGridSGCVEpoch`. -/
+def slimTrainGridSGCVSchedule (grid : Finset ℝ) (hgrid : grid.Nonempty) (γ : ℝ)
+    (dirFn : Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    (it₀ : SlimTrainIterate nTarget nOut nTheta) (j : Fin K) : ℝ :=
+  slimTrainAdaptiveSchedule F r y_p c_p L α
+    (fun _ Z_M Z_k C_k W_prev Λ_prev ↦
+      slimTrainSelectReg (batchKroneckerMatrix (nTarget := nTarget) Z_M)
+        (batchKroneckerMatrix (nTarget := nTarget) Z_k) (batchTargetVec C_k)
+        W_prev.vec Λ_prev grid hgrid)
+    γ dirFn it₀ j
+
+theorem slimTrainGridSGCVSchedule_def (grid : Finset ℝ) (hgrid : grid.Nonempty) (γ : ℝ)
+    (dirFn : Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    (it₀ : SlimTrainIterate nTarget nOut nTheta) (j : Fin K) :
+    slimTrainGridSGCVSchedule F r y_p c_p L α grid hgrid γ dirFn it₀ j =
+      slimTrainAdaptiveSchedule F r y_p c_p L α
+        (fun _ Z_M Z_k C_k W_prev Λ_prev ↦
+          slimTrainSelectReg (batchKroneckerMatrix (nTarget := nTarget) Z_M)
+            (batchKroneckerMatrix (nTarget := nTarget) Z_k) (batchTargetVec C_k)
+            W_prev.vec Λ_prev grid hgrid)
+        γ dirFn it₀ j := by rfl
+
+theorem slimTrainGridSGCVEpoch_eq_slimTrainEpoch (grid : Finset ℝ) (hgrid : grid.Nonempty) (γ : ℝ)
+    (dirFn : Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    (it₀ : SlimTrainIterate nTarget nOut nTheta) (m : ℕ) :
+    slimTrainGridSGCVEpoch F r y_p c_p L α grid hgrid γ dirFn it₀ m =
+      slimTrainEpoch F r y_p c_p L α
+        (slimTrainGridSGCVSchedule F r y_p c_p L α grid hgrid γ dirFn it₀) γ dirFn it₀ m :=
+  slimTrainAdaptiveEpoch_eq_slimTrainEpoch F r y_p c_p L α _ γ dirFn it₀ m
+
+theorem slimTrainGridSGCVEpoch_cumReg_nonneg {grid : Finset ℝ} (hgrid : grid.Nonempty)
+    (hpos : ∀ Λ ∈ grid, 0 < Λ) (γ : ℝ)
+    (dirFn : Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    {it₀ : SlimTrainIterate nTarget nOut nTheta} (hit₀ : 0 ≤ it₀.cumReg) (m : ℕ) :
+    0 ≤ (slimTrainGridSGCVEpoch F r y_p c_p L α grid hgrid γ dirFn it₀ m).cumReg := by
+  induction m with
+  | zero => simpa using hit₀
+  | succ m ih =>
+    by_cases hm : m < K
+    · let j : Fin K := ⟨m, hm⟩
+      change 0 ≤ (slimTrainAdaptiveEpoch F r y_p c_p L α _ γ dirFn it₀ (j.val + 1)).cumReg
+      rw [slimTrainAdaptiveEpoch_step, slimTrainStep_cumReg]
+      exact add_nonneg ih (slimTrainSelectReg_pos _ _ _ _ _ grid hgrid hpos).le
+    · simpa [slimTrainGridSGCVEpoch, slimTrainAdaptiveEpoch, slimTrainAdaptiveEpochAux, hm] using
+        ih
+
+/-- **Algorithm 3.1 Finite-Grid Inline-`sGCV` Stepwise Specification**
+(`slimTrainGridSGCVEpoch`). -/
+theorem slimTrainGridSGCVEpoch_step_spec [Nonempty nTarget]
+    {grid : Finset ℝ} (hgrid : grid.Nonempty) (hpos : ∀ Λ ∈ grid, 0 < Λ) (γ : ℝ)
+    (dirFn : Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    {it₀ : SlimTrainIterate nTarget nOut nTheta} (hit₀ : 0 ≤ it₀.cumReg) (j : Fin K) :
+    let ep := slimTrainGridSGCVEpoch F r y_p c_p L α grid hgrid γ dirFn it₀
+    let it := ep j.val
+    let next := ep (j.val + 1)
+    let Z_M := slimTrainCachedFeatureMemory r F y_p (fun i ↦ (ep i.val).theta) j
+    let Z_k := batchFeatureMatrix F (y_p j) it.theta
+    let C_k := batchTargetMatrix (c_p j)
+    let Λ_j := slimTrainGridSGCVSchedule F r y_p c_p L α grid hgrid γ dirFn it₀ j
+    next = slimTrainStep F (y_p j) (c_p j) Z_M L α Λ_j γ (dirFn j) it ∧
+      Λ_j ∈ grid ∧ 0 < Λ_j ∧ it.cumReg < next.cumReg ∧
+      IsMinOn (fun Λ ↦ repairedKroneckerSGCVObj Z_M Z_k C_k it.weights Λ it.cumReg)
+        (grid : Set ℝ) Λ_j ∧
+      IsMinOn (fun Λ ↦ featureSGCVObj Z_M Z_k C_k it.weights Λ it.cumReg)
+        (grid : Set ℝ) Λ_j ∧
+      ∀ w : nOut × nTarget → ℝ,
+        IsMinOn (slimTrainUnscaledTikObj (batchKroneckerMatrix Z_M) (batchKroneckerMatrix Z_k)
+          (batchTargetVec C_k) it.weights.vec Λ_j it.cumReg) Set.univ w ↔ w = next.weights.vec := by
+  intro ep it next Z_M Z_k C_k Λ_j
+  have hit_j : 0 ≤ it.cumReg :=
+    slimTrainGridSGCVEpoch_cumReg_nonneg F r y_p c_p L α hgrid hpos γ dirFn hit₀ j.val
+  have hΛ_eq : Λ_j = slimTrainSelectReg (batchKroneckerMatrix (nTarget := nTarget) Z_M)
+      (batchKroneckerMatrix (nTarget := nTarget) Z_k) (batchTargetVec C_k)
+      it.weights.vec it.cumReg grid hgrid := rfl
+  have hstep : next = slimTrainStep F (y_p j) (c_p j) Z_M L α Λ_j γ (dirFn j) it :=
+    slimTrainAdaptiveEpoch_step F r y_p c_p L α _ γ dirFn it₀ j
+  have hspec := slimTrainStep_selectReg F (y_p j) (c_p j) Z_M L α γ (dirFn j) it hit_j grid
+    hgrid hpos
+  dsimp only at hspec
+  rw [← hΛ_eq, ← hstep] at hspec
+  exact ⟨hstep, hspec⟩
+end InlineSGCVEpoch
+
+section MultiEpoch
+variable [DecidableEq nTarget] [Nonempty batch] [Nonempty nTarget]
+
+/-- Full multi-epoch `slimTrain` outer loop (Algorithm 3.1 lines 4–16), iterating
+`slimTrainSGCVEpoch` across per-epoch mini-batch partitions `(y_ep e, c_ep e)`. -/
+def slimTrainSGCVMultiEpoch
+    (y_ep : ℕ → Fin K → batch → Y)
+    (c_ep : ℕ → Fin K → batch → EuclideanSpace ℝ nTarget)
+    (Λ_min Λ_max γ : ℝ)
+    (dirFn : ℕ → Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    (it₀ : SlimTrainIterate nTarget nOut nTheta) : ℕ → SlimTrainIterate nTarget nOut nTheta
+  | 0 => it₀
+  | e + 1 =>
+    slimTrainSGCVEpoch F r (y_ep e) (c_ep e) L α Λ_min Λ_max γ (dirFn e)
+      (slimTrainSGCVMultiEpoch y_ep c_ep Λ_min Λ_max γ dirFn it₀ e) K
+
+@[simp, grind =] theorem slimTrainSGCVMultiEpoch_zero
+    (y_ep : ℕ → Fin K → batch → Y)
+    (c_ep : ℕ → Fin K → batch → EuclideanSpace ℝ nTarget)
+    (Λ_min Λ_max γ : ℝ)
+    (dirFn : ℕ → Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    (it₀ : SlimTrainIterate nTarget nOut nTheta) :
+    slimTrainSGCVMultiEpoch F r L α y_ep c_ep Λ_min Λ_max γ dirFn it₀ 0 = it₀ := by rfl
+
+@[simp, grind =] theorem slimTrainSGCVMultiEpoch_succ
+    (y_ep : ℕ → Fin K → batch → Y)
+    (c_ep : ℕ → Fin K → batch → EuclideanSpace ℝ nTarget)
+    (Λ_min Λ_max γ : ℝ)
+    (dirFn : ℕ → Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    (it₀ : SlimTrainIterate nTarget nOut nTheta) (e : ℕ) :
+    slimTrainSGCVMultiEpoch F r L α y_ep c_ep Λ_min Λ_max γ dirFn it₀ (e + 1) =
+      slimTrainSGCVEpoch F r (y_ep e) (c_ep e) L α Λ_min Λ_max γ (dirFn e)
+        (slimTrainSGCVMultiEpoch F r L α y_ep c_ep Λ_min Λ_max γ dirFn it₀ e) K := by rfl
+
+theorem slimTrainSGCVMultiEpoch_cumReg_nonneg
+    (y_ep : ℕ → Fin K → batch → Y)
+    (c_ep : ℕ → Fin K → batch → EuclideanSpace ℝ nTarget)
+    {Λ_min Λ_max : ℝ} (hΛ_min : 0 ≤ Λ_min) (γ : ℝ)
+    (dirFn : ℕ → Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    {it₀ : SlimTrainIterate nTarget nOut nTheta} (hit₀ : 0 ≤ it₀.cumReg) (e : ℕ) :
+    0 ≤ (slimTrainSGCVMultiEpoch F r L α y_ep c_ep Λ_min Λ_max γ dirFn it₀ e).cumReg := by
+  induction e with
+  | zero => simpa using hit₀
+  | succ e ih =>
+    exact slimTrainSGCVEpoch_cumReg_nonneg F r (y_ep e) (c_ep e) L α hΛ_min γ (dirFn e) ih K
+
+/-- **Algorithm 3.1 Multi-Epoch Batch Specification**: at every epoch `e : ℕ` and mini-batch
+`j : Fin K`, `slimTrainSGCVMultiEpoch` executes an inline continuous-interval `sGCV` + `slimTik`
+step satisfying all optimality and regularization-progress invariants of
+`slimTrainSGCVEpoch_step_spec`. -/
+theorem slimTrainSGCVMultiEpoch_batch_spec
+    (y_ep : ℕ → Fin K → batch → Y)
+    (c_ep : ℕ → Fin K → batch → EuclideanSpace ℝ nTarget)
+    {Λ_min Λ_max : ℝ} (hle : Λ_min ≤ Λ_max) (hΛ_min : 0 < Λ_min) (γ : ℝ)
+    (dirFn : ℕ → Fin K → EuclideanSpace ℝ nTheta → EuclideanSpace ℝ nTheta)
+    {it₀ : SlimTrainIterate nTarget nOut nTheta} (hit₀ : 0 ≤ it₀.cumReg) (e : ℕ) (j : Fin K) :
+    let it_e := slimTrainSGCVMultiEpoch F r L α y_ep c_ep Λ_min Λ_max γ dirFn it₀ e
+    let ep := slimTrainSGCVEpoch F r (y_ep e) (c_ep e) L α Λ_min Λ_max γ (dirFn e) it_e
+    let it := ep j.val
+    let next := ep (j.val + 1)
+    let Z_M := slimTrainCachedFeatureMemory r F (y_ep e) (fun i ↦ (ep i.val).theta) j
+    let Z_k := batchFeatureMatrix F (y_ep e j) it.theta
+    let C_k := batchTargetMatrix (c_ep e j)
+    let Λ_j := slimTrainSGCVSchedule F r (y_ep e) (c_ep e) L α Λ_min Λ_max γ (dirFn e) it_e j
+    next = slimTrainStep F (y_ep e j) (c_ep e j) Z_M L α Λ_j γ (dirFn e j) it ∧
+      Λ_j ∈ Set.Icc Λ_min Λ_max ∧ 0 < Λ_j ∧ it.cumReg < next.cumReg ∧
+      IsMinOn (fun Λ ↦ repairedKroneckerSGCVObj Z_M Z_k C_k it.weights Λ it.cumReg)
+        (Set.Icc Λ_min Λ_max) Λ_j ∧
+      IsMinOn (fun Λ ↦ featureSGCVObj Z_M Z_k C_k it.weights Λ it.cumReg)
+        (Set.Icc Λ_min Λ_max) Λ_j ∧
+      ∀ w : nOut × nTarget → ℝ,
+        IsMinOn (slimTrainUnscaledTikObj (batchKroneckerMatrix Z_M) (batchKroneckerMatrix Z_k)
+          (batchTargetVec C_k) it.weights.vec Λ_j it.cumReg) Set.univ w ↔ w = next.weights.vec :=
+  slimTrainSGCVEpoch_step_spec F r (y_ep e) (c_ep e) L α hle hΛ_min γ (dirFn e)
+    (slimTrainSGCVMultiEpoch_cumReg_nonneg F r L α y_ep c_ep hΛ_min.le γ dirFn hit₀ e) j
+end MultiEpoch
+end AdaptiveEpochAPI
 
 /-! ### 4. Concrete `Fin 2` Separation Witness (Cached vs Recomputed vs Fixed-`θ₁`) -/
 

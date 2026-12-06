@@ -31,17 +31,23 @@ integrability guards.
   (`IsStructuralAmbiguitySet`, closure under positive semidefinite affine pushforwards). Because
   the product `A₂ A₁` of two symmetric positive semidefinite matrices in dimension `n ≥ 2` need
   not be symmetric positive semidefinite, single-step pushforwards are not closed under
-  iteration for a general non-Gaussian nominal law `P_hat`. Conversely, Theorem 3
-  (`W_ρ(P_hat) = G_ρ(μHat, SHat)`) holds verbatim for the single-step family
-  `generatedPreStructuralSet P_hat` (and for Gaussian nominal laws, where single-step and
-  iterated closures coincide).
-- **Counterexample witness**:
-  `Papers.arxiv_2112_09959.errata1_generatedPreStructuralSet_not_structural_fin2`
+  iteration for a general non-Gaussian nominal law `P_hat`. Under the iterated closure
+  `generatedStructuralSet P_hat` (smallest `IsStructuralAmbiguitySet` containing `P_hat`),
+  Theorem 3 (`W_ρ(P_hat) = G_ρ(μHat, SHat)`) can fail as a strict inclusion `W_ρ ⊂ G_ρ` for
+  non-Gaussian nominal laws even when `SHat ≻ 0`. Conversely, Theorem 3 holds verbatim for the
+  single-step family `generatedPreStructuralSet P_hat`, and holds for `generatedStructuralSet P_hat`
+  as well when `P_hat` is Gaussian with `SHat ≻ 0` (where single-step and iterated closures
+  coincide).
+- **Counterexample witnesses**:
+  `Papers.arxiv_2112_09959.errata1_generatedPreStructuralSet_not_structural_fin2`,
+  `Papers.arxiv_2112_09959.errata1b_generatedStructuralSet_wasserstein_strict_subset_gelbrich`
   (`ErrataWitnessesStructural.lean`).
 - **Amended theorems**:
   `Papers.arxiv_2112_09959.isStructuralAmbiguitySet_generatedStructuralSet`,
   `Papers.arxiv_2112_09959.generatedPreStructuralSet_eq_gaussianAmbiguitySet`,
-  `Papers.arxiv_2112_09959.wassersteinAmbiguitySet_eq_gelbrichAmbiguitySet_of_posDef`.
+  `Papers.arxiv_2112_09959.wassersteinAmbiguitySet_eq_gelbrichAmbiguitySet_of_posDef`,
+  `Papers.arxiv_2112_09959.wassersteinAmbiguitySet_eq_gelbrichAmbiguitySet_generatedStructural_of_gaussian`
+  (`AmbiguitySets.lean`, `WassersteinEquivalence.lean`, `RiskMeasureFamilies.lean`).
 
 ### 2. Theorem 4 Proof (`theorem:finite-sample`) — Missing Square Root in Schmitt Matrix Perturbation Bound
 
@@ -257,14 +263,21 @@ integrability guards.
   `Papers.arxiv_2112_09959.worstCaseMoments_linear_gelbrich`,
   `Papers.arxiv_2112_09959.standardRiskCoeff_meanStd`.
 
-### 13. Theorem 6, Proposition 11, and Proposition 12 — `ℝ`-Valued Finiteness and Integrability Guards
+### 13. Proposition 5, Theorem 6, Proposition 11, and Proposition 12 — `ℝ`-Valued Finiteness and Integrability Guards
 
-- **Source location**: Section 5.1, Theorem 6 (`theorem:WC-exp`), and Section 4.3, Propositions 11
-  (`proposition:coherent`) and 12 (`proposition:distortion`).
+- **Source location**: Section 4.1, Proposition 5 (`prop:alpha:positive`), Section 5.1, Theorem 6
+  (`theorem:WC-exp`), and Section 4.3, Propositions 11 (`proposition:coherent`) and 12
+  (`proposition:distortion`).
 - **Observation**: Because Lean's Bochner integral, `Real.sInf`, and `Real.sSup` are `ℝ`-valued
   (returning `0` on non-integrable functions or empty/unbounded sets rather than `±∞`), the
-  formalizations of Theorem 6, Proposition 11, and Proposition 12 make explicit the standard
-  finiteness and integrability preconditions that are implicit in extended-real notation:
+  formalizations of Proposition 5, Theorem 6, Proposition 11, and Proposition 12 make explicit the
+  standard finiteness and integrability preconditions that are implicit in extended-real notation:
+  - **Proposition 5** (`Papers.arxiv_2112_09959.standardRiskCoeff_nonneg_of_coherent`,
+    `Papers.arxiv_2112_09959.standardRiskCoeff_nonneg_of_coherent_of_stable`,
+    `Papers.arxiv_2112_09959.intrinsicStandardRiskCoeff_nonneg_of_coherent`,
+    `StandardRiskStability.lean`): includes the `BddAbove` finiteness guard ensuring the
+    standardized risk supremum is finite (`< +∞`) rather than collapsing via `Real.sSup` default
+    `0` (discharged explicitly for CVaR in `standardRiskCoeff_nonneg_cvar_of_structural`).
   - **Theorem 6** (`Papers.arxiv_2112_09959.worstCaseExpectation_gelbrich_eq_sInf_sdp`,
     `NonlinearExpectation.lean`): includes the integrability guard `hInt` for the loss function
     `ℓ` over `G_ρ(μHat, SHat)` and the quadratic-majorant dual nonemptiness guard `hY_ne`
@@ -355,10 +368,10 @@ integrability guards.
 |:--- |:--- |
 | Definitions 1–6 (`def:structural`–`def:element`) | `IsStructuralAmbiguitySet`, `M2`, `IsSymmetricDist`, `IsLinearUnimodal`, `IsLogConcaveDist`, `IsEllipticalDist`, `generatedPreStructuralSet`, `generatedStructuralSet` |
 | Definitions 7–9 (`def:Gelbrich`, `def:gelbrich-hull`, `definition:wasserstein`) | `gelbrichDist`, `gelbrichAmbiguitySet`, `wassersteinDist2`, `wassersteinAmbiguitySet` |
-| Theorems 1–3, Proposition 1, Corollary 1, Lemma 4 | `gelbrichDist_le_wassersteinDist2`, `wassersteinDist2_affine_posSemidef_eq`, `image_moments_wassersteinAmbiguitySet_eq_of_posDef`, `wassersteinAmbiguitySet_eq_gelbrichAmbiguitySet_of_posDef`, `worstCaseRisk_wasserstein_eq_gelbrich`, `wassersteinDist2_linear_posSemidef_eq` |
+| Theorems 1–3, Proposition 1, Corollary 1, Lemma 4 | `gelbrichDist_le_wassersteinDist2`, `wassersteinDist2_affine_posSemidef_eq`, `image_moments_wassersteinAmbiguitySet_eq_of_posDef`, `wassersteinAmbiguitySet_eq_gelbrichAmbiguitySet_of_posDef`, `wassersteinAmbiguitySet_eq_gelbrichAmbiguitySet_generatedStructural_of_gaussian`, `worstCaseRisk_wasserstein_eq_gelbrich`, `wassersteinDist2_linear_posSemidef_eq` |
 | Definition 10, Theorem 4, Corollary 2, Lemmas 5–6 | `IsSubGaussianDist`, `finite_sample_gelbrich`, `empirical_gelbrich_concentration`, `sample_mean_concentration`, `sample_second_moment_concentration` |
 | Propositions 2–3, Corollary 3 | `convex_meanCovBall`, `isCompact_meanCovBall`, `isCompact_secondMomentBall`, `convex_secondMomentBall`, `convex_gelbrichAmbiguitySet_of_convex` |
-| Definitions 11–14, Remark 1, Propositions 4–6, Theorem 5, Corollary 4 | `IsLawInvariantFamily`, `IsCoherentRisk`, `standardRiskCoeff`, `IsStableAmbiguitySet`, `isLawInvariantFamily_lawInvariantExtensionFromAtomless`, `standardRiskCoeff_eq_intrinsic`, `standardRiskCoeff_nonneg_of_coherent`, `worstCaseRisk_linear_gelbrich`, `existsUnique_minimizer_portfolioLinearGelbrichObj`, `tendsto_minimizer_gelbrichRisk_equalWeight`, `worstCaseMoments_linear_gelbrich` |
+| Definitions 11–14, Remark 1, Propositions 4–6, Theorem 5, Corollary 4 | `IsLawInvariantFamily`, `IsCoherentRisk`, `standardRiskCoeff`, `IsStableAmbiguitySet`, `isLawInvariantFamily_lawInvariantExtensionFromAtomless`, `standardRiskCoeff_eq_intrinsic`, `standardRiskCoeff_nonneg_of_coherent`, `worstCaseRisk_linear_gelbrich`, `worstCaseRisk_linear_wasserstein_generated`, `worstCaseRisk_linear_wasserstein_generatedStructural`, `existsUnique_minimizer_portfolioLinearGelbrichObj`, `tendsto_minimizer_gelbrichRisk_equalWeight`, `worstCaseMoments_linear_gelbrich` |
 | Definitions 15–17, Propositions 7–12, Section 4.4 | `intrinsicStandardRiskCoeff_var_*`, `intrinsicStandardRiskCoeff_cvar_*`, `intrinsicStandardRiskCoeff_meanStd`, `spectralRiskFamily`, `kusuokaRiskFamily`, `intrinsicStandardRiskCoeff_spectral_M2`, `intrinsicStandardRiskCoeff_kusuoka_M2`, `isCoherentRisk_cvarRiskFamily`, `isCoherentRisk_spectralRiskFamily`, `isCoherentRisk_kusuokaRiskFamily`, `worstCaseRisk_linear_gelbrich_cvar_M2`, `worstCaseRisk_linear_gelbrich_spectral_M2`, `worstCaseRisk_linear_gelbrich_kusuoka_M2`, `distortionRiskFamily`, `intrinsicStandardRiskCoeff_distortion_M2`, `worstCaseRisk_linear_mahalanobisGelbrich` |
 | Theorems 6–11, Corollaries 5–6 | `worstCaseExpectation_gelbrich_eq_sInf_sdp`, `worstCaseProb_gelbrich_eq_sInf_sdp`, `polyhedralGelbrichVaR_eq_sInf_sdp`, `polyhedralGelbrichCVaR_eq_gelbrichVaR`, `quadGelbrichVaR_eq_sInf_sdp`, `quadGelbrichCVaR_eq_gelbrichVaR`, `piecewiseQuadExpectation_gelbrich_eq_sInf_sdp`, `trackingErrorL1_gelbrich_eq_sInf_sdp`, `trackingErrorL2_gelbrich_eq_sInf_sdp` |
 | Lemma 1, Propositions 13–14, Lemmas 2–3 | `gelbrichDistSq_eq_sInf_sdp`, `supportFunU_eq_sInf`, `existsUnique_maximizer_supportFunU`, `supportFunV_eq_sInf`, `existsUnique_maximizer_supportFunV` |

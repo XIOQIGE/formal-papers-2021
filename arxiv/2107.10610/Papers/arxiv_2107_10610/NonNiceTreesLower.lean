@@ -904,56 +904,67 @@ private def compExtSet {W : Type*} [Fintype W] (T : SimpleGraph W) (H : Finset W
     (∀ (u : ↥(compVerts T H C)) (h : ↥H), T.Adj u.1 h.1 →
       (gluedGraph T H n' t pin).Adj (.inr ⟨C, g u⟩) (.inl h))}
 
-private lemma prod_compExtSet_le_labelledCopyCount {W : Type*} [Fintype W] (T : SimpleGraph W)
-    (H : Finset W) (n' t : ℕ)
+private lemma prod_compExtSet_le_pinnedCopyCount {W : Type*} [Fintype W] (T : SimpleGraph W)
+    (H S : Finset W) (hSH : S ⊆ H) (n' t n : ℕ)
     (pin : ∀ C : ComplComp T H, IsCase2 T H C → ↥(compNbrs T H C) ↪ Fin n')
-    [Fintype (ComplComp T H)] [∀ C, Fintype (GadgetInt T H n' pin C)] :
+    (ι : GluedVert T H n' pin ↪ Fin n) (x : W → Fin n)
+    (hx : ∀ w (hw : w ∈ H), x w = ι (.inl ⟨w, hw⟩))
+    [Fintype (ComplComp T H)] :
     ∏ C : ComplComp T H, Nat.card (compExtSet T H n' t pin C) ≤
-      (gluedGraph T H n' t pin).labelledCopyCount T := by
+      pinnedCopyCount T S ((gluedGraph T H n' t pin).map ι) x := by
   classical
-  have _ : Finite (T.Copy (gluedGraph T H n' t pin)) :=
+  have _ : Finite (T.Copy ((gluedGraph T H n' t pin).map ι)) :=
     Finite.of_injective DFunLike.coe DFunLike.coe_injective
   let assemble : ((C : ComplComp T H) → compExtSet T H n' t pin C) →
-      T.Copy (gluedGraph T H n' t pin) := fun φ ↦
-    { toHom :=
-        { toFun := fun w ↦
+      {f : T.Copy ((gluedGraph T H n' t pin).map ι) // ∀ w ∈ S, f w = x w} := fun φ ↦
+    ⟨{ toHom :=
+        { toFun := fun w ↦ ι <|
             if hw : w ∈ H then .inl ⟨w, hw⟩
             else
               let C := (T.induce (Hᶜ : Set W)).connectedComponentMk ⟨w, hw⟩
               .inr ⟨C, (φ C).1 ⟨w, mem_compVerts.mpr ⟨hw, rfl⟩⟩⟩
           map_rel' := by
             intro u v huv
-            by_cases hu : u ∈ H <;> by_cases hv : v ∈ H
-            · simp only [hu, hv, ↓reduceDIte]
-              exact Or.inl huv
-            · simp only [hu, hv, ↓reduceDIte]
-              let C := (T.induce (Hᶜ : Set W)).connectedComponentMk ⟨v, hv⟩
-              exact ((φ C).2.2.2 ⟨v, mem_compVerts.mpr ⟨hv, rfl⟩⟩ ⟨u, hu⟩ huv.symm).symm
-            · simp only [hu, hv, ↓reduceDIte]
-              let C := (T.induce (Hᶜ : Set W)).connectedComponentMk ⟨u, hu⟩
-              exact (φ C).2.2.2 ⟨u, mem_compVerts.mpr ⟨hu, rfl⟩⟩ ⟨v, hv⟩ huv
-            · simp only [hu, hv, ↓reduceDIte]
-              have hC : (T.induce (Hᶜ : Set W)).connectedComponentMk ⟨u, hu⟩ =
-                  (T.induce (Hᶜ : Set W)).connectedComponentMk ⟨v, hv⟩ :=
-                ConnectedComponent.sound (Adj.reachable (show (T.induce (Hᶜ : Set W)).Adj
-                  ⟨u, hu⟩ ⟨v, hv⟩ from huv))
-              set C := (T.induce (Hᶜ : Set W)).connectedComponentMk ⟨u, hu⟩
-              have hvC : v ∈ compVerts T H C := mem_compVerts.mpr ⟨hv, hC.symm⟩
-              have hsig_eq : ∀ {C₁ C₂ : ComplComp T H} (h : C₁ = C₂)
-                  (h1 : v ∈ compVerts T H C₁) (h2 : v ∈ compVerts T H C₂),
-                  (⟨C₁, (φ C₁).1 ⟨v, h1⟩⟩ : Σ C', GadgetInt T H n' pin C') =
-                    ⟨C₂, (φ C₂).1 ⟨v, h2⟩⟩ := by
-                rintro C₁ _ rfl _ _; rfl
-              rw [hsig_eq hC.symm (mem_compVerts.mpr ⟨hv, rfl⟩) hvC]
-              exact (φ C).2.2.1 ⟨u, mem_compVerts.mpr ⟨hu, rfl⟩⟩ ⟨v, hvC⟩ huv }
-      injective' := by
+            have hadj : (gluedGraph T H n' t pin).Adj
+                (if hw : u ∈ H then .inl ⟨u, hw⟩
+                else .inr ⟨(T.induce (Hᶜ : Set W)).connectedComponentMk ⟨u, hw⟩,
+                  (φ _).1 ⟨u, mem_compVerts.mpr ⟨hw, rfl⟩⟩⟩)
+                (if hw : v ∈ H then .inl ⟨v, hw⟩
+                else .inr ⟨(T.induce (Hᶜ : Set W)).connectedComponentMk ⟨v, hw⟩,
+                  (φ _).1 ⟨v, mem_compVerts.mpr ⟨hw, rfl⟩⟩⟩) := by
+              by_cases hu : u ∈ H <;> by_cases hv : v ∈ H
+              · simp only [hu, hv, ↓reduceDIte]
+                exact Or.inl huv
+              · simp only [hu, hv, ↓reduceDIte]
+                let C := (T.induce (Hᶜ : Set W)).connectedComponentMk ⟨v, hv⟩
+                exact ((φ C).2.2.2 ⟨v, mem_compVerts.mpr ⟨hv, rfl⟩⟩ ⟨u, hu⟩ huv.symm).symm
+              · simp only [hu, hv, ↓reduceDIte]
+                let C := (T.induce (Hᶜ : Set W)).connectedComponentMk ⟨u, hu⟩
+                exact (φ C).2.2.2 ⟨u, mem_compVerts.mpr ⟨hu, rfl⟩⟩ ⟨v, hv⟩ huv
+              · simp only [hu, hv, ↓reduceDIte]
+                have hC : (T.induce (Hᶜ : Set W)).connectedComponentMk ⟨u, hu⟩ =
+                    (T.induce (Hᶜ : Set W)).connectedComponentMk ⟨v, hv⟩ :=
+                  ConnectedComponent.sound (Adj.reachable (show (T.induce (Hᶜ : Set W)).Adj
+                    ⟨u, hu⟩ ⟨v, hv⟩ from huv))
+                set C := (T.induce (Hᶜ : Set W)).connectedComponentMk ⟨u, hu⟩
+                have hvC : v ∈ compVerts T H C := mem_compVerts.mpr ⟨hv, hC.symm⟩
+                have hsig_eq : ∀ {C₁ C₂ : ComplComp T H} (h : C₁ = C₂)
+                    (h1 : v ∈ compVerts T H C₁) (h2 : v ∈ compVerts T H C₂),
+                    (⟨C₁, (φ C₁).1 ⟨v, h1⟩⟩ : Σ C', GadgetInt T H n' pin C') =
+                      ⟨C₂, (φ C₂).1 ⟨v, h2⟩⟩ := by
+                  rintro C₁ _ rfl _ _; rfl
+                rw [hsig_eq hC.symm (mem_compVerts.mpr ⟨hv, rfl⟩) hvC]
+                exact (φ C).2.2.1 ⟨u, mem_compVerts.mpr ⟨hu, rfl⟩⟩ ⟨v, hvC⟩ huv
+            exact ⟨ι.injective.ne ((gluedGraph T H n' t pin).ne_of_adj hadj),
+              _, _, hadj, rfl, rfl⟩ }
+       injective' := by
         intro u v heq
         have heq' : (if hw : u ∈ H then Sum.inl ⟨u, hw⟩
             else Sum.inr ⟨(T.induce (Hᶜ : Set W)).connectedComponentMk ⟨u, hw⟩,
               (φ _).1 ⟨u, mem_compVerts.mpr ⟨hw, rfl⟩⟩⟩ : GluedVert T H n' pin) =
             (if hw : v ∈ H then Sum.inl ⟨v, hw⟩
             else Sum.inr ⟨(T.induce (Hᶜ : Set W)).connectedComponentMk ⟨v, hw⟩,
-              (φ _).1 ⟨v, mem_compVerts.mpr ⟨hw, rfl⟩⟩⟩) := heq
+              (φ _).1 ⟨v, mem_compVerts.mpr ⟨hw, rfl⟩⟩⟩) := ι.injective heq
         by_cases hu : u ∈ H <;> by_cases hv : v ∈ H
         · simp only [hu, hv, ↓reduceDIte] at heq'
           exact congrArg Subtype.val (Sum.inl.inj heq')
@@ -976,7 +987,12 @@ private lemma prod_compExtSet_le_labelledCopyCount {W : Type*} [Fintype W] (T : 
             exact eq_of_heq (Sigma.mk.inj_iff.mp hs).2
           have hφ := hval hCeq (mem_compVerts.mpr ⟨hu, rfl⟩) (mem_compVerts.mpr ⟨hv, rfl⟩)
             (mem_compVerts.mpr ⟨hv, hCeq.symm⟩) hsig
-          exact congrArg Subtype.val ((φ C₁).2.1 hφ) }
+          exact congrArg Subtype.val ((φ C₁).2.1 hφ) },
+     fun w hw ↦ by
+      have hwH : w ∈ H := hSH hw
+      change ι (if hw : w ∈ H then Sum.inl ⟨w, hw⟩ else _) = x w
+      split_ifs
+      exact (hx w hwH).symm⟩
   have hinj : Function.Injective assemble := by
     intro φ₁ φ₂ heq
     funext C
@@ -988,12 +1004,13 @@ private lemma prod_compExtSet_le_labelledCopyCount {W : Type*} [Fintype W] (T : 
           (φ₁ _).1 ⟨u, mem_compVerts.mpr ⟨hw, rfl⟩⟩⟩ : GluedVert T H n' pin) =
         (if hw : u ∈ H then Sum.inl ⟨u, hw⟩
         else Sum.inr ⟨(T.induce (Hᶜ : Set W)).connectedComponentMk ⟨u, hw⟩,
-          (φ₂ _).1 ⟨u, mem_compVerts.mpr ⟨hw, rfl⟩⟩⟩) := DFunLike.congr_fun heq u
+          (φ₂ _).1 ⟨u, mem_compVerts.mpr ⟨hw, rfl⟩⟩⟩) :=
+      ι.injective (DFunLike.congr_fun (congrArg Subtype.val heq) u)
     simp only [huH, ↓reduceDIte] at hf
     have hsig := Sum.inr.inj hf
     subst hmk
     exact eq_of_heq (Sigma.mk.inj_iff.mp hsig).2
-  rw [labelledCopyCount, Fintype.card_eq_nat_card, ← Nat.card_pi]
+  rw [pinnedCopyCount_def, ← Nat.card_pi]
   exact Nat.card_le_card_of_injective assemble hinj
 
 private lemma card_compExtSet_case1 {W : Type*} [Fintype W] (T : SimpleGraph W) (H : Finset W)
@@ -1065,23 +1082,6 @@ private lemma card_compExtSet_case2 {W : Type*} [Fintype W] [DecidableEq W] (T :
       exact (hf₁ ⟨w, hw⟩ hmemS).trans (hf₂ ⟨w, hw⟩ hmemS).symm
   exact Nat.card_le_card_of_injective toExt hinj
 
-private lemma labelledCopyCount_le_labelledCopyCount_map {W V₁ V₂ : Type*} [Fintype W] [Fintype V₁]
-    [Fintype V₂] (H : SimpleGraph W) (G : SimpleGraph V₁) (ι : V₁ ↪ V₂) :
-    G.labelledCopyCount H ≤ (G.map ι).labelledCopyCount H := by
-  classical
-  have _ : Finite (H.Copy (G.map ι)) := Finite.of_injective DFunLike.coe DFunLike.coe_injective
-  let mapCopy : H.Copy G → H.Copy (G.map ι) := fun f ↦
-    { toHom :=
-        { toFun := fun w ↦ ι (f w)
-          map_rel' := fun {a b} hab ↦
-            ⟨ι.injective.ne (f.injective.ne (H.ne_of_adj hab)),
-              f a, f b, f.toHom.map_rel hab, rfl, rfl⟩ }
-      injective' := ι.injective.comp f.injective }
-  have hinj : Function.Injective mapCopy := fun f₁ f₂ heq ↦
-    Copy.ext fun w ↦ ι.injective (DFunLike.congr_fun heq w)
-  rw [labelledCopyCount, labelledCopyCount, Fintype.card_eq_nat_card, Fintype.card_eq_nat_card]
-  exact Nat.card_le_card_of_injective mapCopy hinj
-
 private lemma isBigO_rpow_of_eventually_le {α : ℝ} {f : ℕ → ℝ}
     {c : ℝ} (hc : 0 < c) (hev : ∀ᶠ n : ℕ in atTop, c * (n : ℝ) ^ α ≤ f n) :
     (fun n : ℕ ↦ (n : ℝ) ^ α) =O[atTop] f := by
@@ -1094,15 +1094,17 @@ private lemma isBigO_rpow_of_eventually_le {α : ℝ} {f : ℕ → ℝ}
   calc (n : ℝ) ^ α = c⁻¹ * (c * (n : ℝ) ^ α) := by field_simp [hc.ne']
     _ ≤ c⁻¹ * f n := mul_le_mul_of_nonneg_left hle (inv_nonneg.mpr hc.le)
 
-/-- **Universal sharp tree lower bound**: for every finite tree `T` and `t ≥ 2`,
-`ex(n, T, K_{2, t}) = Ω(n ^ (alpha2 T ∅ / 2))`. -/
-theorem generalizedExtremalNumber_isTree_isOmega_alpha2 {W : Type*} [Fintype W]
-    (T : SimpleGraph W) (hT : T.IsTree) {t : ℕ} (ht : 2 ≤ t) :
-    (fun n : ℕ ↦ (n : ℝ) ^ ((alpha2 T ∅ : ℝ) / 2)) =O[atTop]
-      (fun n : ℕ ↦
-        (generalizedExtremalNumber n T (completeBipartiteGraph (Fin 2) (Fin t)) : ℝ)) := by
+/-- **Universal sharp pinned tree lower bound**: for every finite tree `T`, pinned set `S`, and
+`t ≥ 2`, there exist `c > 0` and eventually $K_{2, t}$-free graphs `G` on `Fin n` and
+`x : W → Fin n` achieving `c * n ^ (alpha2 T S / 2) ≤ pinnedCopyCount T S G x`. -/
+theorem exists_pinnedCopyCount_isOmega_alpha2 {W : Type*} [Fintype W]
+    (T : SimpleGraph W) (hT : T.IsTree) (S : Finset W) {t : ℕ} (ht : 2 ≤ t) :
+    ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
+      ∃ (G : SimpleGraph (Fin n)) (x : W → Fin n),
+        (completeBipartiteGraph (Fin 2) (Fin t)).Free G ∧
+        c * (n : ℝ) ^ ((alpha2 T S : ℝ) / 2) ≤ (pinnedCopyCount T S G x : ℝ) := by
   classical
-  obtain ⟨H, -, hH, hscore⟩ := exists_isTwoClosed_score2_eq_alpha2 T ∅
+  obtain ⟨H, hSH, hH, hscore⟩ := exists_isTwoClosed_score2_eq_alpha2 T S
   have _ : Nonempty W := hT.connected.nonempty
   have _ : Finite (ComplComp T H) :=
     Finite.of_surjective (T.induce (Hᶜ : Set W)).connectedComponentMk fun C ↦ C.exists_rep
@@ -1118,11 +1120,11 @@ theorem generalizedExtremalNumber_isTree_isOmega_alpha2 {W : Type*} [Fintype W]
               (fun w ↦ if hw : w.1 ∈ compNbrs T H C then y ⟨w.1, hw⟩ else ⟨0, by omega⟩) : ℝ) := by
     intro C hC
     let U : Finset W := compVerts T H C ∪ compNbrs T H C
-    let S : Finset ↥(U : Set W) := Finset.univ.filter fun w ↦ w.1 ∈ compNbrs T H C
+    let SC : Finset ↥(U : Set W) := Finset.univ.filter fun w ↦ w.1 ∈ compNbrs T H C
     let T_C := T.induce (U : Set W)
     have hT_C : T_C.IsTree := isTree_induce_compVerts_union_compNbrs hT H C
-    obtain ⟨c, N₀, hc, hN₀⟩ := exists_pinned_furedi_lower T_C hT_C S ht
-    let eSN : ↥S ≃ ↥(compNbrs T H C) :=
+    obtain ⟨c, N₀, hc, hN₀⟩ := exists_pinned_furedi_lower T_C hT_C SC ht
+    let eSN : ↥SC ≃ ↥(compNbrs T H C) :=
       { toFun := fun ⟨⟨w, _⟩, hw⟩ ↦ ⟨w, (Finset.mem_filter.mp hw).2⟩
         invFun := fun ⟨w, hw⟩ ↦ ⟨⟨w, Finset.mem_coe.mpr (Finset.mem_union_right _ hw)⟩,
           Finset.mem_filter.mpr ⟨Finset.mem_univ _, hw⟩⟩
@@ -1130,10 +1132,10 @@ theorem generalizedExtremalNumber_isTree_isOmega_alpha2 {W : Type*} [Fintype W]
         right_inv := fun _ ↦ rfl }
     have hcardU : Fintype.card ↥(U : Set W) = compCard T H C + compBridgeCount T H C :=
       card_compVerts_union_compNbrs hT H C
-    have hcardS : #S = compBridgeCount T H C := by
+    have hcardS : #SC = compBridgeCount T H C := by
       rw [← Fintype.card_coe, Fintype.card_congr eSN, Fintype.card_coe,
         compBridgeCount_eq_card_compNbrs hT]
-    have hexp : ((Fintype.card ↥(U : Set W) : ℝ) + 1) / 2 - (#S : ℝ) =
+    have hexp : ((Fintype.card ↥(U : Set W) : ℝ) + 1) / 2 - (#SC : ℝ) =
         ((max 2 (compCard T H C + 1 - compBridgeCount T H C) : ℕ) : ℝ) / 2 := by
       rw [hcardU, hcardS]
       have h3 : 3 ≤ compCard T H C + 1 - compBridgeCount T H C := hC
@@ -1148,7 +1150,9 @@ theorem generalizedExtremalNumber_isTree_isOmega_alpha2 {W : Type*} [Fintype W]
     rw [← hexp]
     refine hy₀.trans_eq (congrArg Nat.cast (pinnedCopyCount_eq_of_eqOn T_C _ fun w hw ↦ ?_))
     have hwN : w.1 ∈ compNbrs T H C := (Finset.mem_filter.mp hw).2
-    simp [hw, hwN, eSN]
+    simp only [Embedding.trans_apply, Equiv.coe_toEmbedding, eSN]
+    split_ifs
+    exact congrArg y₀ (Subtype.ext rfl)
   choose c2 N2 hc2 hN2 using hcase2
   let cComp : ComplComp T H → ℝ := fun C ↦ if hC : IsCase2 T H C then c2 C hC else 1
   have hcComp_pos : ∀ C : ComplComp T H, 0 < cComp C := fun C ↦ by
@@ -1158,22 +1162,17 @@ theorem generalizedExtremalNumber_isTree_isOmega_alpha2 {W : Type*} [Fintype W]
     · exact one_pos
   let N_max : ℕ :=
     Finset.univ.sup fun C : ComplComp T H ↦ if hC : IsCase2 T H C then N2 C hC else 1
-  have hAut_pos : 0 < Nat.card (T ≃g T) := by
-    have : Finite (T ≃g T) :=
-      Finite.of_injective RelIso.toEquiv fun _ _ h ↦ by ext x; exact Equiv.congr_fun h x
-    exact Nat.card_pos
-  let cProd : ℝ := (∏ C : ComplComp T H, cComp C) /
-    ((Nat.card (T ≃g T) : ℝ) * (2 * (K : ℝ)) ^ ((alpha2 T ∅ : ℝ) / 2))
-  have hcProd : 0 < cProd := by
-    refine div_pos (Finset.prod_pos fun C _ ↦ hcComp_pos C) (mul_pos (Nat.cast_pos.mpr hAut_pos) ?_)
-    exact Real.rpow_pos_of_pos (by positivity) _
-  refine isBigO_rpow_of_eventually_le hcProd ?_
+  let cOut : ℝ := (∏ C : ComplComp T H, cComp C) /
+    ((2 * (K : ℝ)) ^ ((alpha2 T S : ℝ) / 2))
+  have hcOut : 0 < cOut := div_pos (Finset.prod_pos fun C _ ↦ hcComp_pos C)
+    (Real.rpow_pos_of_pos (by positivity) _)
+  refine ⟨cOut, hcOut, ?_⟩
   filter_upwards [eventually_ge_atTop (max (#H + K * max N_max 1) (2 * (#H + K)))] with n hn
   have hnH : #H + K * max N_max 1 ≤ n := le_trans (le_max_left _ _) hn
   have hn2 : 2 * (#H + K) ≤ n := le_trans (le_max_right _ _) hn
+  have hn1 : 1 ≤ n := by omega
   set n' := (n - #H) / K
-  have hn'_ge : max N_max 1 ≤ n' := (Nat.le_div_iff_mul_le hK).mpr (by
-    rw [Nat.mul_comm]; omega)
+  have hn'_ge : max N_max 1 ≤ n' := (Nat.le_div_iff_mul_le hK).mpr (by rw [Nat.mul_comm]; omega)
   have hn'1 : 1 ≤ n' := le_trans (le_max_right _ _) hn'_ge
   have hn'_big : (n : ℝ) / (2 * (K : ℝ)) ≤ (n' : ℝ) := by
     have hdiv : n' * K + K > n - #H := by
@@ -1219,13 +1218,8 @@ theorem generalizedExtremalNumber_isTree_isOmega_alpha2 {W : Type*} [Fintype W]
       · exact ⟨.inr ⟨0, by omega⟩, by simp [completeBipartiteGraph_adj]⟩
       · exact ⟨.inl 0, by simp [completeBipartiteGraph_adj]⟩
     exact (free_map_iff_of_forall_exists_adj hnoiso G ι).mpr (free_k2t_gluedGraph hT hH ht pin)
-  have hex_ge : (G.labelledCopyCount T : ℝ) ≤
-      (Nat.card (T ≃g T) : ℝ) *
-        (generalizedExtremalNumber n T (completeBipartiteGraph (Fin 2) (Fin t)) : ℝ) := by
-    have h1 := labelledCopyCount_le_labelledCopyCount_map T G ι
-    rw [labelledCopyCount_eq_card_iso_mul_copyCount (G := G.map ι)] at h1
-    have h2 := copyCount_le_generalizedExtremalNumber (H := T) (Fintype.card_fin n) hfree_map
-    exact_mod_cast h1.trans (Nat.mul_le_mul_left _ h2)
+  let x : W → Fin n := fun w ↦ if hw : w ∈ H then ι (.inl ⟨w, hw⟩) else ⟨0, by omega⟩
+  have hx : ∀ w (hw : w ∈ H), x w = ι (.inl ⟨w, hw⟩) := fun w hw ↦ by simp [x, hw]
   have hterm : ∀ C : ComplComp T H,
       cComp C *
           (n' : ℝ) ^ (((max 2 (compCard T H C + 1 - compBridgeCount T H C) : ℕ) : ℝ) / 2) ≤
@@ -1236,11 +1230,10 @@ theorem generalizedExtremalNumber_isTree_isOmega_alpha2 {W : Type*} [Fintype W]
     · simp only [cComp, hC, ↓reduceDIte, one_mul]
       have hmax : max 2 (compCard T H C + 1 - compBridgeCount T H C) = 2 := by
         unfold IsCase2 at hC; omega
-      rw [hmax]
-      norm_num
+      rw [hmax]; norm_num
       exact Nat.cast_le.mpr (card_compExtSet_case1 T H n' t pin hC)
-  have hprod_ge : (∏ C : ComplComp T H, cComp C) * (n' : ℝ) ^ ((alpha2 T ∅ : ℝ) / 2) ≤
-      (G.labelledCopyCount T : ℝ) := by
+  have hprod_ge : (∏ C : ComplComp T H, cComp C) * (n' : ℝ) ^ ((alpha2 T S : ℝ) / 2) ≤
+      (pinnedCopyCount T S (G.map ι) x : ℝ) := by
     have h1 : ∏ C : ComplComp T H,
         (cComp C *
           (n' : ℝ) ^ (((max 2 (compCard T H C + 1 - compBridgeCount T H C) : ℕ) : ℝ) / 2)) ≤
@@ -1250,32 +1243,54 @@ theorem generalizedExtremalNumber_isTree_isOmega_alpha2 {W : Type*} [Fintype W]
     rw [Finset.prod_mul_distrib, ← Real.rpow_sum_of_pos (Nat.cast_pos.mpr hn'1)] at h1
     have hsum_exp : ∑ C : ComplComp T H,
         (((max 2 (compCard T H C + 1 - compBridgeCount T H C) : ℕ) : ℝ) / 2) =
-        (alpha2 T ∅ : ℝ) / 2 := by
+        (alpha2 T S : ℝ) / 2 := by
       simp only [div_eq_mul_inv, ← Finset.sum_mul]
       rw [← Nat.cast_sum, ← score2_eq, hscore]
     rw [hsum_exp] at h1
-    exact h1.trans (by exact_mod_cast prod_compExtSet_le_labelledCopyCount T H n' t pin)
-  have hpow_le : ((n : ℝ) / (2 * (K : ℝ))) ^ ((alpha2 T ∅ : ℝ) / 2) ≤
-      (n' : ℝ) ^ ((alpha2 T ∅ : ℝ) / 2) :=
+    exact h1.trans
+      (by exact_mod_cast prod_compExtSet_le_pinnedCopyCount T H S hSH n' t n pin ι x hx)
+  have hpow_le : ((n : ℝ) / (2 * (K : ℝ))) ^ ((alpha2 T S : ℝ) / 2) ≤
+      (n' : ℝ) ^ ((alpha2 T S : ℝ) / 2) :=
     Real.rpow_le_rpow (by positivity) hn'_big (by positivity)
   rw [Real.div_rpow (Nat.cast_nonneg n) (by positivity)] at hpow_le
-  have hmain : (∏ C : ComplComp T H, cComp C) *
-      ((n : ℝ) ^ ((alpha2 T ∅ : ℝ) / 2) / (2 * (K : ℝ)) ^ ((alpha2 T ∅ : ℝ) / 2)) ≤
+  refine ⟨G.map ι, x, hfree_map, ?_⟩
+  calc cOut * (n : ℝ) ^ ((alpha2 T S : ℝ) / 2)
+      = (∏ C : ComplComp T H, cComp C) *
+          ((n : ℝ) ^ ((alpha2 T S : ℝ) / 2) / (2 * (K : ℝ)) ^ ((alpha2 T S : ℝ) / 2)) := by
+        dsimp only [cOut]; ring
+    _ ≤ (∏ C : ComplComp T H, cComp C) * (n' : ℝ) ^ ((alpha2 T S : ℝ) / 2) :=
+        mul_le_mul_of_nonneg_left hpow_le (Finset.prod_nonneg fun C _ ↦ (hcComp_pos C).le)
+    _ ≤ (pinnedCopyCount T S (G.map ι) x : ℝ) := hprod_ge
+
+/-- **Universal sharp tree lower bound**: for every finite tree `T` and `t ≥ 2`,
+`ex(n, T, K_{2, t}) = Ω(n ^ (alpha2 T ∅ / 2))`. -/
+theorem generalizedExtremalNumber_isTree_isOmega_alpha2 {W : Type*} [Fintype W]
+    (T : SimpleGraph W) (hT : T.IsTree) {t : ℕ} (ht : 2 ≤ t) :
+    (fun n : ℕ ↦ (n : ℝ) ^ ((alpha2 T ∅ : ℝ) / 2)) =O[atTop]
+      (fun n : ℕ ↦
+        (generalizedExtremalNumber n T (completeBipartiteGraph (Fin 2) (Fin t)) : ℝ)) := by
+  obtain ⟨c, hc, hev⟩ := exists_pinnedCopyCount_isOmega_alpha2 T hT ∅ ht
+  have hAut_pos : 0 < Nat.card (T ≃g T) := by
+    have : Finite (T ≃g T) :=
+      Finite.of_injective RelIso.toEquiv fun _ _ h ↦ by ext x; exact Equiv.congr_fun h x
+    exact Nat.card_pos
+  refine isBigO_rpow_of_eventually_le (div_pos hc (Nat.cast_pos.mpr hAut_pos)) ?_
+  filter_upwards [hev] with n ⟨G, x, hfree, hle⟩
+  have hcopy : (pinnedCopyCount T ∅ G x : ℝ) ≤
       (Nat.card (T ≃g T) : ℝ) *
-        (generalizedExtremalNumber n T (completeBipartiteGraph (Fin 2) (Fin t)) : ℝ) :=
-    (mul_le_mul_of_nonneg_left hpow_le
-      (Finset.prod_nonneg fun C _ ↦ (hcComp_pos C).le)).trans (hprod_ge.trans hex_ge)
-  have hApos : (0 : ℝ) < Nat.card (T ≃g T) := Nat.cast_pos.mpr hAut_pos
-  have hKpow : (0 : ℝ) < (2 * (K : ℝ)) ^ ((alpha2 T ∅ : ℝ) / 2) :=
-    Real.rpow_pos_of_pos (by positivity) _
-  dsimp only [cProd]
-  rw [div_mul_eq_mul_div, div_le_iff₀ (mul_pos hApos hKpow)]
-  have hmul : (∏ C : ComplComp T H, cComp C) * (n : ℝ) ^ ((alpha2 T ∅ : ℝ) / 2) ≤
-      (Nat.card (T ≃g T) : ℝ) *
-        (generalizedExtremalNumber n T (completeBipartiteGraph (Fin 2) (Fin t)) : ℝ) *
-        (2 * (K : ℝ)) ^ ((alpha2 T ∅ : ℝ) / 2) :=
-    (div_le_iff₀ hKpow).mp (by rwa [mul_div_assoc])
-  linarith
+        (generalizedExtremalNumber n T (completeBipartiteGraph (Fin 2) (Fin t)) : ℝ) := by
+    rw [pinnedCopyCount_empty, labelledCopyCount_eq_card_iso_mul_copyCount]
+    have hle_nat : Nat.card (T ≃g T) * G.copyCount T ≤
+        Nat.card (T ≃g T) *
+          generalizedExtremalNumber n T (completeBipartiteGraph (Fin 2) (Fin t)) :=
+      Nat.mul_le_mul_left _ (copyCount_le_generalizedExtremalNumber (Fintype.card_fin n) hfree)
+    exact_mod_cast hle_nat
+  have hprod : c * (n : ℝ) ^ ((alpha2 T ∅ : ℝ) / 2) ≤
+      (generalizedExtremalNumber n T (completeBipartiteGraph (Fin 2) (Fin t)) : ℝ) *
+        (Nat.card (T ≃g T) : ℝ) := by
+    linarith [hle, hcopy]
+  rw [div_mul_eq_mul_div]
+  exact (div_le_iff₀ (Nat.cast_pos.mpr hAut_pos)).mpr hprod
 
 end UniversalLowerBound
 

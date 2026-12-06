@@ -66,7 +66,8 @@ Constrained Minimum Criterion (CMC):
   `Papers.arxiv_2107_08529.cmcSolutionByL0_tendstoInProbability`,
   `Papers.arxiv_2107_08529.cmc_consistency_and_asymptotic_trueModel_prob_bySize`,
   `Papers.arxiv_2107_08529.cmc_consistency_and_asymptotic_trueModel_prob_byL0`
-* `Papers.arxiv_2107_08529.asymptotics_gaussian_two_predictor_witness`
+* `Papers.arxiv_2107_08529.asymptotics_gaussian_two_predictor_witness`,
+  `Papers.arxiv_2107_08529.asymptotics_gaussian_two_predictor_byL0_witness`
 
 ## Source correspondence
 
@@ -85,7 +86,7 @@ From `main.tex` (`arXiv:2107.08529v1`, Section 2):
   `cmc_consistency_and_asymptotic_trueModel_prob_byL0`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set TauCeti.Probability
 open scoped ENNReal NNReal Topology
@@ -98,7 +99,7 @@ section ParamEuclidNorm
 
 /-- Euclidean $\ell_2$ norm $\|\beta\|_2 = \left(\sum_{k=0}^p \beta_k^2\right)^{1/2}$ on the
 parameter space `Fin (p + 1) → ℝ`, realized via `EuclideanSpace ℝ (Fin (p + 1))`. -/
-noncomputable def paramEuclidNorm {p : ℕ} (β : Fin (p + 1) → ℝ) : ℝ :=
+@[expose] noncomputable def paramEuclidNorm {p : ℕ} (β : Fin (p + 1) → ℝ) : ℝ :=
   ‖(WithLp.toLp 2 β : EuclideanSpace ℝ (Fin (p + 1)))‖
 
 lemma paramEuclidNorm_def {p : ℕ} (β : Fin (p + 1) → ℝ) :
@@ -154,7 +155,7 @@ section Assumptions
 
 /-- Assumption (Eq. (5)): consistency of the full-model maximum likelihood estimator
 $\hat{\beta} \xrightarrow{p} \beta^t$ along `l` in Euclidean $\ell_2$ norm. -/
-def FullMLEConsistent {ι : Type*} {Ω : ι → Type*} [∀ i, MeasurableSpace (Ω i)]
+@[expose] def FullMLEConsistent {ι : Type*} {Ω : ι → Type*} [∀ i, MeasurableSpace (Ω i)]
     (P : (i : ι) → Measure (Ω i)) (l : Filter ι) {p : ℕ}
     (fullMLE : (i : ι) → Ω i → Fin (p + 1) → ℝ) (βTrue : Fin (p + 1) → ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε →
@@ -168,7 +169,7 @@ lemma fullMLEConsistent_def {ι : Type*} {Ω : ι → Type*} [∀ i, MeasurableS
         Tendsto (fun i ↦ (P i).real {ω | ε ≤ paramEuclidNorm (fullMLE i ω - βTrue)}) l (𝓝 0) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 lemma fullMLEConsistent_iff {ι : Type*} {Ω : ι → Type*} [∀ i, MeasurableSpace (Ω i)]
     (P : (i : ι) → Measure (Ω i)) (l : Filter ι) {p : ℕ}
     (fullMLE : (i : ι) → Ω i → Fin (p + 1) → ℝ) (βTrue : Fin (p + 1) → ℝ) :
@@ -186,7 +187,7 @@ variable {ι Ω' : Type*} {Ω : ι → Type*} [∀ i, MeasurableSpace (Ω i)]
 /-- Assumption (Eq. (6)): the null log-likelihood ratio statistic
 $\lambda(\beta^t) = -2\{l(\beta^t) - l(\hat{\beta})\}$ converges in distribution along `l` to a
 random variable `W` with law $\chi^2_{p+1}$. -/
-def LogLikRatioTendstoChiSquared (l : Filter ι) {p : ℕ}
+@[expose] def LogLikRatioTendstoChiSquared (l : Filter ι) {p : ℕ}
     (logLik : (i : ι) → Ω i → (Fin (p + 1) → ℝ) → ℝ)
     (fullMLE : (i : ι) → Ω i → Fin (p + 1) → ℝ)
     (βTrue : Fin (p + 1) → ℝ) (W : Ω' → ℝ) : Prop :=
@@ -203,7 +204,7 @@ lemma logLikRatioTendstoChiSquared_def (l : Filter ι) {p : ℕ}
         (fun i ω ↦ regLogLikelihoodRatio (logLik i ω) (fullMLE i ω) βTrue) l W P P' ∧
         HasLaw W (chiSquaredMeasure (p + 1 : ℕ)) P') := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma logLikRatioTendstoChiSquared_iff (l : Filter ι) {p : ℕ}
     (logLik : (i : ι) → Ω i → (Fin (p + 1) → ℝ) → ℝ)
     (fullMLE : (i : ι) → Ω i → Fin (p + 1) → ℝ)
@@ -218,7 +219,7 @@ end LogLikRatioAssumption
 /-- Assumption (Eq. (8)): the level-`α` confidence region $\mathcal{C}_\alpha$ shrinks to
 $\hat{\beta}$ in probability, i.e. $\sup_{\beta \in \mathcal{C}_\alpha} \|\beta - \hat{\beta}\|_2
 = o_p(1)$ along `l`. -/
-def ConfidenceRegionShrinks {ι : Type*} {Ω : ι → Type*} [∀ i, MeasurableSpace (Ω i)]
+@[expose] def ConfidenceRegionShrinks {ι : Type*} {Ω : ι → Type*} [∀ i, MeasurableSpace (Ω i)]
     (P : (i : ι) → Measure (Ω i)) (l : Filter ι) {p : ℕ} (α : ℝ)
     (logLik : (i : ι) → Ω i → (Fin (p + 1) → ℝ) → ℝ)
     (fullMLE : (i : ι) → Ω i → Fin (p + 1) → ℝ) : Prop :=
@@ -237,7 +238,7 @@ lemma confidenceRegionShrinks_def {ι : Type*} {Ω : ι → Type*} [∀ i, Measu
           ∃ β ∈ cmcConfidenceRegion p α (logLik i ω) (fullMLE i ω),
             ε ≤ paramEuclidNorm (β - fullMLE i ω)}) l (𝓝 0) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma confidenceRegionShrinks_iff {ι : Type*} {Ω : ι → Type*} [∀ i, MeasurableSpace (Ω i)]
     (P : (i : ι) → Measure (Ω i)) (l : Filter ι) {p : ℕ} (α : ℝ)
     (logLik : (i : ι) → Ω i → (Fin (p + 1) → ℝ) → ℝ)
@@ -626,10 +627,10 @@ theorem cmc_consistency_and_asymptotic_trueModel_prob_bySize {ι Ω' : Type*} {�
       fun i ↦ (measureReal_mono (Set.subset_univ _)).trans_eq (by simp))
     hev_b')
 
-/-- **$L_0$-norm CMC consistency and asymptotic true-model selection bound**: under full-MLE
-consistency, asymptotic $\chi^2_{p+1}$ null distribution of $\lambda(\beta^t)$, and
-confidence-region shrinkage along a nontrivial filter `l` together with non-vanishing
-unconstrained submodel MLE coordinates, both `cmcSolutionByL0` and `cmcSelectByL0` satisfy
+/-- **Theorem 2.1 ($L_0$-norm CMC consistency and asymptotic true-model selection bound)**: under
+full-MLE consistency, asymptotic $\chi^2_{p+1}$ null distribution of $\lambda(\beta^t)$, and
+confidence-region shrinkage along a nontrivial filter `l` together with almost-sure non-vanishing
+of plausible submodel MLE coordinates, both `cmcSolutionByL0` and `cmcSelectByL0` satisfy
 consistency and the asymptotic true-model lower bound. -/
 theorem cmc_consistency_and_asymptotic_trueModel_prob_byL0 {ι Ω' : Type*} {Ω : ι → Type*}
     [∀ i, MeasurableSpace (Ω i)] {P : (i : ι) → Measure (Ω i)}
@@ -644,8 +645,9 @@ theorem cmc_consistency_and_asymptotic_trueModel_prob_byL0 {ι Ω' : Type*} {Ω 
       logLik i ω (augmentSubmodelVec Finset.univ (subMLE i ω Finset.univ)))
     (hTrueSubMLE : ∀ i ω, logLik i ω βTrue ≤
       logLik i ω (augmentSubmodelVec (trueModel βTrue) (subMLE i ω (trueModel βTrue))))
-    (hnz : ∀ i ω, ∀ M ∈ plausibleModels α (logLik i ω) (fullMLE i ω) (subMLE i ω),
-      ∀ k : SubmodelIndex M, subMLE i ω M k ≠ 0)
+    (hnz : ∀ i, ∀ᵐ ω ∂(P i),
+      ∀ M ∈ plausibleModels α (logLik i ω) (fullMLE i ω) (subMLE i ω),
+        ∀ k : SubmodelIndex M, subMLE i ω M k ≠ 0)
     (hA1 : FullMLEConsistent P l fullMLE βTrue)
     (hA2 : LogLikRatioTendstoChiSquared P P' l logLik fullMLE βTrue W)
     (hA3 : ConfidenceRegionShrinks P l α logLik fullMLE) :
@@ -661,10 +663,12 @@ theorem cmc_consistency_and_asymptotic_trueModel_prob_byL0 {ι Ω' : Type*} {Ω 
   have hMain := cmc_consistency_and_asymptotic_trueModel_prob_bySize hα₀ hα₁
     hfull hTrueSubMLE hA1 hA2 hA3
   have hcongr (i : ι) :
-      {ω | cmcSelectByL0 α (logLik i ω) (fullMLE i ω) (subMLE i ω) = trueModel βTrue} =
-      {ω | cmcSelectBySize α (logLik i ω) (fullMLE i ω) (subMLE i ω) = trueModel βTrue} := by
-    ext ω
-    simp [cmcSelectByL0_eq_cmcSelectBySize _ _ _ _ (hnz i ω)]
+      (P i).real {ω | cmcSelectByL0 α (logLik i ω) (fullMLE i ω) (subMLE i ω) = trueModel βTrue} =
+        (P i).real {ω |
+          cmcSelectBySize α (logLik i ω) (fullMLE i ω) (subMLE i ω) = trueModel βTrue} := by
+    refine measureReal_congr ?_
+    filter_upwards [hnz i] with ω hω
+    simp [cmcSelectByL0_eq_cmcSelectBySize _ _ _ _ hω]
   refine ⟨cmcSolutionByL0_tendstoInProbability hα₀ hα₁ hfull hA1 hA3, ?_, ?_⟩
   · intro ε hε
     simpa only [hcongr] using hMain.2.1 ε hε
@@ -871,6 +875,67 @@ theorem asymptotics_gaussian_two_predictor_witness {α : ℝ} (hα₀ : 0 < α) 
   have hMain := cmc_consistency_and_asymptotic_trueModel_prob_bySize hα₀ hα₁
     hfull hTrueSub hA1 hA2 hA3
   exact ⟨inferInstance, htrue, hfull, hTrueSub, hA1, hA2, hA3, hMain.1, hMain.2.2⟩
+
+/-- **Joint intended-domain non-vacuity witness for the $L_0$-norm asymptotic CMC theorem**: on the
+same two-predictor Gaussian sequence as `asymptotics_gaussian_two_predictor_witness`, every
+submodel MLE coordinate is almost surely nonzero (`hnz`), instantiating all hypotheses of
+`cmc_consistency_and_asymptotic_trueModel_prob_byL0`. -/
+theorem asymptotics_gaussian_two_predictor_byL0_witness {α : ℝ} (hα₀ : 0 < α) (hα₁ : α < 1) :
+    let Ω : ℕ → Type := fun _ ↦ Fin 3 → ℝ
+    let P : (n : ℕ) → Measure (Ω n) :=
+      fun _ ↦ Measure.pi fun _ : Fin 3 ↦ gaussianReal (0 : ℝ) 1
+    let βTrue : Fin 3 → ℝ := ![1, 2, 0]
+    let fullMLE : (n : ℕ) → Ω n → Fin 3 → ℝ :=
+      fun n ω k ↦ βTrue k + ω k / √((n : ℝ) + 1)
+    let logLik : (n : ℕ) → Ω n → (Fin 3 → ℝ) → ℝ :=
+      fun n ω β ↦ -(1 / 2) * ∑ k : Fin 3, ((n : ℝ) + 1) * (β k - fullMLE n ω k) ^ 2
+    let subMLE : (n : ℕ) → Ω n → (M : Finset (Fin 2)) → SubmodelIndex M → ℝ :=
+      fun n ω M ↦ restrictSubmodelVec M (fullMLE n ω)
+    let _ : IsProbabilityMeasure (chiSquaredMeasure (2 + 1 : ℕ)) :=
+      isProbabilityMeasure_chiSquaredMeasure (Nat.cast_nonneg 3)
+    Nontrivial ℝ ∧
+      trueModel βTrue = ({0} : Finset (Fin 2)) ∧
+      (∀ n, ∀ᵐ ω ∂(P n),
+        ∀ M ∈ plausibleModels α (logLik n ω) (fullMLE n ω) (subMLE n ω),
+          ∀ k : SubmodelIndex M, subMLE n ω M k ≠ 0) ∧
+      (∀ ε : ℝ, 0 < ε →
+        Tendsto (fun n ↦ (P n).real {ω |
+          ε ≤ paramEuclidNorm
+            (cmcSolutionByL0 α (logLik n ω) (fullMLE n ω) (subMLE n ω) - βTrue)})
+          atTop (𝓝 0)) ∧
+      1 - α ≤ Filter.liminf (fun n ↦ (P n).real {ω |
+        cmcSelectByL0 α (logLik n ω) (fullMLE n ω) (subMLE n ω) = trueModel βTrue}) atTop := by
+  intro Ω P βTrue fullMLE logLik subMLE _
+  obtain ⟨_, htrue, hfull, hTrueSub, hA1, hA2, hA3, _, _⟩ :=
+    asymptotics_gaussian_two_predictor_witness hα₀ hα₁
+  have hnz : ∀ n, ∀ᵐ ω ∂(P n),
+      ∀ M ∈ plausibleModels α (logLik n ω) (fullMLE n ω) (subMLE n ω),
+        ∀ k : SubmodelIndex M, subMLE n ω M k ≠ 0 := by
+    intro n
+    have hcoord : ∀ k : Fin 3, ∀ᵐ ω ∂(P n), fullMLE n ω k ≠ 0 := by
+      intro k
+      let c : ℝ := -βTrue k * √((n : ℝ) + 1)
+      have hpos : (0 : ℝ) < √((n : ℝ) + 1) := Real.sqrt_pos.mpr (by positivity)
+      have heq_set : {ω : Fin 3 → ℝ | fullMLE n ω k = 0} = (fun ω : Fin 3 → ℝ ↦ ω k) ⁻¹' {c} := by
+        ext ω
+        simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_singleton_iff, fullMLE, c]
+        constructor
+        · intro h
+          have h' : ω k / √((n : ℝ) + 1) = -βTrue k := eq_neg_of_add_eq_zero_right h
+          exact (div_eq_iff hpos.ne').mp h'
+        · intro h
+          rw [h, neg_mul, neg_div, mul_div_cancel_right₀ _ hpos.ne', add_neg_cancel]
+      have hmeas : (P n) {ω : Fin 3 → ℝ | fullMLE n ω k = 0} = 0 := by
+        rw [heq_set, ← Measure.map_apply (measurable_pi_apply k) (measurableSet_singleton c),
+          (measurePreserving_eval (fun _ : Fin 3 ↦ gaussianReal (0 : ℝ) 1) k).map_eq,
+          gaussianReal_apply_eq_integral 0 one_ne_zero {c}]
+        simp
+      exact ae_iff.mpr (by simpa [Classical.not_not] using hmeas)
+    filter_upwards [ae_all_iff.mpr hcoord] with ω hω M _ k
+    exact hω k.1
+  have hMain := cmc_consistency_and_asymptotic_trueModel_prob_byL0 hα₀ hα₁
+    hfull hTrueSub hnz hA1 hA2 hA3
+  exact ⟨inferInstance, htrue, hnz, hMain.1, hMain.2.2⟩
 
 end NonVacuityWitness
 

@@ -52,26 +52,26 @@ Source Inversion applied to an Acoustic Transmission Inverse Problem* (`arXiv:21
 ## Source correspondence
 
 `paper.ltx`:
-- `\label{eqn:mod}` (lines 194–197): `forwardOp`, `coeFn_forwardOp`.
-- `\label{eqn:mapprop}` (lines 218–222): `opNorm_forwardOp_eq`.
-- `\label{eqn:probstat0}` (lines 243–250): `IsInverseProblemSolution`.
-- `\label{eqn:redms}`, `\label{eqn:probstat1}` (lines 252–262): `relError`,
+- eq. (3) (lines 194–197): `forwardOp`, `coeFn_forwardOp`.
+- eq. (4) (lines 218–222): `opNorm_forwardOp_eq`.
+- eq. (5) (lines 243–250): `IsInverseProblemSolution`.
+- eqs. (6), (7) (lines 252–262): `relError`,
   `isInverseProblemSolution_iff_relError_le`.
-- `\label{thm:fullrec}`, `\label{eqn:fullrec}` (lines 295–305): `FullRecordCondition`,
+- Proposition 1, eq. (9) (lines 295–305): `FullRecordCondition`,
   `norm_restrictedForwardOp_eq_of_fullRecordCondition`,
   `coercive_norm_restrictedForwardOp_of_fullRecordCondition`,
   `coercive_restrictedForwardOp_of_fullRecordCondition`,
   `injective_restrictedForwardOp_of_fullRecordCondition`.
-- `\label{eqn:zeroinc}` (lines 307–313, corrected):
+- eq. (10) (lines 307–313, corrected):
   `Icc_neg_lamMax_subset_shift_of_fullRecordCondition`.
-- `\label{eqn:ortho}` (lines 344–347): `inner_forwardOp_eq_zero_of_disjoint`.
-- `\label{eqn:annmult}` (lines 385–388): `multOp`, `coeFn_multOp`.
-- `\label{eqn:edef}`, `\label{eqn:redexp}`
+- eq. (12) (lines 344–347): `inner_forwardOp_eq_zero_of_disjoint`.
+- eq. (14) (lines 385–388): `multOp`, `coeFn_multOp`.
+- eqs. (15), (18)
   (lines 393–409): `relError`, `extPenalty`, `extObj`, `vpmObj`.
-- `\label{eqn:tran}`, `\label{eqn:unit}` (lines 422–441): `forwardAdjointOp`,
+- eqs. (20), (21) (lines 422–441): `forwardAdjointOp`,
   `coeFn_forwardAdjointOp`, `forwardAdjointOp_eq_adjoint`, `forwardAdjointOp_comp_forwardOp`,
   `coeFn_forwardAdjointOp_comp_forwardOp`.
-- `\label{eqn:ann}`, `\label{eqn:taudef}` (lines 699–709): `rampFun`, `rampLInfty`, `tauCutoff`,
+- eqs. (36), (37) (lines 699–709): `rampFun`, `rampLInfty`, `tauCutoff`,
   `Icc_shift_subset_neg_tauCutoff_tauCutoff`, `rampFun_eq_abs_of_abs_le`.
 - Interval-cutoff commutation (lines 1147–1150): `forwardOp_intervalCutoffL`.
 
@@ -722,7 +722,7 @@ theorem fullRecordCondition_iff_le {tMin tMax r mMin mMax lamMax : ℝ}
       tMin ≤ mMin * r - lamMax ∧ mMax * r + lamMax ≤ tMax :=
   Set.Icc_subset_Icc_iff h
 
-/-- Corrected interval inclusion `\label{eqn:zeroinc}`: under the full-record condition with
+/-- Corrected interval inclusion (eq. (10)): under the full-record condition with
 `0 ≤ r` and `m ∈ [mMin, mMax]`, `[-λ_max, λ_max] ⊆ [tMin - mr, tMax - mr]`. -/
 theorem Icc_neg_lamMax_subset_shift_of_fullRecordCondition
     {tMin tMax r mMin mMax lamMax m : ℝ}
@@ -995,7 +995,7 @@ theorem isInverseProblemSolution_iff_relError_le
     constructor <;> intro h <;> linarith
   exact (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hε hd_pos.le)).symm.trans h1.symm
 
-/-- Ramp cutoff parameter `τ` from `\label{eqn:taudef}`. -/
+/-- Ramp cutoff parameter `τ` from eq. (37). -/
 def tauCutoff (tMin tMax r mMin mMax : ℝ) : ℝ :=
   max (max |tMin - mMin * r| |tMin - mMax * r|) (max |tMax - mMin * r| |tMax - mMax * r|)
 

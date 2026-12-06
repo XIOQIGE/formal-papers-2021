@@ -43,15 +43,17 @@ mass (PDM) coordinate transformation mapping mixed-type Liénard equations to th
 ## Main declarations
 
 - `dhoPlusSol_eq_dhoUnifiedSol`, `dhoMinusSol_eq_dhoUnifiedSol`:
-  parameter absorption of `dhoPlusSol` and `dhoMinusSol` into `dhoUnifiedSol` (eqs. 31–33).
+  parameter absorption of `dhoPlusSol` and `dhoMinusSol` into `dhoUnifiedSol` (eqs. 32–34).
 - `dhoUnifiedSolComplex_im_eq_zero`:
   real-valuedness of `dhoUnifiedSolComplex` for all real parameters and times.
 - `dhoUnifiedSol_underdamped`, `dhoUnifiedSol_critical`, `dhoUnifiedSol_overdamped`:
   explicit real closed-form formulas across `η < 1`, `η = 1`, and `η ≥ 1`.
 - `dhoUnifiedSol_solves_dhoSigned`, `dhoUnifiedSol_solves_dhoPlus`:
-  verification that `dhoUnifiedSol` solves the damped/anti-damped DHO equations (eqs. 31, 35).
-- `dhoUnifiedSol_initial_values`:
-  matching arbitrary initial position and velocity `(u₀, v₀)` at `t = 0`.
+  verification that `dhoUnifiedSol` solves the damped/anti-damped DHO equations (eqs. 19, 35).
+- `dhoUnifiedSol_initial_values`, `dhoUnifiedSol_critical_deriv_eq`,
+  `erratum_dhoUnifiedSol_critical_initial_values_counterexample`:
+  matching arbitrary initial position and velocity `(u₀, v₀)` at `t = 0` away from `η = ±1`,
+  and critical-damping boundary obstruction at `η = ±1`.
 - `hasDerivAt_pdmCoordMap`, `deriv_pdmCoordMap`, `gmeeResidual_pdmCoordMap`,
   `gmeeResidual_pdmCoordMap_eq_zero`:
   derivative of the PDM coordinate transformation `q(t) = √(Q(x(t))) x(t)` and reduction of the
@@ -72,7 +74,7 @@ open scoped ComplexOrder
 
 /-! ### Parameter Absorption into the Unified DHO General Solution -/
 
-/-- Parameter absorption for the first DHO branch (`GMEE2` linearization, eqs. 31–33):
+/-- Parameter absorption for the first DHO branch (`GMEE2` linearization, eqs. 25, 32–34):
 setting `A' = 2 A` and `B' = -A / (ω η)` identifies `dhoPlusSol A ω η` with
 `dhoUnifiedSol 1 (2 * A) (-(A / (ω * η))) ω η`. -/
 theorem dhoPlusSol_eq_dhoUnifiedSol {ω η : ℝ} (hω : ω ≠ 0) (hη : η ≠ 0) (A t : ℝ) :
@@ -86,7 +88,7 @@ theorem dhoPlusSol_eq_dhoUnifiedSol {ω η : ℝ} (hω : ω ≠ 0) (hη : η ≠
   field_simp [hωc, hηc]
   ring
 
-/-- Parameter absorption for the second DHO branch (`MEE1` linearization, eqs. 31–33):
+/-- Parameter absorption for the second DHO branch (`MEE1` linearization, eqs. 31–34):
 setting `A' = A / α` and `B' = B / α` identifies `dhoMinusSol α A B ω η` with
 `dhoUnifiedSol 1 (A / α) (B / α) ω η`. -/
 theorem dhoMinusSol_eq_dhoUnifiedSol {α : ℝ} (hα : α ≠ 0) (A B ω η t : ℝ) :
@@ -246,6 +248,7 @@ private noncomputable def dhoUnifiedSolComplexSecondDeriv (s A B ω η : ℝ) (t
 
 private lemma hasDerivAt_dhoUnifiedSolComplex (s A B ω η t : ℝ) :
     HasDerivAt (dhoUnifiedSolComplex s A B ω η) (dhoUnifiedSolComplexDeriv s A B ω η t) t := by
+  rw [dhoUnifiedSolComplex_def]
   set β := dhoCharRoot ω η
   set γ := -(s : ℂ) * (ω : ℂ) * (η : ℂ)
   have ht : HasDerivAt (fun r : ℝ ↦ (r : ℂ)) 1 t := by
@@ -349,7 +352,7 @@ theorem dhoUnifiedSol_solves_dhoSigned {s : ℝ} (hs : s ^ 2 = 1) (A B ω η t :
   rw [hzero, Complex.zero_re]
 
 /-- Specialization of `dhoUnifiedSol_solves_dhoSigned` to `s = 1`, verifying that
-`dhoUnifiedSol 1 A B ω η` solves `U''(t) + 2 ω η U'(t) + ω^2 U(t) = 0` (`DHO-eq`, eq. 31). -/
+`dhoUnifiedSol 1 A B ω η` solves `U''(t) + 2 ω η U'(t) + ω^2 U(t) = 0` (`DHO-eq`, eq. 19). -/
 theorem dhoUnifiedSol_solves_dhoPlus (A B ω η t : ℝ) :
     dhoPlusResidual (ω * η) ω (dhoUnifiedSol 1 A B ω η) t = 0 := by
   have h := dhoUnifiedSol_solves_dhoSigned (s := 1) (by norm_num) A B ω η t
@@ -391,6 +394,37 @@ theorem dhoUnifiedSol_initial_values (s : ℝ) {ω η : ℝ} (hω : ω ≠ 0) (h
     field_simp [hdenom]
     ring
 
+/-- At the critical-damping boundary `η ^ 2 = 1`, `dhoCharRoot ω η = 0`, so `dhoUnifiedSol`
+satisfies `U'(0) = -s ω η U(0)` independently of `B`. Consequently, the `B β sinh(β t)` mode
+vanishes identically and `(U(0), U'(0))` cannot be prescribed arbitrarily without a secular term
+`t exp(-s ω η t)`. -/
+theorem dhoUnifiedSol_critical_deriv_eq (s A B ω : ℝ) {η : ℝ} (hη : η ^ 2 = 1) :
+    deriv (dhoUnifiedSol s A B ω η) 0 = -s * ω * η * dhoUnifiedSol s A B ω η 0 := by
+  have hβ2 : dhoCharRoot ω η ^ 2 = 0 := by
+    rw [dhoCharRoot_sq]
+    have hηC : (η : ℂ) ^ 2 - 1 = 0 := by
+      have : ((η ^ 2 - 1 : ℝ) : ℂ) = 0 := by simp [hη]
+      simpa using this
+    rw [hηC, mul_zero]
+  rw [deriv_dhoUnifiedSol_eq]
+  simp only [dhoUnifiedSolComplexDeriv, Complex.ofReal_zero, mul_zero, Complex.cosh_zero,
+    Complex.sinh_zero, Complex.exp_zero, mul_one, add_zero, hβ2, mul_zero]
+  simp only [dhoUnifiedSol_apply, dhoUnifiedSolComplex_apply, Complex.ofReal_zero, mul_zero,
+    Complex.cosh_zero, Complex.sinh_zero, Complex.exp_zero, mul_one, add_zero,
+    Complex.mul_re, Complex.neg_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+  ring
+
+/-- Counterexample to the overbroad critical-damping initial-value claim at `GMEE-PDM.tex:408`
+for eqs. (32) and (36): at `s = 1, ω = 1, η = 1`, no choice of `(A, B)` in `dhoUnifiedSol`
+matches `U(0) = 0` and `U'(0) = 1`. -/
+theorem erratum_dhoUnifiedSol_critical_initial_values_counterexample :
+    ∃ s ω η u₀ v₀ : ℝ, s ^ 2 = 1 ∧ 0 < ω ∧ 0 < η ∧
+      ∀ A B : ℝ, ¬(dhoUnifiedSol s A B ω η 0 = u₀ ∧ deriv (dhoUnifiedSol s A B ω η) 0 = v₀) := by
+  refine ⟨1, 1, 1, 0, 1, by norm_num, by norm_num, by norm_num, fun A B ⟨h0, h1⟩ ↦ ?_⟩
+  have hrel := dhoUnifiedSol_critical_deriv_eq 1 A B 1 (η := 1) (by norm_num)
+  rw [h0, h1] at hrel
+  norm_num at hrel
+
 /-! ### Position-Dependent Mass (PDM) Coordinate Transformation -/
 
 /-- Derivative of the position-dependent mass coordinate transformation
@@ -399,6 +433,7 @@ theorem hasDerivAt_pdmCoordMap {Q x : ℝ → ℝ} {t : ℝ} (hQpos : 0 < Q (x t
     (hQ : DifferentiableAt ℝ Q (x t)) (hx : DifferentiableAt ℝ x t) :
     HasDerivAt (pdmCoordMap Q x)
       ((Real.sqrt (Q (x t)) + deriv Q (x t) * x t / (2 * Real.sqrt (Q (x t)))) * deriv x t) t := by
+  rw [pdmCoordMap_def]
   have hQx : HasDerivAt (fun s ↦ Q (x s)) (deriv Q (x t) * deriv x t) t :=
     hQ.hasDerivAt.comp t hx.hasDerivAt
   have hsqrt : HasDerivAt (fun s ↦ Real.sqrt (Q (x s)))

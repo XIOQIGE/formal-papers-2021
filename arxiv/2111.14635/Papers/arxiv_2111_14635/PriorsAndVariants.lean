@@ -96,7 +96,7 @@ Formalization of Sections 8, 9, and 10 of V. I. Yukalov, *A Resolution of St. Pe
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 open scoped BigOperators NNReal ENNReal
@@ -165,7 +165,7 @@ private lemma strict_max_on_Ici_of_deriv_sign {w w' : ℝ → ℝ} {a x_opt : �
 noncomputable def priorPosteriorWeight (φ : ℝ → ℝ) (β x : ℝ) : ℝ := φ x * Real.exp (β * x)
 
 lemma priorPosteriorWeight_def (φ : ℝ → ℝ) (β x : ℝ) :
-    priorPosteriorWeight φ β x = φ x * Real.exp (β * x) := rfl
+    priorPosteriorWeight φ β x = φ x * Real.exp (β * x) := by rfl
 
 lemma priorPosteriorWeight_pos {φ : ℝ → ℝ} {β x : ℝ} (hφ : 0 < φ x) :
     0 < priorPosteriorWeight φ β x := mul_pos hφ (Real.exp_pos _)
@@ -182,7 +182,7 @@ noncomputable def priorTrialPMF (φ : ℝ → ℝ) (U : ℕ → ℝ) (hφ : ∀ 
 @[simp, grind =]
 lemma priorTrialPMF_apply (φ : ℝ → ℝ) (U : ℕ → ℝ) (hφ : ∀ n, 0 < φ (U n))
     (hsum : Summable (fun n ↦ φ (U n))) (n : ℕ) :
-    priorTrialPMF φ U hφ hsum n = ENNReal.ofReal (φ (U n) / ∑' k, φ (U k)) := rfl
+    priorTrialPMF φ U hφ hsum n = ENNReal.ofReal (φ (U n) / ∑' k, φ (U k)) := by rfl
 
 /-- Monotonicity of the trial prior probability in utility whenever `φ` is strictly increasing on
 a set containing the utilities. -/
@@ -210,7 +210,7 @@ lemma priorPosteriorPMF_apply (φ : ℝ → ℝ) (U : ℕ → ℝ) (β : ℝ) (h
     (hsum : Summable (fun n ↦ priorPosteriorWeight φ β (U n))) (n : ℕ) :
     priorPosteriorPMF φ U β hφ hsum n =
       ENNReal.ofReal
-        (priorPosteriorWeight φ β (U n) / ∑' k, priorPosteriorWeight φ β (U k)) := rfl
+        (priorPosteriorWeight φ β (U n) / ∑' k, priorPosteriorWeight φ β (U k)) := by rfl
 
 /-- First derivative of `priorPosteriorWeight φ β` at `x`. -/
 theorem hasDerivAt_priorPosteriorWeight {φ : ℝ → ℝ} {β φ' x : ℝ} (hφ : HasDerivAt φ φ' x) :
@@ -380,7 +380,7 @@ theorem powerPriorWeight_le_max {α β x : ℝ} (hα : 0 < α) (hβ : β < 0) (h
 def logPriorOptEquation (β x : ℝ) : Prop := (1 + x) * Real.log (1 + x) = 1 / |β|
 
 lemma logPriorOptEquation_def (β x : ℝ) :
-    logPriorOptEquation β x ↔ (1 + x) * Real.log (1 + x) = 1 / |β| := Iff.rfl
+    logPriorOptEquation β x ↔ (1 + x) * Real.log (1 + x) = 1 / |β| := by rfl
 
 /-- Strict monotonicity of `x ↦ (1 + x) * log (1 + x)` on `[0, ∞)`. -/
 theorem strictMonoOn_one_add_mul_log :
@@ -504,7 +504,7 @@ theorem strict_max_logPriorWeight_scaled {U₀ β x_opt U : ℝ} (hU₀ : 0 < U�
 noncomputable def logitPosteriorWeight (V : ℝ → ℝ) (β x : ℝ) : ℝ := Real.exp (V x + β * x)
 
 lemma logitPosteriorWeight_def (V : ℝ → ℝ) (β x : ℝ) :
-    logitPosteriorWeight V β x = Real.exp (V x + β * x) := rfl
+    logitPosteriorWeight V β x = Real.exp (V x + β * x) := by rfl
 
 lemma logitPosteriorWeight_pos (V : ℝ → ℝ) (β x : ℝ) : 0 < logitPosteriorWeight V β x :=
   Real.exp_pos _
@@ -522,7 +522,7 @@ noncomputable def logitPosteriorPMF (V : ℝ → ℝ) (U : ℕ → ℝ) (β : �
 lemma logitPosteriorPMF_apply (V : ℝ → ℝ) (U : ℕ → ℝ) (β : ℝ)
     (hsum : Summable (fun n ↦ logitPosteriorWeight V β (U n))) (n : ℕ) :
     logitPosteriorPMF V U β hsum n =
-      ENNReal.ofReal (logitPosteriorWeight V β (U n) / ∑' k, logitPosteriorWeight V β (U k)) :=
+      ENNReal.ofReal (logitPosteriorWeight V β (U n) / ∑' k, logitPosteriorWeight V β (U k)) := by
   rfl
 
 /-- First derivative of `logitPosteriorWeight V β` at `x`. -/
@@ -577,7 +577,7 @@ theorem logitPosteriorWeight_strict_max_of_strictConcave {V : ℝ → ℝ} {s : 
 /-- Optimal point `(b * γ / |β|) ^ (1 / (1 - γ))` for `V(x) = b * x ^ γ + c`. -/
 noncomputable def powerLogitOpt (b γ β : ℝ) : ℝ := (b * γ / |β|) ^ (1 / (1 - γ))
 
-lemma powerLogitOpt_def (b γ β : ℝ) : powerLogitOpt b γ β = (b * γ / |β|) ^ (1 / (1 - γ)) := rfl
+lemma powerLogitOpt_def (b γ β : ℝ) : powerLogitOpt b γ β = (b * γ / |β|) ^ (1 / (1 - γ)) := by rfl
 
 lemma powerLogitOpt_pos {b γ β : ℝ} (hb : 0 < b) (hγ0 : 0 < γ) (hβ : β < 0) :
     0 < powerLogitOpt b γ β :=
@@ -663,7 +663,7 @@ theorem powerLogitWeight_le_max {b γ c β x : ℝ} (hb : 0 < b) (hγ0 : 0 < γ)
 /-- Average per-game expected monetary value `U_N = 1 + log₂ N` for `N` repeated games. -/
 noncomputable def repeatedMeanValue (N : ℕ) : ℝ := 1 + Real.logb 2 (N : ℝ)
 
-lemma repeatedMeanValue_def (N : ℕ) : repeatedMeanValue N = 1 + Real.logb 2 (N : ℝ) := rfl
+lemma repeatedMeanValue_def (N : ℕ) : repeatedMeanValue N = 1 + Real.logb 2 (N : ℝ) := by rfl
 
 /-- On dyadic run counts `N = 2 ^ k`, the average per-game value simplifies to `k + 1`. -/
 @[simp]
@@ -691,7 +691,7 @@ noncomputable def dyadicRepeatedWeight (β : ℝ) (k : ℕ) : ℝ :=
   ((k : ℝ) + 1) * Real.exp (β * ((k : ℝ) + 1))
 
 lemma dyadicRepeatedWeight_def (β : ℝ) (k : ℕ) :
-    dyadicRepeatedWeight β k = ((k : ℝ) + 1) * Real.exp (β * ((k : ℝ) + 1)) := rfl
+    dyadicRepeatedWeight β k = ((k : ℝ) + 1) * Real.exp (β * ((k : ℝ) + 1)) := by rfl
 
 lemma dyadicRepeatedWeight_eq (β : ℝ) (k : ℕ) :
     dyadicRepeatedWeight β k =
@@ -722,7 +722,7 @@ noncomputable def dyadicRepeatedPMF {β : ℝ} (hβ : β < 0) : PMF ℕ :=
 @[simp, grind =]
 lemma dyadicRepeatedPMF_apply {β : ℝ} (hβ : β < 0) (k : ℕ) :
     dyadicRepeatedPMF hβ k =
-      ENNReal.ofReal (dyadicRepeatedWeight β k / ∑' j, dyadicRepeatedWeight β j) := rfl
+      ENNReal.ofReal (dyadicRepeatedWeight β k / ∑' j, dyadicRepeatedWeight β j) := by rfl
 
 /-- Existence of a finite stochastically optimal dyadic run index `k_opt : ℕ` maximizing
 `dyadicRepeatedPMF hβ` for every `β < 0`. -/
@@ -749,7 +749,7 @@ noncomputable def intRepeatedWeight (β : ℝ) (N : ℕ+) : ℝ :=
   repeatedMeanValue N * Real.exp (β * repeatedMeanValue N)
 
 lemma intRepeatedWeight_def (β : ℝ) (N : ℕ+) :
-    intRepeatedWeight β N = repeatedMeanValue N * Real.exp (β * repeatedMeanValue N) := rfl
+    intRepeatedWeight β N = repeatedMeanValue N * Real.exp (β * repeatedMeanValue N) := by rfl
 
 lemma intRepeatedWeight_pos (β : ℝ) (N : ℕ+) : 0 < intRepeatedWeight β N :=
   mul_pos (repeatedMeanValue_pos N.pos) (Real.exp_pos _)
@@ -840,7 +840,7 @@ noncomputable def intRepeatedPMF {β : ℝ} (hβ : β < -Real.log 2) : PMF ℕ+ 
 @[simp, grind =]
 lemma intRepeatedPMF_apply {β : ℝ} (hβ : β < -Real.log 2) (N : ℕ+) :
     intRepeatedPMF hβ N =
-      ENNReal.ofReal (intRepeatedWeight β N / ∑' M, intRepeatedWeight β M) := rfl
+      ENNReal.ofReal (intRepeatedWeight β N / ∑' M, intRepeatedWeight β M) := by rfl
 
 /-- Continuous repeated-game weight `(1 + log₂ N) * exp (β * (1 + log₂ N))`. -/
 noncomputable def continuousRepeatedWeight (β N : ℝ) : ℝ :=
@@ -848,12 +848,12 @@ noncomputable def continuousRepeatedWeight (β N : ℝ) : ℝ :=
 
 lemma continuousRepeatedWeight_def (β N : ℝ) :
     continuousRepeatedWeight β N =
-      (1 + Real.logb 2 N) * Real.exp (β * (1 + Real.logb 2 N)) := rfl
+      (1 + Real.logb 2 N) * Real.exp (β * (1 + Real.logb 2 N)) := by rfl
 
 /-- Continuous optimal number of repeated runs `N_opt = 2 ^ (1 / |β| - 1)`. -/
 noncomputable def repeatedOptRuns (β : ℝ) : ℝ := (2 : ℝ) ^ (1 / |β| - 1)
 
-lemma repeatedOptRuns_def (β : ℝ) : repeatedOptRuns β = (2 : ℝ) ^ (1 / |β| - 1) := rfl
+lemma repeatedOptRuns_def (β : ℝ) : repeatedOptRuns β = (2 : ℝ) ^ (1 / |β| - 1) := by rfl
 lemma repeatedOptRuns_pos (β : ℝ) : 0 < repeatedOptRuns β := Real.rpow_pos_of_pos two_pos _
 
 /-- At `N_opt = 2 ^ (1 / |β| - 1)`, the mean repeated value `1 + log₂ N_opt` equals `1 / |β|`. -/
@@ -957,7 +957,7 @@ noncomputable def martingaleLoss (x₀ : ℝ) (n : ℕ) : ℝ :=
   - ∑ k ∈ Finset.range n, (2 : ℝ) ^ k * x₀
 
 lemma martingaleLoss_def (x₀ : ℝ) (n : ℕ) :
-    martingaleLoss x₀ n = - ∑ k ∈ Finset.range n, (2 : ℝ) ^ k * x₀ := rfl
+    martingaleLoss x₀ n = - ∑ k ∈ Finset.range n, (2 : ℝ) ^ k * x₀ := by rfl
 
 /-- Closed-form expression `x_n = -((2 ^ n - 1) * x₀)` for the accumulated martingale loss. -/
 theorem martingaleLoss_eq (x₀ : ℝ) (n : ℕ) :
@@ -972,7 +972,7 @@ noncomputable def martingaleExpectedValue (p x₀ : ℝ) (n : ℕ) : ℝ :=
 
 lemma martingaleExpectedValue_def (p x₀ : ℝ) (n : ℕ) :
     martingaleExpectedValue p x₀ n =
-      (∑ k ∈ Finset.range n, p * (1 - p) ^ k * x₀) + (1 - p) ^ n * martingaleLoss x₀ n := rfl
+      (∑ k ∈ Finset.range n, p * (1 - p) ^ k * x₀) + (1 - p) ^ n * martingaleLoss x₀ n := by rfl
 
 /-- Finite geometric identity `∑_{k=0}^{n-1} p * (1 - p) ^ k = 1 - (1 - p) ^ n`. -/
 theorem sum_range_mul_one_sub_pow (p : ℝ) (n : ℕ) :
@@ -988,7 +988,7 @@ theorem martingaleExpectedValue_eq (p x₀ : ℝ) (n : ℕ) :
 /-- American roulette win probability `p = 18 / 38` for even-money bets. -/
 noncomputable def rouletteWinProb : ℝ := 18 / 38
 
-lemma rouletteWinProb_def : rouletteWinProb = 18 / 38 := rfl
+lemma rouletteWinProb_def : rouletteWinProb = 18 / 38 := by rfl
 lemma rouletteWinProb_pos : 0 < rouletteWinProb := by norm_num [rouletteWinProb]
 lemma rouletteWinProb_lt_half : rouletteWinProb < 1 / 2 := by norm_num [rouletteWinProb]
 lemma rouletteWinProb_lt_one : rouletteWinProb < 1 := by norm_num [rouletteWinProb]
@@ -1039,7 +1039,7 @@ noncomputable def martingaleExpectedUtility (u : ℝ → ℝ) (p x₀ : ℝ) (n 
 
 lemma martingaleExpectedUtility_def (u : ℝ → ℝ) (p x₀ : ℝ) (n : ℕ) :
     martingaleExpectedUtility u p x₀ n =
-      (∑ k ∈ Finset.range n, p * (1 - p) ^ k * u x₀) + (1 - p) ^ n * u (martingaleLoss x₀ n) :=
+      (∑ k ∈ Finset.range n, p * (1 - p) ^ k * u x₀) + (1 - p) ^ n * u (martingaleLoss x₀ n) := by
   rfl
 
 lemma martingaleExpectedUtility_eq (u : ℝ → ℝ) (p x₀ : ℝ) (n : ℕ) :
@@ -1087,7 +1087,7 @@ noncomputable def binaryInverseAbsProb (u₁ u₂ : ℝ) : ℝ × ℝ :=
   (|u₁|⁻¹ / (|u₁|⁻¹ + |u₂|⁻¹), |u₂|⁻¹ / (|u₁|⁻¹ + |u₂|⁻¹))
 
 lemma binaryInverseAbsProb_def (u₁ u₂ : ℝ) :
-    binaryInverseAbsProb u₁ u₂ = (|u₁|⁻¹ / (|u₁|⁻¹ + |u₂|⁻¹), |u₂|⁻¹ / (|u₁|⁻¹ + |u₂|⁻¹)) := rfl
+    binaryInverseAbsProb u₁ u₂ = (|u₁|⁻¹ / (|u₁|⁻¹ + |u₂|⁻¹), |u₂|⁻¹ / (|u₁|⁻¹ + |u₂|⁻¹)) := by rfl
 
 theorem binaryInverseAbsProb_fst {u₁ u₂ : ℝ} (hu₁ : u₁ ≠ 0) (hu₂ : u₂ ≠ 0) :
     (binaryInverseAbsProb u₁ u₂).1 = |u₂| / (|u₁| + |u₂|) := by
@@ -1138,7 +1138,7 @@ noncomputable def rouletteStepPMF (x₀ : ℝ) (hx₀ : 0 < x₀) (n : ℕ+) : P
 @[simp, grind =]
 lemma rouletteStepPMF_apply (x₀ : ℝ) (hx₀ : 0 < x₀) (n : ℕ+) (b : Bool) :
     rouletteStepPMF x₀ hx₀ n b =
-      ENNReal.ofReal (if b then rouletteStopProb x₀ n else rouletteContinueProb x₀ n) := rfl
+      ENNReal.ofReal (if b then rouletteStopProb x₀ n else rouletteContinueProb x₀ n) := by rfl
 
 private lemma abs_rouletteExpectedValue {x₀ : ℝ} (hx₀ : 0 < x₀) {n : ℕ} (hn : 1 ≤ n) :
     |martingaleExpectedValue rouletteWinProb x₀ n| = ((20 / 19 : ℝ) ^ n - 1) * x₀ := by

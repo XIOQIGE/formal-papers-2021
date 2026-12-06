@@ -10,9 +10,13 @@ module
    README.md.
 -/
 
-public import PaperLib.Combinatorics.ExtremalGraphTheory.MultipartiteTuran
+public import PaperLib.Combinatorics.ExtremalGraphTheory.FurediGraph
+public import PaperLib.Combinatorics.ExtremalGraphTheory.GeneralizedTuran
 public import Papers.arxiv_2107_10610.CountingLinear
+public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 
+import PaperLib.Combinatorics.ExtremalGraphTheory.MultipartiteTuran
+import Papers.arxiv_2107_10610.Defs
 import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Tactic.FieldSimp
@@ -25,8 +29,8 @@ import TauCeti.Combinatorics.SimpleGraph.Counting
 /-!
 # Quadratic and Higher Regimes for Counting $K_{2, t}$ (`arXiv:2107.10610`, Section 3)
 
-Formalizes Proposition 3.3 (``, `main.tex:422-433`) and Theorem 1.3 (``,
-`main.tex:233-253, 443-452`) branches 1, 3, 4, and 5:
+Formalizes Proposition 3.3 (`main.tex:422-433`) and Theorem 1.3 (`main.tex:233-253, 443-452`)
+branches 1, 3, 4, and 5:
 
 * `copyCount_k2t_furediGraph_isEquivalent`,
   `generalizedExtremalNumber_k2t_k2rPendant_quadratic_isEquivalent`,
@@ -487,7 +491,7 @@ private lemma generalizedExtremalNumber_k2t_k2rPendant_quadratic_target_isEquiva
     exact le_of_mul_le_mul_left (by linarith : (k2tFactor t : ℝ) * _ ≤ (k2tFactor t : ℝ) * _)
       hfac_pos
 
-/-- **Proposition 3.3 (``, first equality, `main.tex:422-424`)**: for $2 \le t < r$,
+/-- **Proposition 3.3 (first equality, `main.tex:422-424`)**: for $2 \le t < r$,
 $\mathrm{ex}(n, K_{2, t}, K_{2, r}^{p, q}) \sim \mathcal{N}(K_{2, t}, F(n, r))$. -/
 theorem generalizedExtremalNumber_k2t_k2rPendant_quadratic_isEquivalent {p q r t : ℕ}
     (ht : 2 ≤ t) (htr : t < r) :
@@ -498,7 +502,7 @@ theorem generalizedExtremalNumber_k2t_k2rPendant_quadratic_isEquivalent {p q r t
   (generalizedExtremalNumber_k2t_k2rPendant_quadratic_target_isEquivalent ht htr).trans
     (copyCount_k2t_furediGraph_isEquivalent ht htr).symm
 
-/-- **Proposition 3.3 (``, second equality for $t \ge 3$, `main.tex:422-424`)**:
+/-- **Proposition 3.3 (second equality for $t \ge 3$, `main.tex:422-424`)**:
 for $3 \le t < r$,
 $\mathrm{ex}(n, K_{2, t}, K_{2, r}^{p, q}) \sim \binom{n}{2}\binom{r - 1}{t}$. -/
 theorem generalizedExtremalNumber_k2t_k2rPendant_quadratic_ge_three {p q r t : ℕ}
@@ -511,7 +515,7 @@ theorem generalizedExtremalNumber_k2t_k2rPendant_quadratic_ge_three {p q r t : �
     (p := p) (q := q) (by omega : 2 ≤ t) htr
   rw [k2tFactor_of_ne_two (by omega)] at h; simpa using h
 
-/-- **Proposition 3.3 (``, sharp repair for $t = 2$, `main.tex:422-424`)**:
+/-- **Proposition 3.3 (sharp repair for $t = 2$, `main.tex:422-424`)**:
 for $3 \le r$,
 $\mathrm{ex}(n, K_{2, 2}, K_{2, r}^{p, q}) \sim \frac{1}{2}\binom{n}{2}\binom{r - 1}{2}$. -/
 theorem generalizedExtremalNumber_k22_k2rPendant_quadratic {p q r : ℕ} (hr : 3 ≤ r) :
@@ -553,7 +557,7 @@ end Proposition33
 
 section Theorem13Branch1
 
-/-- **Theorem 1.3, branch 1 (``, `main.tex:239`)**: if $F \subseteq K_{2, t}$, then
+/-- **Theorem 1.3, branch 1 (`main.tex:239`)**: if $F \subseteq K_{2, t}$, then
 $\mathrm{ex}(n, K_{2, t}, F) = 0$ for every $n \in \mathbb{N}$. -/
 theorem generalizedExtremalNumber_k2t_eq_zero_of_isContained {U : Type*} {F : SimpleGraph U}
     {t : ℕ} (hF : F.IsContained (completeBipartiteGraph (Fin 2) (Fin t))) (n : ℕ) :
@@ -624,6 +628,46 @@ def IsBetaAtLeastThree {U : Type*} (F : SimpleGraph U) : Prop :=
 theorem isBetaAtLeastThree_def {U : Type*} (F : SimpleGraph U) :
     IsBetaAtLeastThree F ↔ ∀ m : ℕ, F.Free (completeBipartiteGraph (Fin 2) (Fin m)) := by
   unfold IsBetaAtLeastThree; rfl
+
+/-- Non-vacuity witness: `K_{3, 3}` satisfies `IsBetaAtLeastThree` (`β(K_{3, 3}) ≥ 3`). -/
+theorem isBetaAtLeastThree_completeBipartiteGraph_three_three :
+    IsBetaAtLeastThree (completeBipartiteGraph (Fin 3) (Fin 3)) := by
+  intro m ⟨f⟩
+  rcases h0 : f (.inl 0) with i₀ | j₀
+  · have hinr : ∀ b : Fin 3, ∃ j : Fin m, f (.inr b) = .inr j := fun b ↦ by
+      have hadj : (completeBipartiteGraph (Fin 2) (Fin m)).Adj (f (.inl 0)) (f (.inr b)) :=
+        f.toHom.map_rel (by simp [completeBipartiteGraph_adj])
+      rw [h0] at hadj
+      rcases hfb : f (.inr b) with i | j
+      · rw [hfb] at hadj; simp [completeBipartiteGraph_adj] at hadj
+      · exact ⟨j, rfl⟩
+    obtain ⟨j, hj⟩ := hinr 0
+    have hinl : ∀ a : Fin 3, ∃ i : Fin 2, f (.inl a) = .inl i := fun a ↦ by
+      have hadj : (completeBipartiteGraph (Fin 2) (Fin m)).Adj (f (.inl a)) (f (.inr 0)) :=
+        f.toHom.map_rel (by simp [completeBipartiteGraph_adj])
+      rw [hj] at hadj
+      rcases hfa : f (.inl a) with i | j'
+      · exact ⟨i, rfl⟩
+      · rw [hfa] at hadj; simp [completeBipartiteGraph_adj] at hadj
+    choose g hg using hinl
+    have hginj : Function.Injective g := fun a₁ a₂ h ↦ by
+      apply Sum.inl_injective; apply f.injective
+      change f (.inl a₁) = f (.inl a₂)
+      rw [hg a₁, hg a₂, h]
+    exact absurd (Fintype.card_le_of_injective g hginj) (by simp)
+  · have hinr : ∀ b : Fin 3, ∃ i : Fin 2, f (.inr b) = .inl i := fun b ↦ by
+      have hadj : (completeBipartiteGraph (Fin 2) (Fin m)).Adj (f (.inl 0)) (f (.inr b)) :=
+        f.toHom.map_rel (by simp [completeBipartiteGraph_adj])
+      rw [h0] at hadj
+      rcases hfb : f (.inr b) with i | j
+      · exact ⟨i, rfl⟩
+      · rw [hfb] at hadj; simp [completeBipartiteGraph_adj] at hadj
+    choose g hg using hinr
+    have hginj : Function.Injective g := fun b₁ b₂ h ↦ by
+      apply Sum.inr_injective; apply f.injective
+      change f (.inr b₁) = f (.inr b₂)
+      rw [hg b₁, hg b₂, h]
+    exact absurd (Fintype.card_le_of_injective g hginj) (by simp)
 
 /-- **Theorem 1.3, branch 4 (repaired under $\beta(F) \ge 3$, `main.tex:242, 251, 445`)**: if
 $\beta(F) \ge 3$ and $t \ge 2$, then $\mathrm{ex}(n, K_{2, t}, F) = \Omega(n^t)$ via
@@ -894,7 +938,7 @@ theorem maxMultipartiteK2t_isOmega {t k : ℕ} (ht : 2 ≤ t) (hk : 3 ≤ k) :
     rw [show t + 3 = (t + 2) + 1 by omega, pow_succ]
   exact hfin.trans_eq (by rw [hpow_eq]; ring)
 
-/-- **Theorem 1.3, branch 5 (``, `main.tex:243, 447`)**: for $t \ge 2$ and any finite
+/-- **Theorem 1.3, branch 5 (`main.tex:243, 447`)**: for $t \ge 2$ and any finite
 graph $F$ with $\chi(F) = k \ge 3$,
 $\mathrm{ex}(n, K_{2, t}, F) \sim \mathcal{N}(K_{2, t}, M(k - 1, t))$. -/
 theorem generalizedExtremalNumber_k2t_chromaticNumber_isEquivalent {U : Type*} [Finite U]

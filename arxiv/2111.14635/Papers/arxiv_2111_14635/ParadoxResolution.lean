@@ -68,7 +68,7 @@ Formalization of Sections 6 and 7 of V. I. Yukalov, *A Resolution of St. Petersb
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 open scoped NNReal ENNReal
@@ -83,7 +83,7 @@ noncomputable def continuousDensityWeight (β x : ℝ) : ℝ :=
   x * Real.exp (β * x)
 
 lemma continuousDensityWeight_def (β x : ℝ) :
-    continuousDensityWeight β x = x * Real.exp (β * x) := rfl
+    continuousDensityWeight β x = x * Real.exp (β * x) := by rfl
 
 /-- Positivity of the continuous density weight on positive utilities. -/
 lemma continuousDensityWeight_pos {β x : ℝ} (hx : 0 < x) :
@@ -191,21 +191,21 @@ noncomputable def stochasticWeight (U : ℕ → ℝ) (β : ℝ) (n : ℕ) : ℝ 
   U n * Real.exp (β * U n)
 
 lemma stochasticWeight_def (U : ℕ → ℝ) (β : ℝ) (n : ℕ) :
-    stochasticWeight U β n = U n * Real.exp (β * U n) := rfl
+    stochasticWeight U β n = U n * Real.exp (β * U n) := by rfl
 
 /-- Partition function `Z = ∑' n, U n * exp (β * U n)` for a sequence of utilities `U`. -/
 noncomputable def stochasticPartitionZ (U : ℕ → ℝ) (β : ℝ) : ℝ :=
   ∑' n : ℕ, stochasticWeight U β n
 
 lemma stochasticPartitionZ_def (U : ℕ → ℝ) (β : ℝ) :
-    stochasticPartitionZ U β = ∑' n : ℕ, stochasticWeight U β n := rfl
+    stochasticPartitionZ U β = ∑' n : ℕ, stochasticWeight U β n := by rfl
 
 /-- Normalized choice probability `p(L_n) = (U n * exp (β * U n)) / Z` for utility sequence `U`. -/
 noncomputable def stochasticLotteryProb (U : ℕ → ℝ) (β : ℝ) (n : ℕ) : ℝ :=
   stochasticWeight U β n / stochasticPartitionZ U β
 
 lemma stochasticLotteryProb_def (U : ℕ → ℝ) (β : ℝ) (n : ℕ) :
-    stochasticLotteryProb U β n = stochasticWeight U β n / stochasticPartitionZ U β := rfl
+    stochasticLotteryProb U β n = stochasticWeight U β n / stochasticPartitionZ U β := by rfl
 
 /-- Positivity of `stochasticWeight` when all lottery utilities are positive. -/
 lemma stochasticWeight_pos {U : ℕ → ℝ} (hU : ∀ n, 0 < U n) (β : ℝ) (n : ℕ) :
@@ -251,7 +251,7 @@ noncomputable def stochasticLotteryPMF (U : ℕ → ℝ) (β : ℝ) (hU : ∀ n,
 @[simp, grind =]
 lemma stochasticLotteryPMF_apply (U : ℕ → ℝ) (β : ℝ) (hU : ∀ n, 0 < U n)
     (hsum : Summable (stochasticWeight U β)) (n : ℕ) :
-    stochasticLotteryPMF U β hU hsum n = ENNReal.ofReal (stochasticLotteryProb U β n) := rfl
+    stochasticLotteryPMF U β hU hsum n = ENNReal.ofReal (stochasticLotteryProb U β n) := by rfl
 
 /-- If utilities diverge to `+∞` and `β < 0`, the unnormalized weights `stochasticWeight U β n`
 tend to `0`. -/
@@ -369,7 +369,7 @@ noncomputable def origBernoulliWeight (β : ℝ) (n : ℕ+) : ℝ :=
   (n : ℝ) * Real.exp (β * (n : ℝ))
 
 lemma origBernoulliWeight_def (β : ℝ) (n : ℕ+) :
-    origBernoulliWeight β n = (n : ℝ) * Real.exp (β * (n : ℝ)) := rfl
+    origBernoulliWeight β n = (n : ℝ) * Real.exp (β * (n : ℝ)) := by rfl
 
 /-- Strict positivity of `origBernoulliWeight β n` for all `n : ℕ+`. -/
 lemma origBernoulliWeight_pos (β : ℝ) (n : ℕ+) : 0 < origBernoulliWeight β n :=
@@ -380,14 +380,14 @@ noncomputable def origPartitionZ (β : ℝ) : ℝ :=
   ∑' n : ℕ+, origBernoulliWeight β n
 
 lemma origPartitionZ_def (β : ℝ) :
-    origPartitionZ β = ∑' n : ℕ+, origBernoulliWeight β n := rfl
+    origPartitionZ β = ∑' n : ℕ+, origBernoulliWeight β n := by rfl
 
 /-- Choice probability `p(L_n) = n * exp (β * n) / Z` over `ℕ+` in the original Bernoulli game. -/
 noncomputable def origLotteryProb (β : ℝ) (n : ℕ+) : ℝ :=
   origBernoulliWeight β n / origPartitionZ β
 
 lemma origLotteryProb_def (β : ℝ) (n : ℕ+) :
-    origLotteryProb β n = origBernoulliWeight β n / origPartitionZ β := rfl
+    origLotteryProb β n = origBernoulliWeight β n / origPartitionZ β := by rfl
 
 private lemma norm_exp_lt_one {β : ℝ} (hβ : β < 0) : ‖Real.exp β‖ < 1 := by
   rw [Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_lt_one_iff]
@@ -491,7 +491,7 @@ noncomputable def origLotteryPMF (β : ℝ) (hβ : β < 0) : PMF ℕ+ :=
 
 @[simp, grind =]
 lemma origLotteryPMF_apply (β : ℝ) (hβ : β < 0) (n : ℕ+) :
-    origLotteryPMF β hβ n = ENNReal.ofReal (origLotteryProb β n) := rfl
+    origLotteryPMF β hβ n = ENNReal.ofReal (origLotteryProb β n) := by rfl
 
 /-- Real-valued probability extracted from `origLotteryPMF` equals `origLotteryProb`. -/
 lemma origLotteryPMF_toReal (β : ℝ) (hβ : β < 0) (n : ℕ+) :
@@ -504,8 +504,9 @@ def IsOptimalTossCount (β : ℝ) (n_opt : ℕ+) : Prop :=
   ∀ n : ℕ+, origBernoulliWeight β n ≤ origBernoulliWeight β n_opt
 
 lemma isOptimalTossCount_def (β : ℝ) (n_opt : ℕ+) :
-    IsOptimalTossCount β n_opt ↔ ∀ n : ℕ+, origBernoulliWeight β n ≤ origBernoulliWeight β n_opt :=
-  Iff.rfl
+    IsOptimalTossCount β n_opt ↔
+      ∀ n : ℕ+, origBernoulliWeight β n ≤ origBernoulliWeight β n_opt := by
+  rfl
 
 /-- Equivalence between `IsOptimalTossCount` and maximizing `origLotteryProb β`. -/
 lemma isOptimalTossCount_iff_prob {β : ℝ} (hβ : β < 0) (n_opt : ℕ+) :
@@ -636,28 +637,28 @@ noncomputable def origMeanUtility (β : ℝ) : ℝ :=
   ∑' n : ℕ+, (n : ℝ) * origLotteryProb β n
 
 lemma origMeanUtility_def (β : ℝ) :
-    origMeanUtility β = ∑' n : ℕ+, (n : ℝ) * origLotteryProb β n := rfl
+    origMeanUtility β = ∑' n : ℕ+, (n : ℝ) * origLotteryProb β n := by rfl
 
 /-- Second moment `⟨U_n^2⟩ = ∑' n : ℕ+, n^2 * p(L_n)` in the original Bernoulli game. -/
 noncomputable def origSecondMoment (β : ℝ) : ℝ :=
   ∑' n : ℕ+, (n : ℝ) ^ 2 * origLotteryProb β n
 
 lemma origSecondMoment_def (β : ℝ) :
-    origSecondMoment β = ∑' n : ℕ+, (n : ℝ) ^ 2 * origLotteryProb β n := rfl
+    origSecondMoment β = ∑' n : ℕ+, (n : ℝ) ^ 2 * origLotteryProb β n := by rfl
 
 /-- Variance `var(U_n) = ⟨U_n^2⟩ - ⟨U_n⟩^2` in the original Bernoulli game. -/
 noncomputable def origVariance (β : ℝ) : ℝ :=
   origSecondMoment β - origMeanUtility β ^ 2
 
 lemma origVariance_def (β : ℝ) :
-    origVariance β = origSecondMoment β - origMeanUtility β ^ 2 := rfl
+    origVariance β = origSecondMoment β - origMeanUtility β ^ 2 := by rfl
 
 /-- Standard deviation `σ = √(var(U_n))` in the original Bernoulli game. -/
 noncomputable def origStdDev (β : ℝ) : ℝ :=
   Real.sqrt (origVariance β)
 
 lemma origStdDev_def (β : ℝ) :
-    origStdDev β = Real.sqrt (origVariance β) := rfl
+    origStdDev β = Real.sqrt (origVariance β) := by rfl
 
 /-- Expression of `origMeanUtility` directly in terms of `origLotteryPMF`. -/
 lemma origMeanUtility_eq_pmf {β : ℝ} (hβ : β < 0) :

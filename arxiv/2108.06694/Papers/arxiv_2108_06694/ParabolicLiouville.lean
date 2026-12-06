@@ -43,14 +43,14 @@ This module develops three components of M. Mania and R. Tevzadze,
 
 ## Main declarations
 
-* `Papers.«arxiv-2108.06694».iteratedDeriv_eq_zero_of_backwardHeat_of_sq_deriv_le`,
+* `Papers.arxiv_2108_06694.iteratedDeriv_eq_zero_of_backwardHeat_of_sq_deriv_le`,
   `exists_isHeatPolynomialOfDegreeLE_of_backwardHeat_of_sq_deriv_le`,
   `eq_sum_scaledHermite_of_backwardHeat_of_sq_deriv_le`.
-* `Papers.«arxiv-2108.06694».backwardHeat_sum_pow_iff_deriv_coeff`,
+* `Papers.arxiv_2108_06694.backwardHeat_sum_pow_iff_deriv_coeff`,
   `deriv_coeff_of_backwardHeat_sum_pow`,
   `coeff_eq_integral_of_backwardHeat_sum_pow`,
   `backwardHeat_sum_pow_degree_three_odd_index_counterexample`.
-* `Papers.«arxiv-2108.06694».expMartingaleMixture`, `expMartingaleMixture_def`,
+* `Papers.arxiv_2108_06694.expMartingaleMixture`, `expMartingaleMixture_def`,
   `expMartingaleMixture_apply`, `integrable_exp_quad_of_pos`, `expMartingaleMixture_zero_zero`,
   `expMartingaleMixture_pos_of_pos`, `continuousOn_uncurry_expMartingaleMixture`,
   `integrable_expMartingaleMixture_eval`,
@@ -87,11 +87,11 @@ This module develops three components of M. Mania and R. Tevzadze,
   multiplies $x^{n - 2j + 1}$, differentiating twice in $x$ brings down $(n - 2j + 1)(n - 2j)$,
   yielding $a_k'(t) = -\frac{(n - k + 2)(n - k + 1)}{2} a_{k - 2}(t)$ for all $2 \le k \le n$
   (matching $a_3'(t) = -a_1(t)$ on line 1053; see
-  `Papers.«arxiv-2108.06694».backwardHeat_sum_pow_degree_three_odd_index_counterexample`, which
+  `Papers.arxiv_2108_06694.backwardHeat_sum_pow_degree_three_odd_index_counterexample`, which
   exhibits the backward-heat solution $f(t, x) = x^2 - t$ with $a_1 = 1$, $a_3(t) = -t$, and
   $a_3'(0) = -1 \ne -6$).
 -/
-@[expose] public section
+public section
 noncomputable section
 open Filter MeasureTheory Polynomial ProbabilityTheory Real Set TauCeti.Probability
 open scoped ENNReal Nat NNReal Topology
@@ -586,11 +586,13 @@ noncomputable def expMartingaleMixture (ν : Measure ℝ) (t : ℝ≥0) (x : ℝ
 /-- Unfolding identity for `expMartingaleMixture`. -/
 theorem expMartingaleMixture_def (ν : Measure ℝ) :
     expMartingaleMixture ν =
-      fun (t : ℝ≥0) (x : ℝ) ↦ ∫ σ : ℝ, Real.exp (σ * x - σ ^ 2 / 2 * (t : ℝ)) ∂ν := rfl
+      fun (t : ℝ≥0) (x : ℝ) ↦ ∫ σ : ℝ, Real.exp (σ * x - σ ^ 2 / 2 * (t : ℝ)) ∂ν := by
+  unfold expMartingaleMixture; rfl
 
-@[simp, grind =]
+/-- Evaluation formula for `expMartingaleMixture`. -/
 theorem expMartingaleMixture_apply (ν : Measure ℝ) (t : ℝ≥0) (x : ℝ) :
-    expMartingaleMixture ν t x = ∫ σ : ℝ, Real.exp (σ * x - σ ^ 2 / 2 * (t : ℝ)) ∂ν := rfl
+    expMartingaleMixture ν t x = ∫ σ : ℝ, Real.exp (σ * x - σ ^ 2 / 2 * (t : ℝ)) ∂ν := by
+  unfold expMartingaleMixture; rfl
 
 private lemma quad_exponent_le_of_pos {t : ℝ} (ht : 0 < t) (x σ : ℝ) :
     σ * x - σ ^ 2 / 2 * t ≤ x ^ 2 / (2 * t) := by

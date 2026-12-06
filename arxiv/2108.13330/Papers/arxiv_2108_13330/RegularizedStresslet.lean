@@ -12,25 +12,26 @@ module
 -/
 
 public import PaperLib.Analysis.StokesBoundaryIntegral.StressletGauss
-public import Papers.arxiv_2108_13330.ChartErrorIntegral
 public import Papers.arxiv_2108_13330.SmoothingKernels
 
+import Papers.arxiv_2108_13330.ChartErrorIntegral
+import Papers.arxiv_2108_13330.RayTaylorPolar
 import TauCeti.MeasureTheory.Function.AreaFormula.Graph
 import TauCeti.MeasureTheory.Integral.NormRpow
 /-!
 # Regularized Subtracted Stokes Double-Layer Potential and $O(\delta^5)$ On-Surface Error
 
 This module formalizes the regularized subtracted double-layer potential for three-dimensional
-Stokes flow from Section 2 (`\label{sec:numerical_method}`, Equation (6) `\label{StressletHH}`)
+Stokes flow from Section 2 (Equation (6))
 and proves the on-surface $O(\delta^5)$ regularization accuracy theorem from Section 3
-(`\label{sec:new_regularization}`, Equations (11)–(15)) of J. Thomas Beale, Christina Jones,
+(Equations (11)–(15)) of J. Thomas Beale, Christina Jones,
 Jillian Reale, and Svetlana Tlupova, *"A Novel Regularization for Higher Accuracy in the Solution
 of 3D Stokes Flow"* (`Higher_regularization_revised.tex`).
 
 ## Main declarations
 
 - `Papers.«arxiv-2108.13330».regDoubleLayerSubtracted`: the regularized subtracted 3D Stokes
-  double-layer potential $\mathbf{w}_\delta(\mathbf{y})$ (`\label{StressletHH}`, Eq. (6)) with
+  double-layer potential $\mathbf{w}_\delta(\mathbf{y})$ (Eq. (6)) with
   general radial smoothing factor $s : \mathbb{R} \to \mathbb{R}$.
 - `Papers.«arxiv-2108.13330».regDoubleLayerProfile`: equivalent globally smooth kernel
   formulation replacing $s(\|y - x\|/\delta)/\|y - x\|^5$ with
@@ -53,15 +54,14 @@ of 3D Stokes Flow"* (`Higher_regularization_revised.tex`).
 ## Source correspondence
 
 * `Higher_regularization_revised.tex`:
-  - Section 2 (`\label{sec:numerical_method}`, `\label{DoubleLayer_subtract}`,
-    `\label{StressletHH}`, Eqs. (4), (6)):
+  - Section 2 (Eqs. (4), (6)):
     `Papers.«arxiv-2108.13330».regDoubleLayerSubtracted`,
     `Papers.«arxiv-2108.13330».regDoubleLayerSubtracted_self`,
     `Papers.«arxiv-2108.13330».regDoubleLayerProfile`,
     `Papers.«arxiv-2108.13330».regDoubleLayerSubtracted_eq_profile`,
     `Papers.«arxiv-2108.13330».regDoubleLayerSubtracted_new_eq_profile`,
     `Papers.«arxiv-2108.13330».regDoubleLayerSubtracted_orig_eq_profile`.
-  - Section 3 (`\label{sec:new_regularization}`, Eqs. (11)–(15)):
+  - Section 3 (Eqs. (11)–(15)):
     `Papers.«arxiv-2108.13330».exists_regDoubleLayerSubtracted_new_error_le_pow_five`,
     `Papers.«arxiv-2108.13330».exists_regDoubleLayerSubtracted_orig_error_le_pow_five`.
 
@@ -78,8 +78,8 @@ namespace Papers.arxiv_2108_13330
 
 /-! ### Section 1: Regularized Subtracted Double-Layer Potential -/
 
-/-- Regularized subtracted three-dimensional Stokes double-layer potential (`\label{StressletHH}`,
-Eq. (6)) with radial smoothing factor `s : ℝ → ℝ`, regularization scale `δ : ℝ`, domain
+/-- Regularized subtracted three-dimensional Stokes double-layer potential (Eq. (6)) with radial
+smoothing factor `s : ℝ → ℝ`, regularization scale `δ : ℝ`, domain
 `Ω ⊂ ℝ³`, density `q : ℝ³ → ℝ³`, subtraction base point `x₀`, and evaluation point `y`:
 $$w_{\delta, i}(y) = -\frac{3}{4\pi}\int_{\partial\Omega}
   \langle y - x, q(x) - q(x_0) \rangle \langle y - x, \nu_\Omega(x) \rangle (y_i - x_i)
@@ -701,8 +701,7 @@ private lemma exists_regDoubleLayerSubtracted_error_le_pow_five_of_moment
     _ = (∑ i : Fin 3, (3 / (4 * Real.pi)) * (C_near i + C_far)) * δ ^ 5 :=
         (Finset.sum_mul _ _ _).symm
 
-/-- **On-surface $O(\delta^5)$ regularization accuracy (`\label{sec:new_regularization}`,
-Eqs. (11)–(15))**:
+/-- **On-surface $O(\delta^5)$ regularization accuracy (Section 3, Eqs. (11)–(15))**:
 for the new fifth-degree surface stresslet smoothing factor `stokesSurfaceSmoothingNew`, on any
 bounded $C^5$ domain $\Omega \subset \mathbb{R}^3$, any $C^4$ density $q$, and any boundary point
 $x_0 \in \partial\Omega$, the regularized subtracted double-layer potential converges to the exact

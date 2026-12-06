@@ -86,18 +86,18 @@ constrained minimum criterion:
 From Min Tsao, "Regression model selection via log-likelihood ratio and constrained minimum
 criterion", `arXiv:2107.08529v1` (`main.tex`, Section 3):
 
-- Section 3.1 (`\label{m01}`, Gaussian linear model $y = X\beta + \varepsilon$):
+- Section 3.1 (Eq. (16), Gaussian linear model $y = X\beta + \varepsilon$):
   `gaussianLinearLogLik`, `gaussianLinearLogLik_sub_eq`,
   `gaussianLinearLogLik_le_multipleOlsEstimate`,
   `isMaxOn_gaussianLinearLogLik_iff_eq_multipleOlsEstimate`,
   `gaussianLinearLogLikRatio_eq`.
-- Section 3.2 (`\label{logit}`, Binomial logistic model $\mathrm{logit}(\pi_i) = x_{ri}\beta$):
+- Section 3.2 (Eq. (17), Binomial logistic model $\mathrm{logit}(\pi_i) = x_{ri}\beta$):
   `logisticLink`, `logitLink`, `logitLink_logisticLink`, `logisticLink_logitLink`,
   `strictMono_logisticLink`, `strictMonoOn_logitLink`, `logisticLogLik`, `logisticLogLik_sub_eq`,
   `logisticLogLik_eq_sum_log_prob`, `log_one_add_exp_sub_ge`, `log_one_add_exp_sub_gt`,
   `logisticLogLik_sub_eq_of_score_eq_zero`, `isMaxOn_logisticLogLik_iff_score_eq_zero`,
   `eq_of_isMaxOn_logisticLogLik`.
-- Section 3.3 (`\label{Poisson}`, Poisson log-linear model $\ln(\mu_i) = x_{ri}\beta$):
+- Section 3.3 (Eq. (18), Poisson log-linear model $\ln(\mu_i) = x_{ri}\beta$):
   `poissonLogLik`, `poissonLogLik_sub_eq`, `poissonLogLik_sub_eq_of_score_eq_zero`,
   `isMaxOn_poissonLogLik_iff_score_eq_zero`, `eq_of_isMaxOn_poissonLogLik`.
 
@@ -106,7 +106,7 @@ criterion", `arXiv:2107.08529v1` (`main.tex`, Section 3):
 None.
 -/
 
-@[expose] public section
+public section
 
 open ProbabilityTheory
 open scoped Matrix
@@ -121,7 +121,7 @@ section GaussianLinear
 homoscedastic normal errors $\varepsilon_i \sim N(0, \sigma^2)$:
 $l(\beta) = -\frac{n}{2}\ln(2\pi\sigma^2) - \frac{1}{2\sigma^2}\sum_{i=1}^n (y_i - (X\beta)_i)^2$.
 -/
-noncomputable def gaussianLinearLogLik {n p : ℕ} (σ : ℝ)
+@[expose] noncomputable def gaussianLinearLogLik {n p : ℕ} (σ : ℝ)
     (X : Matrix (Fin n) (Fin (p + 1)) ℝ) (y : Fin n → ℝ) (β : Fin (p + 1) → ℝ) : ℝ :=
   -((n : ℝ) / 2) * Real.log (2 * Real.pi * σ ^ 2) -
     (1 / (2 * σ ^ 2)) * olsObjective X y β
@@ -198,7 +198,7 @@ section LogisticLink
 
 /-- Standard logistic inverse-link function
 $\mathrm{logistic}(\eta) = \frac{\exp(\eta)}{1 + \exp(\eta)}$. -/
-noncomputable def logisticLink (η : ℝ) : ℝ :=
+@[expose] noncomputable def logisticLink (η : ℝ) : ℝ :=
   Real.exp η / (1 + Real.exp η)
 
 lemma logisticLink_def (η : ℝ) :
@@ -206,7 +206,7 @@ lemma logisticLink_def (η : ℝ) :
 
 /-- Canonical logit link function
 $\mathrm{logit}(\pi) = \ln\!\left(\frac{\pi}{1 - \pi}\right)$ for $\pi \in (0, 1)$. -/
-noncomputable def logitLink (π : ℝ) : ℝ :=
+@[expose] noncomputable def logitLink (π : ℝ) : ℝ :=
   Real.log (π / (1 - π))
 
 lemma logitLink_def (π : ℝ) :
@@ -282,7 +282,7 @@ section LogisticRegression
 /-- Log-likelihood of the Binomial logistic regression model $Y_i \sim \mathrm{Binomial}(m, \pi_i)$
 with $\mathrm{logit}(\pi_i) = (X \beta)_i$:
 $l(\beta) = \sum_{i=1}^n (\ln \binom{m}{y_i} + y_i (X \beta)_i - m \ln(1 + \exp((X \beta)_i)))$. -/
-noncomputable def logisticLogLik {n p : ℕ} (m : ℕ)
+@[expose] noncomputable def logisticLogLik {n p : ℕ} (m : ℕ)
     (X : Matrix (Fin n) (Fin (p + 1)) ℝ) (y : Fin n → ℕ) (β : Fin (p + 1) → ℝ) : ℝ :=
   ∑ i : Fin n,
     (Real.log ((Nat.choose m (y i) : ℕ) : ℝ) +
@@ -642,7 +642,7 @@ section PoissonRegression
 /-- Log-likelihood of the Poisson log-linear regression model $Y_i \sim \mathrm{Poisson}(\mu_i)$
 with $\ln(\mu_i) = (X \beta)_i$:
 $l(\beta) = \sum_{i=1}^n \left( y_i (X \beta)_i - \exp((X \beta)_i) - \ln(y_i!) \right)$. -/
-noncomputable def poissonLogLik {n p : ℕ}
+@[expose] noncomputable def poissonLogLik {n p : ℕ}
     (X : Matrix (Fin n) (Fin (p + 1)) ℝ) (y : Fin n → ℕ) (β : Fin (p + 1) → ℝ) : ℝ :=
   ∑ i : Fin n,
     ((y i : ℝ) * (X *ᵥ β) i - Real.exp ((X *ᵥ β) i) - Real.log ((y i).factorial : ℝ))

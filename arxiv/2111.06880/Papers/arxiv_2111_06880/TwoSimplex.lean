@@ -48,7 +48,7 @@ Tensors*, `arXiv:2111.06880v3`, formalized under standard Lean axioms.
   (`errata_conj4_8_two_four_not_mem_signedSimplexSet`; see also `SimplexFrame` for the order-`4`
   non-unit fixed-point note on Theorem 4.7).
 -/
-@[expose] public section
+public section
 open scoped InnerProductSpace Matrix
 namespace Papers.arxiv_2111_06880
 open CubicTensor Matrix EuclideanSpace Filter
@@ -639,7 +639,7 @@ theorem isEuclidEigenvector_regularSimplexTensor_two_iff
         hbd).isEuclidEigenvector
 /-! ### Complex polynomial determinant system for Mercedes-Benz eigenvectors -/
 /-- The complex order-`d` Mercedes-Benz symmetric tensor over `ℂ`. -/
-noncomputable def mercedesBenzComplexTensor (d : ℕ) : CubicTensor d 2 ℂ :=
+@[expose] noncomputable def mercedesBenzComplexTensor (d : ℕ) : CubicTensor d 2 ℂ :=
   symmDecompTensor d (fun _ : Fin 3 ↦ (1 : ℂ))
     (fun j ↦ (mercedesBenzMatrix.map Complex.ofRealHom).frameCol j)
 /-- Definitional unfolding of `mercedesBenzComplexTensor`. -/
@@ -713,7 +713,7 @@ theorem isEigenvector_mercedesBenzComplexTensor_iff_det {d : ℕ} (hd : 1 ≤ d)
 `main_revision1.tex:618–620`)**: in the Table 1 convergence regime `2 ≤ n`, `3 ≤ d`, `7 ≤ n + d`,
 the robust eigenvectors of `regularSimplexTensor d Φ` are `signedSimplexSet Φ` (even `d`) or
 `Set.range Φ.frameCol` (odd `d`). -/
-def RegularSimplexRobustConjecture : Prop :=
+@[expose] def RegularSimplexRobustConjecture : Prop :=
   ∀ {n d : ℕ} {Φ : Matrix (Fin n) (Fin (n + 1)) ℝ}, 2 ≤ n → 3 ≤ d → 7 ≤ n + d →
     IsUnitRegularSimplexFrame Φ → ∀ u : EuclideanSpace ℝ (Fin n),
       IsRobustEigenvector (regularSimplexTensor d Φ) u ↔
@@ -729,7 +729,7 @@ theorem regularSimplexRobustConjecture_def : RegularSimplexRobustConjecture =
         IsRobustEigenvector (regularSimplexTensor d Φ) u ↔
           (if Even d then u ∈ signedSimplexSet Φ else u ∈ Set.range Φ.frameCol) := Iff.rfl
 /-- Odd-order specialization of Conjecture 4.8 (`2 ≤ n`, `3 ≤ d`, `7 ≤ n + d`, `Odd d`). -/
-def RegularSimplexRobustConjectureOdd : Prop :=
+@[expose] def RegularSimplexRobustConjectureOdd : Prop :=
   ∀ {n d : ℕ} {Φ : Matrix (Fin n) (Fin (n + 1)) ℝ}, 2 ≤ n → 3 ≤ d → 7 ≤ n + d → Odd d →
     IsUnitRegularSimplexFrame Φ → ∀ u : EuclideanSpace ℝ (Fin n),
       IsRobustEigenvector (regularSimplexTensor d Φ) u ↔ u ∈ Set.range Φ.frameCol
@@ -756,7 +756,7 @@ theorem RegularSimplexRobustConjecture.mem_signedSimplexSet (h : RegularSimplexR
 `main_revision1.tex:758–760`)**: excluding `(n, d) = (2, 4)`, every unit real eigenvector of
 `regularSimplexTensor d Φ` (`2 ≤ n`, `3 ≤ d`) lies in `signedSimplexSet Φ` or (for even `6 ≤ d`) on
 the frontier of a convergence region. -/
-def RegularSimplexRealEigenvectorConjecture : Prop :=
+@[expose] def RegularSimplexRealEigenvectorConjecture : Prop :=
   ∀ {n d : ℕ} {Φ : Matrix (Fin n) (Fin (n + 1)) ℝ}, 2 ≤ n → 3 ≤ d → (n ≠ 2 ∨ d ≠ 4) →
     IsUnitRegularSimplexFrame Φ → ∀ u : EuclideanSpace ℝ (Fin n), ‖u‖ = 1 →
       IsEuclidEigenvector (regularSimplexTensor d Φ) u → u ∈ signedSimplexSet Φ ∨

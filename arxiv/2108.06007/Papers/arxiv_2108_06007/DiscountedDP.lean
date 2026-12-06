@@ -37,10 +37,10 @@ policy existence, and monotonicity of the finite- and infinite-horizon value fun
 
 Anchored to `AgeVSenergy.tex` (`arXiv:2108.06007v1`, Section III):
 
-- **Proposition 1 (`\label{prop:discBellman}`, Eqs. (12)–(14))**:
+- **Proposition 1 (Eqs. (13)–(15))**:
   `dpVal`, `tendsto_dpVal`, `optDiscVal_le_discountedCost`, `optDiscVal_bellman`,
   `discountedCost_optDiscPolicy`.
-- **Lemma 1 (`\label{lemma:monoton}`, Eqs. (15)–(16))**:
+- **Lemma 1 (Eqs. (16)–(17))**:
   `dpValExt_mono_j`, `dpValExt_mono_i`, `optDiscVal_mono_j`, `optDiscVal_mono_i`.
 
 ## Formalization Notes
@@ -48,7 +48,7 @@ Anchored to `AgeVSenergy.tex` (`arXiv:2108.06007v1`, Section III):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2108_06007
 
@@ -237,6 +237,7 @@ private lemma abs_argMin4_sub_le (f g : StatusUpdateAction → ℝ) :
 
 /-- One-step 4-action Q-value on extended integer coordinates `(i, j)` for continuation value
 `V : ℕ → ℕ → ℝ`. -/
+@[expose]
 def qVal4Ext (params : StatusUpdateParams) (α : ℝ) (V : ℕ → ℕ → ℝ) (i j : ℕ) :
     StatusUpdateAction → ℝ
   | .sleep => (j : ℝ) + α * V (i + 1) (j + 1)
@@ -265,6 +266,7 @@ theorem qVal4Ext_senseTransmit (params : StatusUpdateParams) (α : ℝ) (V : ℕ
       α * params.p * V 1 (j + 1) + α * (1 - params.p) * V 1 1 := rfl
 
 /-- Finite-horizon 4-action DP value function `J_n(i, j)` on `ℕ × ℕ`. -/
+@[expose]
 noncomputable def dpValExt (params : StatusUpdateParams) (α : ℝ) : ℕ → ℕ → ℕ → ℝ
   | 0, _, _ => 0
   | n + 1, i, j =>
@@ -300,7 +302,7 @@ theorem qVal4_eq_explicit (params : StatusUpdateParams) (α : ℝ) (V : AoIState
       stageCost params x u +
         α * ((1 - params.p) * V (x.ofNextSlotAges u.sense u.transmit true) +
           params.p * V (x.ofNextSlotAges u.sense u.transmit false)) := by
-  rw [qVal4, tsum_transitionPMF_toReal_mul]
+  rw [qVal4, tsum_transitionPMF_toReal_mul params.p params.hp0.le params.hp1.le x u V]
 
 /-- `qVal4` agrees with `qVal4Ext` on valid `AoIState` coordinates. -/
 theorem qVal4_eq_qVal4Ext (params : StatusUpdateParams) (α : ℝ) (V : ℕ → ℕ → ℝ)
@@ -325,6 +327,7 @@ theorem qVal4_eq_qVal4Ext (params : StatusUpdateParams) (α : ℝ) (V : ℕ → 
     ring
 
 /-- Finite-horizon 4-action DP value function `J_n(x)` on `AoIState`. -/
+@[expose]
 noncomputable def dpVal (params : StatusUpdateParams) (α : ℝ) (n : ℕ) (x : AoIState) : ℝ :=
   dpValExt params α n x.aoiT x.aoiR
 
@@ -736,6 +739,7 @@ private lemma cauchySeq_dpValExt (params : StatusUpdateParams) {α : ℝ}
     abs_dpValExt_succ_sub_le params hα0 n i j
 
 /-- Optimal infinite-horizon `α`-discounted value function `J_α(i, j)` on `ℕ × ℕ`. -/
+@[expose]
 noncomputable def optDiscValExt (params : StatusUpdateParams) (α : ℝ) (i j : ℕ) : ℝ :=
   Filter.limUnder Filter.atTop (fun n ↦ dpValExt params α n i j)
 
@@ -744,6 +748,7 @@ theorem optDiscValExt_def (params : StatusUpdateParams) (α : ℝ) (i j : ℕ) :
       Filter.limUnder Filter.atTop (fun n ↦ dpValExt params α n i j) := rfl
 
 /-- Optimal infinite-horizon `α`-discounted value function `J_α(x)` on `AoIState`. -/
+@[expose]
 noncomputable def optDiscVal (params : StatusUpdateParams) (α : ℝ) (x : AoIState) : ℝ :=
   optDiscValExt params α x.aoiT x.aoiR
 
@@ -898,6 +903,7 @@ theorem optDiscVal_le_qVal4 (params : StatusUpdateParams) {α : ℝ}
   exact argMin4_le (qVal4 params α (optDiscVal params α) x) u
 
 /-- Canonical Bellman-optimal stationary deterministic policy `μ_α`. -/
+@[expose]
 noncomputable def optDiscPolicy (params : StatusUpdateParams) (α : ℝ) : DeterministicPolicy :=
   fun x ↦ argMin4 (qVal4 params α (optDiscVal params α) x)
 

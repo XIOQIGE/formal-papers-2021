@@ -11,8 +11,10 @@ module
 -/
 
 public import Papers.arxiv_2103_11553.TreeCompletion
+public import Mathlib.Analysis.Asymptotics.Defs
 import Mathlib.Data.Finset.Prod
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -37,32 +39,39 @@ This module formalizes Section 4 ("Best-match Metric on Unordered Trees") of Yue
 - `Papers.arxiv_2103_11553.bmDP_comm`, `Papers.arxiv_2103_11553.bmDP_nonneg`,
   `Papers.arxiv_2103_11553.bmDP_eq_zero_iff`, `Papers.arxiv_2103_11553.bmDP_triangle`,
   `Papers.arxiv_2103_11553.bmDP_congr`, `Papers.arxiv_2103_11553.UnorderedCompleteTree.dBM`,
-  `Papers.arxiv_2103_11553.UnorderedCompleteTree.bestMatchMetricSpace`: verification of metric
-  criteria (A1)–(A3) on the quotient space `\mathcal{T}` of unordered trees.
+  `Papers.arxiv_2103_11553.UnorderedCompleteTree.bestMatchMetricSpace`,
+  `Papers.arxiv_2103_11553.UnorderedTree.dBM`,
+  `Papers.arxiv_2103_11553.UnorderedTree.bestMatchMetricSpace`: verification of metric criteria
+  (A1)–(A3) on the fixed-depth and depth-independent quotient spaces `\mathcal{T}` of unordered
+  trees.
 - `Papers.arxiv_2103_11553.abs_bmDP_sub_le_orderedDist`: robustness under label perturbations.
-- `Papers.arxiv_2103_11553.binaryBmSteps`, `Papers.arxiv_2103_11553.binaryBmSteps_closed_form`,
-  `Papers.arxiv_2103_11553.karyBmSteps`, `Papers.arxiv_2103_11553.karyBmSteps_closed_form`:
-  exact step-count recurrences and closed-form `\mathcal{O}(n^2)` complexity formulas for binary
-  and general `k`-ary trees.
+- `Papers.arxiv_2103_11553.bmDPSteps`, `Papers.arxiv_2103_11553.bmDPSteps_eq_binaryBmSteps`,
+  `Papers.arxiv_2103_11553.binaryBmSteps`, `Papers.arxiv_2103_11553.binaryBmSteps_closed_form`,
+  `Papers.arxiv_2103_11553.binaryBmSteps_isBigO`, `Papers.arxiv_2103_11553.karyBmSteps`,
+  `Papers.arxiv_2103_11553.karyBmSteps_closed_form`,
+  `Papers.arxiv_2103_11553.karyBmSteps_isBigO`, `Papers.arxiv_2103_11553.binaryBmSpace_isBigO`:
+  exact step-count recurrences, closed forms, asymptotic `\mathcal{O}(n^2)` time complexity
+  for binary and `k`-ary trees, and `\mathcal{O}(n)` space complexity.
 
 ## Source correspondence
 
 - `Two_metrics_on_trees.tex`:
   - Section 4.1 (lines 376–382): `equivTrees`, `dBM`, `bmDP_comm`, `bmDP_nonneg`,
     `bmDP_eq_zero_iff`, `bmDP_triangle`, `bmDP_congr`, `UnorderedCompleteTree.bestMatchMetricSpace`,
-    `abs_bmDP_sub_le_orderedDist`.
-  - Section 4.2, Algorithm `\ref{bm}` (lines 383–448): `bmDP`,
+    `UnorderedTree.bestMatchMetricSpace`, `abs_bmDP_sub_le_orderedDist`.
+  - Section 4.2, Algorithm 1 (lines 383–448): `bmDP`,
     `exists_treeEquiv_orderedDist_eq_bmDP`, `bmDP_le_orderedDist_of_treeEquiv`, `dBM_eq_bmDP`,
     `bmDP_complete_succ`, `bmDP_complete_eq_of_ge`.
-  - Section 4.3 (lines 449–450): `binaryBmSteps`, `binaryBmSteps_closed_form`, `karyBmSteps`,
-    `karyBmSteps_closed_form`.
+  - Section 4.3 (lines 449–450): `bmDPSteps`, `bmDPSteps_eq_binaryBmSteps`, `binaryBmSteps`,
+    `binaryBmSteps_closed_form`, `binaryBmSteps_isBigO`, `karyBmSteps`,
+    `karyBmSteps_closed_form`, `karyBmSteps_isBigO`, `binaryBmSpace_isBigO`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_11553
 
@@ -75,7 +84,7 @@ section EquivEnumeration
 variable {β : Type u}
 
 /-- Finite list of all completed `m`-level ordered trees equivalent to `t`. -/
-def equivTrees : ∀ {m : ℕ}, CompleteBinaryTree β m → List (CompleteBinaryTree β m)
+@[expose] def equivTrees : ∀ {m : ℕ}, CompleteBinaryTree β m → List (CompleteBinaryTree β m)
   | 0, .leaf x => [.leaf x]
   | _ + 1, .node x l r =>
       (equivTrees l).flatMap fun l' ↦
@@ -118,7 +127,7 @@ variable {β : Type u}
 
 /-- Dynamic programming algorithm `\mathrm{BM}(l, T_1, T_2)` (Algorithm 1) computing the
 best-match distance on completed level-`m` binary trees. -/
-def bmDP [Dist β] (w : ℕ → ℝ) :
+@[expose] def bmDP [Dist β] (w : ℕ → ℝ) :
     ∀ {m : ℕ}, CompleteBinaryTree β m → CompleteBinaryTree β m → ℝ
   | 0, .leaf x, .leaf y => w 0 * dist x y
   | _ + 1, .node x l₁ r₁, .node y l₂ r₂ =>
@@ -360,7 +369,7 @@ namespace UnorderedCompleteTree
 
 /-- Best-match metric `\mathrm{D_{BM}}` descended to the quotient space `\mathcal{T}` of
 unordered trees. -/
-def dBM [PseudoMetricSpace β] (w : ℕ → ℝ) {m : ℕ} :
+@[expose] def dBM [PseudoMetricSpace β] (w : ℕ → ℝ) {m : ℕ} :
     UnorderedCompleteTree β m → UnorderedCompleteTree β m → ℝ :=
   Quotient.lift₂ (bmDP w) (fun _ _ _ _ h₁ h₂ ↦ bmDP_congr w h₁ h₂)
 
@@ -467,6 +476,96 @@ theorem bmDP_complete_eq_of_ge {α : Type u} [PseudoMetricSpace (Option α)] (w 
   obtain ⟨k₂, rfl⟩ := Nat.exists_eq_add_of_le hm₂
   rw [aux h₁ h₂, aux h₁ h₂]
 
+/-- Depth-independent best-match distance `\mathrm{D_{BM}}(T_1, T_2)` between uncompleted binary
+trees, evaluated at canonical completion depth `max (edgeDepth T_1) (edgeDepth T_2)`. -/
+def dBMUnordered {α : Type u} [Dist (Option α)] (w : ℕ → ℝ) (t₁ t₂ : BinaryTree α) : ℝ :=
+  bmDP w (completeTree t₁ (max (edgeDepth t₁) (edgeDepth t₂)))
+    (completeTree t₂ (max (edgeDepth t₁) (edgeDepth t₂)))
+
+theorem dBMUnordered_eq_bmDP {α : Type u} [PseudoMetricSpace (Option α)] (w : ℕ → ℝ)
+    {t₁ t₂ : BinaryTree α} {m : ℕ} (hm : max (edgeDepth t₁) (edgeDepth t₂) ≤ m) :
+    dBMUnordered w t₁ t₂ = bmDP w (completeTree t₁ m) (completeTree t₂ m) :=
+  bmDP_complete_eq_of_ge w le_rfl hm
+
+theorem dBMUnordered_comm {α : Type u} [PseudoMetricSpace (Option α)] (w : ℕ → ℝ)
+    (t₁ t₂ : BinaryTree α) : dBMUnordered w t₁ t₂ = dBMUnordered w t₂ t₁ := by
+  unfold dBMUnordered
+  rw [max_comm (edgeDepth t₁) (edgeDepth t₂)]
+  exact bmDP_comm w _ _
+
+theorem dBMUnordered_nonneg {α : Type u} [PseudoMetricSpace (Option α)] {w : ℕ → ℝ}
+    (hw : IsPosWeight w) (t₁ t₂ : BinaryTree α) : 0 ≤ dBMUnordered w t₁ t₂ :=
+  bmDP_nonneg hw _ _
+
+theorem dBMUnordered_congr {α : Type u} [PseudoMetricSpace (Option α)] (w : ℕ → ℝ)
+    {t₁ t₁' t₂ t₂' : BinaryTree α}
+    (h₁ : OrderedTreeEquiv t₁ t₁') (h₂ : OrderedTreeEquiv t₂ t₂') :
+    dBMUnordered w t₁ t₂ = dBMUnordered w t₁' t₂' := by
+  let m := max (max (edgeDepth t₁) (edgeDepth t₂)) (max (edgeDepth t₁') (edgeDepth t₂'))
+  have hm₁ : max (edgeDepth t₁) (edgeDepth t₂) ≤ m := le_max_left _ _
+  have hm₂ : max (edgeDepth t₁') (edgeDepth t₂') ≤ m := le_max_right _ _
+  rw [dBMUnordered_eq_bmDP w hm₁, dBMUnordered_eq_bmDP w hm₂]
+  have he₁ : TreeEquiv (completeTree t₁ m) (completeTree t₁' m) :=
+    (orderedTreeEquiv_iff_treeEquiv_complete
+      (le_trans (le_max_left _ _) hm₁) (le_trans (le_max_left _ _) hm₂)).mp h₁
+  have he₂ : TreeEquiv (completeTree t₂ m) (completeTree t₂' m) :=
+    (orderedTreeEquiv_iff_treeEquiv_complete
+      (le_trans (le_max_right _ _) hm₁) (le_trans (le_max_right _ _) hm₂)).mp h₂
+  exact bmDP_congr w he₁ he₂
+
+theorem dBMUnordered_triangle {α : Type u} [PseudoMetricSpace (Option α)] {w : ℕ → ℝ}
+    (hw : IsPosWeight w) (t₁ t₂ t₃ : BinaryTree α) :
+    dBMUnordered w t₁ t₃ ≤ dBMUnordered w t₁ t₂ + dBMUnordered w t₂ t₃ := by
+  let m := max (edgeDepth t₁) (max (edgeDepth t₂) (edgeDepth t₃))
+  have hm₁₂ : max (edgeDepth t₁) (edgeDepth t₂) ≤ m :=
+    max_le (le_max_left _ _) (le_trans (le_max_left _ _) (le_max_right _ _))
+  have hm₂₃ : max (edgeDepth t₂) (edgeDepth t₃) ≤ m :=
+    max_le (le_trans (le_max_left _ _) (le_max_right _ _))
+      (le_trans (le_max_right _ _) (le_max_right _ _))
+  have hm₁₃ : max (edgeDepth t₁) (edgeDepth t₃) ≤ m :=
+    max_le (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _))
+  rw [dBMUnordered_eq_bmDP w hm₁₃, dBMUnordered_eq_bmDP w hm₁₂, dBMUnordered_eq_bmDP w hm₂₃]
+  exact bmDP_triangle hw _ _ _
+
+theorem dBMUnordered_eq_zero_iff {α : Type u} [MetricSpace (Option α)] {w : ℕ → ℝ}
+    (hw : IsPosWeight w) (t₁ t₂ : BinaryTree α) :
+    dBMUnordered w t₁ t₂ = 0 ↔ OrderedTreeEquiv t₁ t₂ := by
+  rw [dBMUnordered, bmDP_eq_zero_iff hw]
+  exact (orderedTreeEquiv_iff_treeEquiv_complete (le_max_left _ _) (le_max_right _ _)).symm
+
+namespace UnorderedTree
+
+/-- Best-match metric `\mathrm{D_{BM}}` on the depth-independent quotient space `\mathcal{T}` of
+all rooted unordered binary trees. -/
+@[expose] def dBM {α : Type u} [PseudoMetricSpace (Option α)] (w : ℕ → ℝ) :
+    UnorderedTree α → UnorderedTree α → ℝ :=
+  Quotient.lift₂ (dBMUnordered w) (fun _ _ _ _ h₁ h₂ ↦ dBMUnordered_congr w h₁ h₂)
+
+@[simp, grind =]
+theorem dBM_mk {α : Type u} [PseudoMetricSpace (Option α)] (w : ℕ → ℝ) (t₁ t₂ : BinaryTree α) :
+    dBM w (Quotient.mk (orderedTreeEquivSetoid α) t₁)
+        (Quotient.mk (orderedTreeEquivSetoid α) t₂) =
+      dBMUnordered w t₁ t₂ := rfl
+
+/-- Best-match distance with positive weights defines a `MetricSpace` on the depth-independent
+space `\mathcal{T}` of rooted unordered trees. -/
+@[instance_reducible]
+def bestMatchMetricSpace {α : Type u} [MetricSpace (Option α)] {w : ℕ → ℝ} (hw : IsPosWeight w) :
+    MetricSpace (UnorderedTree α) where
+  dist := dBM w
+  dist_self := Quotient.ind fun t ↦ (dBMUnordered_eq_zero_iff hw t t).mpr (orderedTreeEquiv_refl t)
+  dist_comm := Quotient.ind₂ fun t₁ t₂ ↦ dBMUnordered_comm w t₁ t₂
+  dist_triangle := by
+    intro q₁ q₂ q₃
+    refine Quotient.inductionOn₃ q₁ q₂ q₃ fun t₁ t₂ t₃ ↦ ?_
+    exact dBMUnordered_triangle hw t₁ t₂ t₃
+  eq_of_dist_eq_zero := by
+    intro q₁ q₂
+    refine Quotient.inductionOn₂ q₁ q₂ fun t₁ t₂ h ↦ ?_
+    exact Quotient.sound ((dBMUnordered_eq_zero_iff hw t₁ t₂).mp h)
+
+end UnorderedTree
+
 end BestMatchMetricProperties
 
 /-! ### 4. Computational Complexity Recurrences (Section 4.3) -/
@@ -475,7 +574,7 @@ section Complexity
 
 /-- Step count `g(m)` for computing `\mathrm{D_{BM}}` between two `m`-level binary trees:
 `g(0) = 1` and `g(m + 1) = 4 g(m) + 4`. -/
-def binaryBmSteps : ℕ → ℕ
+@[expose] def binaryBmSteps : ℕ → ℕ
   | 0 => 1
   | m + 1 => 4 * binaryBmSteps m + 4
 
@@ -486,6 +585,65 @@ theorem binaryBmSteps_zero : binaryBmSteps 0 = 1 := rfl
 theorem binaryBmSteps_succ (m : ℕ) :
     binaryBmSteps (m + 1) = 4 * binaryBmSteps m + 4 := rfl
 
+/-- Exact step counter attached to the recursive DP execution of `bmDP`: `1` step at leaves and
+`4` local arithmetic/`min` steps plus the four recursive subcalls at internal vertices. -/
+def bmDPSteps {β : Type u} :
+    ∀ {m : ℕ}, CompleteBinaryTree β m → CompleteBinaryTree β m → ℕ
+  | 0, .leaf _, .leaf _ => 1
+  | _ + 1, .node _ l₁ r₁, .node _ l₂ r₂ =>
+      4 + bmDPSteps l₁ l₂ + bmDPSteps r₁ r₂ + bmDPSteps l₁ r₂ + bmDPSteps r₁ l₂
+
+/-- Every pair of `m`-level trees incurs the exact same step count `binaryBmSteps m` in `bmDP`
+(so worst-case and expected time complexity are equal). -/
+theorem bmDPSteps_eq_binaryBmSteps {β : Type u} :
+    ∀ {m : ℕ} (t₁ t₂ : CompleteBinaryTree β m), bmDPSteps t₁ t₂ = binaryBmSteps m
+  | 0, .leaf _, .leaf _ => rfl
+  | _ + 1, .node _ l₁ r₁, .node _ l₂ r₂ => by
+    simp only [bmDPSteps, binaryBmSteps_succ,
+      bmDPSteps_eq_binaryBmSteps l₁ l₂, bmDPSteps_eq_binaryBmSteps r₁ r₂,
+      bmDPSteps_eq_binaryBmSteps l₁ r₂, bmDPSteps_eq_binaryBmSteps r₁ l₂]
+    omega
+
+/-- Vertex count `n = 2^(m + 1) - 1` of a completed `m`-level binary tree. -/
+@[expose] def completeTreeSize (m : ℕ) : ℕ := 2 ^ (m + 1) - 1
+
+theorem completeTreeSize_eq_numVertices {β : Type u} {m : ℕ} (t : CompleteBinaryTree β m) :
+    t.numVertices = completeTreeSize m :=
+  t.numVertices_eq
+
+/-- Vertex count `\sum_{i=0}^{m} k^i = (k^{m+1} - 1)/(k - 1)` of a completed `m`-level `k`-ary
+tree. -/
+@[expose] def karyTreeSize (k m : ℕ) : ℕ := ∑ i ∈ Finset.range (m + 1), k ^ i
+
+theorem karyTreeSize_def (k m : ℕ) :
+    karyTreeSize k m = ∑ i ∈ Finset.range (m + 1), k ^ i := rfl
+
+theorem karyTreeSize_cast_eq {k : ℕ} (hk : 2 ≤ k) (m : ℕ) :
+    (karyTreeSize k m : ℝ) = ((k : ℝ) ^ (m + 1) - 1) / ((k : ℝ) - 1) := by
+  have hk_real : (2 : ℝ) ≤ (k : ℝ) := Nat.cast_le.mpr hk
+  have hk_sub_ne : (k : ℝ) - 1 ≠ 0 := by linarith
+  unfold karyTreeSize
+  rw [Nat.cast_sum]
+  induction m with
+  | zero =>
+    simp only [Nat.zero_add, Finset.sum_range_one, pow_zero, Nat.cast_one, pow_one]
+    field_simp
+  | succ m ih =>
+    rw [Finset.sum_range_succ, ih, Nat.cast_pow]
+    field_simp
+    ring
+
+theorem karyTreeSize_le_pow_succ {k : ℕ} (hk : 2 ≤ k) (m : ℕ) :
+    karyTreeSize k m ≤ k ^ (m + 1) := by
+  have hcast : (karyTreeSize k m : ℝ) ≤ ((k ^ (m + 1) : ℕ) : ℝ) := by
+    rw [karyTreeSize_cast_eq hk m, Nat.cast_pow]
+    have hk_real : (2 : ℝ) ≤ (k : ℝ) := Nat.cast_le.mpr hk
+    have hk_sub_ge : (1 : ℝ) ≤ (k : ℝ) - 1 := by linarith
+    rw [div_le_iff₀ (by linarith)]
+    have hpow_nonneg : 0 ≤ (k : ℝ) ^ (m + 1) := by positivity
+    nlinarith
+  exact_mod_cast hcast
+
 /-- Closed-form complexity formula `g(m) = 4^{m+1} \cdot 7/12 - 4/3` for binary trees. -/
 theorem binaryBmSteps_closed_form (m : ℕ) :
     (binaryBmSteps m : ℝ) = (4 : ℝ) ^ (m + 1) * (7 / 12) - 4 / 3 := by
@@ -495,9 +653,47 @@ theorem binaryBmSteps_closed_form (m : ℕ) :
     simp only [binaryBmSteps_succ, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, ih]
     ring
 
+/-- Explicit quadratic upper bound `g(m) ≤ (7/3) * n^2` in terms of `n = 2^(m+1) - 1`. -/
+theorem binaryBmSteps_le_sq (m : ℕ) :
+    (binaryBmSteps m : ℝ) ≤ (7 / 3 : ℝ) * (completeTreeSize m : ℝ) ^ 2 := by
+  rw [binaryBmSteps_closed_form]
+  have h2m : (2 : ℝ) ^ m ≤ (completeTreeSize m : ℝ) := by
+    have hnat : 2 ^ m ≤ 2 ^ (m + 1) - 1 := by
+      have hp : 1 ≤ 2 ^ m := Nat.one_le_two_pow
+      have hpow : 2 ^ (m + 1) = 2 ^ m + 2 ^ m := by ring
+      omega
+    have hcast : ((2 ^ m : ℕ) : ℝ) ≤ ((completeTreeSize m : ℕ) : ℝ) := Nat.cast_le.mpr hnat
+    simpa [completeTreeSize] using hcast
+  have h4m : ((4 : ℝ) ^ m) ≤ (completeTreeSize m : ℝ) ^ 2 := by
+    have hsq : ((2 : ℝ) ^ m) ^ 2 = (4 : ℝ) ^ m := by
+      rw [← pow_mul, mul_comm, pow_mul]
+      norm_num
+    nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 2) m]
+  have hpow4 : (4 : ℝ) ^ (m + 1) * (7 / 12) = (7 / 3) * (4 : ℝ) ^ m := by ring
+  linarith
+
+/-- Asymptotic `\mathcal{O}(n^2)` time complexity for binary `\mathrm{D_{BM}}` in terms of tree
+size `n = 2^(m + 1) - 1`. -/
+theorem binaryBmSteps_isBigO :
+    (fun m : ℕ ↦ (binaryBmSteps m : ℝ)) =O[Filter.atTop]
+      (fun m : ℕ ↦ (completeTreeSize m : ℝ) ^ 2) := by
+  refine Asymptotics.IsBigO.of_bound (7 / 3 : ℝ) (Filter.Eventually.of_forall fun m ↦ ?_)
+  have h1 : 0 ≤ (binaryBmSteps m : ℝ) := Nat.cast_nonneg _
+  have h2 : 0 ≤ (completeTreeSize m : ℝ) ^ 2 := sq_nonneg _
+  rw [Real.norm_of_nonneg h1, Real.norm_of_nonneg h2]
+  exact binaryBmSteps_le_sq m
+
+/-- Asymptotic `\mathcal{O}(n^2)` time complexity directly for the DP step counter `bmDPSteps`
+on any family of `m`-level binary trees. -/
+theorem bmDPSteps_isBigO {β : Type u} (t₁ t₂ : ∀ m : ℕ, CompleteBinaryTree β m) :
+    (fun m : ℕ ↦ (bmDPSteps (t₁ m) (t₂ m) : ℝ)) =O[Filter.atTop]
+      (fun m : ℕ ↦ (completeTreeSize m : ℝ) ^ 2) := by
+  simp_rw [bmDPSteps_eq_binaryBmSteps]
+  exact binaryBmSteps_isBigO
+
 /-- Step count `g_k(m)` for computing `\mathrm{D_{BM}}` between two `m`-level `k`-ary trees:
 `g_k(0) = 1` and `g_k(m + 1) = k^2 g_k(m) + k \cdot k!`. -/
-def karyBmSteps (k : ℕ) : ℕ → ℕ
+@[expose] def karyBmSteps (k : ℕ) : ℕ → ℕ
   | 0 => 1
   | m + 1 => k ^ 2 * karyBmSteps k m + k * Nat.factorial k
 
@@ -533,6 +729,123 @@ theorem karyBmSteps_closed_form {k : ℕ} (hk : 2 ≤ k) (m : ℕ) :
     field_simp
     ring
 
+/-- Asymptotic `\mathcal{O}(n^2)` time complexity for `k`-ary `\mathrm{D_{BM}}` (`k ≥ 2`) in terms
+of `n = (k^{m + 1} - 1) / (k - 1)`. -/
+theorem karyBmSteps_isBigO {k : ℕ} (hk : 2 ≤ k) :
+    (fun m : ℕ ↦ (karyBmSteps k m : ℝ)) =O[Filter.atTop]
+      (fun m : ℕ ↦ (((k : ℝ) ^ (m + 1) - 1) / ((k : ℝ) - 1)) ^ 2) := by
+  have hk_real : (2 : ℝ) ≤ (k : ℝ) := Nat.cast_le.mpr hk
+  have hk_sub_pos : 0 < (k : ℝ) - 1 := by linarith
+  have hk2_sub_pos : 0 < (k : ℝ) ^ 2 - 1 := by nlinarith
+  let C : ℝ := (k : ℝ) ^ 2 * (1 / (k : ℝ) ^ 2 + ((k - 1).factorial : ℝ) / ((k : ℝ) ^ 2 - 1))
+  refine Asymptotics.IsBigO.of_bound C (Filter.Eventually.of_forall fun m ↦ ?_)
+  have h1 : 0 ≤ (karyBmSteps k m : ℝ) := Nat.cast_nonneg _
+  have h2 : 0 ≤ (((k : ℝ) ^ (m + 1) - 1) / ((k : ℝ) - 1)) ^ 2 := sq_nonneg _
+  rw [Real.norm_of_nonneg h1, Real.norm_of_nonneg h2, karyBmSteps_closed_form hk m]
+  have hkm_nonneg : 0 ≤ (k : ℝ) ^ m := pow_nonneg (by linarith) m
+  have h1_le_km : (1 : ℝ) ≤ (k : ℝ) ^ m := one_le_pow₀ (by linarith)
+  have hkm_le_n : (k : ℝ) ^ m ≤ ((k : ℝ) ^ (m + 1) - 1) / ((k : ℝ) - 1) := by
+    rw [le_div_iff₀ hk_sub_pos]
+    have hpow : (k : ℝ) ^ (m + 1) = (k : ℝ) * (k : ℝ) ^ m := by ring
+    nlinarith
+  have hpow_sq : ((k : ℝ) ^ 2) ^ m ≤ (((k : ℝ) ^ (m + 1) - 1) / ((k : ℝ) - 1)) ^ 2 := by
+    have hsq : ((k : ℝ) ^ m) ^ 2 = ((k : ℝ) ^ 2) ^ m := by ring
+    nlinarith
+  have hcoeff_nonneg :
+      0 ≤ (k : ℝ) ^ 2 * (1 / (k : ℝ) ^ 2 + ((k - 1).factorial : ℝ) / ((k : ℝ) ^ 2 - 1)) := by
+    positivity
+  have htail_nonneg : 0 ≤ ((k : ℝ) * (k.factorial : ℝ)) / ((k : ℝ) ^ 2 - 1) := by positivity
+  have hlead :
+      (1 / (k : ℝ) ^ 2 + ((k - 1).factorial : ℝ) / ((k : ℝ) ^ 2 - 1)) *
+          ((k : ℝ) ^ 2) ^ (m + 1) =
+        C * ((k : ℝ) ^ 2) ^ m := by
+    simp only [C]
+    ring
+  nlinarith
+
+/-- Total space `2n + (m + 1)` used to store both completed `m`-level binary trees and the
+recursion stack of depth `m + 1` in `bmDP`. -/
+@[expose] def binaryBmSpace (m : ℕ) : ℕ := 2 * completeTreeSize m + (m + 1)
+
+/-- Auxiliary recursion-stack space `m + 1` used by `bmDP` on `m`-level binary trees. -/
+@[expose] def binaryBmAuxSpace (m : ℕ) : ℕ := m + 1
+
+private theorem succ_le_completeTreeSize (m : ℕ) : m + 1 ≤ completeTreeSize m := by
+  have hle : m + 1 ≤ 2 ^ m := by
+    induction m with
+    | zero => omega
+    | succ k ih =>
+      have hpow : 2 ^ (k + 1) = 2 ^ k + 2 ^ k := by ring
+      have hp : 1 ≤ 2 ^ k := Nat.one_le_two_pow
+      omega
+  unfold completeTreeSize
+  have hpow : 2 ^ (m + 1) = 2 ^ m + 2 ^ m := by ring
+  have hp : 1 ≤ 2 ^ m := Nat.one_le_two_pow
+  omega
+
+/-- Asymptotic `\mathcal{O}(n)` auxiliary stack space complexity for `bmDP`. -/
+theorem binaryBmAuxSpace_isBigO :
+    (fun m : ℕ ↦ (binaryBmAuxSpace m : ℝ)) =O[Filter.atTop]
+      (fun m : ℕ ↦ (completeTreeSize m : ℝ)) := by
+  refine Asymptotics.IsBigO.of_bound 1 (Filter.Eventually.of_forall fun m ↦ ?_)
+  have h1 : 0 ≤ (binaryBmAuxSpace m : ℝ) := Nat.cast_nonneg _
+  have h2 : 0 ≤ (completeTreeSize m : ℝ) := Nat.cast_nonneg _
+  rw [Real.norm_of_nonneg h1, Real.norm_of_nonneg h2, one_mul]
+  exact_mod_cast succ_le_completeTreeSize m
+
+/-- Asymptotic `\mathcal{O}(n)` total space complexity for `\mathrm{D_{BM}}`. -/
+theorem binaryBmSpace_isBigO :
+    (fun m : ℕ ↦ (binaryBmSpace m : ℝ)) =O[Filter.atTop]
+      (fun m : ℕ ↦ (completeTreeSize m : ℝ)) := by
+  refine Asymptotics.IsBigO.of_bound 3 (Filter.Eventually.of_forall fun m ↦ ?_)
+  have h1 : 0 ≤ (binaryBmSpace m : ℝ) := Nat.cast_nonneg _
+  have h2 : 0 ≤ (completeTreeSize m : ℝ) := Nat.cast_nonneg _
+  rw [Real.norm_of_nonneg h1, Real.norm_of_nonneg h2]
+  have hle := succ_le_completeTreeSize m
+  have htot : binaryBmSpace m ≤ 3 * completeTreeSize m := by
+    unfold binaryBmSpace
+    omega
+  exact_mod_cast htot
+
+/-- Total space `2 * n_k + (m + 1)` for `k`-ary `\mathrm{D_{BM}}` (`k ≥ 2`). -/
+@[expose] def karyBmSpace (k m : ℕ) : ℕ := 2 * karyTreeSize k m + (m + 1)
+
+/-- Asymptotic `\mathcal{O}(n)` space complexity for `k`-ary `\mathrm{D_{BM}}` (`k ≥ 2`). -/
+theorem karyBmSpace_isBigO {k : ℕ} (hk : 2 ≤ k) :
+    (fun m : ℕ ↦ (karyBmSpace k m : ℝ)) =O[Filter.atTop]
+      (fun m : ℕ ↦ (karyTreeSize k m : ℝ)) := by
+  refine Asymptotics.IsBigO.of_bound 3 (Filter.Eventually.of_forall fun m ↦ ?_)
+  have h1 : 0 ≤ (karyBmSpace k m : ℝ) := Nat.cast_nonneg _
+  have h2 : 0 ≤ (karyTreeSize k m : ℝ) := Nat.cast_nonneg _
+  rw [Real.norm_of_nonneg h1, Real.norm_of_nonneg h2]
+  have hsucc : m + 1 ≤ karyTreeSize k m := by
+    unfold karyTreeSize
+    calc m + 1 = ∑ _i ∈ Finset.range (m + 1), 1 := by simp
+      _ ≤ ∑ i ∈ Finset.range (m + 1), k ^ i :=
+        Finset.sum_le_sum fun i _ ↦ Nat.one_le_pow i k (by omega)
+  have htot : karyBmSpace k m ≤ 3 * karyTreeSize k m := by
+    unfold karyBmSpace
+    omega
+  exact_mod_cast htot
+
 end Complexity
+
+attribute [nolint defsWithUnderscore]
+  UnorderedCompleteTree.bestMatchMetricSpace
+  UnorderedCompleteTree.dBM
+  UnorderedTree.bestMatchMetricSpace
+  UnorderedTree.dBM
+  binaryBmAuxSpace
+  binaryBmSpace
+  binaryBmSteps
+  bmDP
+  bmDPSteps
+  completeTreeSize
+  dBM
+  dBMUnordered
+  equivTrees
+  karyBmSpace
+  karyBmSteps
+  karyTreeSize
 
 end Papers.arxiv_2103_11553

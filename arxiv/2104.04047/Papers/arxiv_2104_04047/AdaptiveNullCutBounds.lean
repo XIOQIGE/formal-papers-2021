@@ -16,7 +16,7 @@ public import Papers.arxiv_2104_04047.AdaptiveConsistencyBounds
 # Active-Family Cut Lower Bounds and Inactive Subset Concentration for the Adaptive Scan Test
 
 This module provides the subset-family partitioning and concentration bounds used in the Type I
-error analysis of Theorem 3.1 (``) of Mingao Yuan and Zuofeng Shang,
+error analysis of Theorem 3.1 (`main.tex:387–391`) of Mingao Yuan and Zuofeng Shang,
 *Heterogeneous Dense Subhypergraph Detection* (`arXiv:2104.04047v1`):
 
 - `Papers.arxiv_2104_04047.activeSubsetFamily`: the active subset family $\mathcal{H}_k$ of
@@ -32,7 +32,7 @@ error analysis of Theorem 3.1 (``) of Mingao Yuan and Zuofeng Shang,
 ## Source correspondence
 
 - `main.tex`:
-  - Section 3 (``, Proof of Theorem 3.1 ``, lines 450–482):
+  - Section 3 (Proof of Theorem 3.1, `main.tex:450–482`):
     `activeSubsetFamily`, `rank1_nullMeasure_activeOddCut_concentrates`,
     `rank1_nullMeasure_inactiveSmallSubsets_le`.
 
@@ -88,6 +88,7 @@ lemma geom_sum_Icc_le_of_lt_one {m n : ℕ} {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q <
 
 /-- The regularization floor $(|D|^m / N^{m - 1}) (\log(N / |D|))^{2m}$ in
 `regAdaptiveEdgeEstimator`. -/
+@[nolint defsWithUnderscore]
 noncomputable def regFloorVal (m N : ℕ) (D : Finset (Fin N)) : ℝ :=
   ((D.card : ℝ) ^ m / (N : ℝ) ^ (m - 1)) * (Real.log ((N : ℝ) / (D.card : ℝ))) ^ (2 * m)
 
@@ -575,6 +576,7 @@ lemma scanTest_eq_one_of_active_subset_and_estimator_ge {m N n : ℕ} (hm : 2 �
   exact (scanTest_eq_one_iff p n (1 + (ε / 3) / 2) ω).mpr (hTD_ge.trans (le_scanStat p hDn ω))
 
 /-- Active subset family $\mathcal{H}_k$ for Type I control. -/
+@[nolint defsWithUnderscore]
 noncomputable def activeSubsetFamily (m N n : ℕ) (p : Hyperedge m N → unitInterval) :
     Finset (Finset (Fin N)) :=
   ((Finset.univ : Finset (Fin N)).powerset).filter fun D ↦

@@ -38,25 +38,25 @@ property* (`arXiv:2109.10846v1`):
 
 ## Main declarations
 
-* `Papers.«arxiv-2109.10846».restrictSubmodule`
-* `Papers.«arxiv-2109.10846».IsCircular`,
-  `Papers.«arxiv-2109.10846».IsCircular.exp_mul_mem_spectrum`,
-  `Papers.«arxiv-2109.10846».isCircular_restrictSubmodule`,
-  `Papers.«arxiv-2109.10846».IsCircular.restrictSubmodule`
-* `Papers.«arxiv-2109.10846».IsAnalyticOperator`,
-  `Papers.«arxiv-2109.10846».IsAnalyticOperator.restrictSubmodule`,
-  `Papers.«arxiv-2109.10846».IsAnalyticOperator.eq_bot_of_injective_of_finiteDimensional`,
-  `Papers.«arxiv-2109.10846».IsAnalyticOperator.zero_mem_spectrum`
-* `Papers.«arxiv-2109.10846».localSpectralRadius`,
-  `Papers.«arxiv-2109.10846».localSpectralRadius_le_spectralRadius`,
-  `Papers.«arxiv-2109.10846».summable_pow_smul_of_nnnorm_lt_inv_localSpectralRadius`,
-  `Papers.«arxiv-2109.10846».localResolvent`, `Papers.«arxiv-2109.10846».localSpectrum`,
-  `Papers.«arxiv-2109.10846».IsAnalyticOperator.zero_mem_localSpectrum`
-* `Papers.«arxiv-2109.10846».IsLeftInvertible`,
-  `Papers.«arxiv-2109.10846».isLeftInvertible_iff_isUnit_adjoint_comp_self`,
-  `Papers.«arxiv-2109.10846».cauchyDual`,
-  `Papers.«arxiv-2109.10846».IsLeftInvertible.ker_cauchyDual_adjoint_eq`,
-  `Papers.«arxiv-2109.10846».IsLeftInvertible.inner_cauchyDual_pow_pow_mem_ker`
+* `Papers.arxiv_2109_10846.restrictSubmodule`
+* `Papers.arxiv_2109_10846.IsCircular`,
+  `Papers.arxiv_2109_10846.IsCircular.exp_mul_mem_spectrum`,
+  `Papers.arxiv_2109_10846.isCircular_restrictSubmodule`,
+  `Papers.arxiv_2109_10846.IsCircular.restrictSubmodule`
+* `Papers.arxiv_2109_10846.IsAnalyticOperator`,
+  `Papers.arxiv_2109_10846.IsAnalyticOperator.restrictSubmodule`,
+  `Papers.arxiv_2109_10846.IsAnalyticOperator.eq_bot_of_injective_of_finiteDimensional`,
+  `Papers.arxiv_2109_10846.IsAnalyticOperator.zero_mem_spectrum`
+* `Papers.arxiv_2109_10846.localSpectralRadius`,
+  `Papers.arxiv_2109_10846.localSpectralRadius_le_spectralRadius`,
+  `Papers.arxiv_2109_10846.summable_pow_smul_of_nnnorm_lt_inv_localSpectralRadius`,
+  `Papers.arxiv_2109_10846.localResolvent`, `Papers.arxiv_2109_10846.localSpectrum`,
+  `Papers.arxiv_2109_10846.IsAnalyticOperator.zero_mem_localSpectrum`
+* `Papers.arxiv_2109_10846.IsLeftInvertible`,
+  `Papers.arxiv_2109_10846.isLeftInvertible_iff_isUnit_adjoint_comp_self`,
+  `Papers.arxiv_2109_10846.cauchyDual`,
+  `Papers.arxiv_2109_10846.IsLeftInvertible.ker_cauchyDual_adjoint_eq`,
+  `Papers.arxiv_2109_10846.IsLeftInvertible.inner_cauchyDual_pow_pow_mem_ker`
 
 ## Source correspondence
 
@@ -64,13 +64,13 @@ property* (`arXiv:2109.10846v1`):
   `IsLeftInvertible`, `isLeftInvertible_iff_isUnit_adjoint_comp_self`, `cauchyDual`,
   `IsAnalyticOperator`.
 * Section 2 circular operators (`arXiv:2109.10846v1`, `main.tex`, line 492) and restriction
-  properties used in Proposition 2.7 (`\label{M-perp}`, lines 621–624):
+  properties used in Proposition 2.7 (lines 621–624):
   `IsCircular`, `isCircular_restrictSubmodule`, `IsCircular.restrictSubmodule`,
   `IsAnalyticOperator.restrictSubmodule`,
   `IsAnalyticOperator.eq_bot_of_injective_of_finiteDimensional`.
 * Section 2 local spectral radius $r_T(x)$ (`arXiv:2109.10846v1`, `main.tex`, lines 605–606),
   local resolvent $\rho_T(x)$ and local spectrum $\sigma_T(x)$ (line 673), and Theorem 2.9
-  (`\label{local}`, lines 675–677):
+  (lines 675–677):
   `localSpectralRadius`, `localSpectralRadius_le_spectralRadius`, `localResolvent`,
   `localSpectrum`, `IsAnalyticOperator.zero_mem_localSpectrum`.
 

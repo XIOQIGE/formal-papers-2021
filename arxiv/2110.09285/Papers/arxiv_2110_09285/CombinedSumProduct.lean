@@ -60,14 +60,14 @@ This module formalizes Section 2 ("Our results") and the main theorem of Sayan G
 ## Source correspondence
 
 `main.tex` (`arXiv:2110.09285v1`, Section 1 & Section 2):
-- Lines 68–76 (``, main theorem) and lines 203–323 (nonstandard proof):
+- Lines 68–76 (Theorem 1, main theorem) and lines 203–323 (nonstandard proof):
   `exists_first_block_of_isAddUIdempotent`, `exists_second_block_of_isAddUIdempotent`,
   `exists_next_block_of_isAddUIdempotent`, `exists_isOrderedSumSubsystem_fs_union_fp_subset`,
   `exists_isSumSubsystem_fs_union_fp_subset`.
-- Lines 181–195 (``, nonstandard proof that $n^{-1} A$ is $\mathrm{IP}^*$):
+- Lines 181–195 (Lemma 6, nonstandard proof that $n^{-1} A$ is $\mathrm{IP}^*$):
   `isIPStar_leftPreimageSet_of_distrib`, `isIPStar_leftPreimageSet`,
   `isIPStar_leftPreimageSet_nat`.
-- Lines 197–201 (``, $n\alpha \in {}^* A$ for every $\mathrm{IP}^*$ set $A$,
+- Lines 197–201 (Fact 7, $n\alpha \in {}^* A$ for every $\mathrm{IP}^*$ set $A$,
   $n \in \mathbb{N}$, and additive $u$-idempotent $\alpha$):
   `const_mul_mem_starSet_of_isIPStar_distrib`, `const_mul_mem_starSet_of_isIPStar`,
   `const_mul_mem_starSet_of_isIPStar_nat`.

@@ -52,7 +52,7 @@ and Neuman (*The Effective Radius of Self Repelling Elastic Manifolds*, `arXiv:2
   `neumannLaplacian_eq_extended_sum`, `dirichletBilin_eq_neg_fieldInner_neumannLaplacian`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -66,7 +66,7 @@ namespace Papers.arxiv_2112_13007
 section DiscreteCube
 
 /-- The 1D discrete interval `S_N^1 = {-N, ..., N} ⊆ ℤ`. -/
-def cube1D (N : ℕ) : Finset ℤ :=
+@[expose] def cube1D (N : ℕ) : Finset ℤ :=
   Finset.Icc (-(N : ℤ)) (N : ℤ)
 
 /-- Definitional unfolding of `cube1D`. -/
@@ -85,7 +85,7 @@ theorem card_cube1D (N : ℕ) : (cube1D N).card = 2 * N + 1 := by
   omega
 
 /-- The `d`-dimensional discrete cube `S_N^d = [-N, N]^d ∩ ℤ^d`. -/
-def cube (d N : ℕ) : Finset (Fin d → ℤ) :=
+@[expose] def cube (d N : ℕ) : Finset (Fin d → ℤ) :=
   Fintype.piFinset fun _ ↦ cube1D N
 
 /-- Definitional unfolding of `cube`. -/
@@ -113,7 +113,7 @@ theorem card_cubePoint (d N : ℕ) : Fintype.card (CubePoint d N) = (2 * N + 1) 
   rw [Fintype.card_coe, card_cube]
 
 /-- The origin `0 = (0, ..., 0) ∈ S_N^d`. -/
-def CubePoint.zero (d N : ℕ) : CubePoint d N :=
+@[expose] def CubePoint.zero (d N : ℕ) : CubePoint d N :=
   ⟨fun _ ↦ 0, (mem_cube_iff d N _).mpr fun _ ↦ ⟨by omega, by omega⟩⟩
 
 /-- Definitional unfolding of `CubePoint.zero`. -/
@@ -131,7 +131,7 @@ instance (d N : ℕ) : Inhabited (CubePoint d N) :=
   ⟨CubePoint.zero d N⟩
 
 /-- Project a lattice site `x ∈ S_N^d` onto its `i`-th coordinate in `S_N^1`. -/
-def CubePoint.coord {d N : ℕ} (x : CubePoint d N) (i : Fin d) : {n : ℤ // n ∈ cube1D N} :=
+@[expose] def CubePoint.coord {d N : ℕ} (x : CubePoint d N) (i : Fin d) : {n : ℤ // n ∈ cube1D N} :=
   ⟨x.1 i, (mem_cube1D_iff N (x.1 i)).mpr ((mem_cube_iff d N x.1).mp x.2 i)⟩
 
 /-- Definitional unfolding of `CubePoint.coord`. -/
@@ -145,7 +145,7 @@ theorem CubePoint.coord_val {d N : ℕ} (x : CubePoint d N) (i : Fin d) : (x.coo
   rfl
 
 /-- Canonical bijection between `S_N^1 = {-N, ..., N}` and `Fin (2 * N + 1)` via `n ↦ n + N`. -/
-def cube1DEquivFin (N : ℕ) : {n : ℤ // n ∈ cube1D N} ≃ Fin (2 * N + 1) where
+@[expose] def cube1DEquivFin (N : ℕ) : {n : ℤ // n ∈ cube1D N} ≃ Fin (2 * N + 1) where
   toFun n :=
     ⟨(n.1 + (N : ℤ)).toNat, by
       obtain ⟨hn1, hn2⟩ := (mem_cube1D_iff N n.1).mp n.2
@@ -175,7 +175,7 @@ theorem cube1DEquivFin_symm_apply_val (N : ℕ) (j : Fin (2 * N + 1)) :
   rfl
 
 /-- Canonical bijection between `S_N^d` and `Fin d → Fin (2 * N + 1)`. -/
-def cubeEquivFinPi (d N : ℕ) : CubePoint d N ≃ (Fin d → Fin (2 * N + 1)) where
+@[expose] def cubeEquivFinPi (d N : ℕ) : CubePoint d N ≃ (Fin d → Fin (2 * N + 1)) where
   toFun x i := cube1DEquivFin N (x.coord i)
   invFun p :=
     ⟨fun i ↦ ((cube1DEquivFin N).symm (p i)).1,
@@ -211,7 +211,7 @@ abbrev FieldSpace (d D N : ℕ) : Type :=
   CubePoint d N → EuclideanSpace ℝ (Fin D)
 
 /-- The `L²(S_N^d; ℝ^D)` inner product `(f, g) = ∑_{x ∈ S_N^d} f(x) · g(x)`. -/
-def fieldInner {d D N : ℕ} (f g : FieldSpace d D N) : ℝ :=
+@[expose] def fieldInner {d D N : ℕ} (f g : FieldSpace d D N) : ℝ :=
   ∑ x : CubePoint d N, @inner ℝ (EuclideanSpace ℝ (Fin D)) _ (f x) (g x)
 
 /-- Definitional unfolding of `fieldInner`. -/
@@ -231,7 +231,7 @@ theorem fieldInner_self_nonneg {d D N : ℕ} (f : FieldSpace d D N) :
   Finset.sum_nonneg fun _ _ ↦ real_inner_self_nonneg
 
 /-- Nearest-neighbor relation `x ~ y` on `S_N^d`. -/
-def AreNeighbors {d N : ℕ} (x y : CubePoint d N) : Prop :=
+@[expose] def AreNeighbors {d N : ℕ} (x y : CubePoint d N) : Prop :=
   ∃ i : Fin d, (x.1 i + 1 = y.1 i ∨ y.1 i + 1 = x.1 i) ∧ ∀ j : Fin d, j ≠ i → x.1 j = y.1 j
 
 /-- Definitional unfolding of `AreNeighbors`. -/
@@ -256,7 +256,7 @@ theorem areNeighbors_irrefl {d N : ℕ} (x : CubePoint d N) : ¬ AreNeighbors x 
   rintro ⟨i, hi | hi, _⟩ <;> omega
 
 /-- Nearest-neighbor predicate lifted to unordered pairs `Sym2 (CubePoint d N)`. -/
-def AreNeighborsSym2 {d N : ℕ} (e : Sym2 (CubePoint d N)) : Prop :=
+@[expose] def AreNeighborsSym2 {d N : ℕ} (e : Sym2 (CubePoint d N)) : Prop :=
   Sym2.lift ⟨@AreNeighbors d N, fun x y ↦ propext (areNeighbors_comm x y)⟩ e
 
 /-- Definitional unfolding of `AreNeighborsSym2`. -/
@@ -277,7 +277,7 @@ instance instDecidablePredAreNeighborsSym2 {d N : ℕ} :
     instDecidableRelAreNeighbors p.1 p.2
 
 /-- The finite set `𝒩_{N,d}` of unordered nearest-neighbor pairs in `S_N^d`. -/
-def neighborPairs (d N : ℕ) : Finset (Sym2 (CubePoint d N)) :=
+@[expose] def neighborPairs (d N : ℕ) : Finset (Sym2 (CubePoint d N)) :=
   Finset.univ.filter (@AreNeighborsSym2 d N)
 
 /-- Definitional unfolding of `neighborPairs`. -/
@@ -292,7 +292,7 @@ theorem mem_neighborPairs_iff {d N : ℕ} (x y : CubePoint d N) :
   simp [neighborPairs_def]
 
 /-- The Dirichlet bilinear form `H(f, g) = ∑_{{x, y} ∈ 𝒩_{N,d}} (f(x) - f(y)) · (g(x) - g(y))`. -/
-def dirichletBilin {d D N : ℕ} (f g : FieldSpace d D N) : ℝ :=
+@[expose] def dirichletBilin {d D N : ℕ} (f g : FieldSpace d D N) : ℝ :=
   ∑ e ∈ neighborPairs d N,
     Sym2.lift ⟨fun x y ↦ @inner ℝ (EuclideanSpace ℝ (Fin D)) _ (f x - f y) (g x - g y),
       fun x y ↦ by
@@ -370,7 +370,7 @@ theorem two_mul_dirichletBilin_eq_sum_neighbors {d D N : ℕ} (f g : FieldSpace 
   · rfl
 
 /-- The Dirichlet energy `H(f) = H(f, f)`. -/
-def dirichletEnergy {d D N : ℕ} (f : FieldSpace d D N) : ℝ :=
+@[expose] def dirichletEnergy {d D N : ℕ} (f : FieldSpace d D N) : ℝ :=
   dirichletBilin f f
 
 /-- Definitional unfolding of `dirichletEnergy`. -/
@@ -388,7 +388,7 @@ theorem dirichletEnergy_nonneg {d D N : ℕ} (f : FieldSpace d D N) :
 
 /-- The discrete Neumann Laplacian `Δ = Δ_{N,d,D}` on `S_N^d`:
 `(Δ g)(x) = ∑_{y ∈ S_N^d, y ~ x} (g(y) - g(x))`. -/
-def neumannLaplacian {d D N : ℕ} (g : FieldSpace d D N) (x : CubePoint d N) :
+@[expose] def neumannLaplacian {d D N : ℕ} (g : FieldSpace d D N) (x : CubePoint d N) :
     EuclideanSpace ℝ (Fin D) :=
   ∑ y ∈ Finset.univ.filter (AreNeighbors x), (g y - g x)
 
@@ -405,7 +405,7 @@ theorem neumannLaplacian_apply {d D N : ℕ} (g : FieldSpace d D N) (x : CubePoi
 
 /-- Boundary-extended field on `ℤ^d` (reflecting across faces of `S_N^d`, i.e.,
 `g_ext(x ± e_i) = g(x)` when `x ± e_i ∉ S_N^d`), matching Section 1.2 of the paper. -/
-def boundaryExtend {d D N : ℕ} (g : FieldSpace d D N) (z : Fin d → ℤ) :
+@[expose] def boundaryExtend {d D N : ℕ} (g : FieldSpace d D N) (z : Fin d → ℤ) :
     EuclideanSpace ℝ (Fin D) :=
   if hz : z ∈ cube d N then g ⟨z, hz⟩
   else if hnbr : ∃ x : CubePoint d N,

@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: José Arbelo, Ashley Armbruster, Jieqi Di,
-   Nicholas Hanson, Nathan Shank, "On proportional network connectivity", arXiv:2106.16242 (v1),
+   Adapted (AI-generated Lean 4 formalization) from: Ashley Armbruster, Jieqi Di,
+   Nicholas Hanson, Nathan Shank, "On proportional network connectivity", arXiv:2106.16242 (v2),
    https://arxiv.org/abs/2106.16242. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,8 +26,8 @@ import Mathlib.Tactic.Zify
 /-!
 # Proportional Network Connectivity in General Graph Classes
 
-Formalizes Section 3 of José Arbelo, Ashley Armbruster, Jieqi Di, Nicholas Hanson, and Nathan
-Shank, *On proportional network connectivity* (`arXiv:2106.16242v1`), determining component order
+Formalizes Section 3 of Ashley Armbruster, Jieqi Di, Nicholas Hanson, and Nathan Shank,
+*On proportional network connectivity* (`arXiv:2106.16242v2`), determining component order
 proportion vertex and edge connectivities (`cov` and `coe`) for path, cycle, complete, and
 complete bipartite graphs, together with two source discrepancies and their repairs.
 
@@ -36,7 +36,7 @@ complete bipartite graphs, together with two source discrepancies and their repa
 - **Path graphs**: `Papers.arxiv_2106_16242.cov_pathGraph`,
   `Papers.arxiv_2106_16242.card_le_card_edgeSet_add_card_connectedComponent`,
   `Papers.arxiv_2106_16242.coe_pathGraph`.
-- **Cycle graphs (with erratum repair)**:
+- **Cycle graphs (with discrepancy repair)**:
   `Papers.arxiv_2106_16242.cycleGraph_four_cov_counterexample`,
   `Papers.arxiv_2106_16242.cov_cycleGraph`,
   `Papers.arxiv_2106_16242.coe_cycleGraph`.
@@ -44,23 +44,23 @@ complete bipartite graphs, together with two source discrepancies and their repa
   `Papers.arxiv_2106_16242.sum_choose_two_le_of_sum_eq_of_le_finset`,
   `Papers.arxiv_2106_16242.sum_choose_two_le_of_sum_eq_of_le`,
   `Papers.arxiv_2106_16242.coe_completeGraph`.
-- **Complete bipartite graphs (with erratum repair)**:
+- **Complete bipartite graphs (with discrepancy repair)**:
   `Papers.arxiv_2106_16242.completeBipartiteGraph_cov_counterexample`,
   `Papers.arxiv_2106_16242.cov_completeBipartiteGraph`,
   `Papers.arxiv_2106_16242.cov_completeBipartiteGraph_all`.
 
 ## Source correspondence
 
-- `NetworkConnectivity.tex` (`arXiv:2106.16242v1`), Section 3
-  (lines 144–268).
+- `NetworkConnectivity.tex` (`arXiv:2106.16242v2`), Section 3
+  (lines 142–268).
 
 ## Formalization Notes
 
-- In Section 3.1 (Cycle COPVC), the paper states
+- In Section 3.1 (Cycle COPVC, Corollary 3.2, lines 178–180), the paper states
   $CO_v^r(C_n) = \lfloor (n - 1) / (\lfloor r(n - 1) \rfloor + 1) \rfloor + 1$, replacing $rn$ by
   $r(n - 1)$ inside the inner floor; `cycleGraph_four_cov_counterexample` refutes this on $C_4$
   at $r = 3 / 4$, and `cov_cycleGraph` proves the corrected formula with $\lfloor rn \rfloor$.
-- In Section 3.1 (Complete Bipartite COPVC), the paper states
+- In Section 3.1 (Complete Bipartite COPVC, Theorem 3.4, lines 196–198), the paper states
   $CO_v^r(K_{a,b}) = \min\{a, a + b - \lfloor r(a + b) \rfloor\}$ for all $r \in (0, 1)$,
   overlooking the regime $r(a + b) < 1$ where isolated surviving vertices still violate the
   failure-state bound; `completeBipartiteGraph_cov_counterexample` refutes the unrestricted formula
@@ -68,7 +68,7 @@ complete bipartite graphs, together with two source discrepancies and their repa
   `cov_completeBipartiteGraph_all` gives the complete piecewise formula.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_16242
 
@@ -271,7 +271,7 @@ theorem cov_pathGraph {n : ℕ} {r : ℝ} (hr0 : 0 ≤ r) :
       hasComponentOrderBound_floor_iff _ hrn] at hS
     exact card_ge_of_pathGraph_componentOrderBound hS
 
-/-! ### 2. Cycle Graphs: Vertex Connectivity and Erratum Repair -/
+/-! ### 2. Cycle Graphs: Vertex Connectivity and Discrepancy Repair -/
 
 private lemma fin_add_one_sub_one {m : ℕ} (a : ℕ) (ha : a < m + 2) :
     ((1 : Fin (m + 3)) + ⟨a, by omega⟩ : Fin (m + 3)).1 = 1 + a := by
@@ -524,7 +524,7 @@ theorem cov_completeGraph {n : ℕ} {r : ℝ} (hr0 : 0 ≤ r) :
     (by simp : n - k ≤ (Finset.univ : Finset (Fin n)).card)
   exact ⟨S, (hS_iff S).mpr (by omega), hcard⟩
 
-/-! ### 4. Complete Bipartite Graphs: Vertex Connectivity and Erratum Repair -/
+/-! ### 4. Complete Bipartite Graphs: Vertex Connectivity and Discrepancy Repair -/
 
 private lemma completeBipartiteGraph_induce_preconnected {a b : ℕ} {S : Finset (Fin a ⊕ Fin b)}
     {i₀ : Fin a} {j₀ : Fin b} (hi₀ : Sum.inl i₀ ∉ S) (hj₀ : Sum.inr j₀ ∉ S) :

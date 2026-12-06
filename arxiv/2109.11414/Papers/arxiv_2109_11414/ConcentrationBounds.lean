@@ -54,7 +54,7 @@ See `README.md#formalization-notes` for the sharp initialization distance metric
 `‖Z^0 - Z^♮‖_F` in Theorem 3.1.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

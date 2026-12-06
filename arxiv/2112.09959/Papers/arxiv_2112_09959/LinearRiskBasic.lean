@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viet Anh Nguyen, Soroosh Shafiee, Damir
-   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v1),
+   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v3),
    https://arxiv.org/abs/2112.09959. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import PaperLib.Analysis.Matrix.RayleighBound
 
 Core definitions and directional Bures–Gelbrich matrix inequalities supporting Section 4.2
 (Theorem 5, Corollary 4 repaired, Proposition 6) of Nguyen, Shafiee, Filipović, and Kuhn,
-*"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.09959v1`), proved under standard Lean
+*"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.09959v3`), proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -33,7 +33,7 @@ axioms.
 
 ## Source correspondence
 
-- `theorem:meanstd`, `corol:1/N`, `prop:WC` (`arxiv.tex:570–615, 1582–1702`).
+- `theorem:meanstd`, `corol:1/N`, `prop:WC` (`arxiv.tex:640–686, 1879–2011`).
 
 ## Formalization Notes
 
@@ -56,7 +56,8 @@ variable {n : ℕ}
 
 /-- Regularized mean–standard-deviation portfolio objective appearing in Theorem 5 and
 Corollary 4 (`eq:optimize-w-gelbrich`). -/
-@[expose] def portfolioLinearGelbrichObj (μHat : EuclideanSpace ℝ (Fin n))
+@[expose]
+def portfolioLinearGelbrichObj (μHat : EuclideanSpace ℝ (Fin n))
     (SHat : Matrix (Fin n) (Fin n) ℝ) (α ρ : ℝ) (w : EuclideanSpace ℝ (Fin n)) : ℝ :=
   -⟪μHat, w⟫ + α * Real.sqrt ⟪w, SHat.toEuclideanLin w⟫ + ρ * Real.sqrt (1 + α ^ 2) * ‖w‖
 
@@ -78,7 +79,8 @@ lemma portfolioLinearGelbrichObj_apply (μHat : EuclideanSpace ℝ (Fin n))
   rfl
 
 /-- Worst-case mean `μ*` from Proposition 6 (`prop:WC`). -/
-@[expose] def worstCaseMean (μHat : EuclideanSpace ℝ (Fin n)) (α ρ : ℝ)
+@[expose]
+def worstCaseMean (μHat : EuclideanSpace ℝ (Fin n)) (α ρ : ℝ)
     (w : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   μHat - (ρ / (Real.sqrt (1 + α ^ 2) * ‖w‖)) • w
 
@@ -97,7 +99,8 @@ lemma worstCaseMean_apply (μHat : EuclideanSpace ℝ (Fin n)) (α ρ : ℝ)
   rfl
 
 /-- Worst-case covariance `S*` from Proposition 6 (`prop:WC`). -/
-@[expose] def worstCaseCov (SHat : Matrix (Fin n) (Fin n) ℝ) (α ρ : ℝ)
+@[expose]
+def worstCaseCov (SHat : Matrix (Fin n) (Fin n) ℝ) (α ρ : ℝ)
     (w : EuclideanSpace ℝ (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
   let c : ℝ := ρ * α / (Real.sqrt (1 + α ^ 2) * ‖w‖ * Real.sqrt ⟪w, SHat.toEuclideanLin w⟫)
   let Rmat : Matrix (Fin n) (Fin n) ℝ := 1 + c • Matrix.vecMulVec w.ofLp w.ofLp
@@ -113,7 +116,8 @@ lemma worstCaseCov_def (SHat : Matrix (Fin n) (Fin n) ℝ) (α ρ : ℝ)
   rfl
 
 /-- Equally weighted portfolio `(1 / n) e ∈ ℝ^n` from Corollary 4 (`corol:1/N`). -/
-@[expose] def equalWeightPortfolio (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
+@[expose]
+def equalWeightPortfolio (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun _ : Fin n ↦ (1 : ℝ) / n)
 
 /-- Coordinate evaluation of `equalWeightPortfolio`. -/

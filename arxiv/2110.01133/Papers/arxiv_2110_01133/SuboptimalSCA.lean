@@ -16,6 +16,7 @@ public import Papers.arxiv_2110_01133.OptimalPowerAndDuality
 public import Papers.arxiv_2110_01133.DecodingOrderEquiv
 public import PaperLib.Optimization.NonsmoothOptimization.DifferenceOfConvex
 
+import Mathlib.Algebra.Group.Pointwise.Set.Basic
 import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Fin.Tuple.Sort
 
@@ -70,8 +71,8 @@ Read against `IEEEtran.tex` (`arXiv:2110.01133v1`):
 * Subproblem 2 (Problem (33)) & penalized Problem (34): `IsFeasibleSubprob2`,
   `IsFeasiblePenalty`, `penalty_exact_equiv`,
   `penalty_exact_isLeast_iff`.
-* SCA surrogates (Eq. (35) `\label{equ: SICordertemp}`, Eq. (36) `\label{equ: betaslack}`,
-  Problem (37) `\label{equ: problem313}`): `phiUpperLiteral`, `phiUpperRepaired`, `dSlack`,
+* SCA surrogates (Eq. (35) at `IEEEtran.tex:816`, Eq. (36) at `IEEEtran.tex:820–823`,
+  Problem (37) at `IEEEtran.tex:834–839`): `phiUpperLiteral`, `phiUpperRepaired`, `dSlack`,
   `varphiUpper`, `convex_problem37`, `sca_problem37_upper_bound_and_descent`,
   `sca_problem37_literal_lower_bound_counterexample`.
 * Remark 3 (`IEEEtran.tex:873–883`): `remark3_repaired_necessary`,
@@ -79,7 +80,7 @@ Read against `IEEEtran.tex` (`arXiv:2110.01133v1`):
 
 ## Formalization Notes
 
-* Eq. (35) (`\label{equ: SICordertemp}`, `IEEEtran.tex:815–817`) writes `α_{k,j}^2` instead of
+* Eq. (35) (`IEEEtran.tex:815–817`) writes `α_{k,j}^2` instead of
   `α_{k,j}` in the first term of `φ̄`, which fails to majorize `ϕ` at interior points such as
   `α = ᾱ = 1/2` (`sca_phi_literal_counterexample`); the linear-term repair `phiUpperRepaired`
   restores global majorization (`sca_phi_repaired_le`).
@@ -542,6 +543,38 @@ theorem isFeasiblePenalty_to_isFeasibleSubprob2 {K : ℕ}
     ⟨hsm.1, hsm.2.1, hsm.2.2.1, hsm.2.2.2.1, hsm.2.2.2.2.1, hsm.2.2.2.2.2,
       h.2.2.2.2.1, h.2.2.2.2.2⟩⟩
 
+section
+
+open scoped Pointwise
+
+private lemma real_sInf_eq_of_cofinal {S T : Set ℝ}
+    (hne : S.Nonempty ↔ T.Nonempty)
+    (hlb : lowerBounds S = lowerBounds T) :
+    sInf S = sInf T := by
+  rw [Real.sInf_def, Real.sInf_def]
+  congr 1
+  have mem_ub_neg : ∀ (U : Set ℝ) (x : ℝ), x ∈ upperBounds (-U) ↔ -x ∈ lowerBounds U :=
+    fun U x ↦ ⟨fun h z hz ↦ neg_le.mp (@h (-z) (by simpa using hz)),
+      fun h y hy ↦ by simpa using neg_le.mpr (@h (-y) hy)⟩
+  have hub : upperBounds (-S) = upperBounds (-T) := by
+    ext x
+    rw [mem_ub_neg, mem_ub_neg, hlb]
+  have hne' : (-S).Nonempty ↔ (-T).Nonempty :=
+    Set.nonempty_neg.trans (hne.trans Set.nonempty_neg.symm)
+  have hbdd : BddAbove (-S) ↔ BddAbove (-T) := by
+    simp [BddAbove, hub]
+  have hlub : ∀ x : ℝ, IsLUB (-S) x ↔ IsLUB (-T) x := fun x ↦ by
+    simp only [IsLUB, IsLeast, hub]
+  simp only [Real.sSup_def]
+  split_ifs with h1 h2 h3
+  · exact (Real.exists_isLUB h1.1 h1.2).choose_spec.unique
+      ((hlub _).mpr (Real.exists_isLUB h2.1 h2.2).choose_spec)
+  · exact absurd ⟨hne'.mp h1.1, hbdd.mp h1.2⟩ h2
+  · exact absurd ⟨hne'.mpr h3.1, hbdd.mpr h3.2⟩ h1
+  · rfl
+
+end
+
 /-- Exact penalty equivalence for all `ρ₁ > 0` and `ρ₂ > 0`: because the fixed-`f` constraints
 do not couple `α` to `(ζ, q)`, the infimum of `ζ` over `IsFeasibleSubprob2` equals the infimum
 of `ζ + ρ₁ * phiPenalty α + ρ₂ * varphiPenalty w q α` over `IsFeasiblePenalty`. -/
@@ -563,17 +596,12 @@ theorem penalty_exact_equiv {K : ℕ} (w : Fin K → EuclideanSpace ℝ (Fin 2))
     obtain ⟨α', hα'⟩ := isFeasiblePenalty_to_isFeasibleSubprob2 hp
     have h01 := ((isFeasiblePenalty_def _ _ _ _ _ _ _ _ _ _ _ _).mp hp).2.2.2.1
     exact ⟨ζ, ⟨q, α', hα'⟩, by nlinarith [phiPenalty_nonneg h01, varphiPenalty_nonneg w q h01]⟩
-  change sInf S₂ = sInf Spen
-  by_cases hne : Spen.Nonempty
-  · by_cases hbdd : BddBelow Spen
-    · have ⟨v₀, hv₀⟩ := hne; have ⟨ζ₀, hζ₀, _⟩ := hproj v₀ hv₀
-      refine le_antisymm (le_csInf hne fun v hv ↦ ?_) (csInf_le_csInf hbdd ⟨ζ₀, hζ₀⟩ hsub)
-      obtain ⟨ζ, hζ, hle⟩ := hproj v hv; exact (csInf_le (hbdd.mono hsub) hζ).trans hle
-    · have hS₂_nbdd : ¬ BddBelow S₂ := fun ⟨lb, hlb⟩ ↦ hbdd ⟨lb, fun v hv ↦
-        let ⟨ζ, hζ, hle⟩ := hproj v hv; (hlb hζ).trans hle⟩
-      rw [Real.sInf_of_not_bddBelow hS₂_nbdd, Real.sInf_of_not_bddBelow hbdd]
-  · rw [Set.not_nonempty_iff_eq_empty] at hne
-    have hS₂_emp : S₂ = ∅ := Set.eq_empty_of_subset hsub hne; rw [hS₂_emp, hne]
+  have hne : S₂.Nonempty ↔ Spen.Nonempty :=
+    ⟨fun ⟨ζ, hζ⟩ ↦ ⟨ζ, hsub hζ⟩, fun ⟨v, hv⟩ ↦ let ⟨ζ, hζ, _⟩ := hproj v hv; ⟨ζ, hζ⟩⟩
+  have hlb : lowerBounds S₂ = lowerBounds Spen := Set.Subset.antisymm
+    (fun b hb v hv ↦ let ⟨ζ, hζ, hle⟩ := hproj v hv; (hb hζ).trans hle)
+    (fun b hb ζ hζ ↦ hb (hsub hζ))
+  exact real_sInf_eq_of_cofinal hne hlb
 
 /-- Exact equality of attained minima between `IsFeasibleSubprob2` and the penalized problem for
 all `ρ₁ > 0` and `ρ₂ > 0`. -/

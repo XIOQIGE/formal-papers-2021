@@ -9,8 +9,12 @@ warranties (Section 5, https://creativecommons.org/licenses/by/4.0/legalcode). M
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
 original authors is implied. See README.md. -/
 
-public import Papers.arxiv_2104_06156.CollarInduction
+public import PaperLib.Dynamics.Topological.ExpansiveAction
+public import PaperLib.GroupTheory.Amenable.Growth
+public import PaperLib.Topology.Connected.Suslinian
 
+import Papers.arxiv_2104_06156.Defs
+import Papers.arxiv_2104_06156.CollarInduction
 import PaperLib.GroupTheory.Growth.Nilpotent
 
 /-!
@@ -30,7 +34,7 @@ continua by groups of subexponential growth"* (`arXiv:2104.06156v1`), building o
    (`exists_compatible_metricSpace_of_isExpansive`) and running transfinite induction up to
    `Ordinal.omega 1` yields `(Subcontinuum.katoSeq X α).Nonempty` for every countable ordinal
    `α < Ordinal.omega 1`.
-3. **Main Theorem 1.3 (``)**: no group of subexponential word growth admits a
+3. **Main Theorem 1.3**: no group of subexponential word growth admits a
    continuous expansive action on a nondegenerate Suslinian continuum
    (`not_isExpansive_of_hasSubexponentialGrowth_of_isSuslinian`,
    `not_isExpansiveAction_of_hasSubexponentialGrowth_of_isSuslinian`).
@@ -48,7 +52,7 @@ continua by groups of subexponential growth"* (`arXiv:2104.06156v1`), building o
 
 In `arXiv:2104.06156v1`, Section 1 (lines 131–132) defines a *continuum* as a nonempty compact
 connected metric space and defines *nondegenerate* separately ("not a single point"), while
-Theorem 1.2, Main Theorem 1.3 (``), and Corollary 1.4 state the nonexistence of
+Theorem 1.2, Main Theorem 1.3, and Corollary 1.4 state the nonexistence of
 expansive actions for a "Suslinian continuum" without explicitly repeating "nondegenerate". On a
 one-point space, the Suslinian property holds because no nondegenerate subcontinua exist and the
 expansivity condition $\sup_{g \in G} d(g x, g y) > c$ for $x \neq y$ holds vacuously; moreover,
@@ -370,7 +374,7 @@ end TransfiniteNonemptiness
 
 section MainResults
 
-/-- **Main Theorem 1.3 (``, `MulAction` form)**: no group `G` of subexponential
+/-- **Main Theorem 1.3 (`MulAction` form)**: no group `G` of subexponential
 word growth admits a continuous expansive action on a nontrivial compact connected Suslinian metric
 space `X`. -/
 theorem not_isExpansive_of_hasSubexponentialGrowth_of_isSuslinian
@@ -383,7 +387,7 @@ theorem not_isExpansive_of_hasSubexponentialGrowth_of_isSuslinian
     (isSuslinian_iff_exists_lt_omega_one_katoSeq_eq_empty (X := X)).mp inferInstance
   exact (katoSeq_nonempty_of_isExpansive hexp hα_lt).ne_empty hα_empty
 
-/-- **Main Theorem 1.3 (``, `Homeomorph.IsExpansiveAction` form)**: for any group
+/-- **Main Theorem 1.3 (`Homeomorph.IsExpansiveAction` form)**: for any group
 `G` of subexponential word growth and nontrivial compact connected Suslinian metric space `X`, no
 homomorphism `φ : G →* (X ≃ₜ X)` is expansive. -/
 theorem not_isExpansiveAction_of_hasSubexponentialGrowth_of_isSuslinian

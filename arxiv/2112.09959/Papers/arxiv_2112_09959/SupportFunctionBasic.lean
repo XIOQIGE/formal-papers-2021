@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viet Anh Nguyen, Soroosh Shafiee, Damir
-   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v1),
+   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v3),
    https://arxiv.org/abs/2112.09959. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 Core support function definitions `supportFunU` and `supportFunV` for the mean-covariance ball
 `meanCovBall ρ μHat SHat` and second-moment ball `secondMomentBall ρ μHat SHat`, compactness and
 attainment lemmas, and spectral resolvent identities needed for Appendix A.1 of Nguyen, Shafiee,
-Filipović, and Kuhn, *"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.09959v1`).
+Filipović, and Kuhn, *"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.09959v3`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ Filipović, and Kuhn, *"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.0
 
 ## Source correspondence
 
-- Appendix A.1 (`arxiv.tex:975–1160`, prerequisites for `lemma:extremal:support:U`,
+- Appendix A.1 (`arxiv.tex:1252–1597`, prerequisites for `lemma:extremal:support:U`,
   `proposition:support:U`, `lemma:extremal:support:V`, `proposition:support:V`).
 
 ## Formalization Notes
@@ -47,7 +47,7 @@ Filipović, and Kuhn, *"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.0
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -64,6 +64,7 @@ variable {n : ℕ}
 
 /-- Support function `δ*_{U_ρ(μHat, SHat)}(q, Q)` of the mean-covariance uncertainty ball
 `meanCovBall ρ μHat SHat` evaluated at `(q, Q) ∈ ℝ^n × ℝ^{n × n}`. -/
+@[expose]
 def supportFunU (ρ : ℝ) (μHat : EuclideanSpace ℝ (Fin n))
     (SHat : Matrix (Fin n) (Fin n) ℝ) (q : EuclideanSpace ℝ (Fin n))
     (Q : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
@@ -123,6 +124,7 @@ theorem exists_maximizer_supportFunU {ρ : ℝ} (hρ : 0 ≤ ρ) (μHat : Euclid
 
 /-- Support function `δ*_{V_ρ(μHat, SHat)}(q, Q)` of the second-moment uncertainty ball
 `secondMomentBall ρ μHat SHat` evaluated at `(q, Q) ∈ ℝ^n × ℝ^{n × n}`. -/
+@[expose]
 def supportFunV (ρ : ℝ) (μHat : EuclideanSpace ℝ (Fin n))
     (SHat : Matrix (Fin n) (Fin n) ℝ) (q : EuclideanSpace ℝ (Fin n))
     (Q : Matrix (Fin n) (Fin n) ℝ) : ℝ :=

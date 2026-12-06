@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viet Anh Nguyen, Soroosh Shafiee, Damir
-   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v1),
+   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v3),
    https://arxiv.org/abs/2112.09959. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,9 +19,9 @@ import TauCeti.Probability.Quantile
 /-!
 # Worst-Case Gelbrich Probabilities (Corollary 5) and VaR Reduction Tools
 
-Formalization of Corollary 5 (`corollary:WC-prob`, `arxiv.tex:1749–1776`) and the attainment and
+Formalization of Corollary 5 (`corollary:WC-prob`, `arxiv.tex:2087–2114`) and the attainment and
 tail-probability reduction lemmas supporting Gelbrich VaR SDPs in Sections 5.1–5.2 of Nguyen,
-Shafiee, Filipović, and Kuhn, *"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.09959v1`),
+Shafiee, Filipović, and Kuhn, *"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.09959v3`),
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -34,8 +34,8 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- `corollary:WC-prob` (`arxiv.tex:1749–1776`): `probDualSet`, `worstCaseProb_gelbrich_eq_sInf_sdp`.
-- `arxiv.tex:1780–1789`: `var_le_iff_real_gt`, `gelbrichVaR_eq_sInf_Tge`.
+- `corollary:WC-prob` (`arxiv.tex:2087–2114`): `probDualSet`, `worstCaseProb_gelbrich_eq_sInf_sdp`.
+- `arxiv.tex:2118–2127`: `var_le_iff_real_gt`, `gelbrichVaR_eq_sInf_Tge`.
 
 ## Formalization Notes
 
@@ -56,7 +56,7 @@ section WorstCaseProb
 variable {n : ℕ}
 
 /-- Dual SDP feasible objective set for worst-case Gelbrich probability `sup_{Q ∈ G_ρ} Q(ξ ∈ Xi)`
-(`corollary:WC-prob`, `arxiv.tex:1752–1761`). -/
+(`corollary:WC-prob`, `arxiv.tex:2090–2099`). -/
 def probDualSet (ρ : ℝ) (μHat : EuclideanSpace ℝ (Fin n))
     (SHat : Matrix (Fin n) (Fin n) ℝ) (Xi : Set (EuclideanSpace ℝ (Fin n))) : Set ℝ :=
   {val : ℝ | ∃ (γ z y₀ : ℝ) (y : EuclideanSpace ℝ (Fin n)) (Y Z : Matrix (Fin n) (Fin n) ℝ),
@@ -97,7 +97,7 @@ lemma mem_probDualSet_iff {ρ : ℝ} {μHat : EuclideanSpace ℝ (Fin n)}
 
 /-- **Corollary 5 (`corollary:WC-prob`) — Worst-case probabilities over Gelbrich ambiguity sets**:
 for any measurable set `Xi ⊆ ℝ^n`, `0 < ρ`, and `SHat ∈ S_+^n`,
-`sup_{Q ∈ G_ρ(μHat, SHat)} Q(ξ ∈ Xi)` equals its conic SDP dual (`arxiv.tex:1749–1762`). -/
+`sup_{Q ∈ G_ρ(μHat, SHat)} Q(ξ ∈ Xi)` equals its conic SDP dual (`arxiv.tex:2087–2100`). -/
 theorem worstCaseProb_gelbrich_eq_sInf_sdp
     {ρ : ℝ} (hρ : 0 < ρ) (μHat : EuclideanSpace ℝ (Fin n))
     {SHat : Matrix (Fin n) (Fin n) ℝ} (hSHat : SHat.PosSemidef)
@@ -431,7 +431,7 @@ lemma var_le_iff_real_gt {β : ℝ} (hβ : β ∈ Set.Ioo (0 : ℝ) 1)
   constructor <;> intro h <;> linarith
 
 /-- Equivalence between worst-case Gelbrich VaR and the infimum over thresholds `τ` satisfying
-`sup_{Q ∈ G_ρ} Q{τ ≤ ℓ(ξ)} ≤ β` (`arxiv.tex:1780–1789`). -/
+`sup_{Q ∈ G_ρ} Q{τ ≤ ℓ(ξ)} ≤ β` (`arxiv.tex:2118–2127`). -/
 lemma gelbrichVaR_eq_sInf_Tge {ρ β : ℝ} (hρ : 0 < ρ)
     (hβ : β ∈ Set.Ioo (0 : ℝ) 1) (μHat : EuclideanSpace ℝ (Fin n))
     {SHat : Matrix (Fin n) (Fin n) ℝ} (hSHat : SHat.PosSemidef)

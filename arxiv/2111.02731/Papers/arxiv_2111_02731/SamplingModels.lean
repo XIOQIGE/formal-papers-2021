@@ -50,7 +50,7 @@ open scoped ENNReal NNReal Topology
 
 namespace Papers.arxiv_2111_02731
 
-@[expose] public section
+public section
 
 /-! ### 1. Ewens–Pitman Sampling Model -/
 
@@ -61,6 +61,7 @@ $$p_{\mathrm{EP}}(\alpha, \theta, n; x) =
   \frac{\prod_{i=1}^{k-1} (\theta + i\alpha)}{(\theta + 1)_{(n-1)}}
   \prod_{i=1}^n \frac{\left(\frac{(1-\alpha)_{(i-1)}}{i!}\right)^{x_i}}{x_i!},
   \qquad k = \sum_{i=1}^n x_i.$$ -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def epSamplingProb (α θ : ℝ) (n : ℕ) (x : Fin n → ℕ) : ℝ :=
   if x ∈ freqVecs n then
     (n.factorial : ℝ) * epAscendingProd α (θ + α) (blockCount x - 1) * epBlockWeightOne α x /
@@ -285,9 +286,15 @@ theorem sum_freqVecs_epSamplingProb {α θ : ℝ} {n : ℕ} (hn : 1 ≤ n)
     _ = 1 := div_self hden
 
 /-- Discrete probability measure of the Ewens–Pitman sampling model on `Fin n → ℕ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def epSamplingMeasure (α θ : ℝ) (n : ℕ) : Measure (Fin n → ℕ) :=
   Measure.sum fun x : Fin n → ℕ ↦
     ENNReal.ofReal (epSamplingProb α θ n x) • Measure.dirac x
+
+lemma epSamplingMeasure_def (α θ : ℝ) (n : ℕ) :
+    epSamplingMeasure α θ n =
+      Measure.sum fun x : Fin n → ℕ ↦
+        ENNReal.ofReal (epSamplingProb α θ n x) • Measure.dirac x := rfl
 
 lemma epSamplingMeasure_singleton (α θ : ℝ) (n : ℕ) (x : Fin n → ℕ) :
     epSamplingMeasure α θ n {x} = ENNReal.ofReal (epSamplingProb α θ n x) := by
@@ -320,14 +327,22 @@ theorem isProbabilityMeasure_epSamplingMeasure {α θ : ℝ} {n : ℕ} (hn : 1 �
 $$p_{\mathrm{LS}}(\theta, n; x) =
   \mathbf{1}_{x \in \mathrm{freqVecs}(n)}\, \frac{n!}{(\theta)_{(n)}}
   \prod_{i=1}^n \frac{\left(\frac{\theta}{i}\right)^{x_i}}{x_i!}.$$ -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lsCompoundPoissonProb (θ : ℝ) (n : ℕ) (x : Fin n → ℕ) : ℝ :=
   if x ∈ freqVecs n then
     ((n.factorial : ℝ) / (ascPochhammer ℝ n).eval θ) *
       ∏ i : Fin n, ((θ / ((i.val + 1 : ℕ) : ℝ)) ^ (x i) / ((x i).factorial : ℝ))
   else 0
 
+lemma lsCompoundPoissonProb_def (θ : ℝ) (n : ℕ) (x : Fin n → ℕ) :
+    lsCompoundPoissonProb θ n x =
+      if x ∈ freqVecs n then
+        ((n.factorial : ℝ) / (ascPochhammer ℝ n).eval θ) *
+          ∏ i : Fin n, ((θ / ((i.val + 1 : ℕ) : ℝ)) ^ (x i) / ((x i).factorial : ℝ))
+      else 0 := rfl
+
 /-- Exact equivalence between the log-series compound Poisson sampling model and the Ewens
-sampling model ($\alpha = 0$ in `\label{eq_ewe_mod}`)
+sampling model ($\alpha = 0$ in Eq. (1))
 for all $\theta > 0$ and $n \ge 1$. -/
 theorem lsCompoundPoissonProb_eq_epSamplingProb_zero {θ : ℝ} (hθ : 0 < θ) {n : ℕ} (hn : 1 ≤ n)
     (x : Fin n → ℕ) :
@@ -352,7 +367,7 @@ theorem lsCompoundPoissonProb_eq_epSamplingProb_zero {θ : ℝ} (hθ : 0 < θ) {
 
 /-- Normalizing polynomial $B_n(\alpha, z) = \sum_{j=0}^n \mathscr{C}(n, j; \alpha) z^j$
 (equal to $\sum_{j=1}^n \mathscr{C}(n, j; \alpha) z^j$ for $n \ge 1$). -/
-noncomputable def nbNormalizer (α z : ℝ) (n : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def nbNormalizer (α z : ℝ) (n : ℕ) : ℝ :=
   ∑ j ∈ Finset.range (n + 1), genFactCoeff n j α * z ^ j
 
 lemma nbNormalizer_def (α z : ℝ) (n : ℕ) :
@@ -401,6 +416,7 @@ $$p_{\mathrm{NB}}(\alpha, z, n; x) =
   \mathbf{1}_{x \in \mathrm{freqVecs}(n)}\,
   \frac{n!}{\sum_{j=0}^n \mathscr{C}(n, j; \alpha) z^j}
   \prod_{i=1}^n \frac{\left(\frac{\alpha (1-\alpha)_{(i-1)}}{i!} z\right)^{x_i}}{x_i!}.$$ -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def nbSamplingProb (α z : ℝ) (n : ℕ) (x : Fin n → ℕ) : ℝ :=
   if x ∈ freqVecs n then
     ((n.factorial : ℝ) / nbNormalizer α z n) * (z ^ (blockCount x) * epBlockWeight α x)
@@ -471,6 +487,7 @@ theorem sum_freqVecs_nbSamplingProb {α z : ℝ} {n : ℕ} (hB : nbNormalizer α
 
 /-- Discrete probability measure of the negative binomial compound Poisson sampling model on
 `Fin n → ℕ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def nbSamplingMeasure (α z : ℝ) (n : ℕ) : Measure (Fin n → ℕ) :=
   Measure.sum fun x : Fin n → ℕ ↦
     ENNReal.ofReal (nbSamplingProb α z n x) • Measure.dirac x
@@ -788,7 +805,7 @@ $$\mathbb{P}(\tilde{X}_{\alpha, z, n} = m) =
   \frac{1}{\sum_{j=1}^n \mathscr{C}(n, j; \alpha) z^j}\,
   \frac{e^z (-z)^m}{m!}\, \frac{\Gamma(-m\alpha + n)}{\Gamma(-m\alpha)},$$
 and $0$ for $m = 0$. -/
-noncomputable def tildeXPMF (α z : ℝ) (n m : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def tildeXPMF (α z : ℝ) (n m : ℕ) : ℝ :=
   if 1 ≤ m then
     (nbNormalizer α z n)⁻¹ * (Real.exp z * ((-z) ^ m / (m.factorial : ℝ)) *
       (Real.Gamma (-(m : ℝ) * α + (n : ℝ)) / Real.Gamma (-(m : ℝ) * α)))
@@ -868,6 +885,7 @@ theorem hasSum_tildeXPMF {α z : ℝ} (hα : α < 0) (hz : z < 0) {n : ℕ} (hn 
 
 /-- Discrete probability measure of the tilted Poisson latent random variable
 $\tilde{X}_{\alpha, z, n}$ on $\mathbb{N}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def tildeXMeasure (α z : ℝ) (n : ℕ) : Measure ℕ :=
   Measure.sum fun m : ℕ ↦ ENNReal.ofReal (tildeXPMF α z n m) • Measure.dirac m
 
@@ -893,7 +911,7 @@ private lemma integrableOn_rpow_mul_exp_neg_Ioi {s : ℝ} (hs : 0 < s) :
   have hg := Real.GammaIntegral_convergent hs
   exact hg.congr_fun (fun z _ ↦ by simp [mul_comm]) measurableSet_Ioi
 
-/-- **Theorem 2 (i)** (`main.tex`, `\label{teo3}` (i)): for $\alpha \in (0, 1)$, $\theta > -\alpha$,
+/-- **Theorem 2 (i)** (`main.tex`): for $\alpha \in (0, 1)$, $\theta > -\alpha$,
 and $n \ge 1$, the Ewens–Pitman partition frequency vector $(M_{1,n}(\alpha,\theta), \dots,
 M_{n,n}(\alpha,\theta))$ has the same distribution as $(M_1(\alpha, \bar{X}_{\alpha,\theta,n}, n),
 \dots, M_n(\alpha, \bar{X}_{\alpha,\theta,n}, n))$ where $\bar{X}_{\alpha,\theta,n} \sim
@@ -1023,7 +1041,7 @@ theorem epSamplingProb_eq_integral_nbSamplingProb {α θ : ℝ} (hα0 : 0 < α) 
   · rw [epSamplingProb_of_not_mem hx]
     simp only [nbSamplingProb_of_not_mem hx, zero_mul, integral_zero]
 
-/-- Measure-integral form of **Theorem 2 (i)** (`\label{teo3}` (i)) against `barXMeasure α θ n`. -/
+/-- Measure-integral form of **Theorem 2 (i)** (`main.tex`) against `barXMeasure α θ n`. -/
 theorem epSamplingProb_eq_lintegral_barXMeasure {α θ : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     (hθ : -α < θ) {n : ℕ} (hn : 1 ≤ n) (x : Fin n → ℕ) :
     ENNReal.ofReal (epSamplingProb α θ n x) =
@@ -1119,7 +1137,7 @@ theorem epSamplingProb_eq_lintegral_barXMeasure {α θ : ℝ} (hα0 : 0 < α) (h
       (fun z _ ↦ ?_) measurableSet_Ioi
     simp only [nbSamplingProb_of_not_mem hx, zero_mul]
 
-/-- **Theorem 2 (ii)** (`main.tex`, `\label{teo3}` (ii)): for $\alpha < 0$, $z < 0$, and $n \ge 1$,
+/-- **Theorem 2 (ii)** (`main.tex`): for $\alpha < 0$, $z < 0$, and $n \ge 1$,
 the NB-CPSM partition frequency vector $(M_1(\alpha, z, n), \dots, M_n(\alpha, z, n))$ has the
 same distribution as $(M_{1,n}(\alpha, -\tilde{X}_{\alpha, z, n}\alpha), \dots,
 M_{n,n}(\alpha, -\tilde{X}_{\alpha, z, n}\alpha))$ where $\tilde{X}_{\alpha, z, n} \sim

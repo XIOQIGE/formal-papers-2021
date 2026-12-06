@@ -10,10 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2103_06264.Basic
 public import Papers.arxiv_2103_06264.LongestIncreasingSubsequence
 public import Papers.arxiv_2103_06264.OptimalBST
 public import Papers.arxiv_2103_06264.Knapsack
+import Papers.arxiv_2103_06264.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
@@ -35,6 +35,9 @@ standard Lean axioms.
 * `Papers.arxiv_2103_06264.witness_knapsack_crew_and_prec`: concrete 3-item knapsack witness
   for `knapsack2CREWProgram`, `mem_cslibKnapsack_iff_le_knapsackOpt`, and the exact 2-state
   precedence-constrained repair (`x_2 ⇒ x_0`, optimal value `12`).
+* `Papers.arxiv_2103_06264.witness_revisit_coverage`: joint witness inhabiting
+  `getLeastFeasibleOfFinite_spec`, `getLeastFeasibleReal_spec`, `llp2LISUniformCREWProgram_spec`,
+  `isLeast_obstNoParentPred`, `isLeast_obstSizeBalancedPred`, and `isLeast_matrixChainPred`.
 -/
 
 public section
@@ -194,5 +197,123 @@ theorem witness_knapsack_crew_and_prec :
     decide
   refine ⟨hcrew.1, hcrew.2.1, ?_, hmem, by dsimp only [w, v]; decide⟩
   rw [hcrew.2.2 ⟨4, by omega⟩, hopt13]
+
+/-- Joint non-degenerate witness inhabiting general finite-lattice termination
+(`getLeastFeasibleOfFinite_spec`), bounded-step real-vector termination
+(`getLeastFeasibleReal_spec`), the `Δ`-independent `n`-wave CREW LIS execution
+(`llp2LISUniformCREWProgram_spec`), and the LLP least-vector theorems for Lemma 7
+(`isLeast_obstNoParentPred`, `isLeast_obstSizeBalancedPred`) and Matrix Chain Multiplication
+(`isLeast_matrixChainPred`). -/
+theorem witness_revisit_coverage :
+    let Tfin : Fin 1 → Fin 3 := fun _ => 2
+    let hfin := Set.toFinite (boxLattice Tfin)
+    let Bfin : (Fin 1 → Fin 3) → Prop := fun G => (1 : Fin 3) ≤ G 0
+    let advFin : (Fin 1 → Fin 3) → Fin 1 → Fin 3 := fun _ _ => 1
+    let Treal : Fin 1 → ℝ := fun _ => 1
+    let Breal : (Fin 1 → ℝ) → Prop := fun G => (1 : ℝ) ≤ G 0
+    let advReal : (Fin 1 → ℝ) → Fin 1 → ℝ := fun _ _ => 1
+    let A : Fin 5 → ℤ := fun i =>
+      match i.val with | 0 => 35 | 1 => 38 | 2 => 27 | 3 => 45 | _ => 32
+    let uprog := llp2LISUniformCREWProgram A
+    let init := lisInitMem 5 (Nat.clog 2 5)
+    let p : ℕ → ℝ := fun k => match k with | 1 => 1 | 2 => 2 | _ => 0
+    let dims : ℕ → ℕ := fun k => match k with | 0 => 30 | 1 => 10 | 2 => 30 | _ => 2
+    getLeastFeasibleOfFinite Tfin hfin Bfin advFin = some (fun _ => 1) ∧
+    (∃ G, getLeastFeasibleReal Treal Breal advReal 1 = some G ∧
+      IsLeast {H ∈ boxLattice Treal | Breal H} G) ∧
+    ValidCREWExecution uprog.steps init ∧
+    uprog.parallelTime = 30 ∧
+    (uprog.run init (LISAddr.gReg 3)).2 = 3 ∧
+    IsLeast {H ∈ boxLattice (obstNoParentOptTable 2 p 1) | obstNoParentPred 2 p 1 H}
+      (obstNoParentOptTable 2 p 1) ∧
+    IsLeast {H ∈ boxLattice (obstSizeBalancedOptTable 2 p) | obstSizeBalancedPred 2 p H}
+      (obstSizeBalancedOptTable 2 p) ∧
+    IsLeast {H ∈ boxLattice (matrixChainOptTable 3 dims) | matrixChainPred 3 dims H}
+      (matrixChainOptTable 3 dims) := by
+  classical
+  intro Tfin hfin Bfin advFin Treal Breal advReal A uprog init p dims
+  have hLLfin : IsLatticeLinear (boxLattice Tfin) Bfin :=
+    isLatticeLinear_const_le (boxLattice Tfin) 0 1
+  have hadvFin : ValidAdvance Tfin Bfin advFin := by
+    refine ⟨fun G hG j hj => ?_⟩
+    obtain rfl := Subsingleton.elim j 0
+    have hnot : ¬ Bfin G := fun hB => hj G hG le_rfl rfl hB
+    exact ⟨lt_of_not_ge hnot, fun H _ _ hHlt hBH => not_lt_of_ge hBH hHlt⟩
+  have hleastFin : IsLeast {H ∈ boxLattice Tfin | Bfin H} (fun _ => 1) := by
+    refine ⟨⟨⟨fun _ => Fin.zero_le _,
+        fun _ => by dsimp only [Tfin]; exact Fin.mk_le_of_le_val (by omega)⟩,
+      by dsimp only [Bfin]; exact le_rfl⟩, fun H hH j => ?_⟩
+    obtain rfl := Subsingleton.elim j 0
+    exact hH.2
+  have hfin_eq : getLeastFeasibleOfFinite Tfin hfin Bfin advFin = some (fun _ => 1) :=
+    (getLeastFeasibleOfFinite_eq_some_iff (fun _ => Fin.zero_le _) hfin hLLfin hadvFin
+      (fun _ => 1)).mpr hleastFin
+  have hLLreal : IsLatticeLinear (boxLattice Treal) Breal :=
+    isLatticeLinear_const_le (boxLattice Treal) 0 1
+  have hadvReal : ValidAdvance Treal Breal advReal := by
+    refine ⟨fun G hG j hj => ?_⟩
+    obtain rfl := Subsingleton.elim j 0
+    have hnot : ¬ Breal G := fun hB => hj G hG le_rfl rfl hB
+    exact ⟨lt_of_not_ge hnot, fun H _ _ hHlt hBH => not_lt_of_ge hBH hHlt⟩
+  have hrunReal : ∀ k, llpRun Treal Breal advReal k =
+      some (if k = 0 then (0 : Fin 1 → ℝ) else fun _ => 1) := by
+    intro k
+    have hB1 : Breal (fun _ => 1) := by norm_num [Breal]
+    have hG1 : (fun _ : Fin 1 => (1 : ℝ)) ∈ boxLattice Treal :=
+      ⟨fun _ => by norm_num, fun _ => by norm_num [Treal]⟩
+    induction k with
+    | zero => exact llpRun_zero Treal Breal advReal
+    | succ k ih =>
+      rw [llpRun_succ, ih, Option.bind_some, ite_eq_right (Nat.succ_ne_zero k)]
+      by_cases hk : k = 0
+      · rw [ite_eq_left hk]
+        have hG0 : (0 : Fin 1 → ℝ) ∈ boxLattice Treal :=
+          zero_mem_boxLattice (fun _ => by norm_num [Treal])
+        obtain ⟨G', hG', _⟩ := llpStep_le_feasible hadvReal hG0 hG1 hB1 (fun _ => by norm_num)
+        have hforb : Forbidden (boxLattice Treal) Breal 0 0 := fun H _ _ heq hBH => by
+          have h1 : (1 : ℝ) ≤ (0 : Fin 1 → ℝ) 0 := heq ▸ hBH
+          norm_num at h1
+        have hG'0 : G' 0 = 1 := llpStep_apply_of_forbidden hG' hforb
+        have hG'eq : G' = fun _ => 1 := funext fun j => Subsingleton.elim j 0 ▸ hG'0
+        rw [hG', hG'eq]
+      · rw [ite_eq_right hk]
+        obtain ⟨G', hG', _⟩ := llpStep_le_feasible hadvReal hG1 hG1 hB1 le_rfl
+        have hnf : ∀ j, ¬ Forbidden (boxLattice Treal) Breal (fun _ => 1) j :=
+          fun j hj => hj _ hG1 le_rfl rfl hB1
+        have hG'eq : G' = fun _ => 1 := llpStep_eq_self_of_not_forbidden hG' hnf
+        rw [hG', hG'eq]
+  have hstepReal : ∀ k G, llpRun Treal Breal advReal k = some G →
+      ∀ j, Forbidden (boxLattice Treal) Breal G j → G j + 1 ≤ advReal G j := by
+    intro k G hk j hj
+    rw [hrunReal k, Option.some.injEq] at hk
+    subst hk
+    by_cases hk0 : k = 0
+    · rw [ite_eq_left hk0]; norm_num [advReal]
+    · rw [ite_eq_right hk0] at hj
+      have hB1 : Breal (fun _ => 1) := by norm_num [Breal]
+      have hG1 : (fun _ : Fin 1 => (1 : ℝ)) ∈ boxLattice Treal :=
+        ⟨fun _ => by norm_num, fun _ => by norm_num [Treal]⟩
+      exact absurd hB1 (hj _ hG1 le_rfl rfl)
+  have hspecReal := getLeastFeasibleReal_spec (fun _ => by norm_num [Treal]) hLLreal hadvReal
+    zero_lt_one hstepReal
+  have hreal_witness : ∃ G, getLeastFeasibleReal Treal Breal advReal 1 = some G ∧
+      IsLeast {H ∈ boxLattice Treal | Breal H} G := by
+    cases hres : getLeastFeasibleReal Treal Breal advReal 1 with
+    | none =>
+      have hG1 : (fun _ : Fin 1 => (1 : ℝ)) ∈ boxLattice Treal :=
+        ⟨fun _ => by norm_num, fun _ => by norm_num [Treal]⟩
+      exact absurd (by norm_num [Breal]) (hspecReal.1 hres _ hG1)
+    | some G => exact ⟨G, rfl, hspecReal.2 G hres⟩
+  have huc := llp2LISUniformCREWProgram_spec A
+  have h3 : lisEndLen A 3 = 3 := congrArg (fun x => x.2.2.2.1) lisEndLen_paper_example
+  have hclog : Nat.clog 2 5 = 3 := by decide
+  have hp : ∀ k, 0 ≤ p k := fun k => by
+    rcases k with _ | _ | _ | k <;> norm_num [p]
+  refine ⟨hfin_eq, hreal_witness, huc.1, ?_, ?_,
+    isLeast_obstNoParentPred 2 hp 1 (fun _ => le_rfl),
+    isLeast_obstSizeBalancedPred 2 hp (fun _ => le_rfl),
+    isLeast_matrixChainPred 3 dims (fun _ => le_rfl)⟩
+  · rw [huc.2.1, hclog]
+  · rw [huc.2.2 3, h3]
 
 end Papers.arxiv_2103_06264

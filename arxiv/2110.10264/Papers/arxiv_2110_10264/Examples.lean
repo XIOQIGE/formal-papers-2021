@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peng Xu, Melis Bolat, Elif Kaya, Serkan
    Onar, Bayram Ali Ersoy, Kostaq Hila, "$r$-Hyperideals and Generalizations of $r$-Hyperideals
-   in Krasner Hyperrings", arXiv:2110.10264 (v1), https://arxiv.org/abs/2110.10264. Public
+   in Krasner Hyperrings", arXiv:2110.10264 (v2), https://arxiv.org/abs/2110.10264. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -19,16 +19,16 @@ public import Mathlib.RingTheory.Ideal.Span
 /-!
 # Section 2 Examples of $r$-Hyperideals in Commutative Krasner Hyperrings
 
-This module formalizes Examples 1, 2, and 3 from Section 2 of `arXiv:2110.10264v1` under
+This module formalizes Examples 1, 2, and 3 from Section 2 of `arXiv:2110.10264v2` under
 standard Lean axioms:
 
-1. **Example 1 (`main.tex:243-267`)**: In `DiscreteHyper (ZMod 6)`, the hyperideal
+1. **Example 1 (`main.tex:239-263`)**: In `DiscreteHyper (ZMod 6)`, the hyperideal
    corresponding to `Ideal.span ({(2 : ZMod 6)} : Set (ZMod 6))` (with elements `{0, 2, 4}`) is a
    proper nontrivial $r$-hyperideal.
-2. **Example 2 (`main.tex:269-286`, Hila–Naka–Davvaz 2018)**: On the three-element carrier
+2. **Example 2 (`main.tex:265-282`, Hila–Naka–Davvaz 2018)**: On the three-element carrier
    `HilaThree = {0, 1, a}` with multivalued hyperaddition (`1 + 1 = HilaThree`, `a + a = {0, a}`),
    the subset `B = {0, a}` forms a proper nontrivial $r$-hyperideal.
-3. **Example 3 (`main.tex:289-297`, Kemprasit 2002) and Erratum 1**: On `UnitIntervalHyper = [0, 1]`
+3. **Example 3 (`main.tex:285-293`, Kemprasit 2002) and Erratum 1**: On `UnitIntervalHyper = [0, 1]`
    with `x ⊕ y = {max x y}` for `x ≠ y` and `x ⊕ x = [0, x]`, the zero hyperideal `[0, 0]` is an
    $r$-hyperideal, whereas `[0, a]` fails to be an $r$-hyperideal for every `0 < a < 1` (in
    particular `a = 1 / 4`, where `(1 / 2) * (1 / 2) ∈ [0, 1 / 4]` and `ann(1 / 2) = ⊥` while
@@ -48,10 +48,10 @@ standard Lean axioms:
 ## Source correspondence
 - Paper: Peng Xu, Melis Bolat, Elif Kaya, Serkan Onar, Bayram Ali Ersoy, Kostaq Hila,
   "$r$-Hyperideals and Generalizations of $r$-Hyperideals in Krasner Hyperrings",
-  `arXiv:2110.10264v1`, Section 2, Examples 1–3 (`main.tex:243-297`).
+  `arXiv:2110.10264v2`, Section 2, Examples 1–3 (`main.tex:239-293`).
 
 ## Formalization Notes
-- **Erratum 1 (`main.tex:289-297`, Example 3)**: Example 3 states that `I = [0, a]` is an
+- **Erratum 1 (`main.tex:285-293`, Example 3)**: Example 3 states that `I = [0, a]` is an
   $r$-hyperideal of `[0, 1]` for every `a < 1`. This holds only for `a = 0` (`[0, 0]`); for every
   `0 < a < 1`, taking `x = y = √a` gives `ann(x) = ⊥` and `x * y = a ∈ [0, a]` with
   `x = √a ∉ [0, a]`. See `example_3_interval_not_rHyperideal` and
@@ -119,7 +119,7 @@ theorem ann_five_zmod6 : ann (⟨5⟩ : DiscreteHyper (ZMod 6)) = ⊥ := by
   intro r hr
   fin_cases r <;> first | rfl | cases hr
 
-/-- **Example 1 (`arXiv:2110.10264v1`, Section 2)**: In `DiscreteHyper (ZMod 6)`, the hyperideal
+/-- **Example 1 (`arXiv:2110.10264v2`, Section 2)**: In `DiscreteHyper (ZMod 6)`, the hyperideal
 `DiscreteHyper.hyperidealOrderIso (Ideal.span ({(2 : ZMod 6)} : Set (ZMod 6)))` (with elements
 `{0, 2, 4}`) is an $r$-hyperideal. -/
 theorem example_1_zmod6_rHyperideal :
@@ -151,7 +151,7 @@ end Example1
 section Example2
 
 /-- Three-element carrier `{0, 1, a}` of Hila–Naka–Davvaz's multivalued Krasner hyperring
-(`arXiv:2110.10264v1`, Section 2, Example 2). -/
+(`arXiv:2110.10264v2`, Section 2, Example 2). -/
 inductive HilaThree : Type
   | zero : HilaThree
   | one : HilaThree
@@ -185,7 +185,7 @@ def hadd : HilaThree → HilaThree → Set HilaThree
 instance instHyperAdd : HyperAdd HilaThree := ⟨hadd⟩
 
 /-- Single-valued multiplication on `HilaThree` (`a * a = 0`). -/
-def mul : HilaThree → HilaThree → HilaThree
+@[expose] def mul : HilaThree → HilaThree → HilaThree
   | .zero, .zero => .zero
   | .zero, .one => .zero
   | .zero, .eltA => .zero
@@ -257,7 +257,7 @@ end HilaThree
 theorem hila_multivalued : (HyperAdd.hadd (1 : HilaThree) 1).Nontrivial :=
   ⟨.zero, Set.mem_univ _, .one, Set.mem_univ _, by decide⟩
 
-/-- The hyperideal `B = {0, a}` of `HilaThree` in Example 2 of `arXiv:2110.10264v1`. -/
+/-- The hyperideal `B = {0, a}` of `HilaThree` in Example 2 of `arXiv:2110.10264v2`. -/
 def hilaIdealB : Hyperideal HilaThree where
   carrier := {.zero, .eltA}
   zero_mem' := Or.inl rfl
@@ -293,7 +293,7 @@ theorem hilaIdealB_ne_top : hilaIdealB ≠ ⊤ := by
   · exact absurd h0 (by decide)
   · exact absurd ha (by decide)
 
-/-- **Example 2 (`arXiv:2110.10264v1`, Section 2, Hila–Naka–Davvaz 2018)**: `B = {0, a}` is an
+/-- **Example 2 (`arXiv:2110.10264v2`, Section 2, Hila–Naka–Davvaz 2018)**: `B = {0, a}` is an
 $r$-hyperideal of `HilaThree`. -/
 theorem example_2_hila_rHyperideal : IsRHyperideal hilaIdealB := by
   rw [isRHyperideal_iff]
@@ -653,7 +653,7 @@ theorem ann_unitIntervalHyper_eq_bot {x : UnitIntervalHyper} (hx : x ≠ 0) : an
   have hr0 : r.val * x.val = 0 := congrArg UnitIntervalHyper.val hr
   exact UnitIntervalHyper.ext ((mul_eq_zero.mp hr0).resolve_right hx0)
 
-/-- **Example 3 (`arXiv:2110.10264v1`, Section 2, `a = 0` case)**: The zero hyperideal
+/-- **Example 3 (`arXiv:2110.10264v2`, Section 2, `a = 0` case)**: The zero hyperideal
 `[0, 0]` is an $r$-hyperideal of `UnitIntervalHyper`. -/
 theorem example_3_interval_zero_rHyperideal : IsRHyperideal (intervalHyperideal 0) := by
   rw [isRHyperideal_iff]
@@ -671,7 +671,7 @@ theorem example_3_interval_zero_rHyperideal : IsRHyperideal (intervalHyperideal 
   have hab_eq : a.val * b.val = 0 := le_antisymm hab (mul_nonneg a.zero_le b.zero_le)
   exact ((mul_eq_zero.mp hab_eq).resolve_left ha0).le
 
-/-- **Erratum 1 (`arXiv:2110.10264v1`, Section 2, Example 3)**: For every `a ∈ (0, 1)`, the
+/-- **Erratum 1 (`arXiv:2110.10264v2`, Section 2, Example 3)**: For every `a ∈ (0, 1)`, the
 proper hyperideal `I = [0, a]` of `UnitIntervalHyper` is NOT an $r$-hyperideal: taking
 `x = y = √a` gives `ann(x) = ⊥` and `x * y = a ∈ [0, a]`, whereas `x = √a ∉ [0, a]`. -/
 theorem example_3_interval_not_rHyperideal {a : UnitIntervalHyper}

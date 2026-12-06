@@ -98,21 +98,21 @@ CC0 1.0).
 
 ## Source correspondence
 
-* Section 1.1 (`\label{Inv. prob.}`, lines 141–149).
-* Sections 1.2–1.3 (`\label{Gen. Tik. fun.}`, lines 150–194, 542).
-* Sections 2.1–2.2 (`\label{LS descent}`, lines 213–260).
-* Section 2.3 (`\label{LS descend prop.}`, lines 261–333).
+* Section 1.1, Eqs. (1.1)–(1.2) (lines 141–149).
+* Sections 1.2–1.3, Eqs. (1.3)–(1.8) (lines 150–194, 542).
+* Sections 2.1–2.2, Eqs. (2.1)–(2.3) (lines 213–260).
+* Section 2.3, Eqs. (2.6)–(2.13) (lines 261–333).
 
 ## Formalization Notes
 
 Two minor inequality discrepancies in Section 2.3 of `arXiv:2106.07795v1` are documented with
 explicit full-rank counterexamples on `EuclideanSpace ℝ (Fin 2)` and sharp repaired bounds:
-1. Line 274 omits the Cauchy–Schwarz factor `(k + 1)` when squaring the `k`-step sum of step
-   perturbations (`Papers.arxiv_2106_07795.erratum1_proximity_sum_sq_counterexample`, repaired by
-   `Papers.arxiv_2106_07795.norm_iterFromSteps_sub_le`,
+1. Equation `(2.8)` (line 274) omits the Cauchy–Schwarz factor `(k + 1)` when squaring the `k`-step
+   sum of step perturbations (`Papers.arxiv_2106_07795.erratum1_proximity_sum_sq_counterexample`,
+   repaired by `Papers.arxiv_2106_07795.norm_iterFromSteps_sub_le`,
    `Papers.arxiv_2106_07795.norm_iterFromSteps_sub_sq_le`, and
    `Papers.arxiv_2106_07795.norm_iterFromSteps_sub_sq_le_mul_eps` with `C(k) = (k + 1) ^ 2`).
-2. Equation `(2.9)` (`\label{LS residue diff.}`, line 284) omits the cross term when squaring
+2. Equation `(2.10)` (line 284) omits the cross term when squaring
    `‖A z_k - b_δ‖ ≤ ‖A x_k - b_δ‖ + ‖A (z_k - x_k)‖`
    (`Papers.arxiv_2106_07795.erratum2_residual_sq_add_counterexample`, repaired by
    `Papers.arxiv_2106_07795.lsDiscrepancy_le_sq_add_of_norm_sub_sq_le` and
@@ -134,6 +134,7 @@ variable {H₁ H₂ : Type*} [SeminormedAddCommGroup H₁] [NormedSpace ℝ H₁
   [SeminormedAddCommGroup H₂] [NormedSpace ℝ H₂]
 
 /-- The least-squares data-discrepancy functional `x ↦ ‖A x - b‖ ^ 2`. -/
+@[nolint defsWithUnderscore]
 def lsDiscrepancy (A : H₁ →L[ℝ] H₂) (b : H₂) (x : H₁) : ℝ := ‖A x - b‖ ^ 2
 theorem lsDiscrepancy_def (A : H₁ →L[ℝ] H₂) (b : H₂) :
     lsDiscrepancy A b = fun x ↦ ‖A x - b‖ ^ 2 := by rfl
@@ -225,6 +226,7 @@ variable {H₁ H₂ : Type*}
   [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
 
 /-- Scaled least-squares gradient `x ↦ A.adjoint (A x - b)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lsGrad (A : H₁ →L[ℝ] H₂) (b : H₂) (x : H₁) : H₁ := A.adjoint (A x - b)
 theorem lsGrad_def (A : H₁ →L[ℝ] H₂) (b : H₂) : lsGrad A b = fun x ↦ A.adjoint (A x - b) := by rfl
 @[simp, grind =] theorem lsGrad_apply (A : H₁ →L[ℝ] H₂) (b : H₂) (x : H₁) :
@@ -336,6 +338,7 @@ end LeastSquaresHilbert
 section VariationalTikhonov
 
 /-- General penalized variational Tikhonov objective `x ↦ D x + lam * R x`. -/
+@[nolint defsWithUnderscore]
 def tikhonovVarObj {X : Type*} (D R : X → ℝ) (lam : ℝ) (x : X) : ℝ := D x + lam * R x
 theorem tikhonovVarObj_def {X : Type*} (D R : X → ℝ) (lam : ℝ) :
     tikhonovVarObj D R lam = fun x ↦ D x + lam * R x := by rfl
@@ -386,6 +389,7 @@ theorem eq_of_isMinOn_tikhonovVarObj_of_strictConvexOn {D R : E → ℝ} {lam : 
     (mem_univ x₂)
 
 /-- Explicit gradient-descent step `x ↦ x - τ • (gD x + lam • gR x)` for `tikhonovVarObj`. -/
+@[nolint defsWithUnderscore]
 def tikhonovGradStep (gD gR : E → E) (lam τ : ℝ) (x : E) : E := x - τ • (gD x + lam • gR x)
 theorem tikhonovGradStep_def (gD gR : E → E) (lam τ : ℝ) :
     tikhonovGradStep gD gR lam τ = fun x ↦ x - τ • (gD x + lam • gR x) := by rfl
@@ -397,6 +401,7 @@ step along `gD`. -/
     tikhonovGradStep gD gR 0 τ x = x - τ • gD x := by simp [tikhonovGradStep_apply]
 
 /-- Recursive sequence of smooth variational Tikhonov gradient iterates starting from `x₀`. -/
+@[nolint defsWithUnderscore]
 def tikhonovGradIter (gD gR : E → E) (lam : ℝ) (τ : ℕ → ℝ) (x₀ : E) : ℕ → E
   | 0 => x₀
   | k + 1 => tikhonovGradStep gD gR lam (τ k) (tikhonovGradIter gD gR lam τ x₀ k)
@@ -437,6 +442,7 @@ private lemma hasFDerivAt_innerSL_of_hasGradientAt {H₁ : Type*} [NormedAddComm
 
 /-- Scaled variational ADMM operator mapping `(x, z, u)` to `(x', z', u')`, where
 `x' = prox_{ρ⁻¹ D}(z - u)`, `z' = prox_{(lam / ρ) R}(x' + u)`, and `u' = u + x' - z'`. -/
+@[nolint defsWithUnderscore]
 noncomputable def admmVarStep {E : Type*} [SeminormedAddCommGroup E]
     (D R : E → ℝ) (lam ρ : ℝ≥0) (s : E × E × E) : E × E × E :=
   let x' := VariationalAnalysis.proximalOp (fun w ↦ (D w : EReal)) ρ⁻¹ (s.2.1 - s.2.2)
@@ -569,6 +575,7 @@ theorem setOf_exists_admmVarStep_fixedPoint_eq_isMinOn {D R : H₁ → ℝ} {gD 
 end HilbertSplitting
 
 /-- Counterclockwise `90°` rotation `(x 0, x 1) ↦ (-x 1, x 0)` on `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rot90Denoiser : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
   InnerProductSpace.rankOne ℝ (EuclideanSpace.single 1 1) (EuclideanSpace.single 0 1) -
     InnerProductSpace.rankOne ℝ (EuclideanSpace.single 0 1) (EuclideanSpace.single 1 1)
@@ -631,6 +638,7 @@ variable {H₁ H₂ : Type*}
   [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
 
 /-- One gradient-descent Landweber step `x ↦ x - τ • lsGrad A b x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def landweberGradStep (A : H₁ →L[ℝ] H₂) (b : H₂) (τ : ℝ) (x : H₁) : H₁ :=
   x - τ • lsGrad A b x
 theorem landweberGradStep_def (A : H₁ →L[ℝ] H₂) (b : H₂) (τ : ℝ) :
@@ -639,6 +647,7 @@ theorem landweberGradStep_def (A : H₁ →L[ℝ] H₂) (b : H₂) (τ : ℝ) :
     landweberGradStep A b τ x = x - τ • lsGrad A b x := by rfl
 
 /-- Variable-step Landweber gradient iteration starting from `x₀` with schedule `τ : ℕ → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def landweberGradIter (A : H₁ →L[ℝ] H₂) (b : H₂) (τ : ℕ → ℝ) (x₀ : H₁) : ℕ → H₁
   | 0 => x₀
   | k + 1 => landweberGradStep A b (τ k) (landweberGradIter A b τ x₀ k)
@@ -654,6 +663,7 @@ theorem landweberGradIter_def (A : H₁ →L[ℝ] H₂) (b : H₂) (τ : ℕ →
       landweberGradStep A b (τ k) (landweberGradIter A b τ x₀ k) := by rfl
 
 /-- Constant-step Landweber iteration `x_{k+1} = x_k - τ • lsGrad A b x_k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def landweberConstIter (A : H₁ →L[ℝ] H₂) (b : H₂) (τ : ℝ) (x₀ : H₁) (k : ℕ) : H₁ :=
   landweberGradIter A b (fun _ ↦ τ) x₀ k
 theorem landweberConstIter_def (A : H₁ →L[ℝ] H₂) (b : H₂) (τ : ℝ) (x₀ : H₁) :
@@ -829,6 +839,7 @@ theorem tendsto_landweberConstIter_of_earlyStop (A : H₁ →L[ℝ] H₂) {b : H
     _ = (τ * ‖A‖) * ((k_stop δ : ℝ) * δ) := by ring
 
 /-- The Landweber semi-iterative regularized solution family `ℐ₂` up to horizon `kMax : ℕ∞`. -/
+@[nolint defsWithUnderscore]
 noncomputable def landweberFamily (A : H₁ →L[ℝ] H₂) (b : H₂) (τ : ℕ → ℝ) (x₀ : H₁)
     (kMax : ℕ∞) : Set H₁ :=
   {x | ∃ k : ℕ, 1 ≤ k ∧ (k : ℕ∞) ≤ kMax ∧ x = landweberGradIter A b τ x₀ k}
@@ -847,6 +858,7 @@ section TikhonovFamilies
 variable {X : Type*}
 
 /-- The variational Tikhonov regularized solution family `𝒯₁` over all `lam ≥ 0`. -/
+@[nolint defsWithUnderscore]
 def tikhonovFamily1 (D R : X → ℝ) : Set X :=
   {x | ∃ lam ≥ 0, IsMinOn (tikhonovVarObj D R lam) Set.univ x}
 theorem tikhonovFamily1_def (D R : X → ℝ) :
@@ -855,6 +867,7 @@ theorem tikhonovFamily1_def (D R : X → ℝ) :
     x ∈ tikhonovFamily1 D R ↔ ∃ lam ≥ 0, IsMinOn (tikhonovVarObj D R lam) Set.univ x := by rfl
 
 /-- The criterion-selected variational Tikhonov regularized solution family `𝒯₂`. -/
+@[nolint defsWithUnderscore]
 def tikhonovFamily2 (D R : X → ℝ) (lamRule : (X → ℝ) → ℝ) (S : X → ℝ) : Set X :=
   {x | 0 ≤ lamRule S ∧ IsMinOn (tikhonovVarObj D R (lamRule S)) Set.univ x}
 theorem tikhonovFamily2_def (D R : X → ℝ) (lamRule : (X → ℝ) → ℝ) (S : X → ℝ) :
@@ -879,6 +892,7 @@ section DescentDirections
 variable {H₁ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁]
 
 /-- Strict descent direction predicate `0 < ⟪d, -g x⟫_ℝ` relative to `g : H₁ → H₁` at `x`. -/
+@[nolint defsWithUnderscore]
 def IsDescentDir (g : H₁ → H₁) (x d : H₁) : Prop := 0 < ⟪d, -g x⟫_ℝ
 theorem isDescentDir_def (g : H₁ → H₁) (x d : H₁) : IsDescentDir g x d = (0 < ⟪d, -g x⟫_ℝ) := by rfl
 @[simp, grind =] theorem isDescentDir_iff {g : H₁ → H₁} {x d : H₁} :
@@ -936,6 +950,7 @@ end DescentDirections
 section IterFromStepsAndProximity
 
 /-- Sequence generated from `x₀` by step displacements `d : ℕ → E`: `x_{k+1} = x_k + d k`. -/
+@[nolint defsWithUnderscore]
 def iterFromSteps {E : Type*} [Add E] (x₀ : E) (d : ℕ → E) : ℕ → E
   | 0 => x₀
   | k + 1 => iterFromSteps x₀ d k + d k
@@ -1242,6 +1257,7 @@ end ResidualBounds
 section FamilyI3AndProxDir
 
 /-- The structured iterative regularization family `ℐ₃` up to horizon `kMax : ℕ∞`. -/
+@[nolint defsWithUnderscore]
 def structuredFamilyI3 {H₁ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁]
     (g : H₁ → H₁) (x₀ : H₁) (kMax : ℕ∞) : Set H₁ :=
   {x | ∃ (d : ℕ → H₁) (k : ℕ), 1 ≤ k ∧ (k : ℕ∞) ≤ kMax ∧
@@ -1383,6 +1399,7 @@ theorem not_subset_tikhonovFamily1_structuredFamilyI3 :
   norm_num [b] at hd0
 
 /-- Forward–backward step displacement `P (x - τ • g x) - x`. -/
+@[nolint defsWithUnderscore]
 def proxStepDir {E : Type*} [AddCommGroup E] [Module ℝ E]
     (g P : E → E) (τ : ℝ) (x : E) : E := P (x - τ • g x) - x
 theorem proxStepDir_def {E : Type*} [AddCommGroup E] [Module ℝ E]

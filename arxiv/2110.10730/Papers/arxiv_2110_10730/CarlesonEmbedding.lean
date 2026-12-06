@@ -11,12 +11,17 @@ module
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
     authors
    or copyright holders is implied. See README.md. -/
-public import Papers.arxiv_2110_10730.MatrixBellman
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
 public import TauCeti.MeasureTheory.Measure.Lebesgue.DyadicCube
+
 import Papers.arxiv_2110_10730.BernsteinInequality
+import Papers.arxiv_2110_10730.MatrixBellman
 /-!
 # Matrix-Weighted Carleson Embedding Theorem with Sharp Constant $4 d^2$
-This module formalizes Theorem A (`\label{satz:a}`) and its sharp constant improvement
+This module formalizes Theorem A and its sharp constant improvement
 $C(d) = 4 d^2$ (as well as the scalar $d = 1$ bound $A \le 4 B$) from Kraus, Moucha, and Roth
 (`arXiv:2110.10730v1`), building on the Culiuc–Treil Bellman supermartingale method
 (`Papers.arxiv_2110_10730.MatrixBellman`) and the sharp positive-ray Bernstein-type inequality
@@ -64,7 +69,7 @@ $C(d) = 4 d^2$ (as well as the scalar $d = 1$ bound $A \le 4 B$) from Kraus, Mou
   `MeasureTheory.carleson_embedding_fin_two_witness`.
 ## Source correspondence
 - `main.tex` (`arXiv:2110.10730v1`):
-  - `\label{satz:a}` (lines 337–348): `MeasureTheory.HasMatrixCarlesonEmbedI`,
+  - Theorem A (lines 337–348): `MeasureTheory.HasMatrixCarlesonEmbedI`,
     `MeasureTheory.HasMatrixCarlesonEmbedII`, `MeasureTheory.HasMatrixCarlesonTesting`,
     `MeasureTheory.carleson_embedding_matrix_weights`.
   - Sharp constant $C(d) = 4 d^2$ and scalar $d = 1$ optimal bound $A \le 4 B$ (lines 351–355):
@@ -73,7 +78,18 @@ $C(d) = 4 d^2$ (as well as the scalar $d = 1$ bound $A \le 4 B$) from Kraus, Mou
 
 ## Formalization Notes
 
-None.
+- **Matrix-weight density (`main.tex:338`)**: Although `main.tex:338` refers to $W$ as a
+  "$d \times d$ matrix--valued measure", Theorem A is titled "for matrix weights" and writes
+  $\langle W^{1/2} f \rangle_I$ with Lebesgue measure $|I|$; matching Culiuc–Treil, $W$ is
+  formalized as a measurable, pointwise positive semidefinite, dyadically locally integrable
+  matrix-valued density $W : \mathbb{R}^\kappa \to M_d(\mathbb{C})$ with respect to Lebesgue
+  measure.
+- **Display typos and conventions (`main.tex:343–345`)**: In `HasMatrixCarlesonEmbedI`, the
+  extraneous parenthesis in `\langle( W^{1/2} f \rangle_I` (`main.tex:343`) is read as
+  $\langle W^{1/2} g \rangle_I$. In `HasMatrixCarlesonEmbedII`, the right-hand side is
+  $A \|f\|_{L^2(W)}^2 = A \int \|W(x)^{1/2} f(x)\|^2\,dx$ (supplying the omitted `(W)` in
+  `main.tex:344`). In `HasMatrixCarlesonTesting`, $I \subset I_0$ (`main.tex:345`) is
+  formalized as non-strict dyadic containment $I \subseteq I_0$, matching the Bellman proof.
 -/
 public section
 noncomputable section
@@ -85,7 +101,7 @@ namespace MeasureTheory
 section Definitions
 /-- Average of a complex matrix-valued weight `W` on the dyadic cube `TauCeti.dyadicCube I.1 I.2`
 with respect to Lebesgue measure. -/
-@[expose] def dyadicCubeAvg {κ : Type*} [Fintype κ] {d : ℕ}
+def dyadicCubeAvg {κ : Type*} [Fintype κ] {d : ℕ}
     (W : (κ → ℝ) → Matrix (Fin d) (Fin d) ℂ) (I : ℤ × (κ → ℤ)) :
     Matrix (Fin d) (Fin d) ℂ :=
   (volume.real (TauCeti.dyadicCube I.1 I.2))⁻¹ • ∫ x in TauCeti.dyadicCube I.1 I.2, W x
@@ -93,11 +109,12 @@ with respect to Lebesgue measure. -/
 theorem dyadicCubeAvg_def {κ : Type*} [Fintype κ] {d : ℕ}
     (W : (κ → ℝ) → Matrix (Fin d) (Fin d) ℂ) (I : ℤ × (κ → ℤ)) :
     dyadicCubeAvg W I =
-      (volume.real (TauCeti.dyadicCube I.1 I.2))⁻¹ • ∫ x in TauCeti.dyadicCube I.1 I.2, W x := rfl
+      (volume.real (TauCeti.dyadicCube I.1 I.2))⁻¹ • ∫ x in TauCeti.dyadicCube I.1 I.2, W x := by
+  rfl
 /-- Average of a complex vector-valued function `f` on the dyadic cube `TauCeti.dyadicCube I.1
     I.2`
 with respect to Lebesgue measure. -/
-@[expose] def dyadicCubeVecAvg {κ : Type*} [Fintype κ] {d : ℕ}
+def dyadicCubeVecAvg {κ : Type*} [Fintype κ] {d : ℕ}
     (f : (κ → ℝ) → EuclideanSpace ℂ (Fin d)) (I : ℤ × (κ → ℤ)) :
     EuclideanSpace ℂ (Fin d) :=
   (volume.real (TauCeti.dyadicCube I.1 I.2))⁻¹ • ∫ x in TauCeti.dyadicCube I.1 I.2, f x
@@ -105,11 +122,12 @@ with respect to Lebesgue measure. -/
 theorem dyadicCubeVecAvg_def {κ : Type*} [Fintype κ] {d : ℕ}
     (f : (κ → ℝ) → EuclideanSpace ℂ (Fin d)) (I : ℤ × (κ → ℤ)) :
     dyadicCubeVecAvg f I =
-      (volume.real (TauCeti.dyadicCube I.1 I.2))⁻¹ • ∫ x in TauCeti.dyadicCube I.1 I.2, f x := rfl
+      (volume.real (TauCeti.dyadicCube I.1 I.2))⁻¹ • ∫ x in TauCeti.dyadicCube I.1 I.2, f x := by
+  rfl
 /-- Condition `(i)` of the matrix Carleson embedding theorem (`arXiv:2110.10730v1`, Theorem A):
 `0 ≤ A` and for every `g ∈ L²(ℝ^κ; ℂ^d)`, the dyadic Carleson series
 `∑' I, |I| * ‖A_I^{1/2} ⟨W^{1/2} g⟩_I‖^2` is summable and bounded by `A * ∫ x, ‖g x‖^2`. -/
-@[expose] def HasMatrixCarlesonEmbedI {κ : Type*} [Fintype κ] {d : ℕ}
+def HasMatrixCarlesonEmbedI {κ : Type*} [Fintype κ] {d : ℕ}
     (W : (κ → ℝ) → Matrix (Fin d) (Fin d) ℂ)
     (A_seq : ℤ × (κ → ℤ) → Matrix (Fin d) (Fin d) ℂ) (A : ℝ) : Prop :=
   0 ≤ A ∧ ∀ g : (κ → ℝ) → EuclideanSpace ℂ (Fin d), MemLp g 2 →
@@ -121,7 +139,7 @@ theorem dyadicCubeVecAvg_def {κ : Type*} [Fintype κ] {d : ℕ}
         (dyadicCubeVecAvg (fun x ↦ (CFC.sqrt (W x)).toEuclideanLin (g x)) I)‖ ^ 2) ≤
       A * ∫ x, ‖g x‖ ^ 2
 /-- Characterization of `HasMatrixCarlesonEmbedI`. -/
-@[simp, grind =]
+@[grind =]
 theorem hasMatrixCarlesonEmbedI_iff {κ : Type*} [Fintype κ] {d : ℕ}
     (W : (κ → ℝ) → Matrix (Fin d) (Fin d) ℂ)
     (A_seq : ℤ × (κ → ℤ) → Matrix (Fin d) (Fin d) ℂ) (A : ℝ) :
@@ -132,12 +150,12 @@ theorem hasMatrixCarlesonEmbedI_iff {κ : Type*} [Fintype κ] {d : ℕ}
       (∑' I : ℤ × (κ → ℤ), volume.real (TauCeti.dyadicCube I.1 I.2) *
         ‖(CFC.sqrt (A_seq I)).toEuclideanLin
           (dyadicCubeVecAvg (fun x ↦ (CFC.sqrt (W x)).toEuclideanLin (g x)) I)‖ ^ 2) ≤
-        A * ∫ x, ‖g x‖ ^ 2 := Iff.rfl
+        A * ∫ x, ‖g x‖ ^ 2 := by rfl
 /-- Condition `(ii)` of the matrix Carleson embedding theorem (`arXiv:2110.10730v1`, Theorem A):
 `0 ≤ A` and for every measurable `f : ℝ^κ → ℂ^d` with `x ↦ ‖W(x)^{1/2} f(x)‖^2` integrable,
 the dyadic Carleson series `∑' I, |I| * ‖A_I^{1/2} ⟨W f⟩_I‖^2` is summable and bounded by
 `A * ∫ x, ‖W(x)^{1/2} f(x)‖^2`. -/
-@[expose] def HasMatrixCarlesonEmbedII {κ : Type*} [Fintype κ] {d : ℕ}
+def HasMatrixCarlesonEmbedII {κ : Type*} [Fintype κ] {d : ℕ}
     (W : (κ → ℝ) → Matrix (Fin d) (Fin d) ℂ)
     (A_seq : ℤ × (κ → ℤ) → Matrix (Fin d) (Fin d) ℂ) (A : ℝ) : Prop :=
   0 ≤ A ∧ ∀ f : (κ → ℝ) → EuclideanSpace ℂ (Fin d), AEStronglyMeasurable f volume →
@@ -150,7 +168,7 @@ the dyadic Carleson series `∑' I, |I| * ‖A_I^{1/2} ⟨W f⟩_I‖^2` is summ
         (dyadicCubeVecAvg (fun x ↦ (W x).toEuclideanLin (f x)) I)‖ ^ 2) ≤
       A * ∫ x, ‖(CFC.sqrt (W x)).toEuclideanLin (f x)‖ ^ 2
 /-- Characterization of `HasMatrixCarlesonEmbedII`. -/
-@[simp, grind =]
+@[grind =]
 theorem hasMatrixCarlesonEmbedII_iff {κ : Type*} [Fintype κ] {d : ℕ}
     (W : (κ → ℝ) → Matrix (Fin d) (Fin d) ℂ)
     (A_seq : ℤ × (κ → ℤ) → Matrix (Fin d) (Fin d) ℂ) (A : ℝ) :
@@ -163,12 +181,12 @@ theorem hasMatrixCarlesonEmbedII_iff {κ : Type*} [Fintype κ] {d : ℕ}
       (∑' I : ℤ × (κ → ℤ), volume.real (TauCeti.dyadicCube I.1 I.2) *
         ‖(CFC.sqrt (A_seq I)).toEuclideanLin
           (dyadicCubeVecAvg (fun x ↦ (W x).toEuclideanLin (f x)) I)‖ ^ 2) ≤
-        A * ∫ x, ‖(CFC.sqrt (W x)).toEuclideanLin (f x)‖ ^ 2 := Iff.rfl
+        A * ∫ x, ‖(CFC.sqrt (W x)).toEuclideanLin (f x)‖ ^ 2 := by rfl
 /-- Condition `(iii)` (Carleson testing condition) of the matrix Carleson embedding theorem
 (`arXiv:2110.10730v1`, Theorem A): `0 ≤ B` and for every dyadic cube `I₀`,
 `|I₀|⁻¹ • ∑' I : {I // dyadicCube I.1 I.2 ⊆ dyadicCube I₀.1 I₀.2}, |I| • (⟨W⟩_I A_I ⟨W⟩_I)` is
 summable and bounded in the Loewner order by `B • ⟨W⟩_{I₀}`. -/
-@[expose] def HasMatrixCarlesonTesting {κ : Type*} [Fintype κ] {d : ℕ}
+def HasMatrixCarlesonTesting {κ : Type*} [Fintype κ] {d : ℕ}
     (W : (κ → ℝ) → Matrix (Fin d) (Fin d) ℂ)
     (A_seq : ℤ × (κ → ℤ) → Matrix (Fin d) (Fin d) ℂ) (B : ℝ) : Prop :=
   0 ≤ B ∧ ∀ I₀ : ℤ × (κ → ℤ), Summable (fun I : {I : ℤ × (κ → ℤ) //
@@ -181,7 +199,7 @@ summable and bounded in the Loewner order by `B • ⟨W⟩_{I₀}`. -/
           (dyadicCubeAvg W I.1 * A_seq I.1 * dyadicCubeAvg W I.1)) ≤
       (B : ℂ) • dyadicCubeAvg W I₀
 /-- Characterization of `HasMatrixCarlesonTesting`. -/
-@[simp, grind =]
+@[grind =]
 theorem hasMatrixCarlesonTesting_iff {κ : Type*} [Fintype κ] {d : ℕ}
     (W : (κ → ℝ) → Matrix (Fin d) (Fin d) ℂ)
     (A_seq : ℤ × (κ → ℤ) → Matrix (Fin d) (Fin d) ℂ) (B : ℝ) :
@@ -194,7 +212,7 @@ theorem hasMatrixCarlesonTesting_iff {κ : Type*} [Fintype κ] {d : ℕ}
         (∑' I : {I : ℤ × (κ → ℤ) // TauCeti.dyadicCube I.1 I.2 ⊆ TauCeti.dyadicCube I₀.1 I₀.2},
           (volume.real (TauCeti.dyadicCube I.1.1 I.1.2) : ℂ) •
             (dyadicCubeAvg W I.1 * A_seq I.1 * dyadicCubeAvg W I.1)) ≤
-        (B : ℂ) • dyadicCubeAvg W I₀ := Iff.rfl
+        (B : ℂ) • dyadicCubeAvg W I₀ := by rfl
 end Definitions
 /-! ### Section 2: Equivalence `(i) ↔ (ii)` and Forward Testing `(ii) → (iii)` -/
 section EquivalenceAndTesting
@@ -253,8 +271,8 @@ private lemma norm_cfcSqrt_hermitian_mul_sq {d : ℕ} {W A : Matrix (Fin d) (Fin
   rw [h1, inner_hermitian_left hW u]; congr 2
   simp only [Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec_mulVec, ← Matrix.mul_assoc]
 
-/-- Quantitative equivalence of conditions `(i)` and `(ii)` in Theorem A (`arXiv:2110.10730v1`,
-`\label{satz:a}`) with the exact same constant `A`. -/
+/-- Quantitative equivalence of conditions `(i)` and `(ii)` in Theorem A (`arXiv:2110.10730v1`)
+with the exact same constant `A`. -/
 theorem hasMatrixCarlesonEmbedI_iff_hasMatrixCarlesonEmbedII {κ : Type*} [Fintype κ] {d : ℕ}
     {W : (κ → ℝ) → Matrix (Fin d) (Fin d) ℂ} (hW_meas : Measurable W)
     (hW_psd : ∀ x, (W x).PosSemidef)
@@ -421,8 +439,7 @@ private lemma le_tsum_of_posSemidef {ι : Type*} {d : ℕ}
   exact ((quadFormCLM v).summable hSum).le_tsum k₀ fun k _ ↦ by
     have h := (hPsd k).re_dotProduct_nonneg v; rwa [RCLike.re_eq_complex_re] at h
 
-/-- Forward testing implication `(ii) → (iii)` in Theorem A (`arXiv:2110.10730v1`,
-    `\label{satz:a}`)
+/-- Forward testing implication `(ii) → (iii)` in Theorem A (`arXiv:2110.10730v1`)
 with the exact same constant `B = A`. -/
 theorem HasMatrixCarlesonEmbedII.hasMatrixCarlesonTesting {κ : Type*} [Fintype κ] {d : ℕ}
     {W : (κ → ℝ) → Matrix (Fin d) (Fin d) ℂ} (hW_psd : ∀ x, (W x).PosSemidef)
@@ -1259,8 +1276,8 @@ private lemma finset_bound_of_testing_pos {κ : Type*} [Fintype κ] {d : ℕ}
       ≤ B * (4 * (d : ℝ) ^ 2 * C_g) := mul_le_mul_of_nonneg_left hle_Cg hB_pos.le
     _ = 4 * (d : ℝ) ^ 2 * B * C_g := by ring
 
-/-- Backward Carleson embedding implication `(iii) → (i)` in Theorem A (`arXiv:2110.10730v1`,
-`\label{satz:a}`) with the sharp constant `C(d) = 4 * d ^ 2` (lines 351–355). -/
+/-- Backward Carleson embedding implication `(iii) → (i)` in Theorem A (`arXiv:2110.10730v1`)
+with the sharp constant `C(d) = 4 * d ^ 2` (lines 351–355). -/
 theorem HasMatrixCarlesonTesting.hasMatrixCarlesonEmbedI {κ : Type*} [Fintype κ] {d : ℕ}
     {W : (κ → ℝ) → Matrix (Fin d) (Fin d) ℂ} (hW_meas : Measurable W)
     (hW_psd : ∀ x, (W x).PosSemidef)
@@ -1334,7 +1351,7 @@ private lemma hasMatrixCarlesonTesting_sInf {κ : Type*} [Fintype κ] {d : ℕ}
   · have h0 := hle_B B₀ hB₀; rw [← hW0, mul_zero] at h0 ⊢; exact h0
   · rw [← div_le_iff₀ hW_pos]; exact le_csInf hne fun B hB ↦ (div_le_iff₀ hW_pos).mpr (hle_B B hB)
 
-/-- **Main Theorem A (`arXiv:2110.10730v1`, `\label{satz:a}`, sharp constant $4 d^2$)**:
+/-- **Main Theorem A (`arXiv:2110.10730v1`, sharp constant $4 d^2$)**:
 For a locally integrable matrix-valued weight $W(x) \ge 0$ and positive semidefinite matrices
 $A_I \ge 0$, the unweighted $L^2$ Carleson embedding `(i)`, the weighted $L^2(W)$ Carleson
 embedding `(ii)`, and the dyadic testing condition `(iii)` are equivalent, and the best

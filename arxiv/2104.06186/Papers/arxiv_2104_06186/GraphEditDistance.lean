@@ -63,21 +63,22 @@ All declarations live under `Papers.arxiv_2104_06186.AttributedGraph`:
 ## Source correspondence
 
 - `elsarticle-template-1-num.tex` (Section 2.2):
-  - ``: `IsEditPath`, `EditedVertex`, `editedVertexEquiv`, `applyEditPath`,
-    `applyEditPathDigraphIso`, `applyEditPath_vertexLabel_eq`, `applyEditPath_edgeLabel_eq`.
-  - ``: `IsEditPath.delEdge_of_delVertex_left`,
+  - Definition 1 (`Edit Path`): `IsEditPath`, `EditedVertex`, `editedVertexEquiv`,
+    `applyEditPath`, `applyEditPathDigraphIso`, `applyEditPath_vertexLabel_eq`,
+    `applyEditPath_edgeLabel_eq`.
+  - Definition 2 (`Edit operations constraints`): `IsEditPath.delEdge_of_delVertex_left`,
     `IsEditPath.delEdge_of_delVertex_right`, `IsEditPath.endpoints_present_of_insEdge`,
     `IsEditPath.edge_unique_to_target`.
-  - ``: `IsEditPath.card_pos_of_nonempty` and the partition axioms
-    of `IsEditPath`.
-  - ``: `IsEditPath.topology`.
+  - Definition 3 (`Edit path constraints`): `IsEditPath.card_pos_of_nonempty` and the partition
+    axioms of `IsEditPath`.
+  - Definition 4 (`Topological constraint`): `IsEditPath.topology`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_06186
 
@@ -96,7 +97,7 @@ variable {lam : Finset (EditOp G₁ G₂)}
 `V₂` (each inserted or uniquely substituted), directed arcs of `G₁` (each deleted or uniquely
 substituted), and directed arcs of `G₂` (each inserted or uniquely substituted), while obeying the
 topological constraint that substituting two arcs requires substituting both pairs of endpoints. -/
-def IsEditPath (G₁ : AttributedGraph V₁ L_V L_E) (G₂ : AttributedGraph V₂ L_V L_E)
+@[expose] def IsEditPath (G₁ : AttributedGraph V₁ L_V L_E) (G₂ : AttributedGraph V₂ L_V L_E)
     (lam : Finset (EditOp G₁ G₂)) : Prop :=
   (∀ u : V₁, (EditOp.delVertex u ∈ lam ∧ ∀ v : V₂, EditOp.substVertex u v ∉ lam) ∨
     (EditOp.delVertex u ∉ lam ∧ ∃! v : V₂, EditOp.substVertex u v ∈ lam)) ∧
@@ -319,7 +320,7 @@ variable {V₁ V₂ L_V L_E : Type*}
 /-- Vertex type of the graph obtained by applying edit operations `lam` to `G₁`: surviving source
 vertices `.inl u` that are substituted with some target vertex, together with inserted target
 vertices `.inr v`. -/
-def EditedVertex (G₁ : AttributedGraph V₁ L_V L_E) (G₂ : AttributedGraph V₂ L_V L_E)
+@[expose] def EditedVertex (G₁ : AttributedGraph V₁ L_V L_E) (G₂ : AttributedGraph V₂ L_V L_E)
     (lam : Finset (EditOp G₁ G₂)) : Type _ :=
   {x : V₁ ⊕ V₂ // match x with
     | .inl u => ∃ v, EditOp.substVertex u v ∈ lam
@@ -336,7 +337,7 @@ lemma editedVertex_def (G₁ : AttributedGraph V₁ L_V L_E) (G₂ : AttributedG
 
 /-- Canonical bijection between the edited vertex type `EditedVertex G₁ G₂ lam` and the target
 vertex type `V₂`, induced by a complete edit path `hlam`. -/
-noncomputable def editedVertexEquiv (G₁ : AttributedGraph V₁ L_V L_E)
+@[expose] noncomputable def editedVertexEquiv (G₁ : AttributedGraph V₁ L_V L_E)
     (G₂ : AttributedGraph V₂ L_V L_E) (lam : Finset (EditOp G₁ G₂))
     (hlam : IsEditPath G₁ G₂ lam) : EditedVertex G₁ G₂ lam ≃ V₂ := by
   classical
@@ -456,7 +457,7 @@ private theorem editedVertex_matches_apply {G₁ : AttributedGraph V₁ L_V L_E}
 `EditedVertex G₁ G₂ lam`, whose directed arcs consist of substituted arcs `substEdge e₁ e₂ ∈ lam`
 and inserted arcs `insEdge e₂ ∈ lam`, with vertex and edge labels inherited from the edit
 operations targeting `G₂`. -/
-noncomputable def applyEditPath (G₁ : AttributedGraph V₁ L_V L_E)
+@[expose] noncomputable def applyEditPath (G₁ : AttributedGraph V₁ L_V L_E)
     (G₂ : AttributedGraph V₂ L_V L_E) (lam : Finset (EditOp G₁ G₂))
     (hlam : IsEditPath G₁ G₂ lam) :
     AttributedGraph (EditedVertex G₁ G₂ lam) L_V L_E := by
@@ -528,7 +529,7 @@ private theorem editedVertex_eq_inl_of_subst {G₁ : AttributedGraph V₁ L_V L_
 
 /-- Digraph isomorphism between `(applyEditPath G₁ G₂ lam hlam).digraph` and `G₂.digraph`, whose
 underlying vertex equivalence is `editedVertexEquiv G₁ G₂ lam hlam`. -/
-noncomputable def applyEditPathDigraphIso (G₁ : AttributedGraph V₁ L_V L_E)
+@[expose] noncomputable def applyEditPathDigraphIso (G₁ : AttributedGraph V₁ L_V L_E)
     (G₂ : AttributedGraph V₂ L_V L_E) (lam : Finset (EditOp G₁ G₂))
     (hlam : IsEditPath G₁ G₂ lam) :
     (applyEditPath G₁ G₂ lam hlam).digraph.Iso G₂.digraph where

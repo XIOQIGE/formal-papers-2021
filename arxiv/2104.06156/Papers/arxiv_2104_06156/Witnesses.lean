@@ -9,9 +9,11 @@ warranties (Section 5, https://creativecommons.org/licenses/by/4.0/legalcode). M
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
 original authors is implied. See README.md. -/
 
-public import Papers.arxiv_2104_06156.Defs
+public import PaperLib.Dynamics.Topological.ExpansiveAction
 public import PaperLib.Dynamics.TopologicalAnosovRigidity.HyperbolicTorus.Hyperbolic
+public import PaperLib.GroupTheory.Amenable.Growth
 public import PaperLib.GroupTheory.Growth.Nilpotent
+public import PaperLib.Topology.Connected.Suslinian
 
 /-!
 # Domain Witnesses and Hypothesis-Sharpness Counterexamples for `arXiv:2104.06156v1`
@@ -66,7 +68,7 @@ growth"*, `arXiv:2104.06156v1`:
 
 ## Source correspondence
 
-- `arXiv:2104.06156v1`, Section 1 (``, Theorem 1.2, Theorem 1.3, Corollary 1.4):
+- `arXiv:2104.06156v1`, Section 1 (Theorem 1.2, Theorem 1.3, Corollary 1.4):
   joint hypothesis inhabitation on `TauCeti.HeisenbergGroup ℤ` and `AddCircle (1 : ℝ)`, together
   with sharpness witnesses for the Suslinian, connectedness, and nondegeneracy hypotheses.
 
@@ -75,7 +77,7 @@ growth"*, `arXiv:2104.06156v1`:
 - In `arXiv:2104.06156v1`, Section 1 defines a *continuum* (`main.tex`, line 131) as a nonempty
   compact connected metric space and defines *nondegenerate* separately (`main.tex`, line 131),
   while defining *expansive* (`main.tex`, line 139) via universal quantification over distinct
-  points `x ≠ y`. Theorem 1.2 (`main.tex`, line 156), Theorem 1.3 (``, `main.tex`,
+  points `x ≠ y`. Theorem 1.2 (`main.tex`, line 156), Theorem 1.3 (`main.tex`,
   line 175), and Corollary 1.4 (`main.tex`, line 184) omit the hypothesis that the Suslinian
   continuum `X` is nondegenerate (which is used implicitly in the proof of Theorem 1.3 at lines 291
   and 310). On the one-point continuum `PUnit`, every standing definition is satisfied and the

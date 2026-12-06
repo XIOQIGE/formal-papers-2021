@@ -54,8 +54,8 @@ equilibrium `(0, 0, 0, 0, 0, 0)` together with benchmark frequencies and delay-t
 ## Source correspondence
 
 - `manuscript.tex`, Section 2
-  (`tab:eqpt_energy_stab_scaledham3dof`), Section 3.2, Section 3.3, and Appendix B (`jacobian_vf`,
-  Eqs. `eqn:jacobian_3dof` and 531).
+  (`tab:eqpt_energy_stab_scaledham3dof`), Section 3.3, Section 3.4, and Appendix B (`jacobian_vf`,
+  Eqs. `eqn:jacobian_3dof` and (B.11)).
 -/
 
 namespace Papers.arxiv_2108_02398
@@ -115,7 +115,7 @@ theorem jacobian3D_def (p : DptParameters) (z : PhasePoint) :
         | 5, 1 => 2 * p.lam' * z.Xa
         | 5, 2 => -p.ωY ^ 2
         | _, _ => 0 := by
-  unfold jacobian3D; rfl
+  cases p; cases z; unfold jacobian3D; rfl
 
 @[simp]
 theorem jacobian3D_apply (p : DptParameters) (z : PhasePoint) (i j : Fin 6) :
@@ -140,7 +140,7 @@ theorem jacobian3D_apply (p : DptParameters) (z : PhasePoint) (i j : Fin 6) :
       | 5, 1 => 2 * p.lam' * z.Xa
       | 5, 2 => -p.ωY ^ 2
       | _, _ => 0 := by
-  rw [jacobian3D_def]; rfl
+  cases p; cases z; unfold jacobian3D; rfl
 
 /-- Exact Fréchet derivative of `vectorField3D p` in `Fin 6 → ℝ` coordinates equals the linear
 map induced by `jacobian3D p z`. -/
@@ -416,7 +416,7 @@ private theorem charpoly_jacobian3D_index2Saddle_real {p : DptParameters}
 
 /-- Exact characteristic polynomial of the $6 \times 6$ Jacobian at the index-2 saddle
 `(0, 0, 0, 0, 0, 0)` over `ℂ`, factoring into three decoupled quadratic mode polynomials
-independent of `(p.lam, p.lam')` (Eq. 531). -/
+independent of `(p.lam, p.lam')` (Eq. (B.11)). -/
 theorem charpoly_jacobian3D_index2Saddle {p : DptParameters} (hs : p.IsSymmetricMass) :
     ((jacobian3D p (index2Saddle p)).map (algebraMap ℝ ℂ)).charpoly =
       (Polynomial.X ^ 2 - Polynomial.C (4 * p.alphaBarS * p.deltaXs ^ 2 : ℂ)) *
@@ -429,7 +429,7 @@ theorem charpoly_jacobian3D_index2Saddle {p : DptParameters} (hs : p.IsSymmetric
   rfl
 
 /-- Exact complex spectrum (all six eigenvalues) of the Jacobian at the index-2 saddle
-`(0, 0, 0, 0, 0, 0)`: `±2 √ᾱ_s ΔX_s`, `±2 √ᾱ_a ΔX_a`, and `±i ω_Y` (Eq. 531). -/
+`(0, 0, 0, 0, 0, 0)`: `±2 √ᾱ_s ΔX_s`, `±2 √ᾱ_a ΔX_a`, and `±i ω_Y` (Eq. (B.11)). -/
 theorem spectrum_jacobian3D_index2Saddle {p : DptParameters} (ha : p.IsAdmissible)
     (hs : p.IsSymmetricMass) (r : ℂ) :
     r ∈ spectrum ℂ ((jacobian3D p (index2Saddle p)).map (algebraMap ℝ ℂ)) ↔

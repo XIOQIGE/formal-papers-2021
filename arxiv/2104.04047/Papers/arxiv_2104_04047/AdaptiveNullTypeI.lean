@@ -21,7 +21,7 @@ import Mathlib.Algebra.Order.Chebyshev
 This module establishes the asymptotic Type I error convergence $\mathbb{P}_0(\widehat{T}_{n_k}
 \ge 1 + \epsilon / 3) \to 0$ of the adaptive scan test under rank-1 null heterogeneity
 (`RankOneHeterogeneityCond`), $n_k \to \infty$, and $n_k / N_k \to 0$, as required by Theorem 3.1
-(``) of Mingao Yuan and Zuofeng Shang, *Heterogeneous Dense Subhypergraph Detection*
+(`main.tex:387–391`) of Mingao Yuan and Zuofeng Shang, *Heterogeneous Dense Subhypergraph Detection*
 (`arXiv:2104.04047v1`):
 
 - `Papers.arxiv_2104_04047.rank1_nullMeasure_adaptiveScanStat_ge_tendsto_zero`: for every
@@ -31,7 +31,7 @@ This module establishes the asymptotic Type I error convergence $\mathbb{P}_0(\w
 ## Source correspondence
 
 - `main.tex`:
-  - Section 3 (``, Proof of Theorem 3.1 ``, lines 450–482):
+  - Section 3 (Proof of Theorem 3.1, `main.tex:450–482`):
     `rank1_nullMeasure_adaptiveScanStat_ge_tendsto_zero`.
 
 ## Formalization Notes

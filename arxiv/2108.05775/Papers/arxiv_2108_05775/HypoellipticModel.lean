@@ -50,20 +50,18 @@ discretized hypoelliptic stochastic differential equation framework of Clairon a
 ## Source correspondence
 
 Corresponds to `Manuscript.tex` (Section 2, excluding Assumption 1):
-- Equation (1) (``), Definitions 1--2: `smoothPart`, `roughPart`,
+- Equation (1), Definitions 1--2: `smoothPart`, `roughPart`,
   `joinState`, `splitDrift`, `splitDiffusionMat`, `splitDiffusionCol`, `SatisfiesWeakHormanderAt`,
   `IsEllipticSplitSDE`, `IsHypoellipticSplitSDE`, `satisfiesWeakHormanderAt_of_isEllipticSplitSDE`.
-- Proposition 1 (``, ``): `smoothPartialV`,
+- Proposition 1: `smoothPartialV`,
   `smoothPartialU`, `connexityProd`, `HasJacobianDichotomyOn`,
   `iteratedBracketSet_smooth_eq_zero_of_closed`, `exists_connexityProd_ne_zero_of_weakHormander`.
 - Section 2.2 ($L(z) = 1 + \|z\|^2$): `IsDissipativeDrift`, `lyapunovQuad`, `fderiv_lyapunovQuad`,
   `itoDiffusionOp`, `itoDiffusionOp_lyapunovQuad_le`.
-- Section 2.3 (``), Proposition 2
-  (``): `eulerMaruyamaStep`, `eulerMaruyamaRolloutFrom`,
+- Section 2.3, Proposition 2: `eulerMaruyamaStep`, `eulerMaruyamaRolloutFrom`,
   `eulerMaruyamaRollout`, `emSmoothPartialRough`, `IsUniqueMinimalConnexitySeq`,
   `maxConnexityDelay`, `emSmoothPartialRough_eq_zero_and_ne_zero`.
-- Section 2.4 (``), Proposition 3
-  (``): `IsPseudoLinearDecomp`, `discreteTransMat`,
+- Section 2.4, Proposition 3: `IsPseudoLinearDecomp`, `discreteTransMat`,
   `seqLeftProd`, `seqLeftProdIcc`, `lagged_pseudoLinear_expansion`,
   `eulerMaruyamaRollout_lagged_pseudoLinear`.
 
@@ -71,7 +69,7 @@ Corresponds to `Manuscript.tex` (Section 2, excluding Assumption 1):
 
 In `arXiv:2108.05775v1`, Proposition 1 in Section 2.2 (`Manuscript.tex`, lines 238–247) states
 pointwise that hypoellipticity implies a non-vanishing first-order partial-derivative product
-(\ref{eq:connexity_prop}), without imposing local Jacobian non-degeneracy on an open neighborhood
+(\text{Eq. (2)}), without imposing local Jacobian non-degeneracy on an open neighborhood
 (`HasJacobianDichotomyOn`, requiring each partial derivative of $g_\theta$ on an open set to be
 either identically zero or nowhere zero). Without that dichotomy, for $d_V = d_U = 1$,
 $g(V, U) = U^2 / 2$, $h = 0$, $B = 1$, the system is $C^\infty$ and spans $\mathbb{R}^2$ at
@@ -79,7 +77,7 @@ bracket depth $k = 2$, yet every connexity product vanishes at $Z_0 = (0, 0)$
 (`dichotomyCounterexample_weakHormander_and_connexityProd_zero`).
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Topology Matrix
 open scoped ContDiff RealInnerProductSpace
@@ -93,7 +91,8 @@ section SplitStateSpace
 variable {dV dU : ℕ}
 
 /-- Smooth-coordinate projection $Z = (V, U) \mapsto V$ onto `EuclideanSpace ℝ (Fin dV)`. -/
-noncomputable def smoothPart (z : EuclideanSpace ℝ (Fin dV ⊕ Fin dU)) : EuclideanSpace ℝ (Fin dV) :=
+@[expose] noncomputable def smoothPart
+    (z : EuclideanSpace ℝ (Fin dV ⊕ Fin dU)) : EuclideanSpace ℝ (Fin dV) :=
   WithLp.toLp 2 fun l ↦ z.ofLp (Sum.inl l)
 /-- Function-level definitional equation for `smoothPart`. -/
 lemma smoothPart_def :
@@ -103,7 +102,8 @@ lemma smoothPart_def :
     (smoothPart z).ofLp l = z.ofLp (Sum.inl l) := rfl
 
 /-- Rough-coordinate projection $Z = (V, U) \mapsto U$ onto `EuclideanSpace ℝ (Fin dU)`. -/
-noncomputable def roughPart (z : EuclideanSpace ℝ (Fin dV ⊕ Fin dU)) : EuclideanSpace ℝ (Fin dU) :=
+@[expose] noncomputable def roughPart
+    (z : EuclideanSpace ℝ (Fin dV ⊕ Fin dU)) : EuclideanSpace ℝ (Fin dU) :=
   WithLp.toLp 2 fun j ↦ z.ofLp (Sum.inr j)
 /-- Function-level definitional equation for `roughPart`. -/
 lemma roughPart_def :
@@ -113,7 +113,8 @@ lemma roughPart_def :
     (roughPart z).ofLp j = z.ofLp (Sum.inr j) := rfl
 
 /-- Isometric block assembly $(V, U) \mapsto Z = (V, U)$ in `EuclideanSpace ℝ (Fin dV ⊕ Fin dU)`. -/
-noncomputable def joinState (v : EuclideanSpace ℝ (Fin dV)) (u : EuclideanSpace ℝ (Fin dU)) :
+@[expose] noncomputable def joinState
+    (v : EuclideanSpace ℝ (Fin dV)) (u : EuclideanSpace ℝ (Fin dU)) :
     EuclideanSpace ℝ (Fin dV ⊕ Fin dU) := WithLp.toLp 2 (Sum.elim v.ofLp u.ofLp)
 /-- Function-level definitional equation for `joinState`. -/
 lemma joinState_def :
@@ -188,17 +189,18 @@ theorem contDiff_joinState {n : WithTop ℕ∞} :
     (fun j ↦ contDiff_euclidean.mp contDiff_snd j)
 
 /-- Split drift vector field $f_\theta(Z, t) = (g_\theta(V, U, t), h_\theta(V, U, t))$. -/
-noncomputable def splitDrift
+@[expose] noncomputable def splitDrift
     (g : EuclideanSpace ℝ (Fin dV) → EuclideanSpace ℝ (Fin dU) → ℝ → EuclideanSpace ℝ (Fin dV))
     (h : EuclideanSpace ℝ (Fin dV) → EuclideanSpace ℝ (Fin dU) → ℝ → EuclideanSpace ℝ (Fin dU))
     (z : EuclideanSpace ℝ (Fin dV ⊕ Fin dU)) (t : ℝ) : EuclideanSpace ℝ (Fin dV ⊕ Fin dU) :=
   joinState (g (smoothPart z) (roughPart z) t) (h (smoothPart z) (roughPart z) t)
 /-- Degenerate split diffusion matrix $\Gamma_\sigma(Z, t) = (0_{d_V, d_U}; B_\sigma(Z, t))$. -/
-def splitDiffusionMat (B : EuclideanSpace ℝ (Fin dV ⊕ Fin dU) → ℝ → Matrix (Fin dU) (Fin dU) ℝ)
+@[expose] def splitDiffusionMat
+    (B : EuclideanSpace ℝ (Fin dV ⊕ Fin dU) → ℝ → Matrix (Fin dU) (Fin dU) ℝ)
     (z : EuclideanSpace ℝ (Fin dV ⊕ Fin dU)) (t : ℝ) : Matrix (Fin dV ⊕ Fin dU) (Fin dU) ℝ :=
   Matrix.fromRows 0 (B z t)
 /-- The $j$-th column vector field $\Gamma_{\sigma, j}(Z, t)$ of `splitDiffusionMat B`. -/
-noncomputable def splitDiffusionCol
+@[expose] noncomputable def splitDiffusionCol
     (B : EuclideanSpace ℝ (Fin dV ⊕ Fin dU) → ℝ → Matrix (Fin dU) (Fin dU) ℝ)
     (j : Fin dU) (z : EuclideanSpace ℝ (Fin dV ⊕ Fin dU)) (t : ℝ) :
     EuclideanSpace ℝ (Fin dV ⊕ Fin dU) := WithLp.toLp 2 fun k ↦ splitDiffusionMat B z t k j
@@ -283,7 +285,7 @@ theorem lieBracket_ofLp_eq_sum_fderiv {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Pointwise weak Hörmander condition at `(z, t)`: at some finite bracket depth `k`, the iterated
 Lie brackets of `x ↦ f x t` and `x ↦ splitDiffusionCol B j x t` span the state space. -/
-def SatisfiesWeakHormanderAt
+@[expose] def SatisfiesWeakHormanderAt
     (f : EuclideanSpace ℝ (Fin dV ⊕ Fin dU) → ℝ → EuclideanSpace ℝ (Fin dV ⊕ Fin dU))
     (B : EuclideanSpace ℝ (Fin dV ⊕ Fin dU) → ℝ → Matrix (Fin dU) (Fin dU) ℝ)
     (z : EuclideanSpace ℝ (Fin dV ⊕ Fin dU)) (t : ℝ) : Prop :=
@@ -291,20 +293,21 @@ def SatisfiesWeakHormanderAt
     (fun x ↦ f x t) (fun j x ↦ splitDiffusionCol B j x t) k z = ⊤
 
 /-- Global-in-space weak Hörmander condition at time `t`. -/
-def SatisfiesWeakHormanderOnTime
+@[expose] def SatisfiesWeakHormanderOnTime
     (f : EuclideanSpace ℝ (Fin dV ⊕ Fin dU) → ℝ → EuclideanSpace ℝ (Fin dV ⊕ Fin dU))
     (B : EuclideanSpace ℝ (Fin dV ⊕ Fin dU) → ℝ → Matrix (Fin dU) (Fin dU) ℝ) (t : ℝ) : Prop :=
   ProbabilityTheory.SatisfiesHormanderCondition
     (fun x ↦ f x t) (fun j x ↦ splitDiffusionCol B j x t)
 
 /-- Elliptic split-SDE specification at `(z, t)`: `dV = 0` and `IsUnit (B z t)`. -/
-def IsEllipticSplitSDE (B : EuclideanSpace ℝ (Fin dV ⊕ Fin dU) → ℝ → Matrix (Fin dU) (Fin dU) ℝ)
+@[expose] def IsEllipticSplitSDE
+    (B : EuclideanSpace ℝ (Fin dV ⊕ Fin dU) → ℝ → Matrix (Fin dU) (Fin dU) ℝ)
     (z : EuclideanSpace ℝ (Fin dV ⊕ Fin dU)) (t : ℝ) : Prop :=
   dV = 0 ∧ IsUnit (B z t)
 
 /-- Hypoelliptic split-SDE specification at `(z, t)`: `0 < dV`, `IsUnit (B z t)`, and
 `SatisfiesWeakHormanderAt f B z t`. -/
-def IsHypoellipticSplitSDE
+@[expose] def IsHypoellipticSplitSDE
     (f : EuclideanSpace ℝ (Fin dV ⊕ Fin dU) → ℝ → EuclideanSpace ℝ (Fin dV ⊕ Fin dU))
     (B : EuclideanSpace ℝ (Fin dV ⊕ Fin dU) → ℝ → Matrix (Fin dU) (Fin dU) ℝ)
     (z : EuclideanSpace ℝ (Fin dV ⊕ Fin dU)) (t : ℝ) : Prop :=
@@ -380,18 +383,18 @@ section ConnexityProperty
 variable {dV dU : ℕ}
 
 /-- Smooth-to-smooth partial derivative $\partial g_l / \partial V_q$ evaluated at `(z, t)`. -/
-noncomputable def smoothPartialV
+@[expose] noncomputable def smoothPartialV
     (g : EuclideanSpace ℝ (Fin dV) → EuclideanSpace ℝ (Fin dU) → ℝ → EuclideanSpace ℝ (Fin dV))
     (l q : Fin dV) (z : EuclideanSpace ℝ (Fin dV ⊕ Fin dU)) (t : ℝ) : ℝ :=
   fderiv ℝ (fun v ↦ (g v (roughPart z) t).ofLp l) (smoothPart z) (EuclideanSpace.single q 1)
 /-- Smooth-to-rough partial derivative $\partial g_l / \partial U_j$ evaluated at `(z, t)`. -/
-noncomputable def smoothPartialU
+@[expose] noncomputable def smoothPartialU
     (g : EuclideanSpace ℝ (Fin dV) → EuclideanSpace ℝ (Fin dU) → ℝ → EuclideanSpace ℝ (Fin dV))
     (l : Fin dV) (j : Fin dU) (z : EuclideanSpace ℝ (Fin dV ⊕ Fin dU)) (t : ℝ) : ℝ :=
   fderiv ℝ (fun u ↦ (g (smoothPart z) u t).ofLp l) (roughPart z) (EuclideanSpace.single j 1)
 /-- Directed partial-derivative product
 $(\partial g_l / \partial V_{q_1}) \cdots (\partial g_{q_m} / \partial U_j)$ along `q`. -/
-noncomputable def connexityProd
+@[expose] noncomputable def connexityProd
     (g : EuclideanSpace ℝ (Fin dV) → EuclideanSpace ℝ (Fin dU) → ℝ → EuclideanSpace ℝ (Fin dV))
     (l : Fin dV) : List (Fin dV) → Fin dU → EuclideanSpace ℝ (Fin dV ⊕ Fin dU) → ℝ → ℝ
   | [], j, z, t => smoothPartialU g l j z t
@@ -399,7 +402,7 @@ noncomputable def connexityProd
 /-- Local Jacobian-dichotomy property on `Zset` at time `t`: each smooth partial derivative
 `smoothPartialV g a b · t` and `smoothPartialU g a j · t` either vanishes identically on `Zset` or
 is nowhere zero on `Zset`. -/
-def HasJacobianDichotomyOn
+@[expose] def HasJacobianDichotomyOn
     (g : EuclideanSpace ℝ (Fin dV) → EuclideanSpace ℝ (Fin dU) → ℝ → EuclideanSpace ℝ (Fin dV))
     (t : ℝ) (Zset : Set (EuclideanSpace ℝ (Fin dV ⊕ Fin dU))) : Prop :=
   (∀ a b : Fin dV,
@@ -789,15 +792,16 @@ end ConnexityProperty
 section LyapunovDissipativity
 /-- Inner-product dissipativity condition $\langle f(z), z \rangle \le \alpha - \delta \|z\|^2$
 with strictly positive constants $\alpha > 0$ and $\delta > 0$. -/
-def IsDissipativeDrift {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (f : E → E) (α δ : ℝ) : Prop :=
+@[expose] def IsDissipativeDrift {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] (f : E → E) (α δ : ℝ) : Prop :=
   0 < α ∧ 0 < δ ∧ ∀ z : E, ⟪f z, z⟫ ≤ α - δ * ‖z‖ ^ 2
 /-- Definitional characterization of `IsDissipativeDrift`. -/
 @[simp, grind =] lemma isDissipativeDrift_iff {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (f : E → E) (α δ : ℝ) :
     IsDissipativeDrift f α δ ↔ 0 < α ∧ 0 < δ ∧ ∀ z : E, ⟪f z, z⟫ ≤ α - δ * ‖z‖ ^ 2 := Iff.rfl
 /-- Quadratic Lyapunov function $L(z) = 1 + \|z\|^2$ on any normed group `E`. -/
-noncomputable def lyapunovQuad {E : Type*} [NormedAddCommGroup E] (z : E) : ℝ := 1 + ‖z‖ ^ 2
+@[expose] noncomputable def lyapunovQuad {E : Type*} [NormedAddCommGroup E] (z : E) : ℝ :=
+  1 + ‖z‖ ^ 2
 /-- Function-level definitional equation for `lyapunovQuad`. -/
 lemma lyapunovQuad_def {E : Type*} [NormedAddCommGroup E] :
     lyapunovQuad (E := E) = fun z ↦ 1 + ‖z‖ ^ 2 := rfl
@@ -874,7 +878,7 @@ variable {dV dU : ℕ}
 /-- Single Euler--Maruyama step
 $\tilde Z_{i+1} = \tilde Z_i + \Delta f_\theta(\tilde Z_i, t_i) +
 \sqrt{\Delta} \Gamma_\sigma(\tilde Z_i, t_i) u_i$. -/
-noncomputable def eulerMaruyamaStep (Δ : ℝ)
+@[expose] noncomputable def eulerMaruyamaStep (Δ : ℝ)
     (f : EuclideanSpace ℝ (Fin dV ⊕ Fin dU) → ℝ → EuclideanSpace ℝ (Fin dV ⊕ Fin dU))
     (B : EuclideanSpace ℝ (Fin dV ⊕ Fin dU) → ℝ → Matrix (Fin dU) (Fin dU) ℝ)
     (t : ℝ) (z : EuclideanSpace ℝ (Fin dV ⊕ Fin dU)) (u : EuclideanSpace ℝ (Fin dU)) :
@@ -882,7 +886,7 @@ noncomputable def eulerMaruyamaStep (Δ : ℝ)
   z + Δ • f z t + Real.sqrt Δ • (splitDiffusionMat B z t).toEuclideanLin u
 /-- Multi-step Euler--Maruyama rollout starting from step index `i` and state `z_i` over `k`
 discrete steps with time grid `t` and normalized increments `u`. -/
-noncomputable def eulerMaruyamaRolloutFrom (Δ : ℝ)
+@[expose] noncomputable def eulerMaruyamaRolloutFrom (Δ : ℝ)
     (f : EuclideanSpace ℝ (Fin dV ⊕ Fin dU) → ℝ → EuclideanSpace ℝ (Fin dV ⊕ Fin dU))
     (B : EuclideanSpace ℝ (Fin dV ⊕ Fin dU) → ℝ → Matrix (Fin dU) (Fin dU) ℝ)
     (t : ℕ → ℝ) (u : ℕ → EuclideanSpace ℝ (Fin dU))
@@ -891,7 +895,7 @@ noncomputable def eulerMaruyamaRolloutFrom (Δ : ℝ)
   | k + 1 =>
     eulerMaruyamaStep Δ f B (t (i + k)) (eulerMaruyamaRolloutFrom Δ f B t u i z_i k) (u (i + k))
 /-- Global Euler--Maruyama rollout $(\tilde Z_k)_{k \in \mathbb{N}}$ starting from `z₀` at `0`. -/
-noncomputable def eulerMaruyamaRollout (Δ : ℝ)
+@[expose] noncomputable def eulerMaruyamaRollout (Δ : ℝ)
     (f : EuclideanSpace ℝ (Fin dV ⊕ Fin dU) → ℝ → EuclideanSpace ℝ (Fin dV ⊕ Fin dU))
     (B : EuclideanSpace ℝ (Fin dV ⊕ Fin dU) → ℝ → Matrix (Fin dU) (Fin dU) ℝ)
     (t : ℕ → ℝ) (u : ℕ → EuclideanSpace ℝ (Fin dU))
@@ -911,7 +915,7 @@ noncomputable def emSmoothPartialRough (Δ : ℝ)
       (joinState (smoothPart z_i) uInit) k)).ofLp l) (roughPart z_i) (EuclideanSpace.single j 1)
 /-- Time-stepped connexity product along `q : List (Fin dV)` starting at step `i` and ending at
 rough index `j : Fin dU`. -/
-noncomputable def steppedConnexityProd
+@[expose] noncomputable def steppedConnexityProd
     (g : EuclideanSpace ℝ (Fin dV) → EuclideanSpace ℝ (Fin dU) → ℝ → EuclideanSpace ℝ (Fin dV))
     (t : ℕ → ℝ) (zr : ℕ → EuclideanSpace ℝ (Fin dV ⊕ Fin dU)) (i : ℕ)
     (l : Fin dV) : List (Fin dV) → Fin dU → ℝ
@@ -919,7 +923,7 @@ noncomputable def steppedConnexityProd
   | q₁ :: qs, j => smoothPartialV g l q₁ (zr (qs.length + 1)) (t (i + (qs.length + 1))) *
       steppedConnexityProd g t zr i q₁ qs j
 /-- Step-wise Jacobian zero/nonzero invariance across steps `0 ≤ s ≤ m` along `zr`. -/
-def HasStepJacobianDichotomy
+@[expose] def HasStepJacobianDichotomy
     (g : EuclideanSpace ℝ (Fin dV) → EuclideanSpace ℝ (Fin dU) → ℝ → EuclideanSpace ℝ (Fin dV))
     (t : ℕ → ℝ) (zr : ℕ → EuclideanSpace ℝ (Fin dV ⊕ Fin dU)) (i m : ℕ) : Prop :=
   (∀ s ≤ m, ∀ a b : Fin dV,
@@ -928,14 +932,14 @@ def HasStepJacobianDichotomy
     smoothPartialU g a j (zr s) (t (i + s)) = 0 ↔ smoothPartialU g a j (zr 0) (t i) = 0)
 /-- Predicate asserting that `q : List (Fin dV)` is the unique minimal-length connexity chain for
 smooth index `l : Fin dV` at `(z, t)`. -/
-def IsUniqueMinimalConnexitySeq
+@[expose] def IsUniqueMinimalConnexitySeq
     (g : EuclideanSpace ℝ (Fin dV) → EuclideanSpace ℝ (Fin dU) → ℝ → EuclideanSpace ℝ (Fin dV))
     (z : EuclideanSpace ℝ (Fin dV ⊕ Fin dU)) (t : ℝ) (l : Fin dV) (q : List (Fin dV)) : Prop :=
   (∃ j : Fin dU, connexityProd g l q j z t ≠ 0) ∧
   (∀ (q' : List (Fin dV)) (j' : Fin dU),
     q'.length ≤ q.length → connexityProd g l q' j' z t ≠ 0 → q' = q)
 /-- Maximal minimal-path length $m_B = \max_{l \in \mathrm{Fin}\,d_V} m_l$ ($0$ when $d_V = 0$). -/
-def maxConnexityDelay (m : Fin dV → ℕ) : ℕ := Finset.univ.sup m
+@[expose] def maxConnexityDelay (m : Fin dV → ℕ) : ℕ := Finset.univ.sup m
 /-- For elliptic models (`dV = 0`), `maxConnexityDelay m = 0`. -/
 @[simp, grind =] lemma maxConnexityDelay_zero (m : Fin 0 → ℕ) : maxConnexityDelay m = 0 := rfl
 /-- Each smooth index delay `m l` is bounded above by `maxConnexityDelay m`. -/
@@ -1334,7 +1338,7 @@ section LaggedPseudoLinear
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Pseudo-linear drift decomposition $A_\theta(z, t) z + r_\theta(t) = f_\theta(z, t)$ on
 `EuclideanSpace ℝ ι`. -/
-def IsPseudoLinearDecomp (f : EuclideanSpace ℝ ι → ℝ → EuclideanSpace ℝ ι)
+@[expose] def IsPseudoLinearDecomp (f : EuclideanSpace ℝ ι → ℝ → EuclideanSpace ℝ ι)
     (A : EuclideanSpace ℝ ι → ℝ → Matrix ι ι ℝ) (r : ℝ → EuclideanSpace ℝ ι) : Prop :=
   ∀ z t, (A z t).toEuclideanLin z + r t = f z t
 /-- Definitional characterization of `IsPseudoLinearDecomp`. -/
@@ -1342,7 +1346,8 @@ def IsPseudoLinearDecomp (f : EuclideanSpace ℝ ι → ℝ → EuclideanSpace �
     (A : EuclideanSpace ℝ ι → ℝ → Matrix ι ι ℝ) (r : ℝ → EuclideanSpace ℝ ι) :
     IsPseudoLinearDecomp f A r ↔ ∀ z t, (A z t).toEuclideanLin z + r t = f z t := Iff.rfl
 /-- One-step Euler--Maruyama state-transition matrix $\mathbf{A} = I + \Delta M$. -/
-def discreteTransMat {κ : Type*} [DecidableEq κ] (Δ : ℝ) (M : Matrix κ κ ℝ) : Matrix κ κ ℝ :=
+@[expose] def discreteTransMat {κ : Type*} [DecidableEq κ] (Δ : ℝ) (M : Matrix κ κ ℝ) :
+    Matrix κ κ ℝ :=
   1 + Δ • M
 /-- Pointwise evaluation of `discreteTransMat`. -/
 @[simp, grind =] lemma discreteTransMat_apply {κ : Type*} [DecidableEq κ] (Δ : ℝ)
@@ -1353,7 +1358,7 @@ theorem toEuclideanLin_discreteTransMat (Δ : ℝ) (M : Matrix ι ι ℝ) (z : E
   simp [discreteTransMat_apply, map_add, map_smul]
 /-- Sequential left matrix product $\prod_{r=0}^{k-1} M_{\mathrm{start}+r} =
 M_{\mathrm{start}+k-1} \cdots M_{\mathrm{start}}$ over `k` consecutive steps starting at `start`. -/
-def seqLeftProd (M : ℕ → Matrix ι ι ℝ) (start : ℕ) : ℕ → Matrix ι ι ℝ
+@[expose] def seqLeftProd (M : ℕ → Matrix ι ι ℝ) (start : ℕ) : ℕ → Matrix ι ι ℝ
   | 0 => 1
   | k + 1 => M (start + k) * seqLeftProd M start k
 /-- Zero-factor base case `seqLeftProd M start 0 = 1`. -/

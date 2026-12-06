@@ -11,11 +11,11 @@ module
 -/
 
 
-public import Mathlib.Algebra.Order.Floor.Defs
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Basic.Real.Basic
 
+import Mathlib.Algebra.Order.Floor.Defs
 import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.Analysis.Convex.Between
 import Mathlib.Data.Fin.VecNotation
@@ -57,7 +57,7 @@ Formalization under standard Lean axioms of Balcan, Prasad, Sandholm, and Viterc
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2111_11207
 
@@ -84,14 +84,29 @@ def IsFeasiblePacking {n m : ℕ} (mk : MultipleKnapsack n m) (x : Fin m → Fin
   (∀ k, ∑ i, mk.w i * x k i ≤ mk.W k) ∧
     (∀ i, ∑ k, x k i ≤ 1) ∧ (∀ k i, x k i = 0 ∨ x k i = 1)
 
+lemma isFeasiblePacking_iff {n m : ℕ} (mk : MultipleKnapsack n m) (x : Fin m → Fin n → ℝ) :
+    IsFeasiblePacking mk x ↔
+      (∀ k, ∑ i, mk.w i * x k i ≤ mk.W k) ∧
+        (∀ i, ∑ k, x k i ≤ 1) ∧ (∀ k i, x k i = 0 ∨ x k i = 1) :=
+  ⟨fun h ↦ ⟨h.1, h.2.1, h.2.2⟩, fun h ↦ ⟨h.1, h.2.1, h.2.2⟩⟩
+
 /-- Linear programming relaxation feasibility `0 ≤ x k i ≤ 1` for a multiple knapsack instance. -/
 def IsLPFeasiblePacking {n m : ℕ} (mk : MultipleKnapsack n m) (x : Fin m → Fin n → ℝ) : Prop :=
   (∀ k, ∑ i, mk.w i * x k i ≤ mk.W k) ∧
     (∀ i, ∑ k, x k i ≤ 1) ∧ (∀ k i, 0 ≤ x k i ∧ x k i ≤ 1)
 
+lemma isLPFeasiblePacking_iff {n m : ℕ} (mk : MultipleKnapsack n m) (x : Fin m → Fin n → ℝ) :
+    IsLPFeasiblePacking mk x ↔
+      (∀ k, ∑ i, mk.w i * x k i ≤ mk.W k) ∧
+        (∀ i, ∑ k, x k i ≤ 1) ∧ (∀ k i, 0 ≤ x k i ∧ x k i ≤ 1) :=
+  ⟨fun h ↦ ⟨h.1, h.2.1, h.2.2⟩, fun h ↦ ⟨h.1, h.2.1, h.2.2⟩⟩
+
 /-- Total objective value $\sum_{i} \sum_{k} p_i x_{k, i}$ of a packing `x`. -/
 def packingValue {n m : ℕ} (mk : MultipleKnapsack n m) (x : Fin m → Fin n → ℝ) : ℝ :=
   ∑ i, ∑ k, mk.p i * x k i
+
+lemma packingValue_def {n m : ℕ} (mk : MultipleKnapsack n m) (x : Fin m → Fin n → ℝ) :
+    packingValue mk x = ∑ i, ∑ k, mk.p i * x k i := by rw [packingValue]
 
 lemma IsFeasiblePacking.lpFeasible {n m : ℕ} {mk : MultipleKnapsack n m}
     {x : Fin m → Fin n → ℝ} (hx : IsFeasiblePacking mk x) : IsLPFeasiblePacking mk x := by
@@ -106,10 +121,19 @@ lemma IsFeasiblePacking.nonneg {n m : ℕ} {mk : MultipleKnapsack n m}
 def IsCover {n m : ℕ} (mk : MultipleKnapsack n m) (k : Fin m) (C : Finset (Fin n)) : Prop :=
   mk.W k < ∑ i ∈ C, mk.w i
 
+lemma isCover_iff {n m : ℕ} (mk : MultipleKnapsack n m) (k : Fin m) (C : Finset (Fin n)) :
+    IsCover mk k C ↔ mk.W k < ∑ i ∈ C, mk.w i :=
+  show IsCover mk k C ↔ mk.W k < ∑ i ∈ C, mk.w i from Iff.rfl
+
 /-- A cover `C` for knapsack `k` is minimal if removing any element yields a non-cover. -/
 def IsMinimalCover {n m : ℕ} (mk : MultipleKnapsack n m) (k : Fin m)
     (C : Finset (Fin n)) : Prop :=
   IsCover mk k C ∧ ∀ i ∈ C, ¬ IsCover mk k (C.erase i)
+
+lemma isMinimalCover_iff {n m : ℕ} (mk : MultipleKnapsack n m) (k : Fin m)
+    (C : Finset (Fin n)) :
+    IsMinimalCover mk k C ↔ IsCover mk k C ∧ ∀ i ∈ C, ¬ IsCover mk k (C.erase i) :=
+  ⟨fun h ↦ ⟨h.1, h.2⟩, fun h ↦ ⟨h.1, h.2⟩⟩
 
 lemma IsCover.nonempty {n m : ℕ} {mk : MultipleKnapsack n m} {k : Fin m}
     {C : Finset (Fin n)} (hC : IsCover mk k C) : C.Nonempty := by
@@ -146,7 +170,6 @@ def contiguousCover {n : ℕ} (i j : Fin n) : Finset (Fin n) :=
 def extendedCover {n : ℕ} (j : Fin n) : Finset (Fin n) :=
   Finset.univ.filter fun t ↦ t ≤ j
 
-@[simp]
 lemma mem_contiguousCover {n : ℕ} (i j t : Fin n) :
     t ∈ contiguousCover i j ↔ i ≤ t ∧ t ≤ j := by simp [contiguousCover]
 
@@ -317,12 +340,14 @@ noncomputable def reverseChvatalKnapsack (n m : ℕ) (w : Fin n → ℝ) (hw_non
 
 @[simp]
 lemma chvatalKnapsack_p (n m : ℕ) (w : Fin n → ℝ) (hw_nonneg : ∀ i, 0 ≤ w i)
-    (hw_anti : Antitone w) : (chvatalKnapsack n m w hw_nonneg hw_anti).p = w := rfl
+    (hw_anti : Antitone w) : (chvatalKnapsack n m w hw_nonneg hw_anti).p = w := by
+  rw [chvatalKnapsack]
 
 @[simp]
 lemma reverseChvatalKnapsack_p (n m : ℕ) (w : Fin n → ℝ) (hw_nonneg : ∀ i, 0 ≤ w i)
     (hw_anti : Antitone w) :
-    (reverseChvatalKnapsack n m w hw_nonneg hw_anti).p = fun i ↦ w i.rev := rfl
+    (reverseChvatalKnapsack n m w hw_nonneg hw_anti).p = fun i ↦ w i.rev := by
+  rw [reverseChvatalKnapsack]
 
 /-- Concrete non-degenerate 4-item, 2-knapsack witness where the LP-feasible fractional packing
 `(0, 0, 0, 1)` on knapsack `0` and `(1/2, 1/2, 1/2, 0)` on knapsack `1` satisfies the basic
@@ -429,6 +454,20 @@ noncomputable def cutDirectedCutoff {n : ℕ} (α : Fin n → ℝ) (β : ℝ)
     (xLP xInc : Fin n → ℝ) : ℝ :=
   ((∑ i, α i * xLP i - β) / (∑ i, α i * (xLP i - xInc i))) *
     √(∑ i, (xLP i - xInc i) ^ 2)
+
+lemma cutEfficacy_def {n : ℕ} (α : Fin n → ℝ) (β : ℝ) (xLP : Fin n → ℝ) :
+    cutEfficacy α β xLP = (∑ i, α i * xLP i - β) / √(∑ i, α i ^ 2) := by
+  rw [cutEfficacy]
+
+lemma cutParallelism_def {n : ℕ} (α c : Fin n → ℝ) :
+    cutParallelism α c = |∑ i, c i * α i| / (√(∑ i, c i ^ 2) * √(∑ i, α i ^ 2)) := by
+  rw [cutParallelism]
+
+lemma cutDirectedCutoff_def {n : ℕ} (α : Fin n → ℝ) (β : ℝ) (xLP xInc : Fin n → ℝ) :
+    cutDirectedCutoff α β xLP xInc =
+      ((∑ i, α i * xLP i - β) / (∑ i, α i * (xLP i - xInc i))) *
+        √(∑ i, (xLP i - xInc i) ^ 2) := by
+  rw [cutDirectedCutoff]
 
 /-- Objective parallelism is always nonnegative. -/
 theorem cutParallelism_nonneg {n : ℕ} (α c : Fin n → ℝ) : 0 ≤ cutParallelism α c := by
@@ -675,7 +714,7 @@ inductive CutSearchTree (Q α : Type*) : Type _
   deriving DecidableEq
 
 /-- Total number of nodes in a `CutSearchTree`. -/
-@[simp]
+@[expose, simp]
 def CutSearchTree.nodeCount {Q α : Type*} : CutSearchTree Q α → ℕ
   | .leaf _ => 1
   | .internal _ _ l r => 1 + l.nodeCount + r.nodeCount

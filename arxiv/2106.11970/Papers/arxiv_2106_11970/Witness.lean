@@ -75,6 +75,7 @@ section OvercompleteDict
 
 /-- Overcomplete dictionary of dimension `q^2 × (q^2 + 1)` whose first `q^2` columns form the
 standard basis of `ℝ^{q^2}` and whose last column is the constant vector `1 / q`. -/
+@[nolint defsWithUnderscore]
 def overcompleteDict (q : ℕ) : Matrix (Fin (q * q)) (Fin (q * q + 1)) ℝ :=
   Matrix.of fun i j ↦
     if j.1 < q * q then (if i.1 = j.1 then 1 else 0) else 1 / (q : ℝ)
@@ -208,6 +209,7 @@ theorem overcompleteDict_generalizedMutualCoherence_pos {q : ℕ} (hq : 1 ≤ q)
   omega
 
 /-- Concrete `1000000 × 1000001` overcomplete dictionary (`q = 1000`). -/
+@[nolint defsWithUnderscore]
 def coherentOvercompleteDict : Matrix (Fin (1000 * 1000)) (Fin (1000 * 1000 + 1)) ℝ :=
   overcompleteDict 1000
 
@@ -216,7 +218,7 @@ lemma coherentOvercompleteDict_def : coherentOvercompleteDict = overcompleteDict
 
 end OvercompleteDict
 
-/-! ### 2. Intended-domain non-vacuity witness for `Theorem 1` (``) -/
+/-! ### 2. Intended-domain non-vacuity witness for `Theorem 1` (`ELISTA_ICMLworkshop.tex:392`) -/
 
 section Witness
 
@@ -236,7 +238,10 @@ theorem elista_linear_convergence_intended_domain_witness :
       IsElistaThresholdSchedule coherentOvercompleteDict W
         (fun _ ↦ (1 / 2 : ℝ)) (fun _ ↦ (1 / 2 : ℝ)) θ₁ θ₂
         (fun _ ↦ 1) (fun _ ↦ 1) 1 2 0 ∧
-      ∃ cSeq : ℕ → ℝ, (∀ i : ℕ, cSeq i < 0) ∧
+      ∃ (cSeq : ℕ → ℝ) (cMax : ℝ),
+        cMax < 0 ∧
+        cMax ≤ Real.log (7 / 8 : ℝ) ∧
+        (∀ i : ℕ, cSeq i ≤ cMax) ∧
         ∀ (t : ℕ) (ht : 1 ≤ t),
           (∃ kt ktMid : ℕ, 0 < kt ∧ kt < 2 ∧ 0 < ktMid ∧ ktMid < 2 ∧
             ∀ z ∈ boundedSparseSet (1 : ℝ) 2,
@@ -249,7 +254,7 @@ theorem elista_linear_convergence_intended_domain_witness :
                   (fun _ ↦ (1 / 2 : ℝ)) (fun _ ↦ (1 / 2 : ℝ)) θ₁ θ₂
                   (noiselessObservation coherentOvercompleteDict z) 0 t) z ≤ ktMid) ∧
           let c := (Finset.range t).sup' ⟨0, Finset.mem_range.mpr ht⟩ cSeq
-          c < 0 ∧
+          c ≤ cMax ∧ c < 0 ∧
           ∀ z ∈ boundedSparseSet (1 : ℝ) 2,
             Real.sqrt (∑ j : Fin (1000 * 1000 + 1),
                 (elistaSeq coherentOvercompleteDict W
@@ -257,7 +262,9 @@ theorem elista_linear_convergence_intended_domain_witness :
                   (noiselessObservation coherentOvercompleteDict z) 0 t j - z j) ^ 2) ≤
               (2 : ℝ) * 1 * Real.exp (∑ i ∈ Finset.range t, cSeq i) ∧
             (2 : ℝ) * 1 * Real.exp (∑ i ∈ Finset.range t, cSeq i) ≤
-              (2 : ℝ) * 1 * Real.exp (c * (t : ℝ)) := by
+              (2 : ℝ) * 1 * Real.exp (c * (t : ℝ)) ∧
+            (2 : ℝ) * 1 * Real.exp (c * (t : ℝ)) ≤
+              (2 : ℝ) * 1 * Real.exp (cMax * (t : ℝ)) := by
   intro xStar
   classical
   have hq : 1 ≤ 1000 := by omega
@@ -344,9 +351,14 @@ theorem elista_linear_convergence_intended_domain_witness :
       (1 - (3 / 4 : ℝ)) / 80 := by
     norm_num
     linarith
-  have hconv := elista_linear_convergence hW zero_le_one hsched hk_mono hα_range
-    (by norm_num : (0 : ℝ) ≤ 3 / 4) (by norm_num : (3 / 4 : ℝ) < 1) hcontr_diag hsmall
-  refine ⟨hμ_pos, hxStar_mem, hl0, hxStar_ne, W, θ₁, θ₂, hW, hsched, ?_⟩
+  obtain ⟨cSeq, cMax, hcMax0, hcMax_log, hcSeq, hconv⟩ :=
+    elista_linear_convergence hW zero_le_one hsched hk_mono hα_range
+      (by norm_num : (3 / 4 : ℝ) < 1) hcontr_diag hsmall
+  have hcMax_log' : cMax ≤ Real.log (7 / 8 : ℝ) := by
+    refine hcMax_log.trans_eq ?_
+    norm_num
+  refine ⟨hμ_pos, hxStar_mem, hl0, hxStar_ne, W, θ₁, θ₂, hW, hsched, cSeq, cMax, hcMax0,
+    hcMax_log', hcSeq, ?_⟩
   simpa only [Nat.cast_ofNat] using hconv
 
 /-- Intended-domain non-degenerate witness for `Theorem 1` (`elista_linear_convergence` and
@@ -371,7 +383,10 @@ theorem elista_linear_convergence_sparsity_three_witness :
       (∀ t : ℕ, W t ∈ coherentOvercompleteDict.optimalCoherenceWeights) ∧
       IsElistaThresholdSchedule coherentOvercompleteDict W
         (fun _ ↦ (1 / 2 : ℝ)) (fun _ ↦ (1 / 2 : ℝ)) θ₁ θ₂ k₁ k₂ 1 3 0 ∧
-      ∃ cSeq : ℕ → ℝ, (∀ i : ℕ, cSeq i < 0) ∧
+      ∃ (cSeq : ℕ → ℝ) (cMax : ℝ),
+        cMax < 0 ∧
+        cMax ≤ Real.log (7 / 8 : ℝ) ∧
+        (∀ i : ℕ, cSeq i ≤ cMax) ∧
         ∀ (t : ℕ) (ht : 1 ≤ t),
           (∃ kt ktMid : ℕ, 0 < kt ∧ kt < 3 ∧ 0 < ktMid ∧ ktMid < 3 ∧
             ∀ z ∈ boundedSparseSet (1 : ℝ) 3,
@@ -384,7 +399,7 @@ theorem elista_linear_convergence_sparsity_three_witness :
                   (fun _ ↦ (1 / 2 : ℝ)) (fun _ ↦ (1 / 2 : ℝ)) θ₁ θ₂
                   (noiselessObservation coherentOvercompleteDict z) 0 t) z ≤ ktMid) ∧
           let c := (Finset.range t).sup' ⟨0, Finset.mem_range.mpr ht⟩ cSeq
-          c < 0 ∧
+          c ≤ cMax ∧ c < 0 ∧
           ∀ z ∈ boundedSparseSet (1 : ℝ) 3,
             Real.sqrt (∑ j : Fin (1000 * 1000 + 1),
                 (elistaSeq coherentOvercompleteDict W
@@ -392,7 +407,9 @@ theorem elista_linear_convergence_sparsity_three_witness :
                   (noiselessObservation coherentOvercompleteDict z) 0 t j - z j) ^ 2) ≤
               (3 : ℝ) * 1 * Real.exp (∑ i ∈ Finset.range t, cSeq i) ∧
             (3 : ℝ) * 1 * Real.exp (∑ i ∈ Finset.range t, cSeq i) ≤
-              (3 : ℝ) * 1 * Real.exp (c * (t : ℝ)) := by
+              (3 : ℝ) * 1 * Real.exp (c * (t : ℝ)) ∧
+            (3 : ℝ) * 1 * Real.exp (c * (t : ℝ)) ≤
+              (3 : ℝ) * 1 * Real.exp (cMax * (t : ℝ)) := by
   intro xStar k₁ k₂
   classical
   have hq : 1 ≤ 1000 := by omega
@@ -498,9 +515,14 @@ theorem elista_linear_convergence_sparsity_three_witness :
       (1 - (3 / 4 : ℝ)) / 80 := by
     norm_num
     linarith
-  have hconv := elista_linear_convergence hW zero_le_one hsched hk_mono hα_range
-    (by norm_num : (0 : ℝ) ≤ 3 / 4) (by norm_num : (3 / 4 : ℝ) < 1) hcontr_diag hsmall
-  refine ⟨hμ_pos, hxStar_mem, hl0, hxStar_ne, hk_nonconst, hk, hk_mono, W, θ₁, θ₂, hW, hsched, ?_⟩
+  obtain ⟨cSeq, cMax, hcMax0, hcMax_log, hcSeq, hconv⟩ :=
+    elista_linear_convergence hW zero_le_one hsched hk_mono hα_range
+      (by norm_num : (3 / 4 : ℝ) < 1) hcontr_diag hsmall
+  have hcMax_log' : cMax ≤ Real.log (7 / 8 : ℝ) := by
+    refine hcMax_log.trans_eq ?_
+    norm_num
+  refine ⟨hμ_pos, hxStar_mem, hl0, hxStar_ne, hk_nonconst, hk, hk_mono, W, θ₁, θ₂, hW, hsched,
+    cSeq, cMax, hcMax0, hcMax_log', hcSeq, ?_⟩
   simpa only [Nat.cast_ofNat] using hconv
 
 /-- Non-degenerate witness instantiating `photometricStereoNullProj_mulVec_obs_eq` and

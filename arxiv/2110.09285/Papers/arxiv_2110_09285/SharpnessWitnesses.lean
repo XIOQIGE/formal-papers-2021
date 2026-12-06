@@ -45,8 +45,8 @@ with:
 
 `main.tex` (`arXiv:2110.09285v1`):
 - Zero-inclusive $\mathbb{N}$ generalization, intended-domain non-vacuity instantiation, and
-  hypothesis-sharpness verification for the main theorem (``, lines 68–76) and the
-  dilate-preimage lemma (``, lines 181–185).
+  hypothesis-sharpness verification for the main theorem (Theorem 1, lines 68–76) and the
+  dilate-preimage lemma (Lemma 6, lines 181–185).
 
 ## Formalization Notes
 

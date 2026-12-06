@@ -40,13 +40,13 @@ continuous symmetric Banach function space on $I$ possesses the metric approxima
 
 ## Main declarations
 
-* `Papers.«arxiv-2112.00349».IntervalEndpoint`: endpoint tag (`one` or `top`) for $I = [0, \alpha)$.
-* `Papers.«arxiv-2112.00349».BanachFunctionSpace`, `Papers.«arxiv-2112.00349».IsOrderContinuous`,
-  `Papers.«arxiv-2112.00349».HasFatouProperty`, `Papers.«arxiv-2112.00349».IsSymmetricSpace`.
-* `Papers.«arxiv-2112.00349».distFunc`, `Papers.«arxiv-2112.00349».decRearr`,
-  `Papers.«arxiv-2112.00349».maxRearr`, `Papers.«arxiv-2112.00349».fundamentalFunc`,
-  `Papers.«arxiv-2112.00349».HardyLittlewoodPolya`, `Papers.«arxiv-2112.00349».IsKMonotone`.
-* `Papers.«arxiv-2112.00349».hasMetricApproximationProperty_of_isOrderContinuous`.
+* `Papers.arxiv_2112_00349.IntervalEndpoint`: endpoint tag (`one` or `top`) for $I = [0, \alpha)$.
+* `Papers.arxiv_2112_00349.BanachFunctionSpace`, `Papers.arxiv_2112_00349.IsOrderContinuous`,
+  `Papers.arxiv_2112_00349.HasFatouProperty`, `Papers.arxiv_2112_00349.IsSymmetricSpace`.
+* `Papers.arxiv_2112_00349.distFunc`, `Papers.arxiv_2112_00349.decRearr`,
+  `Papers.arxiv_2112_00349.maxRearr`, `Papers.arxiv_2112_00349.fundamentalFunc`,
+  `Papers.arxiv_2112_00349.HardyLittlewoodPolya`, `Papers.arxiv_2112_00349.IsKMonotone`.
+* `Papers.arxiv_2112_00349.hasMetricApproximationProperty_of_isOrderContinuous`.
 
 ## Source correspondence
 
@@ -55,7 +55,7 @@ continuous symmetric Banach function space on $I$ possesses the metric approxima
   `decRearr_eq_iInf`, `maxRearr`, `decRearr_le_maxRearr`, `antitoneOn_maxRearr`,
   `AreEquimeasurable`, `IsSymmetricSpace`, `fundamentalFunc`, `HardyLittlewoodPolya`,
   `IsKMonotone`.
-* Theorem 5.1 (`\label{thm:approx:1}`, lines 933–970):
+* Theorem 5.1 (`main.tex:933-970`):
   `hasMetricApproximationProperty_of_isOrderContinuous`.
 -/
 

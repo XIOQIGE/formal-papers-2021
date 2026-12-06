@@ -23,7 +23,7 @@ import TauCeti.Analysis.ODE.Regularity
 # Sampled-Data Discretization, Zero-Order Hold, and Piecewise Smoothness
 
 Exact sampled-data discretization, zero-order hold (ZOH) reduction, and interval-wise regularity
-from Section 3 (``) and Section 3.3 (``) of
+from Section 3 (*Methods*) and Section 3.3 (*PINN-based MPC*) of
 Jonas Nicodemus, Jonas Kneifl, Jörg Fehr, and Benjamin Unger, *Physics-informed Neural
 Networks-based Model Predictive Control for Multi-link Manipulators* (`arXiv:2109.10793v1`):
 
@@ -83,14 +83,14 @@ Networks-based Model Predictive Control for Multi-link Manipulators* (`arXiv:210
 
 Corresponds to `NicKFU21.tex` (`arXiv:2109.10793v1`):
 
-- Section 3 (``, ``, lines 262–271):
+- Section 3 (*Methods*, Equation (4), lines 262–271):
   `timeGrid`, `literalShiftedInput`, `shiftedInput`, `memLp_shiftedInput`,
   `isAdmissibleControlOn_shiftedInput`, `isCaratheodorySolutionOn_shifted`,
   `caratheodory_step_eq_elapsedFlow`, `caratheodory_grid_eq_stateRollout`,
   `caratheodory_grid_zero_init_eq_literal`, `zohControl`,
   `hasDerivAt_shiftedInput_zohControl_zero`, `zohStep`, `caratheodory_zoh_step_eq_zohStep`,
   `caratheodory_zoh_grid_eq_stateRollout`.
-- Section 3.3 (``, lines 366–369): `constControlLp`,
+- Section 3.3 (*PINN-based MPC*, lines 366–369): `constControlLp`,
   `norm_constControlLp`, `constControlLp_injective`,
   `contDiffOn_Ioo_of_isCaratheodorySolutionOn_zoh`,
   `not_differentiableAt_timeGrid_of_zoh_jump`, `exists_zoh_trajectory_not_differentiableAt`.
@@ -98,7 +98,7 @@ Corresponds to `NicKFU21.tex` (`arXiv:2109.10793v1`):
 ## Formalization Notes
 
 - **Omitted initial-time offset in shifted controls** (`arXiv:2109.10793v1`, Section 3,
-  `\eqref{eqn:controlSystem:discrete}`, lines 266–270): the text introduces the equidistant grid
+  Equation (4), lines 266–270): the text introduces the equidistant grid
   $t_k = k\tau + t_0$ alongside the shifted control $\boldsymbol{u}_k \coloneqq
   \boldsymbol{u}(\cdot + k\tau)$ and discrete transition $\boldsymbol{x}_{k+1} =
   \boldsymbol{\varphi}(\tau, \boldsymbol{u}_k, \boldsymbol{x}_k)$. For $t_0 \neq 0$,
@@ -111,9 +111,9 @@ Corresponds to `NicKFU21.tex` (`arXiv:2109.10793v1`):
   source formula at `t₀ = 0` (`caratheodory_grid_zero_init_eq_literal`).
 -/
 
-@[expose] public section
+public section
 
-open Filter Function MeasureTheory Set intervalIntegral
+open Filter Function MeasureTheory Set intervalIntegral PaperLib
 open scoped NNReal Topology
 
 namespace Papers.arxiv_2109_10793
@@ -124,7 +124,7 @@ section TimeGrid
 
 /-- Equidistant sampling time grid `t_k = k * τ + t₀` starting at initial time `t₀` with sampling
 period `τ`. -/
-def timeGrid (t₀ τ : ℝ) (k : ℕ) : ℝ := (k : ℝ) * τ + t₀
+@[expose] def timeGrid (t₀ τ : ℝ) (k : ℕ) : ℝ := (k : ℝ) * τ + t₀
 
 /-- Definitional expansion of `timeGrid`. -/
 theorem timeGrid_def (t₀ τ : ℝ) (k : ℕ) : timeGrid t₀ τ k = (k : ℝ) * τ + t₀ := rfl
@@ -179,7 +179,7 @@ variable {U : Type*}
 
 /-- Literal source shifted control input `u_k(s) = u(s + k * τ)` without initial-time offset
 `t₀`. -/
-def literalShiftedInput (u : ℝ → U) (τ : ℝ) (k : ℕ) : ℝ → U :=
+@[expose] def literalShiftedInput (u : ℝ → U) (τ : ℝ) (k : ℕ) : ℝ → U :=
   fun s ↦ u (s + (k : ℝ) * τ)
 
 /-- Definitional expansion of `literalShiftedInput`. -/
@@ -196,7 +196,7 @@ theorem literalShiftedInput_zero (u : ℝ → U) (τ : ℝ) : literalShiftedInpu
 
 /-- Initial-time-aware shifted control input `u_k(s) = u(s + timeGrid t₀ τ k) = u(s + k * τ + t₀)`.
 -/
-def shiftedInput (u : ℝ → U) (t₀ τ : ℝ) (k : ℕ) : ℝ → U :=
+@[expose] def shiftedInput (u : ℝ → U) (t₀ τ : ℝ) (k : ℕ) : ℝ → U :=
   fun s ↦ u (s + timeGrid t₀ τ k)
 
 /-- Definitional expansion of `shiftedInput`. -/
@@ -219,7 +219,7 @@ end ShiftedInput
 section NonzeroInitCounterexample
 
 /-- Pure scalar integrator control vector field `f(x, u) = u` on `EuclideanSpace ℝ (Fin 1)`. -/
-def integratorControlField :
+@[expose] def integratorControlField :
     EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
   fun _ u ↦ u
 
@@ -242,7 +242,7 @@ theorem lipschitzWith_integratorControlField (v : EuclideanSpace ℝ (Fin 1)) :
   LipschitzWith.const v
 
 /-- Unit step control switching on at `t = 1`: `1` for `1 ≤ t` and `0` for `t < 1`. -/
-noncomputable def stepAtOneControl (t : ℝ) : EuclideanSpace ℝ (Fin 1) :=
+@[expose] noncomputable def stepAtOneControl (t : ℝ) : EuclideanSpace ℝ (Fin 1) :=
   if 1 ≤ t then WithLp.toLp 2 (fun _ ↦ 1) else 0
 
 /-- Definitional expansion of `stepAtOneControl`. -/
@@ -553,7 +553,7 @@ variable {n m : ℕ}
 /-- Piecewise-constant zero-order hold (ZOH) control signal associated with discrete sequence
 `uSeq : ℕ → EuclideanSpace ℝ (Fin m)` on grid `timeGrid t₀ τ`: constant `uSeq k` on each
 half-open sampling interval `[t_k, t_{k+1})` and `uSeq 0` before `t₀`. -/
-noncomputable def zohControl (t₀ τ : ℝ) (uSeq : ℕ → EuclideanSpace ℝ (Fin m)) (t : ℝ) :
+@[expose] noncomputable def zohControl (t₀ τ : ℝ) (uSeq : ℕ → EuclideanSpace ℝ (Fin m)) (t : ℝ) :
     EuclideanSpace ℝ (Fin m) :=
   if t < t₀ then uSeq 0 else uSeq ⌊(t - t₀) / τ⌋₊
 
@@ -639,7 +639,7 @@ theorem isAdmissibleControlOn_zohControl {U : Set (EuclideanSpace ℝ (Fin m))} 
 
 /-- Discrete-time zero-order hold one-step transition map `zohStep f τ x u`, advancing state `x`
 over duration `τ` under the constant control `fun _ ↦ u`. -/
-noncomputable def zohStep
+@[expose] noncomputable def zohStep
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
     (τ : ℝ) (x : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)) :
     EuclideanSpace ℝ (Fin n) :=
@@ -738,7 +738,7 @@ variable {m : ℕ}
 
 /-- Isometric linear embedding of `ℝᵐ` into $L^\infty([0, \tau], \mathbb{R}^m)$ (`0 < τ`) sending
 a constant vector `u₀` to the equivalence class of `fun _ ↦ u₀`. -/
-noncomputable def constControlLp (τ : ℝ) (hτ : 0 < τ) :
+@[expose] noncomputable def constControlLp (τ : ℝ) (hτ : 0 < τ) :
     EuclideanSpace ℝ (Fin m) →ₗᵢ[ℝ]
       MeasureTheory.Lp (EuclideanSpace ℝ (Fin m)) ⊤ (volume.restrict (Icc 0 τ)) where
   toFun u₀ := (memLp_top_const u₀).toLp (fun _ ↦ u₀)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viet Anh Nguyen, Soroosh Shafiee, Damir
-   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v1),
+   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v3),
    https://arxiv.org/abs/2112.09959. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,9 +15,9 @@ public import Papers.arxiv_2112_09959.NonlinearExpectation
 /-!
 # Piecewise Quadratic Gelbrich Expectations and Index-Tracking Risk SDPs (Corollary 6, Theorem 11)
 
-Formalization of Section 5.3 (`sec:indextracking`, Theorem 11, `arxiv.tex:847–891`) and Appendix D
-Corollary 6 (`corollary:WC-pq`, `arxiv.tex:1867–1893`) of Nguyen, Shafiee, Filipović, and Kuhn,
-*"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.09959v1`), proved under standard Lean
+Formalization of Section 5.3 (`sec:indextracking`, Theorem 11, `arxiv.tex:974–1020`) and Appendix D
+Corollary 6 (`corollary:WC-pq`, `arxiv.tex:2340–2366`) of Nguyen, Shafiee, Filipović, and Kuhn,
+*"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.09959v3`), proved under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -30,14 +30,14 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- `corollary:WC-pq` (`arxiv.tex:1869–1893`): `piecewiseQuadLoss`,
+- `corollary:WC-pq` (`arxiv.tex:2342–2366`): `piecewiseQuadLoss`,
   `piecewiseQuadExpectation_gelbrich_eq_sInf_sdp`.
-- `theorem:tracking` (`arxiv.tex:851–889`): `trackingErrorL1_gelbrich_eq_sInf_sdp`,
+- `theorem:tracking` (`arxiv.tex:980–1018`): `trackingErrorL1_gelbrich_eq_sInf_sdp`,
   `trackingErrorL2_gelbrich_eq_sInf_sdp`.
 
 ## Formalization Notes
 
-None. Note that `0 < ρ` is a standing assumption in Section 5 (`arxiv.tex:756, 1871`), and
+None. Note that `0 < ρ` is a standing assumption in Section 5 (`arxiv.tex:868, 2344`), and
 `[NeZero J]` reflects the index range `j = 1, …, J` (`J ≥ 1`).
 -/
 
@@ -54,8 +54,9 @@ section PiecewiseQuadraticAndTracking
 
 /-- Piecewise quadratic loss function
 `ℓ(ξ) = max_{j : Fin J} (⟪ξ, (Q j).toEuclideanLin ξ⟫ + 2 * ⟪q j, ξ⟫ + q₀ j)`
-(`corollary:WC-pq`, `arxiv.tex:1870`). -/
-@[expose] def piecewiseQuadLoss {J n : ℕ} [NeZero J]
+(`corollary:WC-pq`, `arxiv.tex:2343`). -/
+@[expose]
+def piecewiseQuadLoss {J n : ℕ} [NeZero J]
     (Q : Fin J → Matrix (Fin n) (Fin n) ℝ) (q : Fin J → EuclideanSpace ℝ (Fin n))
     (q₀ : Fin J → ℝ) (ξ : EuclideanSpace ℝ (Fin n)) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun j : Fin J ↦
@@ -163,7 +164,7 @@ private lemma ellUpperDualSet_piecewiseQuadLoss_iff {J n : ℕ} [NeZero J]
 /-- **Corollary 6 (`corollary:WC-pq`) — Worst-case expectation of a piecewise quadratic loss**:
 for `ℓ(ξ) = max_{j : Fin J} (⟪ξ, Q_j ξ⟫ + 2 ⟪q_j, ξ⟫ + q_j^0)` with `Q_j ∈ S^n`, `0 < ρ`, and
 `SHat ∈ S_+^n`, `sup_{P ∈ G_ρ(μHat, SHat)} E_P[ℓ(ξ)]` equals the semidefinite program in
-`arxiv.tex:1873–1880`. -/
+`arxiv.tex:2346–2354`. -/
 theorem piecewiseQuadExpectation_gelbrich_eq_sInf_sdp {J n : ℕ} [NeZero J] {ρ : ℝ} (hρ : 0 < ρ)
     (μHat : EuclideanSpace ℝ (Fin n)) {SHat : Matrix (Fin n) (Fin n) ℝ} (hSHat : SHat.PosSemidef)
     (Q : Fin J → Matrix (Fin n) (Fin n) ℝ) (hQ : ∀ j, (Q j).IsSymm)
@@ -260,7 +261,7 @@ private lemma trackingL1_sdp_set_eq {n : ℕ} (ρ : ℝ) (μHat : EuclideanSpace
 
 /-- **Theorem 11 (i) (`theorem:tracking`, `p = 1`) — Worst-case L1 index tracking error**:
 for any `w ∈ ℝ^n`, `0 < ρ`, and `SHat ∈ S_+^n`, `sup_{P ∈ G_ρ(μHat, SHat)} E_P[|⟪w, ξ⟫|]`
-equals the tractable semidefinite program in `arxiv.tex:855–868`. -/
+equals the tractable semidefinite program in `arxiv.tex:984–997`. -/
 theorem trackingErrorL1_gelbrich_eq_sInf_sdp {n : ℕ} {ρ : ℝ} (hρ : 0 < ρ)
     (μHat : EuclideanSpace ℝ (Fin n)) {SHat : Matrix (Fin n) (Fin n) ℝ} (hSHat : SHat.PosSemidef)
     (w : EuclideanSpace ℝ (Fin n)) :
@@ -417,7 +418,7 @@ private lemma trackingL2_sdp_set_eq {n : ℕ} (ρ : ℝ) (μHat : EuclideanSpace
 /-- **Theorem 11 (ii) (`theorem:tracking`, `p = 2`) — Worst-case L2 index tracking error**:
 for any `w ∈ ℝ^n`, `0 < ρ`, and `SHat ∈ S_+^n`,
 `sup_{P ∈ G_ρ(μHat, SHat)} E_P[|⟪w, ξ⟫| ^ 2]` equals the tractable semidefinite program in
-`arxiv.tex:872–887`. -/
+`arxiv.tex:1001–1016`. -/
 theorem trackingErrorL2_gelbrich_eq_sInf_sdp {n : ℕ} {ρ : ℝ} (hρ : 0 < ρ)
     (μHat : EuclideanSpace ℝ (Fin n)) {SHat : Matrix (Fin n) (Fin n) ℝ} (hSHat : SHat.PosSemidef)
     (w : EuclideanSpace ℝ (Fin n)) :

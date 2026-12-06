@@ -43,8 +43,10 @@ Lean axioms.
   `isStableAmbiguitySet_gaussianAmbiguitySet`: stable structural ambiguity sets (`def:stable`;
   symmetric linear unimodal stability is proved in `UnimodalSymmStability.lean`).
 - `generatedPreStructuralSet_eq_gaussianAmbiguitySet`,
-  `generatedStructuralSet_eq_gaussianAmbiguitySet`: structural generation by non-degenerate
-  Gaussian nominal laws.
+  `generatedStructuralSet_eq_gaussianAmbiguitySet`,
+  `wassersteinAmbiguitySet_eq_gelbrichAmbiguitySet_generatedStructural_of_gaussian`:
+  structural generation and Wasserstein–Gelbrich coincidence for non-degenerate Gaussian nominal
+  laws.
 
 ## Source correspondence
 
@@ -795,6 +797,21 @@ theorem generatedStructuralSet_eq_gaussianAmbiguitySet
       (isStableAmbiguitySet_gaussianAmbiguitySet n).isStructuralAmbiguitySet hP)
     ((generatedPreStructuralSet_eq_gaussianAmbiguitySet hP hSHat).symm.trans_subset
       (generatedPreStructuralSet_subset_generatedStructuralSet P_hat))
+
+/-- **Theorem 3 (`theorem:gelbrich:amb`) for Gaussian nominal laws on `generatedStructuralSet`**:
+when `P_hat` is Gaussian with `SHat ≻ 0`, single-step and iterated structural generation both
+coincide with `gaussianAmbiguitySet n`, so `W_ρ(P_hat) = G_ρ(μHat, SHat)` holds on the smallest
+structural ambiguity set `generatedStructuralSet P_hat` as well. -/
+theorem wassersteinAmbiguitySet_eq_gelbrichAmbiguitySet_generatedStructural_of_gaussian
+    {P_hat : Measure (EuclideanSpace ℝ (Fin n))} (hP : P_hat ∈ gaussianAmbiguitySet n)
+    (ρ : ℝ) (hSHat : (TauCeti.covMatrix P_hat).PosDef) :
+    wassersteinAmbiguitySet (generatedStructuralSet P_hat) ρ P_hat =
+      gelbrichAmbiguitySet (generatedStructuralSet P_hat) ρ
+        (∫ x, x ∂P_hat) (TauCeti.covMatrix P_hat) := by
+  rw [generatedStructuralSet_eq_gaussianAmbiguitySet hP hSHat,
+    ← generatedPreStructuralSet_eq_gaussianAmbiguitySet hP hSHat]
+  exact wassersteinAmbiguitySet_eq_gelbrichAmbiguitySet_of_posDef
+    ((isStableAmbiguitySet_gaussianAmbiguitySet n).subset_M2 hP) ρ hSHat
 
 end StableAmbiguitySets
 

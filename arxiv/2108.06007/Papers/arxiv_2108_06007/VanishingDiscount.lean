@@ -20,14 +20,14 @@ import Mathlib.Topology.Sequences
 # Vanishing-Discount Convergence and Average-Cost Optimality
 
 Formalization of Proposition 2, Appendix C,
-and average-cost elimination of `.senseOnly` (Eq. (17)) from `arXiv:2108.06007v1` under standard
+and average-cost elimination of `.senseOnly` (Eq. (18)) from `arXiv:2108.06007v1` under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
 - **Relative discounted value**:
   `relDiscVal`, `relDiscVal_def`, `relDiscVal_apply`, `relDiscVal_init`, `relDiscVal_nonneg`.
-- **First-passage bound & Sennott Condition (3) (Eq. (646))**:
+- **First-passage bound & Sennott Condition (3) (`AgeVSenergy.tex:646`)**:
   `firstPassageBound`, `firstPassageBound_def`, `firstPassageBound_apply`,
   `firstPassageBound_eq_paper`, `relDiscVal_le_firstPassageBound`,
   `one_sub_mul_optDiscVal_init_le`.
@@ -48,12 +48,12 @@ open MeasureTheory ProbabilityTheory
 /-! ### Relative Discounted Value Function and Sennott Condition (2) -/
 
 /-- Relative `α`-discounted value function `h_α(x) = J_α(x) - J_α(1, 1)`. -/
+@[expose]
 noncomputable def relDiscVal (params : StatusUpdateParams) (α : ℝ) (x : AoIState) : ℝ :=
   optDiscVal params α x - optDiscVal params α AoIState.init
 
 theorem relDiscVal_def (params : StatusUpdateParams) (α : ℝ) :
-    relDiscVal params α = fun x ↦ optDiscVal params α x - optDiscVal params α AoIState.init := by
-  rfl
+    relDiscVal params α = fun x ↦ optDiscVal params α x - optDiscVal params α AoIState.init := rfl
 
 @[simp, grind =]
 theorem relDiscVal_apply (params : StatusUpdateParams) (α : ℝ) (x : AoIState) :
@@ -93,7 +93,7 @@ theorem relDiscVal_nonneg (params : StatusUpdateParams) {α : ℝ}
 /-! ### First-Passage Upper Bound and Sennott Condition (3) -/
 
 /-- First-passage upper bound `M_x` on `h_α(x)` from state `x` to `(1, 1)` under repeated
-sense-and-transmit (`\label{proof:converge}`, Eq. (646)). -/
+sense-and-transmit (Appendix C, `AgeVSenergy.tex:646`). -/
 noncomputable def firstPassageBound (params : StatusUpdateParams) (x : AoIState) : ℝ :=
   ((x.aoiR : ℝ) + params.ω * (params.eS + params.eT)) / (1 - params.p) +
     params.p / (1 - params.p) ^ 2
@@ -116,7 +116,7 @@ theorem firstPassageBound_eq_paper (params : StatusUpdateParams) (x : AoIState) 
       ((x.aoiR : ℝ) - 1 / 2 + params.ω * (params.eS + params.eT)) / (1 - params.p) +
         (1 + params.p) / (2 * (1 - params.p) ^ 2) := by
   have hq : 1 - params.p ≠ 0 := sub_ne_zero.mpr params.hp1.ne'
-  rw [firstPassageBound_apply]; field_simp; ring
+  rw [firstPassageBound_apply params x]; field_simp; ring
 
 private lemma one_sub_mul_geom_sum (a : ℝ) (N : ℕ) :
     (1 - a) * ∑ k ∈ Finset.range N, a ^ k = 1 - a ^ N := by
@@ -624,8 +624,8 @@ private lemma hasAvgCost_of_poisson_eq (params : StatusUpdateParams)
   exact tendsto_iff_norm_sub_tendsto_zero.mpr (squeeze_zero' (Filter.Eventually.of_forall fun _ ↦
     norm_nonneg _) hle_ev (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop))
 
-/-- Vanishing-discount convergence and average-cost optimality (`\label{prop:converge}`,
-Appendix C, and Eq. (17) average-cost `.senseOnly` elimination): for any discount-factor
+/-- Vanishing-discount convergence and average-cost optimality (Proposition 2,
+Appendix C, and Eq. (18) average-cost `.senseOnly` elimination): for any discount-factor
 sequence `α n → 1⁻`, there exist a subsequence `α ∘ φ`, a stationary deterministic policy `μ`,
 and an optimal average cost `gStar` such that `optDiscPolicy params (α (φ n)) → μ` pointwise,
 `μ` never chooses `.senseOnly`, `μ` achieves average cost `gStar` from every initial state,

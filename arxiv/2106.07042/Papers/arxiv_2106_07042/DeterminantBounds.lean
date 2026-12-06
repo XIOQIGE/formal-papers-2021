@@ -73,22 +73,21 @@ verified via exact triangular factorization.
 
 ## Source correspondence
 
-`Energia_hipergrafos.tex`, `\label{bounds}` (lines 905–995):
-- `\label{lema-cota2}` (lines 905–920): AM-GM lower bound
+`Energia_hipergrafos.tex`, Section 7 (lines 905–995):
+- Lemma 30 (lines 905–920): AM-GM lower bound
   `E(H)^2 ≥ ∑ λ_i^2 + n(n - 1) |det A|^{2/n}`, exact spectral equality characterization
   `∀ i j, |λ_i| = |λ_j|`, isolated-edge `2`-graph sufficiency, and `twoDisjointEdgesFour` (`2 K_2`)
   counterexample to `n = 2` necessity.
-- `\label{cota-inf4}` (lines 925–932), `\label{cota-inf5}` (lines 934–941), `\label{cota-inf6}`
-  (lines 943–950), and line 952 comparison (`avgDegreeDetLowerBound` vs `zagrebDetLowerBound` under
-  degree ratio conditions and `d`-regularity).
-- Comparison Remark (lines 957–991): Part (1) zero-eigenvalue case (lines 960–962), Part (2)
+- Theorems 31, 32, and 33 (lines 925–950), and line 952 comparison (`avgDegreeDetLowerBound` vs
+  `zagrebDetLowerBound` under degree ratio conditions and `d`-regularity).
+- Remark 7.3 (lines 957–991): Part (1) zero-eigenvalue case (lines 960–962), Part (2)
   `2`-uniform graphs with `|det A| ≥ 1` (lines 964–974), Part (3) `8`-vertex, `9`-edge hypergraph
   counterexample `detCounterexampleEight` with `|det A| = 252` and `∑ λ_i^2 = 254` (lines 978–980),
   and Part (4) rank-degree threshold `n ≥ (r - 1) Δ^2 + 1` with `|det A| ≥ 1` (lines 983–989).
 
 ## Formalization Notes
 
-- **`\label{lema-cota2}` prose gloss ("that is, if `H` is the graph with one edge and two
+- **Lemma 30 prose gloss ("that is, if `H` is the graph with one edge and two
   vertices", line 908)**: While `∀ i j, |λ_i| = |λ_j|` is the exact spectral condition for equality
   (`energy_sq_eq_sum_adjEigenvalues_sq_add_mul_abs_adjDet_rpow_iff`) and holds for `K_2`
   (`completeUniform_two_two_energy_sq_eq_adjDet_bound`), equality also holds for every finite
@@ -98,7 +97,7 @@ verified via exact triangular factorization.
   (`E = {{0, 1}, {2, 3}}`) in `not_forall_order_eq_two_of_energy_sq_eq_adjDet_bound`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_07042
 
@@ -385,7 +384,7 @@ theorem completeUniform_two_two_energy_sq_eq_adjDet_bound :
   exact hiso.energy_sq_eq_adjDet_bound (Set.toFinite _) (isUniform_completeUniform 2 2) hnoiso
 
 /-- The `4`-vertex, `2`-edge matching `2 K_2` on `Fin 4` with edge set `{{0, 1}, {2, 3}}`. -/
-def twoDisjointEdgesFour : Hypergraph (Fin 4) where
+@[expose] def twoDisjointEdgesFour : Hypergraph (Fin 4) where
   vertexSet := Set.univ
   edgeSet := {{0, 1}, {2, 3}}
   subset_vertexSet_of_mem_edgeSet' _ _ := Set.subset_univ _
@@ -517,7 +516,7 @@ theorem sqrt_order_div_sub_one_mul_maxEigenvalue_sq_add_adjDet_le_energy (H : Hy
 
 /-- The determinant-augmented average-degree lower bound
 `√(n (s - 1) d(H) + n (n - 1) |det A(H)|^{2 / n})` on hypergraph energy. -/
-noncomputable def avgDegreeDetLowerBound (H : Hypergraph V) : ℝ :=
+@[expose] noncomputable def avgDegreeDetLowerBound (H : Hypergraph V) : ℝ :=
   Real.sqrt ((H.order : ℝ) * ((coRank H : ℝ) - 1) * avgDegree H +
     (H.order : ℝ) * ((H.order : ℝ) - 1) * |adjDet H| ^ ((2 : ℝ) / (H.order : ℝ)))
 
@@ -537,7 +536,7 @@ theorem avgDegreeDetLowerBound_le_energy {H : Hypergraph V} (hV : V(H).Finite) :
 
 /-- The determinant-augmented Zagreb-index lower bound
 `√(((s - 1)^2 / n) Z(H) + n (n - 1) |det A(H)|^{2 / n})` on hypergraph energy. -/
-noncomputable def zagrebDetLowerBound (H : Hypergraph V) : ℝ :=
+@[expose] noncomputable def zagrebDetLowerBound (H : Hypergraph V) : ℝ :=
   Real.sqrt (((coRank H : ℝ) - 1) ^ 2 / (H.order : ℝ) * (zagrebIndex H : ℝ) +
     (H.order : ℝ) * ((H.order : ℝ) - 1) * |adjDet H| ^ ((2 : ℝ) / (H.order : ℝ)))
 
@@ -1092,7 +1091,7 @@ section CounterexampleEight
 /-- The `8`-vertex, `9`-edge hypergraph on `Fin 8` (corresponding to `1`-indexed edges
 `{1234, 1237, 1238, 1256, 126, 1278, 3456, 3478, 5678}`) showing that `1 ≤ |H.adjDet|` does not
 imply dominance of the determinant AM-GM lower bound for non-`2`-uniform hypergraphs. -/
-def detCounterexampleEight : Hypergraph (Fin 8) where
+@[expose] def detCounterexampleEight : Hypergraph (Fin 8) where
   vertexSet := Set.univ
   edgeSet := {{0, 1, 2, 3}, {0, 1, 2, 6}, {0, 1, 2, 7}, {0, 1, 4, 5}, {0, 1, 5},
     {0, 1, 6, 7}, {2, 3, 4, 5}, {2, 3, 6, 7}, {4, 5, 6, 7}}

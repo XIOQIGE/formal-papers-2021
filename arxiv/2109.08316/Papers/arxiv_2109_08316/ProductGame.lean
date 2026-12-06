@@ -1,0 +1,1113 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Dhananjay Raju, Rüdiger Ehlers, Ufuk Topcu,
+   "Adapting to the Behavior of Environments with Bounded Memory", arXiv:2109.08316,
+   https://arxiv.org/abs/2109.08316, DOI: https://doi.org/10.4204/EPTCS.346.4. Original paper
+   copyright (c) 2021 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import Papers.arxiv_2109_08316.Defs
+import Cslib.Foundations.Data.OmegaSequence.Init
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Data.Nat.ModEq
+
+/-!
+# Product Game Construction, Claims 1 & 2, and Lasso Characterization
+
+This module formalizes the product game `G̃` and Claims 1 and 2 from the proof of Theorem 2
+(`thm:coNPContainment`, `main.tex:558-612`) of *Adapting to the Behavior of Environments with
+Bounded Memory* (`arXiv:2109.08316`), together with the even-cycle / lasso characterization of
+1-player parity winning and the reachability-game analogue (`main.tex:614`).
+
+## Main definitions
+
+* `Papers.arxiv_2109_08316.productGame`: the explicit 2-player product parity game `G̃` on
+  `Option V₁ × M` and `Option V₂ × M` (`main.tex:565-578`), where `none` represents the `P₂`
+  winning sink `⊤`.
+* `Papers.arxiv_2109_08316.productStep`, `productRun`, `productStepColor`,
+  `ProductReachable`, `ProductReachableLe`, `ProductWinning`: the 1-player deterministic parity
+  graph induced by fixing `P₁` to follow a transducer `T`.
+* `Papers.arxiv_2109_08316.ProductReachableUnseen`, `ProductCanReachTwo`: the reachability
+  variant tracking whether a color-`2` target has been reached.
+
+## Main results
+
+* `Papers.arxiv_2109_08316.productWinning_iff_p2Wins_productGame`: `P₂` wins from `(some u, m)`
+  in `productGame G T` iff `ProductWinning G T (u, m)`.
+* `Papers.arxiv_2109_08316.claim1_not_live_of_reachable_losing`: Claim 1 (`main.tex:587-606`).
+* `Papers.arxiv_2109_08316.claim2_reachable_losing_of_not_live`: Claim 2 (`main.tex:590-612`).
+* `Papers.arxiv_2109_08316.isKTransducerLiveParity_iff_forall_productWinning`: exact
+  characterization of `k`-transducer liveness for parity games.
+* `Papers.arxiv_2109_08316.productWinning_iff_exists_evenCycle`: 1-player parity winning iff an
+  even-colored cycle is reachable (used for both co-NP containment and PSPACE lasso synthesis).
+* `Papers.arxiv_2109_08316.isKTransducerLiveReach_iff_forall_canReachTwo`: exact reachability
+  characterization for Büchi-colored reachability games.
+-/
+
+public section
+
+namespace Papers.arxiv_2109_08316
+
+open Filter Cslib Cslib.ωSequence
+
+section ProductGraph
+
+variable {V₁ V₂ Act₁ Act₂ M : Type*}
+
+/-- One step in the 1-player deterministic product graph `V₁ × M` when `P₁` follows transducer `T`
+and `P₂` chooses `b : Act₂`. -/
+@[expose]
+def productStep (G : ParityGame V₁ V₂ Act₁ Act₂) (T : FiniteTransducer Act₁ Act₂ M)
+    (um : V₁ × M) (b : Act₂) : V₁ × M :=
+  (G.e₂ (G.e₁ um.1 (T.label um.2)) b, T.tr um.2 b)
+
+/-- Explicit coordinate formula for `productStep`. -/
+theorem productStep_eq (G : ParityGame V₁ V₂ Act₁ Act₂) (T : FiniteTransducer Act₁ Act₂ M)
+    (um : V₁ × M) (b : Act₂) :
+    productStep G T um b = (G.e₂ (G.e₁ um.1 (T.label um.2)) b, T.tr um.2 b) := rfl
+
+/-- Iterated product-graph transition along a finite `P₂`-action sequence `bs : List Act₂`. -/
+@[expose]
+def productRun (G : ParityGame V₁ V₂ Act₁ Act₂) (T : FiniteTransducer Act₁ Act₂ M)
+    (um : V₁ × M) (bs : List Act₂) : V₁ × M :=
+  bs.foldl (productStep G T) um
+
+@[simp]
+theorem productRun_nil (G : ParityGame V₁ V₂ Act₁ Act₂) (T : FiniteTransducer Act₁ Act₂ M)
+    (um : V₁ × M) : productRun G T um [] = um := rfl
+
+@[simp]
+theorem productRun_cons (G : ParityGame V₁ V₂ Act₁ Act₂) (T : FiniteTransducer Act₁ Act₂ M)
+    (um : V₁ × M) (b : Act₂) (bs : List Act₂) :
+    productRun G T um (b :: bs) = productRun G T (productStep G T um b) bs := rfl
+
+@[simp]
+theorem productRun_append (G : ParityGame V₁ V₂ Act₁ Act₂) (T : FiniteTransducer Act₁ Act₂ M)
+    (um : V₁ × M) (bs₁ bs₂ : List Act₂) :
+    productRun G T um (bs₁ ++ bs₂) = productRun G T (productRun G T um bs₁) bs₂ :=
+  List.foldl_append
+
+/-- Maximum color seen during one round from `(u, m)` when `P₁` plays `T.label m`. -/
+@[expose]
+def productStepColor (G : ParityGame V₁ V₂ Act₁ Act₂) (T : FiniteTransducer Act₁ Act₂ M)
+    (um : V₁ × M) : ℕ :=
+  G.stepColor um.1 (T.label um.2)
+
+/-- Explicit step-color formula for `productStepColor`. -/
+theorem productStepColor_eq (G : ParityGame V₁ V₂ Act₁ Act₂) (T : FiniteTransducer Act₁ Act₂ M)
+    (um : V₁ × M) :
+    productStepColor G T um = G.stepColor um.1 (T.label um.2) := rfl
+
+/-- The finite action-pair word in `(Act₁ × Act₂)*` generated by `T` starting at state `m` against
+`P₂`-actions `bs : List Act₂`. -/
+def productWordFin (T : FiniteTransducer Act₁ Act₂ M) (m : M) :
+    List Act₂ → List (Act₁ × Act₂)
+  | [] => []
+  | b :: bs => (T.label m, b) :: productWordFin T (T.tr m b) bs
+
+@[simp]
+theorem productWordFin_nil (T : FiniteTransducer Act₁ Act₂ M) (m : M) :
+    productWordFin T m [] = [] := by rfl
+
+@[simp]
+theorem productWordFin_cons (T : FiniteTransducer Act₁ Act₂ M) (m : M) (b : Act₂)
+    (bs : List Act₂) :
+    productWordFin T m (b :: bs) = (T.label m, b) :: productWordFin T (T.tr m b) bs := by rfl
+
+@[simp]
+theorem productWordFin_length (T : FiniteTransducer Act₁ Act₂ M) (m : M) (bs : List Act₂) :
+    (productWordFin T m bs).length = bs.length := by
+  induction bs generalizing m with
+  | nil => rfl
+  | cons b bs ih => simp [productWordFin, ih]
+
+@[simp]
+theorem productWordFin_map_snd (T : FiniteTransducer Act₁ Act₂ M) (m : M) (bs : List Act₂) :
+    (productWordFin T m bs).map Prod.snd = bs := by
+  induction bs generalizing m with
+  | nil => rfl
+  | cons b bs ih => simp [productWordFin, ih]
+
+theorem productWordFin_append (T : FiniteTransducer Act₁ Act₂ M) (m : M)
+    (bs₁ bs₂ : List Act₂) :
+    productWordFin T m (bs₁ ++ bs₂) =
+      productWordFin T m bs₁ ++ productWordFin T (T.mtr m bs₁) bs₂ := by
+  induction bs₁ generalizing m with
+  | nil => simp [productWordFin, Cslib.FLTS.mtr]
+  | cons b bs₁ ih =>
+    simp [productWordFin, Cslib.FLTS.mtr, ih]
+
+theorem productWordFin_agreesFin (T : FiniteTransducer Act₁ Act₂ M) (m : M) (bs : List Act₂) :
+    (T.fromState m).AgreesFin (productWordFin T m bs) := by
+  induction bs generalizing m with
+  | nil => simp [productWordFin]
+  | cons b bs ih =>
+    rw [FiniteTransducer.agreesFin_iff]
+    intro i hi
+    cases i with
+    | zero => rfl
+    | succ i =>
+      have hi' : i < (productWordFin T (T.tr m b) bs).length := by simpa using hi
+      have h := (FiniteTransducer.agreesFin_iff _ _).mp (ih (T.tr m b)) i hi'
+      simpa [FiniteTransducer.fromState_extLabel, Cslib.FLTS.mtr] using h
+
+theorem productWordFin_start_agreesFin (T : FiniteTransducer Act₁ Act₂ M) (bs : List Act₂) :
+    T.AgreesFin (productWordFin T T.start bs) :=
+  productWordFin_agreesFin T T.start bs
+
+theorem productWordFin_eq_of_agreesFin (T : FiniteTransducer Act₁ Act₂ M) {m : M}
+    {w : List (Act₁ × Act₂)} (h : (T.fromState m).AgreesFin w) :
+    w = productWordFin T m (w.map Prod.snd) := by
+  induction w generalizing m with
+  | nil => rfl
+  | cons ab w ih =>
+    have h0 : ab.1 = T.label m := by
+      have := (FiniteTransducer.agreesFin_iff _ _).mp h 0 (by simp)
+      simpa [FiniteTransducer.fromState_extLabel, FiniteTransducer.fromState_label,
+        FiniteTransducer.fromState_start] using this
+    have htail : (T.fromState (T.tr m ab.2)).AgreesFin w := by
+      have h' := ((T.fromState m).agreesFin_append_iff [ab] w).mp h |>.2
+      simpa [FiniteTransducer.fromState_fromState, FiniteTransducer.fromState_mtr,
+        FiniteTransducer.fromState_start, FiniteTransducer.fromState_tr, Cslib.FLTS.mtr] using h'
+    rw [List.map_cons, productWordFin_cons, ← ih htail]
+    cases ab with
+    | mk a b =>
+      dsimp only at h0
+      rw [h0]
+
+theorem productRun_eq_pair (G : ParityGame V₁ V₂ Act₁ Act₂) (T : FiniteTransducer Act₁ Act₂ M)
+    (u : V₁) (m : M) (bs : List Act₂) :
+    productRun G T (u, m) bs =
+      (G.runFrom₁ u (productWordFin T m bs), T.mtr m bs) := by
+  induction bs generalizing u m with
+  | nil => rfl
+  | cons b bs ih =>
+    rw [productRun_cons, productStep, productWordFin_cons, ParityGame.runFrom₁_cons,
+      ParityGame.step₁_eq_e₂]
+    exact ih (G.e₂ (G.e₁ u (T.label m)) b) (T.tr m b)
+
+/-- The infinite action-pair word in `(Act₁ × Act₂)^ω` generated by `T` from state `m` against
+`P₂`-actions `bs : ωSequence Act₂`. -/
+def productWord (T : FiniteTransducer Act₁ Act₂ M) (m : M) (bs : ωSequence Act₂) :
+    ωSequence (Act₁ × Act₂) :=
+  ⟨fun n => (T.label (T.mtr m (bs.take n)), bs n)⟩
+
+@[simp]
+theorem productWord_apply (T : FiniteTransducer Act₁ Act₂ M) (m : M) (bs : ωSequence Act₂)
+    (n : ℕ) :
+    productWord T m bs n = (T.label (T.mtr m (bs.take n)), bs n) := by rfl
+
+theorem take_productWord (T : FiniteTransducer Act₁ Act₂ M) (m : M) (bs : ωSequence Act₂)
+    (n : ℕ) :
+    (productWord T m bs).take n = productWordFin T m (bs.take n) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [ωSequence.take_succ', ih, ωSequence.take_succ', productWordFin_append,
+      productWordFin_cons, productWordFin_nil, productWord_apply]
+
+theorem productWord_agreesInf (T : FiniteTransducer Act₁ Act₂ M) (m : M) (bs : ωSequence Act₂) :
+    (T.fromState m).AgreesInf (productWord T m bs) := by
+  rw [FiniteTransducer.agreesInf_iff]
+  intro n
+  rw [productWord_apply, take_productWord, productWordFin_map_snd]
+  rfl
+
+theorem productWord_eq_of_agreesInf (T : FiniteTransducer Act₁ Act₂ M) {m : M}
+    {w : ωSequence (Act₁ × Act₂)} (h : (T.fromState m).AgreesInf w) :
+    w = productWord T m (w.map Prod.snd) := by
+  ext n
+  · rw [productWord_apply, ← ωSequence.map_take]
+    exact (FiniteTransducer.agreesInf_iff _ _).mp h n
+  · rfl
+
+theorem productWord_append (T : FiniteTransducer Act₁ Act₂ M) (m : M)
+    (bs₁ : List Act₂) (bs₂ : ωSequence Act₂) :
+    productWord T m (bs₁ ++ω bs₂) =
+      productWordFin T m bs₁ ++ω productWord T (T.mtr m bs₁) bs₂ := by
+  apply ωSequence.take_theorem
+  intro n
+  rw [take_productWord]
+  by_cases hle : n ≤ bs₁.length
+  · rw [ωSequence.take_append_of_le_length n bs₁ bs₂ hle,
+      ωSequence.take_append_of_le_length n (productWordFin T m bs₁) _ (by simpa using hle)]
+    have hsplit := productWordFin_append T m (bs₁.take n) (bs₁.drop n)
+    rw [List.take_append_drop] at hsplit
+    have hlen : (productWordFin T m (bs₁.take n)).length = n := by simp [hle]
+    conv_rhs => rw [hsplit]
+    rw [List.take_append_of_le_length hlen.ge, List.take_of_length_le hlen.le]
+  · have hge : bs₁.length ≤ n := by omega
+    obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hge
+    rw [← ωSequence.append_take, productWordFin_append]
+    have hlen : (productWordFin T m bs₁).length = bs₁.length := productWordFin_length T m bs₁
+    rw [← hlen, ← ωSequence.append_take, take_productWord]
+
+/-- Reachability in the 1-player product graph from `um` to `um'`. -/
+def ProductReachableFrom (G : ParityGame V₁ V₂ Act₁ Act₂) (T : FiniteTransducer Act₁ Act₂ M)
+    (um um' : V₁ × M) : Prop :=
+  ∃ bs : List Act₂, productRun G T um bs = um'
+
+/-- Reachability from the initial product position `(G.init, T.start)`. -/
+def ProductReachable (G : ParityGame V₁ V₂ Act₁ Act₂) (T : FiniteTransducer Act₁ Act₂ M)
+    (um : V₁ × M) : Prop :=
+  ProductReachableFrom G T (G.init, T.start) um
+
+/-- Reachability in the 1-player product graph using only rounds of step-color `≤ c`. -/
+def ProductReachableLe (G : ParityGame V₁ V₂ Act₁ Act₂) (T : FiniteTransducer Act₁ Act₂ M)
+    (c : ℕ) (um um' : V₁ × M) : Prop :=
+  ∃ bs : List Act₂,
+    productRun G T um bs = um' ∧
+    ∀ i < bs.length, productStepColor G T (productRun G T um (bs.take i)) ≤ c
+
+/-- `P₂` can win the parity objective from `(u, m)` against transducer `T` in the 1-player product
+graph. -/
+def ProductWinning (G : ParityGame V₁ V₂ Act₁ Act₂) (T : FiniteTransducer Act₁ Act₂ M)
+    (um : V₁ × M) : Prop :=
+  ∃ bs : ωSequence Act₂, G.ParityWins (G.playFrom um.1 (productWord T um.2 bs))
+
+/-- Semantic unfolding of `ProductReachableFrom`. -/
+theorem productReachableFrom_iff (G : ParityGame V₁ V₂ Act₁ Act₂) (T : FiniteTransducer Act₁ Act₂ M)
+    (um um' : V₁ × M) :
+    ProductReachableFrom G T um um' ↔ ∃ bs : List Act₂, productRun G T um bs = um' := Iff.rfl
+
+/-- Semantic unfolding of `ProductReachable`. -/
+theorem productReachable_iff (G : ParityGame V₁ V₂ Act₁ Act₂) (T : FiniteTransducer Act₁ Act₂ M)
+    (um : V₁ × M) :
+    ProductReachable G T um ↔ ∃ bs : List Act₂, productRun G T (G.init, T.start) bs = um := Iff.rfl
+
+/-- Semantic unfolding of `ProductReachableLe`. -/
+theorem productReachableLe_iff (G : ParityGame V₁ V₂ Act₁ Act₂) (T : FiniteTransducer Act₁ Act₂ M)
+    (c : ℕ) (um um' : V₁ × M) :
+    ProductReachableLe G T c um um' ↔
+      ∃ bs : List Act₂, productRun G T um bs = um' ∧
+        ∀ i < bs.length, productStepColor G T (productRun G T um (bs.take i)) ≤ c := Iff.rfl
+
+/-- Semantic unfolding of `ProductWinning`. -/
+theorem productWinning_iff (G : ParityGame V₁ V₂ Act₁ Act₂) (T : FiniteTransducer Act₁ Act₂ M)
+    (um : V₁ × M) :
+    ProductWinning G T um ↔
+      ∃ bs : ωSequence Act₂, G.ParityWins (G.playFrom um.1 (productWord T um.2 bs)) := Iff.rfl
+
+theorem productReachableFrom_refl (G : ParityGame V₁ V₂ Act₁ Act₂)
+    (T : FiniteTransducer Act₁ Act₂ M) (um : V₁ × M) :
+    ProductReachableFrom G T um um :=
+  ⟨[], rfl⟩
+
+theorem productReachableFrom_trans {G : ParityGame V₁ V₂ Act₁ Act₂}
+    {T : FiniteTransducer Act₁ Act₂ M} {a b c : V₁ × M}
+    (h1 : ProductReachableFrom G T a b) (h2 : ProductReachableFrom G T b c) :
+    ProductReachableFrom G T a c := by
+  obtain ⟨bs₁, rfl⟩ := h1
+  obtain ⟨bs₂, rfl⟩ := h2
+  exact ⟨bs₁ ++ bs₂, by simp⟩
+
+theorem productWinning_of_step {G : ParityGame V₁ V₂ Act₁ Act₂}
+    {T : FiniteTransducer Act₁ Act₂ M} {um : V₁ × M} (bs₁ : List Act₂)
+    (hwin : ProductWinning G T (productRun G T um bs₁)) :
+    ProductWinning G T um := by
+  obtain ⟨bs₂, hbs₂⟩ := hwin
+  refine ⟨bs₁ ++ω bs₂, ?_⟩
+  rw [productWord_append, ParityGame.parityWins_playFrom_append_iff]
+  have hr := productRun_eq_pair G T um.1 um.2 bs₁
+  simpa [hr] using hbs₂
+
+/-- Every position reachable from a losing position in the 1-player product graph remains losing
+(`main.tex:605`). -/
+theorem not_productWinning_of_reachable {G : ParityGame V₁ V₂ Act₁ Act₂}
+    {T : FiniteTransducer Act₁ Act₂ M} {um um' : V₁ × M}
+    (hlose : ¬ProductWinning G T um) (hreach : ProductReachableFrom G T um um') :
+    ¬ProductWinning G T um' := by
+  obtain ⟨bs, rfl⟩ := hreach
+  intro hwin
+  exact hlose (productWinning_of_step bs hwin)
+
+/-! ### Explicit 2-Player Product Parity Game `G̃` (`main.tex:565-578`) -/
+
+/-- The explicit 2-player product parity game `G̃` (`main.tex:565-578`) on `Option V₁ × M` and
+`Option V₂ × M`, where `none` represents the `P₂` winning sink `⊤` colored with `topColor`. -/
+def productGame [DecidableEq Act₁] (G : ParityGame V₁ V₂ Act₁ Act₂)
+    (T : FiniteTransducer Act₁ Act₂ M) (topColor : ℕ) :
+    ParityGame (Option V₁ × M) (Option V₂ × M) Act₁ Act₂ where
+  e₁ um a :=
+    match um.1 with
+    | some u => if a = T.label um.2 then (some (G.e₁ u a), um.2) else (none, um.2)
+    | none => (none, um.2)
+  e₂ vm b :=
+    match vm.1 with
+    | some v => (some (G.e₂ v b), T.tr vm.2 b)
+    | none => (none, T.tr vm.2 b)
+  init := (some G.init, T.start)
+  color₁ um :=
+    match um.1 with
+    | some u => G.color₁ u
+    | none => topColor
+  color₂ vm :=
+    match vm.1 with
+    | some v => G.color₂ v
+    | none => topColor
+
+private theorem productGame_runFrom₁_none [DecidableEq Act₁] (G : ParityGame V₁ V₂ Act₁ Act₂)
+    (T : FiniteTransducer Act₁ Act₂ M) (topColor : ℕ) (m : M) (w : List (Act₁ × Act₂)) :
+    ((productGame G T topColor).runFrom₁ (none, m) w).1 = none := by
+  induction w generalizing m with
+  | nil => rfl
+  | cons ab w ih => exact ih (T.tr m ab.2)
+
+private theorem productGame_playFrom_none_wins [DecidableEq Act₁] (G : ParityGame V₁ V₂ Act₁ Act₂)
+    (T : FiniteTransducer Act₁ Act₂ M) {topColor : ℕ} (hEven : Even topColor)
+    (m : M) (w : ωSequence (Act₁ × Act₂)) :
+    (productGame G T topColor).ParityWins
+      ((productGame G T topColor).playFrom (none, m) w) := by
+  have hconst : ∀ n, (productGame G T topColor).color
+      ((productGame G T topColor).playFrom (none, m) w n) = topColor := by
+    intro n
+    rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
+    · have h2k : k + k = 2 * k := by omega
+      rw [h2k, ParityGame.playFrom_even, ParityGame.color_inl]
+      have hnone := productGame_runFrom₁_none G T topColor m (w.take k)
+      cases hr : (productGame G T topColor).runFrom₁ (none, m) (w.take k) with
+      | mk o m' =>
+        simp only [hr] at hnone
+        subst hnone
+        rfl
+    · rw [ParityGame.playFrom_odd, ParityGame.color_inr]
+      have hnone := productGame_runFrom₁_none G T topColor m (w.take k)
+      cases hr : (productGame G T topColor).runFrom₁ (none, m) (w.take k) with
+      | mk o m' =>
+        simp only [hr] at hnone
+        subst hnone
+        rfl
+  rw [ParityGame.parityWins_iff]
+  refine ⟨topColor, hEven, ?_, ?_⟩
+  · rw [mem_infOcc_iff, Filter.frequently_atTop]
+    intro N
+    exact ⟨N, le_rfl, hconst N⟩
+  · intro c' hc'
+    obtain ⟨n, _, hn⟩ := Filter.frequently_atTop.mp hc' 0
+    change (productGame G T topColor).color
+      ((productGame G T topColor).playFrom (none, m) w n) = c' at hn
+    rw [hconst n] at hn
+    omega
+
+private theorem productGame_runFrom₁_agree [DecidableEq Act₁] (G : ParityGame V₁ V₂ Act₁ Act₂)
+    (T : FiniteTransducer Act₁ Act₂ M) (topColor : ℕ) (u : V₁) (m : M)
+    (w : List (Act₁ × Act₂)) (hag : (T.fromState m).AgreesFin w) :
+    (productGame G T topColor).runFrom₁ (some u, m) w =
+      (some (G.runFrom₁ u w), T.mtr m (w.map Prod.snd)) := by
+  induction w generalizing u m with
+  | nil => rfl
+  | cons ab w ih =>
+    have h0 : ab.1 = T.label m := by
+      have := (FiniteTransducer.agreesFin_iff _ _).mp hag 0 (by simp)
+      simpa [FiniteTransducer.fromState_extLabel, FiniteTransducer.fromState_label,
+        FiniteTransducer.fromState_start] using this
+    have htail : (T.fromState (T.tr m ab.2)).AgreesFin w := by
+      have h' := ((T.fromState m).agreesFin_append_iff [ab] w).mp hag |>.2
+      simpa [FiniteTransducer.fromState_fromState, FiniteTransducer.fromState_mtr,
+        FiniteTransducer.fromState_start, FiniteTransducer.fromState_tr, Cslib.FLTS.mtr] using h'
+    have hstep : (productGame G T topColor).step₁ (some u, m) ab =
+        (some (G.step₁ u ab), T.tr m ab.2) := by
+      simp [ParityGame.step₁_eq_e₂, productGame, h0]
+    simp only [ParityGame.runFrom₁_cons, hstep, List.map_cons, Cslib.FLTS.mtr, List.foldl_cons]
+    exact ih (G.step₁ u ab) (T.tr m ab.2) htail
+
+/-- Winning for `P₂` from `(some u, m)` in the 2-player product parity game `G̃` (`productGame`)
+is equivalent to `ProductWinning G T (u, m)` in the 1-player deterministic product graph
+(`main.tex:580-583`). -/
+theorem productWinning_iff_p2Wins_productGame [DecidableEq Act₁]
+    (G : ParityGame V₁ V₂ Act₁ Act₂) (T : FiniteTransducer Act₁ Act₂ M)
+    {topColor : ℕ} (hEven : Even topColor) (u : V₁) (m : M) :
+    ProductWinning G T (u, m) ↔
+      ∃ σ₂ : P2Strategy Act₁ Act₂, ∀ σ₁ : P1Strategy Act₁ Act₂,
+        (productGame G T topColor).ParityWins
+          ((productGame G T topColor).playFrom (some u, m) (outcome σ₁ σ₂)) := by
+  constructor
+  · rintro ⟨bs, hbs⟩
+    refine ⟨fun hist _ => bs hist.length, fun σ₁ => ?_⟩
+    set w := outcome σ₁ (fun hist _ => bs hist.length)
+    have hw_snd : ∀ n, (w n).2 = bs n := fun n => by
+      have h2 :=
+        (agreesWithP2_iff _ _).mp (outcome_agreesWithP2 σ₁ (fun hist _ => bs hist.length)) n
+      rw [h2, ωSequence.length_take]
+    by_cases hag : (T.fromState m).AgreesInf w
+    · have hw_eq : w = productWord T m bs := by
+        have hmap : w.map Prod.snd = bs := by ext n; exact hw_snd n
+        rw [← hmap]
+        exact productWord_eq_of_agreesInf T hag
+      have hcol : ((productGame G T topColor).playFrom (some u, m) w).map
+          (productGame G T topColor).color = (G.playFrom u w).map G.color := by
+        ext n
+        change (productGame G T topColor).color
+            ((productGame G T topColor).playFrom (some u, m) w n) =
+          G.color (G.playFrom u w n)
+        rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
+        · have h2k : k + k = 2 * k := by omega
+          rw [h2k, ParityGame.playFrom_even, ParityGame.playFrom_even,
+            ParityGame.color_inl, ParityGame.color_inl]
+          rw [productGame_runFrom₁_agree G T topColor u m (w.take k)
+            ((T.fromState m).agreesFin_of_agreesInf_take hag k)]
+          rfl
+        · rw [ParityGame.playFrom_odd, ParityGame.playFrom_odd,
+            ParityGame.color_inr, ParityGame.color_inr]
+          rw [productGame_runFrom₁_agree G T topColor u m (w.take k)
+            ((T.fromState m).agreesFin_of_agreesInf_take hag k)]
+          have hk : (w k).1 = T.label (T.mtr m ((w.take k).map Prod.snd)) :=
+            (FiniteTransducer.agreesInf_iff _ _).mp hag k
+          simp [productGame, hk]
+      rw [ParityGame.parityWins_iff, hcol, ← ParityGame.parityWins_iff]
+      simpa [hw_eq] using hbs
+    · classical
+      have hex : ∃ n, (w n).1 ≠ (T.fromState m).extLabel ((w.take n).map Prod.snd) := by
+        rw [FiniteTransducer.agreesInf_iff] at hag
+        push Not at hag
+        exact hag
+      let n₀ := Nat.find hex
+      have hn₀_ne : (w n₀).1 ≠ T.label (T.mtr m ((w.take n₀).map Prod.snd)) :=
+        Nat.find_spec hex
+      have hpre : (T.fromState m).AgreesFin (w.take n₀) := by
+        rw [FiniteTransducer.agreesFin_iff]
+        intro i hi
+        have hi' : i < n₀ := by simpa using hi
+        have hnot := Nat.find_min hex hi'
+        push Not at hnot
+        have hget : (w.take n₀)[i] = w i := ωSequence.take_get i n₀ w hi
+        have htake : (w.take n₀).take i = w.take i := by
+          rw [ωSequence.take_take, Nat.min_eq_right hi'.le]
+        rw [hget, htake]
+        exact hnot
+      have hrun_n₀ := productGame_runFrom₁_agree G T topColor u m (w.take n₀) hpre
+      have hrun_succ : (productGame G T topColor).runFrom₁ (some u, m) (w.take (n₀ + 1)) =
+          (none, T.tr (T.mtr m ((w.take n₀).map Prod.snd)) (w n₀).2) := by
+        rw [ωSequence.take_succ', ParityGame.runFrom₁_append, hrun_n₀,
+          ParityGame.runFrom₁_cons, ParityGame.runFrom₁_nil]
+        simp [ParityGame.step₁_eq_e₂, productGame, hn₀_ne]
+      have hsplit : w = w.take (n₀ + 1) ++ω w.drop (n₀ + 1) :=
+        (ωSequence.append_take_drop (n₀ + 1) w).symm
+      rw [hsplit, ParityGame.parityWins_playFrom_append_iff, hrun_succ]
+      exact productGame_playFrom_none_wins G T hEven _ _
+  · rintro ⟨σ₂, hσ₂⟩
+    set w := outcome (T.fromState m).toStrategy σ₂
+    have hag : (T.fromState m).AgreesInf w := (T.fromState m).agreesInf_outcome σ₂
+    refine ⟨w.map Prod.snd, ?_⟩
+    have hw_eq : productWord T m (w.map Prod.snd) = w := (productWord_eq_of_agreesInf T hag).symm
+    rw [hw_eq]
+    have hwin := hσ₂ (T.fromState m).toStrategy
+    have hcol : ((productGame G T topColor).playFrom (some u, m) w).map
+        (productGame G T topColor).color = (G.playFrom u w).map G.color := by
+      ext n
+      change (productGame G T topColor).color
+          ((productGame G T topColor).playFrom (some u, m) w n) =
+        G.color (G.playFrom u w n)
+      rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
+      · have h2k : k + k = 2 * k := by omega
+        rw [h2k, ParityGame.playFrom_even, ParityGame.playFrom_even,
+          ParityGame.color_inl, ParityGame.color_inl]
+        rw [productGame_runFrom₁_agree G T topColor u m (w.take k)
+          ((T.fromState m).agreesFin_of_agreesInf_take hag k)]
+        rfl
+      · rw [ParityGame.playFrom_odd, ParityGame.playFrom_odd,
+          ParityGame.color_inr, ParityGame.color_inr]
+        rw [productGame_runFrom₁_agree G T topColor u m (w.take k)
+          ((T.fromState m).agreesFin_of_agreesInf_take hag k)]
+        have hk : (w k).1 = T.label (T.mtr m ((w.take k).map Prod.snd)) :=
+          (FiniteTransducer.agreesInf_iff _ _).mp hag k
+        simp [productGame, hk]
+    rw [ParityGame.parityWins_iff, ← hcol, ← ParityGame.parityWins_iff]
+    exact hwin
+
+/-! ### Claims 1 & 2 (Theorem 2 Core, `main.tex:587-612`) -/
+
+private lemma finite_kTransducer [Finite Act₁] [Finite Act₂] (k : ℕ) :
+    Finite (KTransducer Act₁ Act₂ k) := by
+  let f : KTransducer Act₁ Act₂ k → Fin k × (Fin k → Act₁) × (Fin k → Act₂ → Fin k) :=
+    fun T => (T.start, T.label, T.tr)
+  have hf : Function.Injective f := by
+    intro T₁ T₂ h
+    simp only [f, Prod.mk.injEq] at h
+    rcases h with ⟨hs, hl, ht⟩
+    ext m b
+    · exact congrArg Fin.val (congrFun (congrFun ht m) b)
+    · exact congrArg Fin.val hs
+    · exact congrFun hl m
+  exact Finite.of_injective f hf
+
+/-- **Claim 1** (`main.tex:587-606`): if for some `k`-transducer `T`, there is a reachable losing
+position `(u, m)` in the product game `G̃`, then `G` is not `k`-transducer live. -/
+theorem claim1_not_live_of_reachable_losing
+    [Finite Act₁] [Finite Act₂] [Nonempty Act₂]
+    (G : ParityGame V₁ V₂ Act₁ Act₂) {k : ℕ}
+    (T : KTransducer Act₁ Act₂ k) {um : V₁ × Fin k}
+    (hreach : ProductReachable G T um) (hlose : ¬ProductWinning G T um) :
+    ¬G.IsKTransducerLiveParity k := by
+  classical
+  have : Finite (KTransducer Act₁ Act₂ k) := finite_kTransducer k
+  have : Fintype (KTransducer Act₁ Act₂ k) := Fintype.ofFinite _
+  obtain ⟨bs₀, hbs₀⟩ := hreach
+  let bDefault : Act₂ := Classical.arbitrary Act₂
+  -- Strong induction on the number of k-transducers agreeing with prefix `bs`.
+  have hElim : ∀ n : ℕ, ∀ bs : List Act₂,
+      (Finset.univ.filter (fun T' : KTransducer Act₁ Act₂ k =>
+        T'.AgreesFin (productWordFin T T.start bs))).card ≤ n →
+      ¬ProductWinning G T (productRun G T (G.init, T.start) bs) →
+      ∃ bs' : List Act₂,
+        (∀ T' : KTransducer Act₁ Act₂ k,
+          T'.AgreesFin (productWordFin T T.start bs') →
+          ∀ w : List Act₂, T'.extLabel (bs' ++ w) = T.extLabel (bs' ++ w)) ∧
+        ¬ProductWinning G T (productRun G T (G.init, T.start) bs') := by
+    intro n
+    induction n with
+    | zero =>
+      intro bs hcard _
+      have hmem : T ∈ Finset.univ.filter (fun T' : KTransducer Act₁ Act₂ k =>
+          T'.AgreesFin (productWordFin T T.start bs)) := by
+        simp [productWordFin_start_agreesFin]
+      have hpos : 0 < (Finset.univ.filter (fun T' : KTransducer Act₁ Act₂ k =>
+          T'.AgreesFin (productWordFin T T.start bs))).card := Finset.card_pos.mpr ⟨T, hmem⟩
+      omega
+    | succ n ih =>
+      intro bs hcard hlos
+      by_cases hall : ∀ T' : KTransducer Act₁ Act₂ k,
+          T'.AgreesFin (productWordFin T T.start bs) →
+          ∀ w : List Act₂, T'.extLabel (bs ++ w) = T.extLabel (bs ++ w)
+      · exact ⟨bs, hall, hlos⟩
+      · push Not at hall
+        obtain ⟨T', hT'ag, w, hne⟩ := hall
+        let bs₁ := bs ++ (w ++ [bDefault])
+        have hsub : Finset.univ.filter (fun T'' : KTransducer Act₁ Act₂ k =>
+              T''.AgreesFin (productWordFin T T.start bs₁)) ⊂
+            Finset.univ.filter (fun T'' : KTransducer Act₁ Act₂ k =>
+              T''.AgreesFin (productWordFin T T.start bs)) := by
+          rw [Finset.ssubset_iff_of_subset]
+          · refine ⟨T', by simp [hT'ag], ?_⟩
+            simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+            intro hT'1
+            have hidx : (bs ++ w).length < (productWordFin T T.start bs₁).length := by
+              simp [bs₁]
+            have heq := (FiniteTransducer.agreesFin_iff _ _).mp hT'1 (bs ++ w).length hidx
+            have htake_snd : ((productWordFin T T.start bs₁).take (bs ++ w).length).map Prod.snd =
+                bs ++ w := by
+              rw [List.map_take, productWordFin_map_snd]
+              simp [bs₁, ← List.append_assoc]
+            rw [htake_snd] at heq
+            have hT_eq : (productWordFin T T.start bs₁)[(bs ++ w).length].1 =
+                T.extLabel (bs ++ w) := by
+              have hTag := (FiniteTransducer.agreesFin_iff _ _).mp
+                (productWordFin_start_agreesFin T bs₁) (bs ++ w).length hidx
+              rw [htake_snd] at hTag
+              exact hTag
+            exact hne (heq.symm.trans hT_eq)
+          · intro T'' hT''
+            simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hT'' ⊢
+            have hpre : productWordFin T T.start bs₁ =
+                productWordFin T T.start bs ++
+                  productWordFin T (T.mtr T.start bs) (w ++ [bDefault]) :=
+              productWordFin_append T T.start bs (w ++ [bDefault])
+            rw [hpre] at hT''
+            exact T''.agreesFin_prefix hT''
+        have hcard' : (Finset.univ.filter (fun T'' : KTransducer Act₁ Act₂ k =>
+              T''.AgreesFin (productWordFin T T.start bs₁))).card ≤ n := by
+          have hlt := Finset.card_lt_card hsub
+          omega
+        have hlos' : ¬ProductWinning G T (productRun G T (G.init, T.start) bs₁) := by
+          have hr : ProductReachableFrom G T (productRun G T (G.init, T.start) bs)
+              (productRun G T (G.init, T.start) bs₁) :=
+            ⟨w ++ [bDefault], by simp [bs₁]⟩
+          exact not_productWinning_of_reachable hlos hr
+        exact ih bs₁ hcard' hlos'
+  obtain ⟨bs', hall, hlos'⟩ := hElim
+    (Finset.univ.filter (fun T' : KTransducer Act₁ Act₂ k =>
+      T'.AgreesFin (productWordFin T T.start bs₀))).card
+    bs₀ le_rfl (hbs₀.symm ▸ hlose)
+  intro hlive
+  rw [ParityGame.isKTransducerLiveParity_iff] at hlive
+  let α := productWordFin T T.start bs'
+  have hα : α ∈ finiteWordsK Act₁ Act₂ k :=
+    mem_finiteWordsK_iff.mpr ⟨T, productWordFin_start_agreesFin T bs'⟩
+  obtain ⟨β, hmem⟩ := hlive α hα
+  rw [ParityGame.mem_kTransducerLangParity_iff] at hmem
+  obtain ⟨⟨T', hT'inf⟩, hWin⟩ := hmem
+  have hT'pre : T'.AgreesFin α := T'.agreesFin_of_agreesInf_append hT'inf
+  have hTag : T.AgreesInf (α ++ω β) := by
+    rw [FiniteTransducer.agreesInf_iff]
+    intro n
+    by_cases hlt : n < α.length
+    · rw [ωSequence.get_append_left n α β hlt, ωSequence.take_append_of_le_length n α β hlt.le]
+      exact (FiniteTransducer.agreesFin_iff _ _).mp (productWordFin_start_agreesFin T bs') n hlt
+    · have hge : α.length ≤ n := by omega
+      obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hge
+      have h1 := (FiniteTransducer.agreesInf_iff _ _).mp hT'inf (α.length + r)
+      rw [← ωSequence.append_take, List.map_append, productWordFin_map_snd] at h1 ⊢
+      rw [h1]
+      exact hall T' hT'pre ((β.take r).map Prod.snd)
+  have hβ_ag : (T.fromState (T.mtr T.start bs')).AgreesInf β := by
+    have h2 := (T.agreesInf_append_iff α β).mp hTag |>.2
+    simpa [α, productWordFin_map_snd] using h2
+  have hβ_eq : β = productWord T (T.mtr T.start bs') (β.map Prod.snd) :=
+    productWord_eq_of_agreesInf T hβ_ag
+  have hWin' : G.ParityWins
+      (G.playFrom (G.runFrom₁ G.init α) (productWord T (T.mtr T.start bs') (β.map Prod.snd))) := by
+    rw [← hβ_eq]
+    exact (G.parityWins_playFrom_append_iff G.init α β).mp hWin
+  have hr := productRun_eq_pair G T G.init T.start bs'
+  exact hlos' ⟨β.map Prod.snd, by simpa [hr, α] using hWin'⟩
+
+/-- **Claim 2** (`main.tex:590-612`): if `G` is not `k`-transducer live, then there exists a
+`k`-transducer `T` and a reachable position `(u, m)` in `G̃` that is losing for `P₂`. -/
+theorem claim2_reachable_losing_of_not_live
+    (G : ParityGame V₁ V₂ Act₁ Act₂) {k : ℕ}
+    (hnot : ¬G.IsKTransducerLiveParity k) :
+    ∃ (T : KTransducer Act₁ Act₂ k) (um : V₁ × Fin k),
+      ProductReachable G T um ∧ ¬ProductWinning G T um := by
+  classical
+  rw [ParityGame.isKTransducerLiveParity_iff] at hnot
+  push Not at hnot
+  obtain ⟨α, hα, hnoβ⟩ := hnot
+  rw [mem_finiteWordsK_iff] at hα
+  obtain ⟨T, hTα⟩ := hα
+  have hα_eq : α = productWordFin T T.start (α.map Prod.snd) :=
+    productWordFin_eq_of_agreesFin T hTα
+  refine ⟨T, productRun G T (G.init, T.start) (α.map Prod.snd), ⟨α.map Prod.snd, rfl⟩, ?_⟩
+  rintro ⟨bs, hbs⟩
+  have hr := productRun_eq_pair G T G.init T.start (α.map Prod.snd)
+  rw [hr, ← hα_eq] at hbs
+  let β := productWord T (T.mtr T.start (α.map Prod.snd)) bs
+  have hInf : T.AgreesInf (α ++ω β) :=
+    (T.agreesInf_append_iff α β).mpr ⟨hTα, productWord_agreesInf T _ bs⟩
+  have hWin : G.ParityWins (G.play (α ++ω β)) :=
+    (G.parityWins_playFrom_append_iff G.init α β).mpr hbs
+  exact hnoβ β (ParityGame.mem_kTransducerLangParity_iff G |>.mpr ⟨⟨T, hInf⟩, hWin⟩)
+
+/-- Combined Claims 1 & 2 (`main.tex:559-612`): a finite parity game `G` is `k`-transducer live
+iff for every `k`-transducer `T`, every reachable position in the product graph is winning for
+`P₂`. -/
+theorem isKTransducerLiveParity_iff_forall_productWinning
+    [Finite Act₁] [Finite Act₂] [Nonempty Act₂]
+    (G : ParityGame V₁ V₂ Act₁ Act₂) (k : ℕ) :
+    G.IsKTransducerLiveParity k ↔
+      ∀ (T : KTransducer Act₁ Act₂ k) (um : V₁ × Fin k),
+        ProductReachable G T um → ProductWinning G T um := by
+  constructor
+  · intro hlive T um hreach
+    by_contra hlose
+    exact claim1_not_live_of_reachable_losing G T hreach hlose hlive
+  · intro hall
+    by_contra hnot
+    obtain ⟨T, um, hreach, hlose⟩ := claim2_reachable_losing_of_not_live G hnot
+    exact hlose (hall T um hreach)
+
+/-! ### Even-Cycle / Lasso Characterization of 1-Player Parity Winning -/
+
+/-- Repeating a nonempty finite action list `cyc` periodically to form an infinite `P₂`-action
+sequence. -/
+def repeatActions (cyc : List Act₂) (hne : cyc ≠ []) : ωSequence Act₂ :=
+  ⟨fun n => cyc[n % cyc.length]'(Nat.mod_lt n (List.length_pos_iff.mpr hne))⟩
+
+theorem productRun_take_repeatActions (G : ParityGame V₁ V₂ Act₁ Act₂)
+    (T : FiniteTransducer Act₁ Act₂ M) (z : V₁ × M) (cyc : List Act₂) (hne : cyc ≠ [])
+    (hcyc : productRun G T z cyc = z) (n : ℕ) :
+    productRun G T z ((repeatActions cyc hne).take n) =
+      productRun G T z (cyc.take (n % cyc.length)) := by
+  have hpos : 0 < cyc.length := List.length_pos_iff.mpr hne
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [ωSequence.take_succ', productRun_append, ih]
+    change productRun G T (productRun G T z (cyc.take (n % cyc.length)))
+      [cyc[n % cyc.length]'(Nat.mod_lt n hpos)] = _
+    rw [← productRun_append, ← List.take_succ_eq_append_getElem (Nat.mod_lt n hpos)]
+    by_cases hwrap : n % cyc.length + 1 = cyc.length
+    · have hmod : (n + 1) % cyc.length = 0 := by
+        rw [Nat.add_mod]
+        have h1 : (n % cyc.length + 1 % cyc.length) % cyc.length =
+            (n % cyc.length + 1) % cyc.length := by
+          rw [Nat.add_mod_mod]
+        rw [h1, hwrap, Nat.mod_self]
+      rw [hwrap, List.take_length, hcyc, hmod, List.take_zero, productRun_nil]
+    · have hlt : n % cyc.length + 1 < cyc.length := by
+        have := Nat.mod_lt n hpos; omega
+      have hmod : (n + 1) % cyc.length = n % cyc.length + 1 := by
+        rw [Nat.add_mod, Nat.add_mod_mod, Nat.mod_eq_of_lt hlt]
+      rw [hmod]
+
+/-- **Lasso / Even-Cycle Characterization**: in a finite 1-player deterministic parity product
+graph, `P₂` has an infinite parity-winning play from `um` iff some vertex `z` reachable from `um`
+lies on a nonempty cycle whose maximum step-color `c = productStepColor G T z` is even. -/
+theorem productWinning_iff_exists_evenCycle
+    [Finite V₁] [Finite V₂] [Finite M]
+    (G : ParityGame V₁ V₂ Act₁ Act₂) (T : FiniteTransducer Act₁ Act₂ M) (um : V₁ × M) :
+    ProductWinning G T um ↔
+      ∃ (z : V₁ × M) (b : Act₂),
+        ProductReachableFrom G T um z ∧
+        Even (productStepColor G T z) ∧
+        ProductReachableLe G T (productStepColor G T z) (productStep G T z b) z := by
+  constructor
+  · rintro ⟨bs, hwin⟩
+    rw [G.parityWins_playFrom_iff_stepColor] at hwin
+    obtain ⟨c, hcEven, hcInf, hcMax⟩ := hwin
+    have hstep_at : ∀ n, G.stepColorSeq um.1 (productWord T um.2 bs) n =
+        productStepColor G T (productRun G T um (bs.take n)) := fun n => by
+      have hr := productRun_eq_pair G T um.1 um.2 (bs.take n)
+      rw [ParityGame.stepColorSeq_apply, take_productWord, productWord_apply]
+      simp [productStepColor, hr]
+    have hfin : (Set.range (fun n => G.stepColorSeq um.1 (productWord T um.2 bs) n)).Finite := by
+      have hsub : Set.range (fun n => G.stepColorSeq um.1 (productWord T um.2 bs) n) ⊆
+          Set.range (productStepColor G T) := by
+        rintro _ ⟨n, rfl⟩
+        exact ⟨productRun G T um (bs.take n), (hstep_at n).symm⟩
+      exact (Set.finite_range _).subset hsub
+    -- Eventually all step colors are ≤ c.
+    have hEv : ∃ N, ∀ n ≥ N, productStepColor G T (productRun G T um (bs.take n)) ≤ c := by
+      classical
+      let S : Set ℕ := {x | x ∈ Set.range (fun n =>
+        G.stepColorSeq um.1 (productWord T um.2 bs) n) ∧ c < x}
+      have hSfin : S.Finite := hfin.subset fun _ hx => hx.1
+      have hnot : ∀ x ∈ S, ∃ N, ∀ n ≥ N, G.stepColorSeq um.1 (productWord T um.2 bs) n ≠ x := by
+        intro x hx
+        by_contra h
+        push Not at h
+        have hinf : x ∈ (G.stepColorSeq um.1 (productWord T um.2 bs)).infOcc := by
+          rw [mem_infOcc_iff, Filter.frequently_atTop]
+          intro K; exact h K
+        have := hcMax x hinf
+        have := hx.2
+        omega
+      choose f hf using hnot
+      let g : ℕ → ℕ := fun x => if h : x ∈ S then f x h else 0
+      refine ⟨hSfin.toFinset.sup g, fun n hn => ?_⟩
+      rw [← hstep_at n]
+      by_contra hgt
+      push Not at hgt
+      have hmem : G.stepColorSeq um.1 (productWord T um.2 bs) n ∈ S := ⟨⟨n, rfl⟩, hgt⟩
+      have hmemF := hSfin.mem_toFinset.mpr hmem
+      have hle : g _ ≤ hSfin.toFinset.sup g := Finset.le_sup (f := g) hmemF
+      have hg : g (G.stepColorSeq um.1 (productWord T um.2 bs) n) = f _ hmem := by
+        simp only [g, hmem, ↓reduceDIte]
+      rw [hg] at hle
+      exact hf _ hmem n (hle.trans hn) rfl
+    obtain ⟨N, hN⟩ := hEv
+    -- Extract a strictly increasing sequence of indices ≥ N with stepColor = c.
+    have hInfN : ∃ᶠ n in atTop, N ≤ n ∧
+        productStepColor G T (productRun G T um (bs.take n)) = c := by
+      rw [Filter.frequently_atTop]
+      intro K
+      obtain ⟨n, hn, hnc⟩ := Filter.frequently_atTop.mp hcInf (max K N)
+      exact ⟨n, le_trans (le_max_left _ _) hn, le_trans (le_max_right _ _) hn,
+        (hstep_at n).symm.trans hnc⟩
+    obtain ⟨φ, hφMono, hφP⟩ := ωSequence.frequently_iff_strictMono.mp hInfN
+    -- Pigeonhole on the finite type `V₁ × M` gives two indices with the same product vertex `z`.
+    have hnotInj : ¬Function.Injective (fun j => productRun G T um (bs.take (φ j))) :=
+      fun hinj => @not_finite ℕ _ (Finite.of_injective _ hinj)
+    rw [Function.Injective] at hnotInj
+    push Not at hnotInj
+    obtain ⟨j₁, j₂, heq, hne⟩ := hnotInj
+    wlog hlt : j₁ < j₂ generalizing j₁ j₂
+    · exact this j₂ j₁ heq.symm hne.symm (by omega)
+    have hφlt : φ j₁ < φ j₂ := hφMono hlt
+    let z := productRun G T um (bs.take (φ j₁))
+    have hzCol : productStepColor G T z = c := (hφP j₁).2
+    let seg := bs.extract (φ j₁ + 1) (φ j₂)
+    refine ⟨z, bs (φ j₁), ⟨bs.take (φ j₁), rfl⟩, hzCol ▸ hcEven, seg, ?_, ?_⟩
+    · have htake_split : bs.take (φ j₂) = bs.take (φ j₁) ++ (bs (φ j₁) :: seg) := by
+        have h1 : bs.take (φ j₂) = bs.take (φ j₁ + 1) ++ seg := by
+          have hadd : φ j₂ = (φ j₁ + 1) + (φ j₂ - (φ j₁ + 1)) := by omega
+          conv_lhs => rw [hadd, ωSequence.take_add]
+          rfl
+        rw [h1, ωSequence.take_succ', List.append_assoc, List.singleton_append]
+      calc productRun G T (productStep G T z (bs (φ j₁))) seg
+          = productRun G T um (bs.take (φ j₁) ++ (bs (φ j₁) :: seg)) := by
+              rw [productRun_append, productRun_cons]
+        _ = productRun G T um (bs.take (φ j₂)) := by rw [← htake_split]
+        _ = z := heq.symm
+    · intro i hi
+      have hseg_len : seg.length = φ j₂ - (φ j₁ + 1) := by
+        simp [seg, ωSequence.extract]
+      have hi' : i < φ j₂ - (φ j₁ + 1) := hseg_len ▸ hi
+      have htake_eq : bs.take (φ j₁ + 1 + i) = bs.take (φ j₁) ++ (bs (φ j₁) :: seg.take i) := by
+        have h1 : bs.take (φ j₁ + 1 + i) = bs.take (φ j₁ + 1) ++ seg.take i := by
+          rw [ωSequence.take_add]
+          congr 1
+          simp only [seg, ωSequence.extract, ωSequence.take_take, Nat.min_eq_right hi'.le]
+        rw [h1, ωSequence.take_succ', List.append_assoc, List.singleton_append]
+      have hrun_eq : productRun G T (productStep G T z (bs (φ j₁))) (seg.take i) =
+          productRun G T um (bs.take (φ j₁ + 1 + i)) := by
+        rw [htake_eq, productRun_append, productRun_cons]
+      rw [hrun_eq, hzCol]
+      exact hN (φ j₁ + 1 + i) (by have := (hφP j₁).1; omega)
+  · rintro ⟨z, b, ⟨stem, hstem⟩, hEven, seg, hseg, hsegLe⟩
+    let cyc := b :: seg
+    have hne : cyc ≠ [] := List.cons_ne_nil b seg
+    have hcyc_run : productRun G T z cyc = z := by
+      simpa [cyc] using hseg
+    let c := productStepColor G T z
+    let bs_cyc := repeatActions cyc hne
+    have hwin_cyc : ProductWinning G T z := by
+      refine ⟨bs_cyc, ?_⟩
+      rw [G.parityWins_playFrom_iff_stepColor]
+      have hstep_at : ∀ n, G.stepColorSeq z.1 (productWord T z.2 bs_cyc) n =
+          productStepColor G T (productRun G T z (cyc.take (n % cyc.length))) := fun n => by
+        have hr := productRun_eq_pair G T z.1 z.2 (bs_cyc.take n)
+        have hrep := productRun_take_repeatActions G T z cyc hne hcyc_run n
+        rw [ParityGame.stepColorSeq_apply, take_productWord, productWord_apply]
+        have hr' : (G.runFrom₁ z.1 (productWordFin T z.2 (bs_cyc.take n)),
+            T.mtr z.2 (bs_cyc.take n)) = productRun G T z (cyc.take (n % cyc.length)) := by
+          rw [← hr, hrep]
+        exact congrArg (productStepColor G T) hr'
+      refine ⟨c, hEven, ?_, ?_⟩
+      · rw [mem_infOcc_iff, Filter.frequently_atTop]
+        intro K
+        refine ⟨K * cyc.length, Nat.le_mul_of_pos_right K (List.length_pos_iff.mpr hne), ?_⟩
+        rw [hstep_at, Nat.mul_mod_left, List.take_zero, productRun_nil]
+      · intro c' hc'
+        obtain ⟨n, _, hn⟩ := Filter.frequently_atTop.mp hc' 0
+        rw [hstep_at] at hn
+        rw [← hn]
+        cases hmod : n % cyc.length with
+        | zero => simp [c]
+        | succ i =>
+          have hlt : i + 1 < cyc.length := hmod ▸ Nat.mod_lt n (List.length_pos_iff.mpr hne)
+          have hi : i < seg.length := by simpa [cyc] using hlt
+          simpa [cyc] using hsegLe i hi
+    exact productWinning_of_step stem (hstem.symm ▸ hwin_cyc)
+
+/-! ### Reachability Characterization (`main.tex:614`) -/
+
+/-- A product position `um` is reachable from `(G.init, T.start)` along a finite prefix that has
+not yet visited any color-`2` round. -/
+def ProductReachableUnseen (G : ParityGame V₁ V₂ Act₁ Act₂) (T : FiniteTransducer Act₁ Act₂ M)
+    (um : V₁ × M) : Prop :=
+  ∃ bs : List Act₂,
+    productRun G T (G.init, T.start) bs = um ∧
+    ∀ i < bs.length, productStepColor G T (productRun G T (G.init, T.start) (bs.take i)) ≠ 2
+
+/-- From product position `um`, `P₂` can reach a color-`2` round against `T`. -/
+def ProductCanReachTwo (G : ParityGame V₁ V₂ Act₁ Act₂) (T : FiniteTransducer Act₁ Act₂ M)
+    (um : V₁ × M) : Prop :=
+  ∃ bs : List Act₂, productStepColor G T (productRun G T um bs) = 2
+
+/-- Semantic unfolding of `ProductReachableUnseen`. -/
+theorem productReachableUnseen_iff (G : ParityGame V₁ V₂ Act₁ Act₂)
+    (T : FiniteTransducer Act₁ Act₂ M) (um : V₁ × M) :
+    ProductReachableUnseen G T um ↔
+      ∃ bs : List Act₂,
+        productRun G T (G.init, T.start) bs = um ∧
+        ∀ i < bs.length,
+          productStepColor G T (productRun G T (G.init, T.start) (bs.take i)) ≠ 2 := Iff.rfl
+
+/-- Semantic unfolding of `ProductCanReachTwo`. -/
+theorem productCanReachTwo_iff (G : ParityGame V₁ V₂ Act₁ Act₂)
+    (T : FiniteTransducer Act₁ Act₂ M) (um : V₁ × M) :
+    ProductCanReachTwo G T um ↔
+      ∃ bs : List Act₂, productStepColor G T (productRun G T um bs) = 2 := Iff.rfl
+
+private theorem reachWins_playFrom_iff_exists_stepColor_eq_two
+    (G : ParityGame V₁ V₂ Act₁ Act₂) (hB : G.IsBuchiGame) (u : V₁) (w : ωSequence (Act₁ × Act₂)) :
+    G.ReachWins (G.playFrom u w) ↔ ∃ n, G.stepColorSeq u w n = 2 := by
+  rw [ParityGame.isBuchiGame_iff] at hB
+  rw [ParityGame.reachWins_iff]
+  constructor
+  · rintro ⟨m, hm⟩
+    rcases Nat.even_or_odd m with ⟨k, rfl⟩ | ⟨k, rfl⟩
+    · refine ⟨k, ?_⟩
+      have h2k : k + k = 2 * k := by omega
+      rw [h2k, ParityGame.playFrom_even, ParityGame.color_inl] at hm
+      have h2 := hB.2 (G.e₁ (G.runFrom₁ u (w.take k)) (w k).1)
+      rw [ParityGame.stepColorSeq_apply, ParityGame.stepColor_eq_max, hm]
+      rcases h2 with h2 | h2 <;> simp [h2]
+    · refine ⟨k, ?_⟩
+      rw [ParityGame.playFrom_odd, ParityGame.color_inr] at hm
+      have h1 := hB.1 (G.runFrom₁ u (w.take k))
+      rw [ParityGame.stepColorSeq_apply, ParityGame.stepColor_eq_max, hm]
+      rcases h1 with h1 | h1 <;> simp [h1]
+  · rintro ⟨k, hk⟩
+    rw [ParityGame.stepColorSeq_apply, ParityGame.stepColor_eq_max] at hk
+    rcases max_choice (G.color₁ (G.runFrom₁ u (w.take k)))
+        (G.color₂ (G.e₁ (G.runFrom₁ u (w.take k)) (w k).1)) with heq | heq
+    · exact ⟨2 * k, by simpa [ParityGame.playFrom_even, heq] using hk⟩
+    · exact ⟨2 * k + 1, by simpa [ParityGame.playFrom_odd, heq] using hk⟩
+
+/-- Exact product-graph characterization of `k`-transducer liveness for Büchi-colored reachability
+games (`main.tex:614`): `G` is `k`-transducer live (reachability) iff for every `k`-transducer `T`,
+every unseen reachable product position can still reach a color-`2` vertex. -/
+theorem isKTransducerLiveReach_iff_forall_canReachTwo
+    [Finite Act₁] [Finite Act₂] [Nonempty Act₂]
+    (G : ParityGame V₁ V₂ Act₁ Act₂) (hB : G.IsBuchiGame) (k : ℕ) :
+    G.IsKTransducerLiveReach k ↔
+      ∀ (T : KTransducer Act₁ Act₂ k) (um : V₁ × Fin k),
+        ProductReachableUnseen G T um → ProductCanReachTwo G T um := by
+  classical
+  have : Finite (KTransducer Act₁ Act₂ k) := finite_kTransducer k
+  have : Fintype (KTransducer Act₁ Act₂ k) := Fintype.ofFinite _
+  let bDefault : Act₂ := Classical.arbitrary Act₂
+  constructor
+  · intro hlive T um ⟨bs₀, hbs₀, hunseen₀⟩
+    rw [ParityGame.isKTransducerLiveReach_iff] at hlive
+    by_contra hno
+    -- Eliminate disagreeing transducers while keeping both unseen and unable to reach 2.
+    have hElim : ∀ n : ℕ, ∀ bs : List Act₂,
+        (Finset.univ.filter (fun T' : KTransducer Act₁ Act₂ k =>
+          T'.AgreesFin (productWordFin T T.start bs))).card ≤ n →
+        (∀ i < bs.length,
+          productStepColor G T (productRun G T (G.init, T.start) (bs.take i)) ≠ 2) →
+        ¬ProductCanReachTwo G T (productRun G T (G.init, T.start) bs) →
+        ∃ bs' : List Act₂,
+          (∀ T' : KTransducer Act₁ Act₂ k,
+            T'.AgreesFin (productWordFin T T.start bs') →
+            ∀ w : List Act₂, T'.extLabel (bs' ++ w) = T.extLabel (bs' ++ w)) ∧
+          (∀ i < bs'.length,
+            productStepColor G T (productRun G T (G.init, T.start) (bs'.take i)) ≠ 2) ∧
+          ¬ProductCanReachTwo G T (productRun G T (G.init, T.start) bs') := by
+      intro n
+      induction n with
+      | zero =>
+        intro bs hcard _ _
+        have hmem : T ∈ Finset.univ.filter (fun T' : KTransducer Act₁ Act₂ k =>
+            T'.AgreesFin (productWordFin T T.start bs)) := by
+          simp [productWordFin_start_agreesFin]
+        have hpos := Finset.card_pos.mpr ⟨T, hmem⟩
+        omega
+      | succ n ih =>
+        intro bs hcard huns hcant
+        by_cases hall : ∀ T' : KTransducer Act₁ Act₂ k,
+            T'.AgreesFin (productWordFin T T.start bs) →
+            ∀ w : List Act₂, T'.extLabel (bs ++ w) = T.extLabel (bs ++ w)
+        · exact ⟨bs, hall, huns, hcant⟩
+        · push Not at hall
+          obtain ⟨T', hT'ag, w, hne⟩ := hall
+          let bs₁ := bs ++ (w ++ [bDefault])
+          have hsub : Finset.univ.filter (fun T'' : KTransducer Act₁ Act₂ k =>
+                T''.AgreesFin (productWordFin T T.start bs₁)) ⊂
+              Finset.univ.filter (fun T'' : KTransducer Act₁ Act₂ k =>
+                T''.AgreesFin (productWordFin T T.start bs)) := by
+            rw [Finset.ssubset_iff_of_subset]
+            · refine ⟨T', by simp [hT'ag], ?_⟩
+              simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+              intro hT'1
+              have hidx : (bs ++ w).length < (productWordFin T T.start bs₁).length := by
+                simp [bs₁]
+              have heq := (FiniteTransducer.agreesFin_iff _ _).mp hT'1 (bs ++ w).length hidx
+              have htake_snd :
+                  ((productWordFin T T.start bs₁).take (bs ++ w).length).map Prod.snd =
+                    bs ++ w := by
+                rw [List.map_take, productWordFin_map_snd]
+                simp [bs₁, ← List.append_assoc]
+              rw [htake_snd] at heq
+              have hT_eq : (productWordFin T T.start bs₁)[(bs ++ w).length].1 =
+                  T.extLabel (bs ++ w) := by
+                have hTag := (FiniteTransducer.agreesFin_iff _ _).mp
+                  (productWordFin_start_agreesFin T bs₁) (bs ++ w).length hidx
+                rwa [htake_snd] at hTag
+              exact hne (heq.symm.trans hT_eq)
+            · intro T'' hT''
+              simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hT'' ⊢
+              rw [productWordFin_append] at hT''
+              exact T''.agreesFin_prefix hT''
+          have hcard' : (Finset.univ.filter (fun T'' : KTransducer Act₁ Act₂ k =>
+                T''.AgreesFin (productWordFin T T.start bs₁))).card ≤ n := by
+            have := Finset.card_lt_card hsub; omega
+          have huns' : ∀ i < bs₁.length,
+              productStepColor G T (productRun G T (G.init, T.start) (bs₁.take i)) ≠ 2 := by
+            intro i hi
+            by_cases hlt : i < bs.length
+            · rw [show bs₁.take i = bs.take i from List.take_append_of_le_length hlt.le]
+              exact huns i hlt
+            · have hge : bs.length ≤ i := by omega
+              rw [show bs₁.take i = bs ++ (w ++ [bDefault]).take (i - bs.length) from by
+                simp [bs₁, List.take_append, List.take_of_length_le hge]]
+              rw [productRun_append]
+              intro heq2
+              exact hcant ⟨(w ++ [bDefault]).take (i - bs.length), heq2⟩
+          have hcant' : ¬ProductCanReachTwo G T (productRun G T (G.init, T.start) bs₁) := by
+            rintro ⟨suf, hsuf⟩
+            exact hcant ⟨(w ++ [bDefault]) ++ suf, by simpa [bs₁] using hsuf⟩
+          exact ih bs₁ hcard' huns' hcant'
+    obtain ⟨bs', hall, huns', hcant'⟩ := hElim _ bs₀ le_rfl hunseen₀ (hbs₀.symm ▸ hno)
+    let α := productWordFin T T.start bs'
+    obtain ⟨β, hmem⟩ := hlive α (mem_finiteWordsK_iff.mpr ⟨T, productWordFin_start_agreesFin T bs'⟩)
+    rw [ParityGame.mem_kTransducerLangReach_iff] at hmem
+    obtain ⟨⟨T', hT'inf⟩, hWin⟩ := hmem
+    have hT'pre : T'.AgreesFin α := T'.agreesFin_of_agreesInf_append hT'inf
+    have hTag : T.AgreesInf (α ++ω β) := by
+      rw [FiniteTransducer.agreesInf_iff]
+      intro n
+      by_cases hlt : n < α.length
+      · rw [ωSequence.get_append_left n α β hlt, ωSequence.take_append_of_le_length n α β hlt.le]
+        exact (FiniteTransducer.agreesFin_iff _ _).mp (productWordFin_start_agreesFin T bs') n hlt
+      · obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le (show α.length ≤ n by omega)
+        have h1 := (FiniteTransducer.agreesInf_iff _ _).mp hT'inf (α.length + r)
+        rw [← ωSequence.append_take, List.map_append, productWordFin_map_snd] at h1 ⊢
+        rw [h1]
+        exact hall T' hT'pre ((β.take r).map Prod.snd)
+    rw [ParityGame.play_eq_playFrom, reachWins_playFrom_iff_exists_stepColor_eq_two G hB] at hWin
+    obtain ⟨n, hn⟩ := hWin
+    have hseq_eq : α ++ω β = productWord T T.start ((α ++ω β).map Prod.snd) :=
+      productWord_eq_of_agreesInf T hTag
+    have hmap_eq : (α ++ω β).map Prod.snd = bs' ++ω β.map Prod.snd := by
+      rw [ωSequence.map_append_ωSequence, productWordFin_map_snd]
+    rw [hseq_eq, hmap_eq] at hn
+    have hstep_at : G.stepColorSeq G.init (productWord T T.start (bs' ++ω β.map Prod.snd)) n =
+        productStepColor G T
+          (productRun G T (G.init, T.start) ((bs' ++ω β.map Prod.snd).take n)) := by
+      have hr := productRun_eq_pair G T G.init T.start ((bs' ++ω β.map Prod.snd).take n)
+      rw [ParityGame.stepColorSeq_apply, take_productWord, productWord_apply]
+      simp [productStepColor, hr]
+    rw [hstep_at] at hn
+    by_cases hlt : n < bs'.length
+    · rw [ωSequence.take_append_of_le_length n bs' _ hlt.le] at hn
+      exact huns' n hlt hn
+    · obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le (show bs'.length ≤ n by omega)
+      rw [← ωSequence.append_take, productRun_append] at hn
+      exact hcant' ⟨(β.map Prod.snd).take r, hn⟩
+  · intro hall
+    rw [ParityGame.isKTransducerLiveReach_iff]
+    intro α hα
+    rw [mem_finiteWordsK_iff] at hα
+    obtain ⟨T, hTα⟩ := hα
+    have hα_eq : α = productWordFin T T.start (α.map Prod.snd) :=
+      productWordFin_eq_of_agreesFin T hTα
+    let bs₀ := α.map Prod.snd
+    by_cases hhit : ∃ i < bs₀.length,
+        productStepColor G T (productRun G T (G.init, T.start) (bs₀.take i)) = 2
+    · obtain ⟨i, hi, hi2⟩ := hhit
+      let β := productWord T (T.mtr T.start bs₀) (ωSequence.const bDefault)
+      refine ⟨β, ParityGame.mem_kTransducerLangReach_iff G |>.mpr ⟨⟨T,
+        (T.agreesInf_append_iff α β).mpr ⟨hTα, productWord_agreesInf T _ _⟩⟩, ?_⟩⟩
+      rw [ParityGame.play_eq_playFrom, reachWins_playFrom_iff_exists_stepColor_eq_two G hB]
+      refine ⟨i, ?_⟩
+      have hseq : α ++ω β = productWord T T.start (bs₀ ++ω ωSequence.const bDefault) := by
+        rw [productWord_append, ← hα_eq]
+      rw [hseq]
+      have htake : (bs₀ ++ω ωSequence.const bDefault).take i = bs₀.take i :=
+        ωSequence.take_append_of_le_length i bs₀ _ hi.le
+      have hr := productRun_eq_pair G T G.init T.start (bs₀.take i)
+      rw [ParityGame.stepColorSeq_apply, take_productWord, productWord_apply, htake]
+      simpa [productStepColor, hr] using hi2
+    · push Not at hhit
+      obtain ⟨suf, hsuf⟩ := hall T (productRun G T (G.init, T.start) bs₀) ⟨bs₀, rfl, hhit⟩
+      let β := productWord T (T.mtr T.start bs₀) (suf ++ω ωSequence.const bDefault)
+      refine ⟨β, ParityGame.mem_kTransducerLangReach_iff G |>.mpr ⟨⟨T,
+        (T.agreesInf_append_iff α β).mpr ⟨hTα, productWord_agreesInf T _ _⟩⟩, ?_⟩⟩
+      rw [ParityGame.play_eq_playFrom, reachWins_playFrom_iff_exists_stepColor_eq_two G hB]
+      refine ⟨bs₀.length + suf.length, ?_⟩
+      have hseq : α ++ω β = productWord T T.start (bs₀ ++ω (suf ++ω ωSequence.const bDefault)) := by
+        rw [productWord_append, ← hα_eq]
+      rw [hseq]
+      have htake : (bs₀ ++ω (suf ++ω ωSequence.const bDefault)).take (bs₀.length + suf.length) =
+          bs₀ ++ suf := by
+        rw [← ωSequence.append_take]
+        congr 1
+        simpa using (ωSequence.append_take (x := suf) (a := ωSequence.const bDefault) (n := 0)).symm
+      have hr := productRun_eq_pair G T G.init T.start (bs₀ ++ suf)
+      rw [ParityGame.stepColorSeq_apply, take_productWord, productWord_apply, htake]
+      rw [← productRun_append, hr] at hsuf
+      exact hsuf
+
+end ProductGraph
+
+end Papers.arxiv_2109_08316

@@ -14,8 +14,9 @@ public import PaperLib.Combinatorics.Enumerative.Stirling
 public import PaperLib.Probability.CentralLimitTheorem.PolyaSlutsky
 public import PaperLib.Probability.Moments.CarlemanWeakConvergence
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Papers.arxiv_2111_02731.AsymptoticHelpers
 public import Papers.arxiv_2111_02731.SamplingModels
+
+import Papers.arxiv_2111_02731.AsymptoticHelpers
 
 /-!
 # Negative-Regime Asymptotics for NB-CPSM and EP-SM (`arXiv:2111.02731v1`, Section 2)
@@ -36,10 +37,10 @@ This module formalizes the large-$n$ asymptotics in the negative parameter regim
           {\sum_{j=0}^{n} \mathscr{C}(n, j; \alpha) z^j} = 1.$$
 3. **EP-SM negative-regime block count limit (`tendsto_epBlockCount_neg`)**:
    for fixed $m \ge 1$, $K_n(\alpha, -m\alpha) \stackrel{w}{\longrightarrow} m$ as $n \to \infty$.
-4. **Theorem 1 (ii) and Theorem 3 (ii)
+4. **Theorem 1 (ii) and Theorem 4 (ii)
    (`tendsto_nbBlockCount_div_rpow_neg`, `tendsto_nbCoord_neg`)**:
-   combining Theorem 2 (ii) (`nbSamplingProb_eq_tsum_epSamplingProb`) with `\label{eq_teo4}` and
-   `\label{limit_k_neg}` yields
+   combining Theorem 2 (ii) (`nbSamplingProb_eq_tsum_epSamplingProb`) with Eq. (26) and Eq. (21)
+   yields
    $$\frac{K(\alpha, z, n)}{n^{-\alpha/(1-\alpha)}}
      \stackrel{w}{\longrightarrow} \frac{(\alpha z)^{1/(1-\alpha)}}{-\alpha},$$
    while falling-factorial moments and Carleman determinacy yield
@@ -52,13 +53,13 @@ open scoped ENNReal NNReal Topology Nat
 
 namespace Papers.arxiv_2111_02731
 
-@[expose] public section
+public section
 
 /-! ### 1. Elementary Logarithm & Product Bounds for Tilted Poisson Weights -/
 
 /-- Unnormalized tilted Poisson weight $w_n(m) = \frac{\zeta^m}{m!} (m\sigma)_{(n)}$ for
 $m \ge 1$ and $0$ for $m = 0$. -/
-noncomputable def negRegimeWeight (σ ζ : ℝ) (n m : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def negRegimeWeight (σ ζ : ℝ) (n m : ℕ) : ℝ :=
   if 1 ≤ m then (ζ ^ m / (m ! : ℝ)) * (ascPochhammer ℝ n).eval ((m : ℝ) * σ) else 0
 
 lemma negRegimeWeight_def (σ ζ : ℝ) (n m : ℕ) :

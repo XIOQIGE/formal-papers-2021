@@ -16,7 +16,7 @@ public import Papers.arxiv_2106_07795.ExpandedFamilies
 # Operator-Preconditioned Tikhonov Regularization
 
 Formalizes the general-operator quadratic Tikhonov model `‖A x - b_δ‖ ^ 2 + ρ * ‖L x - x_bar‖ ^ 2`
-of Section 1.2 and Remark 4.6 of Abinash Nayak,
+of Section 1.2 and Remark 4.3 of Abinash Nayak,
 *Interpretation of Plug-and-Play (PnP) algorithms from a different angle*
 (`arXiv:2106.07795v1`, https://arxiv.org/abs/2106.07795, dedicated to the public domain under
 CC0 1.0), together with its Lax–Milgram well-posedness, variational/normal-equation
@@ -57,15 +57,19 @@ reduction to `tikhonovMinimizer`, and finite-dimensional trivial kernel intersec
 
 ## Source correspondence
 
-* Section 1.2 (`\label{Gen. Tik. fun.}`, lines 153–164, including item 2 variational gradient
+* Section 1.2, Eq. (1.3) (lines 153–164, including item 2 variational gradient
   descent).
 * Sections 4.0–4.1 (lines 496 and 512, initial-point independence of iterative/variational
   Tikhonov schemes).
-* Section 4.2 & Remark 4.6 (`\label{ADMM-PnP x_1}`, lines 582–591).
+* Section 4.2 & Remark 4.3, Eq. (4.19) (lines 582–591).
 
 ## Formalization Notes
 
-None.
+In infinite-dimensional real Hilbert spaces, `ker A ⊓ ker L = ⊥` alone does not guarantee
+coercivity of `opTikhonovBilin A L ρ`; the infinite-dimensional theorems explicitly assume
+`Papers.arxiv_2106_07795.IsJointlyCoercive A L`, which is proved equivalent to
+`ker A ⊓ ker L = ⊥` in finite dimensions
+(`Papers.arxiv_2106_07795.ker_inf_ker_eq_bot_iff_isJointlyCoercive`).
 -/
 
 public section
@@ -83,6 +87,7 @@ variable {H₁ H₂ H₃ : Type*}
   [NormedAddCommGroup H₃] [InnerProductSpace ℝ H₃]
 
 /-- General-operator quadratic Tikhonov objective `x ↦ ‖A x - b_δ‖ ^ 2 + ρ * ‖L x - x_bar‖ ^ 2`. -/
+@[nolint defsWithUnderscore]
 def opTikhonovObj (A : H₁ →L[ℝ] H₂) (L : H₁ →L[ℝ] H₃) (b_δ : H₂) (x_bar : H₃) (ρ : ℝ)
     (x : H₁) : ℝ :=
   ‖A x - b_δ‖ ^ 2 + ρ * ‖L x - x_bar‖ ^ 2
@@ -111,6 +116,7 @@ theorem opTikhonovObj_id_eq_tikhonovFunctional (A : H₁ →L[ℝ] H₂) (b_δ :
 
 /-- Joint coercivity predicate for an operator pair `(A, L)`: there exists `c > 0` such that
 `c * ‖u‖ ^ 2 ≤ ‖A u‖ ^ 2 + ‖L u‖ ^ 2` for every `u : H₁`. -/
+@[nolint defsWithUnderscore]
 def IsJointlyCoercive (A : H₁ →L[ℝ] H₂) (L : H₁ →L[ℝ] H₃) : Prop :=
   ∃ c > 0, ∀ u : H₁, c * ‖u‖ ^ 2 ≤ ‖A u‖ ^ 2 + ‖L u‖ ^ 2
 
@@ -144,6 +150,7 @@ theorem ker_inf_ker_eq_bot_of_isJointlyCoercive {A : H₁ →L[ℝ] H₂} {L : H
 
 /-- Continuous symmetric bilinear form `(u, v) ↦ ⟪A u, A v⟫_ℝ + ρ * ⟪L u, L v⟫_ℝ` associated with
 `opTikhonovObj`. -/
+@[nolint defsWithUnderscore]
 noncomputable def opTikhonovBilin (A : H₁ →L[ℝ] H₂) (L : H₁ →L[ℝ] H₃) (ρ : ℝ) :
     H₁ →L[ℝ] H₁ →L[ℝ] ℝ :=
   LinearMap.mkContinuous₂
@@ -217,6 +224,7 @@ variable {H₁ H₂ H₃ : Type*}
 
 /-- **Unique global minimizer of `opTikhonovObj A L b_δ x_bar ρ`** under `IsJointlyCoercive A L`
 and `0 < ρ`, constructed via Lax–Milgram. -/
+@[nolint defsWithUnderscore]
 noncomputable def opTikhonovMinimizer (A : H₁ →L[ℝ] H₂) (L : H₁ →L[ℝ] H₃) (b_δ : H₂) (x_bar : H₃)
     (hcoerc : IsJointlyCoercive A L) {ρ : ℝ} (hρ : 0 < ρ) : H₁ :=
   (isCoercive_opTikhonovBilin hcoerc hρ).solutionOfFunctional

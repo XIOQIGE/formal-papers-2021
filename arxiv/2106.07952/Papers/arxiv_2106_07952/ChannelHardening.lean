@@ -60,6 +60,8 @@ open scoped ComplexOrder ENNReal Matrix Topology
 
 namespace Papers.arxiv_2106_07952
 
+open scoped Papers.arxiv_2106_07952
+
 section AsymptoticHardeningAndCounterexample
 
 private lemma unit_const_posDef_hardening {v : ℝ} (hv : 0 < v) :
@@ -406,7 +408,7 @@ theorem tendsto_rayleigh_iid_ergodicSumRateLB_sub_expected :
             (Matrix.of fun m t ↦ ω.2 (m, t)))
           pVec j
     Tendsto (fun M ↦
-      ergodicSumRateLB_imperfectCSIT (Φ M) pilotOf 1 1 1 (fun k ↦ ‖v k‖ ^ 2) -
+      ergodicSumRateLBImperfectCSIT (Φ M) pilotOf 1 1 1 (fun k ↦ ‖v k‖ ^ 2) -
         ∫ ω, shapedSumRate (H M ω) v (wMRT M ω) 1 ∂jointChannelNoiseMeasure (Φ M) 1 1)
       atTop (𝓝 0) := by
   intro pilotOf pVec v Φ H wMRT
@@ -427,9 +429,9 @@ theorem tendsto_rayleigh_iid_ergodicSumRateLB_sub_expected :
     rw [show Φ M j * (pilotNormCov (Φ M) pilotOf 1 1 j)⁻¹ * Φ M j = ((1 / 3 : ℝ) : ℂ) • 1 by
       rw [hQ_inv M j]; simp [Φ], Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul]
     push_cast; ring
-  have hlb_lim : Tendsto (fun M : ℕ ↦ ergodicSumRateLB_imperfectCSIT
+  have hlb_lim : Tendsto (fun M : ℕ ↦ ergodicSumRateLBImperfectCSIT
       (Φ M) pilotOf 1 1 1 (fun k ↦ ‖v k‖ ^ 2)) atTop (𝓝 2) := by
-    have hlb_val : ∀ M : ℕ, ergodicSumRateLB_imperfectCSIT (Φ M) pilotOf 1 1 1 (fun k ↦ ‖v k‖ ^ 2) =
+    have hlb_val : ∀ M : ℕ, ergodicSumRateLBImperfectCSIT (Φ M) pilotOf 1 1 1 (fun k ↦ ‖v k‖ ^ 2) =
         2 * Real.logb 2 (1 + ((M : ℝ) + 1) / (((M : ℝ) + 1) + 24)) := fun M ↦ by
       rw [ergodicSumRateLB_imperfectCSIT_def, ergodicSumRateLB_def, Fin.sum_univ_two]
       have hsinr : ∀ k : Fin 2, imperfectCSITSINR (Φ M) pilotOf 1 1 1 (‖v k‖ ^ 2) k =
@@ -629,7 +631,7 @@ private lemma complexGaussian1D_zero_one_real_box_ge {a b c d cExp : ℝ} (hab :
   rwa [ENNReal.toReal_ofReal (mul_nonneg (div_nonneg hcExp (by norm_num))
     (mul_nonneg (sub_nonneg.mpr hab) (sub_nonneg.mpr hcd))), ← mul_assoc] at hreal
 
-/-- **Proposition 1 (`prop:achievable_sr`) Case-1 Counterexample for Fixed Rank-1 LoS**:
+/-- **Proposition 1 (`prop:achievable_sr`) Counterexample for Fixed Rank-1 LoS**:
 for a single UE (`K = 1`) with rank-1 unit-trace LoS covariance `Φ_M 0 = e₀ e₀ᴴ` across `M + 1`
 antennas and `ϱ_BS = 2^2000`, `RBar^{lb}_M < 1` while `1 < 𝔼[RBar_M]` for every `M : ℕ`, so
 `lim_{M → ∞} (RBar^{lb}_M - 𝔼[RBar_M]) = 0` fails without a hardening assumption. -/
@@ -648,12 +650,12 @@ theorem prop1_rank1_los_counterexample :
           (uplinkPilotSignalEff (fun i ↦ effChannel (v i) (H M ω i)) pVec pilotOf 1
             (Matrix.of fun m t ↦ ω.2 (m, t))) pVec j
     (∀ M : ℕ, (Φ M 0).PosSemidef ∧ (Φ M 0).trace = 1) ∧
-      (∀ M : ℕ, ergodicSumRateLB_imperfectCSIT (Φ M) pilotOf 1 1 ((2 : ℝ) ^ 2000)
+      (∀ M : ℕ, ergodicSumRateLBImperfectCSIT (Φ M) pilotOf 1 1 ((2 : ℝ) ^ 2000)
           (fun k ↦ ‖v k‖ ^ 2) < 1) ∧
       (∀ M : ℕ, 1 < ∫ p, shapedSumRate (H M p) v (wMRT M p) ((2 : ℝ) ^ 2000)
           ∂jointChannelNoiseMeasure (Φ M) 1 1) ∧
       ¬ Tendsto (fun M ↦
-        ergodicSumRateLB_imperfectCSIT (Φ M) pilotOf 1 1 ((2 : ℝ) ^ 2000) (fun k ↦ ‖v k‖ ^ 2) -
+        ergodicSumRateLBImperfectCSIT (Φ M) pilotOf 1 1 ((2 : ℝ) ^ 2000) (fun k ↦ ‖v k‖ ^ 2) -
           ∫ p, shapedSumRate (H M p) v (wMRT M p) ((2 : ℝ) ^ 2000)
             ∂jointChannelNoiseMeasure (Φ M) 1 1) atTop (𝓝 0) := by
   intro pilotOf pVec v Φ H wMRT
@@ -689,7 +691,7 @@ theorem prop1_rank1_los_counterexample :
     ext a b; simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]; norm_num; ring
   have hΦQΦ : ∀ M : ℕ, Φ M 0 * (pilotNormCov (Φ M) pilotOf 1 1 0)⁻¹ * Φ M 0 =
       ((1 / 2 : ℝ) : ℂ) • Φ M 0 := fun M ↦ by rw [hΦQ M, Matrix.smul_mul, hΦsq M]
-  have hlb_lt : ∀ M : ℕ, ergodicSumRateLB_imperfectCSIT (Φ M) pilotOf 1 1 ((2 : ℝ) ^ 2000)
+  have hlb_lt : ∀ M : ℕ, ergodicSumRateLBImperfectCSIT (Φ M) pilotOf 1 1 ((2 : ℝ) ^ 2000)
       (fun k ↦ ‖v k‖ ^ 2) < 1 := fun M ↦ by
     rw [ergodicSumRateLB_imperfectCSIT_def, ergodicSumRateLB_def, Fin.sum_univ_one,
       imperfectCSITSINR_def, hv_norm 0, Fin.sum_univ_one]

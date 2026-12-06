@@ -58,24 +58,24 @@ and Qianxiao Li (`introduction.tex` and
 
 ## Source correspondence
 
-- `introduction.tex` (``):
+- `introduction.tex` (Section 1):
   - Abstract operator equations and realizations: `IsExactSolutionOperator`, `algResidual`,
     `optResidual`, `optResidual_eq_zero_iff_isLeast`, `odeIntegralResidual`,
     `odeIntegralResidual_eq_zero_on_Icc_iff`, `odeIntegralResidual_flowOfLipschitz`,
     `IsConsistentSolver`, `parametricSolverSet`.
-  - `` and ``: `HasWorstCaseResidualOrder`,
+  - Eqs. (2) and (3): `HasWorstCaseResidualOrder`,
     `HasAverageResidualOrder`, `HasWorstCaseResidualOrder.hasAverageResidualOrder`,
     `exists_averageResidualOrder_and_not_worstCaseResidualOrder`.
-- `formulation.tex` (``,
-  ``): `autonomizeField`, `hasDerivWithinAt_autonomizeField_iff`,
-  `autonomized_ivp_iff`, `lipschitzWith_autonomizeField_iff`.
+- `formulation.tex` (Section 2.1, Eq. (4)): `autonomizeField`,
+  `hasDerivWithinAt_autonomizeField_iff`, `autonomized_ivp_iff`,
+  `lipschitzWith_autonomizeField_iff`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_01303
 
@@ -94,9 +94,9 @@ variable [Zero X]
 def IsExactSolutionOperator (L : Y → F → X) (A : F → Y) : Prop := ∀ inst : F, L (A inst) inst = 0
 /-- Definitional unfolding of `IsExactSolutionOperator`. -/
 lemma isExactSolutionOperator_def (L : Y → F → X) (A : F → Y) :
-    IsExactSolutionOperator L A = ∀ inst : F, L (A inst) inst = 0 := rfl
+    IsExactSolutionOperator L A = ∀ inst : F, L (A inst) inst = 0 := by rfl
 /-- Pointwise residual characterization of `IsExactSolutionOperator`. -/
-@[simp, grind =] lemma isExactSolutionOperator_iff {L : Y → F → X} {A : F → Y} :
+@[grind =] lemma isExactSolutionOperator_iff {L : Y → F → X} {A : F → Y} :
     IsExactSolutionOperator L A ↔ ∀ inst : F, L (A inst) inst = 0 := Iff.rfl
 end ExactSolution
 
@@ -113,9 +113,9 @@ theorem exists_isExactSolutionOperator_and_not [AddGroup X] [Nontrivial X] :
 /-- Algebraic root-finding problem operator `algResidual y f = f y`. -/
 def algResidual (y : Y) (f : Y → X) : X := f y
 /-- Definitional unfolding of `algResidual`. -/
-lemma algResidual_def : algResidual (Y := Y) (X := X) = fun y f ↦ f y := rfl
+lemma algResidual_def : algResidual (Y := Y) (X := X) = fun y f ↦ f y := by rfl
 /-- Evaluation formula for `algResidual`. -/
-@[simp, grind =] lemma algResidual_apply (y : Y) (f : Y → X) : algResidual y f = f y := rfl
+@[simp, grind =] lemma algResidual_apply (y : Y) (f : Y → X) : algResidual y f = f y := by rfl
 /-- Vanishing of `algResidual y f` is equivalent to `y` solving the equation `f y = 0`. -/
 theorem algResidual_eq_zero_iff [Zero X] (y : Y) (f : Y → X) :
     algResidual y f = 0 ↔ f y = 0 := Iff.rfl
@@ -127,10 +127,10 @@ theorem isExactSolutionOperator_algResidual_iff [Zero X] {A : (Y → X) → Y} :
 /-- Optimization optimality-gap residual `optResidual f y = f y - sInf (Set.range f)`. -/
 noncomputable def optResidual (f : Y → ℝ) (y : Y) : ℝ := f y - sInf (Set.range f)
 /-- Definitional unfolding of `optResidual`. -/
-lemma optResidual_def (f : Y → ℝ) : optResidual f = fun y ↦ f y - sInf (Set.range f) := rfl
+lemma optResidual_def (f : Y → ℝ) : optResidual f = fun y ↦ f y - sInf (Set.range f) := by rfl
 /-- Evaluation formula for `optResidual`. -/
 @[simp, grind =] lemma optResidual_apply (f : Y → ℝ) (y : Y) :
-    optResidual f y = f y - sInf (Set.range f) := rfl
+    optResidual f y = f y - sInf (Set.range f) := by rfl
 
 /-- When `Set.range f` is bounded below, the optimization residual `optResidual f y` is
 non-negative at every candidate `y : Y`. -/
@@ -170,10 +170,10 @@ noncomputable def odeIntegralResidual (f : E → E) (y₀ : E) (y : ℝ → E) (
   y t - y₀ - ∫ s in (0 : ℝ)..t, f (y s)
 /-- Definitional unfolding of `odeIntegralResidual`. -/
 lemma odeIntegralResidual_def (f : E → E) (y₀ : E) (y : ℝ → E) :
-    odeIntegralResidual f y₀ y = fun t ↦ y t - y₀ - ∫ s in (0 : ℝ)..t, f (y s) := rfl
+    odeIntegralResidual f y₀ y = fun t ↦ y t - y₀ - ∫ s in (0 : ℝ)..t, f (y s) := by rfl
 /-- Evaluation formula for `odeIntegralResidual`. -/
 @[simp, grind =] lemma odeIntegralResidual_apply (f : E → E) (y₀ : E) (y : ℝ → E) (t : ℝ) :
-    odeIntegralResidual f y₀ y t = y t - y₀ - ∫ s in (0 : ℝ)..t, f (y s) := rfl
+    odeIntegralResidual f y₀ y t = y t - y₀ - ∫ s in (0 : ℝ)..t, f (y s) := by rfl
 /-- At initial time `t = 0`, `odeIntegralResidual f y₀ y 0` reduces to `y 0 - y₀`. -/
 lemma odeIntegralResidual_zero (f : E → E) (y₀ : E) (y : ℝ → E) :
     odeIntegralResidual f y₀ y 0 = y 0 - y₀ := by simp [odeIntegralResidual_apply]
@@ -241,9 +241,9 @@ def IsConsistentSolver {F Y : Type*} [TopologicalSpace Y] (A : F → Y)
 lemma isConsistentSolver_def {F Y : Type*} [TopologicalSpace Y] (A : F → Y)
     (approx : F → ℝ → Y) :
     IsConsistentSolver A approx =
-      ∀ inst : F, Tendsto (fun h ↦ approx inst h) (𝓝[>] 0) (𝓝 (A inst)) := rfl
+      ∀ inst : F, Tendsto (fun h ↦ approx inst h) (𝓝[>] 0) (𝓝 (A inst)) := by rfl
 /-- Pointwise right-limit characterization of `IsConsistentSolver`. -/
-@[simp, grind =] lemma isConsistentSolver_iff {F Y : Type*} [TopologicalSpace Y] {A : F → Y}
+@[grind =] lemma isConsistentSolver_iff {F Y : Type*} [TopologicalSpace Y] {A : F → Y}
     {approx : F → ℝ → Y} :
     IsConsistentSolver A approx ↔
       ∀ inst : F, Tendsto (fun h ↦ approx inst h) (𝓝[>] 0) (𝓝 (A inst)) := Iff.rfl
@@ -269,9 +269,9 @@ def parametricSolverSet {F Θ Y : Type*} (approx : F → ℝ → Θ → Y) (S : 
     Set (F → ℝ → Y) := (fun θ inst h ↦ approx inst h θ) '' S
 /-- Definitional unfolding of `parametricSolverSet`. -/
 lemma parametricSolverSet_def {F Θ Y : Type*} (approx : F → ℝ → Θ → Y) (S : Set Θ) :
-    parametricSolverSet approx S = (fun θ inst h ↦ approx inst h θ) '' S := rfl
+    parametricSolverSet approx S = (fun θ inst h ↦ approx inst h θ) '' S := by rfl
 /-- Membership characterization for `parametricSolverSet`. -/
-@[simp, grind =] lemma mem_parametricSolverSet_iff {F Θ Y : Type*} {approx : F → ℝ → Θ → Y}
+@[grind =] lemma mem_parametricSolverSet_iff {F Θ Y : Type*} {approx : F → ℝ → Θ → Y}
     {S : Set Θ} {solver : F → ℝ → Y} :
     solver ∈ parametricSolverSet approx S ↔
       ∃ θ ∈ S, (fun inst h ↦ approx inst h θ) = solver := Iff.rfl
@@ -290,9 +290,9 @@ lemma hasWorstCaseResidualOrder_def {F Y X : Type*} [NormedAddCommGroup X]
     HasWorstCaseResidualOrder L approx S α =
       ((∀ᶠ h in 𝓝[>] (0 : ℝ), BddAbove ((fun inst ↦ ‖L (approx inst h) inst‖) '' S)) ∧
         (fun h ↦ sSup ((fun inst ↦ ‖L (approx inst h) inst‖) '' S)) =O[𝓝[>] (0 : ℝ)]
-          (fun h ↦ h ^ α)) := rfl
+          (fun h ↦ h ^ α)) := by rfl
 /-- Characterization of `HasWorstCaseResidualOrder`. -/
-@[simp, grind =] lemma hasWorstCaseResidualOrder_iff {F Y X : Type*} [NormedAddCommGroup X]
+@[grind =] lemma hasWorstCaseResidualOrder_iff {F Y X : Type*} [NormedAddCommGroup X]
     {L : Y → F → X} {approx : F → ℝ → Y} {S : Set F} {α : ℝ} :
     HasWorstCaseResidualOrder L approx S α ↔
       (∀ᶠ h in 𝓝[>] (0 : ℝ), BddAbove ((fun inst ↦ ‖L (approx inst h) inst‖) '' S)) ∧
@@ -311,9 +311,9 @@ lemma hasAverageResidualOrder_def {F Y X : Type*} [MeasurableSpace F] [NormedAdd
     (L : Y → F → X) (approx : F → ℝ → Y) (μ : Measure F) (α : ℝ) :
     HasAverageResidualOrder L approx μ α =
       ((∀ᶠ h in 𝓝[>] (0 : ℝ), Integrable (fun inst ↦ ‖L (approx inst h) inst‖) μ) ∧
-        (fun h ↦ ∫ inst, ‖L (approx inst h) inst‖ ∂μ) =O[𝓝[>] (0 : ℝ)] (fun h ↦ h ^ α)) := rfl
+        (fun h ↦ ∫ inst, ‖L (approx inst h) inst‖ ∂μ) =O[𝓝[>] (0 : ℝ)] (fun h ↦ h ^ α)) := by rfl
 /-- Characterization of `HasAverageResidualOrder`. -/
-@[simp, grind =] lemma hasAverageResidualOrder_iff {F Y X : Type*} [MeasurableSpace F]
+@[grind =] lemma hasAverageResidualOrder_iff {F Y X : Type*} [MeasurableSpace F]
     [NormedAddCommGroup X] {L : Y → F → X} {approx : F → ℝ → Y} {μ : Measure F} {α : ℝ} :
     HasAverageResidualOrder L approx μ α ↔
       (∀ᶠ h in 𝓝[>] (0 : ℝ), Integrable (fun inst ↦ ‖L (approx inst h) inst‖) μ) ∧
@@ -362,10 +362,10 @@ away from `0`. -/
 def personalizedWitnessSolver (a h : ℝ) : ℝ := a + h + min |a| 1
 /-- Definitional unfolding of `personalizedWitnessSolver`. -/
 lemma personalizedWitnessSolver_def :
-    personalizedWitnessSolver = fun a h : ℝ ↦ a + h + min |a| 1 := rfl
+    personalizedWitnessSolver = fun a h : ℝ ↦ a + h + min |a| 1 := by rfl
 /-- Evaluation formula for `personalizedWitnessSolver`. -/
 @[simp, grind =] lemma personalizedWitnessSolver_apply (a h : ℝ) :
-    personalizedWitnessSolver a h = a + h + min |a| 1 := rfl
+    personalizedWitnessSolver a h = a + h + min |a| 1 := by rfl
 
 /-- Under `μ = Measure.dirac 0`, `personalizedWitnessSolver` achieves `μ`-average residual order
 `1` for `L y a = y - a`. -/
@@ -440,16 +440,16 @@ field `f : ℝ → E → E` into an autonomous vector field on `ℝ × E`. -/
 def autonomizeField (f : ℝ → E → E) (p : ℝ × E) : ℝ × E := (1, f p.1 p.2)
 /-- Definitional unfolding of `autonomizeField`. -/
 lemma autonomizeField_def (f : ℝ → E → E) :
-    autonomizeField f = fun p : ℝ × E ↦ (1, f p.1 p.2) := rfl
+    autonomizeField f = fun p : ℝ × E ↦ (1, f p.1 p.2) := by rfl
 /-- Evaluation formula for `autonomizeField`. -/
 @[simp, grind =] lemma autonomizeField_apply (f : ℝ → E → E) (p : ℝ × E) :
-    autonomizeField f p = (1, f p.1 p.2) := rfl
+    autonomizeField f p = (1, f p.1 p.2) := by rfl
 /-- First coordinate of `autonomizeField f p`. -/
-@[simp, grind =] lemma autonomizeField_fst (f : ℝ → E → E) (p : ℝ × E) :
-    (autonomizeField f p).1 = 1 := rfl
+@[grind =] lemma autonomizeField_fst (f : ℝ → E → E) (p : ℝ × E) :
+    (autonomizeField f p).1 = 1 := by rfl
 /-- Second coordinate of `autonomizeField f p`. -/
-@[simp, grind =] lemma autonomizeField_snd (f : ℝ → E → E) (p : ℝ × E) :
-    (autonomizeField f p).2 = f p.1 p.2 := rfl
+@[grind =] lemma autonomizeField_snd (f : ℝ → E → E) (p : ℝ × E) :
+    (autonomizeField f p).2 = f p.1 p.2 := by rfl
 
 section Calculus
 variable [NormedAddCommGroup E] [NormedSpace ℝ E]

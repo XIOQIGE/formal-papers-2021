@@ -19,7 +19,7 @@ import Papers.arxiv_2104_04047.ScanTest
 # Counterexample to Literal Powerlessness Without Upper Risk Control in Theorem 2.1
 
 This module proves that the literal conclusion $\phi_{N_k}(T_k) \to 1$ for *every* binary test
-sequence $T_k$ in Theorem 2.1 (``, `main.tex:249–256`,
+sequence $T_k$ in Theorem 2.1 (`main.tex:249–256`,
 given `IsAsymptoticallyPowerless` defined via $\phi_N(T) \to 1$ on `main.tex:193–194`) fails without
 an upper bound $\limsup \phi_{N_k}(T_k) \le 1$, whereas minimax testing risk converges to $1$
 (`thm1_minimax_testRisk_tendsto_one` in `SecondMoment.lean`).
@@ -32,10 +32,10 @@ an upper bound $\limsup \phi_{N_k}(T_k) \le 1$, whereas minimax testing risk con
   $A_{S_0} \le \frac{1 + \rho}{2} \mathbb{E}_0[A_{S_0}]$ on a fixed subset $S_0$) whose testing risk
   converges to $2$, disproving `IsAsymptoticallyPowerless p n ρ T`.
 
-## Source correspondence & errata
+## Source correspondence
 
 - `main.tex`:
-  - Section 1 & Section 2 (`main.tex:193–194` and Theorem 2.1 ``, `main.tex:249–256`):
+  - Section 1 & Section 2 (`main.tex:193–194` and Theorem 2.1, `main.tex:249–256`):
     `thm1_literal_all_tests_powerless_counterexample`.
 -/
 

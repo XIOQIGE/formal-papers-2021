@@ -35,16 +35,18 @@ Formalization under standard Lean axioms of Example 3.8 from Section 3 of Shaile
 
 ## Main declarations
 
-* `Papers.«arxiv-2109.10846».Ex38Vertex`, `Papers.«arxiv-2109.10846».ex38VertexWeight`,
-  `Papers.«arxiv-2109.10846».ex38RootNormSq`, `Papers.«arxiv-2109.10846».ex38Op`
-* `Papers.«arxiv-2109.10846».isLeftInvertible_ex38Op`,
-  `Papers.«arxiv-2109.10846».isAnalyticOperator_cauchyDual_ex38Op`,
-  `Papers.«arxiv-2109.10846».hasWanderingSubspaceProperty_ex38Op`,
-  `Papers.«arxiv-2109.10846».ker_adjoint_ex38Op_iff`
-* `Papers.«arxiv-2109.10846».localSpectralRadius_cauchyDual_ex38Op_le`,
-  `Papers.«arxiv-2109.10846».liminf_sup_inv_prod_le_spectralRadius_cauchyDual_ex38Op`,
-  `Papers.«arxiv-2109.10846».eball_inv_spectralRadius_ex38Op_ssubset`,
-  `Papers.«arxiv-2109.10846».ex37Weight_satisfies_ex38_hypotheses`
+* `Papers.arxiv_2109_10846.Ex38Vertex`, `Papers.arxiv_2109_10846.ex38VertexWeight`,
+  `Papers.arxiv_2109_10846.ex38RootNormSq`, `Papers.arxiv_2109_10846.ex38Op`
+* `Papers.arxiv_2109_10846.isLeftInvertible_ex38Op`,
+  `Papers.arxiv_2109_10846.isAnalyticOperator_ex38Op`,
+  `Papers.arxiv_2109_10846.isAnalyticOperator_cauchyDual_ex38Op`,
+  `Papers.arxiv_2109_10846.hasWanderingSubspaceProperty_ex38Op`,
+  `Papers.arxiv_2109_10846.ker_adjoint_ex38Op_iff`
+* `Papers.arxiv_2109_10846.localSpectralRadius_cauchyDual_ex38Op_le`,
+  `Papers.arxiv_2109_10846.liminf_sup_inv_prod_le_spectralRadius_cauchyDual_ex38Op`,
+  `Papers.arxiv_2109_10846.eball_inv_spectralRadius_ex38Op_ssubset`,
+  `Papers.arxiv_2109_10846.ex37Weight_satisfies_ex38_hypotheses`,
+  `Papers.arxiv_2109_10846.ex38Op_ex37Weight_witness`
 
 ## Source correspondence
 
@@ -506,6 +508,39 @@ theorem isAnalyticOperator_cauchyDual_ex38Op {k : ℕ} (hk : 0 < k) {w : ℕ →
     have hv := congrArg (fun g : L2Tree k ↦ g (Sum.inr (m, j))) hf
     rw [cauchyDual_ex38Op_pow_apply_inr_of_gt hk hw1 hw2 f m j le_rfl] at hv; exact hv.symm
 
+private lemma ex38Op_pow_apply_inl_of_pos {k : ℕ} {w : ℕ → ℝ}
+    (hw1 : ∀ n ≥ 1, 0 < w n ∧ w n ≤ 1) (f : L2Tree k) {N : ℕ} (hN : 1 ≤ N) :
+    ((ex38Op k w hw1 ^ N) f) (Sum.inl ()) = 0 := by
+  rcases N with _ | N
+  · omega
+  · rw [pow_succ', mul_apply_eq_comp, ex38Op_apply_inl]
+
+private lemma ex38Op_pow_apply_inr_of_gt {k : ℕ} {w : ℕ → ℝ}
+    (hw1 : ∀ n ≥ 1, 0 < w n ∧ w n ≤ 1) (f : L2Tree k) (m : ℕ) (j : Fin k)
+    {N : ℕ} (hN : m + 2 ≤ N) :
+    ((ex38Op k w hw1 ^ N) f) (Sum.inr (m, j)) = 0 := by
+  induction m generalizing N with
+  | zero =>
+    rcases N with _ | N
+    · omega
+    · rw [pow_succ', mul_apply_eq_comp, ex38Op_apply_inr_zero,
+        ex38Op_pow_apply_inl_of_pos hw1 f (by omega), mul_zero]
+  | succ m ih =>
+    rcases N with _ | N
+    · omega
+    · rw [pow_succ', mul_apply_eq_comp, ex38Op_apply_inr_succ, ih (by omega), mul_zero]
+
+/-- The weighted shift `ex38Op` on $\mathscr{T}_{k,0}$ is an analytic operator. -/
+theorem isAnalyticOperator_ex38Op {k : ℕ} {w : ℕ → ℝ} (hw1 : ∀ n ≥ 1, 0 < w n ∧ w n ≤ 1) :
+    IsAnalyticOperator (ex38Op k w hw1) := by
+  rw [isAnalyticOperator_iff]; intro y hy; rw [lp.ext_iff]; ext v; rcases v with _ | ⟨m, j⟩
+  · obtain ⟨f, hf⟩ := hy 1
+    have h0 := congrArg (fun g : L2Tree k ↦ g (Sum.inl ())) hf
+    rw [ex38Op_pow_apply_inl_of_pos hw1 f le_rfl] at h0; exact h0.symm
+  · obtain ⟨f, hf⟩ := hy (m + 2)
+    have hv := congrArg (fun g : L2Tree k ↦ g (Sum.inr (m, j))) hf
+    rw [ex38Op_pow_apply_inr_of_gt hw1 f m j le_rfl] at hv; exact hv.symm
+
 /-- The weighted shift `ex38Op` on $\mathscr{T}_{k,0}$ has the wandering subspace property. -/
 theorem hasWanderingSubspaceProperty_ex38Op {k : ℕ} (hk : 0 < k) {w : ℕ → ℝ}
     (hw1 : ∀ n ≥ 1, 0 < w n ∧ w n ≤ 1) (hw2 : ∃ c > 0, ∀ n ≥ 1, c ≤ w n) :
@@ -926,6 +961,35 @@ theorem ex37Weight_satisfies_ex38_hypotheses : (∀ n ≥ 1, 0 < ex37Weight n �
     simpa [Real.rpow_one] using Real.rpow_lt_rpow_of_exponent_lt
       (by norm_num : (1 : ℝ) < 2) (by norm_num : ((2 : ℝ) / 3) < 1)
   exact lt_of_le_of_lt hlimsup_le (lt_of_lt_of_le hlt_two hliminf_ge)
+
+/-- Concrete nontrivial separable witness showing `IsLeftInvertible`,
+`HasWanderingSubspaceProperty`, `IsAnalyticOperator`, and `IsAnalyticOperator (cauchyDual _)` are
+jointly inhabited by a nonzero operator (Proposition 2.10 and Shimorin's analytic model). -/
+theorem ex38Op_ex37Weight_witness :
+    let T := ex38Op 2 ex37Weight ex37Weight_satisfies_ex38_hypotheses.1
+    Nontrivial (lp (fun _ : Ex38Vertex 2 ↦ ℂ) 2) ∧
+    T ≠ 0 ∧
+    IsLeftInvertible T ∧
+    HasWanderingSubspaceProperty T ∧
+    IsAnalyticOperator T ∧
+    IsAnalyticOperator (cauchyDual T) := by
+  have hw1 := ex37Weight_satisfies_ex38_hypotheses.1
+  have hw2 := ex37Weight_satisfies_ex38_hypotheses.2.1
+  have hne0 : (lp.single (E := fun _ : Ex38Vertex 2 ↦ ℂ) 2 (Sum.inl ()) (1 : ℂ)) ≠ 0 := by
+    intro h
+    have h0 := congrArg (fun f : L2Tree 2 ↦ f (Sum.inl ())) h
+    simp at h0
+  have hTne0 : ex38Op 2 ex37Weight hw1 ≠ 0 := by
+    intro hT
+    have h1 := congrArg (fun f : L2Tree 2 ↦ f (Sum.inr (0, 0)))
+      (congrArg (· (lp.single (E := fun _ : Ex38Vertex 2 ↦ ℂ) 2 (Sum.inl ()) (1 : ℂ))) hT)
+    have h0 : ex37Weight 1 = 0 := by simpa [ex38VertexWeight] using h1
+    exact (hw1 1 le_rfl).1.ne' h0
+  exact ⟨⟨⟨_, 0, hne0⟩⟩, hTne0,
+    isLeftInvertible_ex38Op (by norm_num) hw1 hw2,
+    hasWanderingSubspaceProperty_ex38Op (by norm_num) hw1 hw2,
+    isAnalyticOperator_ex38Op hw1,
+    isAnalyticOperator_cauchyDual_ex38Op (by norm_num) hw1 hw2⟩
 
 end Example38
 

@@ -48,13 +48,13 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `Energia_hipergrafos.tex`, `\label{star}` (139–284):
+Corresponds to `Energia_hipergrafos.tex`, Section 3 (139–284):
 - Power hypergraphs and hyperstars (lines 144–155): `SimpleGraph.powerHypergraph`,
   `SimpleGraph.finStarGraph`, `Hypergraph.hyperstar`, `Hypergraph.IsHyperstar`.
-- Benchmark `(S_4)^3`, `\label{fig:ex1}` (lines 157–193):
+- Benchmark `(S_4)^3`, Example 3.2 (Fig. 1, lines 157–193):
   `Hypergraph.isHyperstar_hyperstar_four_three`, `Hypergraph.hyperstar_four_three_order`,
   `Hypergraph.hyperstar_four_three_energy`, `Hypergraph.hyperstar_four_three_strict_bounds`.
-- `\label{lem:vertex-same-edge}` (lines 196–205): `Hypergraph.add_degree_mul_eq_sum_vecSum`,
+- Lemma 1 (lines 196–205): `Hypergraph.add_degree_mul_eq_sum_vecSum`,
   `Hypergraph.eq_of_incEdges_eq_of_mulVec_adjMatrix` (generalized to arbitrary finite hypergraphs).
 - Spectrum & energy of `(S_n)^k` (lines 207–263): `Hypergraph.hyperstarRootPos`,
   `Hypergraph.hyperstarRootNeg`, `Hypergraph.hyperstar_charpoly`,
@@ -67,7 +67,7 @@ Corresponds to `Energia_hipergrafos.tex`, `\label{star}` (139–284):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_07042
 
@@ -85,7 +85,7 @@ variable {V : Type*}
 
 /-- The *`k`-power hypergraph* `G^k` of a simple graph `G : SimpleGraph V`, obtained by adjoining
 `k - 2` private degree-one vertices `(e, i) : G.edgeSet × Fin (k - 2)` to each edge `e ∈ E(G)`. -/
-def powerHypergraph (G : SimpleGraph V) (k : ℕ) :
+@[expose] def powerHypergraph (G : SimpleGraph V) (k : ℕ) :
     Hypergraph (V ⊕ (G.edgeSet × Fin (k - 2))) where
   vertexSet := Set.univ
   edgeSet := {f | ∃ e : G.edgeSet,
@@ -179,7 +179,7 @@ end PowerHypergraph
 section FinStarGraph
 
 /-- Canonical star graph `S_n` on `Fin n` centered at `0` when `0 < n` (and `⊥` when `n = 0`). -/
-def finStarGraph (n : ℕ) : SimpleGraph (Fin n) :=
+@[expose] def finStarGraph (n : ℕ) : SimpleGraph (Fin n) :=
   if h : 0 < n then SimpleGraph.starGraph ⟨0, h⟩ else ⊥
 
 lemma finStarGraph_def (n : ℕ) :
@@ -201,7 +201,7 @@ instance instDecidableRelFinStarGraphAdj (n : ℕ) : DecidableRel (finStarGraph 
 
 /-- Canonical bijection between `Fin (n - 1)` and the edges of `finStarGraph n`, sending `b` to
 `s(0, b + 1)`. -/
-def finStarGraphEdgeEquiv (n : ℕ) : Fin (n - 1) ≃ (finStarGraph n).edgeSet where
+@[expose] def finStarGraphEdgeEquiv (n : ℕ) : Fin (n - 1) ≃ (finStarGraph n).edgeSet where
   toFun b := ⟨s(⟨0, by have := b.isLt; omega⟩, ⟨b.1 + 1, by have := b.isLt; omega⟩), by
     rw [mem_edgeSet, finStarGraph_adj]
     exact ⟨fun h ↦ by simp [Fin.ext_iff] at h, Or.inl rfl⟩⟩
@@ -249,7 +249,7 @@ variable {V W : Type*}
 
 /-- The *`k`-uniform hyperstar* `(S_n)^k`: the `k`-power hypergraph of the canonical star `S_n` on
 `Fin n`. -/
-def hyperstar (n k : ℕ) :
+@[expose] def hyperstar (n k : ℕ) :
     Hypergraph (Fin n ⊕ ((SimpleGraph.finStarGraph n).edgeSet × Fin (k - 2))) :=
   SimpleGraph.powerHypergraph (SimpleGraph.finStarGraph n) k
 
@@ -355,7 +355,7 @@ section HyperstarSpectrum
 
 /-- Positive root `r^+ = ((k - 2) + √((k - 2)^2 + 4(n - 1)(k - 1))) / 2` of the quadratic factor
 `X^2 - (k - 2)X - (n - 1)(k - 1)` of `charpoly (hyperstar n k)`. -/
-noncomputable def hyperstarRootPos (n k : ℕ) : ℝ :=
+@[expose] noncomputable def hyperstarRootPos (n k : ℕ) : ℝ :=
   (((k : ℝ) - 2) + Real.sqrt (((k : ℝ) - 2) ^ 2 + 4 * ((n : ℝ) - 1) * ((k : ℝ) - 1))) / 2
 
 lemma hyperstarRootPos_def (n k : ℕ) :
@@ -365,7 +365,7 @@ lemma hyperstarRootPos_def (n k : ℕ) :
 
 /-- Nonpositive root `r^- = ((k - 2) - √((k - 2)^2 + 4(n - 1)(k - 1))) / 2` of the quadratic factor
 `X^2 - (k - 2)X - (n - 1)(k - 1)` of `charpoly (hyperstar n k)`. -/
-noncomputable def hyperstarRootNeg (n k : ℕ) : ℝ :=
+@[expose] noncomputable def hyperstarRootNeg (n k : ℕ) : ℝ :=
   (((k : ℝ) - 2) - Real.sqrt (((k : ℝ) - 2) ^ 2 + 4 * ((n : ℝ) - 1) * ((k : ℝ) - 1))) / 2
 
 lemma hyperstarRootNeg_def (n k : ℕ) :

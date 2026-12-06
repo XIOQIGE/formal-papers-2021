@@ -58,7 +58,7 @@ indefinite `‖V Λ Vᵀ‖₂` form of Theorem 4.2 Eq. (4.4).
   yet `icosahedralMatrix.frameCol 1` fails to be robust (even up to sign).
 -/
 
-@[expose] public section
+public section
 open scoped BigOperators InnerProductSpace Matrix Matrix.Norms.L2Operator Topology
 namespace Papers.arxiv_2111_06880
 open CubicTensor Matrix EuclideanSpace Filter
@@ -99,7 +99,7 @@ private lemma isUnitETF_of_intMatrix {n r : ℕ} (hn : 1 ≤ n) (hnr : n ≤ r)
 private def cubeDiagonalsIntMatrix : Matrix (Fin 3) (Fin 4) ℤ :=
   Matrix.of ![![1, -1, -1, -1], ![1, 1, -1, 1], ![1, 1, 1, -1]]
 /-- The $3 \times 4$ matrix of unit cube diagonals in $\mathbb{R}^3$. -/
-noncomputable def cubeDiagonalsMatrix : Matrix (Fin 3) (Fin 4) ℝ :=
+@[expose] noncomputable def cubeDiagonalsMatrix : Matrix (Fin 3) (Fin 4) ℝ :=
   (1 / √3 : ℝ) • Matrix.of ![![1, -1, -1, -1], ![1, 1, -1, 1], ![1, 1, 1, -1]]
 theorem cubeDiagonalsMatrix_def : cubeDiagonalsMatrix =
     (1 / √3 : ℝ) • Matrix.of ![![1, -1, -1, -1], ![1, 1, -1, 1], ![1, 1, 1, -1]] := rfl
@@ -147,7 +147,7 @@ theorem isRobustEigenvector_cubeDiagonalsMatrix_of_even {d : ℕ} (heven : Even 
   exact (div_lt_one (zero_lt_one.trans_le hden_ge)).mpr (hnum_lt.trans_le hden_ge)
 
 /-- The golden ratio $\varphi = \frac{1 + \sqrt{5}}{2}$. -/
-noncomputable def goldenRatio : ℝ := (1 + √5) / 2
+@[expose] noncomputable def goldenRatio : ℝ := (1 + √5) / 2
 theorem goldenRatio_def : goldenRatio = (1 + √5) / 2 := rfl
 /-- Defining quadratic identity $\varphi^2 = \varphi + 1$ for `goldenRatio`. -/
 theorem goldenRatio_sq : goldenRatio ^ 2 = goldenRatio + 1 := by
@@ -178,7 +178,7 @@ private def icosahedralSign (i j : Fin 6) : ℝ :=
 
 /-- The $3 \times 6$ icosahedral frame matrix in $\mathbb{R}^3$ built from the six vertex-pair
 diagonals of a regular icosahedron. -/
-noncomputable def icosahedralMatrix : Matrix (Fin 3) (Fin 6) ℝ :=
+@[expose] noncomputable def icosahedralMatrix : Matrix (Fin 3) (Fin 6) ℝ :=
   (1 / √(1 + goldenRatio ^ 2)) •
     Matrix.of ![![0, 0, 1, -1, goldenRatio, -goldenRatio],
                 ![1, -1, goldenRatio, goldenRatio, 0, 0],
@@ -254,7 +254,7 @@ theorem isUnitETF_icosahedralMatrix : IsUnitETF icosahedralMatrix (1 / √5) := 
 
 /-- Exact $6 \times 16$ integer $\pm 1$ matrix whose scaled columns yield $16$ equiangular lines in
 $\mathbb{R}^6$. -/
-def sixteenLinesIntMatrix : Matrix (Fin 6) (Fin 16) ℤ := Matrix.of
+@[expose] def sixteenLinesIntMatrix : Matrix (Fin 6) (Fin 16) ℤ := Matrix.of
   ![![1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     ![1, -1, 1, 1, 1, 1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1],
     ![1, 1, -1, 1, 1, 1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1],
@@ -269,7 +269,7 @@ theorem sixteenLinesIntMatrix_def : sixteenLinesIntMatrix = Matrix.of
       ![1, 1, 1, 1, -1, 1, 1, 1, -1, 1, 1, -1, 1, -1, 1, -1],
       ![1, 1, 1, 1, 1, -1, 1, 1, 1, -1, 1, 1, -1, 1, -1, -1]] := rfl
 /-- The $6 \times 16$ unit-column matrix of $16$ equiangular lines in $\mathbb{R}^6$. -/
-noncomputable def sixteenLinesMatrix : Matrix (Fin 6) (Fin 16) ℝ :=
+@[expose] noncomputable def sixteenLinesMatrix : Matrix (Fin 6) (Fin 16) ℝ :=
   (1 / √6 : ℝ) • sixteenLinesIntMatrix.map Int.cast
 theorem sixteenLinesMatrix_def :
     sixteenLinesMatrix = (1 / √6 : ℝ) • sixteenLinesIntMatrix.map Int.cast := rfl
@@ -490,7 +490,7 @@ end IcosahedralTensor
 section NonETFEquiangularSet
 /-- Six unit vectors in $\mathbb{R}^4$ with pairwise inner products $\pm 1 / 3$ forming an
 equiangular set that is not an equiangular tight frame. -/
-noncomputable def nonETFEquiangularMatrix : Matrix (Fin 4) (Fin 6) ℝ :=
+@[expose] noncomputable def nonETFEquiangularMatrix : Matrix (Fin 4) (Fin 6) ℝ :=
   Matrix.of ![![1, 1 / 3, 1 / 3, 1 / 3, 1 / 3, 1 / 3],
               ![0, 2 * √2 / 3, -√2 / 3, -√2 / 3, -√2 / 3, -√2 / 3],
               ![0, 0, √6 / 3, 0, -√6 / 3, 0],

@@ -58,7 +58,7 @@ Anchored to `manuscript.tex` (`arXiv:2112.00413v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2112_00413
 
@@ -186,7 +186,8 @@ section HarmonicOscillator
 
 /-- Continuous-time truncated harmonic oscillator optimal control problem `(\mathcal{HO})` with
 horizon `T`, mass `M`, and spring stiffness `K`. -/
-noncomputable def harmonicOscillatorBolza (T M K : ℝ) : BolzaControlProblem 2 1 {T} 2 1 where
+@[expose] noncomputable def harmonicOscillatorBolza (T M K : ℝ) :
+    BolzaControlProblem 2 1 {T} 2 1 where
   horizon := T
   x₀ := WithLp.toLp 2 ![1, 0]
   mayer xAt :=
@@ -240,7 +241,8 @@ private lemma harmonicOscillatorBolza_bolzaObj (T M K : ℝ)
   rw [BolzaControlProblem.bolzaObj_apply]; rfl
 
 /-- Exact analytic uncontrolled trajectory `(cos (ω t), -ω sin (ω t))` with `ω = √(K / M)`. -/
-noncomputable def harmonicOscillatorUncontrolledSol (M K t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def harmonicOscillatorUncontrolledSol (M K t : ℝ) :
+    EuclideanSpace ℝ (Fin 2) :=
   let ω := Real.sqrt (K / M)
   WithLp.toLp 2 ![Real.cos (ω * t), -ω * Real.sin (ω * t)]
 
@@ -534,7 +536,8 @@ theorem harmonicOscillator_resonant_cost_neg :
 
 /-- Discrete RK4 + left-rectangle harmonic oscillator problem `harmonicOscillatorDiscrete` on `N`
 steps with Mayer node set `{N}`. -/
-noncomputable def harmonicOscillatorDiscrete (N : ℕ) (hN : 0 < N) (M K T : ℝ) (hT : 0 < T) :
+@[expose] noncomputable def harmonicOscillatorDiscrete (N : ℕ) (hN : 0 < N) (M K T : ℝ)
+    (hT : 0 < T) :
     DiscreteControlProblem 2 1 N {N} (fun _ ↦ 2) 1 :=
   let P := harmonicOscillatorBolza T M K
   let mayerDisc := rk4MayerFromCont P N {N} hT hN fun t ht ↦

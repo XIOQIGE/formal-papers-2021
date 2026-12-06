@@ -1,11 +1,10 @@
 # Formalization of arXiv:2106.07795v1 — *Interpretation of Plug-and-Play (PnP) algorithms from a different angle*
 
-- **Root umbrella**: `Papers/arxiv_2106_07795.lean` (`Papers.arxiv_2106_07795`)
 - **Namespace**: All declarations in `Papers/arxiv_2106_07795/` live strictly inside `Papers.arxiv_2106_07795`.
 
 ## Formalization Notes
 
-This section records five minor statement discrepancies identified while formalizing Abinash Nayak, *Interpretation of Plug-and-Play (PnP) algorithms from a different angle* (`arXiv:2106.07795v1`, `main.tex`). None of these affects the qualitative conclusions of the preprint; each is accompanied below by a compiling full-rank counterexample on `EuclideanSpace ℝ (Fin 2)` satisfying the paper's standing assumptions together with the corresponding repaired Lean theorem(s).
+This section records five minor statement discrepancies and three benign domain/regularity clarifications identified while formalizing Abinash Nayak, *Interpretation of Plug-and-Play (PnP) algorithms from a different angle* (`arXiv:2106.07795v1`, `main.tex`). None of these affects the qualitative conclusions of the preprint; each statement discrepancy is accompanied below by a compiling full-rank counterexample on `EuclideanSpace ℝ (Fin 2)` satisfying the paper's standing assumptions together with the corresponding repaired Lean theorem(s).
 
 ---
 
@@ -65,6 +64,14 @@ This section records five minor statement discrepancies identified while formali
   - `Papers.arxiv_2106_07795.erratum5b_tikhonov_zero_discrepancy_counterexample` (`Papers/arxiv_2106_07795/ExpandedFamilies.lean`).
 - **Amended theorems**: `Papers.arxiv_2106_07795.structuredFamilyI3Prime_subset_structuredFamilyI4`, `Papers.arxiv_2106_07795.lsDiscrepancy_tikhonovMinimizer_pos_iff`, `Papers.arxiv_2106_07795.lsDiscrepancy_tikhonovMinimizer_zero_prior_pos`, and `Papers.arxiv_2106_07795.tikhonovFamily2_subset_structuredFamilyI4` (`Papers/arxiv_2106_07795/ExpandedFamilies.lean`).
 
+---
+
+### 6. Benign Domain Generalizations and Explicit Non-Degeneracy Guards (`main.tex` lines 157, 432–436, 556–588)
+
+- **Compactified attenuation domain (`Set.Icc 0 1` vs. `(0, 1]`, Eq. (3.9), `main.tex` lines 432–436)**: As `main.tex` line 436 remarks, minimizing $\alpha \mapsto \mathcal{S}(z_k^\delta(\alpha))$ over the half-open interval $(0, 1]$ need not admit a global minimizer (`Papers.arxiv_2106_07795.exists_no_isMinOn_relaxedDenoise_Ioc`). Passing to the compact closure $[0, 1]$ guarantees global attainment for every continuous selection criterion (`Papers.arxiv_2106_07795.exists_isMinOn_relaxedDenoise_Icc` in `Papers/arxiv_2106_07795/ForwardBackwardPnP.lean`).
+- **Infinite-dimensional joint coercivity (`IsJointlyCoercive A L`, `main.tex` lines 157 & 584–589)**: Section 1.2 and Remark 4.3 work with finite-dimensional matrices $A, L$ satisfying $\ker A \cap \ker L = \{0\}$. In infinite-dimensional real Hilbert spaces (`Papers/arxiv_2106_07795/OperatorTikhonov.lean`), trivial kernel intersection does not by itself force coercivity of $A^* A + \rho L^* L$, so well-posedness and gradient-descent convergence explicitly assume `Papers.arxiv_2106_07795.IsJointlyCoercive A L`, which is proved equivalent to `ker A ⊓ ker L = ⊥` in finite dimensions (`Papers.arxiv_2106_07795.ker_inf_ker_eq_bot_iff_isJointlyCoercive`).
+- **Non-degeneracy `A.adjoint b_δ ≠ 0` in zero-initialized ADMM-PnP (`main.tex` lines 556–558)**: Strict descent of $x_1^\delta - 0 = (A^* A + \rho I)^{-1} A^* b_\delta$ at $0$ and the necessity of $\rho(\delta) \to 0$ as $\varepsilon_2(\delta) \to 0$ fail when $A^* b_\delta = 0$ (respectively $A^* b = 0$), so this implicit non-degeneracy condition is stated explicitly in `Papers.arxiv_2106_07795.isDescentDir_admmPnp_zero_init`, `Papers.arxiv_2106_07795.admmPnpX_one_zero_init_mem_structuredFamilyI5`, and `Papers.arxiv_2106_07795.tendsto_rho_zero_of_lsDiscrepancy_admmFirstStep_le` (`Papers/arxiv_2106_07795/AdmmPnP.lean`).
+
 ## Source & Attribution
 
 - **Title**: *Interpretation of Plug-and-Play (PnP) algorithms from a different angle*
@@ -73,7 +80,7 @@ This section records five minor statement discrepancies identified while formali
 - **Source**: [https://arxiv.org/abs/2106.07795](https://arxiv.org/abs/2106.07795) (`arXiv:2106.07795v1`, `math.OC`, 2021-06-14; staged TeX source `main.tex`)
 - **Source Paper License**: Creative Commons CC0 1.0 Universal Public Domain Dedication (`https://creativecommons.org/publicdomain/zero/1.0/`, legal code `https://creativecommons.org/publicdomain/zero/1.0/legalcode`)
 - **Disclaimer of Warranties**: The source work is provided "as-is", without warranties of any kind, pursuant to Section 4(b) of the CC0 1.0 Universal legal code (`https://creativecommons.org/publicdomain/zero/1.0/legalcode`).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2106_07795.lean` and `Papers/arxiv_2106_07795/*.lean`) and companion documentation (`README.md`) constitute an AI-generated formalization adapted from `arXiv:2106.07795v1`, translating its mathematical definitions, analytical statements, and proofs into Lean 4. No endorsement by or affiliation with the original author is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2106_07795/*.lean`) and companion documentation (`README.md`) constitute an AI-generated formalization adapted from `arXiv:2106.07795v1`, translating its mathematical definitions, analytical statements, and proofs into Lean 4. No endorsement by or affiliation with the original author is implied.
 
 ## Scope
 
@@ -104,13 +111,12 @@ General Hilbert-space operator regularization and proximal splitting foundations
 
 | Module | Lines |
 |:--- | ---: |
-| `Papers/arxiv_2106_07795/StructuredDescent.lean` | 1,436 |
-| `Papers/arxiv_2106_07795/ForwardBackwardPnP.lean` | 1,426 |
-| `Papers/arxiv_2106_07795/ExpandedFamilies.lean` | 1,025 |
-| `Papers/arxiv_2106_07795/AdmmPnP.lean` | 974 |
-| `Papers/arxiv_2106_07795/ScalingAndBenchmarks.lean` | 624 |
-| `Papers/arxiv_2106_07795/OperatorTikhonov.lean` | 623 |
-| `Papers/arxiv_2106_07795.lean` (root umbrella) | 209 |
+| `Papers/arxiv_2106_07795/StructuredDescent.lean` | 1,432 |
+| `Papers/arxiv_2106_07795/ForwardBackwardPnP.lean` | 1,428 |
+| `Papers/arxiv_2106_07795/ExpandedFamilies.lean` | 1,024 |
+| `Papers/arxiv_2106_07795/AdmmPnP.lean` | 976 |
+| `Papers/arxiv_2106_07795/ScalingAndBenchmarks.lean` | 623 |
+| `Papers/arxiv_2106_07795/OperatorTikhonov.lean` | 627 |
 
 ## Building & Checking
 

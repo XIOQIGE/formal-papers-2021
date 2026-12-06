@@ -33,20 +33,20 @@ import TauCeti.Analysis.Sobolev.W1p.Restriction
 Formalization of the Appendix (`paper.ltx`, lines 1250–1367) of
 William W. Symes, *Error Bounds for Extended Source Inversion applied to an Acoustic Transmission
 Inverse Problem* (`arXiv:2110.15494`):
-- **Inner-product reduction (`\label{eqn:redsimple}`, lines 1259–1272)**:
+- **Inner-product reduction (eq. (53), lines 1259–1272)**:
   `extObj_normalOp_eq_sub_inner`, `extObj_eq_sub_inner_of_normalOp_eq`, `vpmObj_eq_sub_inner`
   (repaired with `1 / ‖d‖²`), and disproof `redsimple_unnormalized_false`;
-- **Smoothness of `F[m] w_α[m; d]` (`\label{eqn:faw}`, lines 1283–1300)**:
+- **Smoothness of `F[m] w_α[m; d]` (eq. (54), lines 1283–1300)**:
   `forwardOp_normalSol_eq_normalOpEquiv`, `normalOp_isUnit_of_abs_ge`,
   `forwardOp_normalSol_eq_of_abs_ge`, `memLp_forwardOpNormalSolDeriv`, `forwardOpNormalSolDeriv`,
   `hasDerivAt_forwardOp_normalSol`, `contDiff_forwardOp_normalSol`,
   `hasDerivAt_vpmObj_of_redsimple`;
-- **Factorization `D(F[m] w) δm = F[m] (Q[m] δm) w` (`\label{eqn:deriv}`,
+- **Factorization `D(F[m] w) δm = F[m] (Q[m] δm) w` (eq. (55),
   lines 1301–1318)**: `w1pValueL`, `w1pDerivL`, `qOp` on `H¹(ℝ) = TauCeti.W1p volume ⊤ 2`,
   skew-adjointness (`inner_w1pDerivL_eq_neg_inner_w1pDerivL`, `inner_qOp_eq_neg_inner_qOp`),
   and strong differentiability (`hasDerivAt_translateLp_of_w1p`, `hasDerivAt_forwardOp_of_w1p`,
   `forwardOp_qOp_eq_smul`, `hasFDerivAt_forwardOp_of_w1p`);
-- **Commutator formula (`\label{eqn:djq}`, lines 1320–1366)**: `lpTopMul`, `w1pMult`,
+- **Commutator formula (eq. (57), lines 1320–1366)**: `lpTopMul`, `w1pMult`,
   `commutatorMultOp`, `commutator_qOp_multOp_sq`, `w1p0ToDataL`, `denseRange_w1p0ToDataL`,
   `normalSolW1p`, `normalSol_mem_w1p_of_w1p0`, `hasDerivAt_normalSol_of_w1p0`,
   `deriv_vpmObj_eq_commutator_of_w1p0`, `commutator_normalSol_eq_dexpjgen`,
@@ -55,8 +55,8 @@ Inverse Problem* (`arXiv:2110.15494`):
 ## Formalization Notes
 
 - `paper.ltx`, lines 1265–1271 and line
-  1325: omits `1 / ‖d‖²` in `J_α` and `\tilde{J}_α` (contrast `\label{eqn:edef}`,
-  `\label{eqn:jdef}` on lines 393–402), and line 1325 omits the square on
+  1325: omits `1 / ‖d‖²` in `J_α` and `\tilde{J}_α` (contrast eqs. (15),
+  (17) on lines 393–402), and line 1325 omits the square on
   `‖A w[m; d]‖`. Refuted in `redsimple_unnormalized_false` (`‖d‖ = 2 ≠ 1`) and repaired in
   `vpmObj_eq_sub_inner`.
 - `paper.ltx`, line 1320: assumes `d ∈ H¹(ℝ)` whereas data
@@ -67,7 +67,7 @@ Inverse Problem* (`arXiv:2110.15494`):
 - `paper.ltx`, line 1305: omits `"m ↦ F[m] w is"` before
   `"differentiable"`; line 1330 writes `D(F[m] w_α[m; d]) δm` for `(DF[m] δm) w_α[m; d]`
   (the `F[m](Dw_α δm)` term cancels against `α² ⟪A Dw_α δm, A w_α⟫` via the normal equation);
-  line 1364 specializes `A^T A` to `t²` whereas `\label{eqn:dexpjgen}` holds for general `a`.
+  line 1364 specializes `A^T A` to `t²` whereas eq. (31) holds for general `a`.
 -/
 
 public section
@@ -109,7 +109,7 @@ theorem extObj_eq_sub_inner_of_normalOp_eq {tMin tMax r : ℝ}
   rw [extObj_def, relError_def, extPenalty_def, ← extObj_normalOp_eq_sub_inner hnorm]; ring
 
 /-- Inner-product representation of the Variable Projection reduced objective
-`\tilde{J}_α[m; d] = (1 / (2 ‖d‖²)) (‖d‖² - ⟪d, F[m] w_α[m; d]⟫)` (`\label{eqn:redsimple}`,
+`\tilde{J}_α[m; d] = (1 / (2 ‖d‖²)) (‖d‖² - ⟪d, F[m] w_α[m; d]⟫)` (eq. (53),
 repaired with the `1 / ‖d‖²` normalization). -/
 theorem vpmObj_eq_sub_inner {tMin tMax r : ℝ} (hr : 0 < r) (a : Lp ℝ ⊤ (volume : Measure ℝ))
     (alpha m : ℝ) {d : Lp ℝ 2 ((volume : Measure ℝ).restrict (Set.Icc tMin tMax))} (hd : d ≠ 0) :
@@ -119,7 +119,7 @@ theorem vpmObj_eq_sub_inner {tMin tMax r : ℝ} (hr : 0 < r) (a : Lp ℝ ⊤ (vo
   rw [vpmObj_eq_extObj_normalSol hr _ _ _ hd]
   exact extObj_eq_sub_inner_of_normalOp_eq (normalOp_normalSol_eq hr a alpha m d)
 
-/-- Compiling erratum disproof for `\label{eqn:redsimple}` (lines 1265–1271): omitting the
+/-- Compiling erratum disproof for eq. (53) (lines 1265–1271): omitting the
 `1 / ‖d‖²` normalization produces `(1/2)(‖d‖² - ⟪d, F[m] w_α[m; d]⟫) = ‖d‖² \tilde{J}_α[m; d]`,
 which fails to equal `\tilde{J}_α[m; d]` whenever `‖d‖ ≠ 1` and `\tilde{J}_α[m; d] > 0`, even
 under all full-record, coercivity, and `C¹` assumptions. -/
@@ -510,8 +510,8 @@ theorem contDiff_forwardOp_normalSol {tMin tMax r : ℝ} (hr : 0 < r)
     (funext fun m ↦ (hasDerivAt_forwardOp_normalSol hr ha0 ha0_lp ha0'_lp alpha m d).deriv).symm ▸
       hDF_cont⟩
 
-/-- Derivation of `\label{eqn:dexpjgen}` directly from `\label{eqn:redsimple}`
-(`vpmObj_eq_sub_inner`) and `\label{eqn:faw}` (`hasDerivAt_forwardOp_normalSol`). -/
+/-- Derivation of eq. (31) directly from eq. (53)
+(`vpmObj_eq_sub_inner`) and eq. (54) (`hasDerivAt_forwardOp_normalSol`). -/
 theorem hasDerivAt_vpmObj_of_redsimple {tMin tMax r : ℝ} (hr : 0 < r)
     {a0 : ℝ → ℝ} (ha0 : ContDiff ℝ 1 a0) (ha0_lp : MemLp a0 ⊤ (volume : Measure ℝ))
     (ha0'_lp : MemLp (deriv a0) ⊤ (volume : Measure ℝ)) (alpha m : ℝ)
@@ -1242,7 +1242,7 @@ private lemma hasDerivAt_forwardOp_comp {tMin tMax r m : ℝ}
   exact norm_add₃_le.trans (add_le_add
     (add_le_add (norm_forwardOp_apply_le tMin tMax r (m + h) _) le_rfl) le_rfl)
 
-/-- Algebraic derivation of `\label{eqn:djq}` for `d ∈ H_0^1((tMin, tMax))` via the normal
+/-- Algebraic derivation of eq. (57) for `d ∈ H_0^1((tMin, tMax))` via the normal
 equation and skew-adjointness of `Q[m] δm` (paper lines 1327–1354). -/
 theorem deriv_vpmObj_eq_commutator_of_w1p0 {tMin tMax r : ℝ} (hr : 0 < r)
     {a0 : ℝ → ℝ} (ha0 : ContDiff ℝ 1 a0) (ha0_lp : MemLp a0 ⊤ (volume : Measure ℝ))
@@ -1314,8 +1314,8 @@ theorem deriv_vpmObj_eq_commutator_of_w1p0 {tMin tMax r : ℝ} (hr : 0 < r)
       alpha ^ 2 * ⟪w m, commutatorMultOp r 1 a a' (w m)⟫_ℝ := by nlinarith [hq, hcancel, hq2]
   rw [hmain]; ring
 
-/-- Explicit integral formula for the commutator expression in `\label{eqn:djq}`
-(`commutatorMultOp`) showing exact agreement with `\label{eqn:dexpjgen}` (paper lines
+/-- Explicit integral formula for the commutator expression in eq. (57)
+(`commutatorMultOp`) showing exact agreement with eq. (31) (paper lines
 1363–1366). -/
 theorem commutator_normalSol_eq_dexpjgen {tMin tMax r : ℝ} (hr : 0 < r)
     {a0 : ℝ → ℝ} (ha0_lp : MemLp a0 ⊤ (volume : Measure ℝ))
@@ -1364,7 +1364,7 @@ theorem commutator_normalSol_eq_dexpjgen {tMin tMax r : ℝ} (hr : 0 < r)
       ← integral_Icc_eq_integral_Ioc]
   rw [hinner]; ring
 
-/-- Extension of `\label{eqn:djq}` by continuity from `H_0^1((tMin, tMax))` to all
+/-- Extension of eq. (57) by continuity from `H_0^1((tMin, tMax))` to all
 `d ∈ L²([tMin, tMax])` (paper lines 1355–1361). -/
 theorem deriv_vpmObj_eq_commutator {tMin tMax r : ℝ} (hr : 0 < r)
     {a0 : ℝ → ℝ} (ha0 : ContDiff ℝ 1 a0)
@@ -1446,8 +1446,8 @@ theorem deriv_vpmObj_eq_commutator {tMin tMax r : ℝ} (hr : 0 < r)
   dsimp only [Q_R] at h2; rw [← mul_assoc, inv_mul_cancel₀ hnorm_d, one_mul] at h2
   rw [h2]; ring
 
-/-- Combined equivalence between `deriv (vpmObj · d) m`, the commutator formula `\label{eqn:djq}`,
-and `\label{eqn:dexpjgen}` for all nonzero `d ∈ L²([tMin, tMax])`. -/
+/-- Combined equivalence between `deriv (vpmObj · d) m`, the commutator formula eq. (57),
+and eq. (31) for all nonzero `d ∈ L²([tMin, tMax])`. -/
 theorem deriv_vpmObj_eq_commutator_eq_dexpjgen {tMin tMax r : ℝ} (hr : 0 < r)
     {a0 : ℝ → ℝ} (ha0 : ContDiff ℝ 1 a0)
     (ha0_lp : MemLp a0 ⊤ (volume : Measure ℝ))

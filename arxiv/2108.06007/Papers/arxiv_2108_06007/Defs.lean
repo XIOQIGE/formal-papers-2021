@@ -48,9 +48,8 @@ structures for status update with sleep, sense, and transmit actions.
 
 ## Source correspondence
 
-Anchored to `AgeVSenergy.tex` (`arXiv:2108.06007v1`, Section II.C
-`\label{sec:model}`, Section III `\label{sec:relate}`, Section IV `\label{thm:average}`, and
-Section V `\label{thm:two}`):
+Anchored to `AgeVSenergy.tex` (`arXiv:2108.06007v1`, Section II.C,
+Section III, Section IV Proposition 3, and Section V Theorem 2):
 
 - **Section II.C (`MDP Problem Formulation`)**:
   - State space $\mathcal{A} = \{(i, j) \mid i \le j,\, i, j \in \{1, 2, \dots\}\}$: `AoIState`.
@@ -62,15 +61,15 @@ Section V `\label{thm:two}`):
   - Eq. (10): `discountedCost`, `tendsto_finiteHorizonDiscountedCost`.
   - Eq. (11): `discountedCost_le`.
 - **Sections IV–V (`Threshold Policies`)**:
-  - Eq. (25): `ThresholdPolicy`, `ThresholdPolicy.toPolicy`.
-  - Eq. (28): `twoThresholdPolicy`.
+  - Eq. (38): `ThresholdPolicy`, `ThresholdPolicy.toPolicy`.
+  - Eq. (41): `twoThresholdPolicy`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2108_06007
 
@@ -101,6 +100,7 @@ instance : Countable AoIState :=
 
 /-- Fresh-update state `(1, 1)` where both transmitter and receiver hold a newly generated
 one-slot-old packet. -/
+@[expose]
 def AoIState.init : AoIState := ⟨1, 1, le_rfl, le_rfl⟩
 
 @[simp, grind =]
@@ -116,6 +116,7 @@ theorem AoIState.one_le_aoiR (x : AoIState) : 1 ≤ x.aoiR :=
   x.one_le_aoiT.trans x.aoiT_le_aoiR
 
 /-- Next state `(i + 1, j + 1)` on sleep or failed retransmission. -/
+@[expose]
 def AoIState.stepSleep (x : AoIState) : AoIState :=
   ⟨x.aoiT + 1, x.aoiR + 1, Nat.le_succ_of_le x.one_le_aoiT, Nat.succ_le_succ x.aoiT_le_aoiR⟩
 
@@ -126,6 +127,7 @@ theorem AoIState.stepSleep_aoiT (x : AoIState) : x.stepSleep.aoiT = x.aoiT + 1 :
 theorem AoIState.stepSleep_aoiR (x : AoIState) : x.stepSleep.aoiR = x.aoiR + 1 := rfl
 
 /-- Next state `(i + 1, i + 1)` on successful retransmission. -/
+@[expose]
 def AoIState.stepRetransmitSucc (x : AoIState) : AoIState :=
   ⟨x.aoiT + 1, x.aoiT + 1, Nat.le_succ_of_le x.one_le_aoiT, le_rfl⟩
 
@@ -138,6 +140,7 @@ theorem AoIState.stepRetransmitSucc_aoiR (x : AoIState) :
     x.stepRetransmitSucc.aoiR = x.aoiT + 1 := rfl
 
 /-- Next state `(1, j + 1)` on sense-only or failed sense-and-transmit. -/
+@[expose]
 def AoIState.stepSenseOnly (x : AoIState) : AoIState :=
   ⟨1, x.aoiR + 1, le_rfl, Nat.le_succ_of_le x.one_le_aoiR⟩
 
@@ -148,6 +151,7 @@ theorem AoIState.stepSenseOnly_aoiT (x : AoIState) : x.stepSenseOnly.aoiT = 1 :=
 theorem AoIState.stepSenseOnly_aoiR (x : AoIState) : x.stepSenseOnly.aoiR = x.aoiR + 1 := rfl
 
 /-- State update built directly from `nextSlotAges` and its state-space invariant. -/
+@[expose]
 def AoIState.ofNextSlotAges (x : AoIState) (sense transmit success : Bool) : AoIState :=
   let res := nextSlotAges x.aoiT x.aoiR sense transmit success
   have hinv := nextSlotAges_invariant x.one_le_aoiT x.aoiT_le_aoiR sense transmit success
@@ -156,32 +160,32 @@ def AoIState.ofNextSlotAges (x : AoIState) (sense transmit success : Bool) : AoI
 @[simp, grind =]
 theorem AoIState.ofNextSlotAges_sleep (x : AoIState) (success : Bool) :
     x.ofNextSlotAges false false success = x.stepSleep := by
-  ext <;> simp [AoIState.ofNextSlotAges]
+  rcases x with ⟨i, j, hi, hij⟩; ext <;> simp [AoIState.ofNextSlotAges]
 
 @[simp, grind =]
 theorem AoIState.ofNextSlotAges_retransmit_fail (x : AoIState) :
     x.ofNextSlotAges false true false = x.stepSleep := by
-  ext <;> simp [AoIState.ofNextSlotAges]
+  rcases x with ⟨i, j, hi, hij⟩; ext <;> simp [AoIState.ofNextSlotAges]
 
 @[simp, grind =]
 theorem AoIState.ofNextSlotAges_retransmit_succ (x : AoIState) :
     x.ofNextSlotAges false true true = x.stepRetransmitSucc := by
-  ext <;> simp [AoIState.ofNextSlotAges]
+  rcases x with ⟨i, j, hi, hij⟩; ext <;> simp [AoIState.ofNextSlotAges]
 
 @[simp, grind =]
 theorem AoIState.ofNextSlotAges_senseOnly (x : AoIState) (success : Bool) :
     x.ofNextSlotAges true false success = x.stepSenseOnly := by
-  ext <;> simp [AoIState.ofNextSlotAges]
+  rcases x with ⟨i, j, hi, hij⟩; ext <;> simp [AoIState.ofNextSlotAges]
 
 @[simp, grind =]
 theorem AoIState.ofNextSlotAges_senseTransmit_fail (x : AoIState) :
     x.ofNextSlotAges true true false = x.stepSenseOnly := by
-  ext <;> simp [AoIState.ofNextSlotAges]
+  rcases x with ⟨i, j, hi, hij⟩; ext <;> simp [AoIState.ofNextSlotAges]
 
 @[simp, grind =]
 theorem AoIState.ofNextSlotAges_senseTransmit_succ (x : AoIState) :
     x.ofNextSlotAges true true true = AoIState.init := by
-  ext <;> simp [AoIState.ofNextSlotAges]
+  rcases x with ⟨i, j, hi, hij⟩; ext <;> simp [AoIState.ofNextSlotAges]
 
 /-- Receiver AoI grows by at most `1` under any one-slot transition. -/
 theorem AoIState.ofNextSlotAges_aoiR_le (x : AoIState) (sense transmit success : Bool) :
@@ -201,6 +205,7 @@ instance : Fintype StatusUpdateAction where
   complete x := by cases x <;> simp
 
 /-- Sensing indicator `s_k ∈ {false, true}` of an action. -/
+@[expose]
 def StatusUpdateAction.sense : StatusUpdateAction → Bool
   | .sleep => false
   | .retransmit => false
@@ -221,6 +226,7 @@ theorem StatusUpdateAction.sense_senseTransmit :
     StatusUpdateAction.senseTransmit.sense = true := rfl
 
 /-- Transmission indicator `t_k ∈ {false, true}` of an action. -/
+@[expose]
 def StatusUpdateAction.transmit : StatusUpdateAction → Bool
   | .sleep => false
   | .retransmit => true
@@ -244,6 +250,7 @@ theorem StatusUpdateAction.transmit_senseTransmit :
 
 /-- Deterministic tie-breaking priority (`senseTransmit > retransmit > sleep > senseOnly`) used when
 selecting canonical Bellman-optimal actions. -/
+@[expose]
 def StatusUpdateAction.priority : StatusUpdateAction → ℕ
   | .senseOnly => 0
   | .sleep => 1
@@ -276,6 +283,7 @@ instance : Fintype ReducedAction where
   complete x := by cases x <;> simp
 
 /-- Canonical injection from `ReducedAction` into `StatusUpdateAction`. -/
+@[expose]
 def ReducedAction.toAction : ReducedAction → StatusUpdateAction
   | .sleep => .sleep
   | .retransmit => .retransmit
@@ -303,6 +311,7 @@ theorem ReducedAction.toAction_ne_senseOnly (u : ReducedAction) :
   cases u <;> simp
 
 /-- Tie-breaking priority on `ReducedAction` (`senseTransmit > retransmit > sleep`). -/
+@[expose]
 def ReducedAction.priority : ReducedAction → ℕ
   | .sleep => 0
   | .retransmit => 1
@@ -346,6 +355,7 @@ structure StatusUpdateParams where
 
 /-- Two-point probability mass function assigning probability `1 - q` to `x₁` and `q` to `x₂`
 (summing to `1` whether `x₁ = x₂` or `x₁ ≠ x₂`). -/
+@[expose]
 noncomputable def twoPointPMF {α : Type*} (q : ℝ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
     (x₁ x₂ : α) : PMF α :=
   ⟨fun x ↦ Set.indicator {x₁} (fun _ ↦ ENNReal.ofReal (1 - q)) x +
@@ -409,6 +419,7 @@ theorem tsum_twoPointPMF_toReal_mul {α : Type*} (q : ℝ) (hq0 : 0 ≤ q) (hq1 
 
 /-- One-step MDP state transition distribution `p_{x → ·}(u)` for channel error probability
 `p ∈ [0, 1]`. -/
+@[expose]
 noncomputable def transitionPMF (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (x : AoIState) (u : StatusUpdateAction) : PMF AoIState :=
   twoPointPMF p hp0 hp1 (x.ofNextSlotAges u.sense u.transmit true)
@@ -460,7 +471,8 @@ theorem tsum_transitionPMF_toReal_mul (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     ∑' y : AoIState, (transitionPMF p hp0 hp1 x u y).toReal * f y =
       (1 - p) * f (x.ofNextSlotAges u.sense u.transmit true) +
         p * f (x.ofNextSlotAges u.sense u.transmit false) :=
-  tsum_twoPointPMF_toReal_mul p hp0 hp1 _ _ f
+  tsum_twoPointPMF_toReal_mul p hp0 hp1
+    (x.ofNextSlotAges u.sense u.transmit true) (x.ofNextSlotAges u.sense u.transmit false) f
 
 /-- Every state reachable with positive probability in one step from `x` has `aoiR ≤ x.aoiR + 1`. -/
 theorem transitionPMF_support_aoiR_le {p : ℝ} {hp0 : 0 ≤ p} {hp1 : p ≤ 1}
@@ -476,6 +488,7 @@ theorem transitionPMF_support_aoiR_le {p : ℝ} {hp0 : 0 ≤ p} {hp1 : p ≤ 1}
     · simp [h1, h2] at hy
 
 /-- Per-stage energy consumption `s_k E_s + t_k E_t` of an action `u`. -/
+@[expose]
 def stageEnergy (params : StatusUpdateParams) (u : StatusUpdateAction) : ℝ :=
   slotEnergy params.eS params.eT u.sense u.transmit
 
@@ -513,6 +526,7 @@ theorem stageEnergy_le (params : StatusUpdateParams) (u : StatusUpdateAction) :
   cases u <;> simp <;> linarith [params.heS, params.heT]
 
 /-- Per-stage weighted cost `g(x, u) = a_r + ω (s E_s + t E_t)`. -/
+@[expose]
 def stageCost (params : StatusUpdateParams) (x : AoIState) (u : StatusUpdateAction) : ℝ :=
   (x.aoiR : ℝ) + params.ω * stageEnergy params u
 
@@ -526,14 +540,14 @@ theorem stageCost_apply (params : StatusUpdateParams) (x : AoIState) (u : Status
 /-- Per-stage weighted cost is nonnegative for every state and action. -/
 theorem stageCost_nonneg (params : StatusUpdateParams) (x : AoIState) (u : StatusUpdateAction) :
     0 ≤ stageCost params x u := by
-  rw [stageCost_def]
+  rw [stageCost_def params x u]
   exact add_nonneg (Nat.cast_nonneg _)
     (mul_nonneg params.hω.le (stageEnergy_nonneg params u))
 
 /-- Per-stage weighted cost is bounded above by `a_r + ω (E_s + E_t)`. -/
 theorem stageCost_le (params : StatusUpdateParams) (x : AoIState) (u : StatusUpdateAction) :
     stageCost params x u ≤ (x.aoiR : ℝ) + params.ω * (params.eS + params.eT) := by
-  rw [stageCost_def]
+  rw [stageCost_def params x u]
   exact add_le_add le_rfl (mul_le_mul_of_nonneg_left (stageEnergy_le params u) params.hω.le)
 
 /-! ### Policies, Rollouts, Discounted Cost, and Average Cost -/
@@ -553,6 +567,7 @@ abbrev StationaryPolicy := AoIState → PMF StatusUpdateAction
 abbrev DeterministicPolicy := AoIState → StatusUpdateAction
 
 /-- View a deterministic stationary policy as a stationary randomized policy. -/
+@[expose]
 noncomputable def DeterministicPolicy.toStationary (μ : DeterministicPolicy) : StationaryPolicy :=
   fun x ↦ PMF.pure (μ x)
 
@@ -564,6 +579,7 @@ theorem DeterministicPolicy.toStationary_apply (μ : DeterministicPolicy) (x : A
     μ.toStationary x = PMF.pure (μ x) := rfl
 
 /-- View a stationary randomized policy as a Markov policy. -/
+@[expose]
 def StationaryPolicy.toMarkov (μ : StationaryPolicy) : MarkovPolicy :=
   fun _ ↦ μ
 
@@ -575,6 +591,7 @@ theorem StationaryPolicy.toMarkov_apply (μ : StationaryPolicy) (k : ℕ) :
     μ.toMarkov k = μ := rfl
 
 /-- View a deterministic stationary policy as a Markov policy. -/
+@[expose]
 noncomputable def DeterministicPolicy.toMarkov (μ : DeterministicPolicy) : MarkovPolicy :=
   μ.toStationary.toMarkov
 
@@ -586,6 +603,7 @@ theorem DeterministicPolicy.toMarkov_apply (μ : DeterministicPolicy) (k : ℕ) 
     μ.toMarkov k x = PMF.pure (μ x) := rfl
 
 /-- View a Markov policy as a history-dependent policy via `hist.length`. -/
+@[expose]
 def MarkovPolicy.toHistoryPolicy (π : MarkovPolicy) : HistoryPolicy :=
   fun hist x ↦ π hist.length x
 
@@ -598,6 +616,7 @@ theorem MarkovPolicy.toHistoryPolicy_apply (π : MarkovPolicy)
     π.toHistoryPolicy hist x = π hist.length x := rfl
 
 /-- Shift a history-dependent policy after taking action `u₀` in initial state `x₀`. -/
+@[expose]
 def HistoryPolicy.shift (π : HistoryPolicy) (x₀ : AoIState) (u₀ : StatusUpdateAction) :
     HistoryPolicy :=
   fun hist x ↦ π ((x₀, u₀) :: hist) x
@@ -682,6 +701,7 @@ theorem tsum_pmfBind_toReal_mul_of_bdd {α β : Type*} (p : PMF α) (f : α → 
 
 /-- Joint distribution of `(history, state)` at stage `k` under a causal history-dependent policy
 `π` starting from `x₀`. -/
+@[expose]
 noncomputable def historyDistAt (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (π : HistoryPolicy) (x₀ : AoIState) : ℕ → PMF (List (AoIState × StatusUpdateAction) × AoIState)
   | 0 => PMF.pure ([], x₀)
@@ -729,6 +749,7 @@ theorem historyDistAt_support_inv {p : ℝ} {hp0 : 0 ≤ p} {hp1 : p ≤ 1}
       omega
 
 /-- Marginal state distribution at stage `k` under a Markov policy `π` starting from `x₀`. -/
+@[expose]
 noncomputable def stateDistAt (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (π : MarkovPolicy) (x₀ : AoIState) : ℕ → PMF AoIState
   | 0 => PMF.pure x₀
@@ -779,6 +800,7 @@ theorem stateDistAt_support_aoiR_le {p : ℝ} {hp0 : 0 ≤ p} {hp1 : p ≤ 1}
 
 /-- Expected receiver AoI `𝔼[a_{r,k} | x₀, π]` at the beginning of slot `k` under a
 Markov policy. -/
+@[expose]
 noncomputable def stageExpectedAoIR (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (π : MarkovPolicy) (x₀ : AoIState) (k : ℕ) : ℝ :=
   ∑' x : AoIState, (stateDistAt p hp0 hp1 π x₀ k x).toReal * (x.aoiR : ℝ)
@@ -789,6 +811,7 @@ theorem stageExpectedAoIR_def (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
       ∑' x : AoIState, (stateDistAt p hp0 hp1 π x₀ k x).toReal * (x.aoiR : ℝ) := rfl
 
 /-- Expected energy consumption `𝔼[s_k E_s + t_k E_t | x₀, π]` in slot `k` under a Markov policy. -/
+@[expose]
 noncomputable def stageExpectedEnergy (params : StatusUpdateParams)
     (π : MarkovPolicy) (x₀ : AoIState) (k : ℕ) : ℝ :=
   ∑' x : AoIState, (stateDistAt params.p params.hp0.le params.hp1.le π x₀ k x).toReal *
@@ -801,6 +824,7 @@ theorem stageExpectedEnergy_def (params : StatusUpdateParams)
         ∑' u : StatusUpdateAction, (π k x u).toReal * stageEnergy params u := rfl
 
 /-- Expected per-stage weighted cost `𝔼[g(x_k, u_k) | x₀, π]` in slot `k` under a Markov policy. -/
+@[expose]
 noncomputable def stageExpectedCost (params : StatusUpdateParams)
     (π : MarkovPolicy) (x₀ : AoIState) (k : ℕ) : ℝ :=
   ∑' x : AoIState, (stateDistAt params.p params.hp0.le params.hp1.le π x₀ k x).toReal *
@@ -813,6 +837,7 @@ theorem stageExpectedCost_def (params : StatusUpdateParams)
         ∑' u : StatusUpdateAction, (π k x u).toReal * stageCost params x u := rfl
 
 /-- Expected per-stage weighted cost in slot `k` under a general history-dependent policy. -/
+@[expose]
 noncomputable def historyStageExpectedCost (params : StatusUpdateParams)
     (π : HistoryPolicy) (x₀ : AoIState) (k : ℕ) : ℝ :=
   ∑' hx : List (AoIState × StatusUpdateAction) × AoIState,
@@ -994,6 +1019,7 @@ theorem stageExpectedCost_le (params : StatusUpdateParams)
   exact historyStageExpectedCost_le params π.toHistoryPolicy x₀ k
 
 /-- Finite-horizon `K`-stage discounted expected cost `∑_{k=0}^{K-1} α^k 𝔼[g(x_k, u_k) | x₀, π]`. -/
+@[expose]
 noncomputable def finiteHorizonDiscountedCost (params : StatusUpdateParams) (α : ℝ)
     (π : MarkovPolicy) (x₀ : AoIState) (K : ℕ) : ℝ :=
   ∑ k ∈ Finset.range K, α ^ k * stageExpectedCost params π x₀ k
@@ -1014,9 +1040,11 @@ theorem finiteHorizonDiscountedCost_succ (params : StatusUpdateParams) (α : ℝ
     finiteHorizonDiscountedCost params α π x₀ (K + 1) =
       finiteHorizonDiscountedCost params α π x₀ K +
         α ^ K * stageExpectedCost params π x₀ K := by
-  rw [finiteHorizonDiscountedCost_def, Finset.sum_range_succ, ← finiteHorizonDiscountedCost_def]
+  rw [finiteHorizonDiscountedCost_def params α π x₀ (K + 1), Finset.sum_range_succ,
+    ← finiteHorizonDiscountedCost_def]
 
 /-- Infinite-horizon `α`-discounted expected cost `J_{α, π}(x₀)`. -/
+@[expose]
 noncomputable def discountedCost (params : StatusUpdateParams) (α : ℝ)
     (π : MarkovPolicy) (x₀ : AoIState) : ℝ :=
   ∑' k : ℕ, α ^ k * stageExpectedCost params π x₀ k
@@ -1026,6 +1054,7 @@ theorem discountedCost_def (params : StatusUpdateParams) (α : ℝ)
     discountedCost params α π x₀ = ∑' k : ℕ, α ^ k * stageExpectedCost params π x₀ k := rfl
 
 /-- Infinite-horizon `α`-discounted expected cost for a general history-dependent policy. -/
+@[expose]
 noncomputable def historyDiscountedCost (params : StatusUpdateParams) (α : ℝ)
     (π : HistoryPolicy) (x₀ : AoIState) : ℝ :=
   ∑' k : ℕ, α ^ k * historyStageExpectedCost params π x₀ k
@@ -1105,7 +1134,7 @@ theorem tendsto_finiteHorizonDiscountedCost (params : StatusUpdateParams) {α : 
   (summable_discountedCost params hα0 hα1 π x₀).hasSum.tendsto_sum_nat
 
 /-- Uniform finiteness bound on discounted cost over all history-dependent policies
-(`\eqref{eq:finite}`). -/
+(Eq. (11)). -/
 theorem historyDiscountedCost_le (params : StatusUpdateParams) {α : ℝ}
     (hα0 : 0 ≤ α) (hα1 : α < 1) (π : HistoryPolicy) (x₀ : AoIState) :
     historyDiscountedCost params α π x₀ ≤
@@ -1136,16 +1165,19 @@ theorem discountedCost_le (params : StatusUpdateParams) {α : ℝ}
   exact historyDiscountedCost_le params hα0 hα1 π.toHistoryPolicy x₀
 
 /-- Finite-horizon `K`-slot average expected AoIR `(1 / K) ∑_{k=0}^{K-1} 𝔼[a_{r,k} | x₀, π]`. -/
+@[expose]
 noncomputable def finiteHorizonAvgAoIR (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (π : MarkovPolicy) (x₀ : AoIState) (K : ℕ) : ℝ :=
   (∑ k ∈ Finset.range K, stageExpectedAoIR p hp0 hp1 π x₀ k) / K
 
 /-- Finite-horizon `K`-slot average expected energy `(1 / K) ∑_{k=0}^{K-1} 𝔼[s_k E_s + t_k E_t]`. -/
+@[expose]
 noncomputable def finiteHorizonAvgEnergy (params : StatusUpdateParams)
     (π : MarkovPolicy) (x₀ : AoIState) (K : ℕ) : ℝ :=
   (∑ k ∈ Finset.range K, stageExpectedEnergy params π x₀ k) / K
 
 /-- Finite-horizon `K`-slot average expected weighted cost. -/
+@[expose]
 noncomputable def finiteHorizonAvgCost (params : StatusUpdateParams)
     (π : MarkovPolicy) (x₀ : AoIState) (K : ℕ) : ℝ :=
   (∑ k ∈ Finset.range K, stageExpectedCost params π x₀ k) / K
@@ -1162,18 +1194,21 @@ theorem finiteHorizonAvgCost_eq_add (params : StatusUpdateParams)
 
 /-- Predicate asserting that policy `π` starting from `x₀` has infinite-horizon average expected
 slot-start AoIR equal to `d` (so its continuous-time average AoIR `\bar{\Delta}` is `d + 1 / 2`). -/
+@[expose]
 def HasAvgAoIR (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (π : MarkovPolicy) (x₀ : AoIState) (d : ℝ) : Prop :=
   Filter.Tendsto (finiteHorizonAvgAoIR p hp0 hp1 π x₀) Filter.atTop (nhds d)
 
 /-- Predicate asserting that policy `π` starting from `x₀` has infinite-horizon average expected
 energy consumption `\bar{E}` equal to `e`. -/
+@[expose]
 def HasAvgEnergy (params : StatusUpdateParams)
     (π : MarkovPolicy) (x₀ : AoIState) (e : ℝ) : Prop :=
   Filter.Tendsto (finiteHorizonAvgEnergy params π x₀) Filter.atTop (nhds e)
 
 /-- Predicate asserting that policy `π` starting from `x₀` has infinite-horizon average expected
 weighted cost `J_π(x₀)` equal to `c`. -/
+@[expose]
 def HasAvgCost (params : StatusUpdateParams)
     (π : MarkovPolicy) (x₀ : AoIState) (c : ℝ) : Prop :=
   Filter.Tendsto (finiteHorizonAvgCost params π x₀) Filter.atTop (nhds c)
@@ -1201,6 +1236,7 @@ theorem finiteHorizonAvgCost_nonneg (params : StatusUpdateParams)
 
 /-- Extended-real limsup infinite-horizon average cost `J_π(x₀) ∈ [0, ∞]` defined for every
 Markov policy `π` (returning `⊤` for policies whose average cost diverges to `+∞`). -/
+@[expose]
 noncomputable def avgCostLimsup (params : StatusUpdateParams)
     (π : MarkovPolicy) (x₀ : AoIState) : ℝ≥0∞ :=
   Filter.limsup (fun K ↦ ENNReal.ofReal (finiteHorizonAvgCost params π x₀ K)) Filter.atTop
@@ -1213,7 +1249,7 @@ theorem avgCostLimsup_eq_ofReal_of_hasAvgCost (params : StatusUpdateParams)
   (ENNReal.continuous_ofReal.tendsto c |>.comp hc).limsup_eq
 
 /-- Multi-threshold stationary policy parameterized by `θ_r`, `θ_t`, and per-age thresholds
-`θ(1) ≤ ⋯ ≤ θ(θ_r - 1) ≤ θ_t ≤ θ_r` (`\eqref{eq:mu}`). -/
+`θ(1) ≤ ⋯ ≤ θ(θ_r - 1) ≤ θ_t ≤ θ_r` (Eq. (38)). -/
 @[ext]
 structure ThresholdPolicy where
   /-- Transmitter AoI threshold `θ_t ≥ 1`. -/
@@ -1240,7 +1276,7 @@ def ThresholdPolicy.reducedActionAt (tp : ThresholdPolicy) (i j : ℕ) : Reduced
   else
     if i < tp.θT then .retransmit else .senseTransmit
 
-/-- Stationary deterministic policy induced by a `ThresholdPolicy` (`\eqref{eq:mu}`). -/
+/-- Stationary deterministic policy induced by a `ThresholdPolicy` (Eq. (38)). -/
 def ThresholdPolicy.toPolicy (tp : ThresholdPolicy) : DeterministicPolicy :=
   fun x ↦ (tp.reducedActionAt x.aoiT x.aoiR).toAction
 
@@ -1269,8 +1305,9 @@ theorem ThresholdPolicy.toPolicy_senseTransmit_of_ge (tp : ThresholdPolicy) {x :
   simp [ThresholdPolicy.toPolicy, ThresholdPolicy.reducedActionAt, not_lt.mpr hj, not_lt.mpr hi]
 
 /-- Two-thresholds stationary policy obtained by setting `θ(1) = ⋯ = θ(θ_r - 1) = 1`
-(`\eqref{eq:mutwo}`): sleep if `AoIR < θ_r`, retransmit if `AoIT < θ_t` and `AoIR ≥ θ_r`, and
+(Eq. (41)): sleep if `AoIR < θ_r`, retransmit if `AoIT < θ_t` and `AoIR ≥ θ_r`, and
 sense-and-transmit if `AoIT ≥ θ_t` and `AoIR ≥ θ_r`. -/
+@[expose]
 def twoThresholdPolicy (θT θR : ℕ) (hT : 1 ≤ θT) (hTR : θT ≤ θR) : ThresholdPolicy where
   θT := θT
   θR := θR

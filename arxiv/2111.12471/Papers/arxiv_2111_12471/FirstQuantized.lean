@@ -547,11 +547,11 @@ first-order Suzuki–Trotter block factors with only ONE uncontrolled `Q†` and
 -/
 theorem st1_ctrl_cqft_cancellation {ι : Type*} [Fintype ι] [DecidableEq ι]
     (Q Ukin Upot : Matrix ι ι ℂ) :
-    let Urte := Q * Ukin * Qᴴ * Upot
+    (let Urte := Q * Ukin * Qᴴ * Upot
     ctrlUnitary Urte Urteᴴ =
       ctrlUnitary 1 Upotᴴ * (Q ⊗ₖ (1 : Matrix Bool Bool ℂ)) *
         ctrlUnitary Ukin Ukinᴴ * (Qᴴ ⊗ₖ (1 : Matrix Bool Bool ℂ)) *
-        ctrlUnitary Upot 1 := by
+        ctrlUnitary Upot 1) := by
   intro Urte
   have hQ_eq : ∀ A : Matrix ι ι ℂ, A ⊗ₖ (1 : Matrix Bool Bool ℂ) = ctrlUnitary A A := fun A ↦ by
     rw [ctrlUnitary_eq, ← kronecker_add, projZero_add_projOne]
@@ -1313,12 +1313,12 @@ remains in the odd-parity subspace under BOTH exact imaginary-time evolution `M 
 AND the first-order Suzuki–Trotter real-time evolution `exp(-i T̂ Δt) exp(-i V(x̂) Δt)`. -/
 theorem parabolic_preserves_oddParity {n : ℕ} (hn : 1 ≤ n) {L : ℝ} (hL : L ≠ 0) (m ω m₀ Δτ Δt : ℝ)
     {ψ : ZMod (2 ^ n) → ℂ} (hodd : discreteReflection n *ᵥ ψ = -ψ) :
-    let H := kineticOp n L m + potentialOp n L (parabolicPotential L m ω)
+    (let H := kineticOp n L m + potentialOp n L (parabolicPotential L m ω)
     let Ust :=
       NormedSpace.exp (-(Complex.I • (Δt • kineticOp n L m))) *
       NormedSpace.exp (-(Complex.I • (Δt • potentialOp n L (parabolicPotential L m ω))))
     discreteReflection n *ᵥ (iteOp H m₀ Δτ *ᵥ ψ) = -(iteOp H m₀ Δτ *ᵥ ψ) ∧
-    discreteReflection n *ᵥ (Ust *ᵥ ψ) = -(Ust *ᵥ ψ) := by
+    discreteReflection n *ᵥ (Ust *ᵥ ψ) = -(Ust *ᵥ ψ)) := by
   intro H Ust
   have hP_T : Commute (discreteReflection n) (kineticOp n L m) :=
     discreteReflection_commute_kineticOp hn hL m

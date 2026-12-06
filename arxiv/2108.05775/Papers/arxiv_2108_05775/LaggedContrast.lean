@@ -102,7 +102,7 @@ Corresponds to `Manuscript.tex` (lines 300–442):
    whenever $\Delta > 0$, $\Delta \neq 1$, and $C A_\theta \Gamma_\sigma \neq 0$.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Matrix
 open scoped BigOperators RealInnerProductSpace
@@ -189,7 +189,7 @@ section AssumptionH1
 /-- Lagged $(d_o \times d_U)$ observability-diffusion matrix
 $C (\prod_{l=1}^{m_B} \mathbf{A}_{\theta, i+l}) \Gamma_{\sigma, i}$ at step `i` and lag
 `mB`. -/
-def laggedObsDiffMat {ι κ ο : Type*} [Fintype ι] [DecidableEq ι]
+@[expose] def laggedObsDiffMat {ι κ ο : Type*} [Fintype ι] [DecidableEq ι]
     (C : Matrix ο ι ℝ) (A_disc : ℕ → Matrix ι ι ℝ) (Γ_i : Matrix ι κ ℝ) (i mB : ℕ) :
     Matrix ο κ ℝ :=
   C * seqLeftProd A_disc (i + 1) mB * Γ_i
@@ -225,7 +225,7 @@ theorem laggedObsDiffMat_eq_seqLeftProdIcc {ι κ ο : Type*} [Fintype ι] [Deci
 
 /-- Stepwise Assumption (H1) at step `i` and lag `mB`: full row rank (surjectivity onto the
 observation space `EuclideanSpace ℝ ο`) of `laggedObsDiffMat C A_disc Γ_i i mB`. -/
-def SatisfiesAssumptionH1Step {ι κ ο : Type*} [Fintype ι] [DecidableEq ι]
+@[expose] def SatisfiesAssumptionH1Step {ι κ ο : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype κ] [DecidableEq κ]
     (C : Matrix ο ι ℝ) (A_disc : ℕ → Matrix ι ι ℝ) (Γ_i : Matrix ι κ ℝ) (i mB : ℕ) : Prop :=
   Function.Surjective (laggedObsDiffMat C A_disc Γ_i i mB).toEuclideanLin
@@ -278,7 +278,7 @@ theorem SatisfiesAssumptionH1Step.card_le {ι κ ο : Type*}
 
 /-- Uniform horizon-wide Assumption (H1) over all steps `1 ≤ i ≤ n - mB` and all discrete state
 trajectories `z : ℕ → EuclideanSpace ℝ ι`. -/
-def SatisfiesAssumptionH1OnHorizon {ι κ ο : Type*} [Fintype ι] [DecidableEq ι]
+@[expose] def SatisfiesAssumptionH1OnHorizon {ι κ ο : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype κ] [DecidableEq κ]
     (Δ : ℝ) (C : Matrix ο ι ℝ) (A : EuclideanSpace ℝ ι → ℝ → Matrix ι ι ℝ)
     (Γ : EuclideanSpace ℝ ι → ℝ → Matrix ι κ ℝ) (t : ℕ → ℝ) (n mB : ℕ) : Prop :=
@@ -357,7 +357,8 @@ theorem satisfiesAssumptionH1Step_one_iff_of_mul_eq_zero {ι κ ο : Type*}
 
 /-- Canonical smooth-block observation matrix $C = (I_{d_V}, 0_{d_V, d_U})$ projecting
 $Z = (V, U) \in \mathbb{R}^{d_V + d_U}$ onto $Y = V \in \mathbb{R}^{d_V}$. -/
-def smoothObsMat {dV dU : ℕ} : Matrix (Fin dV) (Fin dV ⊕ Fin dU) ℝ := Matrix.fromCols 1 0
+@[expose] def smoothObsMat {dV dU : ℕ} : Matrix (Fin dV) (Fin dV ⊕ Fin dU) ℝ :=
+  Matrix.fromCols 1 0
 
 /-- Definitional formula for `smoothObsMat`. -/
 theorem smoothObsMat_def {dV dU : ℕ} :
@@ -445,7 +446,7 @@ section LaggedQuantitiesAndCovariance
 /-- Lagged drift contribution
 $F_{i+r:i+m_B} = \Delta C (\prod_{l=r+1}^{m_B} \mathbf{A}_{\theta, i+l}) r_\theta(t_{i+r})$
 in `EuclideanSpace ℝ ο`. -/
-noncomputable def laggedDriftTerm {ι ο : Type*} [Fintype ι] [DecidableEq ι]
+@[expose] noncomputable def laggedDriftTerm {ι ο : Type*} [Fintype ι] [DecidableEq ι]
     (Δ : ℝ) (C : Matrix ο ι ℝ) (A_disc : ℕ → Matrix ι ι ℝ)
     (r_vec : ℕ → EuclideanSpace ℝ ι) (i mB r : ℕ) : EuclideanSpace ℝ ο :=
   Δ • (C * seqLeftProd A_disc (i + r + 1) (mB - r)).toEuclideanLin (r_vec (i + r))
@@ -475,7 +476,7 @@ theorem laggedDriftTerm_self {ι ο : Type*} [Fintype ι] [DecidableEq ι]
 /-- Lagged $(d_o \times d_U)$ noise gain matrix
 $G_{i+r:i+m_B} = \sqrt{\Delta} C \left(\prod_{l=r+1}^{m_B} \mathbf{A}_{\theta, i+l}\right)
 \Gamma_{\sigma, i+r}$. -/
-noncomputable def laggedNoiseGain {ι κ ο : Type*} [Fintype ι] [DecidableEq ι]
+@[expose] noncomputable def laggedNoiseGain {ι κ ο : Type*} [Fintype ι] [DecidableEq ι]
     (Δ : ℝ) (C : Matrix ο ι ℝ) (A_disc : ℕ → Matrix ι ι ℝ)
     (Γ_mat : ℕ → Matrix ι κ ℝ) (i mB r : ℕ) : Matrix ο κ ℝ :=
   Real.sqrt Δ • (C * seqLeftProd A_disc (i + r + 1) (mB - r) * Γ_mat (i + r))
@@ -514,7 +515,7 @@ theorem laggedNoiseGain_eq_seqLeftProdIcc {ι κ ο : Type*} [Fintype ι] [Decid
 /-- Lagged observation innovation vector
 $X_{i:i+m_B+1} = Y_{i+m_B+1} - C \left(\prod_{r=0}^{m_B} \mathbf{A}_{\theta, i+r}\right) \tilde Z_i
 - \sum_{r=0}^{m_B} F_{i+r:i+m_B}$ in `EuclideanSpace ℝ ο`. -/
-noncomputable def laggedInnovation {ι ο : Type*} [Fintype ι] [DecidableEq ι]
+@[expose] noncomputable def laggedInnovation {ι ο : Type*} [Fintype ι] [DecidableEq ι]
     (Δ : ℝ) (C : Matrix ο ι ℝ) (A_disc : ℕ → Matrix ι ι ℝ)
     (r_vec : ℕ → EuclideanSpace ℝ ι) (Y : ℕ → EuclideanSpace ℝ ο)
     (Z : ℕ → EuclideanSpace ℝ ι) (i mB : ℕ) : EuclideanSpace ℝ ο :=
@@ -532,7 +533,7 @@ theorem laggedInnovation_def {ι ο : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Lagged $(d_o \times d_o)$ innovation covariance matrix
 $\Sigma_{i:i+m_B} = \sum_{r=0}^{m_B} G_{i+r:i+m_B} G_{i+r:i+m_B}^\top$. -/
-noncomputable def laggedCovMat {ι κ ο : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
+@[expose] noncomputable def laggedCovMat {ι κ ο : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
     (Δ : ℝ) (C : Matrix ο ι ℝ) (A_disc : ℕ → Matrix ι ι ℝ)
     (Γ_mat : ℕ → Matrix ι κ ℝ) (i mB : ℕ) : Matrix ο ο ℝ :=
   ∑ r ∈ Finset.range (mB + 1),
@@ -843,7 +844,7 @@ section GaussianLawAndContrast
 
 /-- Single-step quadratic-plus-log-determinant Gaussian contrast term
 $X^\top \Sigma^{-1} X + \log |\Sigma|$. -/
-noncomputable def laggedContrastStep {ο : Type*} [Fintype ο] [DecidableEq ο]
+@[expose] noncomputable def laggedContrastStep {ο : Type*} [Fintype ο] [DecidableEq ο]
     (X : EuclideanSpace ℝ ο) (covMat : Matrix ο ο ℝ) : ℝ :=
   X.ofLp ⬝ᵥ (covMat⁻¹ *ᵥ X.ofLp) + Real.log covMat.det
 
@@ -855,7 +856,7 @@ theorem laggedContrastStep_def {ο : Type*} [Fintype ο] [DecidableEq ο]
 /-- Horizon-summed lagged Gaussian contrast
 $H^{m_B}(\psi \mid Y, Z) = \sum_{i=1}^{n - m_B - 1} \left(X_{i:i+m_B+1}^\top
 \Sigma_{i:i+m_B}^{-1} X_{i:i+m_B+1} + \log |\Sigma_{i:i+m_B}|\right)$. -/
-noncomputable def laggedContrast {ι κ ο : Type*} [Fintype ι] [DecidableEq ι]
+@[expose] noncomputable def laggedContrast {ι κ ο : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype κ] [Fintype ο] [DecidableEq ο]
     (Δ : ℝ) (C : Matrix ο ι ℝ) (A_disc : ℕ → Matrix ι ι ℝ)
     (r_vec : ℕ → EuclideanSpace ℝ ι) (Γ_mat : ℕ → Matrix ι κ ℝ)
@@ -1389,7 +1390,7 @@ theorem hasLaw_laggedInnovation_one {Ω ι κ ο : Type*} [MeasurableSpace Ω] {
 $\Delta C A_{\mathrm{next}} \Gamma_{\mathrm{curr}} \Gamma_{\mathrm{curr}}^\top A_{\mathrm{next}}
 C^\top$ from the source text, omitting the transpose on the second $A_{\mathrm{next}}$ and using
 prefactor $\Delta$ rather than $\Delta^3$. -/
-def paperDisplayedOneStepCov {ι κ ο : Type*} [Fintype ι] [Fintype κ]
+@[expose] def paperDisplayedOneStepCov {ι κ ο : Type*} [Fintype ι] [Fintype κ]
     (Δ : ℝ) (C : Matrix ο ι ℝ) (A_next : Matrix ι ι ℝ) (Γ_curr : Matrix ι κ ℝ) : Matrix ο ο ℝ :=
   Δ • (C * A_next * Γ_curr * Γ_currᵀ * A_next * Cᵀ)
 

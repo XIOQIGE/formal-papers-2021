@@ -21,6 +21,16 @@ Source: Maria-Florina Balcan, Siddharth Prasad, Tuomas Sandholm, and Ellen Viter
   - `Papers.arxiv_2111_11207.jeroslow_theorem41_counterexample` and `Papers.arxiv_2111_11207.jeroslow_singleVar_nodeCount_eq` in `Papers/arxiv_2111_11207/JeroslowBranching.lean` prove the exact node-count formula $2\binom{2k + 2}{k + 1} - 1$ and refute the literal equality $2^{(n - 1) / 2}$ (including concrete disproofs $3 \ne 1$ at $n = 1$ and $11 \ne 2$ at $n = 3$).
   - `Papers.arxiv_2111_11207.jeroslow_theorem41_repaired` (`Papers/arxiv_2111_11207/JeroslowBranching.lean`) and `Papers.arxiv_2111_11207.jeroslow_multivarEngine_three_nodes` (`Papers/arxiv_2111_11207/BranchCut.lean`) establish the sharp amended statement for all odd $n$: Jeroslow's binary IP is integer-infeasible, every valid single-variable branch-and-bound tree explores strictly more than $2^{(n - 1) / 2}$ nodes (at least $2^{(n + 1) / 2} - 1$), and branching on the full variable set at the root produces two LP-infeasible child subproblems and a terminated search tree of exact size $3$ under `runTreeSearch`.
 
+### 2. Section 4.2 continuum CG cut waves (`arxiv.tex`, lines 225–226, `arXiv:2111.11207v1`)
+
+- **Source prose**: Section 4.2 states that when `w` rounds of arbitrary continuum Chvátal–Gomory cuts are applied at each node of a branch-and-cut tree of depth $\Delta = O(n)$ starting from an integer program with $m$ constraints, $\|A\|_{1, 1} \le \alpha$, and $\|b\|_1 \le \beta$, the pseudo-dimension is $O(n^2 w^3 m \log(\alpha + \beta + n))$.
+- **Norm growth under inherited cuts**: When each node inherits the cuts generated at ancestor nodes (`inheritedArbCGCutEngine`), each $w$-round CG cut wave can multiply $\|A\|_{1, 1}$ and $\|b\|_1$ by $2^w$, yielding $2^{w\Delta}$ norm growth across depth $\Delta$ rather than preserving root bounds $(\alpha, \beta)$ down the tree. Theorem `Papers.arxiv_2111_11207.exists_inherited_cgWave_norm_growth` (`CuttingPlanes.lean`) constructs an explicit 1-constraint root IP $q_0 : \alpha x_0 \le 0$ ($\alpha \ge 2$) and valid $w$-round CG cut waves with $x_0 \le 0$ branching achieving $\|A_{q_\Delta}\|_{1, 1} \ge 2^{w\Delta}(\alpha - 1) + 1 > \alpha$ for all $w \ge 1, \Delta \ge 1$.
+- **Lean formalizations**: We provide all four complementary models across `CuttingPlanes.lean`, `BranchCutBounds.lean`, and `InheritedCGCutBounds.lean`:
+  1. `boundedArbCGCutEngine` (`hasPseudoDimLe_boundedArbCGCutEngine`): inherited cuts under an explicit per-node `(K, α, β)` domain cap, giving $O(n^2 w^3 m \log(\alpha + \beta + n))$;
+  2. `hasPseudoDimLe_arbCGCutEngine_rootDomain_depth_one`: uncapped inherited cuts on root-bounded IPs `BoundedBCNode n m α β` at depth $\Delta = 1$;
+  3. `rootBranchedArbCGCutEngine` (`hasPseudoDimLe_rootBranchedArbCGCutEngine`): uncapped root-bounded IPs with *local-only* cuts (evaluating `fathomFn` and `branchVar` on `u.curr.addConstraints wave`, then forming child nodes `u.curr.addConstraint` without inheriting `wave`), recovering $O(n^2 w^3 m \log(\alpha + \beta + n))$;
+  4. `inheritedArbCGCutEngine` (`hasPseudoDimLe_inheritedArbCGCutEngine`): uncapped root-bounded IPs with *inherited* cuts (`u.curr.addConstraints wave` passed to children), establishing the sharp unconditional bound $O(n^3 w^4 m + n^2 w^3 m \log(\alpha + \beta + n))$.
+
 ## Source & Attribution
 
 - **Title**: *Improved Sample Complexity Bounds for Branch-and-Cut*
@@ -47,8 +57,9 @@ hypotheses:
   Theorem 3.4 (`pseudoDim_treeCostClass_le`), Theorem 3.5
   (`pseudoDim_multiTreeCostClass_le_const_d`), Theorem B.2
   (`pseudoDim_multiTreeCostClass_le_linear_d`), and distribution-free uniform sample complexity
-  guarantees (`IsUniformSampleComplexity`, `isUniformSampleComplexity_treeCostClass`,
-  `isUniformSampleComplexity_multiTreeCostClass`).
+  guarantees (`IsUniformSampleComplexity`, `uniformSampleBound`,
+  `measureReal_empiricalSupDiscrepancy_chaining_rate_le`, `isUniformSampleComplexity_treeCostClass`,
+  `isUniformSampleComplexity_multiTreeCostClass`) matching the $O((H^2 / \varepsilon^2)(\mathrm{Pdim}(\mathcal{F}) + \log(1 / \delta)))$ Anthony–Bartlett rate via empirical-$L^2$ Dudley chaining without extra logarithmic factors.
 - **Branch-and-cut for integer programming (Section 4)**:
   Integer-programming polyhedral node geometry and LP-relaxation fathoming (`BCNode`,
   `bcLPRelaxationFathom`, `bcPostCutFathom`), multivariable branching and Jeroslow's odd-$n$
@@ -57,7 +68,8 @@ hypotheses:
   mixed-integer (GMI) simplex-tableau disjunctions (`disjunctionBranchEngine`, `gmiBranchEngine`),
   Chvátal–Gomory cutting-plane waves from simplex tableaux and from continuum multipliers via
   hyperplane arrangement faces (`tableauCGCutEngine`, `cgCutArrangement`, `realizableCGWaves`,
-  `arbCGCutEngine`, `boundedArbCGCutEngine`, `rootBranchedArbCGCutEngine`), and Theorem 4.2 on
+  `arbCGCutEngine`, `boundedArbCGCutEngine`, `rootBranchedArbCGCutEngine`,
+  `inheritedArbCGCutEngine`, `exists_inherited_cgWave_norm_growth`), and Theorem 4.2 on
   simultaneous node-selection, branching, and cutting-plane tuning (`bcMultiEngine`,
   `bcWaveDisjunctionMultiEngine`, `pseudoDim_bcMultiEngine_le`,
   `isUniformSampleComplexity_bcMultiEngine`).
@@ -72,11 +84,11 @@ hypotheses:
   theorems.
 
 Shared reusable results on one-dimensional convex partition refinement, affine argmax fibers,
-piecewise-constant function classes on Euclidean boxes, dual boundary VC dimension, and finite
-sample uniform deviation rates are formalized in
+piecewise-constant function classes on Euclidean boxes, dual boundary VC dimension, empirical-$L^p$
+covering, Rademacher generalization, and Dudley chaining are formalized in
 `PaperLib.Probability.EmpiricalProcess.ConvexPartition` and
 `PaperLib.Probability.EmpiricalProcess.PiecewisePseudoDim`, building on
-`PaperLib.Probability.EmpiricalProcess.{PseudoDimension,Generalization}`,
+`PaperLib.Probability.EmpiricalProcess.{PseudoDimension,Generalization,EmpiricalLpCovering,RademacherGeneralization}`,
 `PaperLib.Optimization.IntegerProgramming.{Basic,ChvatalGomory,BranchCut}`, and
 `PaperLib.Geometry.HyperplaneArrangement.{Face,Regions}`.
 
@@ -87,10 +99,12 @@ sample uniform deviation rates are formalized in
 | Sec. 2.1, Alg. 1, Def. 2.1; App. B, Alg. 2 | `Papers/arxiv_2111_11207/TreeSearch.lean` | `TreePath`, `PartialTree`, `TreeSearchEngine`, `MultiActionSearchEngine`, `IsPathWiseLeafFn`, `IsPathWiseActionFn`, `IsPathWiseEngine`, `runTreeSearch`, `runMultiTreeSearch` |
 | Sec. 3, Lemmas 3.1 & 3.2; App. A; App. B, Lemma B.1 | `Papers/arxiv_2111_11207/TreePartition.lean` | `pathSubtree_eq_suppressFathom`, `exists_suppressFathom_interval_partition`, `exists_suppressMultiFathom_box_partition` |
 | Sec. 3, Lemma 3.3; App. B | `Papers/arxiv_2111_11207/FullTreePartition.lean` | `exists_singleAction_rect_partition`, `exists_multiAction_box_partition`, `exists_multiInstance_multiAction_partition` |
-| Sec. 2.2; Sec. 3, Thms. 3.4 & 3.5; App. B, Thm. B.2 | `Papers/arxiv_2111_11207/SampleComplexityBounds.lean` | `treeCostClass`, `multiTreeCostClass`, `IsUniformSampleComplexity`, `sampleComplexity`, `pseudoDim_treeCostClass_le`, `pseudoDim_multiTreeCostClass_le_const_d`, `pseudoDim_multiTreeCostClass_le_linear_d` |
+| Sec. 2.2 & Sec. 3 chaining generalization | `Papers/arxiv_2111_11207/ChainingBounds.lean` | `measurable_empiricalSupDiscrepancy_of_pointwiseDense`, `measureReal_empiricalSupDiscrepancy_chaining_rate_le`, `measureReal_empiricalSupDiscrepancy_le_chaining_rate_ge` |
+| Sec. 2.2; Sec. 3, Thms. 3.4 & 3.5; App. B, Thm. B.2 | `Papers/arxiv_2111_11207/SampleComplexityBounds.lean` | `treeCostClass`, `multiTreeCostClass`, `IsUniformSampleComplexity`, `sampleComplexity`, `uniformSampleBound`, `pseudoDim_treeCostClass_le`, `pseudoDim_multiTreeCostClass_le_const_d`, `pseudoDim_multiTreeCostClass_le_linear_d` |
 | Sec. 4.1.1, Thm. 4.1 | `Papers/arxiv_2111_11207/JeroslowBranching.lean` | `jeroslow_theorem41_counterexample`, `jeroslow_singleVar_nodeCount_eq`, `jeroslow_theorem41_repaired` |
 | Sec. 2.1; Sec. 4.2.1 | `Papers/arxiv_2111_11207/MultipleKnapsack.lean` | `MultipleKnapsack`, `contiguousCover_isMinimalCover`, `extendedCoverCut_valid`, `extendedCoverCut_dominates_coverCut`, `cutEfficacy`, `cutParallelism`, `cutDirectedCutoff`, `cutSearchTree_stepFunction_on_unitInterval` |
 | Sec. 4.0, Sec. 4.1.1, Sec. 4.1.2 | `Papers/arxiv_2111_11207/BranchCut.lean` | `IPConstraint`, `BCNode`, `bcLPRelaxationFathom`, `multivarBranchEngine`, `jeroslow_multivarEngine_three_nodes`, `IPDisjunction`, `disjunctionBranchEngine`, `gmiSplitDisjunction`, `gmiBranchEngine` |
-| Sec. 4.2, Sec. 4.3 | `Papers/arxiv_2111_11207/CuttingPlanes.lean` | `cgRoundCut`, `tableauCGWaves`, `tableauCGCutEngine`, `cgCutArrangement`, `realizableCGWaves`, `card_realizableCGWaves_le`, `arbCGCutEngine`, `bcMultiEngine`, `bcWaveDisjunctionMultiEngine` |
+| Sec. 4.2, Sec. 4.3 | `Papers/arxiv_2111_11207/CuttingPlanes.lean` | `cgRoundCut`, `tableauCGWaves`, `tableauCGCutEngine`, `cgCutArrangement`, `realizableCGWaves`, `card_realizableCGWaves_le`, `arbCGCutEngine`, `inheritedArbCGCutEngine`, `exists_inherited_cgWave_norm_growth`, `bcMultiEngine`, `bcWaveDisjunctionMultiEngine` |
 | Sec. 4.1.1, Sec. 4.1.2, Sec. 4.2 | `Papers/arxiv_2111_11207/BranchCutBounds.lean` | `pseudoDim_multivarBranchEngine_le`, `pseudoDim_disjunctionBranchEngine_le`, `pseudoDim_gmiBranchEngine_le`, `pseudoDim_tableauCGCutEngine_le`, `pseudoDim_boundedArbCGCutEngine_le`, `pseudoDim_rootBranchedArbCGCutEngine_le` |
+| Sec. 4.2 (inherited CG cuts) | `Papers/arxiv_2111_11207/InheritedCGCutBounds.lean` | `hasPseudoDimLe_inheritedArbCGCutEngine`, `pseudoDim_inheritedArbCGCutEngine_le`, `isUniformSampleComplexity_inheritedArbCGCutEngine` |
 | Sec. 4.3, Thm. 4.2 | `Papers/arxiv_2111_11207/SimultaneousBounds.lean` | `pseudoDim_bcMultiEngine_le`, `pseudoDim_bcWaveDisjunctionMultiEngine_le`, `isUniformSampleComplexity_bcMultiEngine`, `bcPostCutFathom`, `exists_nontrivial_branchAndCutBounds_witness` |

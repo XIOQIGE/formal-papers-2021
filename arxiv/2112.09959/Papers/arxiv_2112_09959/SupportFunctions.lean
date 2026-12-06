@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viet Anh Nguyen, Soroosh Shafiee, Damir
-   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v1),
+   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v3),
    https://arxiv.org/abs/2112.09959. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 
 Formalization of Lemma 3 (`lemma:extremal:support:V`) and Proposition 14 (`proposition:support:V`)
 from Appendix A.1 of Nguyen, Shafiee, Filipović, and Kuhn, *"Mean-Covariance Robust Risk
-Measurement"* (`arXiv:2112.09959v1`), proved under standard Lean axioms.
+Measurement"* (`arXiv:2112.09959v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -36,9 +36,9 @@ Measurement"* (`arXiv:2112.09959v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `lemma:extremal:support:V` (Lemma 3, `arxiv.tex:1234`): `existsUnique_foc_supportFunV`,
+- `lemma:extremal:support:V` (Lemma 3, `arxiv.tex:1529–1597`): `existsUnique_foc_supportFunV`,
   `existsUnique_maximizer_supportFunV`.
-- `proposition:support:V` (Proposition 14, `arxiv.tex:1176`): `supportFunV_eq_sInf`,
+- `proposition:support:V` (Proposition 14, `arxiv.tex:1463–1528`): `supportFunV_eq_sInf`,
   `supportFunV_eq_sInf_nonneg`.
 
 ## Formalization Notes
@@ -46,7 +46,7 @@ Measurement"* (`arXiv:2112.09959v1`), proved under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

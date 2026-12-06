@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viet Anh Nguyen, Soroosh Shafiee, Damir
-   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v1),
+   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v3),
    https://arxiv.org/abs/2112.09959. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,8 +20,8 @@ import Mathlib.Data.Matrix.Basis
 # Worst-Case Expectations over Gelbrich Ambiguity Sets (Theorem 6)
 
 Formalization of Section 5.1 and Appendix D Theorem 6 (`theorem:WC-exp`,
-`arxiv.tex:752–769, 1732–1745`) of Nguyen, Shafiee, Filipović, and Kuhn,
-*"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.09959v1`), proved under standard Lean
+`arxiv.tex:864–881, 2041–2083`) of Nguyen, Shafiee, Filipović, and Kuhn,
+*"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.09959v3`), proved under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -32,7 +32,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- `theorem:WC-exp` (`arxiv.tex:755–769, 1732–1745`): `worstCaseExpectation_gelbrich_eq_sInf_sdp`.
+- `theorem:WC-exp` (`arxiv.tex:867–881, 2041–2083`): `worstCaseExpectation_gelbrich_eq_sInf_sdp`.
 
 ## Formalization Notes
 
@@ -543,7 +543,7 @@ private lemma prod3_strongDual_repr
 for every measurable loss function `ℓ : ℝ^n → ℝ` that is integrable over `G_ρ(μHat, SHat)` and
 admits at least one quadratic upper majorant `(y₀, y, Y) ∈ ellUpperDualSet ℓ`,
 the worst-case expectation `sup_{Q ∈ G_ρ} E_Q[ℓ(ξ)]` equals the dual SDP value
-(`arxiv.tex:755–769`). -/
+(`arxiv.tex:867–881`). -/
 theorem worstCaseExpectation_gelbrich_eq_sInf_sdp
     {ρ : ℝ} (hρ : 0 < ρ) (μHat : EuclideanSpace ℝ (Fin n))
     {SHat : Matrix (Fin n) (Fin n) ℝ} (hSHat : SHat.PosSemidef)

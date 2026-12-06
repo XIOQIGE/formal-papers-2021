@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 /-!
 # First-Order and Leap-Frog Magnetic Boris-Type Solvers
 
-Formalizes Section 3 (`\label{first}`, Eqs. (3.1)–(3.24)) of Chin and Cator (`arXiv:2109.01901v1`)
+Formalizes Section 3 (Eqs. (3.1)–(3.24)) of Chin and Cator (`arXiv:2109.01901v1`)
 under standard Lean axioms:
 - Effective rotation angles $\theta_B(\theta) = 2\arctan(\theta/2)$ (`borisAngle`, Eq. (3.11))
   and $\theta_C(\theta) = 2\arcsin(\theta/2)$ (`asinAngle`, Eq. (3.17)), exact half-angle and
@@ -56,8 +56,7 @@ under standard Lean axioms:
 - `stepC1B_const_gyrocircle`, `stepC1A_const_gyrocircle`, `stepCLF_const_gyrocircle`
 
 ## Source correspondence
-- `ManyborRevisedFinal.tex`, Section 3 (`\label{first}`, Eqs.
-  `\label{m1a}`--`\label{crot}`).
+- `ManyborRevisedFinal.tex`, Section 3, Eqs. (3.1)–(3.24).
 
 ## Formalization Notes
 - None in this module.
@@ -76,10 +75,12 @@ section EffectiveAngles
 
 /-- Boris effective rotation angle $\theta_B(\theta) = 2\arctan(\theta/2)$ satisfying
 $\tan(\theta_B/2) = \theta/2$ (Eq. (3.11)). -/
+@[nolint defsWithUnderscore]
 noncomputable def borisAngle (θ : ℝ) : ℝ := 2 * Real.arctan (θ / 2)
 
 /-- Arcsine effective rotation angle $\theta_C(\theta) = 2\arcsin(\theta/2)$ satisfying
 $\sin(\theta_C/2) = \theta/2$ on $|\theta| \le 2$ (Eq. (3.17)). -/
+@[nolint defsWithUnderscore]
 noncomputable def asinAngle (θ : ℝ) : ℝ := 2 * Real.arcsin (θ / 2)
 
 theorem borisAngle_def : borisAngle = fun θ ↦ 2 * Real.arctan (θ / 2) := by
@@ -349,28 +350,33 @@ end EffectiveAngles
 section Integrators
 
 /-- Phase space $\mathbb{R}^3 \times \mathbb{R}^3$ of positions and velocities. -/
+@[nolint defsWithUnderscore]
 abbrev PhaseSpace := EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)
 
 /-- Generalized velocity-first magnetic integrator $\mathcal{T}_{1A}^\phi =
 \exp(\Delta t T)\exp(\Delta t V_B^\phi)$ (Eqs. (3.1)–(3.2)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepMag1A (ϕ : ℝ → ℝ) (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) (dt : ℝ) :
     PhaseSpace → PhaseSpace :=
   flowT dt ∘ flowVB ω bHat ϕ dt
 
 /-- First-order exact-angle velocity-first magnetic integrator M1A (Eq. (3.2)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepM1A :
     (EuclideanSpace ℝ (Fin 3) → ℝ) → (EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) →
       ℝ → PhaseSpace → PhaseSpace :=
   stepMag1A id
 
 /-- First-order Boris-angle velocity-first magnetic integrator B1A (Eqs. (3.11)–(3.15)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepB1A :
     (EuclideanSpace ℝ (Fin 3) → ℝ) → (EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) →
       ℝ → PhaseSpace → PhaseSpace :=
   stepMag1A borisAngle
 
 /-- First-order arcsine-angle velocity-first magnetic integrator C1A (Eqs. (3.17)–(3.18)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepC1A :
     (EuclideanSpace ℝ (Fin 3) → ℝ) → (EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) →
       ℝ → PhaseSpace → PhaseSpace :=
@@ -378,30 +384,35 @@ noncomputable def stepC1A :
 
 /-- Generalized position-first magnetic integrator $\mathcal{T}_{1B}^\phi =
 \exp(\Delta t V_B^\phi)\exp(\Delta t T)$ (Eqs. (3.1), (3.3)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepMag1B (ϕ : ℝ → ℝ) (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) (dt : ℝ) :
     PhaseSpace → PhaseSpace :=
   flowVB ω bHat ϕ dt ∘ flowT dt
 
 /-- First-order exact-angle position-first magnetic integrator M1B (Eq. (3.3)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepM1B :
     (EuclideanSpace ℝ (Fin 3) → ℝ) → (EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) →
       ℝ → PhaseSpace → PhaseSpace :=
   stepMag1B id
 
 /-- First-order Boris-angle position-first magnetic integrator B1B (Eqs. (3.11)–(3.15)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepB1B :
     (EuclideanSpace ℝ (Fin 3) → ℝ) → (EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) →
       ℝ → PhaseSpace → PhaseSpace :=
   stepMag1B borisAngle
 
 /-- First-order arcsine-angle position-first magnetic integrator C1B (Eqs. (3.17)–(3.18)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepC1B :
     (EuclideanSpace ℝ (Fin 3) → ℝ) → (EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) →
       ℝ → PhaseSpace → PhaseSpace :=
   stepMag1B asinAngle
 
 /-- Generalized staggered magnetic leap-frog integrator (Eqs. (3.9)–(3.10)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepMagLF (ϕ : ℝ → ℝ) (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) (dt : ℝ)
     (z : PhaseSpace) : PhaseSpace :=
@@ -409,18 +420,21 @@ noncomputable def stepMagLF (ϕ : ℝ → ℝ) (ω : EuclideanSpace ℝ (Fin 3) 
   (r', vBGen ω bHat ϕ r' z.2 dt)
 
 /-- Staggered exact-angle magnetic leap-frog integrator MLF (Eqs. (3.9)–(3.10)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepMLF :
     (EuclideanSpace ℝ (Fin 3) → ℝ) → (EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) →
       ℝ → PhaseSpace → PhaseSpace :=
   stepMagLF id
 
 /-- Conventional staggered Boris leap-frog integrator BLF (Eqs. (3.11)–(3.15)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepBLF :
     (EuclideanSpace ℝ (Fin 3) → ℝ) → (EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) →
       ℝ → PhaseSpace → PhaseSpace :=
   stepMagLF borisAngle
 
 /-- Staggered arcsine magnetic leap-frog integrator CLF (Eqs. (3.17)–(3.18)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepCLF :
     (EuclideanSpace ℝ (Fin 3) → ℝ) → (EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) →
       ℝ → PhaseSpace → PhaseSpace :=
@@ -428,6 +442,7 @@ noncomputable def stepCLF :
 
 /-- Half-step backward position initialization $\mathbf{r}_{-1/2} = \mathbf{r}_0 -
 (\Delta t / 2)\mathbf{v}_0$ for staggered leap-frog solvers. -/
+@[nolint defsWithUnderscore]
 noncomputable def initMagLF (dt : ℝ) (z : PhaseSpace) : PhaseSpace :=
   (z.1 - (dt / 2) • z.2, z.2)
 
@@ -1221,16 +1236,24 @@ theorem exactAngleGyroradius_abs_ge {rg θ : ℝ} (hrg : 0 ≤ rg)
     _ ≤ rg * ((|θ| / 2) / |Real.sin (θ / 2)|) := mul_le_mul_of_nonneg_left h1 hrg
 
 /-- Arbitrarily large blow-up of $|R_g^M(\theta)|$ near $\theta = 2\pi k$ ($k \in \mathbb{Z}
-\setminus \{0\}$) for any $r_g > 0$. -/
-theorem exactAngleGyroradius_blowup {rg : ℝ} (hrg : 0 < rg) {k : ℤ} (hk : k ≠ 0) (M : ℝ) :
-    ∃ θ : ℝ, Real.sin (θ / 2) ≠ 0 ∧ M < |rg * ((θ / 2) / Real.sin (θ / 2))| := by
+\setminus \{0\}$) for any $r_g > 0$: for every $\varepsilon > 0$ and $M \in \mathbb{R}$,
+there exists $\theta$ with $|\theta - 2\pi k| < \varepsilon$, $\sin(\theta/2) \neq 0$, and
+$|R_g^M(\theta)| > M$. -/
+theorem exactAngleGyroradius_blowup {rg : ℝ} (hrg : 0 < rg) {k : ℤ} (hk : k ≠ 0)
+    {ε : ℝ} (hε : 0 < ε) (M : ℝ) :
+    ∃ θ : ℝ, |θ - 2 * Real.pi * k| < ε ∧ Real.sin (θ / 2) ≠ 0 ∧
+      M < |rg * ((θ / 2) / Real.sin (θ / 2))| := by
   let B := max (|M| + 1) 1
-  let δ := min 1 (rg / B)
+  let δ := min (min (ε / 2) 1) (rg / B)
   have hB_pos : 0 < B := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
-  have hδ_pos : 0 < δ := lt_min zero_lt_one (div_pos hrg hB_pos)
-  have hδ_le1 : δ ≤ 1 := min_le_left _ _
+  have hδ_pos : 0 < δ := lt_min (lt_min (half_pos hε) zero_lt_one) (div_pos hrg hB_pos)
+  have hδ_lt_ε : δ < ε :=
+    lt_of_le_of_lt ((min_le_left _ _).trans (min_le_left _ _)) (half_lt_self hε)
+  have hδ_le1 : δ ≤ 1 := (min_le_left _ _).trans (min_le_right _ _)
   have hδ_le2 : δ ≤ rg / B := min_le_right _ _
-  refine ⟨2 * Real.pi * k + δ, ?_, ?_⟩
+  refine ⟨2 * Real.pi * k + δ, ?_, ?_, ?_⟩
+  · rw [show 2 * Real.pi * k + δ - 2 * Real.pi * k = δ by ring, abs_of_pos hδ_pos]
+    exact hδ_lt_ε
   · have hhalf : (2 * Real.pi * k + δ) / 2 = δ / 2 + k * Real.pi := by ring
     rw [hhalf, Real.sin_add_int_mul_pi]
     have hs_pos : 0 < Real.sin (δ / 2) :=
@@ -1394,6 +1417,7 @@ theorem parkerBirdsall_fig2_params :
 /-- Radial Gaussian magnetic field
 $\mathbf{B}(\mathbf{r}) = B_0 e^{-\|\mathbf{r}\|^2}\hat{\mathbf{z}}$ gyrofrequency
 $\omega(\mathbf{r}) = B_0 e^{-\|\mathbf{r}\|^2}$ (Eq. (3.22)). -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussianGyrofreq (B₀ : ℝ) (r : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   B₀ * Real.exp (-‖r‖ ^ 2)
 

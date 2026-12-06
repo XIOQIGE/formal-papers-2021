@@ -11,13 +11,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2109_14002.SeparableVarPro
-public import Papers.arxiv_2109_14002.KroneckerLayer
 public import Papers.arxiv_2109_14002.ResNet
 public import Papers.arxiv_2109_14002.Autoencoder
 public import PaperLib.NumericalAnalysis.LinearAlgebra.SampledTikhonov
 public import PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares
 
+import Papers.arxiv_2109_14002.SeparableVarPro
+import Papers.arxiv_2109_14002.KroneckerLayer
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -67,20 +67,20 @@ of Newman, Chung, Chung, and Ruthotto (`arXiv:2109.14002`):
 ## Source correspondence
 
 Corresponds to `slimTrain_arXiv.tex`:
-- Sec. 3.3 (`\label{sec:implementation}`, lines 405–410): `spectral_factor_of_thin_svd`,
+- Sec. 3.3 (lines 405–410): `spectral_factor_of_thin_svd`,
   `exists_orthogonal_spectral_factorization`, `sampledTikNormal_eq_orthogonal_diagonal`,
   `sampledTikInvCurvature_eq_orthogonal_diagonal`, `trace_sampledTikInfluence_eq_sum_precomputed`,
   `integral_dotProduct_mulVec_eq_trace_of_popGram_eq_one`, `integral_rademacherFin2_eq_trace`,
   `integral_hutchinson_sampledTikInfluence`, `sampledTikStep_eq_of_gram_and_rhs_eq`,
   `trace_sampledTikInfluence_eq_of_gram_eq`, `sampledTikStep_linearOpDesignMatrix_eq_of_gram_eq`.
-- Secs. 4.1 & 4.3 (`\label{sec:peaks}`, lines 424–465; `\label{sec:autoencoder}`, line 581):
+- Secs. 4.1 & 4.3 (lines 424–465, 581):
   `peaksFn`, `contDiff_peaksFn`, `peaksFn_nonconstant_on_box`, `IsUnderdeterminedWindow`,
   `IsOverdeterminedWindow`, `peaks_window_regimes`, `cdr_window_regimes`,
   `mnist_autoencoder_window_regime`, `tendsto_sampledTikStep_atTop_zero`,
   `minNorm_batch_interpolant`, `tendsto_sampledTikStep_nhdsWithin_zero_interp`,
   `sampledTikStep_zero_mem_zero_lamPrev_eq_tikhonovMatrix`,
   `tendsto_sampledTikStep_nhdsWithin_zero_eq_pinv`, `minNorm_batch_interpolant_eq_pinv`.
-- Sec. 4.2 (`\label{sec:surrogate}`, lines 467–542): `cdrOperator`, `isUnit_cdrOperator`,
+- Sec. 4.2 (lines 467–542): `cdrOperator`, `isUnit_cdrOperator`,
   `dotProduct_cdrOperator_mulVec_pos`, `cdrState`, `cdrOperator_mulVec_sub_eq_zero_iff`,
   `cdrObservable`, `cdr_resnet_separableLSObj`, `exists_nondegenerate_cdr_fin_two`.
 
@@ -299,7 +299,7 @@ theorem trace_sampledTikInfluence_eq_of_gram_eq (M : Matrix p n ℝ)
   rw [Matrix.sampledTikInfluence_def, Matrix.sampledTikInfluence_def,
     Matrix.trace_mul_cycle A₁, Matrix.trace_mul_cycle A₂, hI, hG]
 
-/-- **Single-Pass Gram & Cross-Vector Sufficiency (`\label{sec:implementation}`, line 409)**:
+/-- **Single-Pass Gram & Cross-Vector Sufficiency (Section 3.3, line 409)**:
 `Aᵀ * A` and `Aᵀ *ᵥ b` completely determine `sampledTikNormal`, `sampledTikInvCurvature`,
 `sampledTikBatchGrad`, and `sampledTikStep`. -/
 theorem sampledTikStep_eq_of_gram_and_rhs_eq (M : Matrix p n ℝ)
@@ -317,7 +317,7 @@ theorem sampledTikStep_eq_of_gram_and_rhs_eq (M : Matrix p n ℝ)
       Matrix.mulVec_sub, Matrix.mulVec_sub, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hG, hrhs]
   exact ⟨hN, hI, hgrad, by rw [Matrix.sampledTikStep_def, Matrix.sampledTikStep_def, hI, hgrad]⟩
 
-/-- Specialization of Gram sufficiency to `linearOpDesignMatrix K Z` (`\label{sec:implementation}`,
+/-- Specialization of Gram sufficiency to `linearOpDesignMatrix K Z` (Section 3.3,
 line 409). -/
 theorem sampledTikStep_linearOpDesignMatrix_eq_of_gram_eq {m₁ m₂ n₁ n₂ b₁ b₂ : Type*}
     [Fintype m₁] [Fintype m₂] [Fintype n₁] [Fintype n₂] [Fintype b₁] [Fintype b₂]
@@ -336,7 +336,7 @@ end GramSufficiency
 /-! ### 2. Sections 4.1 & 4.3: `peaks` Benchmark, Window Regimes, and Regularization Asymptotics -/
 
 section PeaksAndRegimes
-/-- MATLAB's two-dimensional `peaks` benchmark target function (`\label{sec:peaks}`, line 427). -/
+/-- MATLAB's two-dimensional `peaks` benchmark target function (Section 4.1, line 427). -/
 def peaksFn (y : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   3 * (1 - y 0) ^ 2 * Real.exp (-(y 0) ^ 2 - (y 1 + 1) ^ 2) -
     10 * (y 0 / 5 - (y 0) ^ 3 - (y 1) ^ 5) * Real.exp (-(y 0) ^ 2 - (y 1) ^ 2) -
@@ -587,7 +587,7 @@ end RegularizationAsymptotics
 
 section CDRSurrogate
 /-- Discrete parameterized convection-diffusion-reaction (CDR) stiffness matrix
-`A(y) = D_diff + C_conv + Matrix.diagonal (Φ_react *ᵥ y)` (`\label{sec:surrogate}`, line 476). -/
+`A(y) = D_diff + C_conv + Matrix.diagonal (Φ_react *ᵥ y)` (Section 4.2, line 476). -/
 def cdrOperator {nGrid nParam : Type*} [DecidableEq nGrid] [Fintype nParam]
     (D_diff C_conv : Matrix nGrid nGrid ℝ) (Φ_react : Matrix nGrid nParam ℝ)
     (y : nParam → ℝ) : Matrix nGrid nGrid ℝ := D_diff + C_conv + Matrix.diagonal (Φ_react *ᵥ y)
@@ -657,7 +657,7 @@ theorem cdrOperator_mulVec_sub_eq_zero_iff {D_diff C_conv : Matrix nGrid nGrid �
     Matrix.one_mulVec],
    fun heq ↦ by rw [heq, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec]⟩
 
-/-- Parameter-to-observable PDE target map `c(y) = \mathcal{P} u(y)` (`\label{sec:surrogate}`,
+/-- Parameter-to-observable PDE target map `c(y) = \mathcal{P} u(y)` (Section 4.2,
 line 472). -/
 def cdrObservable (P : Matrix nObs nGrid ℝ) (D_diff C_conv : Matrix nGrid nGrid ℝ)
     (Φ_react : Matrix nGrid nParam ℝ) (rhs : nGrid → ℝ)
@@ -676,7 +676,7 @@ theorem cdrObservable_def (P : Matrix nObs nGrid ℝ)
 end CDRStateAndObs
 
 /-- Connection of the CDR ResNet surrogate training problem to `separableLSObj`
-(`\label{sec:surrogate}`, line 476): integral expansion and nonnegativity for `resnetAugFeature`. -/
+(Section 4.2, line 476): integral expansion and nonnegativity for `resnetAugFeature`. -/
 theorem cdr_resnet_separableLSObj {Ω nObs nGrid : Type*} {nParam w d : ℕ} [MeasurableSpace Ω]
     [Fintype nObs] [Fintype nGrid] [DecidableEq nGrid]
     (μ : Measure Ω) (y : Ω → EuclideanSpace ℝ (Fin nParam)) (P : Matrix nObs nGrid ℝ)

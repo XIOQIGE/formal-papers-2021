@@ -56,13 +56,13 @@ diffusions on `EuclideanSpace ℝ (Fin 1 ⊕ Fin 2)`.
 
 Corresponds to `Manuscript.tex` (Section 5.2, lines 665--877, and
 Section 2.2, lines 264--266):
-- Section 5.2.1 (``, lines 665--734): monotone cyclic feedback system,
+- Section 5.2.1 (lines 665--734): monotone cyclic feedback system,
   Lie brackets $L_0, L_1, L_2$, depth-$2$ weak Hörmander condition, connexity chains, and $2$-step
   initial-state observability.
-- Section 5.2.2 (``, lines 736--816) and Section 2.2 (lines 264--266):
+- Section 5.2.2 (lines 736--816) and Section 2.2 (lines 264--266):
   hypoelliptic FitzHugh--Nagumo model, dissipativity and quadratic Lyapunov generator bound,
   depth-$1$ weak Hörmander condition, connexity, and Riccati observability along every SDRE iterate.
-- Section 5.2.3 (``, lines 817--877): synaptic-conductance model, everywhere
+- Section 5.2.3 (lines 817--877): synaptic-conductance model, everywhere
   full row rank of $\partial g_\theta / \partial (G_E, G_I)$ for $V_E \neq V_I$, and step-$1$ weak
   Hörmander hypoellipticity on $\{G_E > 0, G_I > 0\}$.
 
@@ -77,7 +77,7 @@ entry ($0.006 \neq 0.0045 = \nu c^2$) differ from $(c, 0, \nu c^2)^T$
 (`det_cyclicBracketMatrix`) still spans $\mathbb{R}^3$ (`iteratedBracketSpanAt_cyclic_two`).
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Topology
 open scoped ContDiff Matrix RealInnerProductSpace
@@ -108,7 +108,7 @@ end PrivateHelpers
 section CyclicFeedbackModel
 
 /-- Smooth drift $g_\nu(v, u, t) = (-\nu v_0 + v_1,\, -\nu v_1 + u_0)$ of the cyclic model. -/
-noncomputable def cyclicSmoothDrift (ν : ℝ) (v : EuclideanSpace ℝ (Fin 2))
+@[expose] noncomputable def cyclicSmoothDrift (ν : ℝ) (v : EuclideanSpace ℝ (Fin 2))
     (u : EuclideanSpace ℝ (Fin 1)) (_t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-ν * v.ofLp 0 + v.ofLp 1, -ν * v.ofLp 1 + u.ofLp 0]
 /-- Function-level definitional formula for `cyclicSmoothDrift`. -/
@@ -124,7 +124,7 @@ lemma cyclicSmoothDrift_def (ν : ℝ) : cyclicSmoothDrift ν = fun v u _t ↦
     (cyclicSmoothDrift ν v u t).ofLp 1 = -ν * v.ofLp 1 + u.ofLp 0 := rfl
 
 /-- Rough drift $h_\nu(v, u, t) = (-\nu u_0)$ of the monotone cyclic feedback model. -/
-noncomputable def cyclicRoughDrift (ν : ℝ) (_v : EuclideanSpace ℝ (Fin 2))
+@[expose] noncomputable def cyclicRoughDrift (ν : ℝ) (_v : EuclideanSpace ℝ (Fin 2))
     (u : EuclideanSpace ℝ (Fin 1)) (_t : ℝ) : EuclideanSpace ℝ (Fin 1) :=
   WithLp.toLp 2 ![-ν * u.ofLp 0]
 /-- Function-level definitional formula for `cyclicRoughDrift`. -/
@@ -136,7 +136,7 @@ lemma cyclicRoughDrift_def (ν : ℝ) :
     (cyclicRoughDrift ν v u t).ofLp j = -ν * u.ofLp 0 := by fin_cases j; rfl
 
 /-- Full split drift $f_\nu(z, t)$ of the monotone cyclic feedback SDE on `Fin 2 ⊕ Fin 1`. -/
-noncomputable def cyclicDrift (ν : ℝ) :
+@[expose] noncomputable def cyclicDrift (ν : ℝ) :
     EuclideanSpace ℝ (Fin 2 ⊕ Fin 1) → ℝ → EuclideanSpace ℝ (Fin 2 ⊕ Fin 1) :=
   splitDrift (cyclicSmoothDrift ν) (cyclicRoughDrift ν)
 /-- Function-level definitional formula for `cyclicDrift`. -/
@@ -156,7 +156,7 @@ lemma cyclicDrift_def (ν : ℝ) :
   fin_cases j; rfl
 
 /-- Constant $1 \times 1$ rough diffusion matrix $B_c(z, t) = (c)$ of the cyclic model. -/
-def cyclicDiffB (c : ℝ) (_z : EuclideanSpace ℝ (Fin 2 ⊕ Fin 1)) (_t : ℝ) :
+@[expose] def cyclicDiffB (c : ℝ) (_z : EuclideanSpace ℝ (Fin 2 ⊕ Fin 1)) (_t : ℝ) :
     Matrix (Fin 1) (Fin 1) ℝ := Matrix.of fun _ _ ↦ c
 /-- Function-level definitional formula for `cyclicDiffB`. -/
 lemma cyclicDiffB_def (c : ℝ) : cyclicDiffB c = fun _ _ ↦ Matrix.of fun _ _ ↦ c := rfl
@@ -165,7 +165,7 @@ lemma cyclicDiffB_def (c : ℝ) : cyclicDiffB c = fun _ _ ↦ Matrix.of fun _ _ 
     (i j : Fin 1) : cyclicDiffB c z t i j = c := rfl
 
 /-- Linear drift matrix $A_\nu = (-\nu, 1, 0;\; 0, -\nu, 1;\; 0, 0, -\nu)$ on `Fin 2 ⊕ Fin 1`. -/
-def cyclicLinearA (ν : ℝ) : Matrix (Fin 2 ⊕ Fin 1) (Fin 2 ⊕ Fin 1) ℝ :=
+@[expose] def cyclicLinearA (ν : ℝ) : Matrix (Fin 2 ⊕ Fin 1) (Fin 2 ⊕ Fin 1) ℝ :=
   Matrix.fromBlocks
     (Matrix.of fun i j : Fin 2 ↦
       if i = 0 then (if j = 0 then -ν else 1) else (if j = 0 then 0 else -ν))
@@ -190,7 +190,7 @@ lemma cyclicLinearA_def (ν : ℝ) : cyclicLinearA ν = Matrix.fromBlocks
     cyclicLinearA ν (Sum.inr i) (Sum.inr j) = -ν := rfl
 
 /-- Partial observation matrix $C = (1, 0, 0)$ observing only $X_1$ in the cyclic model. -/
-def cyclicObsMat : Matrix (Fin 1) (Fin 2 ⊕ Fin 1) ℝ :=
+@[expose] def cyclicObsMat : Matrix (Fin 1) (Fin 2 ⊕ Fin 1) ℝ :=
   Matrix.fromCols (Matrix.of fun _ (l : Fin 2) ↦ if l = 0 then 1 else 0) 0
 /-- Definitional formula for `cyclicObsMat`. -/
 lemma cyclicObsMat_def :
@@ -583,7 +583,7 @@ section FitzHughNagumoModel
 
 /-- Smooth cubic drift $g_{\varepsilon, s}(V, U, t) = \frac{1}{\varepsilon}(V - V^3 - U + s)$ of the
 FitzHugh--Nagumo model. -/
-noncomputable def fhnSmoothDrift (ε s : ℝ) (v : EuclideanSpace ℝ (Fin 1))
+@[expose] noncomputable def fhnSmoothDrift (ε s : ℝ) (v : EuclideanSpace ℝ (Fin 1))
     (u : EuclideanSpace ℝ (Fin 1)) (_t : ℝ) : EuclideanSpace ℝ (Fin 1) :=
   WithLp.toLp 2 ![(1 / ε) * (v.ofLp 0 - v.ofLp 0 ^ 3 - u.ofLp 0 + s)]
 /-- Function-level definitional formula for `fhnSmoothDrift`. -/
@@ -597,7 +597,7 @@ lemma fhnSmoothDrift_def (ε s : ℝ) : fhnSmoothDrift ε s = fun v u _t ↦
 
 /-- Rough recovery drift $h_{\gamma, \beta}(V, U, t) = \gamma V - U + \beta$ of the
 FitzHugh--Nagumo model. -/
-noncomputable def fhnRoughDrift (γ β : ℝ) (v : EuclideanSpace ℝ (Fin 1))
+@[expose] noncomputable def fhnRoughDrift (γ β : ℝ) (v : EuclideanSpace ℝ (Fin 1))
     (u : EuclideanSpace ℝ (Fin 1)) (_t : ℝ) : EuclideanSpace ℝ (Fin 1) :=
   WithLp.toLp 2 ![γ * v.ofLp 0 - u.ofLp 0 + β]
 /-- Function-level definitional formula for `fhnRoughDrift`. -/
@@ -609,7 +609,7 @@ lemma fhnRoughDrift_def (γ β : ℝ) :
     (fhnRoughDrift γ β v u t).ofLp j = γ * v.ofLp 0 - u.ofLp 0 + β := by fin_cases j; rfl
 
 /-- Full split drift $f_{\varepsilon, \gamma, \beta, s}(Z, t)$ of the FitzHugh--Nagumo SDE. -/
-noncomputable def fhnDrift (ε γ β s : ℝ) :
+@[expose] noncomputable def fhnDrift (ε γ β s : ℝ) :
     EuclideanSpace ℝ (Fin 1 ⊕ Fin 1) → ℝ → EuclideanSpace ℝ (Fin 1 ⊕ Fin 1) :=
   splitDrift (fhnSmoothDrift ε s) (fhnRoughDrift γ β)
 /-- Function-level definitional formula for `fhnDrift`. -/
@@ -627,7 +627,8 @@ lemma fhnDrift_def (ε γ β s : ℝ) :
   fin_cases j; rfl
 
 /-- Constant $1 \times 1$ rough diffusion matrix $B_\sigma(Z, t) = (\sigma)$ of FHN. -/
-def fhnDiffB (σ : ℝ) (_z : EuclideanSpace ℝ (Fin 1 ⊕ Fin 1)) (_t : ℝ) : Matrix (Fin 1) (Fin 1) ℝ :=
+@[expose] def fhnDiffB (σ : ℝ) (_z : EuclideanSpace ℝ (Fin 1 ⊕ Fin 1)) (_t : ℝ) :
+    Matrix (Fin 1) (Fin 1) ℝ :=
   Matrix.of fun _ _ ↦ σ
 /-- Function-level definitional formula for `fhnDiffB`. -/
 lemma fhnDiffB_def (σ : ℝ) : fhnDiffB σ = fun _ _ ↦ Matrix.of fun _ _ ↦ σ := rfl
@@ -637,8 +638,8 @@ lemma fhnDiffB_def (σ : ℝ) : fhnDiffB σ = fun _ _ ↦ Matrix.of fun _ _ ↦ 
 
 /-- State-dependent pseudo-linear matrix
 $A_{\varepsilon, \gamma}(Z, t) = ((1 - V^2)/\varepsilon,\, -1/\varepsilon;\; \gamma,\, -1)$. -/
-noncomputable def fhnPseudoLinearA (ε γ : ℝ) (z : EuclideanSpace ℝ (Fin 1 ⊕ Fin 1)) (_t : ℝ) :
-    Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ :=
+@[expose] noncomputable def fhnPseudoLinearA (ε γ : ℝ) (z : EuclideanSpace ℝ (Fin 1 ⊕ Fin 1))
+    (_t : ℝ) : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ :=
   Matrix.fromBlocks (Matrix.of fun _ _ : Fin 1 ↦ (1 - z.ofLp (Sum.inl 0) ^ 2) / ε)
     (Matrix.of fun _ _ : Fin 1 ↦ -1 / ε) (Matrix.of fun _ _ : Fin 1 ↦ γ)
     (Matrix.of fun _ _ : Fin 1 ↦ -1)
@@ -662,7 +663,8 @@ lemma fhnPseudoLinearA_def (ε γ : ℝ) : fhnPseudoLinearA ε γ = fun z _t ↦
     (t : ℝ) (r j : Fin 1) : fhnPseudoLinearA ε γ z t (Sum.inr r) (Sum.inr j) = -1 := rfl
 
 /-- Affine residual vector $r_{\varepsilon, \beta, s}(t) = (s / \varepsilon, \beta)^T$ of FHN. -/
-noncomputable def fhnResidual (ε β s : ℝ) (_t : ℝ) : EuclideanSpace ℝ (Fin 1 ⊕ Fin 1) :=
+@[expose] noncomputable def fhnResidual (ε β s : ℝ) (_t : ℝ) :
+    EuclideanSpace ℝ (Fin 1 ⊕ Fin 1) :=
   joinState (WithLp.toLp 2 ![s / ε]) (WithLp.toLp 2 ![β])
 /-- Function-level definitional formula for `fhnResidual`. -/
 lemma fhnResidual_def (ε β s : ℝ) :
@@ -679,7 +681,7 @@ lemma fhnResidual_def (ε β s : ℝ) :
   ext (l | r) <;> [fin_cases l; fin_cases r] <;> simp [fhnResidual]
 
 /-- Partial observation matrix $C = (1, 0)$ observing only $V$ in FHN. -/
-def fhnObsMat : Matrix (Fin 1) (Fin 1 ⊕ Fin 1) ℝ := Matrix.fromCols 1 0
+@[expose] def fhnObsMat : Matrix (Fin 1) (Fin 1 ⊕ Fin 1) ℝ := Matrix.fromCols 1 0
 /-- Definitional formula for `fhnObsMat`. -/
 lemma fhnObsMat_def : fhnObsMat = Matrix.fromCols (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 := rfl
 /-- Smooth-column entry of `fhnObsMat`. -/
@@ -996,7 +998,7 @@ structure SynapticParams where
   σI : ℝ
 
 /-- Smooth membrane-voltage drift $g_p(V, (G_E, G_I), t)$ of the synaptic-conductance model. -/
-noncomputable def synapticSmoothDrift (p : SynapticParams) (v : EuclideanSpace ℝ (Fin 1))
+@[expose] noncomputable def synapticSmoothDrift (p : SynapticParams) (v : EuclideanSpace ℝ (Fin 1))
     (u : EuclideanSpace ℝ (Fin 2)) (_t : ℝ) : EuclideanSpace ℝ (Fin 1) :=
   WithLp.toLp 2 ![(-p.GL * (v.ofLp 0 - p.VL) - u.ofLp 0 * (v.ofLp 0 - p.VE) -
     u.ofLp 1 * (v.ofLp 0 - p.VI) + p.Iinj) / p.Cc]
@@ -1012,7 +1014,7 @@ lemma synapticSmoothDrift_def (p : SynapticParams) : synapticSmoothDrift p = fun
         u.ofLp 1 * (v.ofLp 0 - p.VI) + p.Iinj) / p.Cc := by fin_cases l; rfl
 
 /-- Rough conductance drift $h_p(V, (G_E, G_I), t)$ of the synaptic-conductance model. -/
-noncomputable def synapticRoughDrift (p : SynapticParams) (_v : EuclideanSpace ℝ (Fin 1))
+@[expose] noncomputable def synapticRoughDrift (p : SynapticParams) (_v : EuclideanSpace ℝ (Fin 1))
     (u : EuclideanSpace ℝ (Fin 2)) (_t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-(1 / p.τE) * (u.ofLp 0 - p.gE), -(1 / p.τI) * (u.ofLp 1 - p.gI)]
 /-- Function-level definitional formula for `synapticRoughDrift`. -/
@@ -1028,7 +1030,7 @@ lemma synapticRoughDrift_def (p : SynapticParams) : synapticRoughDrift p = fun _
     (synapticRoughDrift p v u t).ofLp 1 = -(1 / p.τI) * (u.ofLp 1 - p.gI) := rfl
 
 /-- Full split drift $f_p(Z, t)$ of the synaptic-conductance SDE on `Fin 1 ⊕ Fin 2`. -/
-noncomputable def synapticDrift (p : SynapticParams) :
+@[expose] noncomputable def synapticDrift (p : SynapticParams) :
     EuclideanSpace ℝ (Fin 1 ⊕ Fin 2) → ℝ → EuclideanSpace ℝ (Fin 1 ⊕ Fin 2) :=
   splitDrift (synapticSmoothDrift p) (synapticRoughDrift p)
 /-- Function-level definitional formula for `synapticDrift`. -/
@@ -1051,8 +1053,8 @@ lemma synapticDrift_def (p : SynapticParams) :
 
 /-- Diagonal $2 \times 2$ square-root diffusion matrix
 $B_p(Z, t) = \mathrm{diag}(\sigma_E \sqrt{G_E},\, \sigma_I \sqrt{G_I})$. -/
-noncomputable def synapticDiffB (p : SynapticParams) (z : EuclideanSpace ℝ (Fin 1 ⊕ Fin 2))
-    (_t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def synapticDiffB (p : SynapticParams)
+    (z : EuclideanSpace ℝ (Fin 1 ⊕ Fin 2)) (_t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.diagonal ![p.σE * Real.sqrt ((roughPart z).ofLp 0),
     p.σI * Real.sqrt ((roughPart z).ofLp 1)]
 /-- Function-level definitional formula for `synapticDiffB`. -/
@@ -1069,7 +1071,7 @@ lemma synapticDiffB_def (p : SynapticParams) : synapticDiffB p = fun z _t ↦ Ma
   fin_cases i <;> fin_cases j <;> rfl
 
 /-- State-dependent $3 \times 3$ pseudo-linear drift matrix $A_p(Z, t)$ on `Fin 1 ⊕ Fin 2`. -/
-noncomputable def synapticPseudoLinearA (p : SynapticParams)
+@[expose] noncomputable def synapticPseudoLinearA (p : SynapticParams)
     (z : EuclideanSpace ℝ (Fin 1 ⊕ Fin 2)) (_t : ℝ) : Matrix (Fin 1 ⊕ Fin 2) (Fin 1 ⊕ Fin 2) ℝ :=
   Matrix.fromBlocks (Matrix.of fun _ _ : Fin 1 ↦ -p.GL / p.Cc)
     (Matrix.of fun _ (j : Fin 2) ↦
@@ -1107,7 +1109,7 @@ lemma synapticPseudoLinearA_def (p : SynapticParams) :
 
 /-- Affine residual vector $r_p(t) = ((G_L V_L + I_{\mathrm{inj}})/C_c,\, g_E/\tau_E,\,
 g_I/\tau_I)^T$ of the synaptic-conductance model. -/
-noncomputable def synapticResidual (p : SynapticParams) (_t : ℝ) :
+@[expose] noncomputable def synapticResidual (p : SynapticParams) (_t : ℝ) :
     EuclideanSpace ℝ (Fin 1 ⊕ Fin 2) :=
   joinState (WithLp.toLp 2 ![(p.GL * p.VL + p.Iinj) / p.Cc])
     (WithLp.toLp 2 ![p.gE / p.τE, p.gI / p.τI])
@@ -1126,7 +1128,7 @@ lemma synapticResidual_def (p : SynapticParams) : synapticResidual p = fun _t �
     (synapticResidual p t).ofLp (Sum.inr 1) = p.gI / p.τI := rfl
 
 /-- Partial observation matrix $C = (1, 0, 0)$ observing only $V$ in the synaptic model. -/
-def synapticObsMat : Matrix (Fin 1) (Fin 1 ⊕ Fin 2) ℝ := Matrix.fromCols 1 0
+@[expose] def synapticObsMat : Matrix (Fin 1) (Fin 1 ⊕ Fin 2) ℝ := Matrix.fromCols 1 0
 /-- Definitional formula for `synapticObsMat`. -/
 lemma synapticObsMat_def : synapticObsMat = Matrix.fromCols (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 := rfl
 /-- Smooth-column entry of `synapticObsMat`. -/
@@ -1141,7 +1143,7 @@ lemma synapticObsMat_def : synapticObsMat = Matrix.fromCols (1 : Matrix (Fin 1) 
   fin_cases i; simp [Matrix.mulVec, dotProduct, Fintype.sum_sum_type]
 
 /-- Open positive-conductance state domain $\{z \mid G_E > 0 \text{ and } G_I > 0\}$. -/
-def positiveConductanceSet : Set (EuclideanSpace ℝ (Fin 1 ⊕ Fin 2)) :=
+@[expose] def positiveConductanceSet : Set (EuclideanSpace ℝ (Fin 1 ⊕ Fin 2)) :=
   {z | 0 < (roughPart z).ofLp 0 ∧ 0 < (roughPart z).ofLp 1}
 /-- Definitional set formula for `positiveConductanceSet`. -/
 lemma positiveConductanceSet_def :
@@ -1158,7 +1160,7 @@ theorem isOpen_positiveConductanceSet : IsOpen positiveConductanceSet :=
 /-- Unconditional pseudo-linear decomposition $A_p(Z, t) Z + r_p(t) = f_p(Z, t)$. -/
 theorem isPseudoLinearDecomp_synaptic (p : SynapticParams) :
     IsPseudoLinearDecomp (synapticDrift p) (synapticPseudoLinearA p) (synapticResidual p) := by
-  intro z t; ext (l | r)
+  intro z t; rw [synapticDrift_def p]; ext (l | r)
   · fin_cases l
     simp [Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Fin.sum_univ_two]
     ring
@@ -1199,13 +1201,13 @@ theorem smoothPartialU_synaptic (p : SynapticParams) (l : Fin 1) (j : Fin 2)
 theorem smoothPartialU_synaptic_zero (p : SynapticParams)
     (z : EuclideanSpace ℝ (Fin 1 ⊕ Fin 2)) (t : ℝ) :
     smoothPartialU (synapticSmoothDrift p) 0 0 z t = -((smoothPart z).ofLp 0 - p.VE) / p.Cc := by
-  simp
+  simp [smoothPartialU_synaptic p]
 
 /-- Inhibitory partial derivative $\partial g_p / \partial G_I = -(V - V_I) / C_c$. -/
 theorem smoothPartialU_synaptic_one (p : SynapticParams)
     (z : EuclideanSpace ℝ (Fin 1 ⊕ Fin 2)) (t : ℝ) :
     smoothPartialU (synapticSmoothDrift p) 0 1 z t = -((smoothPart z).ofLp 0 - p.VI) / p.Cc := by
-  simp
+  simp [smoothPartialU_synaptic p]
 
 /-- Everywhere full row rank ($1$) of $\partial g_p / \partial (G_E, G_I)$ when $C_c \neq 0$ and
 $V_E \neq V_I$, with no restriction on $V$. -/
@@ -1294,14 +1296,14 @@ theorem contDiff_synapticDrift (p : SynapticParams) (t : ℝ) {n : WithTop ℕ�
 theorem synapticDiffusionCol_zero (p : SynapticParams) (z : EuclideanSpace ℝ (Fin 1 ⊕ Fin 2))
     (t : ℝ) : splitDiffusionCol (synapticDiffB p) 0 z t =
       joinState 0 (WithLp.toLp 2 ![p.σE * Real.sqrt ((roughPart z).ofLp 0), 0]) := by
-  ext (l | r); · fin_cases l; simp
+  rw [synapticDiffB_def p]; ext (l | r); · fin_cases l; simp
   · fin_cases r <;> simp
 
 /-- Inhibitory diffusion column $L_{0,1}(z) = (0, 0, \sigma_I \sqrt{G_I})^T$. -/
 theorem synapticDiffusionCol_one (p : SynapticParams) (z : EuclideanSpace ℝ (Fin 1 ⊕ Fin 2))
     (t : ℝ) : splitDiffusionCol (synapticDiffB p) 1 z t =
       joinState 0 (WithLp.toLp 2 ![0, p.σI * Real.sqrt ((roughPart z).ofLp 1)]) := by
-  ext (l | r); · fin_cases l; simp
+  rw [synapticDiffB_def p]; ext (l | r); · fin_cases l; simp
   · fin_cases r <;> simp
 
 private lemma lieBracket_synaptic_inl_aux (p : SynapticParams) (j : Fin 2)

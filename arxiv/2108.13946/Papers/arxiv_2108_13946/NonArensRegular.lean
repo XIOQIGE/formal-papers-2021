@@ -1,20 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Ved Prakash Gupta, Lav Kumar Singh, "On
-   strong Arens irregularity of projective tensor product of Hilbert-Schmidt space",
-   arXiv:2108.13946, https://arxiv.org/abs/2108.13946. Original paper copyright (c) 2022 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
   Authors: Ved Prakash Gupta, Lav Kumar Singh
   Title: On strong Arens irregularity of projective tensor product of Hilbert-Schmidt space
-  Source: arXiv:2108.13946 (https://arxiv.org/abs/2108.13946);
+  Source: arXiv:2108.13946v2 (https://arxiv.org/abs/2108.13946v2);
     Houston J. Mathematics 48 (2) (2022), 337-351
   Copyright: Copyright (c) 2021-2022 Ved Prakash Gupta, Lav Kumar Singh (retained under CC BY 4.0)
   Source license: Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -23,6 +12,7 @@ Source paper attribution (adapted work):
     (provided without warranties per Section 5, Disclaimer of Warranties)
   Adaptation notice: This Lean 4 file is an AI-generated formalization adapted from the source.
   Non-endorsement: No endorsement by the original authors or publisher is implied.
+  See README.md.
 -/
 
 public import Papers.arxiv_2108_13946.UltrafilterFunctionals
@@ -32,7 +22,7 @@ public import Papers.arxiv_2108_13946.UltrafilterFunctionals
 
 This module gives a self-contained proof (under standard Lean axioms) of Singh's theorem
 (L. K. Singh, *Rocky Mountain J. Math.* 51 (2021), 1433–1441, cited in Theorem 3.9 of
-`arXiv:2108.13946`): for any separable infinite-dimensional complex Hilbert space $\mathcal H$
+`arXiv:2108.13946v2`): for any separable infinite-dimensional complex Hilbert space $\mathcal H$
 with orthonormal basis `e : HilbertBasis ℕ ℂ H`, the projective tensor square Banach algebra
 $A = S_2(\mathcal H) \otimes^\gamma S_2(\mathcal H)$ is **not** Arens regular.
 
@@ -188,7 +178,7 @@ theorem upperTriangleFunctional_matrixUnit (e : HilbertBasis ℕ ℂ H) (m n : �
   · intro p hp
     simp [hp]
 
-/-- **Singh (2021) (cited in Theorem 3.9 of `arXiv:2108.13946`)**: For any separable
+/-- **Singh (2021) (cited in Theorem 3.9 of `arXiv:2108.13946v2`)**: For any separable
 infinite-dimensional complex Hilbert space `H` with Hilbert basis `e : HilbertBasis ℕ ℂ H`, the
 Banach algebra `ProjectiveHSSquare H = S₂(H) ⊗^γ S₂(H)` is **not** Arens regular. -/
 theorem not_isArensRegular_projectiveHSSquare (e : HilbertBasis ℕ ℂ H) :

@@ -56,14 +56,14 @@ All declarations live under `Papers.arxiv_2104_06186.AttributedGraph`:
 ## Source correspondence
 
 - `elsarticle-template-1-num.tex` (Section 5):
-  - `\eqref{eq:objective3}` (Model `F2'`): `f2PrimeScore`, `f2Cost_eq_gedGamma_sub_f2PrimeScore`,
+  - Eq. `(15)` (Model `F2'`): `f2PrimeScore`, `f2Cost_eq_gedGamma_sub_f2PrimeScore`,
     `IsF2PrimeOptimal`, `maxF2PrimeScore`, `isF2PrimeOptimal_iff_isF2Optimal`,
     `maxF2PrimeScore_eq_gedGamma_sub_graphEditDistance`.
-  - ``, `\eqref{qap:o}`–`\eqref{qap:d1}` (Model `GMM'`):
+  - Model 3, Eqs. `(17a)`–`(17d)` (Model `GMM'`):
     `dotProduct_mulVec_affinityMatrix_inducedSimilarity`,
     `isMatchingOptimal_iff_dotProduct_affinityMatrix`, `liftF2`, `liftF2_isF2Feasible`,
     `f2PrimeScore_liftF2`, `f2Cost_liftF2`.
-  - ``: `maxMatchingScore_inducedSimilarity`,
+  - Proposition 1: `maxMatchingScore_inducedSimilarity`,
     `graphEditDistance_eq_gedGamma_sub_maxMatchingScore`,
     `isF2Optimal_liftF2_of_isMatchingOptimal`, `isF1Optimal_liftF2_of_isMatchingOptimal`,
     `isOptimalEditPath_liftF2_of_isMatchingOptimal`, `isMatchingOptimal_y_of_isF2Optimal`,
@@ -72,9 +72,9 @@ All declarations live under `Papers.arxiv_2104_06186.AttributedGraph`:
 ## Formalization notes
 
 - In `elsarticle-template-1-num.tex` (Section 5,
-  ``), the source claims unconditional equivalence between `F2`
+  Proposition 1), the source claims unconditional equivalence between `F2`
   (and `F2'`) and `GMM'` / `GMM` under `inducedSimilarity c` by replacing `z_{ij,kl}` with
-  `y_{i,k} y_{j,l}` and dropping `\eqref{f2:c3}`–`\eqref{f2:c4}`. In fact, `IsF2Feasible` only
+  `y_{i,k} y_{j,l}` and dropping `(13d)`–`(13e)`. In fact, `IsF2Feasible` only
   upper-bounds `z_{ij,kl} ≤ y_{i,k} y_{j,l}` (`IsF2Feasible.z_le_mul_y`), allowing `z_{ij,kl} = 0`
   when both endpoint pairs are matched:
   1. **Weak edge subadditivity (`EditCost.IsEdgeSubadditive`)** is required for value equivalence
@@ -82,17 +82,20 @@ All declarations live under `Papers.arxiv_2104_06186.AttributedGraph`:
      `F2`/`F1`/`IsOptimalEditPath`. Without it (`edgeDel e₁ + edgeIns e₂ < edgeSubst e₁ e₂`, i.e.,
      negative edge similarity), `maxMatchingScore (inducedSimilarity c)` can be strictly smaller
      than `gedGamma c - graphEditDistance c`.
-  2. The proof also inherits the missing endpoint restrictions in `\eqref{f2:c3}`–`\eqref{f2:c4}`
-     from Section 4 and assigns `` to two distinct displayed equations.
+  2. The proof also inherits the missing endpoint restrictions in `(13d)`–`(13e)`
+     from Section 4 and assigns the label `eq:objective4` to two distinct displayed equations
+     (Eq. `(14)` and Eq. `(16)`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_06186
 
 open Finset PaperLib
 
 namespace AttributedGraph
+
+open scoped F2Assignment
 
 /-! ### Model F2': linear maximization reformulation -/
 
@@ -103,7 +106,7 @@ variable {G₁ : AttributedGraph V₁ L_V L_E} {G₂ : AttributedGraph V₂ L_V 
 
 /-- Objective function `S'(y, z)` of the linear maximization model F2' under the induced
 similarity `inducedSimilarity c`. -/
-noncomputable def f2PrimeScore (c : EditCost G₁ G₂) (x : F2Assignment G₁ G₂) : ℝ :=
+@[expose] noncomputable def f2PrimeScore (c : EditCost G₁ G₂) (x : F2Assignment G₁ G₂) : ℝ :=
   (∑ i : V₁, ∑ k : V₂, (inducedSimilarity c).vertexSim i k * x.y i k) +
     ∑ e₁ ∈ G₁.arcFinset, ∑ e₂ ∈ G₂.arcFinset,
       (inducedSimilarity c).edgeSim e₁ e₂ * x.z e₁ e₂
@@ -119,14 +122,14 @@ lemma f2PrimeScore_def (c : EditCost G₁ G₂) (x : F2Assignment G₁ G₂) :
 /-- The F2' objective of the zero assignment `(0, 0)` vanishes. -/
 @[simp]
 theorem f2PrimeScore_zero (c : EditCost G₁ G₂) : f2PrimeScore c 0 = 0 := by
-  rw [f2PrimeScore_def]
+  rw [f2PrimeScore_def c]
   simp
 
 /-- Unconditional affine duality between Model F2 minimization and Model F2' maximization:
 `f2Cost c x = gedGamma c - f2PrimeScore c x`. -/
 theorem f2Cost_eq_gedGamma_sub_f2PrimeScore (c : EditCost G₁ G₂) (x : F2Assignment G₁ G₂) :
     f2Cost c x = gedGamma c - f2PrimeScore c x := by
-  rw [f2Cost_def, f2PrimeScore_def]
+  rw [f2Cost_def c, f2PrimeScore_def c]
   simp only [inducedSimilarity_vertexSim, inducedSimilarity_edgeSim, neg_mul,
     Finset.sum_neg_distrib]
   ring
@@ -138,7 +141,7 @@ theorem f2PrimeScore_eq_gedGamma_sub_f2Cost (c : EditCost G₁ G₂) (x : F2Assi
 
 /-- Predicate stating that `xStar` is an optimal solution to the linear maximization model F2'
 under edit cost `c`. -/
-def IsF2PrimeOptimal (c : EditCost G₁ G₂) (xStar : F2Assignment G₁ G₂) : Prop :=
+@[expose] def IsF2PrimeOptimal (c : EditCost G₁ G₂) (xStar : F2Assignment G₁ G₂) : Prop :=
   IsF2Feasible xStar ∧ ∀ x, IsF2Feasible x → f2PrimeScore c x ≤ f2PrimeScore c xStar
 
 /-- Definitional unfolding of `IsF2PrimeOptimal`. -/
@@ -148,15 +151,15 @@ lemma isF2PrimeOptimal_def (c : EditCost G₁ G₂) (xStar : F2Assignment G₁ G
   rfl
 
 /-- Equivalence characterization of `IsF2PrimeOptimal`. -/
-@[simp, grind =]
+@[grind =]
 theorem isF2PrimeOptimal_iff (c : EditCost G₁ G₂) (xStar : F2Assignment G₁ G₂) :
     IsF2PrimeOptimal c xStar ↔
-      IsF2Feasible xStar ∧ ∀ x, IsF2Feasible x → f2PrimeScore c x ≤ f2PrimeScore c xStar :=
-  .rfl
+      IsF2Feasible xStar ∧ ∀ x, IsF2Feasible x → f2PrimeScore c x ≤ f2PrimeScore c xStar := by
+  rw [isF2PrimeOptimal_def c xStar]
 
 /-- Maximum achievable objective value of Model F2' over all F2-feasible assignments on finite
 graphs `G₁` and `G₂`. -/
-noncomputable def maxF2PrimeScore (c : EditCost G₁ G₂) : ℝ :=
+@[expose] noncomputable def maxF2PrimeScore (c : EditCost G₁ G₂) : ℝ :=
   sSup (f2PrimeScore c '' {x | IsF2Feasible x})
 
 /-- Definitional unfolding of `maxF2PrimeScore`. -/
@@ -247,7 +250,7 @@ theorem maxF2PrimeScore_eq_gedGamma_sub_minF2Cost (c : EditCost G₁ G₂) :
 /-- Unconditional value identity `maxF2PrimeScore c = gedGamma c - graphEditDistance c`. -/
 theorem maxF2PrimeScore_eq_gedGamma_sub_graphEditDistance (c : EditCost G₁ G₂) :
     maxF2PrimeScore c = gedGamma c - graphEditDistance c := by
-  rw [maxF2PrimeScore_eq_gedGamma_sub_minF2Cost, minF2Cost_eq_graphEditDistance]
+  rw [maxF2PrimeScore_eq_gedGamma_sub_minF2Cost c, minF2Cost_eq_graphEditDistance c]
 
 end ModelF2Prime
 
@@ -293,7 +296,7 @@ variable {V₁ V₂ L_V L_E : Type*}
 
 /-- Canonical quadratic lift of a vertex assignment matrix `Y : Matrix V₁ V₂ ℝ` to an F2
 assignment `(y, z)` with `z e₁ e₂ = Y e₁.1.1 e₂.1.1 * Y e₁.1.2 e₂.1.2`. -/
-def liftF2 (G₁ : AttributedGraph V₁ L_V L_E) (G₂ : AttributedGraph V₂ L_V L_E)
+@[expose] def liftF2 (G₁ : AttributedGraph V₁ L_V L_E) (G₂ : AttributedGraph V₂ L_V L_E)
     (Y : Matrix V₁ V₂ ℝ) : F2Assignment G₁ G₂ where
   y := Y
   z e₁ e₂ := Y e₁.1.1 e₂.1.1 * Y e₁.1.2 e₂.1.2
@@ -368,14 +371,14 @@ theorem liftF2_isF2Feasible {Y : Matrix V₁ V₂ ℝ} (hY : IsMatchingFeasible 
 @[simp]
 theorem f2PrimeScore_liftF2 (c : EditCost G₁ G₂) (Y : Matrix V₁ V₂ ℝ) :
     f2PrimeScore c (liftF2 G₁ G₂ Y) = matchingScore (inducedSimilarity c) Y := by
-  rw [f2PrimeScore_def, matchingScore_def]
+  rw [f2PrimeScore_def c, matchingScore_def]
   simp only [liftF2_y, liftF2_z, mul_assoc]
 
 /-- On any matrix `Y`, the F2 cost of `liftF2 G₁ G₂ Y` equals
 `gedGamma c - matchingScore (inducedSimilarity c) Y`. -/
 theorem f2Cost_liftF2 (c : EditCost G₁ G₂) (Y : Matrix V₁ V₂ ℝ) :
     f2Cost c (liftF2 G₁ G₂ Y) = gedGamma c - matchingScore (inducedSimilarity c) Y := by
-  rw [f2Cost_eq_gedGamma_sub_f2PrimeScore, f2PrimeScore_liftF2]
+  rw [f2Cost_eq_gedGamma_sub_f2PrimeScore c, f2PrimeScore_liftF2 c]
 
 /-- Unconditional upper bound `minF2Cost c ≤ gedGamma c - maxMatchingScore (inducedSimilarity c)`.
 -/

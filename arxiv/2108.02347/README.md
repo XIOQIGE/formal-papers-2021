@@ -7,7 +7,7 @@ of `arXiv:2108.02347v1`. Every discrepancy documented here is backed by a compil
 counterexample on the flagship inverse-square kernel `inverseSquareKernel` (`g(s) = 1 / s^2`) in
 `Papers/arxiv_2108_02347/MultipoleApprox.lean`.
 
-1. **Exact rank equality `rank = p` for arbitrary small `ε > 0` (``, `main.tex:331-336`)**
+1. **Exact rank equality `rank = p` for arbitrary small `ε > 0` (`Lemma 1`, `main.tex:331-336`)**
    - *Source statement*: Lemma 1 asserts that for any `ε > 0`, there exist *rank `p`* matrices
      `U ∈ ℝ^{|T₁| × p}` and `V ∈ ℝ^{|T₂| × p}` with `p ≥ C |log_δ ε|` approximating the submatrix
      `A(T₁, T₂)` within `ε`.
@@ -21,10 +21,12 @@ counterexample on the flagship inverse-square kernel `inverseSquareKernel` (`g(s
      and `U ∈ ℝ^{|T₁| × p}` of exact rank `p`.
    - *Formalized repair*: The formalization proves `rank(U Vᵀ) ≤ p` with an upper rank bound
      `p ≤ C (|log_δ ε| + 1)` in `d = 1` (`exists_lowRank_approx_scalar_relative`,
-     `exists_lowRank_approx_scalar_entrywise_rel`) and `p ≤ C (|log_δ ε| + 1)^(d + 2)` in general
-     dimension `d` (`exists_lowRank_approx_center_rel`, `exists_lowRank_approx_entrywise_rel`).
+     `exists_lowRank_approx_scalar_entrywise_rel`,
+     `AreWellSeparated.exists_lowRank_approx_scalar_entrywise_rel`) and
+     `p ≤ C (|log_δ ε| + 1)^(d + 2)` in general dimension `d` (`exists_lowRank_approx_center_rel`,
+     `exists_lowRank_approx_entrywise_rel`, `AreWellSeparated.exists_lowRank_approx_entrywise_rel`).
 
-2. **Relative vs. unnormalized entrywise absolute error in Lemma 1 (``, `main.tex:332-335`)**
+2. **Relative vs. unnormalized entrywise absolute error in Lemma 1 (`Lemma 1`, `main.tex:332-335`)**
    - *Source statement*: The prose of Lemma 1 mentions "relative tolerance `ε > 0`" while the display
      inequality writes `|A(i, j) - (U Vᵀ)(i, j)| ≤ ε` with no scaling by `|A(i, j)|`, `|g ‖q_i - k^*‖|`,
      or lower bound on `‖q_i - k^*‖`.
@@ -38,7 +40,11 @@ counterexample on the flagship inverse-square kernel `inverseSquareKernel` (`g(s
      entrywise error strictly exceeding `B`.
    - *Formalized repair*: Unconditional `N`- and scale-uniform rank bounds are proved for both the
      center-relative error `ε |g ‖q_i - k^*‖|` (`exists_lowRank_approx_center_rel`) and the entrywise
-     relative error `ε |A(i, j)|` (`exists_lowRank_approx_entrywise_rel`), while the unnormalized
+     relative error `ε |A(i, j)|` (`exists_lowRank_approx_entrywise_rel`,
+     `AreWellSeparated.exists_lowRank_approx_entrywise_rel`), as well as the scale-free relative
+     numerical `ε`-rank `relativeNumericalRank ε A(T₁, T₂)` (`relativeNumericalRank_indexBlockSubmatrix_le`,
+     `relativeNumericalRank_indexBlockSubmatrix_scalar_le`,
+     `AreWellSeparated.exists_relativeNumericalRank_indexBlockSubmatrix_le`), while the unnormalized
      bound `≤ ε` is proved under an explicit uniform magnitude bound `|g ‖q_i - k^*‖| ≤ M_bound`
      (`exists_lowRank_approx_abs_of_bound`) or for fixed configurations (`AreWellSeparated.exists_lowRank_approx_abs`).
 
@@ -61,6 +67,26 @@ counterexample on the flagship inverse-square kernel `inverseSquareKernel` (`g(s
      and `scalarMultipole_geometric_error` use the signed ratio `-(k_j - k^*) / (q_i - k^*)`, i.e.,
      `(q_i - k^*)^{-m}` paired with `(-1)^m (g^{(m)}(1) / m!) (k_j - k^*)^m`.
 
+4. **Explicit `N ≥ 3` condition for feature-map linear independence (`main.tex:443-452`)**
+   - *Source statement*: Section 3.2.1 asserts that `φ₁(x), φ₂(x), φ₃(x)` are linearly independent
+     for almost all `x ∈ ℝ^N`, leaving implicit the sequence-length requirement `r ≪ N` from
+     Proposition 1 (`r = 3`).
+   - *Discrepancy*: Three vectors in `ℝ^N` cannot be linearly independent when `N < 3`.
+   - *Counterexample*: `Papers.arxiv_2108_02347.not_linearIndependent_fmmFeatureFamily_of_lt_three` in
+     `Papers/arxiv_2108_02347/KernelAttention.lean` proves linear dependence for every `x ∈ ℝ^N` when
+     `N < 3`.
+   - *Formalized repair*: `ae_linearIndependent_fmmFeatureFamily` and
+     `ae_rank_multiKernelMatrix_fmmFeatureFamily` explicitly require the sharp hypothesis `3 ≤ N`.
+
+5. **General-dimension polynomial exponent `d + 2` and spectral norm factor (`main.tex:331-336, 361`)**
+   - In `d = 1`, the formalization achieves the optimal linear rank bound `p ≤ C (|log_δ ε| + 1)`. In
+     general dimension `d`, `exists_lowRank_approx_center_rel` and `exists_lowRank_approx_entrywise_rel`
+     prove the `N`-uniform polylogarithmic bound `p ≤ C (|log_δ ε| + 1)^(d + 2)` via Chebyshev–radial
+     and multinomial expansion (rather than the tighter classical `O(|log_δ ε|^(d - 1))` spherical-harmonic
+     dimension count). Similarly, `relativeNumericalRank_indexBlockSubmatrix_le` and
+     `numericalRank_indexBlockSubmatrix_le_of_bound` convert entrywise bounds to spectral `‖·‖₂` bounds
+     via `‖E‖₂ ≤ √(|T₁| |T₂|) ‖E‖_∞`, placing `√(|T₁| |T₂|) + 1` inside the logarithm.
+
 ## Source & Attribution
 
 - **Title**: *FMMformer: Efficient and Flexible Transformer via Decomposed Near-field and Far-field Attention*
@@ -69,7 +95,7 @@ counterexample on the flagship inverse-square kernel `inverseSquareKernel` (`g(s
 - **Source**: https://arxiv.org/abs/2108.02347 (`arXiv:2108.02347v1`); arXiv cs.LG (2021)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Verification
 
@@ -88,7 +114,7 @@ including:
 - Well-separated index sets (`IsWellSeparatedWith`, `AreWellSeparated`), the center-collapse
   dichotomy, explicit 3D partition witnesses, repaired 1D Appendix A Taylor multipole approximations,
   general `d`-dimensional multipole low-rank bounds via Chebyshev/multinomial separation, and
-  relative `Matrix.numericalRank` bounds.
+  both absolute `Matrix.numericalRank` and scale-free `relativeNumericalRank` bounds.
 - `(p, q)`-semiseparable and diagonal-plus-`(p, q)`-semiseparable matrices (Bebendorf Definition 1.10)
   in `PaperLib.NumericalAnalysis.LinearAlgebra.Semiseparable`, together with off-band rank bounds
   for banded-plus-outer-sum attention matrices.
@@ -109,15 +135,15 @@ Appendix A proof in `arXiv:2108.02347v1`.
 
 ## Module Map
 
-- [`Papers/arxiv_2108_02347.lean`](Papers/arxiv_2108_02347/) (`Papers.arxiv_2108_02347`):
-  root module re-exporting all paper sub-modules.
 - [`Papers/arxiv_2108_02347/Defs.lean`](Papers/arxiv_2108_02347/Defs.lean): attention operators, kernel assumptions `(A1)`–`(A3)`,
   well-separation predicates, `relativeNumericalRank`, banded near-field operators, kernelized
   far-field operators, and feature maps.
 - [`Papers/arxiv_2108_02347/MultipoleApprox.lean`](Papers/arxiv_2108_02347/MultipoleApprox.lean): smooth multiplicative
   kernel classification, well-separation dichotomy, repaired 1D and general `d`-dimensional multipole
-  approximation bounds, `numericalRank` bounds, genuine-carrier counterexamples, and semiseparable
-  off-band rank bounds.
+  approximation bounds, and genuine-carrier counterexamples.
+- [`Papers/arxiv_2108_02347/NumericalRankBounds.lean`](Papers/arxiv_2108_02347/NumericalRankBounds.lean):
+  absolute `Matrix.numericalRank` and scale-free `relativeNumericalRank` bounds on well-separated
+  kernel blocks, plus semiseparable and off-band rank bounds.
 - [`Papers/arxiv_2108_02347/KernelAttention.lean`](Papers/arxiv_2108_02347/KernelAttention.lean): banded near-field softmax
   properties, rank-`r` regrouping, kernel linearization, causal prefix masking, multi-kernel rank
   characterization, and Lebesgue almost-everywhere linear independence of `(φ₁, φ₂, φ₃)`.

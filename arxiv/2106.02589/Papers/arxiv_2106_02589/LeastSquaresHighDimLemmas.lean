@@ -10,7 +10,9 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2106_02589.LeastSquaresHighDimLemma2
+import Papers.arxiv_2106_02589.LeastSquaresHighDimLemma2
+public import Papers.arxiv_2106_02589.Defs
+public import PaperLib.Statistics.LinearModel.MultipleOLS
 public import TauCeti.Probability.Distributions.MatrixNormal.Basic
 
 import PaperLib.Probability.RandomMatrix.GaussianComparison
@@ -23,7 +25,7 @@ import TauCeti.MeasureTheory.Measure.SymmetricMatrix.PosDef
 # Parameter-Dependence Counterexample and Lemma 3 (`arXiv:2106.02589`)
 
 Formalizes the parameter-dependence counterexample for Lemma 2 together with Lemma 3
-(``) of Section 2.2 / Appendix A.2 of `arXiv:2106.02589`:
+(`main.tex:493--509`) of Section 2.2 / Appendix A.2 of `arXiv:2106.02589`:
 
 * `Papers.arxiv_2106_02589.lemma2_const_depends_on_parameters`: proves that the constant
   `C_const` in Lemma 2 (`baiSilverstein_quadraticForm_tail_le`) must depend on `(M_A, σ, C)`,
@@ -39,8 +41,8 @@ Formalizes the parameter-dependence counterexample for Lemma 2 together with Lem
 ## Source correspondence
 
 * `main.tex` (lines 479--509):
-  - Lemma 2 (``, lines 479--489)
-  - Lemma 3 (``, lines 493--509)
+  - Lemma 2 (lines 479--489)
+  - Lemma 3 (lines 493--509)
 
 ## Formalization Notes
 
@@ -48,7 +50,7 @@ Formalizes the parameter-dependence counterexample for Lemma 2 together with Lem
   `lemma2_const_depends_on_parameters` shows dependence on `M_A, σ, C` is necessary.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -584,6 +586,7 @@ end Lemma2Counterexample
 section Lemma3
 
 /-- Explicit `m × m` symmetric Householder orthogonal matrix mapping `m⁻¹/² • 1_m` to `e₀`. -/
+@[nolint defsWithUnderscore]
 def householderUnitRow (m : ℕ) : Matrix (Fin m) (Fin m) ℝ :=
   if m ≤ 1 then 1
   else
@@ -591,6 +594,15 @@ def householderUnitRow (m : ℕ) : Matrix (Fin m) (Fin m) ℝ :=
     let e0 : Fin m → ℝ := fun i ↦ if i.val = 0 then 1 else 0
     let v : Fin m → ℝ := u - e0
     1 - (2 / (v ⬝ᵥ v)) • Matrix.vecMulVec v v
+
+lemma householderUnitRow_def (m : ℕ) :
+    householderUnitRow m =
+      if m ≤ 1 then 1
+      else
+        let u : Fin m → ℝ := fun _ ↦ (Real.sqrt m)⁻¹
+        let e0 : Fin m → ℝ := fun i ↦ if i.val = 0 then 1 else 0
+        let v : Fin m → ℝ := u - e0
+        1 - (2 / (v ⬝ᵥ v)) • Matrix.vecMulVec v v := by rfl
 
 theorem householderUnitRow_isSymm (m : ℕ) : (householderUnitRow m).IsSymm := by
   dsimp only [householderUnitRow]

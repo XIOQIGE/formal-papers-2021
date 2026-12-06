@@ -38,8 +38,10 @@ This module formalizes Section 3 (`sec:longest`, `main.tex:448–603`) of Vijay 
 * `Papers.arxiv_2103_06264.llp2LISStep`, `Papers.arxiv_2103_06264.LLP2AsyncStep`:
   Algorithm 3 (`LLP2-Longest-Increasing-Subsequence`, `main.tex:516–529`) in both synchronous
   and asynchronous read-write form.
-* `Papers.arxiv_2103_06264.llp2LISCREWProgram`: concrete CREW read-write parallel execution
-  achieving `O(Δ log n)` parallel time with `O(n^2)` processors.
+* `Papers.arxiv_2103_06264.llp2LISCREWProgram`,
+  `Papers.arxiv_2103_06264.llp2LISUniformCREWProgram`: concrete CREW read-write parallel
+  executions achieving `O(Δ log n)` wave-stopping and uniform `n`-wave `O(n log n)` parallel
+  time with `O(n^2)` processors.
 * `Papers.arxiv_2103_06264.lisOddDirectPred`, `Papers.arxiv_2103_06264.lisOddDPPred`,
   `Papers.arxiv_2103_06264.lisGapDirectPred`, `Papers.arxiv_2103_06264.lisGapDPPred`:
   constrained LIS predicates (Lemma 4, `main.tex:554–571`).
@@ -52,11 +54,15 @@ This module formalizes Section 3 (`sec:longest`, `main.tex:448–603`) of Vijay 
   `Papers.arxiv_2103_06264.exists_sortedLT_sublist_iff_le_lisGlobalLen`: exact combinatorial
   characterization of the least feasible vector.
 * `Papers.arxiv_2103_06264.llp2LISRun_spec`, `Papers.arxiv_2103_06264.llp2Async_invariant`,
-  `Papers.arxiv_2103_06264.exists_parallel_lis_rw_algorithm`: Lemma 3 (`main.tex:549–551`).
+  `Papers.arxiv_2103_06264.exists_parallel_lis_rw_algorithm`,
+  `Papers.arxiv_2103_06264.llp2LISCREWWave_iter_spec`,
+  `Papers.arxiv_2103_06264.llp2LISUniformCREWProgram_spec`: Lemma 3 (`main.tex:549–551`).
 * `Papers.arxiv_2103_06264.isLatticeLinear_lisOddDirectPred`,
   `Papers.arxiv_2103_06264.isLatticeLinear_lisOddDPPred`,
+  `Papers.arxiv_2103_06264.lisOddEndLen_isGreatest`,
   `Papers.arxiv_2103_06264.isLatticeLinear_lisGapDirectPred`,
-  `Papers.arxiv_2103_06264.isLatticeLinear_lisGapDPPred`: Lemma 4 (`main.tex:554–571`).
+  `Papers.arxiv_2103_06264.isLatticeLinear_lisGapDPPred`,
+  `Papers.arxiv_2103_06264.lisGapEndLen_isGreatest`: Lemma 4 (`main.tex:554–571`).
 -/
 
 public section
@@ -150,6 +156,13 @@ theorem lisEndLen_le_lisGlobalLen {n : ℕ} (A : Fin n → ℤ) (j : Fin n) :
 theorem lisGlobalLen_le_n {n : ℕ} (A : Fin n → ℤ) : lisGlobalLen A ≤ n :=
   Finset.sup_le fun j _ => lisEndLen_le_n A j
 
+private theorem eq_dropLast_append_singleton_of_getLast? {α : Type*} {s : List α} {j : α}
+    (hsne : s ≠ []) (hslast : s.getLast? = some j) : ∃ init, s = init ++ [j] := by
+  have hlast : s.getLast hsne = j := by
+    rw [List.getLast?_eq_some_getLast hsne] at hslast
+    exact Option.some.inj hslast
+  exact ⟨s.dropLast, (List.dropLast_append_getLast hsne).symm.trans (by rw [hlast])⟩
+
 /-- **Combinatorial exactness of `lisEndLen`**: `lisEndLen A j` is the greatest length among all
 strictly increasing index subsequences of `A` ending at `j` (`main.tex:463–464`). -/
 theorem lisEndLen_isGreatest {n : ℕ} (A : Fin n → ℤ) (j : Fin n) :
@@ -172,11 +185,7 @@ theorem lisEndLen_isGreatest {n : ℕ} (A : Fin n → ℤ) (j : Fin n) :
         subst hy
         have hlt_ij := mem_lisPre_iff.mp hi₀
         have hx_le : x ≤ i₀ ∧ A x ≤ A i₀ := by
-          obtain ⟨init, rfl⟩ : ∃ init, s = init ++ [i₀] := by
-            have hlast : s.getLast hsne = i₀ := by
-              rw [List.getLast?_eq_some_getLast hsne] at hslast
-              exact Option.some.inj hslast
-            exact ⟨s.dropLast, (List.dropLast_append_getLast hsne).symm.trans (by rw [hlast])⟩
+          obtain ⟨init, rfl⟩ := eq_dropLast_append_singleton_of_getLast? hsne hslast
           rw [List.mem_append, List.mem_singleton] at hx
           rcases hx with hx_init | rfl
           · rw [List.pairwise_append] at hspw
@@ -188,12 +197,8 @@ theorem lisEndLen_isGreatest {n : ℕ} (A : Fin n → ℤ) (j : Fin n) :
         rw [hempty, Finset.sup_empty, Nat.bot_eq_zero, max_eq_left (by omega)]
         exact ⟨[j], ⟨by simp, List.pairwise_singleton _ _, by simp⟩, rfl⟩
   · rintro k ⟨s, ⟨hsne, hspw, hslast⟩, rfl⟩
-    have hlast : s.getLast hsne = j := by
-      rw [List.getLast?_eq_some_getLast hsne] at hslast
-      exact Option.some.inj hslast
-    obtain ⟨init, hs_eq⟩ : ∃ init, s = init ++ [j] :=
-      ⟨s.dropLast, (List.dropLast_append_getLast hsne).symm.trans (by rw [hlast])⟩
-    clear hsne hslast hlast
+    obtain ⟨init, hs_eq⟩ := eq_dropLast_append_singleton_of_getLast? hsne hslast
+    clear hsne hslast
     induction init using List.reverseRecOn generalizing j s with
     | nil =>
       rw [hs_eq]
@@ -1016,6 +1021,87 @@ theorem exists_parallel_lis_rw_algorithm {n : ℕ} (A : Fin n → ℤ) :
     have hfix := (llp2LISRun_spec A (lisGlobalLen A) j).1.mpr (lisEndLen_le_lisGlobalLen A j)
     exact (llp2LISRun_spec A (lisGlobalLen A) j).2 hfix
 
+/-- Multi-wave CREW execution characterization for `lisCREWWave`: for any wave count `r : ℕ`,
+running `r` waves of `lisCREWWave A (Nat.clog 2 n)` is a valid exclusive-write CREW execution,
+the global termination guard `∀ j, fixedReg j = true` becomes true for the first time at wave
+`r = lisGlobalLen A` (taking `lisGlobalLen A * (Nat.clog 2 n + 3)` steps, `O(Δ log n)`), and
+for every `r ≥ lisGlobalLen A` every register `gReg j` holds `lisEndLen A j`. -/
+theorem llp2LISCREWWave_iter_spec {n : ℕ} (A : Fin n → ℤ) (r : ℕ) :
+    let d := Nat.clog 2 n
+    let init := lisInitMem n d
+    let steps := (List.replicate r (lisCREWWave A d)).flatten
+    ValidCREWExecution steps init ∧
+    steps.length = r * (d + 3) ∧
+    (∀ j : Fin n, execSteps steps init (LISAddr.gReg j) = (false, (llp2LISRun A r).val j)) ∧
+    (∀ j : Fin n, execSteps steps init (LISAddr.fixedReg j) = ((llp2LISRun A r).fixed j, 0)) ∧
+    ((∀ j : Fin n, (execSteps steps init (LISAddr.fixedReg j)).1 = true) ↔
+      lisGlobalLen A ≤ r) ∧
+    (lisGlobalLen A ≤ r →
+      ∀ j : Fin n, (execSteps steps init (LISAddr.gReg j)).2 = lisEndLen A j) := by
+  intro d init steps
+  have hd : n ≤ 2 ^ d := Nat.le_pow_clog (by omega) n
+  have hrep : ∀ m : ℕ,
+      let st := (List.replicate m (lisCREWWave A d)).flatten
+      ValidCREWExecution st init ∧
+      (∀ j, execSteps st init (LISAddr.gReg j) = (false, (llp2LISRun A m).val j)) ∧
+      (∀ j, execSteps st init (LISAddr.fixedReg j) = ((llp2LISRun A m).fixed j, 0)) := by
+    intro m
+    induction m with
+    | zero =>
+      simp only [List.replicate_zero, List.flatten_nil, validCREWExecution_nil, execSteps_nil]
+      exact ⟨trivial, fun _ => rfl, fun _ => rfl⟩
+    | succ m ih =>
+      have hsplit : (List.replicate (m + 1) (lisCREWWave A d)).flatten =
+          (List.replicate m (lisCREWWave A d)).flatten ++ lisCREWWave A d := by
+        rw [List.replicate_succ', List.flatten_append, List.flatten_singleton]
+      rw [hsplit]
+      obtain ⟨hval, hg, hfix⟩ := ih
+      obtain ⟨hw_val, hw_g, hw_fix⟩ := lisCREWWave_spec A d hd (llp2LISRun A m)
+        (execSteps (List.replicate m (lisCREWWave A d)).flatten init) hg hfix
+      refine ⟨validCREWExecution_append hval hw_val, fun j => ?_, fun j => ?_⟩
+      · rw [execSteps_append, hw_g j]; rfl
+      · rw [execSteps_append, hw_fix j]; rfl
+  obtain ⟨hval, hg, hfix⟩ := hrep r
+  have hlen : steps.length = r * (d + 3) := by
+    simp only [steps, List.length_flatten, List.map_replicate, List.sum_replicate, smul_eq_mul,
+      lisCREWWave, List.length_append, List.length_cons, List.length_nil, batchedReduceSteps_length]
+  refine ⟨hval, hlen, hg, hfix, ?_, ?_⟩
+  · constructor
+    · intro hall
+      refine Finset.sup_le fun j _ => ?_
+      have hj := hall j
+      rw [hfix j] at hj
+      exact (llp2LISRun_spec A r j).1.mp hj
+    · intro hle j
+      rw [hfix j]
+      exact (llp2LISRun_spec A r j).1.mpr (le_trans (lisEndLen_le_lisGlobalLen A j) hle)
+  · intro hle j
+    rw [hg j]
+    exact (llp2LISRun_spec A r j).2
+      ((llp2LISRun_spec A r j).1.mpr (le_trans (lisEndLen_le_lisGlobalLen A j) hle))
+
+/-- Input-dimension-only (`n`-wave) CREW read-write parallel program for LIS: runs `n` identical
+waves of `lisCREWWave`, using a schedule length independent of the answer `Δ = lisGlobalLen A`. -/
+@[expose]
+def llp2LISUniformCREWProgram {n : ℕ} (A : Fin n → ℤ) :
+    CREWProgram (Fin n × Fin (2 ^ Nat.clog 2 n)) (LISAddr n (Nat.clog 2 n)) LISVal where
+  steps := (List.replicate n (lisCREWWave A (Nat.clog 2 n))).flatten
+
+/-- Correctness of the `Δ`-independent `n`-wave CREW LIS program `llp2LISUniformCREWProgram`:
+it is a valid exclusive-write CREW execution of parallel time `n * (Nat.clog 2 n + 3)` that
+stabilizes all `fixedReg` flags by wave `lisGlobalLen A ≤ n` and outputs `lisEndLen A`. -/
+theorem llp2LISUniformCREWProgram_spec {n : ℕ} (A : Fin n → ℤ) :
+    let prog := llp2LISUniformCREWProgram A
+    let init := lisInitMem n (Nat.clog 2 n)
+    ValidCREWExecution prog.steps init ∧
+    prog.parallelTime = n * (Nat.clog 2 n + 3) ∧
+    (∀ j : Fin n, (prog.run init (LISAddr.gReg j)).2 = lisEndLen A j) := by
+  intro prog init
+  obtain ⟨hval, hlen, _, _, _, hout⟩ := llp2LISCREWWave_iter_spec A n
+  refine ⟨hval, hlen, fun j => ?_⟩
+  rw [CREWProgram.run_eq]
+  exact hout (lisGlobalLen_le_n A) j
+
 end LISLemma3
 
 /-! ### Lemma 4: Constrained LIS Predicates (`main.tex:554–571`) -/
@@ -1177,6 +1263,174 @@ theorem isLeast_lisGapDPPred_lisGapEndLen {n : ℕ} (A : Fin n → ℤ) (k : ℤ
       exact le_trans (Nat.add_le_add_right hi_le 1)
         (Finset.le_sup (f := fun l => H l + 1) hi)
 
+/-- Valid strictly increasing index subsequence of odd integers of `A` ending at `j`
+(`main.tex:558`). -/
+@[expose]
+def IsOddIncIndexSubseqEnding {n : ℕ} (A : Fin n → ℤ) (j : Fin n) (s : List (Fin n)) : Prop :=
+  s ≠ [] ∧ (∀ i ∈ s, Odd (A i)) ∧ s.Pairwise (fun i₁ i₂ => i₁ < i₂ ∧ A i₁ < A i₂) ∧
+    s.getLast? = some j
+
+/-- **Combinatorial exactness of Lemma 4(1) (`main.tex:558`)**: when `Odd (A j)`,
+`lisOddEndLen A j` is the greatest length of an odd-integer strictly increasing subsequence ending
+at `j`; when `¬ Odd (A j)`, no such subsequence exists (and `lisOddEndLen A j = 0`). -/
+theorem lisOddEndLen_isGreatest {n : ℕ} (A : Fin n → ℤ) (j : Fin n) :
+    (Odd (A j) → IsGreatest {m | ∃ s, IsOddIncIndexSubseqEnding A j s ∧ s.length = m}
+      (lisOddEndLen A j)) ∧
+    (¬ Odd (A j) → lisOddEndLen A j = 0 ∧ ∀ s, ¬ IsOddIncIndexSubseqEnding A j s) := by
+  constructor
+  · intro hodd
+    constructor
+    · induction hj : j.val using Nat.strong_induction_on generalizing j with
+      | _ m ih =>
+        rw [lisOddEndLen_eq, ite_eq_left hodd]
+        by_cases hpre : (lisOddPre A j).Nonempty
+        · obtain ⟨i₀, hi₀, hsup⟩ :=
+            Finset.exists_mem_eq_sup (lisOddPre A j) hpre (fun i => lisOddEndLen A i + 1)
+          have hle1 : 1 ≤ lisOddEndLen A i₀ + 1 := Nat.succ_le_succ (Nat.zero_le _)
+          rw [hsup, max_eq_right hle1]
+          have hmem := mem_lisOddPre_iff.mp hi₀
+          have hilt : i₀.val < m := hj ▸ hmem.1
+          obtain ⟨s, ⟨hsne, hsodd, hspw, hslast⟩, hslen⟩ := ih i₀.val hilt i₀ hmem.2.1 rfl
+          refine ⟨s ++ [j], ⟨by simp, ?_, ?_, by simp⟩, by simp [hslen]⟩
+          · intro x hx
+            rw [List.mem_append, List.mem_singleton] at hx
+            rcases hx with hx_s | rfl
+            · exact hsodd x hx_s
+            · exact hodd
+          · rw [List.pairwise_append]
+            refine ⟨hspw, List.pairwise_singleton _ _, fun x hx y hy => ?_⟩
+            rw [List.mem_singleton] at hy
+            subst hy
+            have hx_le : x ≤ i₀ ∧ A x ≤ A i₀ := by
+              obtain ⟨init, rfl⟩ := eq_dropLast_append_singleton_of_getLast? hsne hslast
+              rw [List.mem_append, List.mem_singleton] at hx
+              rcases hx with hx_init | rfl
+              · rw [List.pairwise_append] at hspw
+                have hrel := hspw.2.2 x hx_init i₀ (List.mem_singleton_self i₀)
+                exact ⟨le_of_lt hrel.1, le_of_lt hrel.2⟩
+              · exact ⟨le_rfl, le_rfl⟩
+            exact ⟨lt_of_le_of_lt hx_le.1 hmem.1, lt_of_le_of_lt hx_le.2 hmem.2.2.2⟩
+        · have hempty : lisOddPre A j = ∅ := Finset.not_nonempty_iff_eq_empty.mp hpre
+          rw [hempty, Finset.sup_empty, Nat.bot_eq_zero, max_eq_left (by omega)]
+          exact ⟨[j], ⟨by simp, fun x hx => by rw [List.mem_singleton] at hx; exact hx ▸ hodd,
+            List.pairwise_singleton _ _, by simp⟩, rfl⟩
+    · rintro len ⟨s, ⟨hsne, hsodd, hspw, hslast⟩, rfl⟩
+      obtain ⟨init, hs_eq⟩ := eq_dropLast_append_singleton_of_getLast? hsne hslast
+      clear hsne hslast
+      induction init using List.reverseRecOn generalizing j s with
+      | nil =>
+        rw [hs_eq, lisOddEndLen_eq, ite_eq_left hodd]
+        exact le_max_left _ _
+      | append_singleton pref i₀ ih =>
+        rw [hs_eq] at hspw hsodd
+        have hi₀_odd : Odd (A i₀) := hsodd i₀ (by simp)
+        have hpw_pref : (pref ++ [i₀]).Pairwise (fun i₁ i₂ => i₁ < i₂ ∧ A i₁ < A i₂) :=
+          (List.pairwise_append.mp hspw).1
+        have hrel : i₀ < j ∧ A i₀ < A j :=
+          (List.pairwise_append.mp hspw).2.2 i₀ (by simp) j (List.mem_singleton_self j)
+        have hlen_pref : (pref ++ [i₀]).length ≤ lisOddEndLen A i₀ :=
+          ih i₀ hi₀_odd (pref ++ [i₀]) (fun x hx => hsodd x (List.mem_append.mpr (Or.inl hx)))
+            hpw_pref rfl
+        have hmem : i₀ ∈ lisOddPre A j :=
+          mem_lisOddPre_iff.mpr ⟨hrel.1, hi₀_odd, hodd, hrel.2⟩
+        have hstep : lisOddEndLen A i₀ + 1 ≤ lisOddEndLen A j := by
+          conv_rhs => rw [lisOddEndLen_eq, ite_eq_left hodd]
+          exact le_trans (Finset.le_sup (f := fun x => lisOddEndLen A x + 1) hmem)
+            (le_max_right _ _)
+        rw [hs_eq]
+        simp only [List.length_append, List.length_singleton] at hlen_pref ⊢
+        omega
+  · intro heven
+    refine ⟨by rw [lisOddEndLen_eq, ite_eq_right heven], fun s ⟨hsne, hsodd, _, hslast⟩ => ?_⟩
+    obtain ⟨init, rfl⟩ := eq_dropLast_append_singleton_of_getLast? hsne hslast
+    exact heven (hsodd j (by simp))
+
+/-- Valid gap-`k` index path ending at `j` (`main.tex:560, 569`): consecutive elements satisfy
+`i₁ < i₂` and `A i₁ + k ≤ A i₂`. -/
+@[expose]
+def IsGapIncIndexSubseqEnding {n : ℕ} (A : Fin n → ℤ) (k : ℤ) (j : Fin n)
+    (s : List (Fin n)) : Prop :=
+  s ≠ [] ∧
+  (∀ (p : ℕ) (hp : p + 1 < s.length),
+    s[p] < s[p + 1] ∧ A s[p] + k ≤ A s[p + 1]) ∧
+  s.getLast? = some j
+
+/-- **Combinatorial exactness of Lemma 4(2) (`main.tex:560, 569`)**: `lisGapEndLen A k j` is the
+greatest length among all gap-`k` index subsequences of `A` ending at `j`. -/
+theorem lisGapEndLen_isGreatest {n : ℕ} (A : Fin n → ℤ) (k : ℤ) (j : Fin n) :
+    IsGreatest {m | ∃ s, IsGapIncIndexSubseqEnding A k j s ∧ s.length = m}
+      (lisGapEndLen A k j) := by
+  constructor
+  · induction hj : j.val using Nat.strong_induction_on generalizing j with
+    | _ m ih =>
+      rw [lisGapEndLen_eq]
+      by_cases hpre : (lisGapPre A k j).Nonempty
+      · obtain ⟨i₀, hi₀, hsup⟩ :=
+          Finset.exists_mem_eq_sup (lisGapPre A k j) hpre (fun i => lisGapEndLen A k i + 1)
+        have hle1 : 1 ≤ lisGapEndLen A k i₀ + 1 := Nat.succ_le_succ (Nat.zero_le _)
+        rw [hsup, max_eq_right hle1]
+        have hmem := (Finset.mem_filter.mp hi₀).2
+        have hilt : i₀.val < m := hj ▸ hmem.1
+        obtain ⟨s, ⟨hsne, hscon, hslast⟩, hslen⟩ := ih i₀.val hilt i₀ rfl
+        refine ⟨s ++ [j], ⟨by simp, ?_, by simp⟩, by simp [hslen]⟩
+        intro p hp
+        rw [List.length_append, List.length_singleton] at hp
+        by_cases hp1 : p + 1 < s.length
+        · rw [List.getElem_append_left (by omega), List.getElem_append_left hp1]
+          exact hscon p hp1
+        · obtain ⟨init, rfl⟩ := eq_dropLast_append_singleton_of_getLast? hsne hslast
+          have hpeq : p = init.length := by simp at hp hp1; omega
+          subst hpeq
+          simp only [List.append_assoc, List.cons_append, List.nil_append]
+          rw [List.getElem_append_right le_rfl, List.getElem_append_right (by omega)]
+          simpa using hmem
+      · have hempty : lisGapPre A k j = ∅ := Finset.not_nonempty_iff_eq_empty.mp hpre
+        rw [hempty, Finset.sup_empty, Nat.bot_eq_zero, max_eq_left (by omega)]
+        exact ⟨[j], ⟨by simp, fun p hp => by simp at hp, by simp⟩, rfl⟩
+  · rintro len ⟨s, ⟨hsne, hscon, hslast⟩, rfl⟩
+    obtain ⟨init, hs_eq⟩ := eq_dropLast_append_singleton_of_getLast? hsne hslast
+    clear hsne hslast
+    induction init using List.reverseRecOn generalizing j s with
+    | nil =>
+      rw [hs_eq, lisGapEndLen_eq]
+      exact le_max_left _ _
+    | append_singleton pref i₀ ih =>
+      subst hs_eq
+      have hp_lt : pref.length + 1 < ((pref ++ [i₀]) ++ [j]).length := by simp
+      have hstep_rel := hscon pref.length hp_lt
+      have hsp0 : ((pref ++ [i₀]) ++ [j])[pref.length] = i₀ := by
+        rw [List.getElem_append_left (by simp), List.getElem_append_right le_rfl]
+        simp
+      have hsp1 : ((pref ++ [i₀]) ++ [j])[pref.length + 1] = j := by
+        rw [List.getElem_append_right (by simp)]
+        simp
+      rw [hsp0, hsp1] at hstep_rel
+      have hcon_pref : ∀ (p : ℕ) (hp : p + 1 < (pref ++ [i₀]).length),
+          (pref ++ [i₀])[p] < (pref ++ [i₀])[p + 1] ∧
+            A (pref ++ [i₀])[p] + k ≤ A (pref ++ [i₀])[p + 1] := by
+        intro p hp
+        have hp' : p + 1 < ((pref ++ [i₀]) ++ [j]).length := by simp at hp; omega
+        have h := hscon p hp'
+        rwa [List.getElem_append_left (by omega), List.getElem_append_left hp] at h
+      have hlen_pref : (pref ++ [i₀]).length ≤ lisGapEndLen A k i₀ :=
+        ih i₀ (pref ++ [i₀]) hcon_pref rfl
+      have hi₀_mem : i₀ ∈ lisGapPre A k j :=
+        Finset.mem_filter.mpr ⟨Finset.mem_univ _, hstep_rel⟩
+      have hstep : lisGapEndLen A k i₀ + 1 ≤ lisGapEndLen A k j := by
+        conv_rhs => rw [lisGapEndLen_eq]
+        exact le_trans (Finset.le_sup (f := fun x => lisGapEndLen A k x + 1) hi₀_mem)
+          (le_max_right _ _)
+      simp only [List.length_append, List.length_singleton] at hlen_pref ⊢
+      omega
+
 end LISLemma4
+
+attribute [nolint defsWithUnderscore]
+  lisPre IsIncIndexSubseqEnding lisEndLen lisGlobalLen lisPred lisEqPred llpLISStep llpLISRun
+  LLP2LISState.val LLP2LISState.fixed llp2LISInit llp2LISForbidden llp2LISStep llp2LISRun
+  instDecidableEqLISAddr.decEq instDecidableEqLISAddr LISVal lisReduceOp lisLoadStep lisWriteGStep
+  lisWriteFixedStep lisCREWWave llp2LISCREWProgram lisInitMem llp2LISUniformCREWProgram lisOddPre
+  lisOddEndLen lisOddDirectPred lisOddDPPred lisGapPre lisGapEndLen lisGapDirectPred lisGapDPPred
+  IsOddIncIndexSubseqEnding IsGapIncIndexSubseqEnding
 
 end Papers.arxiv_2103_06264

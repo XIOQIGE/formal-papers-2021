@@ -34,34 +34,35 @@ identities in `GaussianHeat`, the Gaussian integrability and forward martingale 
    (`additive_cauchy_martingale_tfae`,
    `measurable_and_add_eq_iff_martingale_and_ae_isRightContinuous`,
    `martingale_and_ae_isRightContinuous_zero_iff_exists_mul`)**:
-   For a Brownian motion `W` relative to `ℱ` under `P` and `f : ℝ → ℝ`, Borel measurability of `f`
-   together with Cauchy's additive equation `f (x + y) = f x + f y` is equivalent to `f 0 = 0` and
-   `t ↦ f (W t)` being an almost-surely right-continuous `ℱ`-martingale, and to `f x = b * x` for
-   some `b : ℝ`.
+   For a Brownian motion `W` relative to `ℱ` under `P` and `f : ℝ → ℝ`, Lebesgue measurability
+   (`AEMeasurable f volume`) together with Cauchy's additive equation `f (x + y) = f x + f y` is
+   equivalent to `f 0 = 0` and `t ↦ f (W t)` being an almost-surely right-continuous
+   `ℱ`-martingale, and to `f x = b * x` for some `b : ℝ`.
 2. **Quadratic functional equation martingale characterization
    (`isQuadraticEq_martingale_tfae`,
    `measurable_and_isQuadraticEq_iff_martingale_sub_integral`,
    `martingale_sub_integral_even_iff_exists_mul_sq`,
    `measurable_and_isQuadraticEq_iff_exists_mul_sq`)**:
-   Equivalence between (i) Borel measurable solutions of the quadratic functional equation
-   `f (x + y) + f (x - y) = 2 * f x + 2 * f y`, (ii) Borel measurable even functions with `f 0 = 0`
-   such that `f (W t)` is integrable for every `t : ℝ≥0` and `f (W t) - E[f (W t)]` is an
-   almost-surely right-continuous `ℱ`-martingale, and (iii) homogeneous quadratic monomials
-   `f x = a * x ^ 2`, together with the resulting Brownian-motion proof classifying all Borel
-   measurable solutions of `Papers.«arxiv-2108.06694».IsQuadraticEq`.
+   Equivalence between (i) Lebesgue measurable (`AEMeasurable f volume`) solutions of the quadratic
+   functional equation `f (x + y) + f (x - y) = 2 * f x + 2 * f y`, (ii) Lebesgue measurable even
+   functions with `f 0 = 0` such that `f (W t)` is integrable for every `t : ℝ≥0` and
+   `f (W t) - E[f (W t)]` is an almost-surely right-continuous `ℱ`-martingale, and (iii) homogeneous
+   quadratic monomials `f x = a * x ^ 2`, together with the resulting Brownian-motion proof
+   classifying all Lebesgue measurable solutions of `Papers.arxiv_2108_06694.IsQuadraticEq`.
 3. **Positive d'Alembert functional equation martingale characterization
    (`isDAlembert_pos_martingale_tfae`,
    `measurable_pos_and_isDAlembert_iff_martingale_div_integral`,
    `martingale_div_integral_even_iff_exists_cosh`,
    `measurable_pos_and_isDAlembert_iff_exists_cosh`,
    `measurable_pos_and_isDAlembert_iff_exists_half_exp_add_exp`)**:
-   Equivalence between (i) Borel measurable strictly positive solutions of d'Alembert's functional
-   equation `f (x + y) + f (x - y) = 2 * f x * f y`, (ii) Borel measurable strictly positive even
-   functions with `f 0 = 1` such that `f (W t)` is integrable for every `t : ℝ≥0` and
-   `f (W t) / E[f (W t)]` is an almost-surely right-continuous `ℱ`-martingale, and (iii) hyperbolic
-   cosines `f x = Real.cosh (lam * x) = (1 / 2) * (Real.exp (lam * x) + Real.exp (-lam * x))`,
-   together with the resulting Brownian-motion proof classifying all Borel measurable strictly
-   positive solutions of `Real.IsDAlembert`.
+   Equivalence between (i) Lebesgue measurable (`AEMeasurable f volume`) strictly positive solutions
+   of d'Alembert's functional equation `f (x + y) + f (x - y) = 2 * f x * f y`, (ii) Lebesgue
+   measurable strictly positive even functions with `f 0 = 1` such that `f (W t)` is integrable
+   for every `t : ℝ≥0` and `f (W t) / E[f (W t)]` is an almost-surely right-continuous
+   `ℱ`-martingale, and (iii) hyperbolic cosines
+   `f x = Real.cosh (lam * x) = (1 / 2) * (Real.exp (lam * x) + Real.exp (-lam * x))`, together
+   with the resulting Brownian-motion proof classifying all Lebesgue measurable strictly positive
+   solutions of `Real.IsDAlembert`.
 4. **Standard Wiener space witnesses**:
    Concrete non-vacuity witnesses on `ℕ → C(unitInterval, ℝ)` with `stdWienerInfinitePi`,
    `gluedWienerProcess`, and `gluedWienerNaturalFiltration` for `f x = 5 * x ^ 2`,
@@ -69,21 +70,21 @@ identities in `GaussianHeat`, the Gaussian integrability and forward martingale 
 
 ## Main declarations
 
-* `Papers.«arxiv-2108.06694».additive_cauchy_martingale_tfae`,
-  `Papers.«arxiv-2108.06694».measurable_and_add_eq_iff_martingale_and_ae_isRightContinuous`,
-  `Papers.«arxiv-2108.06694».martingale_and_ae_isRightContinuous_zero_iff_exists_mul`.
-* `Papers.«arxiv-2108.06694».isQuadraticEq_martingale_tfae`,
-  `Papers.«arxiv-2108.06694».measurable_and_isQuadraticEq_iff_martingale_sub_integral`,
-  `Papers.«arxiv-2108.06694».martingale_sub_integral_even_iff_exists_mul_sq`,
-  `Papers.«arxiv-2108.06694».measurable_and_isQuadraticEq_iff_exists_mul_sq`.
-* `Papers.«arxiv-2108.06694».isDAlembert_pos_martingale_tfae`,
-  `Papers.«arxiv-2108.06694».measurable_pos_and_isDAlembert_iff_martingale_div_integral`,
-  `Papers.«arxiv-2108.06694».martingale_div_integral_even_iff_exists_cosh`,
-  `Papers.«arxiv-2108.06694».measurable_pos_and_isDAlembert_iff_exists_cosh`,
-  `Papers.«arxiv-2108.06694».measurable_pos_and_isDAlembert_iff_exists_half_exp_add_exp`.
-* `Papers.«arxiv-2108.06694».isQuadraticEq_martingale_five_mul_sq_gluedWienerProcess`,
-  `Papers.«arxiv-2108.06694».isDAlembert_pos_martingale_cosh_three_mul_gluedWienerProcess`,
-  `Papers.«arxiv-2108.06694».exists_gluedWiener_functional_equation_martingale_witnesses`.
+* `Papers.arxiv_2108_06694.additive_cauchy_martingale_tfae`,
+  `Papers.arxiv_2108_06694.measurable_and_add_eq_iff_martingale_and_ae_isRightContinuous`,
+  `Papers.arxiv_2108_06694.martingale_and_ae_isRightContinuous_zero_iff_exists_mul`.
+* `Papers.arxiv_2108_06694.isQuadraticEq_martingale_tfae`,
+  `Papers.arxiv_2108_06694.measurable_and_isQuadraticEq_iff_martingale_sub_integral`,
+  `Papers.arxiv_2108_06694.martingale_sub_integral_even_iff_exists_mul_sq`,
+  `Papers.arxiv_2108_06694.measurable_and_isQuadraticEq_iff_exists_mul_sq`.
+* `Papers.arxiv_2108_06694.isDAlembert_pos_martingale_tfae`,
+  `Papers.arxiv_2108_06694.measurable_pos_and_isDAlembert_iff_martingale_div_integral`,
+  `Papers.arxiv_2108_06694.martingale_div_integral_even_iff_exists_cosh`,
+  `Papers.arxiv_2108_06694.measurable_pos_and_isDAlembert_iff_exists_cosh`,
+  `Papers.arxiv_2108_06694.measurable_pos_and_isDAlembert_iff_exists_half_exp_add_exp`.
+* `Papers.arxiv_2108_06694.isQuadraticEq_martingale_five_mul_sq_gluedWienerProcess`,
+  `Papers.arxiv_2108_06694.isDAlembert_pos_martingale_cosh_three_mul_gluedWienerProcess`,
+  `Papers.arxiv_2108_06694.exists_gluedWiener_functional_equation_martingale_witnesses`.
 
 ## Source correspondence
 
@@ -104,21 +105,21 @@ identities in `GaussianHeat`, the Gaussian integrability and forward martingale 
     `measurable_pos_and_isDAlembert_iff_exists_cosh`,
     `measurable_pos_and_isDAlembert_iff_exists_half_exp_add_exp`.
   * Supporting Lemmas 1–2 and Remark 1 (Eqs. (22)–(23), (25)–(26))
-    are formalized in `Papers.«arxiv-2108.06694».GaussianHeat` and
-    `Papers.«arxiv-2108.06694».QuadraticIntegrability`.
+    are formalized in `Papers.arxiv_2108_06694.GaussianHeat` and
+    `Papers.arxiv_2108_06694.QuadraticIntegrability`.
 
 ## Formalization notes
 
-* In Theorem 4, assertion `ii)` (`main.tex` line 656), Borel measurability of `f` is a standing
+* In Theorem 4, assertion `ii)` (`main.tex` line 656), Lebesgue measurability of `f` is a standing
   assumption carried over from the surrounding prose (line 650) and from Theorem 1 (`main.tex`
-  line 222), which the proof of `ii) → iii)` invokes at line 721; we make `Measurable f` explicit
-  in assertion `ii)`, matching Theorem 3 `ii)` (line 570). Moreover, in the proof of `ii) → iii)`
-  of Theorem 4 (`main.tex` lines 721–726), applying the repaired exponential-combination
-  characterization `a + b ≠ 0` from `Section2` handles the constant case `\lambda = 0` (`f = 1`) as
-  well as `\lambda \neq 0` (`a = b = 1 / 2`).
+  line 222), which the proof of `ii) → iii)` invokes at line 721; we make `AEMeasurable f volume`
+  explicit in assertion `ii)`, matching Theorem 3 `ii)` (line 570). Moreover, in the proof of
+  `ii) → iii)` of Theorem 4 (`main.tex` lines 721–726), applying the repaired
+  exponential-combination characterization `a + b ≠ 0` from `Section2` handles the constant case
+  `\lambda = 0` (`f = 1`) as well as `\lambda \neq 0` (`a = b = 1 / 2`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -135,14 +136,15 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {ℱ : Filtrat
 
 /-- **Martingale characterization of measurable additive Cauchy functions**: for a Brownian motion
 `W` relative to `ℱ` under `P` and `f : ℝ → ℝ`, the following three assertions are equivalent:
-1. `f` is Borel measurable and satisfies `f (x + y) = f x + f y` for all `x, y : ℝ`;
+1. `f` is Lebesgue measurable (`AEMeasurable f volume`) and satisfies `f (x + y) = f x + f y` for
+   all `x, y : ℝ`;
 2. `f 0 = 0`, `t ↦ f (W t)` is an `ℱ`-martingale under `P`, and `t ↦ f (W t ω)` is right-continuous
    on `[0, ∞)` for `P`-almost every `ω`;
 3. `f x = b * x` for all `x : ℝ` for some constant `b : ℝ`. -/
 theorem additive_cauchy_martingale_tfae
     (hW : IsBrownianReal W P) (hWF : IsFilteredPreBrownianReal ℱ W P) (f : ℝ → ℝ) :
     List.TFAE [
-      Measurable f ∧ ∀ x y : ℝ, f (x + y) = f x + f y,
+      AEMeasurable f volume ∧ ∀ x y : ℝ, f (x + y) = f x + f y,
       f 0 = 0 ∧ Martingale (fun t ω ↦ f (W t ω)) ℱ P ∧
         ∀ᵐ ω ∂P, IsRightContinuous (fun t : ℝ≥0 ↦ f (W t ω)),
       ∃ b : ℝ, ∀ x : ℝ, f x = b * x] := by
@@ -156,10 +158,13 @@ theorem additive_cauchy_martingale_tfae
       { toFun := f
         map_zero' := hf0
         map_add' := hadd }
-    have hlin : ∀ x : ℝ, f x = f 1 * x := Real.eq_mul_one_of_measurable (f := φ) hf
+    have hlin : ∀ x : ℝ, f x = f 1 * x := Real.eq_mul_one_of_aemeasurable (f := φ) hf
+    have hf_meas : Measurable f := by
+      rw [show f = fun x ↦ f 1 * x from funext hlin]
+      exact measurable_const.mul measurable_id
     have hM : Martingale (fun t ω ↦ f (W t ω)) ℱ P := by
       refine (hWF.martingale.smul (f 1)).congr
-        (fun t ↦ (hf.comp (hWF.adapted t)).stronglyMeasurable)
+        (fun t ↦ (hf_meas.comp (hWF.adapted t)).stronglyMeasurable)
         fun t ↦ Eventually.of_forall fun ω ↦ ?_
       simp only [Pi.smul_apply, smul_eq_mul, hlin (W t ω)]
     have hrc : ∀ᵐ ω ∂P, IsRightContinuous (fun t : ℝ≥0 ↦ f (W t ω)) := by
@@ -182,15 +187,15 @@ theorem additive_cauchy_martingale_tfae
     rintro ⟨b, hb⟩
     have hfun : f = fun x ↦ b * x := funext hb
     rw [hfun]
-    exact ⟨measurable_const.mul measurable_id, fun x y ↦ by ring⟩
+    exact ⟨(measurable_const.mul measurable_id).aemeasurable, fun x y ↦ by ring⟩
   tfae_finish
 
-/-- Equivalence between Borel measurable solutions of Cauchy's additive functional equation
-`f (x + y) = f x + f y` and origin-vanishing almost-surely right-continuous Brownian martingale
-transformations `t ↦ f (W t)`. -/
+/-- Equivalence between Lebesgue measurable (`AEMeasurable f volume`) solutions of Cauchy's additive
+functional equation `f (x + y) = f x + f y` and origin-vanishing almost-surely right-continuous
+Brownian martingale transformations `t ↦ f (W t)`. -/
 theorem measurable_and_add_eq_iff_martingale_and_ae_isRightContinuous
     (hW : IsBrownianReal W P) (hWF : IsFilteredPreBrownianReal ℱ W P) {f : ℝ → ℝ} :
-    (Measurable f ∧ ∀ x y : ℝ, f (x + y) = f x + f y) ↔
+    (AEMeasurable f volume ∧ ∀ x y : ℝ, f (x + y) = f x + f y) ↔
       (f 0 = 0 ∧ Martingale (fun t ω ↦ f (W t ω)) ℱ P ∧
         ∀ᵐ ω ∂P, IsRightContinuous (fun t : ℝ≥0 ↦ f (W t ω))) :=
   (additive_cauchy_martingale_tfae hW hWF f).out 1 2
@@ -214,17 +219,18 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {ℱ : Filtrat
 /-- **Martingale characterization of measurable solutions of the quadratic functional equation**:
 for a Brownian motion `W` relative to `ℱ` under `P` and `f : ℝ → ℝ`, the following three assertions
 are equivalent:
-1. `f` is Borel measurable and satisfies `Papers.«arxiv-2108.06694».IsQuadraticEq f`
+1. `f` is Lebesgue measurable (`AEMeasurable f volume`) and satisfies
+   `Papers.arxiv_2108_06694.IsQuadraticEq f`
    (`f (x + y) + f (x - y) = 2 * f x + 2 * f y` for all `x, y : ℝ`);
-2. `f` is Borel measurable and even with `f 0 = 0`, `f (W t)` is `P`-integrable for every
-   `t : ℝ≥0`, and `t ↦ f (W t) - E[f (W t)]` is a `P`-almost surely right-continuous
-   `ℱ`-martingale;
+2. `f` is Lebesgue measurable (`AEMeasurable f volume`) and even with `f 0 = 0`, `f (W t)` is
+   `P`-integrable for every `t : ℝ≥0`, and `t ↦ f (W t) - E[f (W t)]` is a `P`-almost surely
+   right-continuous `ℱ`-martingale;
 3. `f x = a * x ^ 2` for all `x : ℝ` for some constant `a : ℝ`. -/
 theorem isQuadraticEq_martingale_tfae
     (hW : IsBrownianReal W P) (hWF : IsFilteredPreBrownianReal ℱ W P) (f : ℝ → ℝ) :
     List.TFAE [
-      Measurable f ∧ IsQuadraticEq f,
-      Measurable f ∧ Function.Even f ∧ f 0 = 0 ∧
+      AEMeasurable f volume ∧ IsQuadraticEq f,
+      AEMeasurable f volume ∧ Function.Even f ∧ f 0 = 0 ∧
         (∀ t : ℝ≥0, Integrable (fun ω ↦ f (W t ω)) P) ∧
         Martingale (fun t ω ↦ f (W t ω) - ∫ ω', f (W t ω') ∂P) ℱ P ∧
         (∀ᵐ ω ∂P, IsRightContinuous (fun t : ℝ≥0 ↦ f (W t ω) - ∫ ω', f (W t ω') ∂P)),
@@ -253,28 +259,30 @@ theorem isQuadraticEq_martingale_tfae
     rintro ⟨a, hfeq⟩
     have hfun : f = fun x ↦ a * x ^ 2 := funext hfeq
     rw [hfun]
-    exact ⟨measurable_const.mul (measurable_id.pow_const 2), isQuadraticEq_const_mul_sq a⟩
+    exact ⟨(measurable_const.mul (measurable_id.pow_const 2)).aemeasurable,
+      isQuadraticEq_const_mul_sq a⟩
   tfae_finish
 
-/-- Equivalence between Borel measurable solutions of `Papers.«arxiv-2108.06694».IsQuadraticEq` and
-Borel measurable
-even origin-vanishing functions whose centered Brownian composition `t ↦ f (W t) - E[f (W t)]` is
-an integrable almost-surely right-continuous `ℱ`-martingale. -/
+/-- Equivalence between Lebesgue measurable (`AEMeasurable f volume`) solutions of
+`Papers.arxiv_2108_06694.IsQuadraticEq` and Lebesgue measurable even origin-vanishing functions
+whose centered Brownian composition `t ↦ f (W t) - E[f (W t)]` is an integrable almost-surely
+right-continuous `ℱ`-martingale. -/
 theorem measurable_and_isQuadraticEq_iff_martingale_sub_integral
     (hW : IsBrownianReal W P) (hWF : IsFilteredPreBrownianReal ℱ W P) {f : ℝ → ℝ} :
-    (Measurable f ∧ IsQuadraticEq f) ↔
-      (Measurable f ∧ Function.Even f ∧ f 0 = 0 ∧
+    (AEMeasurable f volume ∧ IsQuadraticEq f) ↔
+      (AEMeasurable f volume ∧ Function.Even f ∧ f 0 = 0 ∧
         (∀ t : ℝ≥0, Integrable (fun ω ↦ f (W t ω)) P) ∧
         Martingale (fun t ω ↦ f (W t ω) - ∫ ω', f (W t ω') ∂P) ℱ P ∧
         (∀ᵐ ω ∂P, IsRightContinuous (fun t : ℝ≥0 ↦ f (W t ω) - ∫ ω', f (W t ω') ∂P))) :=
   (isQuadraticEq_martingale_tfae hW hWF f).out 1 2
 
-/-- Equivalence between Borel measurable even origin-vanishing functions whose centered Brownian
-composition `t ↦ f (W t) - E[f (W t)]` is an integrable almost-surely right-continuous
-`ℱ`-martingale and homogeneous quadratic monomials `f x = a * x ^ 2`. -/
+/-- Equivalence between Lebesgue measurable (`AEMeasurable f volume`) even origin-vanishing
+functions whose centered Brownian composition `t ↦ f (W t) - E[f (W t)]` is an integrable
+almost-surely right-continuous `ℱ`-martingale and homogeneous quadratic monomials `f x = a * x ^ 2`.
+-/
 theorem martingale_sub_integral_even_iff_exists_mul_sq
     (hW : IsBrownianReal W P) (hWF : IsFilteredPreBrownianReal ℱ W P) {f : ℝ → ℝ} :
-    (Measurable f ∧ Function.Even f ∧ f 0 = 0 ∧
+    (AEMeasurable f volume ∧ Function.Even f ∧ f 0 = 0 ∧
         (∀ t : ℝ≥0, Integrable (fun ω ↦ f (W t ω)) P) ∧
         Martingale (fun t ω ↦ f (W t ω) - ∫ ω', f (W t ω') ∂P) ℱ P ∧
         (∀ᵐ ω ∂P, IsRightContinuous (fun t : ℝ≥0 ↦ f (W t ω) - ∫ ω', f (W t ω') ∂P))) ↔
@@ -291,17 +299,17 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {ℱ : Filtrat
 /-- **Martingale characterization of measurable strictly positive solutions of d'Alembert's
 functional equation**: for a Brownian motion `W` relative to `ℱ` under `P` and `f : ℝ → ℝ`, the
 following three assertions are equivalent:
-1. `f` is Borel measurable, strictly positive everywhere, and satisfies `Real.IsDAlembert f`
-   (`f (x + y) + f (x - y) = 2 * f x * f y` for all `x, y : ℝ`);
-2. `f` is Borel measurable, strictly positive everywhere, and even with `f 0 = 1`, `f (W t)` is
-   `P`-integrable for every `t : ℝ≥0`, and `t ↦ f (W t) / E[f (W t)]` is a `P`-almost surely
-   right-continuous `ℱ`-martingale;
+1. `f` is Lebesgue measurable (`AEMeasurable f volume`), strictly positive everywhere, and satisfies
+   `Real.IsDAlembert f` (`f (x + y) + f (x - y) = 2 * f x * f y` for all `x, y : ℝ`);
+2. `f` is Lebesgue measurable (`AEMeasurable f volume`), strictly positive everywhere, and even with
+   `f 0 = 1`, `f (W t)` is `P`-integrable for every `t : ℝ≥0`, and `t ↦ f (W t) / E[f (W t)]` is a
+   `P`-almost surely right-continuous `ℱ`-martingale;
 3. `f x = Real.cosh (lam * x)` for all `x : ℝ` for some constant `lam : ℝ`. -/
 theorem isDAlembert_pos_martingale_tfae
     (hW : IsBrownianReal W P) (hWF : IsFilteredPreBrownianReal ℱ W P) (f : ℝ → ℝ) :
     List.TFAE [
-      Measurable f ∧ (∀ x : ℝ, 0 < f x) ∧ Real.IsDAlembert f,
-      Measurable f ∧ (∀ x : ℝ, 0 < f x) ∧ Function.Even f ∧ f 0 = 1 ∧
+      AEMeasurable f volume ∧ (∀ x : ℝ, 0 < f x) ∧ Real.IsDAlembert f,
+      AEMeasurable f volume ∧ (∀ x : ℝ, 0 < f x) ∧ Function.Even f ∧ f 0 = 1 ∧
         (∀ t : ℝ≥0, Integrable (fun ω ↦ f (W t ω)) P) ∧
         Martingale (fun t ω ↦ f (W t ω) / ∫ ω', f (W t ω') ∂P) ℱ P ∧
         (∀ᵐ ω ∂P, IsRightContinuous (fun t : ℝ≥0 ↦ f (W t ω) / ∫ ω', f (W t ω') ∂P)),
@@ -341,29 +349,30 @@ theorem isDAlembert_pos_martingale_tfae
     rintro ⟨lam, hfeq⟩
     have hfun : f = fun x ↦ Real.cosh (lam * x) := funext hfeq
     rw [hfun]
-    exact ⟨Real.continuous_cosh.measurable.comp (measurable_const_mul lam),
+    exact ⟨(Real.continuous_cosh.measurable.comp (measurable_const_mul lam)).aemeasurable,
       fun x ↦ Real.cosh_pos (lam * x), Real.isDAlembert_cosh_mul lam⟩
   tfae_finish
 
-/-- Equivalence between Borel measurable strictly positive solutions of `Real.IsDAlembert` and
-Borel measurable strictly positive even unit-normalized functions whose normalized Brownian
-composition `t ↦ f (W t) / E[f (W t)]` is an integrable almost-surely right-continuous
-`ℱ`-martingale. -/
+/-- Equivalence between Lebesgue measurable (`AEMeasurable f volume`) strictly positive solutions of
+`Real.IsDAlembert` and Lebesgue measurable strictly positive even unit-normalized functions whose
+normalized Brownian composition `t ↦ f (W t) / E[f (W t)]` is an integrable almost-surely
+right-continuous `ℱ`-martingale. -/
 theorem measurable_pos_and_isDAlembert_iff_martingale_div_integral
     (hW : IsBrownianReal W P) (hWF : IsFilteredPreBrownianReal ℱ W P) {f : ℝ → ℝ} :
-    (Measurable f ∧ (∀ x : ℝ, 0 < f x) ∧ Real.IsDAlembert f) ↔
-      (Measurable f ∧ (∀ x : ℝ, 0 < f x) ∧ Function.Even f ∧ f 0 = 1 ∧
+    (AEMeasurable f volume ∧ (∀ x : ℝ, 0 < f x) ∧ Real.IsDAlembert f) ↔
+      (AEMeasurable f volume ∧ (∀ x : ℝ, 0 < f x) ∧ Function.Even f ∧ f 0 = 1 ∧
         (∀ t : ℝ≥0, Integrable (fun ω ↦ f (W t ω)) P) ∧
         Martingale (fun t ω ↦ f (W t ω) / ∫ ω', f (W t ω') ∂P) ℱ P ∧
         (∀ᵐ ω ∂P, IsRightContinuous (fun t : ℝ≥0 ↦ f (W t ω) / ∫ ω', f (W t ω') ∂P))) :=
   (isDAlembert_pos_martingale_tfae hW hWF f).out 1 2
 
-/-- Equivalence between Borel measurable strictly positive even unit-normalized functions whose
-normalized Brownian composition `t ↦ f (W t) / E[f (W t)]` is an integrable almost-surely
-right-continuous `ℱ`-martingale and hyperbolic cosines `f x = Real.cosh (lam * x)`. -/
+/-- Equivalence between Lebesgue measurable (`AEMeasurable f volume`) strictly positive even
+unit-normalized functions whose normalized Brownian composition `t ↦ f (W t) / E[f (W t)]` is an
+integrable almost-surely right-continuous `ℱ`-martingale and hyperbolic cosines
+`f x = Real.cosh (lam * x)`. -/
 theorem martingale_div_integral_even_iff_exists_cosh
     (hW : IsBrownianReal W P) (hWF : IsFilteredPreBrownianReal ℱ W P) {f : ℝ → ℝ} :
-    (Measurable f ∧ (∀ x : ℝ, 0 < f x) ∧ Function.Even f ∧ f 0 = 1 ∧
+    (AEMeasurable f volume ∧ (∀ x : ℝ, 0 < f x) ∧ Function.Even f ∧ f 0 = 1 ∧
         (∀ t : ℝ≥0, Integrable (fun ω ↦ f (W t ω)) P) ∧
         Martingale (fun t ω ↦ f (W t ω) / ∫ ω', f (W t ω') ∂P) ℱ P ∧
         (∀ᵐ ω ∂P, IsRightContinuous (fun t : ℝ≥0 ↦ f (W t ω) / ∫ ω', f (W t ω') ∂P))) ↔
@@ -376,34 +385,35 @@ end DAlembertEquation
 
 open ProbabilityTheory TauCeti.Probability TauCeti.Probability.IsFilteredPreBrownianReal
 
-/-- **Probabilistic classification of Borel measurable solutions of the quadratic functional
-equation**: a function `f : ℝ → ℝ` is Borel measurable and satisfies
+/-- **Probabilistic classification of Lebesgue measurable solutions of the quadratic functional
+equation**: a function `f : ℝ → ℝ` is Lebesgue measurable (`AEMeasurable f volume`) and satisfies
 `f (x + y) + f (x - y) = 2 * f x + 2 * f y` for all `x, y : ℝ` if and only if there exists `a : ℝ`
 such that `f x = a * x ^ 2` for all `x : ℝ` (proved by instantiating
 `isQuadraticEq_martingale_tfae` on `gluedWienerProcess` under `stdWienerInfinitePi`). -/
 theorem measurable_and_isQuadraticEq_iff_exists_mul_sq {f : ℝ → ℝ} :
-    (Measurable f ∧ IsQuadraticEq f) ↔ ∃ a : ℝ, ∀ x : ℝ, f x = a * x ^ 2 :=
+    (AEMeasurable f volume ∧ IsQuadraticEq f) ↔ ∃ a : ℝ, ∀ x : ℝ, f x = a * x ^ 2 :=
   (isQuadraticEq_martingale_tfae isBrownianReal_gluedWienerProcess
     isFilteredPreBrownianReal_gluedWienerProcess f).out 1 3
 
-/-- **Probabilistic classification of Borel measurable strictly positive solutions of d'Alembert's
-functional equation**: a function `f : ℝ → ℝ` is Borel measurable, strictly positive everywhere,
-and satisfies `f (x + y) + f (x - y) = 2 * f x * f y` for all `x, y : ℝ` if and only if there
-exists `lam : ℝ` such that `f x = Real.cosh (lam * x)` for all `x : ℝ` (proved by instantiating
+/-- **Probabilistic classification of Lebesgue measurable strictly positive solutions of
+d'Alembert's functional equation**: a function `f : ℝ → ℝ` is Lebesgue measurable
+(`AEMeasurable f volume`), strictly positive everywhere, and satisfies
+`f (x + y) + f (x - y) = 2 * f x * f y` for all `x, y : ℝ` if and only if there exists `lam : ℝ`
+such that `f x = Real.cosh (lam * x)` for all `x : ℝ` (proved by instantiating
 `isDAlembert_pos_martingale_tfae` on `gluedWienerProcess` under `stdWienerInfinitePi`). -/
 theorem measurable_pos_and_isDAlembert_iff_exists_cosh {f : ℝ → ℝ} :
-    (Measurable f ∧ (∀ x : ℝ, 0 < f x) ∧ IsDAlembert f) ↔
+    (AEMeasurable f volume ∧ (∀ x : ℝ, 0 < f x) ∧ IsDAlembert f) ↔
       ∃ lam : ℝ, ∀ x : ℝ, f x = Real.cosh (lam * x) :=
   (isDAlembert_pos_martingale_tfae isBrownianReal_gluedWienerProcess
     isFilteredPreBrownianReal_gluedWienerProcess f).out 1 3
 
-/-- Symmetric exponential-average form of the classification of Borel measurable strictly positive
-solutions of d'Alembert's functional equation: `f` is Borel measurable, strictly positive, and
-satisfies `IsDAlembert f` if and only if
+/-- Symmetric exponential-average form of the classification of Lebesgue measurable strictly
+positive solutions of d'Alembert's functional equation: `f` is Lebesgue measurable
+(`AEMeasurable f volume`), strictly positive, and satisfies `IsDAlembert f` if and only if
 `f x = (1 / 2) * (Real.exp (lam * x) + Real.exp (-lam * x))` for all `x : ℝ` for some constant
 `lam : ℝ`. -/
 theorem measurable_pos_and_isDAlembert_iff_exists_half_exp_add_exp {f : ℝ → ℝ} :
-    (Measurable f ∧ (∀ x : ℝ, 0 < f x) ∧ IsDAlembert f) ↔
+    (AEMeasurable f volume ∧ (∀ x : ℝ, 0 < f x) ∧ IsDAlembert f) ↔
       ∃ lam : ℝ, ∀ x : ℝ,
         f x = (1 / 2 : ℝ) * (Real.exp (lam * x) + Real.exp (-lam * x)) := by
   rw [measurable_pos_and_isDAlembert_iff_exists_cosh]
@@ -424,7 +434,7 @@ section StandardWienerWitnesses
 open ProbabilityTheory TauCeti.Probability TauCeti.Probability.IsFilteredPreBrownianReal
 
 /-- Concrete intended-domain witness on standard Wiener space for the quadratic functional equation
-martingale characterization: `f x = 5 * x ^ 2` satisfies `Papers.«arxiv-2108.06694».IsQuadraticEq`,
+martingale characterization: `f x = 5 * x ^ 2` satisfies `Papers.arxiv_2108_06694.IsQuadraticEq`,
 has expectation
 `E[f (W t)] = 5 * t` under `stdWienerInfinitePi`, and yields an almost-surely right-continuous
 `gluedWienerNaturalFiltration`-martingale `t ↦ 5 * W_t ^ 2 - E[5 * W_t ^ 2]`. -/
@@ -445,7 +455,8 @@ theorem isQuadraticEq_martingale_five_mul_sq_gluedWienerProcess :
   have h32 := (isQuadraticEq_martingale_tfae isBrownianReal_gluedWienerProcess
     isFilteredPreBrownianReal_gluedWienerProcess f).out 3 2
   have hex : ∃ a : ℝ, ∀ x : ℝ, f x = a * x ^ 2 := ⟨5, fun _ ↦ rfl⟩
-  obtain ⟨hf_meas, hq⟩ := h31.mp hex
+  obtain ⟨_, hq⟩ := h31.mp hex
+  have hf_meas : Measurable f := by fun_prop
   obtain ⟨_, heven, hf0, hInt, hM, hrc⟩ := h32.mp hex
   have hmean : ∀ t : ℝ≥0, ∫ ω, f (gluedWienerProcess t ω) ∂stdWienerInfinitePi = 5 * (t : ℝ) :=
     fun t ↦ by
@@ -479,7 +490,8 @@ theorem isDAlembert_pos_martingale_cosh_three_mul_gluedWienerProcess :
   have h32 := (isDAlembert_pos_martingale_tfae isBrownianReal_gluedWienerProcess
     isFilteredPreBrownianReal_gluedWienerProcess f).out 3 2
   have hex : ∃ lam : ℝ, ∀ x : ℝ, f x = Real.cosh (lam * x) := ⟨3, fun _ ↦ rfl⟩
-  obtain ⟨hf_meas, hf_pos, hd⟩ := h31.mp hex
+  obtain ⟨_, hf_pos, hd⟩ := h31.mp hex
+  have hf_meas : Measurable f := by fun_prop
   obtain ⟨_, _, heven, hf0, hInt, hM, hrc⟩ := h32.mp hex
   have hmean : ∀ t : ℝ≥0,
       ∫ ω, f (gluedWienerProcess t ω) ∂stdWienerInfinitePi = Real.exp (9 * (t : ℝ) / 2) :=

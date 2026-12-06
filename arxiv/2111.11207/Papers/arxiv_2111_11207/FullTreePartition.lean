@@ -39,8 +39,8 @@ Branch-and-Cut* (`arXiv:2111.11207v1`), under standard Lean axioms.
   problem instances partitioning $[0, 1]^{d + 1}$ into at most
   $N^{d \Delta + 1} k^{d \Delta (9 + \Delta)} b^{d \Delta}$ coordinate boxes on which Algorithm 2
   is simultaneously constant on all $N$ instances.
-- `exists_multiAction_box_partition` and `exists_singleAction_rect_partition` (Lemma 3.3 /
-  `\label{lemma:main}`): full $[0, 1]^{d + 1}$ (respectively $[0, 1]^2$) partition into at most
+- `exists_multiAction_box_partition` and `exists_singleAction_rect_partition` (Lemma 3.3):
+  full $[0, 1]^{d + 1}$ (respectively $[0, 1]^2$) partition into at most
   $k^{d \Delta (9 + \Delta)} b^{d \Delta}$ boxes (respectively $k^{\Delta (9 + \Delta)} b^\Delta$
   rectangles) on which Algorithm 2 (respectively Algorithm 1) is constant.
 - `exists_nontrivial_treePartition_witness`: concrete non-degenerate witness on $[0, 1]^2$
@@ -49,7 +49,7 @@ Branch-and-Cut* (`arXiv:2111.11207v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- `arxiv.tex`, Section 3 (`\label{lemma:main}`, lines 154–164):
+- `arxiv.tex`, Section 3, Lemma 3.3 (lines 154–164):
   `exists_multiNodeScore_interval_partition`, `exists_singleAction_rect_partition`.
 - `arxiv.tex`, Appendix B (lines 410–424):
   `exists_depth_multiAction_partition`, `exists_multiInstance_multiAction_partition`,
@@ -1322,7 +1322,7 @@ theorem exists_nontrivial_treePartition_witness :
     rw [ite_eq_right_of_eq_false (h := eq_false (Bool.eq_false_iff.mp h2))]; rfl
   let T₁ := (PartialTree.singleton 0).expandNode (TreePath.rootOnly 0) [1, 2]
   have hT₁_nodes : T₁.nodes = {⟨0, []⟩, ⟨0, [1]⟩, ⟨0, [2]⟩} := by
-    ext v; simp [T₁, TreePath.snoc_def, TreePath.rootOnly_def]
+    ext v; simp [T₁, PartialTree.mem_nodes_expandNode_iff, TreePath.snoc_def, TreePath.rootOnly_def]
   have hT₁_card : T₁.nodes.card = 3 := by
     rw [hT₁_nodes, Finset.card_insert_of_notMem (by simp [TreePath.ext_iff]),
       Finset.card_insert_of_notMem (by simp [TreePath.ext_iff]), Finset.card_singleton]
@@ -1396,7 +1396,7 @@ theorem exists_nontrivial_treePartition_witness :
           · exact le_rfl)
     have hT₂_nodes : (iter 2).nodes =
         {⟨0, []⟩, ⟨0, [1]⟩, ⟨0, [2]⟩, ⟨0, [2, 3]⟩, ⟨0, [2, 4]⟩} := by
-      rw [hstep2]; ext v; simp [hT₁_nodes, TreePath.snoc_def]; tauto
+      rw [hstep2]; ext v; simp [PartialTree.mem_nodes_expandNode_iff, hT₁_nodes]; tauto
     have hT₂_card : (iter 2).nodes.card = 5 := by
       rw [hT₂_nodes, Finset.card_insert_of_notMem (by simp [TreePath.ext_iff]),
         Finset.card_insert_of_notMem (by simp [TreePath.ext_iff]),
@@ -1424,7 +1424,7 @@ theorem exists_nontrivial_treePartition_witness :
     rw [← hn]
     have hsub : (iter n).nodes ⊆ (iter 2).nodes := by
       rcases le_total n 2 with hle | hge
-      · dsimp only [iter]; rw [iterate_treeSearchStep_eq_multiTreeSearchStep]
+      · dsimp only [iter]; simp_rw [iterate_treeSearchStep_eq_multiTreeSearchStep]
         exact nodes_mono_multi (toMultiAction engine) n₁ n₂ (fun _ ↦ a₁) (fun _ ↦ a₂)
           0 (fun _ ↦ 0) 2 _ hle
       · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hge; rw [hstab m]

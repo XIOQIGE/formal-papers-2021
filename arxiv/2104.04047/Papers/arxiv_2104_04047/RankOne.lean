@@ -52,16 +52,16 @@ Yuan and Zuofeng Shang, *Heterogeneous Dense Subhypergraph Detection* (`arXiv:21
 ## Source correspondence
 
 - `main.tex`:
-  - Section 4 (``, Lemma 4.5 ``, lines 602–634):
+  - Section 4 (Lemma 4.5, `main.tex:602–634`):
     `powerSumRatio`, `powerSumEnvelope`, `powerSumCritPoint`, `powerSumCritPoint_numerator_eq`,
     `powerSumCritPoint_denominator_ge`, `lem_function_critPoint_le_geomSum`,
     `lem_function_powerSumRatio_le_critPoint`, `lem_function_powerSumRatio_bound`.
-  - Section 3 (``, equation ``, lines 361–368):
+  - Section 3 (Eq. (14), `main.tex:361–368`):
     `rankOneProb`, `coe_rankOneProb`, `wMax`, `wMin`, `wMin_le`, `le_wMax`,
     `wMin_pos_of_forall_pos`, `nullExpectedEdges_rankOneProb_ge_choose_mul_wMin_pow`,
     `nullExpectedEdges_rankOneProb_le_choose_mul_wMax_pow`, `edgeRate_rankOneProb_ge_wMin_pow`,
     `edgeRate_rankOneProb_le_wMax_pow`, `RankOneHeterogeneityCond`, `polyWeightExample`.
-  - Section 3 & Section 4 (lines 404–446, 663–673, equations ``, ``):
+  - Section 3 & Section 4 (`main.tex:404–446, 663–673`, Eqs. (18), (23)):
     `weightSum`, `nonInjectiveWeightSum`, `card_image_univ_le_sub_one_iff_not_injective`,
     `two_mul_weightSum_eq`, `weightSum_pow_eq_factorial_mul_nullExpectedEdges_add`,
     `factorial_mul_nullExpectedEdges_le_weightSum_pow`, `nonInjectiveWeightSum_le_choose_two_mul`,
@@ -101,7 +101,7 @@ section PowerSumRatio
 
 /-- The $L^k / L^1$ power-sum ratio $f(x_1, \dots, x_n) = (\sum_{i=1}^n x_i^k) /
 (\sum_{i=1}^n x_i)^k$ for $x : \mathrm{Fin}\ n \to \mathbb{R}$. -/
-noncomputable def powerSumRatio {n : ℕ} (k : ℕ) (x : Fin n → ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def powerSumRatio {n : ℕ} (k : ℕ) (x : Fin n → ℝ) : ℝ :=
   (∑ i : Fin n, (x i) ^ k) / (∑ i : Fin n, x i) ^ k
 
 /-- Definitional unfolding of `powerSumRatio`. -/
@@ -110,7 +110,7 @@ theorem powerSumRatio_def {n : ℕ} (k : ℕ) (x : Fin n → ℝ) :
 
 /-- One-dimensional upper envelope $g(x) = (x (a^k - b^k) + n b^k) / (x (a - b) + n b)^k$ for the
 $L^k / L^1$ power-sum ratio on $[a, b]^n$. -/
-noncomputable def powerSumEnvelope (n k : ℕ) (a b x : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def powerSumEnvelope (n k : ℕ) (a b x : ℝ) : ℝ :=
   (x * (a ^ k - b ^ k) + (n : ℝ) * b ^ k) / (x * (a - b) + (n : ℝ) * b) ^ k
 
 /-- Definitional unfolding of `powerSumEnvelope`. -/
@@ -120,7 +120,7 @@ theorem powerSumEnvelope_def (n k : ℕ) (a b x : ℝ) :
 
 /-- Critical point $x_0 = \frac{(a^k - b^k) n b - k n (a - b) b^k}{(k - 1)(a - b)(a^k - b^k)}$
 maximizing `powerSumEnvelope n k a b` on $[0, n]$. -/
-noncomputable def powerSumCritPoint (n k : ℕ) (a b : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def powerSumCritPoint (n k : ℕ) (a b : ℝ) : ℝ :=
   ((a ^ k - b ^ k) * (n : ℝ) * b - (k : ℝ) * (n : ℝ) * (a - b) * b ^ k) /
     (((k - 1 : ℕ) : ℝ) * (a - b) * (a ^ k - b ^ k))
 
@@ -474,7 +474,7 @@ section RankOneModel
 
 /-- Rank-1 hyperedge probability profile $p_e = \prod_{i \in e} W_i$ associated to a vertex weight
 vector `W : Fin N → unitInterval`. -/
-noncomputable def rankOneProb {m N : ℕ} (W : Fin N → unitInterval)
+@[nolint defsWithUnderscore] noncomputable def rankOneProb {m N : ℕ} (W : Fin N → unitInterval)
     (e : Hyperedge m N) : unitInterval :=
   ∏ i ∈ (e : Finset (Fin N)), W i
 
@@ -492,7 +492,7 @@ theorem coe_rankOneProb {m N : ℕ} (W : Fin N → unitInterval) (e : Hyperedge 
   | insert a s ha ih => simp [Finset.prod_insert ha, ih]
 
 /-- Maximum vertex weight $W_{\max} = \max_{1 \le i \le N} W_i$ (and `0` when `N = 0`). -/
-noncomputable def wMax {N : ℕ} (W : Fin N → unitInterval) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def wMax {N : ℕ} (W : Fin N → unitInterval) : ℝ :=
   sSup (Set.range fun i : Fin N ↦ (W i : ℝ))
 
 /-- Definitional unfolding of `wMax`. -/
@@ -500,7 +500,7 @@ theorem wMax_def {N : ℕ} (W : Fin N → unitInterval) :
     wMax W = sSup (Set.range fun i : Fin N ↦ (W i : ℝ)) := by rfl
 
 /-- Minimum vertex weight $W_{\min} = \min_{1 \le i \le N} W_i$ (and `0` when `N = 0`). -/
-noncomputable def wMin {N : ℕ} (W : Fin N → unitInterval) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def wMin {N : ℕ} (W : Fin N → unitInterval) : ℝ :=
   sInf (Set.range fun i : Fin N ↦ (W i : ℝ))
 
 /-- Definitional unfolding of `wMin`. -/
@@ -611,7 +611,7 @@ $$\left(\frac{W_{\max}}{W_{\min}}\right)^m =
   o\!\left(n^{\frac{m}{m + 1}} \wedge
     \left[W_{\min}^m \left(\frac{N}{n}\right)^{m - 1 - \delta_m}\right]\right)$$
 with $\delta_m = 0$ for even $m$ and $\delta_m \in (0, 1)$ for odd $m$. -/
-def RankOneHeterogeneityCond {m : ℕ} {N : ℕ → ℕ}
+@[nolint defsWithUnderscore] def RankOneHeterogeneityCond {m : ℕ} {N : ℕ → ℕ}
     (W : ∀ k, Fin (N k) → unitInterval) (n : ℕ → ℕ) (δm : ℝ) : Prop :=
   (if Even m then δm = 0 else δm ∈ Set.Ioo (0 : ℝ) 1) ∧
     (∀ᶠ k in Filter.atTop, 0 < wMin (W k)) ∧
@@ -635,6 +635,7 @@ theorem rankOneHeterogeneityCond_def {m : ℕ} {N : ℕ → ℕ}
 
 /-- Polynomial vertex weight profile $W_i = ((i + 1) / N)^{1 / (k (m + 1))}$ on 1-indexed vertices
 $i + 1 \in \{1, \dots, N\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def polyWeightExample (m k N : ℕ) (i : Fin N) : unitInterval :=
   ⟨(((i : ℕ) + 1 : ℝ) / (N : ℝ)) ^ (1 / ((k : ℝ) * ((m : ℝ) + 1))),
     ⟨Real.rpow_nonneg (div_nonneg (by positivity) (Nat.cast_nonneg N)) _,
@@ -745,6 +746,7 @@ end RankOneModel
 section WeightSumDecompositions
 
 /-- Vertex weight sum $W_D = \sum_{i \in D} W_i$ on a vertex subset `D : Finset (Fin N)`. -/
+@[nolint defsWithUnderscore]
 def weightSum {N : ℕ} (W : Fin N → unitInterval) (D : Finset (Fin N)) : ℝ :=
   ∑ i ∈ D, (W i : ℝ)
 
@@ -777,7 +779,7 @@ theorem two_mul_weightSum_eq {N : ℕ} (W : Fin N → unitInterval) (D : Finset 
 $$\sum_{\substack{i_1, \dots, i_m \in D \\ |\{i_1, \dots, i_m\}| \le m - 1}}
   W_{i_1} \cdots W_{i_m}$$
 over all $m$-tuples in $D^m$ with at least one repeated coordinate. -/
-def nonInjectiveWeightSum (m : ℕ) {N : ℕ} (W : Fin N → unitInterval)
+@[nolint defsWithUnderscore] def nonInjectiveWeightSum (m : ℕ) {N : ℕ} (W : Fin N → unitInterval)
     (D : Finset (Fin N)) : ℝ :=
   ∑ idx ∈ (Fintype.piFinset fun _ : Fin m ↦ D).filter (fun idx ↦ ¬Function.Injective idx),
     ∏ j : Fin m, (W (idx j) : ℝ)
@@ -1115,7 +1117,7 @@ section CrossCutAndEstimators
 
 /-- Half-index upper summation limit $t_m = m / 2$ for even $m$ and $t_m = (m + 1) / 2$ for odd
 $m$. -/
-def halfIndex (m : ℕ) : ℕ := if Even m then m / 2 else (m + 1) / 2
+@[nolint defsWithUnderscore] def halfIndex (m : ℕ) : ℕ := if Even m then m / 2 else (m + 1) / 2
 
 /-- Definitional unfolding of `halfIndex`. -/
 theorem halfIndex_def (m : ℕ) : halfIndex m = if Even m then m / 2 else (m + 1) / 2 := by rfl
@@ -1127,6 +1129,7 @@ theorem halfIndex_eq_add_one_div_two (m : ℕ) : halfIndex m = (m + 1) / 2 := by
   · rfl
 
 /-- The finset of `m`-uniform hyperedges having an odd number of vertices in `D`. -/
+@[nolint defsWithUnderscore]
 def oddCutHyperedges (m : ℕ) {N : ℕ} (D : Finset (Fin N)) : Finset (Hyperedge m N) :=
   Finset.univ.filter (fun e ↦ Odd ((e : Finset (Fin N)) ∩ D).card)
 
@@ -1136,6 +1139,7 @@ theorem mem_oddCutHyperedges_iff {m N : ℕ} {D : Finset (Fin N)} {e : Hyperedge
     e ∈ oddCutHyperedges m D ↔ Odd ((e : Finset (Fin N)) ∩ D).card := by simp [oddCutHyperedges]
 
 /-- Cross-cut hyperedge count $A_{D, D^c}(\omega) = \sum_{|e \cap D|\text{ odd}} \omega(e)$. -/
+@[nolint defsWithUnderscore]
 def oddCutEdgeCount {m N : ℕ} (D : Finset (Fin N)) (ω : HypergraphSample m N) : ℝ :=
   ∑ e ∈ oddCutHyperedges m D, (ω e : ℝ)
 
@@ -1149,6 +1153,7 @@ theorem oddCutEdgeCount_nonneg {m N : ℕ} (D : Finset (Fin N)) (ω : Hypergraph
 
 /-- The finset of `m`-uniform hyperedges having an odd number of vertices in $D^c$ (literal
 indexing in Section 3). -/
+@[nolint defsWithUnderscore]
 def oddDcCutHyperedges (m : ℕ) {N : ℕ} (D : Finset (Fin N)) : Finset (Hyperedge m N) :=
   Finset.univ.filter (fun e ↦ Odd ((e : Finset (Fin N)) ∩ Dᶜ).card)
 
@@ -1159,6 +1164,7 @@ theorem mem_oddDcCutHyperedges_iff {m N : ℕ} {D : Finset (Fin N)} {e : Hypered
   simp [oddDcCutHyperedges]
 
 /-- Literal $D^c$-indexed cross-cut hyperedge count $\sum_{|e \cap D^c|\text{ odd}} \omega(e)$. -/
+@[nolint defsWithUnderscore]
 def oddDcCutEdgeCount {m N : ℕ} (D : Finset (Fin N)) (ω : HypergraphSample m N) : ℝ :=
   ∑ e ∈ oddDcCutHyperedges m D, (ω e : ℝ)
 
@@ -1367,7 +1373,7 @@ theorem odd_m3_literal_cut_counterexample :
 $$\widehat{p}_{D, m}(\omega) =
   \frac{1}{2^m} \left(A_{\mathcal{V}}^{1/m} - (A_{\mathcal{V}} - 2 A_{D, D^c})^{1/m}\right)^m$$
 for the null expected subhypergraph edge count $\mathbb{E}_0[A_D]$. -/
-noncomputable def adaptiveEdgeEstimator {m N : ℕ} (D : Finset (Fin N))
+@[nolint defsWithUnderscore] noncomputable def adaptiveEdgeEstimator {m N : ℕ} (D : Finset (Fin N))
     (ω : HypergraphSample m N) : ℝ :=
   (1 / (2 : ℝ) ^ m) *
     ((subEdgeCount Finset.univ ω) ^ (1 / (m : ℝ)) -
@@ -1384,6 +1390,7 @@ theorem adaptiveEdgeEstimator_def {m N : ℕ} (D : Finset (Fin N)) (ω : Hypergr
 $$\widehat{p}^*_{D, m}(\omega) =
   \widehat{p}_{D, m}(\omega) \vee
   \left(\frac{|D|^m}{N^{m - 1}} \log^{2m}\frac{N}{|D|}\right).$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def regAdaptiveEdgeEstimator {m N : ℕ} (D : Finset (Fin N))
     (ω : HypergraphSample m N) : ℝ :=
   max (adaptiveEdgeEstimator D ω)

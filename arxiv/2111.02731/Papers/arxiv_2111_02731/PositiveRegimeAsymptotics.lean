@@ -13,8 +13,9 @@ module
 public import PaperLib.Combinatorics.Enumerative.Stirling
 public import PaperLib.Probability.CentralLimitTheorem.PolyaSlutsky
 public import PaperLib.Probability.Moments.CarlemanWeakConvergence
-public import Papers.arxiv_2111_02731.AsymptoticHelpers
 public import Papers.arxiv_2111_02731.SamplingModels
+
+import Papers.arxiv_2111_02731.AsymptoticHelpers
 
 /-!
 # Positive-Regime PGF Continuity & Block Count Limit (`arXiv:2111.02731v1`, Section 2)
@@ -41,7 +42,7 @@ open scoped ENNReal NNReal Topology Nat
 
 namespace Papers.arxiv_2111_02731
 
-@[expose] public section
+public section
 
 /-! ### 1. Discrete PGF-to-PMF Convergence & Falling-Factorial Moment Convergence -/
 

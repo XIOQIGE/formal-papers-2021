@@ -49,15 +49,14 @@ control problems, and discrete optimal control problems with fixed-endpoint bloc
 ## Source correspondence
 
 Anchored to `manuscript.tex` (`arXiv:2112.00413v1`):
-- Section 1 () & Section 4 notation:
+- Section 1 (`Problem (P_Motiv)`, `Problem (P_Generic)`) & Section 4 notation:
   `plateaus`, `BolzaControlProblem`, `bolzaObj`, `IsAdmissible`, `IsOptimal`, `weightedEuclidNorm`.
-- Section 2 (, , ,
-  , , , ,
-  ): `splitEuclideanCLE`, `splitEuclideanEquiv`, `SingularNLP` and its API.
-- Section 3 (, ,
-  ): `finFunEuclideanCLE`,
+- Section 2 (`(P)`, `(R)`, `(S(y))`, Def. 2.1–2.2, `(H_y)`, `(\tilde{S}_y)`):
+  `splitEuclideanCLE`, `splitEuclideanEquiv`, `SingularNLP` and its API.
+- Section 3 (`(P)` discrete control, `(S(i, x_i, j, x_j))`, `T_uncontrolled`):
+  `finFunEuclideanCLE`,
   `DiscreteControlProblem` (taking `\ell_k : \mathbb{R}^n \times \mathbb{R}^m \to \mathbb{R}` as
-  in `\eqref{eq:Pcontrol}`, and `\Lambda` indexed over `1..r`), `stateAt`, `obj`, `IsFeasible`,
+  in Problem `(P)`, and `\Lambda` indexed over `1..r`), `stateAt`, `obj`, `IsFeasible`,
   `IsOptimal`, `IsFD`, `IsFWD`, `uncontrolledTraj`, `blockStateAt`, `subproblemObj`,
   `IsSubproblemFeasible`, `subproblemLowerBound`, `IsSubproblemFD`, `IsSubproblemFWD`,
   `IsSubproblemOpt`.
@@ -67,11 +66,11 @@ Anchored to `manuscript.tex` (`arXiv:2112.00413v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2112_00413
 
-open MeasureTheory Set
+open MeasureTheory Set PaperLib
 open scoped BigOperators ENNReal
 
 /-! ### 1. Euclidean Splitting, Flattening, Weighted Norms, and Plateaus -/
@@ -80,7 +79,7 @@ section EuclideanEquivs
 
 /-- Continuous linear equivalence splitting `EuclideanSpace ℝ (Fin (p + q))` into
 `EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin q)`. -/
-noncomputable def splitEuclideanCLE (p q : ℕ) :
+@[expose] noncomputable def splitEuclideanCLE (p q : ℕ) :
     EuclideanSpace ℝ (Fin (p + q)) ≃L[ℝ] EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin q) where
   toFun x := (WithLp.toLp 2 (fun i : Fin p ↦ x (Fin.castAdd q i)),
     WithLp.toLp 2 (fun j : Fin q ↦ x (Fin.natAdd p j)))
@@ -120,7 +119,7 @@ noncomputable def splitEuclideanCLE (p q : ℕ) :
   rw [finSumFinEquiv_symm_apply_natAdd]
 
 /-- Underlying type equivalence induced by `splitEuclideanCLE`. -/
-noncomputable def splitEuclideanEquiv (p q : ℕ) :
+@[expose] noncomputable def splitEuclideanEquiv (p q : ℕ) :
     EuclideanSpace ℝ (Fin (p + q)) ≃ EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin q) :=
   (splitEuclideanCLE p q).toEquiv
 theorem splitEuclideanEquiv_def (p q : ℕ) :
@@ -133,7 +132,7 @@ theorem splitEuclideanEquiv_def (p q : ℕ) :
 
 /-- Continuous linear equivalence flattening `Fin k → EuclideanSpace ℝ (Fin n)` into
 `EuclideanSpace ℝ (Fin (k * n))` via `finProdFinEquiv`. -/
-noncomputable def finFunEuclideanCLE (k n : ℕ) :
+@[expose] noncomputable def finFunEuclideanCLE (k n : ℕ) :
     (Fin k → EuclideanSpace ℝ (Fin n)) ≃L[ℝ] EuclideanSpace ℝ (Fin (k * n)) where
   toFun f := WithLp.toLp 2 (fun p : Fin (k * n) ↦ let ij := finProdFinEquiv.symm p; f ij.1 ij.2)
   invFun x i := WithLp.toLp 2 (fun j : Fin n ↦ x (finProdFinEquiv (i, j)))
@@ -162,7 +161,7 @@ end EuclideanEquivs
 section WeightedNormAndPlateaus
 
 /-- Weighted Euclidean norm `‖(α₁ X₁, ..., αₙ Xₙ)‖` on `EuclideanSpace ℝ (Fin n)`. -/
-noncomputable def weightedEuclidNorm {n : ℕ} (α X : EuclideanSpace ℝ (Fin n)) : ℝ :=
+@[expose] noncomputable def weightedEuclidNorm {n : ℕ} (α X : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ‖WithLp.toLp 2 (fun i ↦ α i * X i)‖
 theorem weightedEuclidNorm_def {n : ℕ} (α : EuclideanSpace ℝ (Fin n)) :
     weightedEuclidNorm α = fun X ↦ ‖WithLp.toLp 2 (fun i ↦ α i * X i)‖ := rfl
@@ -197,7 +196,7 @@ theorem weightedEuclidNorm_ones {n : ℕ} (X : EuclideanSpace ℝ (Fin n)) :
   rw [weightedEuclidNorm_apply, h]
 
 /-- Plateau (level set) `{z | M z = v}` of a map `M : α → β` at value `v : β`. -/
-def plateaus {α β : Type*} (M : α → β) (v : β) : Set α := {z | M z = v}
+@[expose] def plateaus {α β : Type*} (M : α → β) (v : β) : Set α := {z | M z = v}
 theorem plateaus_def {α β : Type*} (M : α → β) (v : β) : plateaus M v = {z | M z = v} := rfl
 @[simp, grind =] theorem mem_plateaus_iff {α β : Type*} (M : α → β) (v : β) {z : α} :
     z ∈ plateaus M v ↔ M z = v := Iff.rfl
@@ -222,19 +221,20 @@ section Basic
 variable {n d : ℕ} (P : SingularNLP n d)
 
 /-- Extended-real valued objective `x ↦ (P.obj x : EReal)`. -/
-def objEReal (x : EuclideanSpace ℝ (Fin n)) : EReal := (P.obj x : EReal)
+@[expose] def objEReal (x : EuclideanSpace ℝ (Fin n)) : EReal := (P.obj x : EReal)
 theorem objEReal_def : P.objEReal = fun x ↦ (P.obj x : EReal) := rfl
 @[simp, grind =] theorem objEReal_apply (x : EuclideanSpace ℝ (Fin n)) :
     P.objEReal x = (P.obj x : EReal) := rfl
 
 /-- Indexed family of scalar inequality constraint functions `k ↦ fun x ↦ P.con x k`. -/
-def conFamily : Fin d → EuclideanSpace ℝ (Fin n) → ℝ := fun k x ↦ P.con x k
+@[expose] def conFamily : Fin d → EuclideanSpace ℝ (Fin n) → ℝ := fun k x ↦ P.con x k
 theorem conFamily_def : P.conFamily = fun k x ↦ P.con x k := rfl
 @[simp, grind =] theorem conFamily_apply (k : Fin d) (x : EuclideanSpace ℝ (Fin n)) :
     P.conFamily k x = P.con x k := rfl
 
 /-- Squared `ℓ₂` constraint violation `∑ k, max (P.con x k) 0 ^ 2`. -/
-def violation (x : EuclideanSpace ℝ (Fin n)) : ℝ := Optimization.l2SqViolation P.conFamily x
+@[expose] def violation (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
+  Optimization.l2SqViolation P.conFamily x
 theorem violation_def : P.violation = Optimization.l2SqViolation P.conFamily := rfl
 @[simp, grind =] theorem violation_apply (x : EuclideanSpace ℝ (Fin n)) :
     P.violation x = Optimization.l2SqViolation P.conFamily x := rfl
@@ -245,7 +245,7 @@ theorem violation_eq_zero_iff (x : EuclideanSpace ℝ (Fin n)) :
   rw [violation_apply, Optimization.l2SqViolation_eq_zero_iff]; rfl
 
 /-- The `ε`-feasible set `{x | ENNReal.ofReal (P.violation x) ≤ ε}` for `ε : ℝ≥0∞`. -/
-def feasibleSetEps (ε : ℝ≥0∞) : Set (EuclideanSpace ℝ (Fin n)) :=
+@[expose] def feasibleSetEps (ε : ℝ≥0∞) : Set (EuclideanSpace ℝ (Fin n)) :=
   Optimization.epsilonFeasibleSet P.conFamily ε
 theorem feasibleSetEps_def (ε : ℝ≥0∞) :
     P.feasibleSetEps ε = Optimization.epsilonFeasibleSet P.conFamily ε := rfl
@@ -261,13 +261,14 @@ theorem feasibleSetEps_top : P.feasibleSetEps ⊤ = Set.univ :=
   Optimization.epsilonFeasibleSet_top P.conFamily
 
 /-- `ε`-feasibility (`ε`-F): `P.feasibleSetEps ε` is nonempty. -/
-def IsEpsF (ε : ℝ≥0∞) : Prop := Optimization.IsEpsilonFeasible P.conFamily ε
+@[expose] def IsEpsF (ε : ℝ≥0∞) : Prop := Optimization.IsEpsilonFeasible P.conFamily ε
 theorem isEpsF_def (ε : ℝ≥0∞) : P.IsEpsF ε = Optimization.IsEpsilonFeasible P.conFamily ε := rfl
 @[simp, grind =] theorem isEpsF_iff (ε : ℝ≥0∞) :
     P.IsEpsF ε ↔ Optimization.IsEpsilonFeasible P.conFamily ε := Iff.rfl
 
 /-- `ε`-feasible-definedness (`ε`-FD) of `P`. -/
-def IsEpsFD (ε : ℝ≥0∞) : Prop := Optimization.IsEpsilonFeasibleDefined P.objEReal P.conFamily ε
+@[expose] def IsEpsFD (ε : ℝ≥0∞) : Prop :=
+  Optimization.IsEpsilonFeasibleDefined P.objEReal P.conFamily ε
 theorem isEpsFD_def (ε : ℝ≥0∞) :
     P.IsEpsFD ε = Optimization.IsEpsilonFeasibleDefined P.objEReal P.conFamily ε := rfl
 @[simp, grind =] theorem isEpsFD_iff (ε : ℝ≥0∞) :
@@ -277,7 +278,7 @@ theorem isEpsFD_iff_bddBelow (ε : ℝ≥0∞) :
   rw [isEpsFD_iff, objEReal_def, Optimization.isEpsilonFeasibleDefined_coe_iff]; rfl
 
 /-- `ε`-feasible-well-definedness (`ε`-FWD) of `P`. -/
-def IsEpsFWD (ε : ℝ≥0∞) : Prop :=
+@[expose] def IsEpsFWD (ε : ℝ≥0∞) : Prop :=
   Optimization.IsEpsilonFeasibleWellDefined P.objEReal P.conFamily ε
 theorem isEpsFWD_def (ε : ℝ≥0∞) :
     P.IsEpsFWD ε = Optimization.IsEpsilonFeasibleWellDefined P.objEReal P.conFamily ε := rfl
@@ -287,7 +288,7 @@ theorem IsEpsFWD.isEpsFD {ε : ℝ≥0∞} (h : P.IsEpsFWD ε) : P.IsEpsFD ε :=
   Optimization.IsEpsilonFeasibleWellDefined.isEpsilonFeasibleDefined h
 
 /-- `ε`-optimality of `x` for `P`. -/
-def IsEpsOpt (ε : ℝ≥0∞) (x : EuclideanSpace ℝ (Fin n)) : Prop :=
+@[expose] def IsEpsOpt (ε : ℝ≥0∞) (x : EuclideanSpace ℝ (Fin n)) : Prop :=
   Optimization.IsEpsilonOptimalSol P.objEReal P.conFamily ε x
 theorem isEpsOpt_def (ε : ℝ≥0∞) (x : EuclideanSpace ℝ (Fin n)) :
     P.IsEpsOpt ε x = Optimization.IsEpsilonOptimalSol P.objEReal P.conFamily ε x := rfl
@@ -310,14 +311,14 @@ theorem IsEpsOpt.isEpsFWD {ε : ℝ≥0∞} {x : EuclideanSpace ℝ (Fin n)} (h 
     P.IsEpsFWD ε := (P.isEpsFWD_iff_exists_isEpsOpt ε).mpr ⟨x, h⟩
 
 /-- Exact feasibility (F) of `P`: `P.IsEpsF 0`. -/
-def IsF : Prop := Optimization.IsFeasible P.conFamily
+@[expose] def IsF : Prop := Optimization.IsFeasible P.conFamily
 theorem isF_def : P.IsF = Optimization.IsFeasible P.conFamily := rfl
 @[simp, grind =] theorem isF_iff : P.IsF ↔ Optimization.IsFeasible P.conFamily := Iff.rfl
 theorem isF_iff_exists : P.IsF ↔ ∃ x : EuclideanSpace ℝ (Fin n), ∀ k : Fin d, P.con x k ≤ 0 :=
   Optimization.isFeasible_iff_exists P.conFamily
 
 /-- Exact infeasibility of `P`: `¬ P.IsF`. -/
-def IsInfeasible : Prop := Optimization.IsInfeasible P.conFamily
+@[expose] def IsInfeasible : Prop := Optimization.IsInfeasible P.conFamily
 theorem isInfeasible_def : P.IsInfeasible = Optimization.IsInfeasible P.conFamily := rfl
 @[simp, grind =] theorem isInfeasible_iff :
     P.IsInfeasible ↔ Optimization.IsInfeasible P.conFamily := Iff.rfl
@@ -325,7 +326,7 @@ theorem isInfeasible_iff_not_isF : P.IsInfeasible ↔ ¬ P.IsF := by
   rw [isInfeasible_iff, isF_iff, Optimization.isFeasible_iff_not_isInfeasible, not_not]
 
 /-- Exact feasible-definedness (FD) of `P`. -/
-def IsFD : Prop := Optimization.IsFeasibleDefined P.objEReal P.conFamily
+@[expose] def IsFD : Prop := Optimization.IsFeasibleDefined P.objEReal P.conFamily
 theorem isFD_def : P.IsFD = Optimization.IsFeasibleDefined P.objEReal P.conFamily := rfl
 @[simp, grind =] theorem isFD_iff :
     P.IsFD ↔ Optimization.IsFeasibleDefined P.objEReal P.conFamily := Iff.rfl
@@ -333,7 +334,7 @@ theorem isFD_iff_bddBelow : P.IsFD ↔ P.IsF ∧ BddBelow (P.obj '' P.feasibleSe
   rw [isFD_iff, objEReal_def, Optimization.isFeasibleDefined_coe_iff]; rfl
 
 /-- Exact feasible-well-definedness (FWD) of `P`. -/
-def IsFWD : Prop := Optimization.IsFeasibleWellDefined P.objEReal P.conFamily
+@[expose] def IsFWD : Prop := Optimization.IsFeasibleWellDefined P.objEReal P.conFamily
 theorem isFWD_def : P.IsFWD = Optimization.IsFeasibleWellDefined P.objEReal P.conFamily := rfl
 @[simp, grind =] theorem isFWD_iff :
     P.IsFWD ↔ Optimization.IsFeasibleWellDefined P.objEReal P.conFamily := Iff.rfl
@@ -341,7 +342,7 @@ theorem IsFWD.isFD (h : P.IsFWD) : P.IsFD :=
   Optimization.IsEpsilonFeasibleWellDefined.isEpsilonFeasibleDefined h
 
 /-- Exact optimality of `x` for `P`. -/
-def IsOpt (x : EuclideanSpace ℝ (Fin n)) : Prop :=
+@[expose] def IsOpt (x : EuclideanSpace ℝ (Fin n)) : Prop :=
   Optimization.IsOptimalSol P.objEReal P.conFamily x
 theorem isOpt_def (x : EuclideanSpace ℝ (Fin n)) :
     P.IsOpt x = Optimization.IsOptimalSol P.objEReal P.conFamily x := rfl
@@ -370,7 +371,8 @@ theorem IsOpt.isFWD {x : EuclideanSpace ℝ (Fin n)} (h : P.IsOpt x) : P.IsFWD :
   P.isFWD_iff_exists_isOpt.mpr ⟨x, h⟩
 
 /-- Minimal infeasibility predicate `μ : ℝ≥0∞` for `P`. -/
-def HasMinInfeasibility (μ : ℝ≥0∞) : Prop := Optimization.HasMinimalInfeasibility P.conFamily μ
+@[expose] def HasMinInfeasibility (μ : ℝ≥0∞) : Prop :=
+  Optimization.HasMinimalInfeasibility P.conFamily μ
 theorem hasMinInfeasibility_def (μ : ℝ≥0∞) :
     P.HasMinInfeasibility μ = Optimization.HasMinimalInfeasibility P.conFamily μ := rfl
 @[simp, grind =] theorem hasMinInfeasibility_iff (μ : ℝ≥0∞) :
@@ -389,7 +391,8 @@ section Partition
 variable {p q d : ℕ} (P : SingularNLP (p + q) d)
 
 /-- Objective of `P : SingularNLP (p + q) d` on partitioned coordinates `(y, z)`. -/
-noncomputable def partitionObj (yz : EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin q)) : ℝ :=
+@[expose] noncomputable def partitionObj
+    (yz : EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin q)) : ℝ :=
   P.obj ((splitEuclideanCLE p q).symm yz)
 theorem partitionObj_def : P.partitionObj = fun yz ↦ P.obj ((splitEuclideanCLE p q).symm yz) := rfl
 @[simp, grind =] theorem partitionObj_apply
@@ -397,7 +400,8 @@ theorem partitionObj_def : P.partitionObj = fun yz ↦ P.obj ((splitEuclideanCLE
     P.partitionObj yz = P.obj ((splitEuclideanCLE p q).symm yz) := rfl
 
 /-- Constraint family of `P : SingularNLP (p + q) d` on partitioned coordinates `(y, z)`. -/
-noncomputable def partitionCon : Fin d → EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin q) → ℝ :=
+@[expose] noncomputable def partitionCon :
+    Fin d → EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin q) → ℝ :=
   fun k yz ↦ P.conFamily k ((splitEuclideanCLE p q).symm yz)
 theorem partitionCon_def :
     P.partitionCon = fun k yz ↦ P.conFamily k ((splitEuclideanCLE p q).symm yz) := rfl
@@ -406,7 +410,7 @@ theorem partitionCon_def :
     P.partitionCon k yz = P.conFamily k ((splitEuclideanCLE p q).symm yz) := rfl
 
 /-- Parametric subproblem `(S(y))` fixing the singular block `y : EuclideanSpace ℝ (Fin p)`. -/
-noncomputable def subproblem (y : EuclideanSpace ℝ (Fin p)) : SingularNLP q d where
+@[expose] noncomputable def subproblem (y : EuclideanSpace ℝ (Fin p)) : SingularNLP q d where
   obj z := P.obj ((splitEuclideanCLE p q).symm (y, z))
   con z := P.con ((splitEuclideanCLE p q).symm (y, z))
 @[simp, grind =] theorem subproblem_obj (y : EuclideanSpace ℝ (Fin p))
@@ -425,7 +429,7 @@ theorem mem_subproblem_feasibleSetEps_iff (y : EuclideanSpace ℝ (Fin p)) (ε :
       (splitEuclideanCLE p q).symm (y, z) ∈ P.feasibleSetEps ε := Iff.rfl
 
 /-- Extended-real value function `y ↦ inf {P.partitionObj (y, z) | z feasible for S(y)}`. -/
-noncomputable def subproblemVal (y : EuclideanSpace ℝ (Fin p)) : EReal :=
+@[expose] noncomputable def subproblemVal (y : EuclideanSpace ℝ (Fin p)) : EReal :=
   Optimization.partitionSubValue (fun yz ↦ (P.partitionObj yz : EReal)) P.partitionCon y
 theorem subproblemVal_def (y : EuclideanSpace ℝ (Fin p)) : P.subproblemVal y =
     Optimization.partitionSubValue (fun yz ↦ (P.partitionObj yz : EReal)) P.partitionCon y := rfl
@@ -440,7 +444,7 @@ theorem le_subproblemVal_iff {y : EuclideanSpace ℝ (Fin p)} {v : EReal} : v �
   Optimization.le_partitionSubValue_iff
 
 /-- Outer feasible set `{y | (P.subproblem y).IsF}` of the reformulated problem `(R)`. -/
-noncomputable def reformFeasibleSet : Set (EuclideanSpace ℝ (Fin p)) :=
+@[expose] noncomputable def reformFeasibleSet : Set (EuclideanSpace ℝ (Fin p)) :=
   Optimization.partitionFeasibleSet P.partitionCon
 theorem reformFeasibleSet_def :
     P.reformFeasibleSet = Optimization.partitionFeasibleSet P.partitionCon := rfl
@@ -451,7 +455,8 @@ theorem subproblemVal_eq_top_of_not_mem {y : EuclideanSpace ℝ (Fin p)}
   Optimization.partitionSubValue_eq_top_of_not_mem _ hy
 
 /-- Feasibility (F) of the variable-partition reformulation `(R)`. -/
-noncomputable def IsReformF : Prop := Optimization.IsPartitionReformFeasible P.partitionCon
+@[expose] noncomputable def IsReformF : Prop :=
+  Optimization.IsPartitionReformFeasible P.partitionCon
 theorem isReformF_def : P.IsReformF = Optimization.IsPartitionReformFeasible P.partitionCon := rfl
 @[simp, grind =] theorem isReformF_iff :
     P.IsReformF ↔ Optimization.IsPartitionReformFeasible P.partitionCon := Iff.rfl
@@ -459,7 +464,7 @@ theorem isReformF_iff_exists_subproblem_isF :
     P.IsReformF ↔ ∃ y : EuclideanSpace ℝ (Fin p), (P.subproblem y).IsF := Iff.rfl
 
 /-- Feasible-definedness (FD) of the variable-partition reformulation `(R)`. -/
-noncomputable def IsReformFD : Prop :=
+@[expose] noncomputable def IsReformFD : Prop :=
   Optimization.IsPartitionReformFeasibleDefined
     (fun yz ↦ (P.partitionObj yz : EReal)) P.partitionCon
 theorem isReformFD_def : P.IsReformFD = Optimization.IsPartitionReformFeasibleDefined
@@ -469,7 +474,7 @@ theorem isReformFD_def : P.IsReformFD = Optimization.IsPartitionReformFeasibleDe
       (fun yz ↦ (P.partitionObj yz : EReal)) P.partitionCon := Iff.rfl
 
 /-- Feasible-well-definedness (FWD) of the variable-partition reformulation `(R)`. -/
-noncomputable def IsReformFWD : Prop := Optimization.IsPartitionReformFeasibleWellDefined
+@[expose] noncomputable def IsReformFWD : Prop := Optimization.IsPartitionReformFeasibleWellDefined
   (fun yz ↦ (P.partitionObj yz : EReal)) P.partitionCon
 theorem isReformFWD_def : P.IsReformFWD = Optimization.IsPartitionReformFeasibleWellDefined
     (fun yz ↦ (P.partitionObj yz : EReal)) P.partitionCon := rfl
@@ -478,7 +483,7 @@ theorem isReformFWD_def : P.IsReformFWD = Optimization.IsPartitionReformFeasible
       (fun yz ↦ (P.partitionObj yz : EReal)) P.partitionCon := Iff.rfl
 
 /-- Optimality of `y` for the variable-partition reformulation `(R)`. -/
-noncomputable def IsReformOpt (y : EuclideanSpace ℝ (Fin p)) : Prop :=
+@[expose] noncomputable def IsReformOpt (y : EuclideanSpace ℝ (Fin p)) : Prop :=
   Optimization.IsPartitionReformOptimalSol (fun yz ↦ (P.partitionObj yz : EReal)) P.partitionCon y
 theorem isReformOpt_def (y : EuclideanSpace ℝ (Fin p)) :
     P.IsReformOpt y = Optimization.IsPartitionReformOptimalSol
@@ -496,7 +501,7 @@ theorem isReformOpt_iff_mem_and_le (y : EuclideanSpace ℝ (Fin p)) :
 /-! #### Two-Phase Numerical Subproblems `(H_y)` and `(S~_y)` -/
 
 /-- Phase-1 constraint-violation objective `z ↦ (P.subproblem y).violation z` for `(H_y)`. -/
-noncomputable def phase1ViolationObj (y : EuclideanSpace ℝ (Fin p))
+@[expose] noncomputable def phase1ViolationObj (y : EuclideanSpace ℝ (Fin p))
     (z : EuclideanSpace ℝ (Fin q)) : ℝ := (P.subproblem y).violation z
 theorem phase1ViolationObj_def (y : EuclideanSpace ℝ (Fin p)) :
     P.phase1ViolationObj y = (P.subproblem y).violation := rfl
@@ -504,8 +509,8 @@ theorem phase1ViolationObj_def (y : EuclideanSpace ℝ (Fin p)) :
     (z : EuclideanSpace ℝ (Fin q)) : P.phase1ViolationObj y z = (P.subproblem y).violation z := rfl
 
 /-- Global optimality predicate `IsMinOn (P.phase1ViolationObj y) Set.univ z` for `(H_y)`. -/
-noncomputable def IsPhase1Opt (y : EuclideanSpace ℝ (Fin p)) (z : EuclideanSpace ℝ (Fin q)) :
-    Prop := IsMinOn (P.phase1ViolationObj y) Set.univ z
+@[expose] noncomputable def IsPhase1Opt (y : EuclideanSpace ℝ (Fin p))
+    (z : EuclideanSpace ℝ (Fin q)) : Prop := IsMinOn (P.phase1ViolationObj y) Set.univ z
 theorem isPhase1Opt_def (y : EuclideanSpace ℝ (Fin p)) (z : EuclideanSpace ℝ (Fin q)) :
     P.IsPhase1Opt y z = IsMinOn (P.phase1ViolationObj y) Set.univ z := rfl
 @[simp, grind =] theorem isPhase1Opt_iff (y : EuclideanSpace ℝ (Fin p))
@@ -516,7 +521,7 @@ theorem isPhase1Opt_iff_forall (y : EuclideanSpace ℝ (Fin p)) (z : EuclideanSp
       (P.subproblem y).violation z ≤ (P.subproblem y).violation z' := isMinOn_univ_iff
 
 /-- Phase-2 scalar constraint family `z ↦ (P.subproblem y).violation z - μtilde` for `(S~_y)`. -/
-noncomputable def phase2ConFamily (y : EuclideanSpace ℝ (Fin p)) (μtilde : ℝ) :
+@[expose] noncomputable def phase2ConFamily (y : EuclideanSpace ℝ (Fin p)) (μtilde : ℝ) :
     Fin 1 → EuclideanSpace ℝ (Fin q) → ℝ := fun _ z ↦ (P.subproblem y).violation z - μtilde
 theorem phase2ConFamily_def (y : EuclideanSpace ℝ (Fin p)) (μtilde : ℝ) :
     P.phase2ConFamily y μtilde = fun _ z ↦ (P.subproblem y).violation z - μtilde := rfl
@@ -525,7 +530,7 @@ theorem phase2ConFamily_def (y : EuclideanSpace ℝ (Fin p)) (μtilde : ℝ) :
     P.phase2ConFamily y μtilde k z = (P.subproblem y).violation z - μtilde := rfl
 
 /-- Phase-2 feasible set `{z | (P.subproblem y).violation z ≤ μtilde}` of `(S~_y)`. -/
-noncomputable def phase2FeasibleSet (y : EuclideanSpace ℝ (Fin p)) (μtilde : ℝ) :
+@[expose] noncomputable def phase2FeasibleSet (y : EuclideanSpace ℝ (Fin p)) (μtilde : ℝ) :
     Set (EuclideanSpace ℝ (Fin q)) :=
   Optimization.epsilonFeasibleSet (P.phase2ConFamily y μtilde) 0
 theorem phase2FeasibleSet_def (y : EuclideanSpace ℝ (Fin p)) (μtilde : ℝ) :
@@ -545,7 +550,7 @@ theorem phase2FeasibleSet_eq_epsilonFeasibleSet (y : EuclideanSpace ℝ (Fin p))
 
 /-- Phase-2 numerical subproblem `(S~_y)` minimizing `(P.subproblem y).obj z` subject to
 `(P.subproblem y).violation z - μtilde ≤ 0`. -/
-noncomputable def phase2Subproblem (y : EuclideanSpace ℝ (Fin p)) (μtilde : ℝ) :
+@[expose] noncomputable def phase2Subproblem (y : EuclideanSpace ℝ (Fin p)) (μtilde : ℝ) :
     SingularNLP q 1 where
   obj z := (P.subproblem y).obj z
   con z := WithLp.toLp 2 (fun _ : Fin 1 ↦ (P.subproblem y).violation z - μtilde)
@@ -590,7 +595,7 @@ namespace BolzaControlProblem
 variable {n m : ℕ} {Ω : Finset ℝ} {dc dT : ℕ} (P : BolzaControlProblem n m Ω dc dT)
 
 /-- Bolza objective `P.mayer (fun t ↦ x t.1) + ∫ t in 0..P.horizon, P.lagrange t (x t) (u t)`. -/
-noncomputable def bolzaObj (x : ℝ → EuclideanSpace ℝ (Fin n))
+@[expose] noncomputable def bolzaObj (x : ℝ → EuclideanSpace ℝ (Fin n))
     (u : ℝ → EuclideanSpace ℝ (Fin m)) : ℝ :=
   P.mayer (fun t ↦ x t.1) + ∫ t in (0 : ℝ)..P.horizon, P.lagrange t (x t) (u t)
 theorem bolzaObj_def : P.bolzaObj = fun x u ↦
@@ -601,7 +606,8 @@ theorem bolzaObj_def : P.bolzaObj = fun x u ↦
 
 /-- Admissibility of `(x, u)` for `P`: `x ∈ AC([0, T], ℝⁿ)`, `u ∈ L^∞([0, T], ℝᵐ)`,
 `ẋ = P.dynamics` a.e., `x 0 = P.x₀`, `P.pathCon ≤ 0` a.e., and `P.termCon (x P.horizon) ≤ 0`. -/
-def IsAdmissible (x : ℝ → EuclideanSpace ℝ (Fin n)) (u : ℝ → EuclideanSpace ℝ (Fin m)) : Prop :=
+@[expose] def IsAdmissible (x : ℝ → EuclideanSpace ℝ (Fin n))
+    (u : ℝ → EuclideanSpace ℝ (Fin m)) : Prop :=
   AbsolutelyContinuousOnInterval x 0 P.horizon ∧
     MeasureTheory.MemLp u ⊤ (MeasureTheory.volume.restrict (Set.Icc 0 P.horizon)) ∧
     (∀ᵐ t ∂MeasureTheory.volume.restrict (Set.Icc 0 P.horizon),
@@ -617,7 +623,7 @@ theorem isAdmissible_def (x : ℝ → EuclideanSpace ℝ (Fin n)) (u : ℝ → E
       (∀ᵐ t ∂MeasureTheory.volume.restrict (Set.Icc 0 P.horizon),
         ∀ i : Fin dc, P.pathCon t (x t) (u t) i ≤ 0) ∧
       (∀ j : Fin dT, P.termCon (x P.horizon) j ≤ 0)) := rfl
-@[simp, grind =] theorem isAdmissible_iff (x : ℝ → EuclideanSpace ℝ (Fin n))
+@[grind =] theorem isAdmissible_iff (x : ℝ → EuclideanSpace ℝ (Fin n))
     (u : ℝ → EuclideanSpace ℝ (Fin m)) :
     P.IsAdmissible x u ↔ AbsolutelyContinuousOnInterval x 0 P.horizon ∧
       MeasureTheory.MemLp u ⊤ (MeasureTheory.volume.restrict (Set.Icc 0 P.horizon)) ∧
@@ -629,7 +635,8 @@ theorem isAdmissible_def (x : ℝ → EuclideanSpace ℝ (Fin n)) (u : ℝ → E
 
 /-- Global optimality of `(x, u)` for `P` among admissible pairs with interval-integrable running
 Lagrange cost. -/
-def IsOptimal (x : ℝ → EuclideanSpace ℝ (Fin n)) (u : ℝ → EuclideanSpace ℝ (Fin m)) : Prop :=
+@[expose] def IsOptimal (x : ℝ → EuclideanSpace ℝ (Fin n))
+    (u : ℝ → EuclideanSpace ℝ (Fin m)) : Prop :=
   P.IsAdmissible x u ∧
     IntervalIntegrable (fun t ↦ P.lagrange t (x t) (u t)) volume 0 P.horizon ∧
     ∀ x' u', P.IsAdmissible x' u' →
@@ -641,7 +648,7 @@ theorem isOptimal_def (x : ℝ → EuclideanSpace ℝ (Fin n)) (u : ℝ → Eucl
       ∀ x' u', P.IsAdmissible x' u' →
         IntervalIntegrable (fun t ↦ P.lagrange t (x' t) (u' t)) volume 0 P.horizon →
         P.bolzaObj x u ≤ P.bolzaObj x' u') := rfl
-@[simp, grind =] theorem isOptimal_iff (x : ℝ → EuclideanSpace ℝ (Fin n))
+@[grind =] theorem isOptimal_iff (x : ℝ → EuclideanSpace ℝ (Fin n))
     (u : ℝ → EuclideanSpace ℝ (Fin m)) :
     P.IsOptimal x u ↔ P.IsAdmissible x u ∧
       IntervalIntegrable (fun t ↦ P.lagrange t (x t) (u t)) volume 0 P.horizon ∧
@@ -674,7 +681,7 @@ structure DiscreteControlProblem (n m N : ℕ) (Ω : Finset ℕ) (d : ℕ → �
 
 /-- State trajectory indexing for a fixed-endpoint block `[i, j]` with endpoints `x_i`, `x_j` and
 interior states `xMid : Fin (j - i - 1) → ℝⁿ`. -/
-def blockStateAt {n : ℕ} (x_i x_j : EuclideanSpace ℝ (Fin n)) {i j : ℕ}
+@[expose] def blockStateAt {n : ℕ} (x_i x_j : EuclideanSpace ℝ (Fin n)) {i j : ℕ}
     (xMid : Fin (j - i - 1) → EuclideanSpace ℝ (Fin n)) (t : ℕ) : EuclideanSpace ℝ (Fin n) :=
   if h0 : t = 0 then x_i else if h : t < j - i then xMid ⟨t - 1, by omega⟩
   else if t = j - i then x_j else 0
@@ -712,7 +719,7 @@ variable {n m N : ℕ} {Ω : Finset ℕ} {d : ℕ → ℕ} {dN : ℕ}
 
 /-- Full discrete state sequence indexed on `ℕ`: `0 ↦ P.x₀`, `k + 1 ↦ xVec ⟨k, hk⟩` (`k < N`),
 and `0` otherwise. -/
-def stateAt (xVec : Fin N → EuclideanSpace ℝ (Fin n)) : ℕ → EuclideanSpace ℝ (Fin n)
+@[expose] def stateAt (xVec : Fin N → EuclideanSpace ℝ (Fin n)) : ℕ → EuclideanSpace ℝ (Fin n)
   | 0 => P.x₀
   | k + 1 => if h : k < N then xVec ⟨k, h⟩ else 0
 theorem stateAt_def (xVec : Fin N → EuclideanSpace ℝ (Fin n)) :
@@ -737,7 +744,8 @@ theorem stateAt_last (xVec : Fin N → EuclideanSpace ℝ (Fin n)) (hN : 0 < N) 
   P.stateAt_of_pos_le xVec hN le_rfl
 
 /-- Total objective of `P` at `(xVec, uVec)`: Mayer cost on `Ω` plus Lagrange sum. -/
-def obj (xVec : Fin N → EuclideanSpace ℝ (Fin n)) (uVec : Fin N → EuclideanSpace ℝ (Fin m)) : ℝ :=
+@[expose] def obj (xVec : Fin N → EuclideanSpace ℝ (Fin n))
+    (uVec : Fin N → EuclideanSpace ℝ (Fin m)) : ℝ :=
   P.mayer (fun k ↦ P.stateAt xVec k.1) + ∑ k : Fin N, P.lagrange k.1 (P.stateAt xVec k.1) (uVec k)
 theorem obj_def : P.obj = fun xVec uVec ↦ P.mayer (fun k ↦ P.stateAt xVec k.1) +
     ∑ k : Fin N, P.lagrange k.1 (P.stateAt xVec k.1) (uVec k) := rfl
@@ -747,7 +755,7 @@ theorem obj_def : P.obj = fun xVec uVec ↦ P.mayer (fun k ↦ P.stateAt xVec k.
       ∑ k : Fin N, P.lagrange k.1 (P.stateAt xVec k.1) (uVec k) := rfl
 
 /-- Feasibility of `(xVec, uVec)` for `P`. -/
-def IsFeasible (xVec : Fin N → EuclideanSpace ℝ (Fin n))
+@[expose] def IsFeasible (xVec : Fin N → EuclideanSpace ℝ (Fin n))
     (uVec : Fin N → EuclideanSpace ℝ (Fin m)) : Prop :=
   (∀ k : Fin N, P.stateAt xVec (k.1 + 1) = P.dynamics k.1 (P.stateAt xVec k.1) (uVec k)) ∧
   (∀ k : Fin N, ∀ q : Fin (d k.1), P.pathCon k.1 (P.stateAt xVec k.1) (uVec k) q ≤ 0) ∧
@@ -757,39 +765,39 @@ theorem isFeasible_def (xVec : Fin N → EuclideanSpace ℝ (Fin n))
       ((∀ k : Fin N, P.stateAt xVec (k.1 + 1) = P.dynamics k.1 (P.stateAt xVec k.1) (uVec k)) ∧
       (∀ k : Fin N, ∀ q : Fin (d k.1), P.pathCon k.1 (P.stateAt xVec k.1) (uVec k) q ≤ 0) ∧
       (∀ q : Fin dN, P.termCon (P.stateAt xVec N) q ≤ 0)) := rfl
-@[simp, grind =] theorem isFeasible_iff (xVec : Fin N → EuclideanSpace ℝ (Fin n))
+@[grind =] theorem isFeasible_iff (xVec : Fin N → EuclideanSpace ℝ (Fin n))
     (uVec : Fin N → EuclideanSpace ℝ (Fin m)) : P.IsFeasible xVec uVec ↔
       (∀ k : Fin N, P.stateAt xVec (k.1 + 1) = P.dynamics k.1 (P.stateAt xVec k.1) (uVec k)) ∧
       (∀ k : Fin N, ∀ q : Fin (d k.1), P.pathCon k.1 (P.stateAt xVec k.1) (uVec k) q ≤ 0) ∧
       (∀ q : Fin dN, P.termCon (P.stateAt xVec N) q ≤ 0) := Iff.rfl
 
 /-- Global optimality of `(xVec, uVec)` for `P`. -/
-def IsOptimal (xVec : Fin N → EuclideanSpace ℝ (Fin n))
+@[expose] def IsOptimal (xVec : Fin N → EuclideanSpace ℝ (Fin n))
     (uVec : Fin N → EuclideanSpace ℝ (Fin m)) : Prop :=
   P.IsFeasible xVec uVec ∧
     ∀ xVec' uVec', P.IsFeasible xVec' uVec' → P.obj xVec uVec ≤ P.obj xVec' uVec'
 theorem isOptimal_def (xVec : Fin N → EuclideanSpace ℝ (Fin n))
     (uVec : Fin N → EuclideanSpace ℝ (Fin m)) : P.IsOptimal xVec uVec = (P.IsFeasible xVec uVec ∧
       ∀ xVec' uVec', P.IsFeasible xVec' uVec' → P.obj xVec uVec ≤ P.obj xVec' uVec') := rfl
-@[simp, grind =] theorem isOptimal_iff (xVec : Fin N → EuclideanSpace ℝ (Fin n))
+@[grind =] theorem isOptimal_iff (xVec : Fin N → EuclideanSpace ℝ (Fin n))
     (uVec : Fin N → EuclideanSpace ℝ (Fin m)) : P.IsOptimal xVec uVec ↔ P.IsFeasible xVec uVec ∧
       ∀ xVec' uVec', P.IsFeasible xVec' uVec' → P.obj xVec uVec ≤ P.obj xVec' uVec' := Iff.rfl
 
 /-- Feasible-definedness (FD) of `P`. -/
-def IsFD : Prop := (∃ xVec uVec, P.IsFeasible xVec uVec) ∧
+@[expose] def IsFD : Prop := (∃ xVec uVec, P.IsFeasible xVec uVec) ∧
   BddBelow ((fun p : (Fin N → EuclideanSpace ℝ (Fin n)) ×
       (Fin N → EuclideanSpace ℝ (Fin m)) ↦ P.obj p.1 p.2) '' {p | P.IsFeasible p.1 p.2})
 theorem isFD_def : P.IsFD = ((∃ xVec uVec, P.IsFeasible xVec uVec) ∧
     BddBelow ((fun p : (Fin N → EuclideanSpace ℝ (Fin n)) × (Fin N → EuclideanSpace ℝ (Fin m)) ↦
       P.obj p.1 p.2) '' {p | P.IsFeasible p.1 p.2})) := rfl
-@[simp, grind =] theorem isFD_iff : P.IsFD ↔ (∃ xVec uVec, P.IsFeasible xVec uVec) ∧
+@[grind =] theorem isFD_iff : P.IsFD ↔ (∃ xVec uVec, P.IsFeasible xVec uVec) ∧
     BddBelow ((fun p : (Fin N → EuclideanSpace ℝ (Fin n)) × (Fin N → EuclideanSpace ℝ (Fin m)) ↦
       P.obj p.1 p.2) '' {p | P.IsFeasible p.1 p.2}) := Iff.rfl
 
 /-- Feasible-well-definedness (FWD) of `P`. -/
-def IsFWD : Prop := P.IsFD ∧ ∃ xVec uVec, P.IsOptimal xVec uVec
+@[expose] def IsFWD : Prop := P.IsFD ∧ ∃ xVec uVec, P.IsOptimal xVec uVec
 theorem isFWD_def : P.IsFWD = (P.IsFD ∧ ∃ xVec uVec, P.IsOptimal xVec uVec) := rfl
-@[simp, grind =] theorem isFWD_iff :
+@[grind =] theorem isFWD_iff :
     P.IsFWD ↔ P.IsFD ∧ ∃ xVec uVec, P.IsOptimal xVec uVec := Iff.rfl
 /-- `P` is FWD iff it admits an optimal pair `(xVec, uVec)`. -/
 theorem isFWD_iff_exists_isOptimal : P.IsFWD ↔ ∃ xVec uVec, P.IsOptimal xVec uVec := by
@@ -797,7 +805,7 @@ theorem isFWD_iff_exists_isOptimal : P.IsFWD ↔ ∃ xVec uVec, P.IsOptimal xVec
   exact ⟨P.obj xVec uVec, fun _ ⟨⟨x', u'⟩, hfeas, heq⟩ ↦ heq ▸ hopt.2 x' u' hfeas⟩
 
 /-- Uncontrolled initialization trajectory `T_uncontrolled` driven by zero controls `u_k = 0`. -/
-def uncontrolledTraj : ℕ → EuclideanSpace ℝ (Fin n) :=
+@[expose] def uncontrolledTraj : ℕ → EuclideanSpace ℝ (Fin n) :=
   Dynamics.stateRollout P.dynamics P.x₀ (fun _ ↦ 0)
 theorem uncontrolledTraj_def :
     P.uncontrolledTraj = Dynamics.stateRollout P.dynamics P.x₀ (fun _ ↦ 0) := rfl
@@ -811,7 +819,7 @@ theorem uncontrolledTraj_def :
 
 /-- Partial Lagrange objective `∑_{k=i}^{j-1} ℓ_k(x_k, u_k)` of subproblem `S(i, x_i, j, x_j)`.
 -/
-def subproblemObj (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n))
+@[expose] def subproblemObj (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n))
     (xMid : Fin (j - i - 1) → EuclideanSpace ℝ (Fin n))
     (uBlock : Fin (j - i) → EuclideanSpace ℝ (Fin m)) : ℝ :=
   ∑ t : Fin (j - i), P.lagrange (i + t.1) (blockStateAt x_i x_j xMid t.1) (uBlock t)
@@ -825,7 +833,7 @@ theorem subproblemObj_def (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n)) :
       ∑ t : Fin (j - i), P.lagrange (i + t.1) (blockStateAt x_i x_j xMid t.1) (uBlock t) := rfl
 
 /-- Feasibility of `(xMid, uBlock)` for subproblem `S(i, x_i, j, x_j)`. -/
-def IsSubproblemFeasible (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n))
+@[expose] def IsSubproblemFeasible (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n))
     (xMid : Fin (j - i - 1) → EuclideanSpace ℝ (Fin n))
     (uBlock : Fin (j - i) → EuclideanSpace ℝ (Fin m)) : Prop :=
   ∀ t : Fin (j - i), blockStateAt x_i x_j xMid (t.1 + 1) =
@@ -839,7 +847,7 @@ theorem isSubproblemFeasible_def (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin 
         P.dynamics (i + t.1) (blockStateAt x_i x_j xMid t.1) (uBlock t) ∧
       ∀ q : Fin (d (i + t.1)),
         P.pathCon (i + t.1) (blockStateAt x_i x_j xMid t.1) (uBlock t) q ≤ 0) := rfl
-@[simp, grind =] theorem isSubproblemFeasible_iff (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n))
+@[grind =] theorem isSubproblemFeasible_iff (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n))
     (xMid : Fin (j - i - 1) → EuclideanSpace ℝ (Fin n))
     (uBlock : Fin (j - i) → EuclideanSpace ℝ (Fin m)) :
     P.IsSubproblemFeasible i j x_i x_j xMid uBlock ↔ ∀ t : Fin (j - i),
@@ -850,7 +858,8 @@ theorem isSubproblemFeasible_def (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin 
 
 /-- Extended-real lower bound `S̲(i, x_i, j, x_j)` of `P.subproblemObj` over feasible block pairs
 `(xMid, uBlock)` (equal to `⊤` when infeasible). -/
-noncomputable def subproblemLowerBound (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n)) : EReal :=
+@[expose] noncomputable def subproblemLowerBound (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n)) :
+    EReal :=
   sInf ((fun p : (Fin (j - i - 1) → EuclideanSpace ℝ (Fin n)) ×
       (Fin (j - i) → EuclideanSpace ℝ (Fin m)) ↦ (P.subproblemObj i j x_i x_j p.1 p.2 : EReal)) ''
     {p | P.IsSubproblemFeasible i j x_i x_j p.1 p.2})
@@ -886,7 +895,7 @@ theorem subproblemLowerBound_eq_top_of_not_feasible {i j : ℕ} {x_i x_j : Eucli
   rw [subproblemLowerBound_def, hempty, Set.image_empty, sInf_empty]
 
 /-- Feasible-definedness (FD) of subproblem `S(i, x_i, j, x_j)`. -/
-def IsSubproblemFD (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n)) : Prop :=
+@[expose] def IsSubproblemFD (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n)) : Prop :=
   (∃ xMid uBlock, P.IsSubproblemFeasible i j x_i x_j xMid uBlock) ∧
     BddBelow ((fun p : (Fin (j - i - 1) → EuclideanSpace ℝ (Fin n)) ×
       (Fin (j - i) → EuclideanSpace ℝ (Fin m)) ↦ P.subproblemObj i j x_i x_j p.1 p.2) ''
@@ -897,7 +906,7 @@ theorem isSubproblemFD_def (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n)) :
       BddBelow ((fun p : (Fin (j - i - 1) → EuclideanSpace ℝ (Fin n)) ×
         (Fin (j - i) → EuclideanSpace ℝ (Fin m)) ↦ P.subproblemObj i j x_i x_j p.1 p.2) ''
         {p | P.IsSubproblemFeasible i j x_i x_j p.1 p.2})) := rfl
-@[simp, grind =] theorem isSubproblemFD_iff (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n)) :
+@[grind =] theorem isSubproblemFD_iff (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n)) :
     P.IsSubproblemFD i j x_i x_j ↔ (∃ xMid uBlock, P.IsSubproblemFeasible i j x_i x_j xMid uBlock) ∧
       BddBelow ((fun p : (Fin (j - i - 1) → EuclideanSpace ℝ (Fin n)) ×
         (Fin (j - i) → EuclideanSpace ℝ (Fin m)) ↦ P.subproblemObj i j x_i x_j p.1 p.2) ''
@@ -923,7 +932,7 @@ theorem IsSubproblemFD.exists_real_eq_subproblemLowerBound {i j : ℕ}
     (EReal.coe_toReal h.subproblemLowerBound_lt_top.ne h.subproblemLowerBound_ne_bot).symm⟩
 
 /-- Optimality of `(xMid, uBlock)` for subproblem `S(i, x_i, j, x_j)`. -/
-def IsSubproblemOpt (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n))
+@[expose] def IsSubproblemOpt (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n))
     (xMid : Fin (j - i - 1) → EuclideanSpace ℝ (Fin n))
     (uBlock : Fin (j - i) → EuclideanSpace ℝ (Fin m)) : Prop :=
   P.IsSubproblemFeasible i j x_i x_j xMid uBlock ∧
@@ -935,7 +944,7 @@ theorem isSubproblemOpt_def (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n))
     P.IsSubproblemOpt i j x_i x_j xMid uBlock = (P.IsSubproblemFeasible i j x_i x_j xMid uBlock ∧
       ∀ xMid' uBlock', P.IsSubproblemFeasible i j x_i x_j xMid' uBlock' →
         P.subproblemObj i j x_i x_j xMid uBlock ≤ P.subproblemObj i j x_i x_j xMid' uBlock') := rfl
-@[simp, grind =] theorem isSubproblemOpt_iff (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n))
+@[grind =] theorem isSubproblemOpt_iff (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n))
     (xMid : Fin (j - i - 1) → EuclideanSpace ℝ (Fin n))
     (uBlock : Fin (j - i) → EuclideanSpace ℝ (Fin m)) :
     P.IsSubproblemOpt i j x_i x_j xMid uBlock ↔ P.IsSubproblemFeasible i j x_i x_j xMid uBlock ∧
@@ -953,13 +962,13 @@ theorem subproblemLowerBound_eq_of_isSubproblemOpt {i j : ℕ}
   exact fun xMid' uBlock' hfeas ↦ EReal.coe_le_coe_iff.mpr (h.2 xMid' uBlock' hfeas)
 
 /-- Feasible-well-definedness (FWD) of subproblem `S(i, x_i, j, x_j)`. -/
-def IsSubproblemFWD (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n)) : Prop :=
+@[expose] def IsSubproblemFWD (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n)) : Prop :=
   P.IsSubproblemFD i j x_i x_j ∧ ∃ xMid uBlock, P.IsSubproblemOpt i j x_i x_j xMid uBlock
 theorem isSubproblemFWD_def (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n)) :
     P.IsSubproblemFWD i j x_i x_j =
       (P.IsSubproblemFD i j x_i x_j ∧ ∃ xMid uBlock, P.IsSubproblemOpt i j x_i x_j xMid uBlock) :=
   rfl
-@[simp, grind =] theorem isSubproblemFWD_iff (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n)) :
+@[grind =] theorem isSubproblemFWD_iff (i j : ℕ) (x_i x_j : EuclideanSpace ℝ (Fin n)) :
     P.IsSubproblemFWD i j x_i x_j ↔
       P.IsSubproblemFD i j x_i x_j ∧ ∃ xMid uBlock, P.IsSubproblemOpt i j x_i x_j xMid uBlock :=
   Iff.rfl

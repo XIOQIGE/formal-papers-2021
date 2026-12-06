@@ -54,9 +54,14 @@ All section, lemma, theorem, problem, and equation references below follow the c
 - **Amended statements**: `Papers.arxiv_2109_10666.hpoly_in_hpoly_iff`,
   `Papers.arxiv_2109_10666.safety_constraint_iff_exists_lambda`,
   `Papers.arxiv_2109_10666.bounded_inputs_iff_exists_gamma`,
-  `Papers.arxiv_2109_10666.safetyProblemFeasible_iff_milpFeasible`, and
-  `Papers.arxiv_2109_10666.safetyProblemFeasible_of_le` add the explicit nonemptiness hypothesis
-  $\mathcal{A} \neq \emptyset$ (respectively `sys.UncertaintyNonempty` or
+  `Papers.arxiv_2109_10666.safetyProblem_milp_correspondence`,
+  `Papers.arxiv_2109_10666.safetyProblemFeasible_iff_milpFeasible`,
+  `Papers.arxiv_2109_10666.isOptimalAlapHorizon_iff_isGreatest_milp`,
+  `Papers.arxiv_2109_10666.binarySearchMax_milp_optimal`,
+  `Papers.arxiv_2109_10666.safetyProblemFeasible_of_le`,
+  `Papers.arxiv_2109_10666.safetyAlapCandidateFeasible_iff_le_optimal`, and
+  `Papers.arxiv_2109_10666.binarySearchMax_safetyProblem_optimal` add the explicit nonemptiness
+  hypothesis $\mathcal{A} \neq \emptyset$ (respectively `sys.UncertaintyNonempty` or
   `sys.setW.Nonempty` / `sys.setV.Nonempty`).
 
 ### 2. Boundary index transposition $F_{(t, t-1)} = 0$ in Lemma 1 (Section III-A)
@@ -158,4 +163,3 @@ All paper declarations live in `namespace Papers.arxiv_2109_10666`.
 | Sections III-B–III-E (`trajectories_Q_parametrization.tex`, `handlingRobustness.tex`, `binaryVariables.tex`, `thm_control_ASAP.tex`; Lemmas 2–6 and Theorem 1) | [`Papers/arxiv_2109_10666/MilpEquivalence.lean`](Papers/arxiv_2109_10666/MilpEquivalence.lean) | `Pzw`, `Pzv`, `Pzx0`, `Puw`, `Puv`, `Pux0`, `zTilde`, `uTilde`, `stackVec_prohibitedOutput_eq_PzAll`, `stackVec_prohibitedInput_eq_PuAll`, `hpoly_in_hpoly_iff`, `safety_constraint_iff_exists_lambda`, `bounded_inputs_iff_exists_gamma`, `measCompatibilityF_iff_measCompatibilityQ`, `ctrlCompatibilityF_iff_ctrlCompatibilityQ`, `IsMilpSolution`, `MilpFeasible`, `safetyProblem_milp_correspondence`, `safetyProblemFeasible_iff_milpFeasible`, `isSafetySolution_of_isMilpSolution`, `indicator_constraints_iff_exists_bigM` |
 | Section II-A (`related_problems.tex`, Problem 2, monotonicity, and binary search) | [`Papers/arxiv_2109_10666/AlapOptimization.lean`](Papers/arxiv_2109_10666/AlapOptimization.lean) | `SafetyAlapCandidateFeasible`, `IsOptimalAlapHorizon`, `safetyProblemFeasible_of_le`, `safetyAlapCandidateFeasible_iff_safetyProblemFeasible`, `isOptimalAlapHorizon_iff_isGreatest_safetyProblem`, `isOptimalAlapHorizon_iff_isGreatest_milp`, `existsUnique_isOptimalAlapHorizon_of_zero_feasible`, `safetyAlapCandidateFeasible_iff_le_optimal`, `binarySearchMax`, `binarySearchMax_spec`, `binarySearchMax_safetyProblem_optimal`, `binarySearchMax_milp_optimal` |
 | Section IV (`main.tex`, Sections IV-A–IV-B), ZOH ODE verification, non-vacuity witness, and `## Formalization Notes` counterexamples | [`Papers/arxiv_2109_10666/ExamplesAndErrata.lean`](Papers/arxiv_2109_10666/ExamplesAndErrata.lean) | `droneContA`, `droneContB`, `droneDiscreteA`, `droneDiscreteB`, `hasDerivAt_droneZOH_solution`, `droneSystem`, `lipmContA`, `lipmContB`, `lipmDiscreteA`, `lipmDiscreteB`, `hasDerivAt_lipmZOH_solution`, `lipmSystem`, `unstableWitnessSystem`, `exists_nontrivial_safety_and_milp_witness`, `counterexample_hpoly_empty_inner`, `counterexample_safety_empty_uncertainty`, `counterexample_horizon_monotonicity_empty_disturbance`, `counterexample_boundary_index_typo` |
-| Top-level paper umbrella | `Papers.arxiv_2109_10666` | Re-exports `SystemSetup`, `MilpEquivalence`, `AlapOptimization`, and `ExamplesAndErrata` |

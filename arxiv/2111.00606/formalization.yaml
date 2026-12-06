@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2111.00606"
+  description: "Lean 4 formalization of \"A posteriori error analysis for a space-time parallel discretization of parabolic partial differential equations\" (arXiv:2111.00606)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A posteriori error analysis for a space-time parallel discretization of parabolic partial differential equations"
+    authors:
+      - "Jehanzeb Chaudhry"
+      - "Donald Estep"
+      - "Simon Tavener"
+    id: "https://arxiv.org/abs/2111.00606"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2111.00606"
+    source_category: "arxiv"
+    arxiv: "2111.00606"
+    arxiv_version: "v2"
+    submitted_date: "2021-10-31"
+    updated_date: "2022-01-13"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

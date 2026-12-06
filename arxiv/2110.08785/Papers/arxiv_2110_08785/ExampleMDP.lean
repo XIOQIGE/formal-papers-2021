@@ -394,7 +394,9 @@ theorem fpIIOp_of_notMem (fmt : FloatFormat) (mode : MulAddMode) (rm : RoundingM
     M.fpIIOp fmt mode rm suppOrder G opt v s =
       M.fpTransBellman fmt mode rm suppOrder opt v s := by
   classical
-  unfold fpIIOp
+  change (if s ∈ M.probZeroStates G opt then .fin 0
+    else if s ∈ M.probOneStates G opt then .fin 1
+    else M.fpTransBellman fmt mode rm suppOrder opt v s) = _
   simp [h0, h1]
 
 /-- One Gauss–Seidel sweep of single-rounding-mode floating-point interval iteration. -/

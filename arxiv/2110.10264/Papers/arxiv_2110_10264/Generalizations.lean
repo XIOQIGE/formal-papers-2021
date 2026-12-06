@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peng Xu, Melis Bolat, Elif Kaya, Serkan
    Onar, Bayram Ali Ersoy, Kostaq Hila, "$r$-Hyperideals and Generalizations of $r$-Hyperideals
-   in Krasner Hyperrings", arXiv:2110.10264 (v1), https://arxiv.org/abs/2110.10264. Public
+   in Krasner Hyperrings", arXiv:2110.10264 (v2), https://arxiv.org/abs/2110.10264. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -17,7 +17,7 @@ public import Mathlib.RingTheory.Ideal.Span
 /-!
 # Generalizations of $r$-Hyperideals in Commutative Krasner Hyperrings
 
-This module formalizes Section 4 of Xu, Bolat, Kaya, Onar, Ersoy, and Hila (`arXiv:2110.10264v1`),
+This module formalizes Section 4 of Xu, Bolat, Kaya, Onar, Ersoy, and Hila (`arXiv:2110.10264v2`),
 developing $\phi$-prime, $\phi$-primary, $\phi$-$r$-, $\phi$-$pr$-, $\phi$-pure, $\phi$-von
 Neumann regular, and strongly $\phi$-$r$-hyperideals in commutative Krasner hyperrings, under
 standard Lean axioms:
@@ -44,10 +44,11 @@ standard Lean axioms:
    under directed unions.
 
 ## Main declarations
-- `Papers.arxiv_2110_10264.phiSet`, `Papers.arxiv_2110_10264.phiEmpty`,
+- `Papers.arxiv_2110_10264.hyperidealPow`, `Papers.arxiv_2110_10264.hyperidealPow_succ_le`,
+  `Papers.arxiv_2110_10264.phiSet`, `Papers.arxiv_2110_10264.phiEmpty`,
   `Papers.arxiv_2110_10264.phiZero`, `Papers.arxiv_2110_10264.phiOne`,
-  `Papers.arxiv_2110_10264.phiPow`, `Papers.arxiv_2110_10264.phiOmega`: $\phi$-operators and
-  their carrier sets.
+  `Papers.arxiv_2110_10264.phiPow`, `Papers.arxiv_2110_10264.phiOmega`: hyperideal powers,
+  $\phi$-operators, and their carrier sets.
 - `Papers.arxiv_2110_10264.IsPhiPrime`, `Papers.arxiv_2110_10264.IsPhiPrimary`,
   `Papers.arxiv_2110_10264.IsPhiRHyperideal`, `Papers.arxiv_2110_10264.IsPhiPRHyperideal`,
   `Papers.arxiv_2110_10264.IsPhiPure`, `Papers.arxiv_2110_10264.IsPhiVNRegular`,
@@ -70,13 +71,13 @@ standard Lean axioms:
 ## Source correspondence
 - Paper: Peng Xu, Melis Bolat, Elif Kaya, Serkan Onar, Bayram Ali Ersoy, Kostaq Hila,
   "$r$-Hyperideals and Generalizations of $r$-Hyperideals in Krasner Hyperrings",
-  `arXiv:2110.10264v1`, Section 4 (`main.tex:772-1030`).
+  `arXiv:2110.10264v2`, Section 4 (`main.tex:768-1026`).
 
 ## Formalization Notes
-- Theorem 10 (`main.tex:849-858`): restricting `r` in (ii)–(iii) to `r(R) \ N` breaks `(iii) → (i)`
+- Theorem 10 (`main.tex:845-854`): restricting `r` in (ii)–(iii) to `r(R) \ N` breaks `(iii) → (i)`
   (witnessed by `theorem_10_counterexample` over `DiscreteHyper ℤ`); see
   `README.md#formalization-notes`.
-- Theorem 19 (`main.tex:1008-1011`): requires the compatibility condition
+- Theorem 19 (`main.tex:1004-1007`): requires the compatibility condition
   `(∀ c ∈ A, x * c ∈ ϕ(N)) → x ∈ ϕ(N : A)` (witnessed by `theorem_19_counterexample` over
   `DiscreteHyper ℤ`); see `README.md#formalization-notes`.
 -/
@@ -106,8 +107,8 @@ scoped instance instPowHyperideal : Pow (Hyperideal R) ℕ :=
 @[simp] theorem hyperidealPow_succ (J : Hyperideal R) (n : ℕ) : J ^ (n + 1) = J ^ n * J := rfl
 
 /-- Successive powers of a hyperideal decrease: `J ^ (n + 1) ≤ J ^ n`. -/
-theorem hyperidealPow_succ_le (J : Hyperideal R) (n : ℕ) : J ^ (n + 1) ≤ J ^ n :=
-  Hyperideal.mul_le_left
+theorem hyperidealPow_succ_le (J : Hyperideal R) (n : ℕ) : J ^ (n + 1) ≤ J ^ n := by
+  rw [hyperidealPow_succ]; exact Hyperideal.mul_le_left
 
 /-- Powers of a hyperideal are antitone in the exponent: `m ≤ n → J ^ n ≤ J ^ m`. -/
 theorem hyperidealPow_antitone (J : Hyperideal R) {m n : ℕ} (hmn : m ≤ n) :
@@ -443,7 +444,7 @@ lemma isStronglyPhiRHyperideal_def (ϕ : Hyperideal R → WithBot (Hyperideal R)
 
 end Definitions
 
-/-! ### Section 3: Theorem 9 (`main.tex:826-843`) -/
+/-! ### Section 3: Theorem 9 (`main.tex:822-843`) -/
 
 section Theorem9
 variable {R : Type*} [CommKrasnerHyperring R]
@@ -529,7 +530,7 @@ theorem theorem_9_v {ϕ : Hyperideal R → WithBot (Hyperideal R)} {N : Hyperide
 
 end Theorem9
 
-/-! ### Section 4: Theorem 10 (`main.tex:849-858`) and Erratum 2 Counterexample -/
+/-! ### Section 4: Theorem 10 (`main.tex:845-871`) and Erratum 2 Counterexample -/
 
 section Theorem10
 variable {R : Type*} [CommKrasnerHyperring R]
@@ -701,7 +702,7 @@ theorem theorem_10_counterexample :
 
 end Theorem10
 
-/-! ### Section 5: Theorems 11 and 12 (`main.tex:883-913`) -/
+/-! ### Section 5: Theorems 11 and 12 (`main.tex:879-909`) -/
 
 section Theorems11And12
 variable {R : Type*} [CommKrasnerHyperring R]
@@ -744,27 +745,62 @@ theorem theorem_11 {ϕ : Hyperideal R → WithBot (Hyperideal R)} {N : Hyperidea
   exact hN.2 J K hJK_le hJK_not hannJ (Hyperideal.subset_span (Set.mem_singleton b))
 
 /-- Theorem 12: when `R` satisfies the strong annihilator condition (`SatisfiesSAC R`), `N ≠ ⊤`,
-and `ϕ N = WithBot.some L` for an `$r$-hyperideal` `L` with `L ≤ N`, `N` is a `ϕ`-`r`-hyperideal
-if and only if `J * K ≤ N`, `¬ (J * K ⊆ ϕ(N))`, and `ann(J) = ⊥` imply `K ≤ N` for every finitely
-generated hyperideal `J` and hyperideal `K`. -/
+and `ϕ N = WithBot.some L` for an `$r$-hyperideal` `L`, `N` is a `ϕ`-`r`-hyperideal if and only
+if `J * K ≤ N`, `¬ (J * K ⊆ ϕ(N))`, and `ann(J) = ⊥` imply `K ≤ N` for every finitely generated
+hyperideal `J` and hyperideal `K`. -/
 theorem theorem_12 {ϕ : Hyperideal R → WithBot (Hyperideal R)} {N : Hyperideal R}
     (hsac : ∀ I : Hyperideal R,
       (∃ F : Finset R, Hyperideal.span (F : Set R) = I) →
         ∃ a ∈ I, annSet (I : Set R) = ann a)
     (hN : N ≠ ⊤)
-    (hϕ : ∃ L : Hyperideal R, ϕ N = WithBot.some L ∧ IsRHyperideal L ∧ (L : Set R) ⊆ (N : Set R)) :
+    (hϕ : ∃ L : Hyperideal R, ϕ N = WithBot.some L ∧ IsRHyperideal L) :
     IsPhiRHyperideal ϕ N ↔
       ∀ J K : Hyperideal R, (∃ F : Finset R, Hyperideal.span (F : Set R) = J) →
         J * K ≤ N → ¬ ((J * K : Set R) ⊆ phiSet ϕ N) → annSet (J : Set R) = ⊥ → K ≤ N := by
-  obtain ⟨L, hϕL, hLr, hLN⟩ := hϕ
-  refine ⟨fun hPhi J K hJ_fg hJK_le _ hannJ b hbK ↦ ?_, fun hFG ↦ ?_⟩
-  · obtain ⟨a, haJ, hanna⟩ := hsac J hJ_fg
+  obtain ⟨L, hϕL, hLr⟩ := hϕ
+  refine ⟨fun hPhi J K hJ_fg hJK_le hJK_not hannJ b hbK ↦ ?_, fun hFG ↦ ?_⟩
+  · by_contra hbN
+    obtain ⟨a, haJ, hanna⟩ := hsac J hJ_fg
     have ha_bot : ann a = ⊥ := hanna.symm.trans hannJ
     have habN : a * b ∈ N := hJK_le (mul_mem_mul_of_mem haJ hbK)
-    by_cases hab_phi : a * b ∈ phiSet ϕ N
-    · rw [phiSet_coe hϕL] at hab_phi
-      exact hLN (hLr.mem_of_mul_mem hab_phi ha_bot)
-    · exact hPhi.mem_of_mul_mem habN hab_phi ha_bot
+    have hbL : b ∈ L := by
+      by_contra hbL
+      have hab_not : a * b ∉ phiSet ϕ N := by
+        rw [phiSet_coe hϕL]
+        intro habL
+        exact hbL (hLr.mem_of_mul_mem habL ha_bot)
+      exact hbN (hPhi.mem_of_mul_mem habN hab_not ha_bot)
+    have hex_not : ∃ j ∈ J, ∃ k ∈ K, j * k ∉ L := by
+      by_contra hall
+      push Not at hall
+      apply hJK_not
+      rw [phiSet_coe hϕL]
+      intro x hx
+      obtain ⟨l, _, hl, hxl⟩ := Hyperideal.mem_mul_iff.mp hx
+      refine L.haddList_subset (fun y hy ↦ ?_) hxl
+      rcases List.mem_map.mp hy with ⟨p, hp, rfl⟩
+      exact hall p.1 (hl p hp).1 p.2 (hl p hp).2
+    obtain ⟨j, _, k, hkK, hjkL⟩ := hex_not
+    have hkL : k ∉ L := fun hk ↦ hjkL (L.mul_left_mem j hk)
+    have hkN : k ∈ N := by
+      have hakN : a * k ∈ N := hJK_le (mul_mem_mul_of_mem haJ hkK)
+      have hak_not : a * k ∉ phiSet ϕ N := by
+        rw [phiSet_coe hϕL]
+        intro hakL
+        exact hkL (hLr.mem_of_mul_mem hakL ha_bot)
+      exact hPhi.mem_of_mul_mem hakN hak_not ha_bot
+    obtain ⟨c, hc⟩ := Polygroup.hadd_nonempty b k
+    have hcK : c ∈ K := K.hadd_subset hbK hkK hc
+    have hcL : c ∉ L := fun hcL_mem ↦
+      hkL (L.hadd_subset (L.neg_mem hbL) hcL_mem (Polygroup.mem_hadd_rev hc).2)
+    have hcN : c ∈ N := by
+      have hacN : a * c ∈ N := hJK_le (mul_mem_mul_of_mem haJ hcK)
+      have hac_not : a * c ∉ phiSet ϕ N := by
+        rw [phiSet_coe hϕL]
+        intro hacL
+        exact hcL (hLr.mem_of_mul_mem hacL ha_bot)
+      exact hPhi.mem_of_mul_mem hacN hac_not ha_bot
+    exact hbN (N.hadd_subset hcN (N.neg_mem hkN) (Polygroup.mem_hadd_rev hc).1)
   · refine ⟨hN, fun a b hab hab_not ha ↦ ?_⟩
     let J := Hyperideal.span ({a} : Set R)
     let K := Hyperideal.span ({b} : Set R)
@@ -780,7 +816,7 @@ theorem theorem_12 {ϕ : Hyperideal R → WithBot (Hyperideal R)} {N : Hyperidea
 
 end Theorems11And12
 
-/-! ### Section 6: Theorems 13, 14, 15, and 16 (`main.tex:918-962`) -/
+/-! ### Section 6: Theorems 13, 14, 15, and 16 (`main.tex:914-966`) -/
 
 section Theorems13To16
 variable {R : Type*} [CommKrasnerHyperring R]
@@ -841,7 +877,7 @@ theorem theorem_16 {ϕ : Hyperideal R → WithBot (Hyperideal R)} {N : Hyperidea
 
 end Theorems13To16
 
-/-! ### Section 7: Quotient Operator `phiQuot` and Theorems 17–18 (`main.tex:972-994`) -/
+/-! ### Section 7: Quotient Operator `phiQuot` and Theorems 17–18 (`main.tex:968-998`) -/
 
 section QuotientTheorems
 variable {R : Type*} [CommKrasnerHyperring R]
@@ -960,7 +996,7 @@ theorem theorem_18 {ϕ : Hyperideal R → WithBot (Hyperideal R)} {N M : Hyperid
 
 end QuotientTheorems
 
-/-! ### Section 8: Theorem 19, Erratum 6 Counterexample, and Corollary 4 (`main.tex:1008-1024`) -/
+/-! ### Section 8: Theorem 19, Erratum 6 Counterexample, and Corollary 4 (`main.tex:1004-1026`) -/
 
 section Theorem19AndCorollary4
 variable {R : Type*} [CommKrasnerHyperring R]

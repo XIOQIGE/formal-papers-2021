@@ -67,22 +67,20 @@ Attention* (`arXiv:2108.02347v1`), stated on canonical shared `Matrix`, `Euclide
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2108.02347v1`):
-- `main.tex:270-282` (``): `linearProject`, `rowSoftmax`,
+- `main.tex:270-282` (`Eq. (1)`): `linearProject`, `rowSoftmax`,
   `softmaxAttentionMatrix`, `softmaxAttention`, `softmaxAttentionVec`,
   `softmaxAttention_row_eq_softmaxAttentionVec`.
-- `main.tex:287-292` (``) and `main.tex:455-460`
-  (``): `decomposedAttention`, `blendedAttention`,
+- `main.tex:287-292` (`Eq. (2)`) and `main.tex:455-460`
+  (`Eq. (11)`): `decomposedAttention`, `blendedAttention`,
   `sigmoidBlendedAttention`.
 - `main.tex:309-329` (Assumptions `(A1)`–`(A3)` and Well-Separated Sets): `distanceKernelMatrix`,
   `IsSmoothOffZero`, `IsMultiplicativeKernel`, `IsPosMultiplicativeKernel`, `inverseSquareKernel`,
   `IsWellSeparatedWith`, `AreWellSeparated`, `indexBlockSubmatrix`.
-- `main.tex:340-369` (`` and relative `ε`-rank): reuses canonical
+- `main.tex:340-369` (`Definition 2` and relative `ε`-rank): reuses canonical
   `Matrix.IsSemiseparable` and `Matrix.IsDiagPlusSemiseparable` from
   `PaperLib.NumericalAnalysis.LinearAlgebra.Semiseparable`, together with
   `relativeNumericalRank` and `bandedPlusFeatureOuterSum`.
-- `main.tex:399-452` (``, ``,
-  ``, ``,
-  ``, ``): `bandIndices`, `bandTruncate`,
+- `main.tex:399-452` (`Eq. (3)`–`Eq. (10)`): `bandIndices`, `bandTruncate`,
   `bandedRowSoftmax`, `nearFieldBandedAttentionMatrix`, `sumRankOne`,
   `generalizedKernelAttentionRow`, `linearizedSingleKernelAttention`,
   `fmmformerMultiKernelAttention`, `causalLinearizedKernelAttentionRow`, `multiKernelMatrix`,
@@ -92,7 +90,7 @@ Corresponds to `main.tex` (`arXiv:2108.02347v1`):
 
 None in this module; see `README.md#formalization-notes` and
 `Papers.arxiv_2108_02347.MultipoleApprox` for the statement and proof discrepancies in
-``.
+`Lemma 1` and `Appendix A`.
 -/
 
 public section
@@ -303,7 +301,6 @@ theorem isMultiplicativeKernel_def (g : ℝ → ℝ) :
     IsMultiplicativeKernel g = ∀ s t : ℝ, g (s * t) = g s * g t := by
   rfl
 
-@[simp]
 theorem isMultiplicativeKernel_iff {g : ℝ → ℝ} :
     IsMultiplicativeKernel g ↔ ∀ s t : ℝ, g (s * t) = g s * g t := by
   rfl
@@ -317,7 +314,6 @@ theorem isPosMultiplicativeKernel_def (g : ℝ → ℝ) :
     IsPosMultiplicativeKernel g = ∀ s t : ℝ, 0 < s → 0 < t → g (s * t) = g s * g t := by
   rfl
 
-@[simp]
 theorem isPosMultiplicativeKernel_iff {g : ℝ → ℝ} :
     IsPosMultiplicativeKernel g ↔ ∀ s t : ℝ, 0 < s → 0 < t → g (s * t) = g s * g t := by
   rfl
@@ -351,7 +347,6 @@ theorem isWellSeparatedWith_def {N d : ℕ}
       (0 < δ ∧ δ < 1 ∧ ∀ i ∈ T₁, ∀ j ∈ T₂, ‖k j - kStar‖ ≤ δ * ‖q i - kStar‖) := by
   rfl
 
-@[simp]
 theorem isWellSeparatedWith_iff {N d : ℕ}
     {q k : Fin N → EuclideanSpace ℝ (Fin d)}
     {T₁ T₂ : Finset (Fin N)} {kStar : EuclideanSpace ℝ (Fin d)} {δ : ℝ} :
@@ -371,7 +366,6 @@ theorem areWellSeparated_def {N d : ℕ}
       ∃ (kStar : EuclideanSpace ℝ (Fin d)) (δ : ℝ), IsWellSeparatedWith q k T₁ T₂ kStar δ := by
   rfl
 
-@[simp]
 theorem areWellSeparated_iff {N d : ℕ}
     {q k : Fin N → EuclideanSpace ℝ (Fin d)} {T₁ T₂ : Finset (Fin N)} :
     AreWellSeparated q k T₁ T₂ ↔
@@ -397,39 +391,50 @@ theorem indexBlockSubmatrix_apply {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ)
 open scoped Matrix.Norms.L2Operator in
 /-- Relative numerical `ε`-rank of a matrix `K ∈ ℝ^{m × n}` with respect to its spectral norm
 `‖K‖₂`, defined via canonical `Matrix.numericalRank` at threshold `ε * ‖K‖`. -/
-noncomputable def relativeNumericalRank {m n : ℕ} (ε : ℝ) (K : Matrix (Fin m) (Fin n) ℝ) : ℕ :=
+noncomputable def relativeNumericalRank {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
+    (ε : ℝ) (K : Matrix m n ℝ) : ℕ :=
   K.numericalRank (ε * ‖K‖)
 
 open scoped Matrix.Norms.L2Operator in
-theorem relativeNumericalRank_def {m n : ℕ} (ε : ℝ) (K : Matrix (Fin m) (Fin n) ℝ) :
+theorem relativeNumericalRank_def {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
+    (ε : ℝ) (K : Matrix m n ℝ) :
     relativeNumericalRank ε K = K.numericalRank (ε * ‖K‖) := by
   rfl
 
 open scoped Matrix.Norms.L2Operator in
 /-- For `ε ≥ 0`, `relativeNumericalRank ε K` equals the exact count of singular values of `K`
 strictly exceeding `ε * ‖K‖₂`. -/
-theorem relativeNumericalRank_eq_card_singularValues_gt {m n : ℕ} {ε : ℝ} (hε : 0 ≤ ε)
-    (K : Matrix (Fin m) (Fin n) ℝ) :
+theorem relativeNumericalRank_eq_card_singularValues_gt_fintype {m n : Type*}
+    [Fintype m] [Fintype n] [DecidableEq n] {ε : ℝ} (hε : 0 ≤ ε) (K : Matrix m n ℝ) :
     relativeNumericalRank ε K =
-      ((Finset.range (min n m)).filter fun j : ℕ ↦
+      ((Finset.range (min (Fintype.card n) (Fintype.card m))).filter fun j : ℕ ↦
         ε * ‖K‖ < (Matrix.toEuclideanLin K).singularValues j).card := by
   have hprod : 0 ≤ ε * ‖K‖ := mul_nonneg hε (norm_nonneg K)
   rw [relativeNumericalRank, Matrix.numericalRank_eq_card_singularValues_gt K hprod]
-  let M := min (Fintype.card (Fin n)) (Fintype.card (Fin m))
-  have hM : M = min n m := by simp [M]
+  let M := min (Fintype.card n) (Fintype.card m)
   let e : Fin M ↪ ℕ := ⟨Fin.val, fun a b h ↦ Fin.ext h⟩
   have hmap : (Finset.univ.filter fun j : Fin M ↦
         ε * ‖K‖ < (Matrix.toEuclideanLin K).singularValues j.1).map e =
-      (Finset.range (min n m)).filter fun j : ℕ ↦
+      (Finset.range M).filter fun j : ℕ ↦
         ε * ‖K‖ < (Matrix.toEuclideanLin K).singularValues j := by
     ext k
     simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_range, e]
     constructor
     · rintro ⟨j, hj, rfl⟩
-      exact ⟨hM ▸ j.2, hj⟩
+      exact ⟨j.2, hj⟩
     · rintro ⟨hk, hval⟩
-      exact ⟨⟨k, hM.symm ▸ hk⟩, hval, rfl⟩
+      exact ⟨⟨k, hk⟩, hval, rfl⟩
   rw [← hmap, Finset.card_map]
+
+open scoped Matrix.Norms.L2Operator in
+/-- Specialization of `relativeNumericalRank_eq_card_singularValues_gt_fintype` to
+`Fin m × Fin n`. -/
+theorem relativeNumericalRank_eq_card_singularValues_gt {m n : ℕ} {ε : ℝ} (hε : 0 ≤ ε)
+    (K : Matrix (Fin m) (Fin n) ℝ) :
+    relativeNumericalRank ε K =
+      ((Finset.range (min n m)).filter fun j : ℕ ↦
+        ε * ‖K‖ < (Matrix.toEuclideanLin K).singularValues j).card := by
+  simpa [Fintype.card_fin] using relativeNumericalRank_eq_card_singularValues_gt_fintype hε K
 
 /-- Banded-plus-feature-sum decomposition `D_mat + ∑_{l=1}^r φ_l(Q) φ_l(K)ᵀ` extending
 diagonal-plus-semiseparable structure to banded near-field plus multi-kernel far-field matrices. -/
@@ -454,13 +459,12 @@ theorem bandIndices_def {N : ℕ} (k : ℕ) (i : Fin N) :
     bandIndices k i = Finset.univ.filter fun j : Fin N ↦ i.1 ≤ j.1 + k ∧ j.1 ≤ i.1 + k := by
   rfl
 
-@[simp]
 theorem mem_bandIndices_iff {N : ℕ} {k : ℕ} {i j : Fin N} :
     j ∈ bandIndices k i ↔ i.1 ≤ j.1 + k ∧ j.1 ≤ i.1 + k := by
   simp [bandIndices]
 
 theorem self_mem_bandIndices {N : ℕ} (k : ℕ) (i : Fin N) : i ∈ bandIndices k i := by
-  simp
+  simp [mem_bandIndices_iff]
 
 theorem bandIndices_nonempty {N : ℕ} (k : ℕ) (i : Fin N) : (bandIndices k i).Nonempty :=
   ⟨i, self_mem_bandIndices k i⟩
@@ -507,7 +511,7 @@ theorem bandedRowSoftmax_apply {N : ℕ} (k : ℕ) (S : Matrix (Fin N) (Fin N) �
       if j ∈ bandIndices k i then (bandIndices k i).softmax (S i) j else 0 := by
   rfl
 
-/-- Near-field banded attention matrix `D = softmax(band_k((Q * Kᵀ) / √D))` in Equation `(4)`. -/
+/-- Near-field banded attention matrix `D = softmax(band_k((Q * Kᵀ) / √D))` in Equation `(3)`. -/
 noncomputable def nearFieldBandedAttentionMatrix {N D : ℕ} (k : ℕ)
     (Q K : Matrix (Fin N) (Fin D) ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   bandedRowSoftmax k ((1 / Real.sqrt D) • (Q * Kᵀ))
@@ -556,7 +560,7 @@ theorem isBanded_nearFieldBandedAttentionMatrix {N D : ℕ} (k : ℕ)
 
 /-! ### Section 3.2: Kernelized Low-Rank Far-Field Attention and Feature Maps -/
 
-/-- Sum of `r` rank-one outer products `∑_{l=1}^r a_l b_lᵀ` in Equation `(5)`. -/
+/-- Sum of `r` rank-one outer products `∑_{l=1}^r a_l b_lᵀ` in Equation `(4)`. -/
 def sumRankOne {N r : ℕ} (a b : Fin r → Fin N → ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   ∑ l : Fin r, Matrix.vecMulVec (a l) (b l)
 
@@ -570,7 +574,7 @@ theorem sumRankOne_apply {N r : ℕ} (a b : Fin r → Fin N → ℝ) (i j : Fin 
   simp [sumRankOne, Matrix.sum_apply, Matrix.vecMulVec_apply]
 
 /-- Generalized kernel self-attention row `(∑_j kern(q_i, k_j))⁻¹ • ∑_j kern(q_i, k_j) v_j` in
-Equation `(7)`. -/
+Equation `(6)`. -/
 noncomputable def generalizedKernelAttentionRow {N D D_v : ℕ}
     (kern : (Fin D → ℝ) → (Fin D → ℝ) → ℝ)
     (Q K : Matrix (Fin N) (Fin D) ℝ) (V : Matrix (Fin N) (Fin D_v) ℝ) (i : Fin N) :
@@ -585,7 +589,7 @@ theorem generalizedKernelAttentionRow_def {N D D_v : ℕ}
   rfl
 
 /-- Compact linearized single-kernel attention `(φ(Q) (φ(K)ᵀ V)) ./ (φ(Q) φ(K)ᵀ 1)` in
-Equations `(8)`–`(9)`, normalized row-wise by `⟨φ(q_i), ∑_j φ(k_j)⟩`. -/
+Equations `(7)`–`(8)`, normalized row-wise by `⟨φ(q_i), ∑_j φ(k_j)⟩`. -/
 noncomputable def linearizedSingleKernelAttention {N M D_v : ℕ}
     (φQ φK : Matrix (Fin N) (Fin M) ℝ) (V : Matrix (Fin N) (Fin D_v) ℝ) :
     Matrix (Fin N) (Fin D_v) ℝ :=
@@ -608,7 +612,7 @@ theorem linearizedSingleKernelAttention_apply {N M D_v : ℕ}
   rfl
 
 /-- Full multi-kernel + banded FMMformer attention
-`V̂ = D_mat * V + ∑_{l=1}^r (φ_l(Q) (φ_l(K)ᵀ V)) / (φ_l(Q) φ_l(K)ᵀ 1)` in Equation `(10)`. -/
+`V̂ = D_mat * V + ∑_{l=1}^r (φ_l(Q) (φ_l(K)ᵀ V)) / (φ_l(Q) φ_l(K)ᵀ 1)` in Equation `(9)`. -/
 noncomputable def fmmformerMultiKernelAttention {N M D_v r : ℕ}
     (D_mat : Matrix (Fin N) (Fin N) ℝ)
     (φQ φK : Fin r → Matrix (Fin N) (Fin M) ℝ) (V : Matrix (Fin N) (Fin D_v) ℝ) :
@@ -639,7 +643,7 @@ theorem causalLinearizedKernelAttentionRow_def {N M D_v : ℕ}
   rfl
 
 /-- Symmetric multi-feature outer-product matrix
-`L(x) = ∑_{l=1}^r φ_l(x) φ_l(x)ᵀ ∈ ℝ^{N × N}` in Equation `(11)`. -/
+`L(x) = ∑_{l=1}^r φ_l(x) φ_l(x)ᵀ ∈ ℝ^{N × N}` in Equation `(10)`. -/
 def multiKernelMatrix {N n r : ℕ}
     (φ : Fin r → (Fin n → ℝ) → (Fin N → ℝ)) (x : Fin n → ℝ) :
     Matrix (Fin N) (Fin N) ℝ :=

@@ -181,7 +181,8 @@ theorem trace_beamformerLift_surfaceLiftT (C : StarRisChannel M N) (S : StarRisS
 @[simp] theorem trace_re_beamformerLift_surfaceLiftT (C : StarRisChannel M N)
     (S : StarRisSurface N) (w : ReceiveBeamformer M) :
     ((cascadedLegMatrixI C)ᴴ * beamformerLift w * cascadedLegMatrixI C * surfaceLiftT S).trace.re =
-      legGainI C S w := by rw [trace_beamformerLift_surfaceLiftT, Complex.ofReal_re]
+      legGainI C S w := by
+  rw [trace_beamformerLift_surfaceLiftT C S w, Complex.ofReal_re]
 /-- Lifted trace identity $\mathrm{Tr}(\mathbf{q}_{\mathrm{O}}^H \mathbf{W} \mathbf{q}_{\mathrm{O}}
 \mathbf{U}_{\mathrm{r}}) = \mathrm{legGainO}$. -/
 theorem trace_beamformerLift_surfaceLiftR (C : StarRisChannel M N) (S : StarRisSurface N)
@@ -193,31 +194,34 @@ theorem trace_beamformerLift_surfaceLiftR (C : StarRisChannel M N) (S : StarRisS
 @[simp] theorem trace_re_beamformerLift_surfaceLiftR (C : StarRisChannel M N)
     (S : StarRisSurface N) (w : ReceiveBeamformer M) :
     ((cascadedLegMatrixO C)ᴴ * beamformerLift w * cascadedLegMatrixO C * surfaceLiftR S).trace.re =
-      legGainO C S w := by rw [trace_beamformerLift_surfaceLiftR, Complex.ofReal_re]
+      legGainO C S w := by
+  rw [trace_beamformerLift_surfaceLiftR C S w, Complex.ofReal_re]
 /-- Lifted trace identity $\mathrm{Tr}(\mathbf{q}_{\mathrm{E},\mathrm{I}}
 \mathbf{q}_{\mathrm{E},\mathrm{I}}^H \mathbf{U}_{\mathrm{t}}) = \mathrm{eveGainI}$. -/
 theorem trace_cascadedEveVecI_surfaceLiftT (C : StarRisChannel M N) (S : StarRisSurface N) :
     (Matrix.vecMulVec (cascadedEveVecI C) (star (cascadedEveVecI C)) * surfaceLiftT S).trace =
       (eveGainI C S : ℂ) := by
-  rw [surfaceLiftT_def, trace_vecMulVec_mul_vecMulVec, eveGainI_def, eveChannelI_eq_sum]
+  rw [surfaceLiftT_def S, trace_vecMulVec_mul_vecMulVec, eveGainI_def, eveChannelI_eq_sum]
   congr 3; simp only [dotProduct, Pi.star_apply, cascadedEveVecI_apply, star_mul', star_star]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
 @[simp] theorem trace_re_cascadedEveVecI_surfaceLiftT (C : StarRisChannel M N)
     (S : StarRisSurface N) :
     (Matrix.vecMulVec (cascadedEveVecI C) (star (cascadedEveVecI C)) * surfaceLiftT S).trace.re =
-      eveGainI C S := by rw [trace_cascadedEveVecI_surfaceLiftT, Complex.ofReal_re]
+      eveGainI C S := by
+  rw [trace_cascadedEveVecI_surfaceLiftT C S, Complex.ofReal_re]
 /-- Lifted trace identity $\mathrm{Tr}(\mathbf{q}_{\mathrm{E},\mathrm{O}}
 \mathbf{q}_{\mathrm{E},\mathrm{O}}^H \mathbf{U}_{\mathrm{r}}) = \mathrm{eveGainO}$. -/
 theorem trace_cascadedEveVecO_surfaceLiftR (C : StarRisChannel M N) (S : StarRisSurface N) :
     (Matrix.vecMulVec (cascadedEveVecO C) (star (cascadedEveVecO C)) * surfaceLiftR S).trace =
       (eveGainO C S : ℂ) := by
-  rw [surfaceLiftR_def, trace_vecMulVec_mul_vecMulVec, eveGainO_def, eveChannelO_eq_sum]
+  rw [surfaceLiftR_def S, trace_vecMulVec_mul_vecMulVec, eveGainO_def, eveChannelO_eq_sum]
   congr 3; simp only [dotProduct, Pi.star_apply, cascadedEveVecO_apply, star_mul', star_star]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
 @[simp] theorem trace_re_cascadedEveVecO_surfaceLiftR (C : StarRisChannel M N)
     (S : StarRisSurface N) :
     (Matrix.vecMulVec (cascadedEveVecO C) (star (cascadedEveVecO C)) * surfaceLiftR S).trace.re =
-      eveGainO C S := by rw [trace_cascadedEveVecO_surfaceLiftR, Complex.ofReal_re]
+      eveGainO C S := by
+  rw [trace_cascadedEveVecO_surfaceLiftR C S, Complex.ofReal_re]
 /-- Unit-trace property $\mathrm{Tr}(\mathbf{W}) = 1$ of a lifted receive beamformer. -/
 @[simp] theorem trace_beamformerLift (w : ReceiveBeamformer M) : (beamformerLift w).trace = 1 := by
   rw [beamformerLift_def, Matrix.trace]
@@ -723,7 +727,7 @@ theorem beckUpperApprox_eq_bilinearTerm_at_beckWeight {p σSq tUp φ : ℝ}
 /-- Partial derivatives with respect to `tUp` of `bilinearTerm` and `beckUpperApprox` at
 `beckWeight`. -/
 theorem hasDerivAt_beckUpperApprox_and_bilinearTerm_tUp {p σSq tUp φ : ℝ}
-    (hp : 0 ≤ p) (hσ : 0 < σSq) (ht : 0 ≤ tUp) :
+    (hp : 0 ≤ p) (hσ : 0 < σSq) (ht : 0 ≤ tUp) (_hφ : 0 < φ) :
     HasDerivAt (fun t ↦ beckUpperApprox p σSq t φ (beckWeight p σSq tUp φ)) (p * φ) tUp ∧
       HasDerivAt (fun t ↦ bilinearTerm p σSq t φ) (p * φ) tUp := by
   let ϖ := beckWeight p σSq tUp φ
@@ -765,7 +769,7 @@ theorem exists_beck_tight_parameter {p σSq tUp φ : ℝ}
         deriv (fun t ↦ bilinearTerm p σSq t φ) tUp ∧
       deriv (fun v ↦ beckUpperApprox p σSq tUp v ϖ) φ =
         deriv (fun v ↦ bilinearTerm p σSq tUp v) φ := by
-  rcases hasDerivAt_beckUpperApprox_and_bilinearTerm_tUp (φ := φ) hp hσ ht.le with ⟨ht₁, ht₂⟩
+  rcases hasDerivAt_beckUpperApprox_and_bilinearTerm_tUp (φ := φ) hp hσ ht.le hφ with ⟨ht₁, ht₂⟩
   rcases hasDerivAt_beckUpperApprox_and_bilinearTerm_phi hp hσ ht.le hφ with ⟨hφ₁, hφ₂⟩
   exact ⟨beckWeight p σSq tUp φ, beckWeight_pos hp hσ ht.le hφ,
     beckUpperApprox_eq_bilinearTerm_at_beckWeight hp hσ ht.le hφ,

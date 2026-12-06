@@ -21,7 +21,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 /-!
 # Stationary Distribution and Markov Kernel Invariance
 
-Formalization of closed-form stationary weights `\pi_j` (Appendix K, Eq. (50) `\label{eq:pi_j}`),
+Formalization of closed-form stationary weights `\pi_j` (Appendix K, Eq. (51)),
 stationary probability mass function `stationaryPMF`, balance equation `\pi P = \pi`, and
 `ProbabilityTheory.Kernel.Invariant` invariance for `ThresholdPolicy` in
 `AgeVSenergy.tex` (`arXiv:2108.06007v1`) under standard Lean
@@ -41,7 +41,7 @@ axioms.
 ## Source correspondence
 
 Anchored to `AgeVSenergy.tex` (`arXiv:2108.06007v1`, Section V
-`\label{sec:solve}` and Appendix K `\label{proof:closed}`, Eq. (50)).
+and Appendix K, Eq. (51)).
 
 ## Formalization Notes
 
@@ -55,10 +55,10 @@ namespace Papers.arxiv_2108_06007
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal
 
-/-! ### Stationary Weights `\pi_j` (Eq. (50)) -/
+/-! ### Stationary Weights `\pi_j` (Eq. (51)) -/
 
 /-- Stationary probability weight `\pi_j` of the `j`-th state in `\tilde{\mathcal{A}}`
-(Eq. (50)). -/
+(Eq. (51)). -/
 noncomputable def stationaryWeight (p : ℝ) (θT θR j : ℕ) : ℝ :=
   let denom := (θR : ℝ) * (1 - p ^ θT) + (θT : ℝ) * p ^ θT
   if j = 0 then 0 else if j ≤ θT then (1 - p ^ j) / denom
@@ -214,7 +214,8 @@ theorem stationaryPMF_apply (params : StatusUpdateParams) (θT θR : ℕ)
       if x ∈ recurrentStates θT θR
       then ENNReal.ofReal (stationaryWeight params.p θT θR x.aoiR) else 0 := by
   classical
-  unfold stationaryPMF; dsimp only [DFunLike.coe]; split_ifs <;> rfl
+  unfold stationaryPMF; dsimp only [DFunLike.coe]
+  by_cases hx : x ∈ recurrentStates θT θR <;> simp [hx]
 
 theorem stationaryPMF_def (params : StatusUpdateParams) (θT θR : ℕ)
     (hT : 1 ≤ θT) (hTR : θT ≤ θR) [DecidablePred (· ∈ recurrentStates θT θR)] :
@@ -575,20 +576,19 @@ instance : MeasurableSpace AoIState := ⊤
 instance : MeasurableSingletonClass AoIState := ⟨fun _ ↦ trivial⟩
 
 /-- Markov transition kernel `AoIState → AoIState` induced by deterministic policy `μ`. -/
+@[expose]
 noncomputable def policyKernel (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (μ : DeterministicPolicy) : Kernel AoIState AoIState :=
   Kernel.ofFunOfCountable fun x ↦ (transitionPMF p hp0 hp1 x (μ x)).toMeasure
 
 theorem policyKernel_def (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (μ : DeterministicPolicy) :
     policyKernel p hp0 hp1 μ =
-      Kernel.ofFunOfCountable fun x ↦ (transitionPMF p hp0 hp1 x (μ x)).toMeasure := by
-  unfold policyKernel; rfl
+      Kernel.ofFunOfCountable fun x ↦ (transitionPMF p hp0 hp1 x (μ x)).toMeasure := rfl
 
 @[simp]
 theorem policyKernel_apply (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (μ : DeterministicPolicy) (x : AoIState) :
-    policyKernel p hp0 hp1 μ x = (transitionPMF p hp0 hp1 x (μ x)).toMeasure := by
-  rw [policyKernel_def]; rfl
+    policyKernel p hp0 hp1 μ x = (transitionPMF p hp0 hp1 x (μ x)).toMeasure := rfl
 
 /-- `stationaryPMF` is an invariant measure for `policyKernel` under any `ThresholdPolicy`. -/
 theorem stationaryPMF_kernel_invariant (params : StatusUpdateParams) (tp : ThresholdPolicy) :

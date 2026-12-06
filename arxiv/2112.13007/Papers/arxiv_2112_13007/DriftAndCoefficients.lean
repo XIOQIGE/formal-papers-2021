@@ -17,8 +17,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 /-!
 # Linear Coordinate Drift and Fourier Drift Coefficient Bounds
 
-This module formalizes Section 2.4 (`\eqref{u-drf2}`--`\eqref{u-drift}`) and
-`Lemma \ref{lemma-coef}` (Section 4, `\eqref{0-coef}`--`\eqref{lam-0}`) of Mueller and Neuman
+This module formalizes Section 2.4 (eq. (2.7)--eq. (2.9)) and
+Lemma 4.1 (Section 4, eq. (4.8)--eq. (4.10)) of Mueller and Neuman
 (*The Effective Radius of Self Repelling Elastic Manifolds*, `arXiv:2112.13007`):
 
 1. **Axis modes `axisMode` ($j \mathbf{e}_i$)**: embedding 1D frequency modes along coordinate
@@ -29,7 +29,7 @@ This module formalizes Section 2.4 (`\eqref{u-drf2}`--`\eqref{u-drift}`) and
    $\alpha_{-k} = 0$ for $k > 0$, exact closed-form sine sum
    $\sum_{n=-N}^N n \sin(n Y_k) = \sin(N Y_k) / (2 \sin^2(Y_k / 2))$, and synthesis of the linear
    drift field `linearDriftField` from `driftModeShift`.
-3. **Weighted $\ell^2$ energy bound (`Lemma \ref{lemma-coef}`)**:
+3. **Weighted $\ell^2$ energy bound (Lemma 4.1)**:
    $\sum_{j \in S_N^1 \setminus \{0\}} \alpha_j^2 \lambda_{j \mathbf{e}_1} \le C N^d$ with explicit
    dimension-dependent constant $C = \pi^2 \cdot 3^d$.
 
@@ -37,29 +37,29 @@ This module formalizes Section 2.4 (`\eqref{u-drf2}`--`\eqref{u-drift}`) and
 
 * `Papers.arxiv_2112_13007.axisMode`: axis-aligned mode $j \mathbf{e}_i \in S_N^d$.
 * `Papers.arxiv_2112_13007.driftCoeff1D`: 1D coordinate Fourier coefficient $\alpha_j$.
-* `Papers.arxiv_2112_13007.coord_eq_sum_driftCoeff1D`: coordinate expansion `\eqref{u-drf2}`.
+* `Papers.arxiv_2112_13007.coord_eq_sum_driftCoeff1D`: coordinate expansion (eq. (2.7)).
 * `Papers.arxiv_2112_13007.linearDriftField`, `Papers.arxiv_2112_13007.driftModeShift`,
   `Papers.arxiv_2112_13007.modeSynthesisField_driftModeShift`: linear drift field and its
-  nonzero-mode Fourier representation `\eqref{u-drift}`.
+  nonzero-mode Fourier representation (eq. (2.9)).
 * `Papers.arxiv_2112_13007.driftCoeff1D_of_neg`: vanishing of cosine drift coefficients
-  `\eqref{0-coef}`.
+  (eq. (4.8)).
 * `Papers.arxiv_2112_13007.sum_mul_sin_eq_sin_div_two_mul_sq`: exact trigonometric identity for
   $\sum_{n=-N}^N n \sin(n Y_k)$.
 * `Papers.arxiv_2112_13007.driftCoeff1D_sq_le`,
-  `Papers.arxiv_2112_13007.sum_driftCoeff1D_sq_mul_eigVal_le`: quadratic decay `\eqref{abs-alp}`
-  and the weighted drift energy bound (`Lemma \ref{lemma-coef}`).
+  `Papers.arxiv_2112_13007.sum_driftCoeff1D_sq_mul_eigVal_le`: quadratic decay (eq. (4.9))
+  and the weighted drift energy bound (Lemma 4.1).
 
 ## Source correspondence
 
-* Section 2.4 (`\eqref{u-drf2}`--`\eqref{u-drift}`, `main.tex` lines 514--550): `axisMode`,
+* Section 2.4 (eq. (2.7)--eq. (2.9), `main.tex` lines 514--550): `axisMode`,
   `driftCoeff1D`, `coord_eq_sum_driftCoeff1D`, `linearDriftField`, `driftModeShift`,
   `modeSynthesisField_driftModeShift`.
-* Section 4 (`\label{lemma-coef}`, `\eqref{0-coef}`--`\eqref{lam-0}`, `main.tex` lines 898--1005):
+* Section 4 (Lemma 4.1, eq. (4.8)--eq. (4.10), `main.tex` lines 898--1005):
   `driftCoeff1D_of_neg`, `sum_mul_sin_eq_sin_div_two_mul_sq`, `driftCoeff1D_sq_le`,
   `sum_driftCoeff1D_sq_mul_eigVal_le`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -74,7 +74,7 @@ section AxisModesAndDrift
 
 /-- The axis-aligned frequency vector `j e_i ∈ S_N^d` with `j` in coordinate `i`
 and `0` elsewhere. -/
-def axisMode (d N : ℕ) (i : Fin d) (j : {j : ℤ // j ∈ cube1D N}) : CubePoint d N :=
+@[expose] def axisMode (d N : ℕ) (i : Fin d) (j : {j : ℤ // j ∈ cube1D N}) : CubePoint d N :=
   ⟨Function.update 0 i j.1,
     (mem_cube_iff d N _).mpr fun r ↦ by
       by_cases hri : r = i
@@ -142,10 +142,10 @@ theorem eigMode_axisMode {d : ℕ} (N : ℕ) (i : Fin d)
       Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin]
   rw [hrest, mul_comm]
 
-/-- One-dimensional drift Fourier coefficient `α_j` (`\eqref{f-coef}`):
+/-- One-dimensional drift Fourier coefficient `α_j` (eq. (2.8)):
 `α_0 = 0`, and `α_j = ϕ_0^(1 - d) ∑_{n = -N}^N n ϕ_j(n)` for `j ≠ 0`, where
 `ϕ_0 = (2 N + 1)^(-1/2)`. -/
-def driftCoeff1D (d N : ℕ) (j : {j : ℤ // j ∈ cube1D N}) : ℝ :=
+@[expose] def driftCoeff1D (d N : ℕ) (j : {j : ℤ // j ∈ cube1D N}) : ℝ :=
   if j.1 = 0 then 0
   else (Real.sqrt (1 / (2 * (N : ℝ) + 1))) ^ (1 - (d : ℤ)) *
     ∑ n : {n : ℤ // n ∈ cube1D N}, (n.1 : ℝ) * eigMode1D N j n
@@ -189,7 +189,7 @@ private lemma sum_cube1D_coord_eq_zero (N : ℕ) :
   rw [Finset.sum_neg_distrib] at h1
   linarith
 
-/-- One-dimensional coordinate expansion in the Neumann eigenbasis (`\eqref{u-drf2}`):
+/-- One-dimensional coordinate expansion in the Neumann eigenbasis (eq. (2.7)):
 for `1 ≤ d` and `m ∈ S_N^1`, `m = ϕ_0^(d - 1) ∑_{j ∈ S_N^1 \ {0}} ϕ_j(m) α_j`. -/
 theorem coord_eq_sum_driftCoeff1D {d : ℕ} (hd : 1 ≤ d) (N : ℕ) (m : {m : ℤ // m ∈ cube1D N}) :
     (m.1 : ℝ) =
@@ -247,7 +247,7 @@ theorem coord_eq_sum_driftCoeff1D {d : ℕ} (hd : 1 ≤ d) (N : ℕ) (m : {m : �
           ring
 
 /-- The linear coordinate drift field `x ↦ a x` in `FieldSpace d d N` (Section 2.4). -/
-def linearDriftField (d N : ℕ) (a : ℝ) : FieldSpace d d N :=
+@[expose] def linearDriftField (d N : ℕ) (a : ℝ) : FieldSpace d d N :=
   fun x ↦ WithLp.toLp 2 (fun i : Fin d ↦ a * (x.1 i : ℝ))
 
 /-- Definitional unfolding of `linearDriftField`. -/
@@ -262,8 +262,8 @@ theorem linearDriftField_apply (d N : ℕ) (a : ℝ) (x : CubePoint d N) (i : Fi
   rfl
 
 /-- The nonzero-mode Fourier shift `a α_j` on axis modes `k = j e_i` and `0` elsewhere
-(`\eqref{u-drift}`). -/
-def driftModeShift (d N : ℕ) (a : ℝ) (k : NonzeroMode d N) : EuclideanSpace ℝ (Fin d) :=
+(eq. (2.9)). -/
+@[expose] def driftModeShift (d N : ℕ) (a : ℝ) (k : NonzeroMode d N) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun i : Fin d ↦
     if k.1 = axisMode d N i (k.1.coord i) then a * driftCoeff1D d N (k.1.coord i) else 0)
 
@@ -282,7 +282,7 @@ theorem driftModeShift_apply (d N : ℕ) (a : ℝ) (k : NonzeroMode d N) (i : Fi
   rfl
 
 /-- Synthesizing `driftModeShift d N a` reproduces `linearDriftField d N a` for `1 ≤ d`
-(`\eqref{u-drift}`). -/
+(eq. (2.9)). -/
 theorem modeSynthesisField_driftModeShift {d : ℕ} (hd : 1 ≤ d) (N : ℕ) (a : ℝ) :
     modeSynthesisField (driftModeShift d N a) = linearDriftField d N a := by
   ext x i
@@ -356,11 +356,11 @@ theorem modeSynthesisField_driftModeShift {d : ℕ} (hd : 1 ≤ d) (N : ℕ) (a 
 
 end AxisModesAndDrift
 
-/-! ### 2. Trigonometric Sum and Weighted Drift Coefficient Bound (`Lemma \ref{lemma-coef}`) -/
+/-! ### 2. Trigonometric Sum and Weighted Drift Coefficient Bound (Lemma 4.1) -/
 
 section DriftCoefficientBounds
 
-/-- Vanishing of cosine drift coefficients (`\eqref{0-coef}`): `α_j = 0` for `j < 0`. -/
+/-- Vanishing of cosine drift coefficients (eq. (4.8)): `α_j = 0` for `j < 0`. -/
 theorem driftCoeff1D_of_neg (d N : ℕ) {j : {j : ℤ // j ∈ cube1D N}} (hj : j.1 < 0) :
     driftCoeff1D d N j = 0 := by
   rw [driftCoeff1D_of_ne_zero d N hj.ne]
@@ -512,7 +512,7 @@ theorem two_mul_sin_sq_mul_sum_mul_sin_eq_sin (N k : ℕ) (hk : 1 ≤ k) :
     _ = (2 * Real.sin ((N : ℝ) * Y)) / 2 := by rw [hsum2]
     _ = Real.sin ((N : ℝ) * Y) := by ring
 
-/-- Exact closed form of $\sum_{n = -N}^N n \sin(n Y_k)$ (`\eqref{abs-alp}` setup):
+/-- Exact closed form of $\sum_{n = -N}^N n \sin(n Y_k)$ (eq. (4.9) setup):
 $\sum_{n = -N}^N n \sin(n Y_k) = \sin(N Y_k) / (2 \sin^2(Y_k / 2))$. -/
 theorem sum_mul_sin_eq_sin_div_two_mul_sq (N k : ℕ) (hk : 1 ≤ k) (hkN : k ≤ N) :
     let Y : ℝ := (2 * (k : ℝ) - 1) * Real.pi / (2 * (N : ℝ) + 1)
@@ -534,7 +534,7 @@ theorem sum_mul_sin_eq_sin_div_two_mul_sq (N k : ℕ) (hk : 1 ≤ k) (hkN : k �
   rw [eq_div_iff hden_ne, mul_comm]
   exact two_mul_sin_sq_mul_sum_mul_sin_eq_sin N k hk
 
-/-- Quadratic decay bound on positive-frequency drift coefficients (`\eqref{abs-alp}`):
+/-- Quadratic decay bound on positive-frequency drift coefficients (eq. (4.9)):
 for `1 ≤ k ≤ N`, `α_k^2 ≤ (2 N + 1)^(d + 2) / (2 (2 k - 1)^4)`. -/
 theorem driftCoeff1D_sq_le (d N : ℕ) {j : {j : ℤ // j ∈ cube1D N}} (hj : 0 < j.1) :
     driftCoeff1D d N j ^ 2 ≤ (2 * (N : ℝ) + 1) ^ (d + 2) / (2 * (2 * (j.1 : ℝ) - 1) ^ 4) := by
@@ -691,7 +691,7 @@ private lemma natToCube1D_val_of_le {N k : ℕ} (hk : k ≤ N) :
   have hmem : (k : ℤ) ∈ cube1D N := (mem_cube1D_iff N k).mpr ⟨by omega, by omega⟩
   rw [natToCube1D, dite_eq_left hmem]
 
-/-- Weighted drift coefficient bound (`Lemma \ref{lemma-coef}`):
+/-- Weighted drift coefficient bound (Lemma 4.1):
 for `i : Fin d`,
 `∑_{j ∈ S_N^1 \ {0}} α_j^2 λ_{j e_i} ≤ π^2 · 3^d · N^d`. -/
 theorem sum_driftCoeff1D_sq_mul_eigVal_le {d : ℕ} (N : ℕ) (i : Fin d) :

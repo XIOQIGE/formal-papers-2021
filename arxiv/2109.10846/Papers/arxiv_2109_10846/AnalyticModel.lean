@@ -30,30 +30,30 @@ Shailesh Trivedi, *Bounded point evaluation for operators with the wandering sub
 
 ## Main declarations
 
-* `Papers.«arxiv-2109.10846».injective_evalOpKerPoly`, `Papers.«arxiv-2109.10846».KerPolyOnBpe`,
-  `Papers.«arxiv-2109.10846».BpeModelSpace`, `Papers.«arxiv-2109.10846».bpeModelUnitary`,
-  `Papers.«arxiv-2109.10846».IsModelBpe`, `Papers.«arxiv-2109.10846».modelBpe`,
-  `Papers.«arxiv-2109.10846».modelBpeEval`,
-  `Papers.«arxiv-2109.10846».IsLeftInvertible.interior_bpe_nonempty`,
-  `Papers.«arxiv-2109.10846».bpeModelUnitary_coe_ker`, `Papers.«arxiv-2109.10846».modelBpe_eq_bpe`,
-  `Papers.«arxiv-2109.10846».modelBpeEval_bpeModelUnitary`, `Papers.«arxiv-2109.10846».modelShift`,
-  `Papers.«arxiv-2109.10846».modelShift_bpeModelUnitary`,
-  `Papers.«arxiv-2109.10846».injective_modelBpeEval_iff_bpeRangeSubmodule_eq_top`,
-  `Papers.«arxiv-2109.10846».injective_modelFunction_iff_iSup_range_adjoint_modelBpeEval_eq_top`,
-  `Papers.«arxiv-2109.10846».modelFunction`, `Papers.«arxiv-2109.10846».modelKernel`,
-  `Papers.«arxiv-2109.10846».bpeModelToOfKernelEquiv`
+* `Papers.arxiv_2109_10846.injective_evalOpKerPoly`, `Papers.arxiv_2109_10846.KerPolyOnBpe`,
+  `Papers.arxiv_2109_10846.BpeModelSpace`, `Papers.arxiv_2109_10846.bpeModelUnitary`,
+  `Papers.arxiv_2109_10846.IsModelBpe`, `Papers.arxiv_2109_10846.modelBpe`,
+  `Papers.arxiv_2109_10846.modelBpeEval`,
+  `Papers.arxiv_2109_10846.IsLeftInvertible.interior_bpe_nonempty`,
+  `Papers.arxiv_2109_10846.bpeModelUnitary_coe_ker`, `Papers.arxiv_2109_10846.modelBpe_eq_bpe`,
+  `Papers.arxiv_2109_10846.modelBpeEval_bpeModelUnitary`, `Papers.arxiv_2109_10846.modelShift`,
+  `Papers.arxiv_2109_10846.modelShift_bpeModelUnitary`,
+  `Papers.arxiv_2109_10846.injective_modelBpeEval_iff_bpeRangeSubmodule_eq_top`,
+  `Papers.arxiv_2109_10846.injective_modelFunction_iff_iSup_range_adjoint_modelBpeEval_eq_top`,
+  `Papers.arxiv_2109_10846.modelFunction`, `Papers.arxiv_2109_10846.modelKernel`,
+  `Papers.arxiv_2109_10846.bpeModelToOfKernelEquiv`
 
 ## Source correspondence
 
-* Section 3 setup, eqs. (3.1)–(3.2) (`\label{U}`, `\label{inp}`, `arXiv:2109.10846v1`,
+* Section 3 setup, eqs. (3.1)–(3.2) (`arXiv:2109.10846v1`,
   `main.tex`, lines 705–713): `injective_evalOpKerPoly`, `KerPolyOnBpe`, `BpeModelSpace`,
   `bpeModelUnitary`, `IsModelBpe`, `modelBpe`, `modelBpeEval`.
 * Remark 3.1 (`arXiv:2109.10846v1`, `main.tex`, lines 715–717):
   `IsLeftInvertible.interior_bpe_nonempty`.
-* Proposition 3.2 (`\label{U-propo}`, `arXiv:2109.10846v1`, `main.tex`, lines 719–738):
+* Proposition 3.2 (`arXiv:2109.10846v1`, `main.tex`, lines 719–738):
   `bpeModelUnitary_coe_ker`, `range_bpeModelUnitary_ker`, `modelBpe_eq_bpe`,
   `modelBpeEval_bpeModelUnitary`.
-* Theorem 3.3 (`\label{Mz}`, `arXiv:2109.10846v1`, `main.tex`, lines 740–758) and ORKHS
+* Theorem 3.3 (`arXiv:2109.10846v1`, `main.tex`, lines 740–758) and ORKHS
   identification (lines 760–764): `modelShift`, `modelShift_bpeModelUnitary`,
   `injective_modelBpeEval_iff_bpeRangeSubmodule_eq_top`,
   `injective_modelFunction_iff_iSup_range_adjoint_modelBpeEval_eq_top`, `modelFunction`,
@@ -375,7 +375,7 @@ noncomputable instance (T : H →L[ℂ] H) : NormedSpace ℂ (KerPolyOnBpe T) :=
 noncomputable instance (T : H →L[ℂ] H) : InnerProductSpace ℂ (KerPolyOnBpe T) :=
   InnerProductSpace.ofCore (kerPolyInnerCore T).toCore
 
-/-- **Equation (3.2) (`\label{inp}`).** When $\mathrm{bpe}(T)$ has nonempty interior, the inner
+/-- **Equation (3.2).** When $\mathrm{bpe}(T)$ has nonempty interior, the inner
 product on $\mathcal{P}(\mathrm{bpe}(T), \ker T^*)$ satisfies $\langle p, q \rangle =
 \langle p(T), q(T) \rangle_H$. -/
 theorem inner_kerPolyOnBpe_eq
@@ -417,7 +417,7 @@ private lemma norm_toCompl_polyEquiv_eq
     UniformSpace.Completion.norm_coe, KerPolyOnBpe.polyEquiv_apply, norm_kerPolyOnBpe_eq hint,
     kerPolyToOp_ofPoly hint, evalOpKerPolyLM_apply]
 
-/-- **Equation (3.1) (`\label{U}`).** The canonical unitary operator $U : H \to \mathscr{H}$
+/-- **Equation (3.1).** The canonical unitary operator $U : H \to \mathscr{H}$
 extending $p(T) \mapsto p$ from the dense subspace $\{p(T) : p \in \mathcal{P}(\mathbb{C},
 \ker T^*)\}$ when $T$ has the wandering subspace property and $\mathrm{bpe}(T)$ has nonempty
 interior. -/
@@ -738,7 +738,7 @@ theorem modelShift_toCompl
     evalOpKerPoly_mapDomain_succ]
   exact T.le_opNorm (evalOpKerPoly T p)
 
-/-- **Theorem 3.3(i) (`\label{Mz}`).** The operator $\mathscr{M}_z$ is unitarily equivalent to $T$
+/-- **Theorem 3.3(i).** The operator $\mathscr{M}_z$ is unitarily equivalent to $T$
 via $U$: $\mathscr{M}_z U = U T$. -/
 theorem modelShift_bpeModelUnitary
     {T : H →L[ℂ] H} (hT : HasWanderingSubspaceProperty T) (hint : (interior (bpe T)).Nonempty)
@@ -768,7 +768,7 @@ theorem modelBpeEval_modelShift_apply
   rw [modelShift_bpeModelUnitary hT hint x, modelBpeEval_bpeModelUnitary hT hint hw (T x),
     modelBpeEval_bpeModelUnitary hT hint hw x, hT.bpeEval_apply_apply hw x]
 
-/-- **Theorem 3.3(ii) (`\label{Mz}`).** When $T$ has the wandering subspace property and
+/-- **Theorem 3.3(ii).** When $T$ has the wandering subspace property and
 $\mathrm{bpe}(T)$ has nonempty interior, elements $f \in \mathscr{H}$ are uniquely determined by
 their associated $\ker T^*$-valued functions $\hat{f}(w) = \mathscr{E}_w(f)$ on $\mathrm{bpe}(T)$
 if and only if $\bigvee_{w \in \mathrm{bpe}(T)} E_w^*(\ker T^*) = H$. -/

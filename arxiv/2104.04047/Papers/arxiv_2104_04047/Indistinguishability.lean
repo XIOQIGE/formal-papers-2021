@@ -17,8 +17,8 @@ import Mathlib.Data.Nat.Choose.Bounds
 /-!
 # Indistinguishability Boundary, Truncation Multiplier, and First-Moment Convergence
 
-Lower-bound / indistinguishability analysis from Section 2 (``, lines 214–300)
-and Section 4 (``, Lemmas 4.1–4.3, lines 537–578) of Mingao Yuan and Zuofeng
+Lower-bound / indistinguishability analysis from Section 2 (`main.tex:214–300`)
+and Section 4 (Lemmas 4.1–4.3, `main.tex:537–578`) of Mingao Yuan and Zuofeng
 Shang, *Heterogeneous Dense Subhypergraph Detection* (`arXiv:2104.04047v1`).
 
 ## Main declarations
@@ -30,13 +30,16 @@ Shang, *Heterogeneous Dense Subhypergraph Detection* (`arXiv:2104.04047v1`).
 - `thm1_truncEvent_prob_tendsto_one`, `thm1_first_moment_truncAvgLR_tendsto_one`,
   `edgeRate_inv_ge_one`.
 
-## Source correspondence & errata
+## Source correspondence
 
-- `main.tex`: Section 2 (``) and Section 4
-  (``, ``, ``).
-- Errata: Scenario 2 eq. (5) (``, line 236) prints trailing `= o(1)` after
-  $\mu_{S,m}^{-1}$, whereas $\mu_{S,m}^{-1} \ge 1$ (`edgeRate_inv_ge_one`). The Scenario 1
-  heterogeneity erratum (``, line 228) lives in `Scenario1Counterexample.lean` and
+- `main.tex`: Section 2 (`main.tex:214–300`, Eqs. (4)–(8)) and Section 4
+  (Lemmas 4.1–4.3, `main.tex:542–578`).
+
+## Formalization Notes
+
+- Scenario 2 Eq. (7) (`main.tex:236`) prints trailing `= o(1)` after $\mu_{S,m}^{-1}$,
+  whereas $\mu_{S,m}^{-1} \ge 1$ (`edgeRate_inv_ge_one`). The Scenario 1 heterogeneity
+  counterexample (Eq. (5), `main.tex:228`) lives in `Scenario1Counterexample.lean`, and
   Section 2 non-vacuity witnesses live in `Section2Witnesses.lean`.
 -/
 public section
@@ -46,6 +49,7 @@ namespace Papers.arxiv_2104_04047
 /-! ### 3. Dense-signal subset family $E_S$ and Lemmas 4.1, 4.2, 4.3 -/
 section DenseSignalAndLemmas
 /-- The family $E_S$ of dense-signal subsets $D \subseteq S$. -/
+@[nolint defsWithUnderscore]
 noncomputable def denseSignalSubsets {m N : ℕ} (p : Hyperedge m N → unitInterval) (n : ℕ) (ε : ℝ)
     (ρ : Finset (Fin N) → ℝ) (S : Finset (Fin N)) : Finset (Finset (Fin N)) :=
     S.powerset.filter fun D ↦ (1 - ε / 2) * (D.card : ℝ) * (log ((N : ℝ) * (D.card : ℝ) / ((n : ℝ)
@@ -85,6 +89,7 @@ theorem lem1_existsUnique_zetaD {m N : ℕ} (p : Hyperedge m N → unitInterval)
 /-- The unique truncation multiplier $\zeta_D \ge 1$ satisfying
   $(1 + \varepsilon) \mathbb{E}_0[A_D] h(\zeta_D - 1) = |D| \log(N / |D|)$ when
   $\varepsilon > 0$, $\mathbb{E}_0[A_D] > 0$, and $|D| > 0$, and $1$ otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def zetaD {m N : ℕ} (p : Hyperedge m N → unitInterval) (ε : ℝ) (D : Finset (Fin N)) :
     ℝ := if h : 0 < ε ∧ 0 < nullExpectedEdges p D ∧ 0 < D.card then (lem1_existsUnique_zetaD p h.1
     h.2.1 h.2.2).exists.choose else 1
@@ -108,6 +113,7 @@ theorem klRate_zetaD_sub_one_eq {m N : ℕ} (p : Hyperedge m N → unitInterval)
   have hden : (1 + ε) * nullExpectedEdges p D ≠ 0 := (by positivity)
   rw [eq_div_iff hden, mul_comm, zetaD_spec p hε hE hD0]
 /-- Standing sparsity condition $\max_{|S| = n} \max_{e \subseteq S} \rho_S^2 p_e = o(1)$. -/
+@[nolint defsWithUnderscore]
 def SparsityCondition {m : ℕ} {N : ℕ → ℕ} (p : ∀ k, Hyperedge m (N k) → unitInterval) (n : ℕ → ℕ)
     (ρ : ∀ k, Finset (Fin (N k)) → ℝ) : Prop :=
   ∀ η > (0 : ℝ), ∀ᶠ k in atTop, ∀ S : Finset (Fin (N k)), S.card = n k →
@@ -126,6 +132,7 @@ theorem sparsityCondition_iff {m : ℕ} {N : ℕ → ℕ} (p : ∀ k, Hyperedge 
       ∀ η > (0 : ℝ), ∀ᶠ k in atTop, ∀ S : Finset (Fin (N k)), S.card = n k →
         ∀ e ∈ subHyperedges m S, (ρ k S) ^ 2 * (p k e : ℝ) ≤ η := by rfl
 /-- Indistinguishability boundary condition across all candidate subsets $D \subseteq S$. -/
+@[nolint defsWithUnderscore]
 def IndistinguishabilityCondition {m : ℕ} {N : ℕ → ℕ} (p : ∀ k, Hyperedge m (N k) → unitInterval)
     (n : ℕ → ℕ) (ρ : ∀ k, Finset (Fin (N k)) → ℝ) (ε : ℝ) : Prop :=
   0 < ε ∧ ε < 1 ∧ ∀ᶠ k in atTop, ∀ S : Finset (Fin (N k)), S.card = n k →
@@ -154,6 +161,7 @@ theorem indistinguishabilityCondition_iff {m : ℕ} {N : ℕ → ℕ}
             (edgeRate (p k) D * klRate (ρ k S - 1) / log ((N k : ℝ) / (D.card : ℝ))) ≤ 1 - ε := by
   rfl
 /-- **Scenario 1**: polynomial-sparsity and local degree-heterogeneity regime. -/
+@[nolint defsWithUnderscore]
 def Scenario1 {m : ℕ} {N : ℕ → ℕ} (p : ∀ k, Hyperedge m (N k) → unitInterval) (n : ℕ → ℕ)
     (δ : ℝ) (γ : ℕ → ℝ) : Prop :=
   2 ≤ m ∧ δ ∈ Ioo (0 : ℝ) (1 / 2) ∧ (∀ k, 0 < γ k) ∧ Tendsto γ atTop (nhds 0) ∧
@@ -184,6 +192,7 @@ theorem scenario1_def {m : ℕ} {N : ℕ → ℕ} (p : ∀ k, Hyperedge m (N k) 
           (n k : ℝ) * log ((N k : ℝ) / (n k : ℝ)) /
             (((n k).choose m : ℝ) * edgeRate (p k) S) ≤ η)) := by rfl
 /-- **Scenario 2**: sub-logarithmic planted-size and moderate-sparsity regime. -/
+@[nolint defsWithUnderscore]
 def Scenario2 {m : ℕ} {N : ℕ → ℕ} (p : ∀ k, Hyperedge m (N k) → unitInterval) (n : ℕ → ℕ) : Prop :=
   2 ≤ m ∧ Tendsto n atTop atTop ∧ Tendsto N atTop atTop ∧
     (∀ᶠ k in atTop, m ≤ n k ∧ n k < N k) ∧
@@ -522,6 +531,7 @@ theorem lem3_log_ratio_tendsto {m : ℕ} {N : ℕ → ℕ} (p : ∀ k, Hyperedge
       have hM'L : M' * log (ρ k S) ≤ log ((N k : ℝ) / (n k : ℝ)) := by nlinarith
       exact (mul_le_mul_of_nonneg_right (le_max_left M 1) (log_nonneg hρ1)).trans hM'L
 /-- The truncation exponent gap $c(S, D)$ for a planted set $S$ and subset $D \subseteq S$. -/
+@[nolint defsWithUnderscore]
 noncomputable def cTerm {m N : ℕ} (p : Hyperedge m N → unitInterval) (n : ℕ) (ε : ℝ) (ρ : Finset
     (Fin N) → ℝ) (S D : Finset (Fin N)) : ℝ := (1 - ε) * ((D.card.choose m : ℝ) / (D.card :
     ℝ)) * ρ S * edgeRate p D * klRate (zetaD p ε D / ρ S - 1) - log ((n : ℝ) / (D.card : ℝ))
@@ -531,6 +541,7 @@ theorem cTerm_def {m N : ℕ} (p : Hyperedge m N → unitInterval) (n : ℕ) (ε
     ℝ)) * ρ S * edgeRate p D * klRate (zetaD p ε D / ρ S - 1) - log ((n : ℝ) / (D.card : ℝ)) :=
     by rfl
 /-- The truncation event $\Gamma_S$ bounding $A_D(\omega) \le \zeta_D \mathbb{E}_0[A_D]$. -/
+@[nolint defsWithUnderscore]
 def truncEvent {m N : ℕ} (p : Hyperedge m N → unitInterval) (n : ℕ) (ε : ℝ) (ρ : Finset (Fin N) →
     ℝ) (S : Finset (Fin N)) : Set (HypergraphSample m N) := {ω | ∀ D ∈ denseSignalSubsets p n ε ρ
     S, subEdgeCount D ω ≤ zetaD p ε D * nullExpectedEdges p D}
@@ -1039,7 +1050,7 @@ private lemma klRate_scaled_sq_sub_two_sq_pos {r : ℝ} (hr : 2 ≤ r) :
     have hfc : f 2 < f r := by nlinarith only [hc.1, hslope, hpos_slope, hr2]
     exact hf2.trans hfc
 
-/-- **Lemma 4.1 (``, `main.tex:542–548`)**: under Theorem 2.1 conditions
+/-- **Lemma 4.1 (`main.tex:542–548`)**: under Theorem 2.1 conditions
 (`Scenario1` or `Scenario2`, `SparsityCondition`, `IndistinguishabilityCondition`) and
 standing alternative separation `1 < ρ k S`, eventually for all $|S| = n_k$ and $D \in E_S$,
 $\zeta_D < \rho_S^2$ and $\theta_{p_e}(\zeta_D p_e) \le 2 \theta_{p_e}(\rho_S p_e)$ for every
@@ -1406,7 +1417,7 @@ theorem thm1_first_moment_truncAvgLR_tendsto_one {m : ℕ} {N : ℕ → ℕ} (p 
     S) ≤ ((N k).choose (n k) : ℝ) * 1); rw [Real.dist_eq, abs_lt]; constructor <;> linarith
 
 /-- For any background probability profile `p` and subset `S` with $\mu_{S, m} > 0$,
-$\mu_{S, m}^{-1} \ge 1$ (refuting the trailing `= o(1)` in ``, `main.tex:236`). -/
+$\mu_{S, m}^{-1} \ge 1$ (refuting the trailing `= o(1)` in Eq. (7), `main.tex:236`). -/
 theorem edgeRate_inv_ge_one {m N : ℕ} (p : Hyperedge m N → unitInterval) (S : Finset (Fin N))
     (hμ : 0 < edgeRate p S) : 1 ≤ (edgeRate p S)⁻¹ := by
   rw [← inv_one]; exact inv_anti₀ hμ (edgeRate_le_one p S)

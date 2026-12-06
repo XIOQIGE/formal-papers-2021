@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viet Anh Nguyen, Soroosh Shafiee, Damir
-   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v1),
+   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v3),
    https://arxiv.org/abs/2112.09959. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import PaperLib.Analysis.Matrix.OrthogonalProcrustes
 
 Block-matrix Schur complement bounds, dual feasibility constructors, and perturbation limit helpers
 used in the extremizer characterizations and conic duality proofs for `supportFunU` and
-`supportFunV` in Appendix A.1 of `arXiv:2112.09959v1`.
+`supportFunV` in Appendix A.1 of `arXiv:2112.09959v3`.
 
 ## Main declarations
 
@@ -35,14 +35,14 @@ used in the extremizer characterizations and conic duality proofs for `supportFu
 
 ## Source correspondence
 
-- Appendix A.1 (`arxiv.tex:975–1160`).
+- Appendix A.1 (`arxiv.tex:1252–1597`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

@@ -36,7 +36,8 @@ Atzeni, Cottatellucci, and Gesbert (`arXiv:2106.07952v2`) under standard Lean ax
   `Papers.arxiv_2106_07952.mrtEffectiveSINR_eq_imperfectCSITSINR`,
   `Papers.arxiv_2106_07952.mrtEffectiveSINR_eq_imperfectCSITSINR_of_hasLaw`.
 - `Papers.arxiv_2106_07952.im_trace_mul_inv_mul_eq_zero_of_two_ue_pilot`,
-  `Papers.arxiv_2106_07952.pilotContam_complex_trace_counterexample`.
+  `Papers.arxiv_2106_07952.pilotContam_complex_trace_counterexample`,
+  `Papers.arxiv_2106_07952.pilotContam_complex_trace_re_ne_norm_sq`.
 - `Papers.arxiv_2106_07952.perfectCSITSINR`,
   `Papers.arxiv_2106_07952.perfectCSITSINR_def`,
   `Papers.arxiv_2106_07952.perfectCSITSINR_nonneg`,
@@ -46,9 +47,11 @@ Atzeni, Cottatellucci, and Gesbert (`arXiv:2106.07952v2`) under standard Lean ax
   `Papers.arxiv_2106_07952.ergodicSumRateLB`,
   `Papers.arxiv_2106_07952.ergodicSumRateLB_def`,
   `Papers.arxiv_2106_07952.ergodicSumRateLB_nonneg`,
-  `Papers.arxiv_2106_07952.ergodicSumRateLB_imperfectCSIT`,
+  `Papers.arxiv_2106_07952.ergodicSumRateLBImperfectCSIT`,
+  `Papers.arxiv_2106_07952.ergodicSumRateLBImperfectCSIT_def`,
   `Papers.arxiv_2106_07952.ergodicSumRateLB_imperfectCSIT_def`,
-  `Papers.arxiv_2106_07952.ergodicSumRateLB_perfectCSIT`,
+  `Papers.arxiv_2106_07952.ergodicSumRateLBPerfectCSIT`,
+  `Papers.arxiv_2106_07952.ergodicSumRateLBPerfectCSIT_def`,
   `Papers.arxiv_2106_07952.ergodicSumRateLB_perfectCSIT_def`,
   `Papers.arxiv_2106_07952.tendsto_ergodicSumRateLB_imperfectCSIT_atTop`.
 
@@ -72,6 +75,8 @@ open Filter MeasureTheory ProbabilityTheory TauCeti.Probability
 open scoped ComplexOrder ENNReal Matrix Topology
 
 namespace Papers.arxiv_2106_07952
+
+open scoped Papers.arxiv_2106_07952
 
 section ClosedFormSINR
 
@@ -652,6 +657,30 @@ theorem pilotContam_complex_trace_counterexample :
     simp [sq] at him_sq
     norm_num at him_sq
   exact ⟨hΦ_pd, him, him_ne, hsq_ne⟩
+
+/-- In the three-UE witness of `pilotContam_complex_trace_counterexample`, even taking the real
+part of `tr(Φ₀ Q₁⁻¹ Φ₁)^2` does not recover `‖tr(Φ₀ Q₁⁻¹ Φ₁)‖^2`:
+`((tr(Φ₀ Q₁⁻¹ Φ₁))^2).re ≠ ‖tr(Φ₀ Q₁⁻¹ Φ₁)‖^2`. -/
+theorem pilotContam_complex_trace_re_ne_norm_sq :
+    let Φ : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ :=
+      ![!![(2 : ℂ), 0; 0, 1], !![(2 : ℂ), 1; 1, 2], !![(2 : ℂ), Complex.I; -Complex.I, 2]]
+    let pilotOf : Fin 3 → Fin 1 := fun _ ↦ 0
+    ((Φ 0 * (pilotNormCov Φ pilotOf 1 1 1)⁻¹ * Φ 1).trace ^ 2).re ≠
+      ‖(Φ 0 * (pilotNormCov Φ pilotOf 1 1 1)⁻¹ * Φ 1).trace‖ ^ 2 := by
+  intro Φ pilotOf
+  have him_ne := pilotContam_complex_trace_counterexample.2.2.1
+  intro h
+  have hre : ((Φ 0 * (pilotNormCov Φ pilotOf 1 1 1)⁻¹ * Φ 1).trace ^ 2).re =
+      (Φ 0 * (pilotNormCov Φ pilotOf 1 1 1)⁻¹ * Φ 1).trace.re ^ 2 -
+        (Φ 0 * (pilotNormCov Φ pilotOf 1 1 1)⁻¹ * Φ 1).trace.im ^ 2 := by
+    simp [sq, Complex.mul_re]
+  have hnorm : ‖(Φ 0 * (pilotNormCov Φ pilotOf 1 1 1)⁻¹ * Φ 1).trace‖ ^ 2 =
+      (Φ 0 * (pilotNormCov Φ pilotOf 1 1 1)⁻¹ * Φ 1).trace.re ^ 2 +
+        (Φ 0 * (pilotNormCov Φ pilotOf 1 1 1)⁻¹ * Φ 1).trace.im ^ 2 := by
+    rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]; ring
+  rw [hre, hnorm] at h
+  have him_sq : (Φ 0 * (pilotNormCov Φ pilotOf 1 1 1)⁻¹ * Φ 1).trace.im ^ 2 = 0 := by linarith
+  exact him_ne (sq_eq_zero_iff.mp him_sq)
 
 end TwoUEPilotGroupAndCounterexample
 
@@ -1306,30 +1335,46 @@ theorem ergodicSumRateLB_nonneg {K : ℕ} {γ : Fin K → ℝ} (hγ : ∀ k, 0 �
 
 /-- Ergodic achievable sum-rate lower bound under imperfect CSIT (`eq:R_bar_lb` with
 `eq:sinr_ce`). -/
-noncomputable def ergodicSumRateLB_imperfectCSIT {M K P : ℕ}
+noncomputable def ergodicSumRateLBImperfectCSIT {M K P : ℕ}
     (Φ : Fin K → Matrix (Fin M) (Fin M) ℂ) (pilotOf : Fin K → Fin P) (τ : ℕ)
     (varrhoUE varrhoBS : ℝ) (vkNormSq : Fin K → ℝ) : ℝ :=
   ergodicSumRateLB (fun k ↦ imperfectCSITSINR Φ pilotOf τ varrhoUE varrhoBS (vkNormSq k) k)
 
-/-- Definitional unfolding of `ergodicSumRateLB_imperfectCSIT`. -/
+/-- Definitional unfolding of `ergodicSumRateLBImperfectCSIT`. -/
+theorem ergodicSumRateLBImperfectCSIT_def {M K P : ℕ}
+    (Φ : Fin K → Matrix (Fin M) (Fin M) ℂ) (pilotOf : Fin K → Fin P) (τ : ℕ)
+    (varrhoUE varrhoBS : ℝ) (vkNormSq : Fin K → ℝ) :
+    ergodicSumRateLBImperfectCSIT Φ pilotOf τ varrhoUE varrhoBS vkNormSq =
+      ergodicSumRateLB
+        (fun k ↦ imperfectCSITSINR Φ pilotOf τ varrhoUE varrhoBS (vkNormSq k) k) := by
+  rfl
+
+/-- Definitional unfolding of `ergodicSumRateLBImperfectCSIT`. -/
 theorem ergodicSumRateLB_imperfectCSIT_def {M K P : ℕ}
     (Φ : Fin K → Matrix (Fin M) (Fin M) ℂ) (pilotOf : Fin K → Fin P) (τ : ℕ)
     (varrhoUE varrhoBS : ℝ) (vkNormSq : Fin K → ℝ) :
-    ergodicSumRateLB_imperfectCSIT Φ pilotOf τ varrhoUE varrhoBS vkNormSq =
+    ergodicSumRateLBImperfectCSIT Φ pilotOf τ varrhoUE varrhoBS vkNormSq =
       ergodicSumRateLB
         (fun k ↦ imperfectCSITSINR Φ pilotOf τ varrhoUE varrhoBS (vkNormSq k) k) := by
   rfl
 
 /-- Ergodic achievable sum-rate lower bound under perfect CSIT (`eq:R_bar_lb` with
 `eq:sinr_perfcsit`). -/
-noncomputable def ergodicSumRateLB_perfectCSIT {M K : ℕ}
+noncomputable def ergodicSumRateLBPerfectCSIT {M K : ℕ}
     (Φ : Fin K → Matrix (Fin M) (Fin M) ℂ) (varrhoBS : ℝ) (vkNormSq : Fin K → ℝ) : ℝ :=
   ergodicSumRateLB (fun k ↦ perfectCSITSINR Φ varrhoBS (vkNormSq k) k)
 
-/-- Definitional unfolding of `ergodicSumRateLB_perfectCSIT`. -/
+/-- Definitional unfolding of `ergodicSumRateLBPerfectCSIT`. -/
+theorem ergodicSumRateLBPerfectCSIT_def {M K : ℕ}
+    (Φ : Fin K → Matrix (Fin M) (Fin M) ℂ) (varrhoBS : ℝ) (vkNormSq : Fin K → ℝ) :
+    ergodicSumRateLBPerfectCSIT Φ varrhoBS vkNormSq =
+      ergodicSumRateLB (fun k ↦ perfectCSITSINR Φ varrhoBS (vkNormSq k) k) := by
+  rfl
+
+/-- Definitional unfolding of `ergodicSumRateLBPerfectCSIT`. -/
 theorem ergodicSumRateLB_perfectCSIT_def {M K : ℕ}
     (Φ : Fin K → Matrix (Fin M) (Fin M) ℂ) (varrhoBS : ℝ) (vkNormSq : Fin K → ℝ) :
-    ergodicSumRateLB_perfectCSIT Φ varrhoBS vkNormSq =
+    ergodicSumRateLBPerfectCSIT Φ varrhoBS vkNormSq =
       ergodicSumRateLB (fun k ↦ perfectCSITSINR Φ varrhoBS (vkNormSq k) k) := by
   rfl
 
@@ -1344,8 +1389,8 @@ theorem tendsto_ergodicSumRateLB_imperfectCSIT_atTop {M K P : ℕ}
       0 < (∑ j : Fin K, (Φ k * Φ j).trace.re) +
         (1 / varrhoBS) * vkNormSq k * ∑ j : Fin K, (Φ j).trace.re) :
     Tendsto
-      (fun varrhoUE ↦ ergodicSumRateLB_imperfectCSIT Φ pilotOf τ varrhoUE varrhoBS vkNormSq)
-      atTop (𝓝 (ergodicSumRateLB_perfectCSIT Φ varrhoBS vkNormSq)) := by
+      (fun varrhoUE ↦ ergodicSumRateLBImperfectCSIT Φ pilotOf τ varrhoUE varrhoBS vkNormSq)
+      atTop (𝓝 (ergodicSumRateLBPerfectCSIT Φ varrhoBS vkNormSq)) := by
   simp only [ergodicSumRateLB_imperfectCSIT_def, ergodicSumRateLB_perfectCSIT_def,
     ergodicSumRateLB_def]
   refine tendsto_finsetSum Finset.univ fun k _ ↦ ?_

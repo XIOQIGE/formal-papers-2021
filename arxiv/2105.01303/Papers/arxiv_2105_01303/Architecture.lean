@@ -44,7 +44,7 @@ Dietrich, Tom Bertalan, Danimir T. Doncevic, Manuel Dahmen, Ioannis G. Kevrekidi
     `taylorOrderRegularizer_eq_zero_iff`, `taylorOrderRegularizer_eq_zero_iff_isBigO`,
     `taylorOrderRegularizer_eq_sum_odeJet_sub`, `taylorOrderRegularizer_surrogate_eq`,
     `taylorOrderRegularizer_flowOfLipschitz_surrogate_eq`,
-    `iteratedDeriv_succ_pi_apply_of_hasDerivAt`,
+    `iteratedDeriv_succ_pi_apply_of_hasDerivAt`, `isBigO_autonomousTaylorStep_sub_of_hasDerivAt_on`,
     `populationIntegratorObjective_taylorOrderRegularizer_eq_add`,
     `exists_taylorOrderRegularizer_eq_zero_and_pos`.
 - **Empirical relative error, training objective, and Algorithm 1 early-stopping trajectory**:
@@ -52,28 +52,29 @@ Dietrich, Tom Bertalan, Danimir T. Doncevic, Manuel Dahmen, Ioannis G. Kevrekidi
     `empiricalRelativeError_nonneg`, `empiricalRelativeError_eq_zero_iff_of_nonneg`,
     `empiricalRelativeError_const`, `empiricalRelativeError_le_empiricalTrainingObjective`,
     `exists_lt_one_of_empiricalRelativeError_lt_one`, `empiricalRelativeError_lt_one_of_forall_lt`,
-    `alg1Trajectory`, `alg1Trajectory_of_lt_of_le`, `alg1Trajectory_lt_of_stop`,
+    `alg1Trajectory`, `alg1Trajectory_zero`, `alg1Trajectory_one`, `alg1Trajectory_succ_succ`,
+    `alg1Trajectory_of_lt_of_le`, `alg1Trajectory_lt_of_stop`,
     `alg1Trajectory_eq_iterate_of_forall_not_lt`, `antitone_objective_comp_alg1Trajectory`,
     `alg1Trajectory_stop_and_objective_le`, `exists_improvement_of_alg1Trajectory_stop`.
 
 ## Source correspondence
 
 - `method.tex`:
-  - `` (`method.tex:74–105`):
+  - Proposition 3.1 (`method.tex:74–105`):
     `RKNNWeights.isLittleO_stageIncrements_sub`, `RKNNWeights.isLittleO_step_sub`,
     `RKNNWeights.isConsistentIntegrator_step`, `RKNNWeights.hasGlobalOrderOnHorizon_step`,
     `RKNNWeights.isConvergentOnHorizon_step`.
-  - ``, ``, ``, ``,
-    ``, ``, `` (`method.tex:108–202`,
+  - Section 3.2 (`Choice of Loss Function and Regularizer`, Eqs. (19)–(21), `method.tex:108–202`,
     `supplementary_materials.tex:127`): `scaledSqLoss`, `scaledSqLoss_lt_one_iff`,
     `isLeast_scaledSqLoss`, `taylorOrderRegularizer`, `taylorOrderRegularizer_eq_zero_iff`,
     `taylorOrderRegularizer_eq_zero_iff_isBigO`, `taylorOrderRegularizer_surrogate_eq`,
     `taylorOrderRegularizer_flowOfLipschitz_surrogate_eq`,
     `iteratedDeriv_succ_pi_apply_of_hasDerivAt`,
     `populationIntegratorObjective_taylorOrderRegularizer_eq_add`.
-  - `` (`method.tex:296–340`): `empiricalRelativeError`,
-    `empiricalTrainingObjective`, `alg1Trajectory`, `antitone_objective_comp_alg1Trajectory`,
-    `alg1Trajectory_stop_and_objective_le`, `exists_improvement_of_alg1Trajectory_stop`.
+  - Section 3.3 & Algorithm 1 (`Learning algorithm`, `method.tex:296–340`):
+    `empiricalRelativeError`, `empiricalTrainingObjective`, `alg1Trajectory`,
+    `antitone_objective_comp_alg1Trajectory`, `alg1Trajectory_stop_and_objective_le`,
+    `exists_improvement_of_alg1Trajectory_stop`.
 
 ## Formalization Notes
 
@@ -84,14 +85,14 @@ Dietrich, Tom Bertalan, Danimir T. Doncevic, Manuel Dahmen, Ioannis G. Kevrekidi
   `exists_consistent_step_and_not_unscaledStep`). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_01303
 
 open Filter Set Topology MeasureTheory
 open scoped Asymptotics ContDiff NNReal
 
-/-! ### Unconditional Consistency, Horizon Convergence, and Unscaled First-Stage Erratum -/
+/-! ### Unconditional Consistency, Horizon Convergence, and Unscaled First-Stage Counterexample -/
 
 section ConsistencyAndErratum
 
@@ -104,16 +105,18 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- For continuous `f : E → E`, every stage increment satisfies `k_i = h • f(y₀) + o(h)` as
 `h → 0`. -/
 theorem isLittleO_stageIncrements_sub (θ : RKNNWeights m) {f : E → E} (hf : Continuous f)
-    (y₀ : E) (i : Fin m) : (fun h : ℝ ↦ θ.stageIncrements f h y₀ i - h • f y₀) =o[𝓝 0] id :=
-  θ.toButcherTableau.isLittleO_smul_explicitStages_sub hf y₀ i
+    (y₀ : E) (i : Fin m) : (fun h : ℝ ↦ θ.stageIncrements f h y₀ i - h • f y₀) =o[𝓝 0] id := by
+  simpa only [RKNNWeights.stageIncrements_apply] using
+    θ.toButcherTableau.isLittleO_smul_explicitStages_sub hf y₀ i
 
 /-- Unconditional normed-space consistency: for `[NeZero m]`, continuous `f`, `y 0 = y₀`, and
 `HasDerivAt y (f y₀) 0`, `θ.step f h y₀ - y h = o(h)` as `h → 0`. -/
 theorem isLittleO_step_sub [NeZero m] (θ : RKNNWeights m) {f : E → E} (hf : Continuous f)
     {y : ℝ → E} {y₀ : E} (hy0 : y 0 = y₀) (hy' : HasDerivAt y (f y₀) 0) :
-    (fun h : ℝ ↦ θ.step f h y₀ - y h) =o[𝓝 0] id :=
-  θ.toButcherTableau.isLittleO_explicitStep_sub_of_isOrderOne θ.toButcherTableau_isOrderOne hf
-    hy0 hy'
+    (fun h : ℝ ↦ θ.step f h y₀ - y h) =o[𝓝 0] id := by
+  simpa only [RKNNWeights.step_apply] using
+    θ.toButcherTableau.isLittleO_explicitStep_sub_of_isOrderOne θ.toButcherTableau_isOrderOne hf
+      hy0 hy'
 
 section BanachFlow
 variable [CompleteSpace E]
@@ -121,8 +124,12 @@ variable [CompleteSpace E]
 /-- For `[NeZero m]`, every `θ : RKNNWeights m` yields a consistent integrator for
 `TauCeti.flowOfLipschitz v hv`. -/
 theorem isConsistentIntegrator_step [NeZero m] (θ : RKNNWeights m) {v : E → E} {K : ℝ≥0}
-    (hv : LipschitzWith K v) : IsConsistentIntegrator (θ.step v) (TauCeti.flowOfLipschitz v hv) :=
-  isConsistentIntegrator_explicitStep θ.toButcherTableau_isOrderOne hv
+    (hv : LipschitzWith K v) :
+    IsConsistentIntegrator (θ.step v) (TauCeti.flowOfLipschitz v hv) := by
+  have hstep_eq : θ.step v = θ.toButcherTableau.explicitStep v :=
+    funext fun h ↦ θ.step_def v h
+  rw [hstep_eq]
+  exact isConsistentIntegrator_explicitStep θ.toButcherTableau_isOrderOne hv
 
 /-- Every `θ : RKNNWeights m` (`[NeZero m]`) achieves global convergence order `1` on `[0, T]`
 along `TauCeti.flowOfLipschitz v hv`. -/
@@ -132,6 +139,9 @@ theorem hasGlobalOrderOnHorizon_step [NeZero m] (θ : RKNNWeights m) {v : E → 
   obtain ⟨C_glob, hC_nn, hbound⟩ :=
     θ.toButcherTableau.exists_explicitStep_iterate_sub_flowOfLipschitz_le
       θ.toButcherTableau_isOrderOne hv 1 T y₀
+  have hstep_eq : θ.step v = θ.toButcherTableau.explicitStep v :=
+    funext fun h ↦ θ.step_def v h
+  rw [hasGlobalOrderOnHorizon_iff, hstep_eq]
   refine ⟨C_glob, hC_nn, ?_⟩
   filter_upwards [Ioc_mem_nhdsGT zero_lt_one] with h hh n hnT
   have hstep := hbound hh y₀ hnT
@@ -148,7 +158,7 @@ theorem isConvergentOnHorizon_step [NeZero m] (θ : RKNNWeights m) {v : E → E}
 end BanachFlow
 end NormedConsistency
 
-/-! #### Source Erratum: Unscaled First Stage `k_0 = f(y_n)` Fails Consistency -/
+/-! #### Unscaled First Stage `k_0 = f(y_n)` Fails Consistency -/
 
 section UnscaledErratum
 
@@ -190,9 +200,9 @@ on the first stage. -/
 noncomputable def unscaledStep (θ : RKNNWeights m) (f : E → E) (h : ℝ) (y_n : E) : E :=
   θ.combinedLayer y_n (θ.unscaledStageIncrements f h y_n)
 lemma unscaledStep_def (θ : RKNNWeights m) (f : E → E) (h : ℝ) :
-    θ.unscaledStep f h = fun y_n ↦ θ.combinedLayer y_n (θ.unscaledStageIncrements f h y_n) := rfl
+    θ.unscaledStep f h = fun y_n ↦ θ.combinedLayer y_n (θ.unscaledStageIncrements f h y_n) := by rfl
 @[simp, grind =] lemma unscaledStep_apply (θ : RKNNWeights m) (f : E → E) (h : ℝ) (y_n : E) :
-    θ.unscaledStep f h y_n = θ.combinedLayer y_n (θ.unscaledStageIncrements f h y_n) := rfl
+    θ.unscaledStep f h y_n = θ.combinedLayer y_n (θ.unscaledStageIncrements f h y_n) := by rfl
 
 end Module
 
@@ -286,19 +296,20 @@ variable {E : Type*} [NormedAddCommGroup E]
 /-- Reference-scaled squared norm loss `‖y - yHat‖ ^ 2 / ‖y - yRef‖ ^ 2`. -/
 noncomputable def scaledSqLoss (y yHat yRef : E) : ℝ := ‖y - yHat‖ ^ 2 / ‖y - yRef‖ ^ 2
 lemma scaledSqLoss_def :
-    scaledSqLoss (E := E) = fun y yHat yRef ↦ ‖y - yHat‖ ^ 2 / ‖y - yRef‖ ^ 2 := rfl
+    scaledSqLoss (E := E) = fun y yHat yRef ↦ ‖y - yHat‖ ^ 2 / ‖y - yRef‖ ^ 2 := by rfl
 @[simp, grind =] lemma scaledSqLoss_apply (y yHat yRef : E) :
-    scaledSqLoss y yHat yRef = ‖y - yHat‖ ^ 2 / ‖y - yRef‖ ^ 2 := rfl
+    scaledSqLoss y yHat yRef = ‖y - yHat‖ ^ 2 / ‖y - yRef‖ ^ 2 := by rfl
 /-- `scaledSqLoss` is non-negative everywhere. -/
 theorem scaledSqLoss_nonneg (y yHat yRef : E) : 0 ≤ scaledSqLoss y yHat yRef :=
   div_nonneg (sq_nonneg _) (sq_nonneg _)
 /-- `scaledSqLoss` vanishes when `yHat = y`. -/
 theorem scaledSqLoss_self (y yRef : E) : scaledSqLoss y y yRef = 0 := by simp [scaledSqLoss_apply]
-/-- For any reference map `refOf : E → E`, `(y, yHat) ↦ scaledSqLoss y yHat (refOf y)` satisfies
-`IsProperPointwiseLoss`. -/
-theorem isProperPointwiseLoss_scaledSqLoss (refOf : E → E) :
+/-- For any reference map `refOf : E → E` with non-vanishing discrepancy `∀ y : E, refOf y ≠ y`,
+`(y, yHat) ↦ scaledSqLoss y yHat (refOf y)` satisfies `IsProperPointwiseLoss`. -/
+theorem isProperPointwiseLoss_scaledSqLoss (refOf : E → E) (_hRef : ∀ y : E, refOf y ≠ y) :
     IsProperPointwiseLoss (fun y yHat : E ↦ scaledSqLoss y yHat (refOf y)) :=
-  ⟨fun y yHat ↦ scaledSqLoss_nonneg y yHat (refOf y), fun y ↦ scaledSqLoss_self y (refOf y)⟩
+  isProperPointwiseLoss_iff.mpr
+    ⟨fun y yHat ↦ scaledSqLoss_nonneg y yHat (refOf y), fun y ↦ scaledSqLoss_self y (refOf y)⟩
 
 /-- When `yRef ≠ y`, `scaledSqLoss y yHat yRef = 0` holds if and only if `yHat = y`. -/
 theorem scaledSqLoss_eq_zero_iff {y yHat yRef : E} (hRef : yRef ≠ y) :
@@ -354,11 +365,11 @@ noncomputable def taylorOrderRegularizer (α : ℕ) (y : ℝ → E) (Φ : ℝ �
   ∑ i ∈ Finset.Icc 1 α, ‖iteratedDeriv i (fun h : ℝ ↦ y h - Φ h y₀) 0‖ ^ 2
 lemma taylorOrderRegularizer_def (α : ℕ) (y : ℝ → E) (Φ : ℝ → E → E) (y₀ : E) :
     taylorOrderRegularizer α y Φ y₀ =
-      ∑ i ∈ Finset.Icc 1 α, ‖iteratedDeriv i (fun h : ℝ ↦ y h - Φ h y₀) 0‖ ^ 2 := rfl
+      ∑ i ∈ Finset.Icc 1 α, ‖iteratedDeriv i (fun h : ℝ ↦ y h - Φ h y₀) 0‖ ^ 2 := by rfl
 @[simp, grind =] lemma taylorOrderRegularizer_apply (α : ℕ) (y : ℝ → E) (Φ : ℝ → E → E)
     (y₀ : E) :
     taylorOrderRegularizer α y Φ y₀ =
-      ∑ i ∈ Finset.Icc 1 α, ‖iteratedDeriv i (fun h : ℝ ↦ y h - Φ h y₀) 0‖ ^ 2 := rfl
+      ∑ i ∈ Finset.Icc 1 α, ‖iteratedDeriv i (fun h : ℝ ↦ y h - Φ h y₀) 0‖ ^ 2 := by rfl
 /-- At order `α = 0`, `taylorOrderRegularizer` vanishes identically. -/
 theorem taylorOrderRegularizer_zero (y : ℝ → E) (Φ : ℝ → E → E) (y₀ : E) :
     taylorOrderRegularizer 0 y Φ y₀ = 0 := by simp [taylorOrderRegularizer_apply]
@@ -389,35 +400,42 @@ theorem taylorOrderRegularizer_eq_zero_iff_isBigO {α : ℕ} {y : ℝ → E} {Φ
     fun h ↦ h.neg_left.congr' (Eventually.of_forall fun t ↦ neg_sub (Φ t y₀) (y t))
       EventuallyEq.rfl⟩
 
-/-- Lie-jet representation of `taylorOrderRegularizer` along a `C^n` autonomous ODE orbit
-(`α ≤ n`), depending on `y` solely through `ODE.autonomousJet f i y₀`. -/
+/-- Lie-jet representation of `taylorOrderRegularizer` along a local `C^n` autonomous ODE
+solution on an open set `s` containing `0` (`α ≤ n`), depending on `y` solely through
+`ODE.autonomousJet f i y₀`. -/
 theorem taylorOrderRegularizer_eq_sum_odeJet_sub {f : E → E} {y : ℝ → E} {Φ : ℝ → E → E}
-    {n α : ℕ} {y₀ : E} (hf : ContDiff ℝ n f) (hy : ∀ t : ℝ, HasDerivAt y (f (y t)) t)
-    (hy0 : y 0 = y₀) (hΦ : ContDiffAt ℝ α (fun h : ℝ ↦ Φ h y₀) 0) (hαn : α ≤ n) :
+    {s : Set ℝ} {n α : ℕ} {y₀ : E} (hf : ContDiff ℝ n f) (hs : IsOpen s) (hs0 : (0 : ℝ) ∈ s)
+    (hy : ∀ t ∈ s, HasDerivAt y (f (y t)) t) (hy0 : y 0 = y₀)
+    (hΦ : ContDiffAt ℝ α (fun h : ℝ ↦ Φ h y₀) 0) (hαn : α ≤ n) :
     taylorOrderRegularizer α y Φ y₀ =
       ∑ i ∈ Finset.Icc 1 α,
         ‖ODE.autonomousJet f i y₀ - iteratedDeriv i (fun h : ℝ ↦ Φ h y₀) 0‖ ^ 2 := by
   rw [taylorOrderRegularizer_apply]
-  have hy_cd_full := ODE.contDiff_of_hasDerivAt_autonomous hf hy
+  have hy_cd_full : ContDiffOn ℝ ((n + 1 : ℕ) : ℕ∞ω) y s :=
+    ODE.contDiffOn_of_hasDerivAt_autonomous hs hy hf
   refine Finset.sum_congr rfl fun i hi ↦ ?_
   obtain ⟨_, hiα⟩ := Finset.mem_Icc.mp hi
   have hy_cd : ContDiffAt ℝ i y 0 :=
     (hy_cd_full.of_le (by exact_mod_cast (show i ≤ n + 1 by omega))).contDiffAt
+      (hs.mem_nhds hs0)
   have hΦ_cd : ContDiffAt ℝ i (fun h : ℝ ↦ Φ h y₀) 0 := hΦ.of_le (by exact_mod_cast hiα)
   have hsub : iteratedDeriv i (fun h : ℝ ↦ y h - Φ h y₀) 0 =
       iteratedDeriv i y 0 - iteratedDeriv i (fun h : ℝ ↦ Φ h y₀) 0 := iteratedDeriv_sub hy_cd hΦ_cd
-  have hin : (i - 1 : ℕ) ≤ (n : ℕ∞ω) := by exact_mod_cast (Nat.sub_le i 1).trans (hiα.trans hαn)
-  rw [hsub, ODE.iteratedDeriv_eq_autonomousJet hy hf hin 0, hy0]
+  have hin : ((i - 1 : ℕ) : ℕ∞ω) ≤ (n : ℕ∞ω) := by
+    exact_mod_cast (Nat.sub_le i 1).trans (hiα.trans hαn)
+  rw [hsub, ODE.iteratedDeriv_eq_autonomousJet_on hs hy hf hin hs0, hy0]
 
-/-- Truncated Taylor surrogate invariance: for `f` of class `C^n`, `y' = f ∘ y` with `y 0 = y₀`,
-`h ↦ Φ h y₀` of class `C^α` at `0`, and `α ≤ n`, replacing `y` by
-`fun h ↦ ODE.autonomousTaylorStep f n y₀ h` leaves `taylorOrderRegularizer` unchanged. -/
+/-- Truncated Taylor surrogate invariance: for `f` of class `C^n`, `y' = f ∘ y` on an open
+neighborhood `s` of `0` with `y 0 = y₀`, `h ↦ Φ h y₀` of class `C^α` at `0`, and `α ≤ n`, replacing
+`y` by `fun h ↦ ODE.autonomousTaylorStep f n y₀ h` leaves `taylorOrderRegularizer` unchanged. -/
 theorem taylorOrderRegularizer_surrogate_eq {f : E → E} {y : ℝ → E} {Φ : ℝ → E → E}
-    {n α : ℕ} {y₀ : E} (hf : ContDiff ℝ n f) (hy : ∀ t : ℝ, HasDerivAt y (f (y t)) t)
-    (hy0 : y 0 = y₀) (hΦ : ContDiffAt ℝ α (fun h : ℝ ↦ Φ h y₀) 0) (hαn : α ≤ n) :
+    {s : Set ℝ} {n α : ℕ} {y₀ : E} (hf : ContDiff ℝ n f) (hs : IsOpen s) (hs0 : (0 : ℝ) ∈ s)
+    (hy : ∀ t ∈ s, HasDerivAt y (f (y t)) t) (hy0 : y 0 = y₀)
+    (hΦ : ContDiffAt ℝ α (fun h : ℝ ↦ Φ h y₀) 0) (hαn : α ≤ n) :
     taylorOrderRegularizer α y Φ y₀ =
       taylorOrderRegularizer α (fun h ↦ ODE.autonomousTaylorStep f n y₀ h) Φ y₀ := by
-  rw [taylorOrderRegularizer_eq_sum_odeJet_sub hf hy hy0 hΦ hαn, taylorOrderRegularizer_apply]
+  rw [taylorOrderRegularizer_eq_sum_odeJet_sub hf hs hs0 hy hy0 hΦ hαn,
+    taylorOrderRegularizer_apply]
   have htaylor_cd : ∀ i : ℕ, ContDiff ℝ i (ODE.autonomousTaylorStep f n y₀) := fun _ ↦
     ODE.contDiff_autonomousTaylorStep f n y₀
   refine Finset.sum_congr rfl fun i hi ↦ ?_
@@ -435,22 +453,46 @@ theorem taylorOrderRegularizer_flowOfLipschitz_surrogate_eq [CompleteSpace E] {f
     (hf_cd : ContDiff ℝ n f) (hΦ : ContDiffAt ℝ α (fun h : ℝ ↦ Φ h y₀) 0) (hαn : α ≤ n) :
     taylorOrderRegularizer α (fun h ↦ TauCeti.flowOfLipschitz f hf_lip h y₀) Φ y₀ =
       taylorOrderRegularizer α (fun h ↦ ODE.autonomousTaylorStep f n y₀ h) Φ y₀ :=
-  taylorOrderRegularizer_surrogate_eq hf_cd (TauCeti.hasDerivAt_flowOfLipschitz hf_lip y₀)
-    (Flow.map_zero_apply _ _) hΦ hαn
+  taylorOrderRegularizer_surrogate_eq hf_cd isOpen_univ (Set.mem_univ 0)
+    (fun t _ ↦ TauCeti.hasDerivAt_flowOfLipschitz hf_lip y₀ t) (Flow.map_zero_apply _ _) hΦ hαn
 
-/-- Coordinate chain-rule expansion of `(d^{m+1} y_i / dh^{m+1})` along `y : ℝ → Fin d → ℝ`
-(`m ≤ n`, `f` of class `C^n`). -/
+/-- Local order-`p` Taylor accuracy along any local autonomous ODE solution `y'(t) = f(y(t))` on an
+open neighborhood `s` of `0` (`y 0 = y₀`) for any `C^p` vector field `f : E → E`. -/
+theorem isBigO_autonomousTaylorStep_sub_of_hasDerivAt_on {f : E → E} {y : ℝ → E}
+    {s : Set ℝ} {p : ℕ} {y₀ : E} (hf : ContDiff ℝ p f) (hs : IsOpen s) (hs0 : (0 : ℝ) ∈ s)
+    (hy : ∀ t ∈ s, HasDerivAt y (f (y t)) t) (hy0 : y 0 = y₀) :
+    (fun h : ℝ ↦ ODE.autonomousTaylorStep f p y₀ h - y h) =O[𝓝 0] fun h : ℝ ↦ h ^ (p + 1) := by
+  let g : ℝ → E := fun h ↦ ODE.autonomousTaylorStep f p y₀ h - y h
+  have hg0 : g 0 = 0 := by dsimp only [g]; rw [ODE.autonomousTaylorStep_zero_dt, hy0, sub_self]
+  have hy_cd : ContDiffAt ℝ (p + 1) y 0 :=
+    (ODE.contDiffOn_of_hasDerivAt_autonomous hs hy hf).contDiffAt (hs.mem_nhds hs0)
+  have hg_cd : ContDiffAt ℝ (p + 1) g 0 :=
+    ((ODE.contDiff_autonomousTaylorStep f p y₀).contDiffAt).sub hy_cd
+  refine (NumericalAnalysis.forall_iteratedDeriv_zero_iff_isBigO_pow hg0 hg_cd).mp ?_
+  intro i hi
+  obtain ⟨_, hip⟩ := Finset.mem_Icc.mp hi
+  have hin : ((i - 1 : ℕ) : ℕ∞ω) ≤ (p : ℕ∞ω) := by
+    exact_mod_cast (Nat.sub_le i 1).trans hip
+  have hsub : iteratedDeriv i g 0 =
+      iteratedDeriv i (ODE.autonomousTaylorStep f p y₀) 0 - iteratedDeriv i y 0 :=
+    iteratedDeriv_sub (ODE.contDiff_autonomousTaylorStep f p y₀).contDiffAt
+      (hy_cd.of_le (by exact_mod_cast (by omega : i ≤ p + 1)))
+  rw [hsub, ODE.iteratedDeriv_autonomousTaylorStep_zero_of_le f hip y₀,
+    ODE.iteratedDeriv_eq_autonomousJet_on hs hy hf hin hs0, hy0, sub_self]
+
+/-- Coordinate chain-rule expansion of `(d^{m+1} y_i / dh^{m+1})` along a local solution
+`y : ℝ → Fin d → ℝ` on an open set `s` (`m ≤ n`, `f` of class `C^n`, `t ∈ s`). -/
 theorem iteratedDeriv_succ_pi_apply_of_hasDerivAt {d n m : ℕ}
-    {f : (Fin d → ℝ) → (Fin d → ℝ)} {y : ℝ → Fin d → ℝ}
-    (hf : ContDiff ℝ n f) (hy : ∀ t : ℝ, HasDerivAt y (f (y t)) t) (hm : m ≤ n) (t : ℝ)
-    (i : Fin d) :
+    {f : (Fin d → ℝ) → (Fin d → ℝ)} {y : ℝ → Fin d → ℝ} {s : Set ℝ}
+    (hf : ContDiff ℝ n f) (hs : IsOpen s) (hy : ∀ t ∈ s, HasDerivAt y (f (y t)) t)
+    (hm : m ≤ n) {t : ℝ} (ht : t ∈ s) (i : Fin d) :
     iteratedDeriv (m + 1) y t i =
       ∑ j : Fin d,
         MultiIndex.coordDeriv ℝ j (fun z : Fin d → ℝ ↦ ODE.autonomousJet f m z i) (y t) *
           f (y t) j := by
   have hmn : (m : ℕ∞ω) ≤ (n : ℕ∞ω) := by exact_mod_cast hm
   have hm1 : ((m + 1 - 1 : ℕ) : ℕ∞ω) ≤ (n : ℕ∞ω) := by simpa using hmn
-  rw [ODE.iteratedDeriv_eq_autonomousJet hy hf hm1 t]
+  rw [ODE.iteratedDeriv_eq_autonomousJet_on hs hy hf hm1 ht]
   exact ODE.autonomousJet_succ_pi_apply
     (ODE.differentiable_autonomousJet (hf.of_le hmn) (y t)) i
 
@@ -472,10 +514,13 @@ theorem populationIntegratorObjective_taylorOrderRegularizer_eq_add {P Θ : Type
 
 /-- Separation witness for `taylorOrderRegularizer` on `[Nontrivial E]`: along `y(h) = exp(h) • y₀`
 (`y₀ ≠ 0`), order-2 Taylor step annihilates `taylorOrderRegularizer 2`, whereas forward Euler
-annihilates `taylorOrderRegularizer 1` yet has `0 < taylorOrderRegularizer 2`. -/
+annihilates `taylorOrderRegularizer 1` yet has `0 < taylorOrderRegularizer 2` (with genuine
+initial-value and `ContDiffAt` regularity on both integrators). -/
 theorem exists_taylorOrderRegularizer_eq_zero_and_pos [Nontrivial E] :
     ∃ (y₀ : E) (Φ₂ Φ₁ : ℝ → E → E),
-      taylorOrderRegularizer 2 (fun h ↦ Real.exp h • y₀) Φ₂ y₀ = 0 ∧
+      Φ₂ 0 y₀ = y₀ ∧ Φ₁ 0 y₀ = y₀ ∧
+        ContDiffAt ℝ 3 (fun h : ℝ ↦ Φ₂ h y₀) 0 ∧ ContDiffAt ℝ 2 (fun h : ℝ ↦ Φ₁ h y₀) 0 ∧
+        taylorOrderRegularizer 2 (fun h ↦ Real.exp h • y₀) Φ₂ y₀ = 0 ∧
         taylorOrderRegularizer 1 (fun h ↦ Real.exp h • y₀) Φ₁ y₀ = 0 ∧
         0 < taylorOrderRegularizer 2 (fun h ↦ Real.exp h • y₀) Φ₁ y₀ := by
   obtain ⟨y₀, hy₀⟩ := exists_ne (0 : E)
@@ -483,14 +528,18 @@ theorem exists_taylorOrderRegularizer_eq_zero_and_pos [Nontrivial E] :
       ((id : E → E) (Real.exp t • y₀)) t := fun t ↦ (Real.hasDerivAt_exp t).smul_const y₀
   have hy0_eq : (fun h : ℝ ↦ Real.exp h • y₀) 0 = y₀ := by simp
   refine ⟨y₀, fun h z ↦ ODE.autonomousTaylorStep (id : E → E) 2 z h,
-    fun h z ↦ z + h • z, ?_, ?_, ?_⟩
+    fun h z ↦ z + h • z, ODE.autonomousTaylorStep_zero_dt _ 2 y₀, by simp,
+    (ODE.contDiff_autonomousTaylorStep (id : E → E) 2 y₀).contDiffAt,
+    (contDiff_const.add (contDiff_id.smul contDiff_const)).contDiffAt, ?_, ?_, ?_⟩
   · have hΦ₂_cd : ContDiffAt ℝ 2 (ODE.autonomousTaylorStep (id : E → E) 2 y₀) 0 :=
       (ODE.contDiff_autonomousTaylorStep (id : E → E) 2 y₀).contDiffAt
-    rw [taylorOrderRegularizer_surrogate_eq contDiff_id hy_deriv hy0_eq hΦ₂_cd le_rfl]
+    rw [taylorOrderRegularizer_surrogate_eq contDiff_id isOpen_univ (Set.mem_univ 0)
+      (fun t _ ↦ hy_deriv t) hy0_eq hΦ₂_cd le_rfl]
     simp [taylorOrderRegularizer_apply]
   · have hΦ₁_cd : ContDiffAt ℝ 1 (fun h : ℝ ↦ y₀ + h • y₀) 0 :=
       (contDiff_const.add (contDiff_id.smul contDiff_const)).contDiffAt
-    rw [taylorOrderRegularizer_eq_sum_odeJet_sub (n := 1) contDiff_id hy_deriv hy0_eq hΦ₁_cd le_rfl]
+    rw [taylorOrderRegularizer_eq_sum_odeJet_sub (n := 1) contDiff_id isOpen_univ
+      (Set.mem_univ 0) (fun t _ ↦ hy_deriv t) hy0_eq hΦ₁_cd le_rfl]
     have h1 : Finset.Icc 1 1 = {1} := rfl
     have hd : HasDerivAt (fun h : ℝ ↦ y₀ + h • y₀) y₀ 0 := by
       simpa using ((hasDerivAt_id (0 : ℝ)).smul_const y₀).const_add y₀
@@ -498,8 +547,8 @@ theorem exists_taylorOrderRegularizer_eq_zero_and_pos [Nontrivial E] :
       sub_self, norm_zero, sq]; ring
   · have hΦ₁_cd2 : ContDiffAt ℝ 2 (fun h : ℝ ↦ y₀ + h • y₀) 0 :=
       (contDiff_const.add (contDiff_id.smul contDiff_const)).contDiffAt
-    rw [taylorOrderRegularizer_eq_sum_odeJet_sub (n := 2) contDiff_id hy_deriv hy0_eq hΦ₁_cd2
-      le_rfl]
+    rw [taylorOrderRegularizer_eq_sum_odeJet_sub (n := 2) contDiff_id isOpen_univ
+      (Set.mem_univ 0) (fun t _ ↦ hy_deriv t) hy0_eq hΦ₁_cd2 le_rfl]
     have hd2 : iteratedDeriv 2 (fun h : ℝ ↦ y₀ + h • y₀) 0 = 0 := by
       have hlin : (fun h : ℝ ↦ y₀ + h • y₀) =
           ODE.autonomousTaylorStep (id : E → E) 1 y₀ := by
@@ -527,19 +576,19 @@ variable {ι : Type*}
 noncomputable def empiricalRelativeError (D : Finset ι) (lossVal : ι → ℝ) : ℝ :=
   (D.card : ℝ)⁻¹ * ∑ j ∈ D, lossVal j
 lemma empiricalRelativeError_def (D : Finset ι) (lossVal : ι → ℝ) :
-    empiricalRelativeError D lossVal = (D.card : ℝ)⁻¹ * ∑ j ∈ D, lossVal j := rfl
+    empiricalRelativeError D lossVal = (D.card : ℝ)⁻¹ * ∑ j ∈ D, lossVal j := by rfl
 @[simp, grind =] lemma empiricalRelativeError_apply (D : Finset ι) (lossVal : ι → ℝ) :
-    empiricalRelativeError D lossVal = (D.card : ℝ)⁻¹ * ∑ j ∈ D, lossVal j := rfl
+    empiricalRelativeError D lossVal = (D.card : ℝ)⁻¹ * ∑ j ∈ D, lossVal j := by rfl
 
 /-- Empirical regularized training objective `ℓ = |D|⁻¹ * ∑_{j ∈ D} (lossVal j + regVal j)`. -/
 noncomputable def empiricalTrainingObjective (D : Finset ι) (lossVal regVal : ι → ℝ) : ℝ :=
   (D.card : ℝ)⁻¹ * ∑ j ∈ D, (lossVal j + regVal j)
 lemma empiricalTrainingObjective_def (D : Finset ι) (lossVal regVal : ι → ℝ) :
     empiricalTrainingObjective D lossVal regVal =
-      (D.card : ℝ)⁻¹ * ∑ j ∈ D, (lossVal j + regVal j) := rfl
+      (D.card : ℝ)⁻¹ * ∑ j ∈ D, (lossVal j + regVal j) := by rfl
 @[simp, grind =] lemma empiricalTrainingObjective_apply (D : Finset ι) (lossVal regVal : ι → ℝ) :
     empiricalTrainingObjective D lossVal regVal =
-      (D.card : ℝ)⁻¹ * ∑ j ∈ D, (lossVal j + regVal j) := rfl
+      (D.card : ℝ)⁻¹ * ∑ j ∈ D, (lossVal j + regVal j) := by rfl
 
 /-- Additive decomposition `ℓ = γ + |D|⁻¹ * ∑_{j ∈ D} regVal j`. -/
 theorem empiricalTrainingObjective_eq_add (D : Finset ι) (lossVal regVal : ι → ℝ) :
@@ -614,78 +663,90 @@ end EmpiricalObjectives
 section EarlyStoppingTrajectory
 variable {Θ : Type*}
 
-/-- Parameter iterate sequence `alg1Trajectory opt γ ε θ₀ : ℕ → Θ` halting once `γ θ < ε` and
-otherwise applying `opt θ`. -/
+/-- Parameter iterate sequence `alg1Trajectory opt γ ε θ₀ : ℕ → Θ` of Algorithm 1: starting from
+`θ₀`, each iteration applies `opt` and then checks the early-stopping threshold `γ θ < ε`
+(matching `method.tex:312–336`, where iteration `k = 0` runs `opt` before checking `γ < ε`). -/
 noncomputable def alg1Trajectory (opt : Θ → Θ) (γ : Θ → ℝ) (ε : ℝ) (θ₀ : Θ) : ℕ → Θ
   | 0 => θ₀
-  | k + 1 =>
-    let θ := alg1Trajectory opt γ ε θ₀ k
+  | 1 => opt θ₀
+  | k + 2 =>
+    let θ := alg1Trajectory opt γ ε θ₀ (k + 1)
     if γ θ < ε then θ else opt θ
 @[simp, grind =] lemma alg1Trajectory_zero (opt : Θ → Θ) (γ : Θ → ℝ) (ε : ℝ) (θ₀ : Θ) :
-    alg1Trajectory opt γ ε θ₀ 0 = θ₀ := rfl
-@[simp, grind =] lemma alg1Trajectory_succ (opt : Θ → Θ) (γ : Θ → ℝ) (ε : ℝ) (θ₀ : Θ) (k : ℕ) :
-    alg1Trajectory opt γ ε θ₀ (k + 1) =
-      if γ (alg1Trajectory opt γ ε θ₀ k) < ε then alg1Trajectory opt γ ε θ₀ k
-      else opt (alg1Trajectory opt γ ε θ₀ k) := rfl
+    alg1Trajectory opt γ ε θ₀ 0 = θ₀ := by rfl
+@[simp, grind =] lemma alg1Trajectory_one (opt : Θ → Θ) (γ : Θ → ℝ) (ε : ℝ) (θ₀ : Θ) :
+    alg1Trajectory opt γ ε θ₀ 1 = opt θ₀ := by rfl
+@[simp, grind =] lemma alg1Trajectory_succ_succ (opt : Θ → Θ) (γ : Θ → ℝ) (ε : ℝ) (θ₀ : Θ)
+    (k : ℕ) :
+    alg1Trajectory opt γ ε θ₀ (k + 2) =
+      if γ (alg1Trajectory opt γ ε θ₀ (k + 1)) < ε then alg1Trajectory opt γ ε θ₀ (k + 1)
+      else opt (alg1Trajectory opt γ ε θ₀ (k + 1)) := by rfl
 
-/-- Early-stopping stationarity: once `γ (alg1Trajectory opt γ ε θ₀ k) < ε` holds at step `k`,
-every iterate `n ≥ k` equals `alg1Trajectory opt γ ε θ₀ k`. -/
+/-- Early-stopping stationarity: once `γ (alg1Trajectory opt γ ε θ₀ k) < ε` holds after at least
+one optimizer step (`1 ≤ k`), every iterate `n ≥ k` equals `alg1Trajectory opt γ ε θ₀ k`. -/
 theorem alg1Trajectory_of_lt_of_le {opt : Θ → Θ} {γ : Θ → ℝ} {ε : ℝ} {θ₀ : Θ} {k n : ℕ}
-    (hstop : γ (alg1Trajectory opt γ ε θ₀ k) < ε) (hkn : k ≤ n) :
+    (hk : 1 ≤ k) (hstop : γ (alg1Trajectory opt γ ε θ₀ k) < ε) (hkn : k ≤ n) :
     alg1Trajectory opt γ ε θ₀ n = alg1Trajectory opt γ ε θ₀ k := by
   induction n with
-  | zero => obtain rfl : k = 0 := Nat.eq_zero_of_le_zero hkn; rfl
+  | zero => omega
   | succ m ih =>
     rcases eq_or_lt_of_le hkn with rfl | hlt
     · rfl
-    · rw [alg1Trajectory_succ, ih (Nat.lt_succ_iff.mp hlt), ite_eq_left hstop]
+    · have hkm : k ≤ m := Nat.lt_succ_iff.mp hlt
+      obtain ⟨m', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : m ≠ 0)
+      rw [alg1Trajectory_succ_succ, ih hkm, ite_eq_left hstop]
 
-/-- If `γ (alg1Trajectory opt γ ε θ₀ k) < ε` triggers at step `k ≤ N`, then
+/-- If `γ (alg1Trajectory opt γ ε θ₀ k) < ε` triggers at step `k` (`1 ≤ k ≤ N`), then
 `γ (alg1Trajectory opt γ ε θ₀ N) < ε`. -/
 theorem alg1Trajectory_lt_of_stop {opt : Θ → Θ} {γ : Θ → ℝ} {ε : ℝ} {θ₀ : Θ} {k N : ℕ}
-    (hstop : γ (alg1Trajectory opt γ ε θ₀ k) < ε) (hkN : k ≤ N) :
+    (hk : 1 ≤ k) (hstop : γ (alg1Trajectory opt γ ε θ₀ k) < ε) (hkN : k ≤ N) :
     γ (alg1Trajectory opt γ ε θ₀ N) < ε := by
-  rw [alg1Trajectory_of_lt_of_le hstop hkN]; exact hstop
+  rw [alg1Trajectory_of_lt_of_le hk hstop hkN]; exact hstop
 
-/-- Prior to early stopping (`∀ j < k, ¬ (γ (alg1Trajectory opt γ ε θ₀ j) < ε)`), `alg1Trajectory`
-coincides with `opt^[k] θ₀`. -/
+/-- Prior to early stopping (`∀ j, 1 ≤ j → j < k → ¬ (γ (alg1Trajectory opt γ ε θ₀ j) < ε)`),
+`alg1Trajectory` coincides with `opt^[k] θ₀`. -/
 theorem alg1Trajectory_eq_iterate_of_forall_not_lt {opt : Θ → Θ} {γ : Θ → ℝ} {ε : ℝ} {θ₀ : Θ}
-    {k : ℕ} (hrun : ∀ j < k, ¬ (γ (alg1Trajectory opt γ ε θ₀ j) < ε)) :
+    {k : ℕ} (hrun : ∀ j, 1 ≤ j → j < k → ¬ (γ (alg1Trajectory opt γ ε θ₀ j) < ε)) :
     alg1Trajectory opt γ ε θ₀ k = opt^[k] θ₀ := by
-  induction k with
-  | zero => rfl
-  | succ m ih =>
-    rw [alg1Trajectory_succ, ite_eq_right (hrun m (Nat.lt_succ_self m)),
-      ih (fun j hj ↦ hrun j (Nat.lt_succ_of_lt hj)), Function.iterate_succ_apply']
+  rcases k with _ | m
+  · rfl
+  · induction m with
+    | zero => rfl
+    | succ r ih =>
+      rw [alg1Trajectory_succ_succ,
+        ite_eq_right (hrun (r + 1) (by omega) (Nat.lt_succ_self (r + 1))),
+        ih (fun j hj1 hj2 ↦ hrun j hj1 (Nat.lt_succ_of_lt hj2)),
+        ← Function.iterate_succ_apply' opt (r + 1) θ₀]
 
-/-- Objective monotonicity: if `∀ θ, ¬ (γ θ < ε) → ℓ (opt θ) ≤ ℓ θ`, then
+/-- Objective monotonicity: if `∀ θ, ℓ (opt θ) ≤ ℓ θ`, then
 `k ↦ ℓ (alg1Trajectory opt γ ε θ₀ k)` is antitone on `ℕ`. -/
 theorem antitone_objective_comp_alg1Trajectory {opt : Θ → Θ} {γ ℓ : Θ → ℝ} {ε : ℝ} (θ₀ : Θ)
-    (hopt : ∀ θ : Θ, ¬ (γ θ < ε) → ℓ (opt θ) ≤ ℓ θ) :
+    (hopt : ∀ θ : Θ, ℓ (opt θ) ≤ ℓ θ) :
     Antitone (fun k : ℕ ↦ ℓ (alg1Trajectory opt γ ε θ₀ k)) :=
   antitone_nat_of_succ_le fun k ↦ by
-    rw [alg1Trajectory_succ]
-    split_ifs with hlt
-    · exact le_rfl
-    · exact hopt _ hlt
+    rcases k with _ | m
+    · rw [alg1Trajectory_one, alg1Trajectory_zero]; exact hopt θ₀
+    · rw [alg1Trajectory_succ_succ]
+      split_ifs with hlt
+      · exact le_rfl
+      · exact hopt _
 
-/-- Combined early-stopping and objective-descent guarantee at budget `N ≥ k`. -/
+/-- Combined early-stopping and objective-descent guarantee at budget `N ≥ k ≥ 1`. -/
 theorem alg1Trajectory_stop_and_objective_le {opt : Θ → Θ} {γ ℓ : Θ → ℝ} {ε : ℝ} {θ₀ : Θ}
-    {k N : ℕ} (hopt : ∀ θ : Θ, ¬ (γ θ < ε) → ℓ (opt θ) ≤ ℓ θ)
+    {k N : ℕ} (hk : 1 ≤ k) (hopt : ∀ θ : Θ, ℓ (opt θ) ≤ ℓ θ)
     (hstop : γ (alg1Trajectory opt γ ε θ₀ k) < ε) (hkN : k ≤ N) :
     γ (alg1Trajectory opt γ ε θ₀ N) < ε ∧ ℓ (alg1Trajectory opt γ ε θ₀ N) ≤ ℓ θ₀ :=
-  ⟨alg1Trajectory_lt_of_stop hstop hkN,
+  ⟨alg1Trajectory_lt_of_stop hk hstop hkN,
     antitone_objective_comp_alg1Trajectory θ₀ hopt (Nat.zero_le N)⟩
 
-/-- End-to-end empirical training guarantee: when `alg1Trajectory` halts at `k ≤ N` with tolerance
-`ε ≤ 1` on `D.Nonempty` (`yRef j ≠ y j`), the returned parameter reduces
+/-- End-to-end empirical training guarantee: when `alg1Trajectory` halts at `1 ≤ k ≤ N` with
+tolerance `ε ≤ 1` on `D.Nonempty` (`yRef j ≠ y j`), the returned parameter reduces
 `empiricalTrainingObjective` and strictly improves over `yRef` on at least one sample `j ∈ D`. -/
 theorem exists_improvement_of_alg1Trajectory_stop {ι E : Type*} [NormedAddCommGroup E]
     {D : Finset ι} (hD : D.Nonempty) {y yRef : ι → E} (hRef : ∀ j ∈ D, yRef j ≠ y j)
     {yHat : Θ → ι → E} {regVal : Θ → ι → ℝ} {opt : Θ → Θ} {ε : ℝ} (hε : ε ≤ 1)
-    {θ₀ : Θ} {k N : ℕ}
+    {θ₀ : Θ} {k N : ℕ} (hk : 1 ≤ k)
     (hopt : ∀ θ : Θ,
-      ¬ (empiricalRelativeError D (fun j ↦ scaledSqLoss (y j) (yHat θ j) (yRef j)) < ε) →
         empiricalTrainingObjective D (fun j ↦ scaledSqLoss (y j) (yHat (opt θ) j) (yRef j))
           (regVal (opt θ)) ≤
         empiricalTrainingObjective D (fun j ↦ scaledSqLoss (y j) (yHat θ j) (yRef j)) (regVal θ))
@@ -704,7 +765,7 @@ theorem exists_improvement_of_alg1Trajectory_stop {ι E : Type*} [NormedAddCommG
   let ℓFn : Θ → ℝ := fun θ ↦
     empiricalTrainingObjective D (fun j ↦ scaledSqLoss (y j) (yHat θ j) (yRef j)) (regVal θ)
   obtain ⟨hγ_lt, hℓ_le⟩ :=
-    alg1Trajectory_stop_and_objective_le (γ := γFn) (ℓ := ℓFn) hopt hstop hkN
+    alg1Trajectory_stop_and_objective_le (γ := γFn) (ℓ := ℓFn) hk hopt hstop hkN
   exact ⟨hℓ_le, exists_lt_one_of_empiricalRelativeError_lt_one hD hRef (hγ_lt.trans_le hε)⟩
 
 end EarlyStoppingTrajectory

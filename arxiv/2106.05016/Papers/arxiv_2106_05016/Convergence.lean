@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2106_05016.Subproblems
+public import Papers.arxiv_2106_05016.Surrogates
 
 import Mathlib.Topology.Order.MonotoneConvergence
 
@@ -27,26 +27,15 @@ Networks"*, arXiv:2106.05016 (v1), under standard Lean axioms.
 ## Main declarations
 
 ### Section III-E1: Algorithm 1 & Proposition 1 (Convergence Analysis)
-* `minUserThroughput_mono`, `minUserThroughput_nonneg`: monotonicity and nonnegativity of the
-  worst-case user throughput $\min_{k \in \mathcal{K}} \Upsilon_{2k}$.
-* `xiObjective`, `xiBpLowerBound`, `xiTrajLowerBound`: the three objective functionals
-  $\Xi(\boldsymbol{\eta}, \mathbf{b}, \mathbf{p}, \mathbf{q})$,
-  $\Xi_{\mathrm{lb}}^{\mathbf{b}, \mathbf{p}}(\boldsymbol{\eta}, \mathbf{b}, \mathbf{p},
-  \mathbf{q})$, and
-  $\Xi_{\mathrm{lb}}^{\mathbf{q}}(\boldsymbol{\eta}, \mathbf{b}, \mathbf{p}, \mathbf{q})$ of
-  problems $\mathcal{P}_1$, $\mathcal{P}_{1.1}^{\mathbf{b}, \mathbf{p}}$, and
-  $\mathcal{P}_{1.2}^{\mathbf{q}}$.
-* `xiBpLowerBound_self`, `xiBpLowerBound_le_xiObjective`, `xiObjective_step3_le`: Step 3 of
-  Algorithm 1, proving tightness $(i2)$, global majorization $(i4)$ via **Lemma 2**, and the
-  monotonicity chain across the bandwidth and power update.
-* `xiTrajLowerBound_self`, `xiTrajLowerBound_le_xiObjective`, `xiObjective_step4_le`: Step 4 of
-  Algorithm 1, proving tightness $(i5)$, global majorization $(i7)$ via **Lemma 3**, and the
-  monotonicity chain across the trajectory update.
-* `IsAlg1Step`, `xiObjective_le_of_isAlg1Step`, `monotone_xiObjective_of_alg1Seq`: one complete
-  alternating iteration of **Algorithm 1** and non-decreasing objective values
+* `IsAlg1Step`, `IsAlg1Step.of_tight`, `xiObjective_le_of_isAlg1Step`,
+  `monotone_xiObjective_of_alg1Seq`, `exists_isAlg1Step_nontight_bp_slack`: one complete
+  alternating iteration of **Algorithm 1** (allowing general feasible slack variables in
+  $\mathcal{P}_{1.1}^{\mathbf{b}, \mathbf{p}}$ and $\mathcal{P}_{1.2}^{\mathbf{q}}$),
+  non-decreasing objective values
   $\Xi(\boldsymbol{\eta}^{(j)}, \mathbf{b}^{(j)}, \mathbf{p}^{(j)}, \mathbf{q}^{(j)}) \le
   \Xi(\boldsymbol{\eta}^{(j+1)}, \mathbf{b}^{(j+1)}, \mathbf{p}^{(j+1)}, \mathbf{q}^{(j+1)})$
-  (**Proposition 1**, monotonicity).
+  (**Proposition 1**, monotonicity), and an explicit witness of a valid Step 3 update with
+  non-tight slack where the tight-slack surrogate decreases.
 * `maxSlotRateUpperBound`, `throughputUpperBound`, `accessRateLowerBound_le_maxSlotRateUpperBound`,
   `userThroughput_le_throughputUpperBound`, `xiObjective_le_throughputUpperBound`: finite physical
   upper bound on the objective of $\mathcal{P}_1$ induced by $P_u^{\max}$, $B_{2k}$, $H_u$, and
@@ -84,14 +73,17 @@ Networks"*, arXiv:2106.05016 (v1), under standard Lean axioms.
 
 ## Source correspondence
 
-* Algorithm 1 `\label{Alg1}`, `\label{alg_1}`:
-  `IsAlg1Step`
-* Proposition 1 `\label{proposition_1}`, Eq. `\label{eq:54}`, `\label{eq:57}`:
-  `xiObjective`, `xiBpLowerBound`, `xiTrajLowerBound`, `xiBpLowerBound_self`,
-  `xiBpLowerBound_le_xiObjective`, `xiObjective_step3_le`, `xiTrajLowerBound_self`,
-  `xiTrajLowerBound_le_xiObjective`, `xiObjective_step4_le`, `xiObjective_le_of_isAlg1Step`,
-  `monotone_xiObjective_of_alg1Seq`, `maxSlotRateUpperBound`, `throughputUpperBound`,
-  `xiObjective_le_throughputUpperBound`, `alg1_xiObjective_converges`
+* Algorithm 1 (Section III-D, lines 670–689):
+  `IsAlg1Step`, `IsAlg1Step.of_tight`, `exists_isAlg1Step_nontight_bp_slack`
+* Proposition 1 (Section III-E1, lines 694–718), Eqs. (51)–(53):
+  `xiObjective`, `xiBpSlackLowerBound`, `xiBpLowerBound`, `xiTrajSlackLowerBound`,
+  `xiTrajLowerBound`, `xiBpSlackLowerBound_self`, `xiBpSlackLowerBound_le_xiObjective`,
+  `xiObjective_step3_slack_le`, `xiBpLowerBound_self`, `xiBpLowerBound_le_xiObjective`,
+  `xiObjective_step3_le`, `xiTrajSlackLowerBound_self`, `xiTrajSlackLowerBound_le_xiObjective`,
+  `xiObjective_step4_slack_le`, `xiTrajLowerBound_self`, `xiTrajLowerBound_le_xiObjective`,
+  `xiObjective_step4_le`, `xiObjective_le_of_isAlg1Step`, `monotone_xiObjective_of_alg1Seq`,
+  `maxSlotRateUpperBound`, `throughputUpperBound`, `xiObjective_le_throughputUpperBound`,
+  `alg1_xiObjective_converges` (surrogate bounds defined in `Surrogates.lean`)
 * Section III-E2 (Complexity Analysis, lines 724–725):
   `subproblem1ConstraintCount`, `subproblem1VarCount`, `subproblem2ConstraintCount`,
   `subproblem2VarCount`, `subproblem3ConstraintCount`, `subproblem3VarCount`,
@@ -99,7 +91,7 @@ Networks"*, arXiv:2106.05016 (v1), under standard Lean axioms.
   `alg1TotalComplexity`, `alg1TotalComplexity_pos`, `subproblem1Complexity_mono`,
   `subproblem2Complexity_mono`, `subproblem3Complexity_mono`, `alg1TotalComplexity_mono`,
   `alg1TotalComplexity_mono_outer`
-* Section IV `\label{Sec:Num}` (Benchmark Schemes BS1, BS2, BS3 and simulation parameters):
+* Section IV (Benchmark Schemes BS1, BS2, BS3 and simulation parameters):
   `linearTrajectory`, `isTrajectoryFeasible_linearTrajectory`, `noCachePlacement`,
   `isBinaryCachePlacement_noCachePlacement`, `uniformBandwidth`, `uniformPower`,
   `isBandwidthAllocationFeasible_uniformBandwidth`, `isPowerAllocationFeasible_uniformPower`,
@@ -116,315 +108,21 @@ namespace Papers.arxiv_2106_05016
 
 /-! ### Section III-E1: Algorithm 1 and Proposition 1 (Convergence Analysis) -/
 
-/-- `minUserThroughput` is monotone with respect to pointwise inequalities on the per-user
-throughput vector $\Upsilon$. -/
-theorem minUserThroughput_mono {K : ℕ} [NeZero K] {Υ₁ Υ₂ : Fin K → ℝ}
-    (h : ∀ k : Fin K, Υ₁ k ≤ Υ₂ k) :
-    minUserThroughput Υ₁ ≤ minUserThroughput Υ₂ := by
-  rw [le_minUserThroughput_iff]
-  intro k
-  exact (minUserThroughput_le Υ₁ k).trans (h k)
-
-/-- `minUserThroughput` is nonnegative whenever every user's throughput is nonnegative. -/
-theorem minUserThroughput_nonneg {K : ℕ} [NeZero K] {Υ : Fin K → ℝ}
-    (h : ∀ k : Fin K, 0 ≤ Υ k) :
-    0 ≤ minUserThroughput Υ :=
-  le_minUserThroughput_iff.mpr h
-
-/-- `minUserThroughput` is strictly positive whenever every user's throughput is strictly
-positive. -/
-theorem minUserThroughput_pos {K : ℕ} [NeZero K] {Υ : Fin K → ℝ}
-    (h : ∀ k : Fin K, 0 < Υ k) :
-    0 < minUserThroughput Υ := by
-  rw [minUserThroughput_def, Finset.lt_inf'_iff]
-  intro k _
-  exact h k
-
-/-- Objective functional $\Xi(\boldsymbol{\eta}, \mathbf{b}, \mathbf{p}, \mathbf{q}) =
-\min_{k \in \mathcal{K}} \Upsilon_{2k}$ of problem $\mathcal{P}_1$ evaluated at cache placement
-$\boldsymbol{\eta}$, bandwidth allocation $\mathbf{b}$, power allocation $\mathbf{p}$, and UAV
-trajectory $\mathbf{q}$. -/
-noncomputable def xiObjective {N K F : ℕ} [NeZero K] (δ_t B_2k β₀ H_u α σ_sq : ℝ)
-    (P_kf : Fin K → ℝ) (req : Fin K → Fin F) (n_1k n_2k : Fin K → ℕ)
-    (w : Fin K → EuclideanPlane) (η : Fin F → ℝ) (b p : Fin N → Fin K → ℝ)
-    (q : Fin (N + 1) → EuclideanPlane) : ℝ :=
-  minUserThroughput (fun k ↦
-    userThroughput δ_t (P_kf k) (η (req k)) (n_1k k) (n_2k k)
-      (fun n ↦ accessRateLowerBound (b n k) B_2k (p n k) β₀ H_u α σ_sq (q n.succ) (w k)))
-
-/-- Unfolding lemma for `xiObjective`. -/
-theorem xiObjective_def {N K F : ℕ} [NeZero K] (δ_t B_2k β₀ H_u α σ_sq : ℝ)
-    (P_kf : Fin K → ℝ) (req : Fin K → Fin F) (n_1k n_2k : Fin K → ℕ)
-    (w : Fin K → EuclideanPlane) (η : Fin F → ℝ) (b p : Fin N → Fin K → ℝ)
-    (q : Fin (N + 1) → EuclideanPlane) :
-    xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η b p q =
-      minUserThroughput (fun k ↦
-        userThroughput δ_t (P_kf k) (η (req k)) (n_1k k) (n_2k k)
-          (fun n ↦ accessRateLowerBound (b n k) B_2k (p n k) β₀ H_u α σ_sq (q n.succ) (w k))) := by
-  rfl
-
-/-- The max-min objective `xiObjective` is bounded above by every individual ground user's
-throughput. -/
-theorem xiObjective_le_userThroughput {N K F : ℕ} [NeZero K] (δ_t B_2k β₀ H_u α σ_sq : ℝ)
-    (P_kf : Fin K → ℝ) (req : Fin K → Fin F) (n_1k n_2k : Fin K → ℕ)
-    (w : Fin K → EuclideanPlane) (η : Fin F → ℝ) (b p : Fin N → Fin K → ℝ)
-    (q : Fin (N + 1) → EuclideanPlane) (k : Fin K) :
-    xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η b p q ≤
-      userThroughput δ_t (P_kf k) (η (req k)) (n_1k k) (n_2k k)
-        (fun n ↦ accessRateLowerBound (b n k) B_2k (p n k) β₀ H_u α σ_sq (q n.succ) (w k)) := by
-  rw [xiObjective_def]
-  exact minUserThroughput_le _ k
-
-/-- A threshold $\chi$ is at most `xiObjective` if and only if $\chi$ does not exceed any user's
-throughput. -/
-theorem le_xiObjective_iff {N K F : ℕ} [NeZero K] {δ_t B_2k β₀ H_u α σ_sq : ℝ}
-    {P_kf : Fin K → ℝ} {req : Fin K → Fin F} {n_1k n_2k : Fin K → ℕ}
-    {w : Fin K → EuclideanPlane} {η : Fin F → ℝ} {b p : Fin N → Fin K → ℝ}
-    {q : Fin (N + 1) → EuclideanPlane} {χ : ℝ} :
-    χ ≤ xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η b p q ↔
-      ∀ k : Fin K,
-        χ ≤ userThroughput δ_t (P_kf k) (η (req k)) (n_1k k) (n_2k k)
-          (fun n ↦ accessRateLowerBound (b n k) B_2k (p n k) β₀ H_u α σ_sq (q n.succ) (w k)) := by
-  rw [xiObjective_def, le_minUserThroughput_iff]
-
-/-- `xiObjective` is nonnegative whenever system parameters, bandwidths, powers, and relaxed cache
-placement variables are nonnegative. -/
-theorem xiObjective_nonneg {N K F : ℕ} [NeZero K] {δ_t B_2k β₀ H_u α σ_sq : ℝ}
-    {P_kf : Fin K → ℝ} {req : Fin K → Fin F} {n_1k n_2k : Fin K → ℕ}
-    {w : Fin K → EuclideanPlane} {η : Fin F → ℝ} {b p : Fin N → Fin K → ℝ}
-    {q : Fin (N + 1) → EuclideanPlane} (hδ : 0 ≤ δ_t) (hB : 0 ≤ B_2k) (hβ : 0 < β₀)
-    (hH : 0 < H_u) (hσ : 0 < σ_sq) (hP : ∀ k : Fin K, 0 ≤ P_kf k)
-    (hη : IsRelaxedCachePlacement η) (hb : ∀ n : Fin N, ∀ k : Fin K, 0 ≤ b n k)
-    (hp : ∀ n : Fin N, ∀ k : Fin K, 0 ≤ p n k) :
-    0 ≤ xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η b p q := by
-  have hη' := isRelaxedCachePlacement_iff.mp hη
-  rw [xiObjective_def]
-  refine minUserThroughput_nonneg fun k ↦ ?_
-  exact userThroughput_nonneg hδ (hP k) (hη' (req k)).1 (hη' (req k)).2 (n_1k k) (n_2k k)
-    fun n ↦ accessRateLowerBound_nonneg (hb n k) hB (hp n k) hβ hH hσ
-
-/-- Surrogate objective functional $\Xi_{\mathrm{lb}}^{\mathbf{b}, \mathbf{p}}(\boldsymbol{\eta},
-\mathbf{b}, \mathbf{p}, \mathbf{q}) = \min_{k \in \mathcal{K}}
-\widehat{\zeta}_{\mathbf{b}, \mathbf{p}}^n$ of the convexified bandwidth and transmit power
-subproblem $\mathcal{P}_{1.1}^{\mathbf{b}, \mathbf{p}}$ expanded around reference iterate
-$(\mathbf{b}^{(j)}, \mathbf{p}^{(j)})$ with tight spectral-efficiency slack
-$\bar{\Phi}_{\mathbf{p}}^n = \Phi_{\mathbf{p}}^n(p_{2k}^n)$. -/
-noncomputable def xiBpLowerBound {N K F : ℕ} [NeZero K] (δ_t B_2k β₀ H_u α σ_sq : ℝ)
-    (P_kf : Fin K → ℝ) (req : Fin K → Fin F) (n_1k n_2k : Fin K → ℕ)
-    (w : Fin K → EuclideanPlane) (η : Fin F → ℝ) (b_j p_j b p : Fin N → Fin K → ℝ)
-    (q : Fin (N + 1) → EuclideanPlane) : ℝ :=
-  minUserThroughput (fun k ↦
-    zetaHatPower δ_t (P_kf k) B_2k (η (req k)) (n_1k k) (n_2k k)
-      (fun n ↦ b_j n k)
-      (fun n ↦ phiPower (p_j n k) β₀ H_u α σ_sq (q n.succ) (w k))
-      (fun n ↦ b n k)
-      (fun n ↦ phiPower (p n k) β₀ H_u α σ_sq (q n.succ) (w k)))
-
-/-- Unfolding lemma for `xiBpLowerBound`. -/
-theorem xiBpLowerBound_def {N K F : ℕ} [NeZero K] (δ_t B_2k β₀ H_u α σ_sq : ℝ)
-    (P_kf : Fin K → ℝ) (req : Fin K → Fin F) (n_1k n_2k : Fin K → ℕ)
-    (w : Fin K → EuclideanPlane) (η : Fin F → ℝ) (b_j p_j b p : Fin N → Fin K → ℝ)
-    (q : Fin (N + 1) → EuclideanPlane) :
-    xiBpLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η b_j p_j b p q =
-      minUserThroughput (fun k ↦
-        zetaHatPower δ_t (P_kf k) B_2k (η (req k)) (n_1k k) (n_2k k)
-          (fun n ↦ b_j n k)
-          (fun n ↦ phiPower (p_j n k) β₀ H_u α σ_sq (q n.succ) (w k))
-          (fun n ↦ b n k)
-          (fun n ↦ phiPower (p n k) β₀ H_u α σ_sq (q n.succ) (w k))) := by
-  rfl
-
-/-- **Step 3 tightness $(i2)$**: evaluating the bandwidth and power surrogate objective
-$\Xi_{\mathrm{lb}}^{\mathbf{b}, \mathbf{p}}$ at the expansion point
-$(\mathbf{b}, \mathbf{p}) = (\mathbf{b}^{(j)}, \mathbf{p}^{(j)})$ recovers the exact objective
-$\Xi(\boldsymbol{\eta}, \mathbf{b}^{(j)}, \mathbf{p}^{(j)}, \mathbf{q})$. -/
-@[simp]
-theorem xiBpLowerBound_self {N K F : ℕ} [NeZero K] (δ_t B_2k β₀ H_u α σ_sq : ℝ)
-    (P_kf : Fin K → ℝ) (req : Fin K → Fin F) (n_1k n_2k : Fin K → ℕ)
-    (w : Fin K → EuclideanPlane) (η : Fin F → ℝ) (b_j p_j : Fin N → Fin K → ℝ)
-    (q : Fin (N + 1) → EuclideanPlane) :
-    xiBpLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η b_j p_j b_j p_j q =
-      xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η b_j p_j q := by
-  rw [xiBpLowerBound_def, xiObjective_def]
-  congr 1
-  ext k
-  rw [zetaHatPower_self, zetaBarPower_eq_userThroughput]
-  congr 1
-  ext n
-  rw [accessRateLowerBound_eq_mul_phiPower]
-
-/-- **Step 3 global lower-bound property $(i4)$**: for any reference iterate
-$(\mathbf{b}^{(j)}, \mathbf{p}^{(j)})$ and candidate $(\mathbf{b}, \mathbf{p})$, the surrogate
-objective $\Xi_{\mathrm{lb}}^{\mathbf{b}, \mathbf{p}}$ is a lower bound on the true objective
-$\Xi(\boldsymbol{\eta}, \mathbf{b}, \mathbf{p}, \mathbf{q})$. -/
-theorem xiBpLowerBound_le_xiObjective {N K F : ℕ} [NeZero K]
-    {δ_t B_2k β₀ H_u α σ_sq : ℝ} {P_kf : Fin K → ℝ} {req : Fin K → Fin F}
-    {n_1k n_2k : Fin K → ℕ} {w : Fin K → EuclideanPlane} {η : Fin F → ℝ}
-    {b_j p_j b p : Fin N → Fin K → ℝ} {q : Fin (N + 1) → EuclideanPlane}
-    (hδ : 0 ≤ δ_t) (hB : 0 ≤ B_2k) (hP : ∀ k : Fin K, 0 ≤ P_kf k)
-    (hη : IsRelaxedCachePlacement η) (hb : ∀ n : Fin N, ∀ k : Fin K, 0 ≤ b n k) :
-    xiBpLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η b_j p_j b p q ≤
-      xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η b p q := by
-  have hη' := isRelaxedCachePlacement_iff.mp hη
-  rw [xiBpLowerBound_def, xiObjective_def]
-  refine minUserThroughput_mono fun k ↦ ?_
-  exact zetaHatPower_le_userThroughput hδ (hP k) hB (hη' (req k)).1 (hη' (req k)).2
-    (n_1k k) (n_2k k) (fun n ↦ b_j n k)
-    (fun n ↦ phiPower (p_j n k) β₀ H_u α σ_sq (q n.succ) (w k))
-    (fun n ↦ hb n k) (fun _ ↦ le_rfl)
-
-/-- **Step 3 monotonicity chain**: combining tightness $(i2)$, surrogate improvement $(i3)$, and
-the global lower bound $(i4)$ proves
-$\Xi(\boldsymbol{\eta}^{(j+1)}, \mathbf{b}^{(j)}, \mathbf{p}^{(j)}, \mathbf{q}^{(j)}) \le
-\Xi(\boldsymbol{\eta}^{(j+1)}, \mathbf{b}^{(j+1)}, \mathbf{p}^{(j+1)}, \mathbf{q}^{(j)})$. -/
-theorem xiObjective_step3_le {N K F : ℕ} [NeZero K]
-    {δ_t B_2k β₀ H_u α σ_sq : ℝ} {P_kf : Fin K → ℝ} {req : Fin K → Fin F}
-    {n_1k n_2k : Fin K → ℕ} {w : Fin K → EuclideanPlane} {η_next : Fin F → ℝ}
-    {b_j p_j b_next p_next : Fin N → Fin K → ℝ} {q_j : Fin (N + 1) → EuclideanPlane}
-    (hδ : 0 ≤ δ_t) (hB : 0 ≤ B_2k) (hP : ∀ k : Fin K, 0 ≤ P_kf k)
-    (hη : IsRelaxedCachePlacement η_next)
-    (hb : ∀ n : Fin N, ∀ k : Fin K, 0 ≤ b_next n k)
-    (h_opt :
-      xiBpLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η_next b_j p_j b_j p_j q_j ≤
-        xiBpLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η_next
-          b_j p_j b_next p_next q_j) :
-    xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η_next b_j p_j q_j ≤
-      xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η_next b_next p_next q_j := by
-  calc
-    xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η_next b_j p_j q_j =
-        xiBpLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η_next
-          b_j p_j b_j p_j q_j :=
-      (xiBpLowerBound_self δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η_next b_j p_j q_j).symm
-    _ ≤ xiBpLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η_next
-          b_j p_j b_next p_next q_j := h_opt
-    _ ≤ xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η_next b_next p_next q_j :=
-      xiBpLowerBound_le_xiObjective hδ hB hP hη hb
-
-/-- Surrogate objective functional $\Xi_{\mathrm{lb}}^{\mathbf{q}}(\boldsymbol{\eta}, \mathbf{b},
-\mathbf{p}, \mathbf{q}) = \min_{k \in \mathcal{K}} \hat{\zeta}_{\mathbf{q}}^n$ of the convexified
-UAV trajectory subproblem $\mathcal{P}_{1.2}^{\mathbf{q}}$ expanded around reference trajectory
-$\mathbf{q}^{(j)}$ with tight distance-power slack
-$\nu_{2k}^n = (H_u^2 + \|\mathbf{q}_n - \mathbf{w}_k\|^2)^{\alpha / 2}$. -/
-noncomputable def xiTrajLowerBound {N K F : ℕ} [NeZero K] (δ_t B_2k β₀ H_u α σ_sq : ℝ)
-    (P_kf : Fin K → ℝ) (req : Fin K → Fin F) (n_1k n_2k : Fin K → ℕ)
-    (w : Fin K → EuclideanPlane) (η : Fin F → ℝ) (b p : Fin N → Fin K → ℝ)
-    (q_j q : Fin (N + 1) → EuclideanPlane) : ℝ :=
-  minUserThroughput (fun k ↦
-    zetaHatTraj δ_t (P_kf k) B_2k (η (req k)) (n_1k k) (n_2k k)
-      (fun n ↦ b n k)
-      (fun n ↦ psiParam (p n k) β₀ σ_sq)
-      (fun n ↦ (uavGuSqDist H_u (q_j n.succ) (w k)) ^ (α / 2))
-      (fun n ↦ (uavGuSqDist H_u (q n.succ) (w k)) ^ (α / 2)))
-
-/-- Unfolding lemma for `xiTrajLowerBound`. -/
-theorem xiTrajLowerBound_def {N K F : ℕ} [NeZero K] (δ_t B_2k β₀ H_u α σ_sq : ℝ)
-    (P_kf : Fin K → ℝ) (req : Fin K → Fin F) (n_1k n_2k : Fin K → ℕ)
-    (w : Fin K → EuclideanPlane) (η : Fin F → ℝ) (b p : Fin N → Fin K → ℝ)
-    (q_j q : Fin (N + 1) → EuclideanPlane) :
-    xiTrajLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η b p q_j q =
-      minUserThroughput (fun k ↦
-        zetaHatTraj δ_t (P_kf k) B_2k (η (req k)) (n_1k k) (n_2k k)
-          (fun n ↦ b n k)
-          (fun n ↦ psiParam (p n k) β₀ σ_sq)
-          (fun n ↦ (uavGuSqDist H_u (q_j n.succ) (w k)) ^ (α / 2))
-          (fun n ↦ (uavGuSqDist H_u (q n.succ) (w k)) ^ (α / 2))) := by
-  rfl
-
-/-- **Step 4 tightness $(i5)$**: evaluating the trajectory surrogate objective
-$\Xi_{\mathrm{lb}}^{\mathbf{q}}$ at the expansion trajectory $\mathbf{q} = \mathbf{q}^{(j)}$
-recovers the exact objective $\Xi(\boldsymbol{\eta}, \mathbf{b}, \mathbf{p}, \mathbf{q}^{(j)})$. -/
-@[simp]
-theorem xiTrajLowerBound_self {N K F : ℕ} [NeZero K] (δ_t B_2k β₀ H_u α σ_sq : ℝ)
-    (P_kf : Fin K → ℝ) (req : Fin K → Fin F) (n_1k n_2k : Fin K → ℕ)
-    (w : Fin K → EuclideanPlane) (η : Fin F → ℝ) (b p : Fin N → Fin K → ℝ)
-    (q_j : Fin (N + 1) → EuclideanPlane) :
-    xiTrajLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η b p q_j q_j =
-      xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η b p q_j := by
-  rw [xiTrajLowerBound_def, xiObjective_def]
-  congr 1
-  ext k
-  have hbar :
-      zetaBarTraj δ_t (P_kf k) B_2k (η (req k)) (n_1k k) (n_2k k)
-          (fun n ↦ b n k) (fun n ↦ psiParam (p n k) β₀ σ_sq)
-          (fun n ↦ (uavGuSqDist H_u (q_j n.succ) (w k)) ^ (α / 2)) =
-        zetaBarPower δ_t (P_kf k) B_2k (η (req k)) (n_1k k) (n_2k k)
-          (fun n ↦ b n k)
-          (fun n ↦ phiTraj (psiParam (p n k) β₀ σ_sq) H_u α (q_j n.succ) (w k)) := by
-    rw [zetaBarTraj_def, zetaBarPower_def]
-    simp only [phiBarTraj_rpow_uavGuSqDist]
-  rw [zetaHatTraj_self, hbar, zetaBarPower_eq_userThroughput]
-  congr 1
-  ext n
-  rw [accessRateLowerBound_eq_mul_phiTraj]
-
-private theorem rpow_alpha_div_two_rpow_two_div_alpha {d α : ℝ} (hd : 0 ≤ d) (hα : α ≠ 0) :
-    (d ^ (α / 2)) ^ (2 / α) = d := by
-  have hmul : (α / 2) * (2 / α) = 1 := by field_simp
-  rw [← Real.rpow_mul hd, hmul, Real.rpow_one]
-
-/-- **Step 4 global lower-bound property $(i7)$**: for any reference trajectory $\mathbf{q}^{(j)}$
-and candidate trajectory $\mathbf{q}$, the surrogate objective $\Xi_{\mathrm{lb}}^{\mathbf{q}}$ is
-a lower bound on the true objective $\Xi(\boldsymbol{\eta}, \mathbf{b}, \mathbf{p}, \mathbf{q})$. -/
-theorem xiTrajLowerBound_le_xiObjective {N K F : ℕ} [NeZero K]
-    {δ_t B_2k β₀ H_u α σ_sq : ℝ} {P_kf : Fin K → ℝ} {req : Fin K → Fin F}
-    {n_1k n_2k : Fin K → ℕ} {w : Fin K → EuclideanPlane} {η : Fin F → ℝ}
-    {b p : Fin N → Fin K → ℝ} {q_j q : Fin (N + 1) → EuclideanPlane}
-    (hδ : 0 ≤ δ_t) (hB : 0 ≤ B_2k) (hβ : 0 ≤ β₀) (hH : 0 < H_u) (hα : 0 < α) (hσ : 0 < σ_sq)
-    (hP : ∀ k : Fin K, 0 ≤ P_kf k) (hη : IsRelaxedCachePlacement η)
-    (hb : ∀ n : Fin N, ∀ k : Fin K, 0 ≤ b n k) (hp : ∀ n : Fin N, ∀ k : Fin K, 0 ≤ p n k) :
-    xiTrajLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η b p q_j q ≤
-      xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η b p q := by
-  have hη' := isRelaxedCachePlacement_iff.mp hη
-  rw [xiTrajLowerBound_def, xiObjective_def]
-  refine minUserThroughput_mono fun k ↦ ?_
-  refine zetaHatTraj_le_userThroughput hδ (hP k) hB (hη' (req k)).1 (hη' (req k)).2 hβ hH hα hσ
-    (n_1k k) (n_2k k) (fun n ↦ hb n k) (fun n ↦ hp n k)
-    (fun n ↦ Real.rpow_pos_of_pos (uavGuSqDist_pos hH.ne' (q_j n.succ) (w k)) (α / 2))
-    (fun n ↦ Real.rpow_pos_of_pos (uavGuSqDist_pos hH.ne' (q n.succ) (w k)) (α / 2))
-    fun n ↦ ?_
-  rw [rpow_alpha_div_two_rpow_two_div_alpha (uavGuSqDist_nonneg H_u (q n.succ) (w k)) hα.ne']
-
-/-- **Step 4 monotonicity chain**: combining tightness $(i5)$, surrogate improvement $(i6)$, and
-the global lower bound $(i7)$ proves
-$\Xi(\boldsymbol{\eta}^{(j+1)}, \mathbf{b}^{(j+1)}, \mathbf{p}^{(j+1)}, \mathbf{q}^{(j)}) \le
-\Xi(\boldsymbol{\eta}^{(j+1)}, \mathbf{b}^{(j+1)}, \mathbf{p}^{(j+1)}, \mathbf{q}^{(j+1)})$. -/
-theorem xiObjective_step4_le {N K F : ℕ} [NeZero K]
-    {δ_t B_2k β₀ H_u α σ_sq : ℝ} {P_kf : Fin K → ℝ} {req : Fin K → Fin F}
-    {n_1k n_2k : Fin K → ℕ} {w : Fin K → EuclideanPlane} {η_next : Fin F → ℝ}
-    {b_next p_next : Fin N → Fin K → ℝ} {q_j q_next : Fin (N + 1) → EuclideanPlane}
-    (hδ : 0 ≤ δ_t) (hB : 0 ≤ B_2k) (hβ : 0 ≤ β₀) (hH : 0 < H_u) (hα : 0 < α) (hσ : 0 < σ_sq)
-    (hP : ∀ k : Fin K, 0 ≤ P_kf k) (hη : IsRelaxedCachePlacement η_next)
-    (hb : ∀ n : Fin N, ∀ k : Fin K, 0 ≤ b_next n k)
-    (hp : ∀ n : Fin N, ∀ k : Fin K, 0 ≤ p_next n k)
-    (h_opt :
-      xiTrajLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η_next
-          b_next p_next q_j q_j ≤
-        xiTrajLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η_next
-          b_next p_next q_j q_next) :
-    xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η_next b_next p_next q_j ≤
-      xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η_next b_next p_next q_next := by
-  calc
-    xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η_next b_next p_next q_j =
-        xiTrajLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η_next
-          b_next p_next q_j q_j :=
-      (xiTrajLowerBound_self δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η_next
-        b_next p_next q_j).symm
-    _ ≤ xiTrajLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η_next
-          b_next p_next q_j q_next := h_opt
-    _ ≤ xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w η_next b_next p_next q_next :=
-      xiTrajLowerBound_le_xiObjective hδ hB hβ hH hα hσ hP hη hb hp
-
 /-- Predicate characterizing one complete alternating iteration $v^{(j)} \to v^{(j+1)}$ of
 **Algorithm 1**:
 1. Step 2 updates $\boldsymbol{\eta}^{(j)} \to \boldsymbol{\eta}^{(j+1)}$ by solving
    $\mathcal{P}_1^{\boldsymbol{\eta}}$ at fixed $(\mathbf{b}^{(j)}, \mathbf{p}^{(j)},
    \mathbf{q}^{(j)})$, yielding $(i)$;
 2. Step 3 updates $(\mathbf{b}^{(j)}, \mathbf{p}^{(j)}) \to (\mathbf{b}^{(j+1)},
-   \mathbf{p}^{(j+1)})$ by solving $\mathcal{P}_{1.1}^{\mathbf{b}, \mathbf{p}}$ at fixed
-   $(\boldsymbol{\eta}^{(j+1)}, \mathbf{q}^{(j)})$, yielding $(i3)$;
-3. Step 4 updates $\mathbf{q}^{(j)} \to \mathbf{q}^{(j+1)}$ by solving
-   $\mathcal{P}_{1.2}^{\mathbf{q}}$ at fixed $(\boldsymbol{\eta}^{(j+1)}, \mathbf{b}^{(j+1)},
-   \mathbf{p}^{(j+1)})$, yielding $(i6)$. -/
+   \mathbf{p}^{(j+1)})$ via $\mathcal{P}_{1.1}^{\mathbf{b}, \mathbf{p}}$ at fixed
+   $(\boldsymbol{\eta}^{(j+1)}, \mathbf{q}^{(j)})$ with some feasible slack
+   $\bar{\boldsymbol{\Phi}}^{(j+1)} \le \Phi_{\mathbf{p}}(\mathbf{p}^{(j+1)}, \mathbf{q}^{(j)})$,
+   yielding $(i3)$;
+3. Step 4 updates $\mathbf{q}^{(j)} \to \mathbf{q}^{(j+1)}$ via $\mathcal{P}_{1.2}^{\mathbf{q}}$
+   at fixed $(\boldsymbol{\eta}^{(j+1)}, \mathbf{b}^{(j+1)}, \mathbf{p}^{(j+1)})$ with some
+   positive feasible slack $\boldsymbol{\nu}^{(j+1)}$ satisfying
+   $H_u^2 + \|\mathbf{q}_n^{(j+1)} - \mathbf{w}_k\|^2 \le (\nu_{2k}^{n, j+1})^{2/\alpha}$,
+   yielding $(i6)$. -/
 def IsAlg1Step {N K F : ℕ} [NeZero K] (δ_t B_2k β₀ H_u α σ_sq : ℝ)
     (P_kf : Fin K → ℝ) (req : Fin K → Fin F) (n_1k n_2k : Fin K → ℕ)
     (w : Fin K → EuclideanPlane) (v_j v_next : P1DecisionVars N K F) : Prop :=
@@ -433,14 +131,24 @@ def IsAlg1Step {N K F : ℕ} [NeZero K] (δ_t B_2k β₀ H_u α σ_sq : ℝ)
   (∀ n : Fin N, ∀ k : Fin K, 0 ≤ v_next.p n k) ∧
   xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_j.η v_j.b v_j.p v_j.q ≤
     xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_next.η v_j.b v_j.p v_j.q ∧
-  xiBpLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_next.η
-      v_j.b v_j.p v_j.b v_j.p v_j.q ≤
-    xiBpLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_next.η
-      v_j.b v_j.p v_next.b v_next.p v_j.q ∧
-  xiTrajLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_next.η
-      v_next.b v_next.p v_j.q v_j.q ≤
-    xiTrajLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_next.η
-      v_next.b v_next.p v_j.q v_next.q
+  (∃ φ_next : Fin N → Fin K → ℝ,
+    (∀ n : Fin N, ∀ k : Fin K,
+      φ_next n k ≤ phiPower (v_next.p n k) β₀ H_u α σ_sq (v_j.q n.succ) (w k)) ∧
+    xiBpSlackLowerBound δ_t B_2k P_kf req n_1k n_2k v_next.η v_j.b
+        (fun n k ↦ phiPower (v_j.p n k) β₀ H_u α σ_sq (v_j.q n.succ) (w k)) v_j.b
+        (fun n k ↦ phiPower (v_j.p n k) β₀ H_u α σ_sq (v_j.q n.succ) (w k)) ≤
+      xiBpSlackLowerBound δ_t B_2k P_kf req n_1k n_2k v_next.η v_j.b
+        (fun n k ↦ phiPower (v_j.p n k) β₀ H_u α σ_sq (v_j.q n.succ) (w k)) v_next.b
+        φ_next) ∧
+  (∃ ν_next : Fin N → Fin K → ℝ,
+    (∀ n : Fin N, ∀ k : Fin K, 0 < ν_next n k) ∧
+    (∀ n : Fin N, ∀ k : Fin K,
+      uavGuSqDist H_u (v_next.q n.succ) (w k) ≤ (ν_next n k) ^ (2 / α)) ∧
+    xiTrajSlackLowerBound δ_t B_2k β₀ σ_sq P_kf req n_1k n_2k v_next.η v_next.b v_next.p
+        (fun n k ↦ (uavGuSqDist H_u (v_j.q n.succ) (w k)) ^ (α / 2))
+        (fun n k ↦ (uavGuSqDist H_u (v_j.q n.succ) (w k)) ^ (α / 2)) ≤
+      xiTrajSlackLowerBound δ_t B_2k β₀ σ_sq P_kf req n_1k n_2k v_next.η v_next.b v_next.p
+        (fun n k ↦ (uavGuSqDist H_u (v_j.q n.succ) (w k)) ^ (α / 2)) ν_next)
 
 /-- Unfolding equivalence for `IsAlg1Step`. -/
 theorem isAlg1Step_iff {N K F : ℕ} [NeZero K] {δ_t B_2k β₀ H_u α σ_sq : ℝ}
@@ -452,26 +160,67 @@ theorem isAlg1Step_iff {N K F : ℕ} [NeZero K] {δ_t B_2k β₀ H_u α σ_sq : 
       (∀ n : Fin N, ∀ k : Fin K, 0 ≤ v_next.p n k) ∧
       xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_j.η v_j.b v_j.p v_j.q ≤
         xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_next.η v_j.b v_j.p v_j.q ∧
-      xiBpLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_next.η
-          v_j.b v_j.p v_j.b v_j.p v_j.q ≤
-        xiBpLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_next.η
-          v_j.b v_j.p v_next.b v_next.p v_j.q ∧
-      xiTrajLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_next.η
-          v_next.b v_next.p v_j.q v_j.q ≤
-        xiTrajLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_next.η
-          v_next.b v_next.p v_j.q v_next.q :=
+      (∃ φ_next : Fin N → Fin K → ℝ,
+        (∀ n : Fin N, ∀ k : Fin K,
+          φ_next n k ≤ phiPower (v_next.p n k) β₀ H_u α σ_sq (v_j.q n.succ) (w k)) ∧
+        xiBpSlackLowerBound δ_t B_2k P_kf req n_1k n_2k v_next.η v_j.b
+            (fun n k ↦ phiPower (v_j.p n k) β₀ H_u α σ_sq (v_j.q n.succ) (w k)) v_j.b
+            (fun n k ↦ phiPower (v_j.p n k) β₀ H_u α σ_sq (v_j.q n.succ) (w k)) ≤
+          xiBpSlackLowerBound δ_t B_2k P_kf req n_1k n_2k v_next.η v_j.b
+            (fun n k ↦ phiPower (v_j.p n k) β₀ H_u α σ_sq (v_j.q n.succ) (w k)) v_next.b
+            φ_next) ∧
+      (∃ ν_next : Fin N → Fin K → ℝ,
+        (∀ n : Fin N, ∀ k : Fin K, 0 < ν_next n k) ∧
+        (∀ n : Fin N, ∀ k : Fin K,
+          uavGuSqDist H_u (v_next.q n.succ) (w k) ≤ (ν_next n k) ^ (2 / α)) ∧
+        xiTrajSlackLowerBound δ_t B_2k β₀ σ_sq P_kf req n_1k n_2k v_next.η v_next.b v_next.p
+            (fun n k ↦ (uavGuSqDist H_u (v_j.q n.succ) (w k)) ^ (α / 2))
+            (fun n k ↦ (uavGuSqDist H_u (v_j.q n.succ) (w k)) ^ (α / 2)) ≤
+          xiTrajSlackLowerBound δ_t B_2k β₀ σ_sq P_kf req n_1k n_2k v_next.η v_next.b v_next.p
+            (fun n k ↦ (uavGuSqDist H_u (v_j.q n.succ) (w k)) ^ (α / 2)) ν_next) :=
   Iff.rfl
 
+/-- Tight-slack Step 3 and Step 4 surrogate improvement implies the general-slack `IsAlg1Step`
+predicate whenever $H_u > 0$ and $\alpha > 0$. -/
+theorem IsAlg1Step.of_tight {N K F : ℕ} [NeZero K] {δ_t B_2k β₀ H_u α σ_sq : ℝ}
+    {P_kf : Fin K → ℝ} {req : Fin K → Fin F} {n_1k n_2k : Fin K → ℕ}
+    {w : Fin K → EuclideanPlane} {v_j v_next : P1DecisionVars N K F}
+    (hH : 0 < H_u) (hα : 0 < α)
+    (hη : IsRelaxedCachePlacement v_next.η)
+    (hb : ∀ n : Fin N, ∀ k : Fin K, 0 ≤ v_next.b n k)
+    (hp : ∀ n : Fin N, ∀ k : Fin K, 0 ≤ v_next.p n k)
+    (h2 : xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_j.η v_j.b v_j.p v_j.q ≤
+      xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_next.η v_j.b v_j.p v_j.q)
+    (h3 : xiBpLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_next.η
+        v_j.b v_j.p v_j.b v_j.p v_j.q ≤
+      xiBpLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_next.η
+        v_j.b v_j.p v_next.b v_next.p v_j.q)
+    (h4 : xiTrajLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_next.η
+        v_next.b v_next.p v_j.q v_j.q ≤
+      xiTrajLowerBound δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_next.η
+        v_next.b v_next.p v_j.q v_next.q) :
+    IsAlg1Step δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_j v_next := by
+  refine ⟨hη, hb, hp, h2, ⟨fun n k ↦ phiPower (v_next.p n k) β₀ H_u α σ_sq (v_j.q n.succ) (w k),
+    fun _ _ ↦ le_rfl, ?_⟩, ?_⟩
+  · simpa only [← xiBpLowerBound_eq_xiBpSlackLowerBound] using h3
+  · refine ⟨fun n k ↦ (uavGuSqDist H_u (v_next.q n.succ) (w k)) ^ (α / 2), ?_, ?_, ?_⟩
+    · exact fun n k ↦
+        Real.rpow_pos_of_pos (uavGuSqDist_pos hH.ne' (v_next.q n.succ) (w k)) (α / 2)
+    · intro n k
+      have hmul : (α / 2) * (2 / α) = 1 := by field_simp [hα.ne']
+      rw [← Real.rpow_mul (uavGuSqDist_nonneg H_u (v_next.q n.succ) (w k)), hmul, Real.rpow_one]
+    · simpa only [← xiTrajLowerBound_eq_xiTrajSlackLowerBound] using h4
+
 /-- Any stationary iterate $v^{(j+1)} = v^{(j)}$ with relaxed cache placement and nonnegative
-bandwidth and power allocations trivially satisfies `IsAlg1Step`. -/
+bandwidth and power allocations trivially satisfies `IsAlg1Step` for $H_u > 0$ and $\alpha > 0$. -/
 theorem isAlg1Step_refl {N K F : ℕ} [NeZero K] (δ_t B_2k β₀ H_u α σ_sq : ℝ)
     (P_kf : Fin K → ℝ) (req : Fin K → Fin F) (n_1k n_2k : Fin K → ℕ)
     (w : Fin K → EuclideanPlane) {v : P1DecisionVars N K F}
-    (hη : IsRelaxedCachePlacement v.η)
+    (hH : 0 < H_u) (hα : 0 < α) (hη : IsRelaxedCachePlacement v.η)
     (hb : ∀ n : Fin N, ∀ k : Fin K, 0 ≤ v.b n k)
     (hp : ∀ n : Fin N, ∀ k : Fin K, 0 ≤ v.p n k) :
     IsAlg1Step δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v v :=
-  ⟨hη, hb, hp, le_rfl, le_rfl, le_rfl⟩
+  IsAlg1Step.of_tight hH hα hη hb hp le_rfl le_rfl le_rfl
 
 /-- **Monotonicity of Algorithm 1**: each full alternating iteration $v^{(j)} \to v^{(j+1)}$ of
 Algorithm 1 is non-decreasing in the true problem $\mathcal{P}_1$ objective:
@@ -487,16 +236,78 @@ theorem xiObjective_le_of_isAlg1Step {N K F : ℕ} [NeZero K]
     xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_j.η v_j.b v_j.p v_j.q ≤
       xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w
         v_next.η v_next.b v_next.p v_next.q := by
-  rcases hstep with ⟨hη, hb, hp, h2, h3, h4⟩
+  rcases hstep with ⟨hη, hb, hp, h2, ⟨φ_next, hφ, h3⟩, ⟨ν_next, hν, hslack, h4⟩⟩
   calc
     xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_j.η v_j.b v_j.p v_j.q ≤
         xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w v_next.η v_j.b v_j.p v_j.q := h2
     _ ≤ xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w
           v_next.η v_next.b v_next.p v_j.q :=
-      xiObjective_step3_le hδ hB hP hη hb h3
+      xiObjective_step3_slack_le hδ hB hP hη hb hφ h3
     _ ≤ xiObjective δ_t B_2k β₀ H_u α σ_sq P_kf req n_1k n_2k w
           v_next.η v_next.b v_next.p v_next.q :=
-      xiObjective_step4_le hδ hB hβ hH hα hσ hP hη hb hp h4
+      xiObjective_step4_slack_le hδ hB hβ hH hα hσ hP hη hb hp hν hslack h4
+
+/-- Explicit witness demonstrating that the general-slack `IsAlg1Step` predicate strictly
+generalizes the tight-slack specialization: when $b_{2k}^{n,j} = b_{2k}^{n,j+1} = 0$,
+$p_{2k}^{n,j} = 0$, and $p_{2k}^{n,j+1} = 1$, the optimal Step 3 slack in
+$\mathcal{P}_{1.1}^{\mathbf{b}, \mathbf{p}}$ is non-tight ($\bar{\Phi} = 0 < \Phi(1)$), so
+`IsAlg1Step` holds while the tight-slack surrogate `xiBpLowerBound` strictly decreases. -/
+theorem exists_isAlg1Step_nontight_bp_slack :
+    ∃ v_j v_next : P1DecisionVars 1 1 1,
+      IsAlg1Step 1 1 1 1 2 1 (fun _ ↦ 1) (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0)
+        v_j v_next ∧
+      xiBpLowerBound 1 1 1 1 2 1 (fun _ ↦ 1) (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0)
+          v_next.η v_j.b v_j.p v_next.b v_next.p v_j.q <
+        xiBpLowerBound 1 1 1 1 2 1 (fun _ ↦ 1) (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0)
+          v_next.η v_j.b v_j.p v_j.b v_j.p v_j.q := by
+  let v_j : P1DecisionVars 1 1 1 := ⟨fun _ ↦ 0, fun _ _ ↦ 0, fun _ _ ↦ 0, fun _ ↦ 1⟩
+  let v_next : P1DecisionVars 1 1 1 := ⟨fun _ ↦ 0, fun _ _ ↦ 0, fun _ _ ↦ 1, fun _ ↦ 1⟩
+  have hphi0 : ∀ n : Fin 1, ∀ k : Fin 1,
+      phiPower (v_j.p n k) 1 1 2 1 (v_j.q n.succ) 0 = 0 := by
+    intro n k
+    rw [phiPower_def]
+    have hp : v_j.p n k = 0 := rfl
+    simp [hp]
+  have hphi1_pos : 0 < phiPower (v_next.p 0 0) 1 1 2 1 (v_j.q (0 : Fin 1).succ) 0 := by
+    rw [phiPower_def]
+    have hnum : 0 < Real.exp (-Real.eulerMascheroniConstant) * v_next.p 0 0 * 1 := by
+      have hp : v_next.p 0 0 = 1 := rfl
+      rw [hp]
+      positivity
+    have hden : 0 < (uavGuSqDist 1 (v_j.q (0 : Fin 1).succ) 0) ^ (2 / 2 : ℝ) * 1 :=
+      mul_pos (Real.rpow_pos_of_pos (uavGuSqDist_pos one_ne_zero _ _) _) one_pos
+    exact Real.logb_pos one_lt_two (by linarith [div_pos hnum hden])
+  have hphi0_fun :
+      (fun n k ↦ phiPower (v_j.p n k) 1 1 2 1 (v_j.q n.succ) 0) = (fun _ _ ↦ 0) :=
+    funext fun n ↦ funext fun k ↦ hphi0 n k
+  have hq_eq : v_next.q = v_j.q := rfl
+  have hb_eq : v_next.b = v_j.b := rfl
+  refine ⟨v_j, v_next, ?_, ?_⟩
+  · refine ⟨isRelaxedCachePlacement_iff.mpr fun _ ↦ ⟨zero_le_one, le_rfl⟩,
+      fun _ _ ↦ le_rfl, fun _ _ ↦ zero_le_one, le_rfl,
+      ⟨fun _ _ ↦ 0, fun n k ↦ ?_, ?_⟩,
+      ⟨fun n k ↦ (uavGuSqDist 1 (v_next.q n.succ) 0) ^ (2 / 2 : ℝ),
+        fun n k ↦ Real.rpow_pos_of_pos (uavGuSqDist_pos one_ne_zero _ _) _,
+        fun n k ↦ ?_, ?_⟩⟩
+    · fin_cases n; fin_cases k; exact hphi1_pos.le
+    · rw [hphi0_fun, hb_eq]
+    · have hmul : ((2 : ℝ) / 2) * (2 / 2) = 1 := by norm_num
+      rw [← Real.rpow_mul (uavGuSqDist_nonneg 1 (v_next.q n.succ) 0), hmul, Real.rpow_one]
+    · rw [hq_eq]
+  · have huniv : (Finset.univ : Finset (Fin 1)) = {0} := rfl
+    rw [xiBpLowerBound_def, xiBpLowerBound_def, minUserThroughput_def, minUserThroughput_def]
+    simp only [huniv, Finset.inf'_singleton]
+    rw [zetaHatPower_def, zetaHatPower_def, slotWindowSum_zero, slotWindowSum_zero]
+    simp only [huniv, Finset.sum_singleton]
+    have hη : v_next.η 0 = 1 := rfl
+    have hb0 : v_j.b 0 0 = 0 := rfl
+    rw [hη]
+    simp only [sub_self, zero_mul, add_zero, one_mul]
+    rw [thetaBilinearSurrogate_def, thetaBilinearSurrogate_def, hphi0 0 0, hb0]
+    have hsq : 0 < (phiPower (v_next.p 0 0) 1 1 2 1 (v_j.q (0 : Fin 1).succ) 0) ^ 2 := by
+      positivity
+    ring_nf
+    linarith
 
 /-- Any sequence of iterates `seq : ℕ → P1DecisionVars N K F` generated by Algorithm 1 produces a
 monotone non-decreasing sequence of $\mathcal{P}_1$ objective values. -/
@@ -1392,7 +1203,7 @@ theorem alg1_section4Vars_converges :
         (fun _ : Fin 2 ↦ zipfProb 3 (4 / 5) 0) (fun _ : Fin 2 ↦ (0 : Fin 3))
         (fun _ : Fin 2 ↦ 0) (fun _ : Fin 2 ↦ 0) section4UserPos
         section4Vars section4Vars := fun _ ↦
-    isAlg1Step_refl _ _ _ _ _ _ _ _ _ _ _ hη hb0 hp0
+    isAlg1Step_refl _ _ _ _ _ _ _ _ _ _ _ (by norm_num) (by norm_num) hη hb0 hp0
   rcases alg1_xiObjective_converges (seq := fun _ ↦ section4Vars)
       (by norm_num) (by norm_num) (by norm_num) (by positivity) (by norm_num)
       (by norm_num) (by positivity) (fun _ ↦ zipfProb_nonneg (4 / 5) (0 : Fin 3))

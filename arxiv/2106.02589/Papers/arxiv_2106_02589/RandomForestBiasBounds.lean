@@ -23,7 +23,7 @@ contiguous-span merged centered random forests, together with asymptotic error-v
 feeding `rfNonemptySquaredBias_le_of_cell_bounds` and `rfSquaredBias_le_of_cell_bounds`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -31,6 +31,8 @@ open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped BigOperators ENNReal NNReal unitInterval
 
 namespace Papers.arxiv_2106_02589
+
+open scoped Papers.arxiv_2106_02589
 
 /-! ### Section 1: Cell Geometry, Measure Identities, and Cluster Cell-Bound Builders -/
 

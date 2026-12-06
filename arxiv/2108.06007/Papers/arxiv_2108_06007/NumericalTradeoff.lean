@@ -17,9 +17,8 @@ import Mathlib.Data.Rat.Cast.Order
 /-!
 # Multi-Sensor Extension, Parametric Tradeoff Properties, and Fig. 5 Witnesses
 
-Formalization of Remark 1 (`AgeVSenergy.tex:184–185`) and Section VI (`\label{sec:simulation}`,
-`AgeVSenergy.tex:525–568`) of `AgeVSenergy.tex`
-(`arXiv:2108.06007v1`) under standard Lean axioms:
+Formalization of Remark 1 (`AgeVSenergy.tex:184–185`) and Section VI (`AgeVSenergy.tex:525–568`)
+of `AgeVSenergy.tex` (`arXiv:2108.06007v1`) under standard Lean axioms:
 
 - **Remark 1 (`AgeVSenergy.tex:184–185`)**:
   - Multi-sensor orthogonal frequency bands decoupling and additive two-thresholds optimality:
@@ -39,7 +38,7 @@ Formalization of Remark 1 (`AgeVSenergy.tex:184–185`) and Section VI (`\label{
 ## Source correspondence
 
 Anchored to `AgeVSenergy.tex` (`arXiv:2108.06007v1`, Section II.B
-Remark 1, lines 184–185, and Section VI `\label{sec:simulation}`, lines 525–568).
+Remark 1, lines 184–185, and Section VI, lines 525–568).
 
 ## Formalization Notes
 
@@ -142,6 +141,7 @@ theorem roundTimeAvgAoIR_eq_slotAvg_add_half {N : ℕ} (hN : 1 ≤ N) (aR : ℕ 
 
 /-- Rescaled MDP parameters obtained by dividing `ω` by round length `N ≥ 1` when redefining a
 slot as a scheduling round of length `N`. -/
+@[expose]
 noncomputable def roundRobinScaledParams (params : StatusUpdateParams) (N : ℕ) (hN : 1 ≤ N) :
     StatusUpdateParams where
   p := params.p
@@ -156,23 +156,19 @@ noncomputable def roundRobinScaledParams (params : StatusUpdateParams) (N : ℕ)
 
 @[simp]
 theorem roundRobinScaledParams_p (params : StatusUpdateParams) (N : ℕ) (hN : 1 ≤ N) :
-    (roundRobinScaledParams params N hN).p = params.p := by
-  unfold roundRobinScaledParams; rfl
+    (roundRobinScaledParams params N hN).p = params.p := rfl
 
 @[simp]
 theorem roundRobinScaledParams_eS (params : StatusUpdateParams) (N : ℕ) (hN : 1 ≤ N) :
-    (roundRobinScaledParams params N hN).eS = params.eS := by
-  unfold roundRobinScaledParams; rfl
+    (roundRobinScaledParams params N hN).eS = params.eS := rfl
 
 @[simp]
 theorem roundRobinScaledParams_eT (params : StatusUpdateParams) (N : ℕ) (hN : 1 ≤ N) :
-    (roundRobinScaledParams params N hN).eT = params.eT := by
-  unfold roundRobinScaledParams; rfl
+    (roundRobinScaledParams params N hN).eT = params.eT := rfl
 
 @[simp]
 theorem roundRobinScaledParams_ω (params : StatusUpdateParams) (N : ℕ) (hN : 1 ≤ N) :
-    (roundRobinScaledParams params N hN).ω = params.ω / (N : ℝ) := by
-  unfold roundRobinScaledParams; rfl
+    (roundRobinScaledParams params N hN).ω = params.ω / (N : ℝ) := rfl
 
 /-- Physical round-robin `K`-round weighted average cost equals `N` times the normalized MDP
 finite-horizon average cost with rescaled weight `ω / N`. -/
@@ -234,7 +230,7 @@ theorem roundRobin_redefinedSlot_optimal (params : StatusUpdateParams) {N : ℕ}
     rw [hg_eq] at hle
     have hmul := mul_le_mul_of_nonneg_left hle hNpos.le
     have hNω : (N : ℝ) * params'.ω = params.ω := by
-      dsimp [params']; rw [roundRobinScaledParams_ω, mul_div_cancel₀ _ hNpos.ne']
+      dsimp [params']; exact mul_div_cancel₀ _ hNpos.ne'
     rw [mul_add, ← mul_assoc, hNω, mul_add, ← mul_assoc, hNω] at hmul
     linarith
 
@@ -293,7 +289,7 @@ private lemma closedFormEnergy_pos (params : StatusUpdateParams) {θT θR : ℕ}
     linarith [params.heS]
   exact div_pos hnum hD
 
-/-- Optimal weighted cost is strictly increasing in the weighting factor `ω` (Fig. 6). -/
+/-- Optimal weighted cost is nondecreasing in the weighting factor `ω` (Fig. 6). -/
 theorem optWeightedCost_mono_ω (params : StatusUpdateParams) {ω₁ ω₂ : ℝ}
     (hω₁ : 0 < ω₁) (hω₂ : 0 < ω₂) (hω_le : ω₁ ≤ ω₂)
     {θT₁ θR₁ θT₂ θR₂ : ℕ} (hT₁ : 1 ≤ θT₁) (hTR₁ : θT₁ ≤ θR₁)

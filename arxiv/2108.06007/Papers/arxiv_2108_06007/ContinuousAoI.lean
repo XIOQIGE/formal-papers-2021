@@ -57,7 +57,7 @@ Anchored to `AgeVSenergy.tex` (`arXiv:2108.06007v1`, Section II, lines 124–192
   - Eqs. (3)–(4) (trapezoid decomposition of the continuous-time AoIR integral):
     `trapezoidArea_eq`, `trapezoidArea_eq_add_half`, `integral_slotLinearAge_eq_sum`,
     `timeAvgAoIR_eq_slotAvg_add_half`.
-  - Eqs. (5)–(6) (`\label{prob:weightMin}`, weighted energy-age objective and `+ 1 / 2` offset):
+  - Eqs. (5)–(6) (Problem (6), weighted energy-age objective and `+ 1 / 2` offset):
     `slotEnergy`, `weightedSlotAvg_eq_continuous_sub_half`.
   - Remark 2 (constrained energy-age optimality via weighted-sum minimization):
     `pareto_constrained_of_weighted_min` and `pareto_constrained_of_two_weighted_mins`.
@@ -67,7 +67,7 @@ Anchored to `AgeVSenergy.tex` (`arXiv:2108.06007v1`, Section II, lines 124–192
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2108_06007
 
@@ -77,6 +77,7 @@ open MeasureTheory
 
 /-- Instantaneous Age of Information (AoI) at time `t` when the latest observed packet was
 generated at time `genTime t`, given by `t - genTime t`. -/
+@[expose]
 def aoiAt (genTime : ℝ → ℝ) (t : ℝ) : ℝ := t - genTime t
 
 theorem aoiAt_def (genTime : ℝ → ℝ) (t : ℝ) : aoiAt genTime t = t - genTime t := rfl
@@ -92,6 +93,7 @@ theorem aoiAt_nonneg {genTime : ℝ → ℝ} {t : ℝ} (h : genTime t ≤ t) : 0
 
 /-- Instantaneous AoI observed at the transmitter side (AoIT) when the transmitter's latest packet
 at time `t` was generated at time `genTimeT t`. -/
+@[expose]
 def aoiT (genTimeT : ℝ → ℝ) (t : ℝ) : ℝ := aoiAt genTimeT t
 
 theorem aoiT_def (genTimeT : ℝ → ℝ) (t : ℝ) : aoiT genTimeT t = t - genTimeT t := rfl
@@ -101,6 +103,7 @@ theorem aoiT_apply (genTimeT : ℝ → ℝ) (t : ℝ) : aoiT genTimeT t = t - ge
 
 /-- Instantaneous AoI observed at the receiver side (AoIR) when the receiver's latest packet at
 time `t` was generated at time `genTimeR t`. -/
+@[expose]
 def aoiR (genTimeR : ℝ → ℝ) (t : ℝ) : ℝ := aoiAt genTimeR t
 
 theorem aoiR_def (genTimeR : ℝ → ℝ) (t : ℝ) : aoiR genTimeR t = t - genTimeR t := rfl
@@ -117,6 +120,7 @@ theorem aoiT_le_aoiR {genTimeT genTimeR : ℝ → ℝ} {t : ℝ} (h : genTimeR t
 
 /-- Effective packet generation time during slot `⌊t⌋` for a trajectory whose age at the start of
 slot `k` is `a k`. -/
+@[expose]
 noncomputable def slotGenTime (a : ℕ → ℝ) (t : ℝ) : ℝ :=
   (Nat.floor t : ℝ) - a (Nat.floor t)
 
@@ -129,6 +133,7 @@ theorem slotGenTime_apply (a : ℕ → ℝ) (t : ℝ) :
 
 /-- Continuous-time piecewise-linear AoI trajectory on `[0, ∞)` growing linearly with unit slope
 on each unit time slot `[k, k + 1)` from slot-start value `a k`. -/
+@[expose]
 noncomputable def slotLinearAge (a : ℕ → ℝ) (t : ℝ) : ℝ :=
   a (Nat.floor t) + (t - Nat.floor t)
 
@@ -181,6 +186,7 @@ theorem slotLinearAge_mono {aT aR : ℕ → ℝ} {t : ℝ} (h : aT (Nat.floor t)
 
 /-- Deterministic one-slot update of `(AoIT, AoIR)` from slot-start ages `(aT, aR)` given sensing
 indicator `sense`, transmission indicator `transmit`, and transmission outcome `success`. -/
+@[expose]
 def nextSlotAges (aT aR : ℕ) (sense transmit success : Bool) : ℕ × ℕ :=
   let aT' := if sense then 1 else aT + 1
   (aT', if transmit && success then aT' else aR + 1)
@@ -245,6 +251,7 @@ theorem nextSlotAges_snd_le {aT aR : ℕ} (haTR : aT ≤ aR) (sense transmit suc
 
 /-- Multi-slot deterministic `(AoIT, AoIR)` state at the beginning of slot `k` starting from
 `(aT₀, aR₀)` under slot-by-slot `(sense, transmit, success)` realizations `step`. -/
+@[expose]
 def slotAgesAt (aT₀ aR₀ : ℕ) (step : ℕ → Bool × Bool × Bool) : ℕ → ℕ × ℕ
   | 0 => (aT₀, aR₀)
   | k + 1 =>
@@ -376,6 +383,7 @@ theorem timeAvgAoIR_eq_slotAvg_add_half (aR : ℕ → ℝ) {K : ℕ} (hK : 1 ≤
   field_simp
 
 /-- Per-slot energy consumption for sensing cost `eS` and transmission cost `eT`. -/
+@[expose]
 def slotEnergy (eS eT : ℝ) (sense transmit : Bool) : ℝ :=
   (if sense then eS else 0) + (if transmit then eT else 0)
 

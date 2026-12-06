@@ -86,7 +86,8 @@ variable {n : ℕ}
 /-- **Mean-variance risk measure (`sect:mean:var`, `arxiv.tex:2373`)**: for risk-aversion
 coefficient `β`, distribution `Q`, and loss function `ℓ`, evaluates
 `E_Q[ℓ(ξ)] + β * Var_Q(ℓ(ξ))`. -/
-@[expose] def meanVarianceRisk (β : ℝ) (Q : Measure (EuclideanSpace ℝ (Fin n)))
+@[expose]
+def meanVarianceRisk (β : ℝ) (Q : Measure (EuclideanSpace ℝ (Fin n)))
     (ℓ : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ :=
   ∫ x, ℓ x ∂Q + β * ProbabilityTheory.variance ℓ Q
 
@@ -567,7 +568,8 @@ variable {n : ℕ}
 
 /-- Feasible objective values of the second-order cone program `eq:MV:refor` in Theorem 12
 (`theorem:meanvar`, `arxiv.tex:2382–2389`). -/
-@[expose] def meanVarianceGelbrichSOCPSet (ρ β : ℝ) (μHat : EuclideanSpace ℝ (Fin n))
+@[expose]
+def meanVarianceGelbrichSOCPSet (ρ β : ℝ) (μHat : EuclideanSpace ℝ (Fin n))
     (SHat : Matrix (Fin n) (Fin n) ℝ) (w : EuclideanSpace ℝ (Fin n)) : Set ℝ :=
   {val : ℝ | ∃ γ y z : ℝ,
     0 ≤ γ ∧ 0 ≤ y ∧ 0 ≤ z ∧ β * y ≤ 1 ∧

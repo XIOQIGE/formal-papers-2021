@@ -117,7 +117,7 @@ theorem hasDerivAt_simpRespWeight_line (F : FilterKernel d) (p : ℝ) (φ dφ : 
   rw [simpRespWeightDeriv_def, zero_smul, add_zero]
   ring
 
-private lemma simpRespWeight_mvt_bound_Icc {p : ℝ} (hp : 1 < p) {M : ℝ}
+private lemma simpRespWeight_mvt_bound_Icc {p : ℝ} (hp : 1 ≤ p) {M : ℝ}
     {r₀ d_val t η : ℝ} (hr₀ : r₀ ∈ Icc 0 M) (hrt : r₀ + t * d_val ∈ Icc 0 M)
     (hη : ∀ r ∈ Icc 0 M, |r - r₀| ≤ |t| * |d_val| →
       |p * r ^ (p - 1) - p * r₀ ^ (p - 1)| ≤ η) :
@@ -130,7 +130,7 @@ private lemma simpRespWeight_mvt_bound_Icc {p : ℝ} (hp : 1 < p) {M : ℝ}
     have hlin : HasDerivAt (fun s : ℝ ↦ s * (p * r₀ ^ (p - 1) * d_val))
         (p * r₀ ^ (p - 1) * d_val) τ := by
       simpa using (hasDerivAt_id τ).mul_const (p * r₀ ^ (p - 1) * d_val)
-    convert (haff.rpow_const (Or.inr hp.le)).sub hlin using 1; ring
+    convert (haff.rpow_const (Or.inr hp)).sub hlin using 1; ring
   have hbound : ∀ τ ∈ segment ℝ 0 t,
       ‖(p * (r₀ + τ * d_val) ^ (p - 1) - p * r₀ ^ (p - 1)) * d_val‖ ≤ η * |d_val| := by
     intro τ hτ
@@ -152,9 +152,9 @@ private lemma simpRespWeight_mvt_bound_Icc {p : ℝ} (hp : 1 < p) {M : ℝ}
   simp only [g, zero_mul, add_zero, sub_zero, Real.norm_eq_abs] at hmvt
   simpa only [sub_right_comm, mul_assoc] using hmvt
 
-/-- Pointwise differentiability along `s` of `t ↦ (F * (φ + t dφ))(x)^p` at `t = 0` for `1 < p`
+/-- Pointwise differentiability along `s` of `t ↦ (F * (φ + t dφ))(x)^p` at `t = 0` for `1 ≤ p`
 when `(F * φ)(x) ≥ 0` and `(F * (φ + t dφ))(x) ≥ 0` on `s`. -/
-theorem hasDerivWithinAt_simpRespWeight_line (F : FilterKernel d) {p : ℝ} (hp : 1 < p)
+theorem hasDerivWithinAt_simpRespWeight_line (F : FilterKernel d) {p : ℝ} (hp : 1 ≤ p)
     (φ dφ : DensityField D) {x : EuclideanSpace ℝ (Fin d)} {s : Set ℝ}
     (hx : 0 ≤ filterConv D F φ x)
     (hxs : ∀ t ∈ s, 0 ≤ filterConv D F (φ + t • dφ) x) :
@@ -166,7 +166,7 @@ theorem hasDerivWithinAt_simpRespWeight_line (F : FilterKernel d) {p : ℝ} (hp 
   have hM0 : filterConv D F φ x ∈ Icc 0 M :=
     ⟨hx, by dsimp only [M]; linarith [abs_nonneg (filterConv D F dφ x)]⟩
   have hcont_deriv : Continuous fun r : ℝ ↦ p * r ^ (p - 1) :=
-    continuous_const.mul (continuous_id.rpow_const fun _ ↦ Or.inr (sub_nonneg.mpr hp.le))
+    continuous_const.mul (continuous_id.rpow_const fun _ ↦ Or.inr (sub_nonneg.mpr hp))
   have huc : UniformContinuousOn (fun r : ℝ ↦ p * r ^ (p - 1)) (Icc 0 M) :=
     isCompact_Icc.uniformContinuousOn_of_continuous hcont_deriv.continuousOn
   let D₀ : ℝ := |filterConv D F dφ x| + 1
@@ -205,7 +205,7 @@ theorem hasDerivWithinAt_simpRespWeight_line (F : FilterKernel d) {p : ℝ} (hp 
 
 /-- Uniform Taylor remainder estimate on `closure Ω` for `simpRespWeight` via uniform continuity
 of `r ↦ p * r ^ (p - 1)` on `[0, M]`. -/
-theorem simpRespWeight_uniform_taylor_bound (F : FilterKernel d) {p : ℝ} (hp : 1 < p)
+theorem simpRespWeight_uniform_taylor_bound (F : FilterKernel d) {p : ℝ} (hp : 1 ≤ p)
     {M : ℝ} (hM : 0 ≤ M) (φ dφ : DensityField D)
     (hφ₀ : ∀ x ∈ closure (D.dom : Set (EuclideanSpace ℝ (Fin d))),
       filterConv D F φ x ∈ Icc 0 M) :
@@ -223,7 +223,7 @@ theorem simpRespWeight_uniform_taylor_bound (F : FilterKernel d) {p : ℝ} (hp :
   have hD₀_bd : ∀ x ∈ closure (D.dom : Set (EuclideanSpace ℝ (Fin d))),
       |filterConv D F dφ x| ≤ D₀ := fun x hx ↦ (hM₁ x hx).trans (by dsimp only [D₀]; linarith)
   have hcont_deriv : Continuous fun r : ℝ ↦ p * r ^ (p - 1) :=
-    continuous_const.mul (continuous_id.rpow_const fun _ ↦ Or.inr (sub_nonneg.mpr hp.le))
+    continuous_const.mul (continuous_id.rpow_const fun _ ↦ Or.inr (sub_nonneg.mpr hp))
   have huc : UniformContinuousOn (fun r : ℝ ↦ p * r ^ (p - 1)) (Icc 0 M) :=
     isCompact_Icc.uniformContinuousOn_of_continuous hcont_deriv.continuousOn
   intro ε hε
@@ -355,7 +355,7 @@ theorem regWeakFormDerivPhiDual_apply (F : FilterKernel d) {p : ℝ} (hp : 1 ≤
       regWeakFormDerivPhi D F p C_s C_r epsStar φ u v dφ := by
   dsimp only [regWeakFormDerivPhiDual]
   simp only [ContinuousLinearMap.comp_apply, sub_apply,
-    weightedHookeBilin_apply, regWeakFormDerivPhi_def]
+    weightedHookeBilin_apply, regWeakFormDerivPhi_def D F]
 
 theorem weightedHookePairing_sub_weight (C : Elasticity.FourthOrderTensor (Fin d))
     {w₁ w₂ : EuclideanSpace ℝ (Fin d) → ℝ} (hw₁ : Continuous w₁) (hw₂ : Continuous w₂)
@@ -447,7 +447,7 @@ private lemma real_taylor_weakform_id
   rw [hr1, hr2, hr3, hs1, hs2, hs3, hqt, hwwt, hq0, hww0, hqd, hdiff, hsw]
   ring
 
-theorem regWeakForm_taylor_diff_bound (F : FilterKernel d) {p : ℝ} (hp : 1 < p)
+theorem regWeakForm_taylor_diff_bound (F : FilterKernel d) {p : ℝ} (hp : 1 ≤ p)
     (C_s C_r : HookeModulus d) (epsStar : L2TensorField D.dom) (f : D.TractionSpace)
     {M : ℝ} (hM : 0 ≤ M) {φ dφ : DensityField D}
     (hφ₀ : ∀ x ∈ closure (D.dom : Set (EuclideanSpace ℝ (Fin d))),
@@ -476,10 +476,10 @@ theorem regWeakForm_taylor_diff_bound (F : FilterKernel d) {p : ℝ} (hp : 1 < p
   let rem : EuclideanSpace ℝ (Fin d) → ℝ := fun x ↦
     simpRespWeight D F p (φ + t • dφ) x - simpRespWeight D F p φ x -
       t * simpRespWeightDeriv D F p φ dφ x
-  have hp0 : 0 ≤ p := zero_le_one.trans hp.le
+  have hp0 : 0 ≤ p := zero_le_one.trans hp
   have hcont_t := continuous_simpRespWeight D F hp0 (φ + t • dφ)
   have hcont_0 := continuous_simpRespWeight D F hp0 φ
-  have hcont_d := continuous_simpRespWeightDeriv D F hp.le φ dφ
+  have hcont_d := continuous_simpRespWeightDeriv D F hp φ dφ
   have hcont_td : Continuous (fun x ↦ t * simpRespWeightDeriv D F p φ dφ x) :=
     continuous_const.mul hcont_d
   have hrem_cont : Continuous rem := (hcont_t.sub hcont_0).sub hcont_td
@@ -549,7 +549,7 @@ theorem regWeakForm_taylor_diff_bound (F : FilterKernel d) {p : ℝ} (hp : 1 < p
           div_mul_cancel₀ ε hC_pos.ne']
 
 /-- Directional differentiability along `s` of `t ↦ Q_f(φ + t dφ, u, v, S)` at `t = 0`. -/
-theorem hasDerivWithinAt_regWeakForm_phi (F : FilterKernel d) {p : ℝ} (hp : 1 < p)
+theorem hasDerivWithinAt_regWeakForm_phi (F : FilterKernel d) {p : ℝ} (hp : 1 ≤ p)
     (C_s C_r : HookeModulus d) (epsStar : L2TensorField D.dom) (f : D.TractionSpace)
     {φ dφ : DensityField D} {s : Set ℝ} (hs0 : 0 ∈ s)
     (hφs : ∀ t ∈ s, ∀ x ∈ (D.dom : Set (EuclideanSpace ℝ (Fin d))),

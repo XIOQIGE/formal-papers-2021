@@ -11,7 +11,9 @@ module
    implied. See README.md.
 -/
 
-public import Papers.arxiv_2108_08517.ExtendedSLemma
+public import Mathlib.Analysis.Matrix.PosDef
+
+import Papers.arxiv_2108_08517.ExtendedSLemma
 
 /-!
 # Strong Duality for Homogeneous Quadratic Programs with Two Bilateral Constraints `(HQPB)`
@@ -58,10 +60,10 @@ theorem, Yuan's lemma and S-lemma: extensions and applications"* (`arXiv:2108.08
 ## Source correspondence
 
 Section 4 of `SOC3.tex` (lines 820–842 and 926–942):
-- `\label{eq:Aqq2_1}`, `\label{eq:ddd}` (lines 822–840 and 926–937): `hqpbFeasibleSet`,
+- Eq. (HQPB) and Eq. (22) (`SOC3.tex`, lines 822–840 and 926–937): `hqpbFeasibleSet`,
   `hqpbDualFeasibleSet`, `hqpbDualObj`, `hqpbPrimalVal`, `hqpbDualVal`, `hqpbLagrangian`,
   `hqpbLagrangeDualVal`, `hqpbLagrangeDualVal_eq_hqpbDualVal`.
-- Unnumbered Theorem (lines 939–941): `hqpbPrimalVal_eq_hqpbDualVal`,
+- Theorem 4.5 (`SOC3.tex`, lines 939–941): `hqpbPrimalVal_eq_hqpbDualVal`,
   `bddBelow_hqpbFeasibleSet_iff_dual_nonempty`, `hqpb_strong_duality_real`.
 
 ## Formalization Notes
@@ -69,7 +71,7 @@ Section 4 of `SOC3.tex` (lines 820–842 and 926–942):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2108_08517
 
@@ -82,6 +84,7 @@ section HQPB
 
 /-- Primal feasible set `{x | m₁ ≤ x ⬝ᵥ A₁ *ᵥ x ≤ M₁ ∧ m₂ ≤ x ⬝ᵥ A₂ *ᵥ x ≤ M₂}` of the
 homogeneous quadratic program `(HQPB)` with two bilateral quadratic constraints. -/
+@[nolint defsWithUnderscore]
 def hqpbFeasibleSet {n : Type*} [Fintype n] (A₁ A₂ : Matrix n n ℝ) (m₁ M₁ m₂ M₂ : ℝ) :
     Set (n → ℝ) :=
   {x : n → ℝ | m₁ ≤ x ⬝ᵥ A₁ *ᵥ x ∧ x ⬝ᵥ A₁ *ᵥ x ≤ M₁ ∧
@@ -90,9 +93,9 @@ def hqpbFeasibleSet {n : Type*} [Fintype n] (A₁ A₂ : Matrix n n ℝ) (m₁ M
 lemma hqpbFeasibleSet_def {n : Type*} [Fintype n] (A₁ A₂ : Matrix n n ℝ) (m₁ M₁ m₂ M₂ : ℝ) :
     hqpbFeasibleSet A₁ A₂ m₁ M₁ m₂ M₂ =
       {x : n → ℝ | m₁ ≤ x ⬝ᵥ A₁ *ᵥ x ∧ x ⬝ᵥ A₁ *ᵥ x ≤ M₁ ∧
-        m₂ ≤ x ⬝ᵥ A₂ *ᵥ x ∧ x ⬝ᵥ A₂ *ᵥ x ≤ M₂} := rfl
+        m₂ ≤ x ⬝ᵥ A₂ *ᵥ x ∧ x ⬝ᵥ A₂ *ᵥ x ≤ M₂} := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_hqpbFeasibleSet_iff {n : Type*} [Fintype n] {A₁ A₂ : Matrix n n ℝ}
     {m₁ M₁ m₂ M₂ : ℝ} {x : n → ℝ} :
     x ∈ hqpbFeasibleSet A₁ A₂ m₁ M₁ m₂ M₂ ↔
@@ -101,6 +104,7 @@ lemma mem_hqpbFeasibleSet_iff {n : Type*} [Fintype n] {A₁ A₂ : Matrix n n �
 /-- Semidefinite dual feasible set of `(HQPB)`, consisting of nonnegative multiplier tuples
 `p = (λ₁, μ₁, λ₂, μ₂)` such that `A₀ + (μ₁ - λ₁) • A₁ + (μ₂ - λ₂) • A₂` is positive
 semidefinite. -/
+@[nolint defsWithUnderscore]
 def hqpbDualFeasibleSet {n : Type*} (A₀ A₁ A₂ : Matrix n n ℝ) : Set (ℝ × ℝ × ℝ × ℝ) :=
   {p : ℝ × ℝ × ℝ × ℝ | 0 ≤ p.1 ∧ 0 ≤ p.2.1 ∧ 0 ≤ p.2.2.1 ∧ 0 ≤ p.2.2.2 ∧
     (A₀ + (p.2.1 - p.1) • A₁ + (p.2.2.2 - p.2.2.1) • A₂).PosSemidef}
@@ -108,9 +112,9 @@ def hqpbDualFeasibleSet {n : Type*} (A₀ A₁ A₂ : Matrix n n ℝ) : Set (ℝ
 lemma hqpbDualFeasibleSet_def {n : Type*} (A₀ A₁ A₂ : Matrix n n ℝ) :
     hqpbDualFeasibleSet A₀ A₁ A₂ =
       {p : ℝ × ℝ × ℝ × ℝ | 0 ≤ p.1 ∧ 0 ≤ p.2.1 ∧ 0 ≤ p.2.2.1 ∧ 0 ≤ p.2.2.2 ∧
-        (A₀ + (p.2.1 - p.1) • A₁ + (p.2.2.2 - p.2.2.1) • A₂).PosSemidef} := rfl
+        (A₀ + (p.2.1 - p.1) • A₁ + (p.2.2.2 - p.2.2.1) • A₂).PosSemidef} := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_hqpbDualFeasibleSet_iff {n : Type*} {A₀ A₁ A₂ : Matrix n n ℝ}
     {p : ℝ × ℝ × ℝ × ℝ} :
     p ∈ hqpbDualFeasibleSet A₀ A₁ A₂ ↔
@@ -118,18 +122,20 @@ lemma mem_hqpbDualFeasibleSet_iff {n : Type*} {A₀ A₁ A₂ : Matrix n n ℝ}
         (A₀ + (p.2.1 - p.1) • A₁ + (p.2.2.2 - p.2.2.1) • A₂).PosSemidef := Iff.rfl
 
 /-- Dual objective `λ₁ * m₁ - μ₁ * M₁ + λ₂ * m₂ - μ₂ * M₂` of `(HQPB)`. -/
+@[nolint defsWithUnderscore]
 def hqpbDualObj (m₁ M₁ m₂ M₂ : ℝ) (p : ℝ × ℝ × ℝ × ℝ) : ℝ :=
   p.1 * m₁ - p.2.1 * M₁ + p.2.2.1 * m₂ - p.2.2.2 * M₂
 
 lemma hqpbDualObj_def (m₁ M₁ m₂ M₂ : ℝ) :
     hqpbDualObj m₁ M₁ m₂ M₂ =
-      fun p : ℝ × ℝ × ℝ × ℝ ↦ p.1 * m₁ - p.2.1 * M₁ + p.2.2.1 * m₂ - p.2.2.2 * M₂ := rfl
+      fun p : ℝ × ℝ × ℝ × ℝ ↦ p.1 * m₁ - p.2.1 * M₁ + p.2.2.1 * m₂ - p.2.2.2 * M₂ := by rfl
 
 @[simp, grind =]
 lemma hqpbDualObj_apply (m₁ M₁ m₂ M₂ : ℝ) (p : ℝ × ℝ × ℝ × ℝ) :
-    hqpbDualObj m₁ M₁ m₂ M₂ p = p.1 * m₁ - p.2.1 * M₁ + p.2.2.1 * m₂ - p.2.2.2 * M₂ := rfl
+    hqpbDualObj m₁ M₁ m₂ M₂ p = p.1 * m₁ - p.2.1 * M₁ + p.2.2.1 * m₂ - p.2.2.2 * M₂ := by rfl
 
 /-- Extended-real primal optimal value of `(HQPB)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hqpbPrimalVal {n : Type*} [Fintype n] (A₀ A₁ A₂ : Matrix n n ℝ)
     (m₁ M₁ m₂ M₂ : ℝ) : EReal :=
   sInf ((fun x : n → ℝ ↦ ((x ⬝ᵥ A₀ *ᵥ x : ℝ) : EReal)) '' hqpbFeasibleSet A₁ A₂ m₁ M₁ m₂ M₂)
@@ -138,9 +144,10 @@ lemma hqpbPrimalVal_def {n : Type*} [Fintype n] (A₀ A₁ A₂ : Matrix n n ℝ
     (m₁ M₁ m₂ M₂ : ℝ) :
     hqpbPrimalVal A₀ A₁ A₂ m₁ M₁ m₂ M₂ =
       sInf ((fun x : n → ℝ ↦ ((x ⬝ᵥ A₀ *ᵥ x : ℝ) : EReal)) ''
-        hqpbFeasibleSet A₁ A₂ m₁ M₁ m₂ M₂) := rfl
+        hqpbFeasibleSet A₁ A₂ m₁ M₁ m₂ M₂) := by rfl
 
 /-- Extended-real semidefinite dual optimal value of `(HQPB)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hqpbDualVal {n : Type*} (A₀ A₁ A₂ : Matrix n n ℝ)
     (m₁ M₁ m₂ M₂ : ℝ) : EReal :=
   sSup ((fun p : ℝ × ℝ × ℝ × ℝ ↦ ((hqpbDualObj m₁ M₁ m₂ M₂ p : ℝ) : EReal)) ''
@@ -149,10 +156,11 @@ noncomputable def hqpbDualVal {n : Type*} (A₀ A₁ A₂ : Matrix n n ℝ)
 lemma hqpbDualVal_def {n : Type*} (A₀ A₁ A₂ : Matrix n n ℝ) (m₁ M₁ m₂ M₂ : ℝ) :
     hqpbDualVal A₀ A₁ A₂ m₁ M₁ m₂ M₂ =
       sSup ((fun p : ℝ × ℝ × ℝ × ℝ ↦ ((hqpbDualObj m₁ M₁ m₂ M₂ p : ℝ) : EReal)) ''
-        hqpbDualFeasibleSet A₀ A₁ A₂) := rfl
+        hqpbDualFeasibleSet A₀ A₁ A₂) := by rfl
 
 /-- Standard Lagrangian function of `(HQPB)` associated with multiplier tuple
 `p = (λ₁, μ₁, λ₂, μ₂)`. -/
+@[nolint defsWithUnderscore]
 def hqpbLagrangian {n : Type*} [Fintype n] (A₀ A₁ A₂ : Matrix n n ℝ) (m₁ M₁ m₂ M₂ : ℝ)
     (x : n → ℝ) (p : ℝ × ℝ × ℝ × ℝ) : ℝ :=
   x ⬝ᵥ A₀ *ᵥ x + p.1 * (m₁ - x ⬝ᵥ A₁ *ᵥ x) + p.2.1 * (x ⬝ᵥ A₁ *ᵥ x - M₁) +
@@ -162,16 +170,17 @@ lemma hqpbLagrangian_def {n : Type*} [Fintype n] (A₀ A₁ A₂ : Matrix n n �
     (m₁ M₁ m₂ M₂ : ℝ) :
     hqpbLagrangian A₀ A₁ A₂ m₁ M₁ m₂ M₂ = fun x p ↦
       x ⬝ᵥ A₀ *ᵥ x + p.1 * (m₁ - x ⬝ᵥ A₁ *ᵥ x) + p.2.1 * (x ⬝ᵥ A₁ *ᵥ x - M₁) +
-        p.2.2.1 * (m₂ - x ⬝ᵥ A₂ *ᵥ x) + p.2.2.2 * (x ⬝ᵥ A₂ *ᵥ x - M₂) := rfl
+        p.2.2.1 * (m₂ - x ⬝ᵥ A₂ *ᵥ x) + p.2.2.2 * (x ⬝ᵥ A₂ *ᵥ x - M₂) := by rfl
 
 @[simp, grind =]
 lemma hqpbLagrangian_apply {n : Type*} [Fintype n] (A₀ A₁ A₂ : Matrix n n ℝ)
     (m₁ M₁ m₂ M₂ : ℝ) (x : n → ℝ) (p : ℝ × ℝ × ℝ × ℝ) :
     hqpbLagrangian A₀ A₁ A₂ m₁ M₁ m₂ M₂ x p =
       x ⬝ᵥ A₀ *ᵥ x + p.1 * (m₁ - x ⬝ᵥ A₁ *ᵥ x) + p.2.1 * (x ⬝ᵥ A₁ *ᵥ x - M₁) +
-        p.2.2.1 * (m₂ - x ⬝ᵥ A₂ *ᵥ x) + p.2.2.2 * (x ⬝ᵥ A₂ *ᵥ x - M₂) := rfl
+        p.2.2.1 * (m₂ - x ⬝ᵥ A₂ *ᵥ x) + p.2.2.2 * (x ⬝ᵥ A₂ *ᵥ x - M₂) := by rfl
 
 /-- Extended-real standard Lagrangian dual value `sup_{p ≥ 0} inf_x L(x, p)` of `(HQPB)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hqpbLagrangeDualVal {n : Type*} [Fintype n] (A₀ A₁ A₂ : Matrix n n ℝ)
     (m₁ M₁ m₂ M₂ : ℝ) : EReal :=
   sSup ((fun p : ℝ × ℝ × ℝ × ℝ ↦
@@ -184,7 +193,7 @@ lemma hqpbLagrangeDualVal_def {n : Type*} [Fintype n] (A₀ A₁ A₂ : Matrix n
       sSup ((fun p : ℝ × ℝ × ℝ × ℝ ↦
         sInf (Set.range fun x : n → ℝ ↦
           ((hqpbLagrangian A₀ A₁ A₂ m₁ M₁ m₂ M₂ x p : ℝ) : EReal))) ''
-        {p : ℝ × ℝ × ℝ × ℝ | 0 ≤ p.1 ∧ 0 ≤ p.2.1 ∧ 0 ≤ p.2.2.1 ∧ 0 ≤ p.2.2.2}) := rfl
+        {p : ℝ × ℝ × ℝ × ℝ | 0 ≤ p.1 ∧ 0 ≤ p.2.1 ∧ 0 ≤ p.2.2.1 ∧ 0 ≤ p.2.2.2}) := by rfl
 
 private lemma hqpbLagrangian_eq_quad_add_dualObj {n : Type*} [Fintype n]
     (A₀ A₁ A₂ : Matrix n n ℝ) (m₁ M₁ m₂ M₂ : ℝ) (x : n → ℝ) (p : ℝ × ℝ × ℝ × ℝ) :

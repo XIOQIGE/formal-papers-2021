@@ -40,15 +40,15 @@ Transformations of Brownian Motion with Application to Functional Equations"*
 
 ## Main declarations
 
-* `Papers.«arxiv-2108.06694».exists_smooth_backwardHeat_and_sq_deriv_le_of_isPredictableQuadVar`,
-  `Papers.«arxiv-2108.06694».exists_smooth_backwardHeat_and_sq_deriv_le_of_continuous`.
+* `Papers.arxiv_2108_06694.exists_smooth_backwardHeat_and_sq_deriv_le_of_isPredictableQuadVar`,
+  `Papers.arxiv_2108_06694.exists_smooth_backwardHeat_and_sq_deriv_le_of_continuous`.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2108.06694v1`), Section 4 (Theorem 5,
   Eqs. (45)–(46); Corollary 2, Eq. (47); lines 749–802):
-  `Papers.«arxiv-2108.06694».exists_smooth_backwardHeat_and_sq_deriv_le_of_isPredictableQuadVar`,
-  `Papers.«arxiv-2108.06694».exists_smooth_backwardHeat_and_sq_deriv_le_of_continuous`.
+  `Papers.arxiv_2108_06694.exists_smooth_backwardHeat_and_sq_deriv_le_of_isPredictableQuadVar`,
+  `Papers.arxiv_2108_06694.exists_smooth_backwardHeat_and_sq_deriv_le_of_continuous`.
 -/
 
 public section

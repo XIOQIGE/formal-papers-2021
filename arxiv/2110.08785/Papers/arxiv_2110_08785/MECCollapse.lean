@@ -319,6 +319,7 @@ theorem mecQuot_surjective (M : MDP S) (G : Finset S) :
 
 theorem mecQuot_eq_iff (M : MDP S) (G : Finset S) (s t : S) :
     M.mecQuot G s = M.mecQuot G t ↔ M.mecRel G s t := by
+  let _ := M.init
   constructor
   · intro h
     exact Quotient.exact (congrArg MECQuotient.toQuot h)
@@ -357,7 +358,8 @@ noncomputable def mecClass (M : MDP S) (G : Finset S) (q : M.MECQuotient G) : Fi
 theorem mem_mecClass_iff (M : MDP S) (G : Finset S) (q : M.MECQuotient G) (s : S) :
     s ∈ M.mecClass G q ↔ M.mecQuot G s = q := by
   classical
-  simp [mecClass]
+  change s ∈ Finset.univ.filter (fun u => M.mecQuot G u = q) ↔ M.mecQuot G s = q
+  simp
 
 theorem mecClass_nonempty (M : MDP S) (G : Finset S) (q : M.MECQuotient G) :
     (M.mecClass G q).Nonempty := by
@@ -406,7 +408,7 @@ noncomputable def collapseMECs (M : MDP S) (G : Finset S) : MDP (M.MECQuotient G
         · exact Finset.singleton_nonempty _ }
 
 theorem collapseMECs_init (M : MDP S) (G : Finset S) :
-    (M.collapseMECs G).init = M.mecQuot G M.init := (rfl)
+    (M.collapseMECs G).init = M.mecQuot G M.init := by rfl
 
 theorem dirac_notMem_mecLeavingTrans (M : MDP S) (G : Finset S) (q : M.MECQuotient G) :
     (by classical exact RatDist.dirac q) ∉ M.mecLeavingTrans G q := by

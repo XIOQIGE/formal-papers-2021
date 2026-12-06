@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aya Bernstine, Yehonatan Mizrahi,
-   "Efficiently Enumerating Scaled Copies of Point Set Patterns", arXiv:2112.14980,
+   "Efficiently Enumerating Scaled Copies of Point Set Patterns", arXiv:2112.14980v1,
    https://arxiv.org/abs/2112.14980. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -363,13 +363,16 @@ theorem PatternSetup.maxLinCombLen_funcs_le {d : ℕ} {Q : Finset (Fin d → ℚ
 theorem PatternSetup.evalLinComb_coordFunc {d : ℕ} {Q : Finset (Fin d → ℚ)}
     (S : PatternSetup d Q) (j : Fin d) (p : Fin d → ℤ) :
     evalLinComb (S.coordFunc j) p = S.frame.transform p j := by
-  rw [coordFunc, evalLinComb_linCombOfVec]
+  rw [show S.coordFunc j = linCombOfVec d (fun i ↦ S.frame.mat j i) from rfl,
+    evalLinComb_linCombOfVec]
   rfl
 
 theorem PatternSetup.evalLinComb_prefixFunc {d : ℕ} {Q : Finset (Fin d → ℚ)}
     (S : PatternSetup d Q) (m : Fin d) (p : Fin d → ℤ) :
     evalLinComb (S.prefixFunc m) p = prefixSum (m.val + 1) (S.frame.transform p) := by
-  rw [prefixFunc, evalLinComb_linCombOfVec, prefixSum_eq_sum]
+  rw [show S.prefixFunc m =
+      linCombOfVec d (fun i ↦ ∑ r : Fin d, if r.val < m.val + 1 then S.frame.mat r i else 0)
+      from rfl, evalLinComb_linCombOfVec, prefixSum_eq_sum]
   simp only [PatternFrame.transform_apply, Matrix.mulVec, dotProduct, Finset.sum_mul]
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl

@@ -12,8 +12,8 @@ module
 -/
 
 public import PaperLib.Analysis.StokesBoundaryIntegral.TangentAlignedChart
-public import Papers.arxiv_2108_13330.RayTaylorPolar
 
+import Papers.arxiv_2108_13330.RayTaylorPolar
 import TauCeti.Analysis.Calculus.Taylor.Basic
 import TauCeti.MeasureTheory.Integral.NormRpow
 
@@ -35,9 +35,8 @@ subtracted double-layer integrand numerator in tangent-aligned boundary graph co
 
 ## Source correspondence
 
-- `Higher_regularization_revised.tex`, Section 3
-  (`\label{sec:new_regularization}`, Eqs. (11)–(13)): parity structure of the subtracted
-  stresslet numerator in local tangent-aligned surface coordinates.
+- `Higher_regularization_revised.tex`, Section 3 (Eqs. (11)–(13)): parity structure of the
+  subtracted stresslet numerator in local tangent-aligned surface coordinates.
 
 -/
 

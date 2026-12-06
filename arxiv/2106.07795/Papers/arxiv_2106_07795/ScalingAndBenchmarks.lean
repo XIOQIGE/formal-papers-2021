@@ -52,7 +52,7 @@ CC0 1.0).
 
 ## Source correspondence
 
-* Section 5 (`\label{Ex. weak deno.}`, lines 601–648).
+* Section 5, Examples 5.1–5.4 (lines 601–648).
 
 ## Formalization Notes
 
@@ -71,6 +71,7 @@ open scoped InnerProductSpace
 section MinMaxScaling
 
 /-- Coordinatewise minimum of a vector `x : EuclideanSpace ℝ ι` over `[Fintype ι] [Nonempty ι]`. -/
+@[nolint defsWithUnderscore]
 def vecMin {ι : Type*} [Fintype ι] [Nonempty ι] (x : EuclideanSpace ℝ ι) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty (fun i ↦ x i)
 
@@ -78,6 +79,7 @@ theorem vecMin_def {ι : Type*} [Fintype ι] [Nonempty ι] (x : EuclideanSpace �
     vecMin x = Finset.univ.inf' Finset.univ_nonempty (fun i ↦ x i) := by rfl
 
 /-- Coordinatewise maximum of a vector `x : EuclideanSpace ℝ ι` over `[Fintype ι] [Nonempty ι]`. -/
+@[nolint defsWithUnderscore]
 def vecMax {ι : Type*} [Fintype ι] [Nonempty ι] (x : EuclideanSpace ℝ ι) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun i ↦ x i)
 
@@ -101,6 +103,7 @@ theorem vecMin_le_vecMax {ι : Type*} [Fintype ι] [Nonempty ι] (x : EuclideanS
   exact (vecMin_le x i₀).trans (le_vecMax x i₀)
 
 /-- All-ones vector `(1, …, 1)` in `EuclideanSpace ℝ ι`. -/
+@[nolint defsWithUnderscore]
 noncomputable def oneVec (ι : Type*) : EuclideanSpace ℝ ι := WithLp.toLp 2 (fun _ ↦ (1 : ℝ))
 
 theorem oneVec_def (ι : Type*) : oneVec ι = WithLp.toLp 2 (fun _ ↦ (1 : ℝ)) := by rfl
@@ -127,6 +130,7 @@ theorem vecMin_lt_vecMax_iff_exists_ne {ι : Type*} [Fintype ι] [Nonempty ι]
 
 /-- Affine min-max normalization `(x - vecMin x • 1) / (vecMax x - vecMin x)` mapping a
 non-constant vector `x` into `[0, 1]^ι`. -/
+@[nolint defsWithUnderscore]
 noncomputable def minMaxScale {ι : Type*} [Fintype ι] [Nonempty ι] (x : EuclideanSpace ℝ ι) :
     EuclideanSpace ℝ ι :=
   (vecMax x - vecMin x)⁻¹ • (x - vecMin x • oneVec ι)
@@ -142,6 +146,7 @@ theorem minMaxScale_def {ι : Type*} [Fintype ι] [Nonempty ι] (x : EuclideanSp
   ring
 
 /-- Inverse affine min-max unscaling `(xMax - xMin) • y + xMin • 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def minMaxUnscale {ι : Type*} (xMin xMax : ℝ) (y : EuclideanSpace ℝ ι) :
     EuclideanSpace ℝ ι :=
   (xMax - xMin) • y + xMin • oneVec ι
@@ -176,6 +181,7 @@ theorem minMaxUnscale_minMaxScale {ι : Type*} [Fintype ι] [Nonempty ι] {x : E
 /-- Domain-adapted denoiser wrapper: rescales a non-constant input into `[0, 1]^ι`, applies `H`,
 and unscales back to `[vecMin x, vecMax x]^ι`, returning `x` on constant vectors where
 `vecMin x = vecMax x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rescaledDenoiser {ι : Type*} [Fintype ι] [Nonempty ι]
     (H : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (x : EuclideanSpace ℝ ι) :
     EuclideanSpace ℝ ι :=
@@ -276,6 +282,7 @@ section HoldOutSplitting
 
 /-- Coordinate-mask orthogonal projection `(P_S y)_j = y_j` for `j ∈ S`, `0` otherwise, modeling
 leave-out measurement subset selection for cross-validation. -/
+@[nolint defsWithUnderscore]
 noncomputable def coordMaskProj {ι : Type*} [Fintype ι] [DecidableEq ι] (S : Finset ι) :
     EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι :=
   LinearMap.mkContinuous
@@ -337,6 +344,7 @@ private lemma inner_finTwo (u v : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Ill-conditioned planar forward operator `A_ε (x₀, x₁) = (x₀, ε * x₁)` on
 `EuclideanSpace ℝ (Fin 2)` with singular values `1` and `ε` (`0 < ε < 1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def illCondPlanarOp (ε : ℝ) :
     EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
   ContinuousLinearMap.fstProjFinTwo +
@@ -436,6 +444,7 @@ theorem tikhonovMinimizer_illCondPlanarOp_apply {ε ρ : ℝ} (hρ : 0 < ρ)
 
 /-- Planar discrete gradient preconditioning operator `L (x₀, x₁) = (x₁ - x₀, 0)` on
 `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def planarGradOp :
     EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
   InnerProductSpace.rankOne ℝ (EuclideanSpace.single 0 1)

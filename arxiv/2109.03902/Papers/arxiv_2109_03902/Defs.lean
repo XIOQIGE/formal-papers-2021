@@ -21,7 +21,7 @@ import CslibFrontier.Computability.QueryComplexity.Quantum.Composition
 # Core Definitions for Oracle Identification and G-Colored Decision Trees
 
 This module formalizes the foundational definitions of Sections 1 and 2 of Leila Taghavi,
-*Simplified Quantum Algorithm for the Oracle Identification Problem* (`arXiv:2109.03902`),
+*Simplified Quantum Algorithm for the Oracle Identification Problem* (`arXiv:2109.03902v1`),
 on top of the canonical `Cslib.BitString`, `Cslib.DecisionTree`, and `Cslib.Quantum` carriers,
 under standard Lean axioms:
 
@@ -37,8 +37,8 @@ under standard Lean axioms:
 ## Main definitions
 
 * `Papers.arxiv_2109_03902.HasBoundedErrorQuantumQueryAlg`: existence of a `q`-query quantum
-  algorithm in `Cslib.Quantum.run` computing `f` on promise domain `D` with success probability
-  at least `2 / 3`.
+  algorithm in `Cslib.Quantum.run` (and zero-bit state preparation for `n = 0`) computing `f` on
+  promise domain `D` with success probability at least `2 / 3`.
 * `Papers.arxiv_2109_03902.quantumQueryComplexity`: minimum bounded-error quantum query count
   on `(D, f)`.
 * `Papers.arxiv_2109_03902.oipQueryComplexity`: worst-case bounded-error quantum query
@@ -53,9 +53,9 @@ under standard Lean axioms:
 ## Main results
 
 * `Papers.arxiv_2109_03902.hasBoundedErrorQuantumQueryAlg_iff_fintype`: equivalence between
-  `Fin d`-workspace and arbitrary finite-type `[Fintype W]` workspace algorithms.
+  `Fin d`-workspace and arbitrary finite-type `[Fintype W]` workspace algorithms (`0 < n`).
 * `Papers.arxiv_2109_03902.exists_exactQuantumQueryAlg_le_n`: querying all `n` input bits
-  (`0 < n`) computes any `f` on `D` with certainty in `n` queries.
+  computes any `f` on `D` with certainty in `n` queries.
 * `Papers.arxiv_2109_03902.onPath_child`: an edge `(v, q)` stays on `P_x` if and only if
   `v ∈ P_x` and `q = x_{J(v)}`.
 -/
@@ -68,16 +68,23 @@ open Finset Function
 
 /-! ### Bounded-error quantum query complexity and OIP -/
 
-/-- Existence of a `q`-query quantum query algorithm (`Cslib.Quantum.run`) computing `f` on
-promise domain `D ⊆ {0, 1}^n` with success probability at least `2 / 3` (`OIP-PRA.tex:74-75`,
+/-- Existence of a `q`-query quantum query algorithm (`Cslib.Quantum.run` for `0 < n`, and
+zero-bit state preparation and measurement for `n = 0`) computing `f` on promise domain
+`D ⊆ {0, 1}^n` with success probability at least `2 / 3` (`OIP-PRA.tex:74-75`,
 Footnote 1 at `OIP-PRA.tex:121`). -/
 def HasBoundedErrorQuantumQueryAlg {n : ℕ} {α : Type*} (D : Set (Cslib.BitString n))
     (f : Cslib.BitString n → α) (q : ℕ) : Prop :=
-  ∃ (d : ℕ) (U : ℕ → Cslib.Quantum.State n (Fin d) →ₗᵢ[ℂ] Cslib.Quantum.State n (Fin d))
-    (ψ₀ : Cslib.Quantum.State n (Fin d)) (_ : ‖ψ₀‖ = 1)
-    (S_out : α → Finset (Fin n × Bool × Fin d)),
-    Pairwise (Disjoint on S_out) ∧
-      ∀ x ∈ D, 2 / 3 ≤ Cslib.Quantum.measureProb (Cslib.Quantum.run U ψ₀ x q) (S_out (f x))
+  if 0 < n then
+    ∃ (d : ℕ) (U : ℕ → Cslib.Quantum.State n (Fin d) →ₗᵢ[ℂ] Cslib.Quantum.State n (Fin d))
+      (ψ₀ : Cslib.Quantum.State n (Fin d)) (_ : ‖ψ₀‖ = 1)
+      (S_out : α → Finset (Fin n × Bool × Fin d)),
+      Pairwise (Disjoint on S_out) ∧
+        ∀ x ∈ D, 2 / 3 ≤ Cslib.Quantum.measureProb (Cslib.Quantum.run U ψ₀ x q) (S_out (f x))
+  else
+    ∃ (d : ℕ) (ψ : EuclideanSpace ℂ (Fin d)) (_ : ‖ψ‖ = 1)
+      (S_out : α → Finset (Fin d)),
+      Pairwise (Disjoint on S_out) ∧
+        ∀ x ∈ D, 2 / 3 ≤ Cslib.Quantum.measureProb ψ (S_out (f x))
 
 /-- Transport a `Cslib.Quantum.State` algorithm across a workspace equivalence `e : W₁ ≃ W₂`. -/
 private noncomputable def transportStateIso {n : ℕ} {W₁ W₂ : Type*} [Fintype W₁] [Fintype W₂]
@@ -110,8 +117,8 @@ private theorem run_transportStateIso {n : ℕ} {W₁ W₂ : Type*} [Fintype W�
       LinearIsometryEquiv.symm_apply_apply]
 
 /-- Equivalence between `HasBoundedErrorQuantumQueryAlg` (with workspace `Fin d`) and existence of
-an algorithm over an arbitrary finite workspace `W` with `[Fintype W]`. -/
-theorem hasBoundedErrorQuantumQueryAlg_iff_fintype {n : ℕ} {α : Type*}
+an algorithm over an arbitrary finite workspace `W` with `[Fintype W]` for `0 < n`. -/
+theorem hasBoundedErrorQuantumQueryAlg_iff_fintype {n : ℕ} {α : Type*} (hn : 0 < n)
     (D : Set (Cslib.BitString n)) (f : Cslib.BitString n → α) (q : ℕ) :
     HasBoundedErrorQuantumQueryAlg D f q ↔
       ∃ (W : Type) (_ : Fintype W)
@@ -121,6 +128,7 @@ theorem hasBoundedErrorQuantumQueryAlg_iff_fintype {n : ℕ} {α : Type*}
         Pairwise (Disjoint on S_out) ∧
           ∀ x ∈ D,
             2 / 3 ≤ Cslib.Quantum.measureProb (Cslib.Quantum.run U ψ₀ x q) (S_out (f x)) := by
+  simp only [HasBoundedErrorQuantumQueryAlg, hn, ↓reduceIte]
   constructor
   · rintro ⟨d, U, ψ₀, hψ₀, S_out, hdisj, hprob⟩
     exact ⟨Fin d, inferInstance, U, ψ₀, hψ₀, S_out, hdisj, hprob⟩
@@ -167,8 +175,14 @@ theorem hasBoundedErrorQuantumQueryAlg_of_optionReadout {n : ℕ} {α : Type*} {
       (∀ p, p ∈ S ↔ out p = some (f x)) →
         2 / 3 ≤ Cslib.Quantum.measureProb (Cslib.Quantum.run U ψ₀ x q) S) :
     HasBoundedErrorQuantumQueryAlg D f q := by
+  have hn : 0 < n := by
+    by_contra hn0
+    have h0 : n = 0 := Nat.eq_zero_of_not_pos hn0
+    subst h0
+    have hzero : ψ₀ = 0 := by ext ⟨i, _, _⟩; exact i.elim0
+    simp [hzero] at hψ₀
   classical
-  rw [hasBoundedErrorQuantumQueryAlg_iff_fintype]
+  rw [hasBoundedErrorQuantumQueryAlg_iff_fintype hn]
   refine ⟨W, inferInstance, U, ψ₀, hψ₀,
     fun a ↦ Finset.univ.filter (fun p ↦ out p = some a), ?_, ?_⟩
   · intro a₁ a₂ hne
@@ -181,30 +195,55 @@ theorem hasBoundedErrorQuantumQueryAlg_of_optionReadout {n : ℕ} {α : Type*} {
   · intro x hx
     exact hprob x hx _ (fun p ↦ by simp)
 
-/-- Zero queries suffice whenever `f` is constant on `D` (or `D` is empty) and `0 < n`. -/
+/-- Zero queries suffice whenever `f` is constant on `D` (or `D` is empty). -/
 theorem hasBoundedErrorQuantumQueryAlg_zero_of_subsingleton_image {n : ℕ} {α : Type*}
-    (hn : 0 < n) {D : Set (Cslib.BitString n)} {f : Cslib.BitString n → α}
+    {D : Set (Cslib.BitString n)} {f : Cslib.BitString n → α}
     (hconst : ∀ x ∈ D, ∀ y ∈ D, f x = f y) :
     HasBoundedErrorQuantumQueryAlg D f 0 := by
   classical
-  by_cases hD : D.Nonempty
-  · obtain ⟨x₀, hx₀⟩ := hD
-    refine hasBoundedErrorQuantumQueryAlg_of_optionReadout D f 0
-      (W := Unit) (fun _ ↦ LinearIsometry.id)
-      (Cslib.Quantum.ket (⟨0, hn⟩, false, ())) (Cslib.Quantum.norm_ket _)
-      (fun _ ↦ some (f x₀)) ?_
-    intro x hx S hS
-    have hfx : f x = f x₀ := hconst x hx x₀ hx₀
-    have hmem : (⟨0, hn⟩, false, ()) ∈ S := (hS _).mpr (congrArg some hfx.symm)
-    simp only [Cslib.Quantum.run, LinearIsometry.id_apply, Cslib.Quantum.measureProb_ket,
-      hmem, ↓reduceIte]
-    norm_num
-  · rw [Set.not_nonempty_iff_eq_empty] at hD
-    subst hD
-    exact ⟨1, fun _ ↦ LinearIsometry.id, Cslib.Quantum.ket (⟨0, hn⟩, false, 0),
-      Cslib.Quantum.norm_ket _, fun _ ↦ ∅,
-      fun _ _ _ ↦ Finset.disjoint_left.mpr fun _ h ↦ False.elim (Finset.notMem_empty _ h),
-      fun _ hx ↦ False.elim hx⟩
+  by_cases hn : 0 < n
+  · by_cases hD : D.Nonempty
+    · obtain ⟨x₀, hx₀⟩ := hD
+      refine hasBoundedErrorQuantumQueryAlg_of_optionReadout D f 0
+        (W := Unit) (fun _ ↦ LinearIsometry.id)
+        (Cslib.Quantum.ket (⟨0, hn⟩, false, ())) (Cslib.Quantum.norm_ket _)
+        (fun _ ↦ some (f x₀)) ?_
+      intro x hx S hS
+      have hfx : f x = f x₀ := hconst x hx x₀ hx₀
+      have hmem : (⟨0, hn⟩, false, ()) ∈ S := (hS _).mpr (congrArg some hfx.symm)
+      simp only [Cslib.Quantum.run, LinearIsometry.id_apply, Cslib.Quantum.measureProb_ket,
+        hmem, ↓reduceIte]
+      norm_num
+    · rw [Set.not_nonempty_iff_eq_empty] at hD
+      subst hD
+      simp only [HasBoundedErrorQuantumQueryAlg, hn, ↓reduceIte]
+      exact ⟨1, fun _ ↦ LinearIsometry.id, Cslib.Quantum.ket (⟨0, hn⟩, false, 0),
+        Cslib.Quantum.norm_ket _, fun _ ↦ ∅,
+        fun _ _ _ ↦ Finset.disjoint_left.mpr fun _ h ↦ False.elim (Finset.notMem_empty _ h),
+        fun _ hx ↦ False.elim hx⟩
+  · simp only [HasBoundedErrorQuantumQueryAlg, hn, ↓reduceIte]
+    by_cases hD : D.Nonempty
+    · obtain ⟨x₀, hx₀⟩ := hD
+      refine ⟨1, Cslib.Quantum.ket (0 : Fin 1), Cslib.Quantum.norm_ket _,
+        fun a ↦ if a = f x₀ then {0} else ∅, ?_, ?_⟩
+      · intro a₁ a₂ hne
+        change Disjoint ((fun a ↦ if a = f x₀ then {0} else ∅) a₁)
+          ((fun a ↦ if a = f x₀ then {0} else ∅) a₂)
+        dsimp only
+        split_ifs with h1 h2
+        · exact absurd (h1.trans h2.symm) hne
+        · simp
+        · simp
+        · simp
+      · intro x hx
+        have hfx : f x = f x₀ := hconst x hx x₀ hx₀
+        simp only [hfx, ↓reduceIte, Cslib.Quantum.measureProb_ket, Finset.mem_singleton]
+        norm_num
+    · rw [Set.not_nonempty_iff_eq_empty] at hD
+      subst hD
+      exact ⟨1, Cslib.Quantum.ket (0 : Fin 1), Cslib.Quantum.norm_ket _, fun _ ↦ ∅,
+        fun _ _ _ ↦ Finset.disjoint_left.mpr fun _ h ↦ False.elim (Finset.notMem_empty _ h),
+        fun _ hx ↦ False.elim hx⟩
 
 /-- Monotonicity of `HasBoundedErrorQuantumQueryAlg` in the query budget `q`: an algorithm making
 `q` queries can be parked for `q' - q` idle steps using an auxiliary `Bool` register. -/
@@ -212,10 +251,16 @@ theorem HasBoundedErrorQuantumQueryAlg.mono {n : ℕ} {α : Type*}
     {D : Set (Cslib.BitString n)} {f : Cslib.BitString n → α} {q q' : ℕ}
     (hqq' : q ≤ q') (halg : HasBoundedErrorQuantumQueryAlg D f q) :
     HasBoundedErrorQuantumQueryAlg D f q' := by
+  by_cases hn : 0 < n
+  swap
+  · simp only [HasBoundedErrorQuantumQueryAlg, hn, ↓reduceIte] at halg ⊢
+    exact halg
+  simp only [HasBoundedErrorQuantumQueryAlg, hn, ↓reduceIte] at halg
   obtain ⟨d, U, ψ₀, hψ₀, S_out, hdisj, hprob⟩ := halg
   rcases hqq'.eq_or_lt with rfl | hlt
-  · exact ⟨d, U, ψ₀, hψ₀, S_out, hdisj, hprob⟩
-  rw [hasBoundedErrorQuantumQueryAlg_iff_fintype]
+  · simp only [HasBoundedErrorQuantumQueryAlg, hn, ↓reduceIte]
+    exact ⟨d, U, ψ₀, hψ₀, S_out, hdisj, hprob⟩
+  rw [hasBoundedErrorQuantumQueryAlg_iff_fintype hn]
   let swapPark : Equiv.Perm (Fin n × Bool × (Fin d × Bool)) :=
     { toFun := fun (i, b, w, sv) ↦ (i, sv, w, b)
       invFun := fun (i, b, w, sv) ↦ (i, sv, w, b)
@@ -324,11 +369,18 @@ theorem HasBoundedErrorQuantumQueryAlg.mono {n : ℕ} {α : Type*}
     rw [hsum]
     exact hprob x hx
 
-/-- Querying all `n` positions via `Cslib.Quantum.bitQueryAlg` (`0 < n`) recovers `x` with
-certainty, so `n` queries suffice to compute any function `f` on any domain `D`. -/
-theorem exists_exactQuantumQueryAlg_le_n {n : ℕ} {α : Type*} (hn : 0 < n)
+/-- Querying all `n` positions via `Cslib.Quantum.bitQueryAlg` (and preparing a fixed state when
+`n = 0`) recovers `x` with certainty, so `n` queries suffice to compute any function `f` on any
+domain `D`. -/
+theorem exists_exactQuantumQueryAlg_le_n {n : ℕ} {α : Type*}
     (D : Set (Cslib.BitString n)) (f : Cslib.BitString n → α) :
     HasBoundedErrorQuantumQueryAlg D f n := by
+  by_cases hn : 0 < n
+  swap
+  · have hn0 : n = 0 := Nat.eq_zero_of_not_pos hn
+    subst hn0
+    exact hasBoundedErrorQuantumQueryAlg_zero_of_subsingleton_image
+      fun x _ y _ ↦ congrArg f (Subsingleton.elim x y)
   let setIdx (j : Fin n) : Equiv.Perm (Fin n × Bool × Cslib.BitString n) :=
     (Equiv.swap ⟨0, hn⟩ j).prodCongr (Equiv.refl _)
   let saveBit (j : Fin n) : Equiv.Perm (Fin n × Bool × Cslib.BitString n) :=
@@ -416,26 +468,25 @@ theorem quantumQueryComplexity_le_of_alg {n : ℕ} {α : Type*}
     quantumQueryComplexity D f ≤ q :=
   Nat.sInf_le h
 
-/-- For `0 < n`, `quantumQueryComplexity D f ≤ n`. -/
-theorem quantumQueryComplexity_le_n {n : ℕ} {α : Type*} (hn : 0 < n)
+/-- `quantumQueryComplexity D f ≤ n` for every `D` and `f`. -/
+theorem quantumQueryComplexity_le_n {n : ℕ} {α : Type*}
     (D : Set (Cslib.BitString n)) (f : Cslib.BitString n → α) :
     quantumQueryComplexity D f ≤ n :=
-  quantumQueryComplexity_le_of_alg (exists_exactQuantumQueryAlg_le_n hn D f)
+  quantumQueryComplexity_le_of_alg (exists_exactQuantumQueryAlg_le_n D f)
 
-/-- For `0 < n`, there exists a bounded-error quantum query algorithm achieving
+/-- There exists a bounded-error quantum query algorithm achieving
 `quantumQueryComplexity D f`. -/
-theorem hasBoundedErrorQuantumQueryAlg_quantumQueryComplexity {n : ℕ} {α : Type*} (hn : 0 < n)
+theorem hasBoundedErrorQuantumQueryAlg_quantumQueryComplexity {n : ℕ} {α : Type*}
     (D : Set (Cslib.BitString n)) (f : Cslib.BitString n → α) :
     HasBoundedErrorQuantumQueryAlg D f (quantumQueryComplexity D f) :=
   show quantumQueryComplexity D f ∈ { q : ℕ | HasBoundedErrorQuantumQueryAlg D f q } from
-    Nat.sInf_mem ⟨n, exists_exactQuantumQueryAlg_le_n hn D f⟩
+    Nat.sInf_mem ⟨n, exists_exactQuantumQueryAlg_le_n D f⟩
 
-/-- Characterization `quantumQueryComplexity D f ≤ q ↔ HasBoundedErrorQuantumQueryAlg D f q` for
-`0 < n`. -/
-theorem quantumQueryComplexity_le_iff {n : ℕ} {α : Type*} (hn : 0 < n)
+/-- Characterization `quantumQueryComplexity D f ≤ q ↔ HasBoundedErrorQuantumQueryAlg D f q`. -/
+theorem quantumQueryComplexity_le_iff {n : ℕ} {α : Type*}
     {D : Set (Cslib.BitString n)} {f : Cslib.BitString n → α} {q : ℕ} :
     quantumQueryComplexity D f ≤ q ↔ HasBoundedErrorQuantumQueryAlg D f q :=
-  ⟨fun hle ↦ (hasBoundedErrorQuantumQueryAlg_quantumQueryComplexity hn D f).mono hle,
+  ⟨fun hle ↦ (hasBoundedErrorQuantumQueryAlg_quantumQueryComplexity D f).mono hle,
     quantumQueryComplexity_le_of_alg⟩
 
 /-- Worst-case bounded-error quantum query complexity `Q(OIP(M, n))` of the Oracle Identification
@@ -915,7 +966,9 @@ theorem GColoring.color_not {ι β : Type*} {t : Cslib.DecisionTree ι β}
 
 @[simp] theorem blackStreak_rootVertex {ι β : Type*} {t : Cslib.DecisionTree ι β}
     (c : GColoring t) : blackStreak c (rootVertex t) = 0 := by
-  cases t <;> rfl
+  cases t with
+  | leaf _ => rfl
+  | node _ _ _ => exact blackStreakAux_node_none c 0
 
 theorem blackStreakAux_child {ι β : Type*} {t : Cslib.DecisionTree ι β} (c : GColoring t)
     (acc : ℕ) (v : InternalVertex t) (q : Bool) :
@@ -971,7 +1024,8 @@ theorem blackStreak_child {ι β : Type*} {t : Cslib.DecisionTree ι β} (c : GC
 theorem redCount_eq_zero_of_pathColors_replicate_black {ι β : Type*} {t : Cslib.DecisionTree ι β}
     (c : GColoring t) (x : ι → Bool) {b : ℕ} (h : pathColors c x = List.replicate b .black) :
     redCount c x = 0 := by
-  simp [redCount, h, List.count_replicate]
+  rw [show redCount c x = (pathColors c x).count .red from rfl, h, List.count_replicate]
+  simp
 
 /-- Structural upper bound `G` on the number of `.red` edges along every root-to-leaf path of `t`
 (`OIP-PRA.tex:114`). -/
@@ -1087,7 +1141,7 @@ theorem length_pathColors {ι β : Type*} {t : Cslib.DecisionTree ι β} (c : GC
   induction t with
   | leaf _ => rfl
   | node i t₀ t₁ ih₀ ih₁ =>
-    cases hx : x i <;> simp [pathColors, hx, ih₀, ih₁]
+    cases hx : x i <;> simp [pathColors, hx, ih₀ c.left, ih₁ c.right]
 
 /-- Total queries `t.cost x` along `P_x` equals `G_x + ∑_{g = 0}^{G_x} T_{g, x}`. -/
 theorem redCount_add_sum_blackRuns {ι β : Type*} {t : Cslib.DecisionTree ι β} (c : GColoring t)
@@ -1115,7 +1169,7 @@ segments with `T_{g, x} = 0` in `OIP-PRA.tex:207, 212-215`. -/
 
 theorem literalGColorCost_nonneg {ι β : Type*} {t : Cslib.DecisionTree ι β} (c : GColoring t)
     (x : ι → Bool) : 0 ≤ literalGColorCost c x :=
-  Finset.sum_nonneg fun _ _ ↦ Real.sqrt_nonneg _
+  Finset.sum_nonneg fun g _ ↦ Real.sqrt_nonneg (blackRunLength c x g)
 
 theorem repairedGColorCost_nonneg {ι β : Type*} {t : Cslib.DecisionTree ι β} (c : GColoring t)
     (x : ι → Bool) : 0 ≤ repairedGColorCost c x :=
@@ -1268,6 +1322,8 @@ theorem shiftedGColorCost_eq_sum_nat_succ {ι β : Type*} {t : Cslib.DecisionTre
     shiftedGColorCost c x =
       (∑ g ∈ Finset.range (redCount c x), Real.sqrt ((blackRunLength c x g + 1 : ℕ) : ℝ)) +
         Real.sqrt (blackRunLength c x (redCount c x)) := by
-  simp [shiftedGColorCost]
+  change (∑ g ∈ Finset.range (redCount c x), Real.sqrt ((blackRunLength c x g : ℝ) + 1)) +
+      Real.sqrt (blackRunLength c x (redCount c x)) = _
+  simp only [Nat.cast_add, Nat.cast_one]
 
 end Papers.arxiv_2109_03902

@@ -16,14 +16,14 @@ import Mathlib.Analysis.SpecificLimits.Basic
 /-!
 # Closed-Form Optimal Thresholds, `E_s = 0` Case, and Line-Search Cutoff
 
-Formalization of Section V Theorem 3 (`\label{coro:thetaropt}`, Eq. (29)), the zero-sensing-energy
+Formalization of Section V Theorem 3 (Eq. (42)), the zero-sensing-energy
 specialization (`E_s = 0`, `AgeVSenergy.tex:517`), and the finite line-search cutoff `C`
 (`AgeVSenergy.tex:519`) of `AgeVSenergy.tex` (`arXiv:2108.06007v1`)
 under standard Lean axioms.
 
 ## Main declarations
 
-- **Theorem 3 (`\label{coro:thetaropt}`, Eq. (29))**: `coeffA`, `coeffB`, `realOptThetaR`,
+- **Theorem 3 (Eq. (42))**: `coeffA`, `coeffB`, `realOptThetaR`,
   `bestThetaR`, `realOptThetaR_pos`, `closedFormWeightedCost_sub_eq`,
   `closedFormWeightedCost_strictAnti_le_realOpt`, `closedFormWeightedCost_strictMono_ge_realOpt`,
   `closedFormWeightedCost_bestThetaR_le`, `opt_thetaR_mem_pair`,
@@ -35,8 +35,8 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `AgeVSenergy.tex` (`arXiv:2108.06007v1`, Section V
-`\label{sec:solve}`, lines 503–520).
+Anchored to `AgeVSenergy.tex` (`arXiv:2108.06007v1`, Section V,
+lines 503–520).
 
 ## Formalization Notes
 
@@ -49,7 +49,7 @@ namespace Papers.arxiv_2108_06007
 
 open MeasureTheory ProbabilityTheory
 
-/-! ### Theorem 3: Optimal `\theta_r` in Closed Form (`\label{coro:thetaropt}`, Eq. (29)) -/
+/-! ### Theorem 3: Optimal `\theta_r` in Closed Form (Eq. (42)) -/
 
 /-- Auxiliary parameter `A = θ_t p^{θ_t} / (1 - p^{θ_t})` in Theorem 3. -/
 noncomputable def coeffA (p : ℝ) (θT : ℕ) : ℝ :=
@@ -60,12 +60,12 @@ theorem coeffA_def (p : ℝ) (θT : ℕ) :
   unfold coeffA; rfl
 
 /-- Auxiliary parameter `B = E_t / (1 - p) + E_s / (1 - p^{θ_t})` in Theorem 3. -/
+@[expose]
 noncomputable def coeffB (params : StatusUpdateParams) (θT : ℕ) : ℝ :=
   params.eT / (1 - params.p) + params.eS / (1 - params.p ^ θT)
 
 theorem coeffB_def (params : StatusUpdateParams) (θT : ℕ) :
-    coeffB params θT = params.eT / (1 - params.p) + params.eS / (1 - params.p ^ θT) := by
-  unfold coeffB; rfl
+    coeffB params θT = params.eT / (1 - params.p) + params.eS / (1 - params.p ^ θT) := rfl
 
 /-- Continuous positive minimizer `\theta_r^* = \sqrt{A^2 + θ_t A + 2 ω B} - A` of `F(θ_t, ·)`. -/
 noncomputable def realOptThetaR (params : StatusUpdateParams) (θT : ℕ) : ℝ :=
@@ -145,7 +145,8 @@ private lemma closedFormWeightedCost_eq_add_div (params : StatusUpdateParams) {�
   rw [closedFormWeightedCost_def, closedFormAoIR_def, closedFormEnergy_def, coeffA_def, coeffB_def]
   field_simp; ring
 
-/-- Exact finite-difference factorization of `r ↦ F(θ_t, r)` corresponding to Eq. (513). -/
+/-- Exact finite-difference factorization of `r ↦ F(θ_t, r)` corresponding to
+`AgeVSenergy.tex:513`. -/
 theorem closedFormWeightedCost_sub_eq (params : StatusUpdateParams) {θT : ℕ} (hT : 1 ≤ θT)
     {r₁ r₂ : ℕ} (hr₁ : 1 ≤ r₁) (hr₂ : 1 ≤ r₂) :
     closedFormWeightedCost params θT r₂ - closedFormWeightedCost params θT r₁ =
@@ -280,7 +281,7 @@ theorem closedFormWeightedCost_bestThetaR_le (params : StatusUpdateParams) {θT 
   · exact (min_eq_left h).symm ▸ hcand
   · exact (min_eq_right (le_of_not_ge h)).symm ▸ hcand
 
-/-- Theorem 3 (`\label{coro:thetaropt}`, Eq. (29), optimization statement): any minimizer
+/-- Theorem 3 (Eq. (42), optimization statement): any minimizer
 `θR ≥ θT` of `r ↦ closedFormWeightedCost params θT r` belongs to the two-element floor/ceiling
 candidate set. -/
 theorem opt_thetaR_mem_pair (params : StatusUpdateParams) {θT θR : ℕ}
@@ -311,9 +312,9 @@ theorem opt_thetaR_mem_pair (params : StatusUpdateParams) {θT θR : ℕ}
       (hT.trans (le_max_left _ _)) (hceil.trans (Nat.cast_le.mpr (le_max_right _ _))) hgt_hi
     linarith [hmin rHi (le_max_left _ _)]
 
-/-- Theorem 3 (`\label{coro:thetaropt}`, Eq. (29), MDP policy statement): if
-`twoThresholdPolicy θT θR` is average-cost optimal for `prob:avgmin`, then `θR` satisfies
-Eq. (29). -/
+/-- Theorem 3 (Eq. (42), MDP policy statement): if
+`twoThresholdPolicy θT θR` is average-cost optimal for Problem (9), then `θR` satisfies
+Eq. (42). -/
 theorem opt_thetaR_of_optimal_twoThresholdPolicy (params : StatusUpdateParams)
     {θT θR : ℕ} (hT : 1 ≤ θT) (hTR : θT ≤ θR)
     (hopt : ∀ (π : MarkovPolicy) {c : ℝ},

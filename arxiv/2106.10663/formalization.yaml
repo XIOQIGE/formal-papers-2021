@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2106.10663"
+  description: "Lean 4 formalization of \"A system of of Hamilton-Jacobi equations characterizing geodesic centroidal tessellations\" (arXiv:2106.10663)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A system of of Hamilton-Jacobi equations characterizing geodesic centroidal tessellations"
+    authors:
+      - "Fabio Camilli"
+      - "Adriano Festa"
+    id: "https://arxiv.org/abs/2106.10663"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2106.10663"
+    source_category: "arxiv"
+    arxiv: "2106.10663"
+    arxiv_version: "v1"
+    submitted_date: "2021-06-20"
+    updated_date: "2022-05-25"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Refuted Key Results and Formalization Notes): L1-vs-L2 refutation of literal Proposition 2.3 / Remark 2.2 (Eq. (2.5)) (split into sharp L1 and L2 branches in OneDimGCVTHelpers.lean, GCVTCounterexamples.lean, and VoronoiAndPower.lean), dual-norm Minkowski Hamiltonian in Remark 2.5(1), d >= 2 regularity and boundary-shift repair in Section 3, and weighted soft-clustering / variance scaling Sigma_k = sigma^2 I in Section 4."
+
+review:
+  status: "agent-reviewed"

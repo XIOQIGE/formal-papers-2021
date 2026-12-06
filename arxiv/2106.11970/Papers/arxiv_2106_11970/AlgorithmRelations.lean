@@ -27,23 +27,24 @@ This module uses a non-`@[expose]` `public section` with explicit `_def` unfoldi
 
 ## Main declarations
 
-* `Papers.arxiv_2106_11970.istaStep_eq_listaStep`: classical ISTA (``) as a special
-  case of LISTA (``) with $W_1 = \frac{1}{L} A^\top$ and
-  $W_2 = I - \frac{1}{L} A^\top A$.
+* `Papers.arxiv_2106_11970.istaStep_eq_listaStep`: classical ISTA
+  (`ELISTA_ICMLworkshop.tex:128`) as a special case of LISTA (`Eq. (3)`) with
+  $W_1 = \frac{1}{L} A^\top$ and $W_2 = I - \frac{1}{L} A^\top A$.
 * `Papers.arxiv_2106_11970.eegStep_eq_untiedElistaStep`,
   `Papers.arxiv_2106_11970.elistaStep_eq_untiedElistaStep`,
   `Papers.arxiv_2106_11970.elistaStep_eq_eegStep`: specialization hierarchy linking untied
-  extragradient LISTA (``), ELISTA (``), and Extended Extragradient
-  (`EEG`, ``).
+  extragradient LISTA (`Eq. (5)`), ELISTA (`Eq. (6)`), and Extended Extragradient
+  (`EEG`, `Eq. (4)`).
 * `Papers.arxiv_2106_11970.elistaResidualBlock`,
   `Papers.arxiv_2106_11970.elistaStep_eq_residual_skip`: ResNet skip-connection form
-  $x^{t+1} = \mathrm{ST}(x^t + \mathcal{R}(x^t), \theta_2)$ matching `Figure 1` (``).
+  $x^{t+1} = \mathrm{ST}(x^t + \mathcal{R}(x^t), \theta_2)$ matching `Figure 1`
+  (`ELISTA_ICMLworkshop.tex:275`).
 * `Papers.arxiv_2106_11970.eegStep_fixed_of_istaStep_fixed`,
   `Papers.arxiv_2106_11970.isLassoMinimizer_of_istaStep_fixed`,
   `Papers.arxiv_2106_11970.istaStep_fixed_of_isLassoMinimizer`,
   `Papers.arxiv_2106_11970.isLassoMinimizer_iff_istaStep_fixed`: any fixed point of ISTA is a
   fixed point of EEG, and fixed points of ISTA coincide with global minimizers of the Lasso
-  objective (``).
+  objective (`Eq. (2)`).
 * `Papers.arxiv_2106_11970.elistaStep_orthogonal_sub_eq`,
   `Papers.arxiv_2106_11970.elistaSeq_orthogonal_sub_eq`: exact error contraction factor
   $1 - \alpha_2^t(1 - \alpha_1^t)$ when $W^t A = I$ and $\theta_1^t = \theta_2^t = 0$.
@@ -53,25 +54,28 @@ This module uses a non-`@[expose]` `public section` with explicit `_def` unfoldi
   `Papers.arxiv_2106_11970.photometricStereoNullProj_transpose`,
   `Papers.arxiv_2106_11970.photometricStereoNullProj_mul_self`,
   `Papers.arxiv_2106_11970.photometricStereoNullProj_mulVec_obs_eq`,
-  `Papers.arxiv_2106_11970.photometricStereo_pinv_recover`: photometric stereo observation model
+  `Papers.arxiv_2106_11970.photometricStereo_pinv_recover`,
+  `Papers.arxiv_2106_11970.photometricStereo_normal_recover`: photometric stereo observation model
   $o = \rho L w + e$, orthogonal projector $I - L L^\dagger$ onto $\ker(L^\top)$, invariance
   $\mathrm{Proj}_{\mathrm{null}[L^\top]}(o) = \mathrm{Proj}_{\mathrm{null}[L^\top]}(e)$, and
-  pseudoinverse normal recovery $L^\dagger(o - e) = \rho w$ from Section 4.2.
+  pseudoinverse normal recovery $L^\dagger(o - e) = \rho w$ (and unit-normal recovery when
+  $\rho \ne 0$) from Section 4.2.
 
 ## Source correspondence
 
 Corresponds to `ELISTA_ICMLworkshop.tex` (`arXiv:2106.11970v1`):
-* `` & ``: `istaStep_eq_listaStep`.
-* `` & `` & ``: `eegStep_eq_untiedElistaStep`,
+* Unnumbered ISTA (`ELISTA_ICMLworkshop.tex:128`) & `Eq. (3)`: `istaStep_eq_listaStep`.
+* `Eq. (4)`, `Eq. (5)` & `Eq. (6)`: `eegStep_eq_untiedElistaStep`,
   `elistaStep_eq_untiedElistaStep`, `elistaStep_eq_eegStep`.
-* `` (`pic/res-net.pdf`, `pic/elista.pdf`): `elistaResidualBlock`,
-  `elistaStep_eq_residual_skip`.
-* ``: `eegStep_fixed_of_istaStep_fixed`, `isLassoMinimizer_of_istaStep_fixed`,
+* `Figure 1` (`ELISTA_ICMLworkshop.tex:275`, `pic/res-net.pdf`, `pic/elista.pdf`):
+  `elistaResidualBlock`, `elistaStep_eq_residual_skip`.
+* `Eq. (2)` & `Eq. (4)`: `eegStep_fixed_of_istaStep_fixed`, `isLassoMinimizer_of_istaStep_fixed`,
   `istaStep_fixed_of_isLassoMinimizer`, `isLassoMinimizer_iff_istaStep_fixed`.
 * Section 4.2 (3D geometry recovery via photometric stereo): `photometricStereoObservation`,
   `photometricStereoNullProj`, `photometricStereoNullProj_mul_eq_zero`,
   `photometricStereoNullProj_transpose`, `photometricStereoNullProj_mul_self`,
-  `photometricStereoNullProj_mulVec_obs_eq`, `photometricStereo_pinv_recover`.
+  `photometricStereoNullProj_mulVec_obs_eq`, `photometricStereo_pinv_recover`,
+  `photometricStereo_normal_recover`.
 -/
 
 public section
@@ -86,8 +90,9 @@ section Specializations
 
 variable {m n : Type*} [Fintype m] [Fintype n]
 
-/-- Classical ISTA (``) is the special case of a LISTA layer (``) with
-$W_1 = \frac{1}{L} A^\top$, $W_2 = I - \frac{1}{L} A^\top A$, and $\theta = \frac{\lambda}{L}$. -/
+/-- Classical ISTA (`ELISTA_ICMLworkshop.tex:128`) is the special case of a LISTA layer (`Eq. (3)`)
+with $W_1 = \frac{1}{L} A^\top$, $W_2 = I - \frac{1}{L} A^\top A$, and
+$\theta = \frac{\lambda}{L}$. -/
 theorem istaStep_eq_listaStep [DecidableEq n] (A : Matrix m n ℝ) (y : m → ℝ) (L lam : ℝ)
     (x : n → ℝ) :
     istaStep A y L lam x =
@@ -99,8 +104,8 @@ theorem istaStep_eq_listaStep [DecidableEq n] (A : Matrix m n ℝ) (y : m → �
     Matrix.one_mulVec, Matrix.smul_mulVec, Matrix.mulVec_sub, Matrix.mulVec_mulVec]
   ring
 
-/-- Extended Extragradient (`EEG`, ``) is the special case of untied extragradient
-LISTA (``) with $W_1 = W_2 = \frac{1}{L} A^\top$ and
+/-- Extended Extragradient (`EEG`, `Eq. (4)`) is the special case of untied extragradient
+LISTA (`Eq. (5)`) with $W_1 = W_2 = \frac{1}{L} A^\top$ and
 $\theta_1 = \theta_2 = \frac{\lambda}{L}$. -/
 theorem eegStep_eq_untiedElistaStep (A : Matrix m n ℝ) (y : m → ℝ) (L lam : ℝ) (x : n → ℝ) :
     eegStep A y L lam x =
@@ -108,15 +113,15 @@ theorem eegStep_eq_untiedElistaStep (A : Matrix m n ℝ) (y : m → ℝ) (L lam 
   rw [eegStep_def, untiedElistaStep_def, eegMidStep_def, untiedElistaMidStep_def]
   simp [Matrix.smul_mulVec]
 
-/-- Tied/scaled ELISTA (``) is the special case of untied extragradient LISTA
-(``) with $W_1 = \alpha_1 W$ and $W_2 = \alpha_2 W$. -/
+/-- Tied/scaled ELISTA (`Eq. (6)`) is the special case of untied extragradient LISTA
+(`Eq. (5)`) with $W_1 = \alpha_1 W$ and $W_2 = \alpha_2 W$. -/
 theorem elistaStep_eq_untiedElistaStep (A : Matrix m n ℝ) (W : Matrix n m ℝ)
     (α₁ α₂ θ₁ θ₂ : ℝ) (y : m → ℝ) (x : n → ℝ) :
     elistaStep A W α₁ α₂ θ₁ θ₂ y x =
       untiedElistaStep A (α₁ • W) (α₂ • W) θ₁ θ₂ y x := by
   rw [elistaStep_def, untiedElistaStep_def, elistaMidStep_def, untiedElistaMidStep_def]
 
-/-- ELISTA (``) reduces identically to Extended Extragradient (`EEG`, ``)
+/-- ELISTA (`Eq. (6)`) reduces identically to Extended Extragradient (`EEG`, `Eq. (4)`)
 when $W = A^\top$, $\alpha_1 = \alpha_2 = \frac{1}{L}$, and
 $\theta_1 = \theta_2 = \frac{\lambda}{L}$. -/
 theorem elistaStep_eq_eegStep (A : Matrix m n ℝ) (y : m → ℝ) (L lam : ℝ) (x : n → ℝ) :
@@ -127,7 +132,7 @@ theorem elistaStep_eq_eegStep (A : Matrix m n ℝ) (y : m → ℝ) (L lam : ℝ)
 
 end Specializations
 
-/-! ### 2. ResNet skip-connection structure (`Figure 1`, ``) -/
+/-! ### 2. ResNet skip-connection structure (`Figure 1`, `ELISTA_ICMLworkshop.tex:275`) -/
 
 section ResidualStructure
 
@@ -135,7 +140,8 @@ variable {m n : Type*} [Fintype m] [Fintype n]
 
 /-- The nonlinear residual block $\mathcal{R}(x) = -\alpha_2 W A\,
 \mathrm{ST}(x - \alpha_1 W A x + \alpha_1 W y, \theta_1) + \alpha_2 W y$ of an ELISTA layer
-(`Figure 1`, `pic/elista.pdf`, ``). -/
+(`Figure 1`, `pic/elista.pdf`, `ELISTA_ICMLworkshop.tex:275`). -/
+@[nolint defsWithUnderscore]
 def elistaResidualBlock (A : Matrix m n ℝ) (W : Matrix n m ℝ) (α₁ α₂ θ₁ : ℝ)
     (y : m → ℝ) (x : n → ℝ) : n → ℝ :=
   -((α₂ • (W * A)).mulVec
@@ -150,7 +156,7 @@ lemma elistaResidualBlock_def (A : Matrix m n ℝ) (W : Matrix n m ℝ) (α₁ �
           (scalarSoftThreshold θ₁ (x - (α₁ • (W * A)).mulVec x + (α₁ • W).mulVec y))) +
         (α₂ • W).mulVec y := by rfl
 
-/-- ResNet skip-connection identity (`Figure 1`, ``):
+/-- ResNet skip-connection identity (`Figure 1`, `ELISTA_ICMLworkshop.tex:275`):
 $x^{t+1} = \mathrm{ST}(x^t + \mathcal{R}(x^t), \theta_2)$, separating the identity shortcut $x^t$
 from the two-stage residual branch. -/
 theorem elistaStep_eq_residual_skip (A : Matrix m n ℝ) (W : Matrix n m ℝ)
@@ -335,6 +341,7 @@ variable {q d : Type*}
 /-- Photometric stereo image observation model $o = \rho L w + e$ (Section 4.2):
 diffuse albedo scalar $\rho \in \mathbb{R}$, lighting matrix $L \in \mathbb{R}^{q \times d}$,
 true surface normal $w \in \mathbb{R}^d$, and sparse non-Lambertian error $e \in \mathbb{R}^q$. -/
+@[nolint defsWithUnderscore]
 def photometricStereoObservation [Fintype d] (ρ : ℝ) (L : Matrix q d ℝ)
     (w : d → ℝ) (e : q → ℝ) : q → ℝ :=
   ρ • (L.mulVec w) + e
@@ -347,6 +354,7 @@ lemma photometricStereoObservation_def [Fintype d] (ρ : ℝ) (L : Matrix q d �
 /-- Orthogonal projector $I - L L^\dagger \in \mathbb{R}^{q \times q}$ onto
 $\mathrm{null}[L^\top] = \ker(L^\top)$, the orthogonal complement of the column space of $L$
 (Section 4.2). -/
+@[nolint defsWithUnderscore]
 def photometricStereoNullProj [Fintype q] [Fintype d] [DecidableEq q]
     (L : Matrix q d ℝ) : Matrix q q ℝ :=
   1 - L * L.pinv

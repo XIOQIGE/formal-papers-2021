@@ -60,14 +60,14 @@ regularity constants, asynchronous two-point zeroth-order gradient estimator tra
 
 ## Source correspondence
 
-Formalizes Section 4 (``) of Yi Shen, Yan Zhang, Scott Nivison, Zachary I.
-Bell, and Michael M. Zavlanos, "Asynchronous Zeroth-Order Distributed Optimization with
+Formalizes Section 4 (`root.tex`, lines 753–794) of Yi Shen, Yan Zhang, Scott Nivison, Zachary
+I. Bell, and Michael M. Zavlanos, "Asynchronous Zeroth-Order Distributed Optimization with
 Residual Feedback" (`arXiv:2109.13866v1`, `root.tex`):
 
-* Logistic regression predictor and empirical risk (`\eqref{eqn:log_model}`,
-  `\eqref{eqn:log_loss}`): `logisticLinkProb`, `distributedFeatureLoss`,
+* Logistic regression predictor and empirical risk (Eq. (35),
+  Eq. (36)): `logisticLinkProb`, `distributedFeatureLoss`,
   `distributedFeatureLossGrad`, `isSmoothLipschitzBoundedBelow_distributedFeatureLoss`.
-* Asynchronous two-point estimator comparison (`\eqref{two_point_as}`): `twoPointAsyncState`,
+* Asynchronous two-point estimator comparison (Eq. (37)): `twoPointAsyncState`,
   `twoPointAsyncIterate`, `twoPointAsyncPrevIterate`, `twoPointAsyncGradEst`,
   `twoPointAsyncIterate_succ`, `memLp_two_twoPointAsyncIterate_and_prevIterate`,
   `integrable_twoPointAsyncGradEst`, `integral_twoPointAsyncGradEst_eq`.
@@ -79,7 +79,7 @@ Residual Feedback" (`arXiv:2109.13866v1`, `root.tex`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -138,6 +138,7 @@ private lemma hasDerivAt_realSoftplus_sigmoid (t : ℝ) :
 /-- Logistic regression predictive probability
 `P(y; d) = 1 / (1 + exp (-y * ∑ i, w_i * Real.sigmoid ⟪D_i, x_i⟫))` for label `y`, local raw
 input vectors `D_i`, classifier weights `w_i`, and feature-extraction weights `x`. -/
+@[expose]
 def logisticLinkProb {N d : ℕ} (D : Fin N → EuclideanSpace ℝ (Fin d)) (y : ℝ)
     (w : Fin N → ℝ) (x : UniformBlockEuclidean N d) : ℝ :=
   1 / (1 + Real.exp (-y * ∑ i : Fin N, w i * Real.sigmoid ⟪D i, x i⟫))
@@ -159,6 +160,7 @@ theorem neg_log_logisticLinkProb_eq_softplus {N d : ℕ}
 
 /-- Distributed logistic regression empirical risk objective across `N` agents and `J` data
 samples: `f(x) = -(1 / J) * ∑ j, log P(y_j; d_j(x))`. -/
+@[expose]
 def distributedFeatureLoss {N J d : ℕ}
     (D : Fin N → Fin J → EuclideanSpace ℝ (Fin d))
     (y : Fin J → ℝ) (w : Fin N → ℝ) (x : UniformBlockEuclidean N d) : ℝ :=
@@ -191,6 +193,7 @@ private def featureLossCoeff {N J d : ℕ}
 
 /-- Exact Fréchet gradient `∇f(x) ∈ UniformBlockEuclidean N d` of `distributedFeatureLoss D y w`.
 -/
+@[expose]
 def distributedFeatureLossGrad {N J d : ℕ}
     (D : Fin N → Fin J → EuclideanSpace ℝ (Fin d))
     (y : Fin J → ℝ) (w : Fin N → ℝ)
@@ -572,6 +575,7 @@ section TwoPointComparison
 /-- Joint state `(x_t, z_t)` of the asynchronous two-point zeroth-order algorithm at step `t`,
 where `x_t` is the joint decision iterate and `z_t i = x_{t - M}` is the most recent decision
 point at which agent `i` queried (initialized to `x₀` at `t = 0`). -/
+@[expose]
 def twoPointAsyncState {N d : ℕ} (f : UniformBlockEuclidean N d → ℝ)
     (μ α : Fin N → ℝ) (x₀ : UniformBlockEuclidean N d) :
     ℕ → AsyncSampleSpace N (fun _ ↦ d) →
@@ -586,6 +590,7 @@ def twoPointAsyncState {N d : ℕ} (f : UniformBlockEuclidean N d → ℝ)
     (st.1 - α i • g, Function.update st.2 i st.1)
 
 /-- Joint decision iterate `x_t` produced by the asynchronous two-point method at time `t`. -/
+@[expose]
 def twoPointAsyncIterate {N d : ℕ} (f : UniformBlockEuclidean N d → ℝ)
     (μ α : Fin N → ℝ) (x₀ : UniformBlockEuclidean N d) (t : ℕ)
     (ω : AsyncSampleSpace N (fun _ ↦ d)) : UniformBlockEuclidean N d :=
@@ -598,6 +603,7 @@ theorem twoPointAsyncIterate_def {N d : ℕ} (f : UniformBlockEuclidean N d → 
     twoPointAsyncIterate f μ α x₀ t ω = (twoPointAsyncState f μ α x₀ t ω).1 := rfl
 
 /-- Stored most recent decision point `x_{t - M}` queried by agent `i` at time `t`. -/
+@[expose]
 def twoPointAsyncPrevIterate {N d : ℕ} (f : UniformBlockEuclidean N d → ℝ)
     (μ α : Fin N → ℝ) (x₀ : UniformBlockEuclidean N d) (t : ℕ)
     (ω : AsyncSampleSpace N (fun _ ↦ d)) : Fin N → UniformBlockEuclidean N d :=
@@ -611,6 +617,7 @@ theorem twoPointAsyncPrevIterate_def {N d : ℕ} (f : UniformBlockEuclidean N d 
 
 /-- Asynchronous two-point zeroth-order gradient estimator
 `G_{\mu_i}(x_t) = ((f(x_t + \mu_i u_t) - f(x_{t - M})) / \mu_i) u_t` for agent `i` at step `t`. -/
+@[expose]
 def twoPointAsyncGradEst {N d : ℕ} (f : UniformBlockEuclidean N d → ℝ)
     (μ α : Fin N → ℝ) (x₀ : UniformBlockEuclidean N d) (i : Fin N) (t : ℕ)
     (ω : AsyncSampleSpace N (fun _ ↦ d)) : UniformBlockEuclidean N d :=
@@ -1233,6 +1240,7 @@ end TwoPointComparison
 section BenchmarkWitness
 
 /-- Uniform agent activation probability distribution `p_i = 1 / 5` over `N = 5` agents. -/
+@[expose]
 def section4UniformPMF : PMF (Fin 5) :=
   PMF.ofFintype (fun _ : Fin 5 ↦ (1 / 5 : ℝ≥0∞)) (by simp [ENNReal.mul_inv_cancel])
 

@@ -14,7 +14,6 @@ public import PaperLib.Analysis.ODE.CompactExit
 public import PaperLib.Analysis.ODE.PlanarEquilibrium
 public import PaperLib.Optimization.FeedbackLinearization.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 import PaperLib.Analysis.ODE.AutonomousFlow
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -64,10 +63,10 @@ Formalization under standard Lean axioms of the control-Lyapunov stabilization f
 
 Anchored to `main.tex` (`arXiv:2112.02451v2`):
 
-* `\label{equation:affine_system}` (lines 75–80) and `\label{equation:M_affine_system}`
-  (lines 266–270): `affineSystemField`, `scaledAffineSystemField`, `driftLieDeriv`,
-  `inputLieDeriv`, `lieDeriv_affineSystemField`, `lieDeriv_scaledAffineSystemField`.
-* Section 2.2, `\label{equation:SCP_eq}` and `\label{equation:CLF}` (lines 160–184):
+* Section 1, Eq. (1) (lines 75–80) and Section 3, Eq. (6) (lines 266–270):
+  `affineSystemField`, `scaledAffineSystemField`, `driftLieDeriv`, `inputLieDeriv`,
+  `lieDeriv_affineSystemField`, `lieDeriv_scaledAffineSystemField`.
+* Section 2.2, Eqs. (2)–(3) (lines 160–184):
   `IsProperLyapunov`, `globalAsymptoticallyStable_of_properLyapunov`, `IsCLF`,
   `isCLF_iff_sInf_lt_zero`, `HasSCP`.
 
@@ -77,7 +76,7 @@ None (see `Papers/arxiv_2112_02451/HyperboxFeedback.lean` and `README.md#formali
 for the asymmetric hyperbox radius note).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Set
 open scoped ContDiff RealInnerProductSpace Topology
@@ -102,7 +101,7 @@ theorem affineSystemField_def {n m : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (G : Fin m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (u : EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin n)) :
-    affineSystemField f G u x = f x + ∑ i : Fin m, u i • G i x := rfl
+    affineSystemField f G u x = f x + ∑ i : Fin m, u i • G i x := by rfl
 
 @[simp, grind =]
 theorem affineSystemField_apply {n m : ℕ}
@@ -135,7 +134,7 @@ theorem scaledAffineSystemField_def {n m : ℕ} (M : ℝ)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (G : Fin m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (w : EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin n)) :
-    scaledAffineSystemField M f G w x = M⁻¹ • f x + ∑ i : Fin m, w i • G i x := rfl
+    scaledAffineSystemField M f G w x = M⁻¹ • f x + ∑ i : Fin m, w i • G i x := by rfl
 
 @[simp, grind =]
 theorem scaledAffineSystemField_apply {n m : ℕ} (M : ℝ)
@@ -151,7 +150,7 @@ theorem scaledAffineSystemField_eq_affineSystemField {n m : ℕ} (M : ℝ)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (G : Fin m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (w : EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin n)) :
-    scaledAffineSystemField M f G w x = affineSystemField (fun y ↦ M⁻¹ • f y) G w x := rfl
+    scaledAffineSystemField M f G w x = affineSystemField (fun y ↦ M⁻¹ • f y) G w x := by rfl
 
 @[simp]
 theorem scaledAffineSystemField_zero_control {n m : ℕ} (M : ℝ)
@@ -195,7 +194,7 @@ noncomputable def driftLieDeriv {n : ℕ}
 theorem driftLieDeriv_def {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (V : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
-    driftLieDeriv f V x = Dynamics.lieDeriv f V x := rfl
+    driftLieDeriv f V x = Dynamics.lieDeriv f V x := by rfl
 
 /-- Evaluation of `driftLieDeriv` via the Fréchet derivative `fderiv ℝ V x (f x)`. -/
 theorem driftLieDeriv_eq_fderiv {n : ℕ}
@@ -217,13 +216,13 @@ theorem inputLieDeriv_def {n m : ℕ}
     (G : Fin m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (V : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     inputLieDeriv G V x =
-      (WithLp.equiv 2 (Fin m → ℝ)).symm (fun i ↦ Dynamics.lieDeriv (G i) V x) := rfl
+      (WithLp.equiv 2 (Fin m → ℝ)).symm (fun i ↦ Dynamics.lieDeriv (G i) V x) := by rfl
 
 @[simp, grind =]
 theorem inputLieDeriv_apply {n m : ℕ}
     (G : Fin m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (V : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n)) (i : Fin m) :
-    inputLieDeriv G V x i = Dynamics.lieDeriv (G i) V x := rfl
+    inputLieDeriv G V x i = Dynamics.lieDeriv (G i) V x := by rfl
 
 /-- Lie derivative decomposition along a state-feedback control-affine vector field:
 $L_{f + G u} V(x) = a(x) + \langle \beta(x), u(x) \rangle_{\mathbb{R}}$, requiring no
@@ -262,7 +261,7 @@ theorem lieDeriv_scaledAffineSystemField {n m : ℕ} (M : ℝ)
     Dynamics.lieDeriv (fun y ↦ scaledAffineSystemField M f G (w y) y) V x =
       M⁻¹ * driftLieDeriv f V x + ⟪inputLieDeriv G V x, w x⟫ := by
   have heq : (fun y ↦ scaledAffineSystemField M f G (w y) y) =
-      fun y ↦ affineSystemField (fun z ↦ M⁻¹ • f z) G (w y) y := rfl
+      fun y ↦ affineSystemField (fun z ↦ M⁻¹ • f z) G (w y) y := by rfl
   rw [heq, lieDeriv_affineSystemField]
   congr 1
   rw [driftLieDeriv_eq_fderiv, driftLieDeriv_eq_fderiv, map_smul, smul_eq_mul]
@@ -332,12 +331,12 @@ def IsProperLyapunov {n : ℕ} (V : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :
 /-- Definitional equality for `IsProperLyapunov`. -/
 theorem isProperLyapunov_def {n : ℕ} (V : EuclideanSpace ℝ (Fin n) → ℝ) :
     IsProperLyapunov V = (ContDiff ℝ 1 V ∧ V 0 = 0 ∧ (∀ x ≠ 0, 0 < V x) ∧
-      Tendsto V (cocompact (EuclideanSpace ℝ (Fin n))) atTop) := rfl
+      Tendsto V (cocompact (EuclideanSpace ℝ (Fin n))) atTop) := by rfl
 
 @[simp, grind =]
 theorem isProperLyapunov_iff {n : ℕ} {V : EuclideanSpace ℝ (Fin n) → ℝ} :
     IsProperLyapunov V ↔ ContDiff ℝ 1 V ∧ V 0 = 0 ∧ (∀ x ≠ 0, 0 < V x) ∧
-      Tendsto V (cocompact (EuclideanSpace ℝ (Fin n))) atTop := Iff.rfl
+      Tendsto V (cocompact (EuclideanSpace ℝ (Fin n))) atTop := by exact Iff.rfl
 
 namespace IsProperLyapunov
 
@@ -405,11 +404,11 @@ noncomputable def quadraticLyapunov {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) :
 
 /-- Definitional equality for `quadraticLyapunov`. -/
 theorem quadraticLyapunov_def {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) :
-    quadraticLyapunov x = (1 / 2 : ℝ) * ‖x‖ ^ 2 := rfl
+    quadraticLyapunov x = (1 / 2 : ℝ) * ‖x‖ ^ 2 := by rfl
 
 @[simp, grind =]
 theorem quadraticLyapunov_apply {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) :
-    quadraticLyapunov x = (1 / 2 : ℝ) * ‖x‖ ^ 2 := rfl
+    quadraticLyapunov x = (1 / 2 : ℝ) * ‖x‖ ^ 2 := by rfl
 
 private lemma hasFDerivAt_quadraticLyapunov {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) :
     HasFDerivAt quadraticLyapunov (innerSL ℝ x : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) x := by
@@ -697,7 +696,7 @@ theorem isCLF_def {n m : ℕ}
     (U : Set (EuclideanSpace ℝ (Fin m)))
     (V : EuclideanSpace ℝ (Fin n) → ℝ) :
     IsCLF f G U V =
-      (∀ x ≠ 0, ∃ u ∈ U, driftLieDeriv f V x + ⟪inputLieDeriv G V x, u⟫ < 0) := rfl
+      (∀ x ≠ 0, ∃ u ∈ U, driftLieDeriv f V x + ⟪inputLieDeriv G V x, u⟫ < 0) := by rfl
 
 @[simp, grind =]
 theorem isCLF_iff {n m : ℕ}
@@ -706,7 +705,7 @@ theorem isCLF_iff {n m : ℕ}
     {U : Set (EuclideanSpace ℝ (Fin m))}
     {V : EuclideanSpace ℝ (Fin n) → ℝ} :
     IsCLF f G U V ↔
-      ∀ x ≠ 0, ∃ u ∈ U, driftLieDeriv f V x + ⟪inputLieDeriv G V x, u⟫ < 0 := Iff.rfl
+      ∀ x ≠ 0, ∃ u ∈ U, driftLieDeriv f V x + ⟪inputLieDeriv G V x, u⟫ < 0 := by exact Iff.rfl
 
 /-- On a nonempty compact control value set `U`, `IsCLF f G U V` is equivalent to
 $\min_{u \in U} (a(x) + \langle \beta(x), u \rangle_{\mathbb{R}}) < 0$ for all $x \neq 0$. -/
@@ -763,7 +762,7 @@ theorem hasSCP_def {n m : ℕ}
     (φ : EuclideanSpace ℝ (Fin m) → ℝ)
     (V : EuclideanSpace ℝ (Fin n) → ℝ) :
     HasSCP f G φ V = (∀ ε > 0, ∃ δ > 0, ∀ x, 0 < ‖x‖ → ‖x‖ < δ →
-      ∃ u, φ u < ε ∧ driftLieDeriv f V x + ⟪inputLieDeriv G V x, u⟫ < 0) := rfl
+      ∃ u, φ u < ε ∧ driftLieDeriv f V x + ⟪inputLieDeriv G V x, u⟫ < 0) := by rfl
 
 @[simp, grind =]
 theorem hasSCP_iff {n m : ℕ}
@@ -772,7 +771,7 @@ theorem hasSCP_iff {n m : ℕ}
     {φ : EuclideanSpace ℝ (Fin m) → ℝ}
     {V : EuclideanSpace ℝ (Fin n) → ℝ} :
     HasSCP f G φ V ↔ ∀ ε > 0, ∃ δ > 0, ∀ x, 0 < ‖x‖ → ‖x‖ < δ →
-      ∃ u, φ u < ε ∧ driftLieDeriv f V x + ⟪inputLieDeriv G V x, u⟫ < 0 := Iff.rfl
+      ∃ u, φ u < ε ∧ driftLieDeriv f V x + ⟪inputLieDeriv G V x, u⟫ < 0 := by exact Iff.rfl
 
 /-- Decreasing the control gauge preserves `HasSCP` (in particular, enlarging the unit sublevel set
 $U_{\varphi_1} \subseteq U_{\varphi_2}$ corresponds to $\varphi_2 \le \varphi_1$). -/

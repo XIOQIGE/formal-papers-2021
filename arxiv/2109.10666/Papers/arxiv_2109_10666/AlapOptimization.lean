@@ -54,7 +54,7 @@ See `README.md#formalization-notes` Item 1 regarding the nonemptiness requiremen
 $\mathcal{W}, \mathcal{V}$ for downward horizon monotonicity (`related_problems.tex:74`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2109_10666
 
@@ -98,7 +98,7 @@ lemma safetyAlapCandidateFeasible_def
                 scheduledOutput sys σ_m σ_c f F x₀ w v ⟨t.val, by omega⟩ ∈ sys.setZ) ∧
               (∀ t : Fin T,
                 scheduledInput sys σ_m σ_c f F x₀ w v ⟨t.val, by omega⟩ ∈ sys.setU) :=
-  rfl
+  by rfl
 
 lemma safetyAlapCandidateFeasible_iff
     {sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z} {T_bar T N_m N_c : ℕ} :
@@ -128,7 +128,7 @@ lemma isOptimalAlapHorizon_def
     (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) (T_bar N_m N_c T_star : ℕ) :
     IsOptimalAlapHorizon sys T_bar N_m N_c T_star =
       IsGreatest {T : ℕ | SafetyAlapCandidateFeasible sys T_bar T N_m N_c} T_star :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma isOptimalAlapHorizon_iff

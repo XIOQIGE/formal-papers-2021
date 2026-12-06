@@ -94,18 +94,18 @@ CC0 1.0).
 
 ## Source correspondence
 
-* Remark 2.3 (`\label{remark struc. iter.}`, lines 328–331).
-* Section 3.1 (`\label{Sec. FBS-PnP}`, lines 339–380).
-* Section 3.1.1 (`\label{Sec. weaker deno.}`, lines 382–386).
-* Section 3.1.2 (`\label{Sec. stronger deno.}`, lines 412–450).
-* Section 3.2 (`\label{Fast FBS-PnP}`, lines 452–463).
+* Remark 2.3 (lines 328–331).
+* Section 3.1, Eqs. (3.1)–(3.5) (lines 339–380).
+* Section 3.1.1 (lines 382–386).
+* Section 3.1.2, Eqs. (3.6)–(3.11) (lines 412–450).
+* Section 3.2, Eq. (3.12) (lines 452–463).
 
 ## Formalization Notes
 
 Two statement discrepancies in Section 3.1 of `arXiv:2106.07795v1` are documented with
 explicit counterexamples on `EuclideanSpace ℝ (Fin 2)` using firmly nonexpansive denoisers and sharp
 repaired theorems:
-1. Equation `(3.4)` (`\label{H(x) - x}`, line 354) writes `‖H_{σ_k}(x_k^δ) - x_k^δ‖ <
+1. Equation `(3.4)` (line 354) writes `‖H_{σ_k}(x_k^δ) - x_k^δ‖ <
    ‖-τ ∇_x D(x_{k-1}^δ)‖` with `x_{k-1}^δ` on the right-hand side, whereas the derivation on
    line 358 evaluates the gradient at `z_{k-1}^δ`. With `x_{k-1}^δ` literally, `(3.4)` can hold
    strictly at `k = 1` and `k = 2` while `d_1^δ = z_2^δ - z_1^δ = 0` fails `IsDescentDir`
@@ -120,6 +120,10 @@ repaired theorems:
    `Papers.arxiv_2106_07795.isDescentDir_relaxedFbsPnpDir_of_lt`,
    `Papers.arxiv_2106_07795.isDescentDir_relaxedFbsPnpDir_gammaAttenuation`, and
    `Papers.arxiv_2106_07795.isDescentDir_relaxedFbsPnpDir_at_ratio_iff`).
+3. Equation `(3.9)` (line 432) minimizes over `(0, 1]`, where a
+   global minimizer need not exist (`Papers.arxiv_2106_07795.exists_no_isMinOn_relaxedDenoise_Ioc`,
+   as remarked on line 436); compactifying to `Set.Icc 0 1` guarantees attainment for continuous
+   criteria (`Papers.arxiv_2106_07795.exists_isMinOn_relaxedDenoise_Icc`).
 -/
 
 public section
@@ -237,6 +241,7 @@ section FbsPnpDefs
 variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 
 /-- Data-consistency (forward gradient) step `z ↦ z - τ • g z` of FBS-PnP. -/
+@[nolint defsWithUnderscore]
 def fbsPnpDataStep (g : E → E) (τ : ℝ) (z : E) : E := z - τ • g z
 theorem fbsPnpDataStep_def (g : E → E) (τ : ℝ) :
     fbsPnpDataStep g τ = fun z ↦ z - τ • g z := by rfl
@@ -245,6 +250,7 @@ theorem fbsPnpDataStep_def (g : E → E) (τ : ℝ) :
 
 /-- One forward–backward splitting Plug-and-Play step `z ↦ H (z - τ • g z)` composing the
 data-consistency step with a general denoiser `H : E → E`. -/
+@[nolint defsWithUnderscore]
 def fbsPnpStep (g H : E → E) (τ : ℝ) (z : E) : E := H (z - τ • g z)
 theorem fbsPnpStep_def (g H : E → E) (τ : ℝ) :
     fbsPnpStep g H τ = fun z ↦ H (z - τ • g z) := by rfl
@@ -256,6 +262,7 @@ theorem fbsPnpStep_eq_apply_fbsPnpDataStep (g H : E → E) (τ : ℝ) (z : E) :
     fbsPnpStep g H τ z = H (fbsPnpDataStep g τ z) := by rfl
 
 /-- Variable-step, variable-denoiser FBS-PnP iterate sequence `z_k` starting from `z₀`. -/
+@[nolint defsWithUnderscore]
 def fbsPnpIter (g : E → E) (H : ℕ → E → E) (τ : ℕ → ℝ) (z₀ : E) : ℕ → E
   | 0 => z₀
   | k + 1 => fbsPnpStep g (H k) (τ k) (fbsPnpIter g H τ z₀ k)
@@ -270,6 +277,7 @@ theorem fbsPnpIter_def (g : E → E) (H : ℕ → E → E) (τ : ℕ → ℝ) (z
 
 /-- FBS-PnP iteration driven by a noise-level-indexed denoiser family `H_fam : ℝ → E → E` with
 coupled denoising strength `σ_k = τ k * σ` at step `k`. -/
+@[nolint defsWithUnderscore]
 def fbsPnpScaledIter (g : E → E) (H_fam : ℝ → E → E) (σ : ℝ) (τ : ℕ → ℝ) (z₀ : E) (k : ℕ) : E :=
   fbsPnpIter g (fun m ↦ H_fam (τ m * σ)) τ z₀ k
 theorem fbsPnpScaledIter_def (g : E → E) (H_fam : ℝ → E → E) (σ : ℝ) (τ : ℕ → ℝ) (z₀ : E) :
@@ -282,6 +290,7 @@ theorem fbsPnpScaledIter_def (g : E → E) (H_fam : ℝ → E → E) (σ : ℝ) 
       fbsPnpStep g (H_fam (τ k * σ)) (τ k) (fbsPnpScaledIter g H_fam σ τ z₀ k) := by rfl
 
 /-- Intermediate data-consistency iterate `x_{k+1}^δ = z_k^δ - τ_k • g z_k^δ` (0-indexed at `k`). -/
+@[nolint defsWithUnderscore]
 def fbsPnpHalfIter (g : E → E) (H : ℕ → E → E) (τ : ℕ → ℝ) (z₀ : E) (k : ℕ) : E :=
   fbsPnpDataStep g (τ k) (fbsPnpIter g H τ z₀ k)
 theorem fbsPnpHalfIter_def (g : E → E) (H : ℕ → E → E) (τ : ℕ → ℝ) (z₀ : E) :
@@ -294,6 +303,7 @@ theorem fbsPnpIter_succ_eq_apply_fbsPnpHalfIter (g : E → E) (H : ℕ → E →
     (k : ℕ) : fbsPnpIter g H τ z₀ (k + 1) = H k (fbsPnpHalfIter g H τ z₀ k) := by rfl
 
 /-- Effective structure-imposing step direction `fbsPnpStep g H τ z - z` of FBS-PnP at `z`. -/
+@[nolint defsWithUnderscore]
 def fbsPnpDir (g H : E → E) (τ : ℝ) (z : E) : E := fbsPnpStep g H τ z - z
 theorem fbsPnpDir_def (g H : E → E) (τ : ℝ) : fbsPnpDir g H τ = fun z ↦ fbsPnpStep g H τ z - z := by
   rfl
@@ -791,6 +801,7 @@ section ModuleRelaxed
 variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 
 /-- Relaxed (damped) denoising operator `x ↦ x + α • (H x - x)`. -/
+@[nolint defsWithUnderscore]
 def relaxedDenoise (H : E → E) (α : ℝ) (x : E) : E := x + α • (H x - x)
 theorem relaxedDenoise_def (H : E → E) (α : ℝ) :
     relaxedDenoise H α = fun x ↦ x + α • (H x - x) := by rfl
@@ -806,6 +817,7 @@ theorem relaxedDenoise_eq_affine (H : E → E) (α : ℝ) (x : E) :
 @[grind =] theorem relaxedDenoise_one (H : E → E) (x : E) : relaxedDenoise H 1 x = H x := by simp
 
 /-- Relaxed FBS-PnP step direction `relaxedDenoise H α (fbsPnpDataStep g τ z) - z`. -/
+@[nolint defsWithUnderscore]
 def relaxedFbsPnpDir (g H : E → E) (τ α : ℝ) (z : E) : E :=
   relaxedDenoise H α (fbsPnpDataStep g τ z) - z
 theorem relaxedFbsPnpDir_def (g H : E → E) (τ α : ℝ) :
@@ -851,6 +863,7 @@ theorem norm_relaxedDenoise_sub (H : E → E) (α : ℝ) (x : E) :
 
 /-- Critical attenuation threshold `‖-τ • g z‖ / ‖H (fbsPnpDataStep g τ z) - fbsPnpDataStep g τ z‖`
 comparing data-consistency improvement to denoising strength. -/
+@[nolint defsWithUnderscore]
 noncomputable def attenuationRatio (g H : E → E) (τ : ℝ) (z : E) : ℝ :=
   ‖-τ • g z‖ / ‖H (fbsPnpDataStep g τ z) - fbsPnpDataStep g τ z‖
 theorem attenuationRatio_def (g H : E → E) (τ : ℝ) :
@@ -871,6 +884,7 @@ theorem attenuationRatio_lt_one (g H : E → E) (τ : ℝ) {z : E}
   exact ⟨div_nonneg (norm_nonneg _) hden_pos.le, (div_lt_one hden_pos).mpr hstrong⟩
 
 /-- Proximity-parameterized attenuation `γ * attenuationRatio g H τ z`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gammaAttenuation (g H : E → E) (τ γ : ℝ) (z : E) : ℝ :=
   γ * attenuationRatio g H τ z
 theorem gammaAttenuation_def (g H : E → E) (τ γ : ℝ) :
@@ -1259,6 +1273,7 @@ section FastFbsPnp
 
 /-- Extrapolation momentum coefficient `(t k - 1) / t (k + 1)` associated with a weight sequence
 `t : ℕ → ℝ` at 0-based step `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fistaMomentum (t : ℕ → ℝ) (k : ℕ) : ℝ := (t k - 1) / t (k + 1)
 theorem fistaMomentum_def (t : ℕ → ℝ) :
     fistaMomentum t = fun k ↦ (t k - 1) / t (k + 1) := by rfl
@@ -1298,6 +1313,7 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 /-- In-place Fast FBS-PnP iterate sequence updating `zPrev = fastFbsPnpIter ... k` via
 `zHalf = fbsPnpStep g (H k) (τ k) zPrev` followed by the momentum step
 `zHalf + fistaMomentum t k • (zHalf - zPrev)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fastFbsPnpIter (g : E → E) (H : ℕ → E → E) (τ t : ℕ → ℝ) (z₀ : E) : ℕ → E
   | 0 => z₀
   | k + 1 =>
@@ -1339,6 +1355,7 @@ theorem fastFbsPnpIter_succ_sub_eq (g : E → E) (H : ℕ → E → E) (τ t : �
 
 /-- Coupled two-sequence Beck–Teboulle FISTA-PnP state recursion `(x_k, y_k)` starting from
 `(x₀, x₀)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fistaPnpState (g : E → E) (H : ℕ → E → E) (τ t : ℕ → ℝ) (x₀ : E) : ℕ → E × E
   | 0 => (x₀, x₀)
   | k + 1 =>

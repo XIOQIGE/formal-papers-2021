@@ -33,15 +33,35 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   $\|x_n - y_n\| = 2$ for every $n$ and hence $\liminf_{n\to\infty} \|x_n - y_n\| = 2 \ne 0$.
 
 - **Repair (`Papers.arxiv_2110_03910.lemma_2_1_repaired`)**:
-  Replacing the first two hypotheses with upper-boundedness and
-  $\limsup_{n\to\infty} \|x_n\| \le c$, $\limsup_{n\to\infty} \|y_n\| \le c$ yields the sharp
-  amended statement concluding full convergence $\lim_{n\to\infty} \|x_n - y_n\| = 0$ (matching
-  Nakajo–Takahashi 2003, cited as `[26]`, and the $\limsup$ inequalities actually established in
-  the proof of Theorem 3.1 at `ASVAO-Template.tex:377, 384`).
+  Replacing the first two hypotheses with upper-boundedness (`IsBoundedUnder (· ≤ ·) atTop`,
+  guarding Mathlib's $\mathbb{R}$-valued `Filter.limsup` against `sInf ∅ = 0` on unbounded
+  sequences) and $\limsup_{n\to\infty} \|x_n\| \le c$, $\limsup_{n\to\infty} \|y_n\| \le c$
+  yields the sharp amended statement concluding full convergence
+  $\lim_{n\to\infty} \|x_n - y_n\| = 0$ (matching Nakajo–Takahashi 2003, cited as `[26]`, and
+  the $\limsup$ inequalities actually established in the proof of Theorem 3.1 at
+  `ASVAO-Template.tex:377, 384`).
 
 ---
 
-### 2. Lemma 2.4 (`ASVAO-Template.tex:212–222`) — Omitted Conclusion of Opial's Lemma
+### 2. Section 2 Definitions — Semicompactness and Convergence Rates (`ASVAO-Template.tex:167–177`)
+
+- **Semicompactness (`Papers.arxiv_2110_03910.IsSemicompactOn`)**:
+  The source definition (`ASVAO-Template.tex:167–169`) omits explicit sequence boundedness
+  when paraphrasing Shahzad–Al-Dubiban (`[25]`). `IsSemicompactOn` includes
+  `Bornology.IsBounded (Set.range x)` per `[25]`; because semicompactness appears as a
+  hypothesis in Theorem 3.4, this weakens the hypothesis on $\mathcal{S}$ and strictly
+  strengthens `theorem_3_4`, `theorem_3_4_general`, and `theorem_3_4_of_cocoercive`
+  (`Papers.arxiv_2110_03910.isSemicompactOn_of_unbounded` records that the literal unbounded
+  condition implies `IsSemicompactOn`).
+
+- **Convergence-rate predicates (`Papers.arxiv_2110_03910.ConvergesFasterThan`, `HasSameConvergenceRate`)**:
+  Both definitions (`ASVAO-Template.tex:170–177`) include the eventual non-degeneracy
+  hypothesis $\forall^\infty n,\; v_n \ne v^*$ to guard against Lean's `/ 0 = 0` division
+  totalization in $|u_n - u^*| / |v_n - v^*|$.
+
+---
+
+### 3. Lemma 2.4 (`ASVAO-Template.tex:212–222`) — Omitted Conclusion of Opial's Lemma
 
 - **Source statement (`ASVAO-Template.tex:212–222`, `arXiv:2110.03910v1`)**:
   Lemma 2.4 states the two standard hypotheses of Opial's weak convergence lemma (citing `[30]`)—
@@ -55,7 +75,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
-### 3. Section 1 Domain Notation and Cocoercivity Stepsize Bounds (`ASVAO-Template.tex:108, 255–257`)
+### 4. Section 1 Domain Notation, Cocoercivity Bounds, and Section 3 Theorems (`ASVAO-Template.tex:108, 255–269, 425–497`)
 
 - **Domain notation (`ASVAO-Template.tex:108`)**:
   Section 1 writes $g_1 : \mathcal{H}_1 \to \mathcal{H}_2$ and $g_2 : \mathcal{H}_1 \to \mathcal{H}_2$,
@@ -74,9 +94,23 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   are stated explicitly in `Papers.arxiv_2110_03910.lipschitzWith_one_splitResolventOp` and the
   `theorem_3_*_of_cocoercive` specializations.
 
+- **Redundant boundedness conditions `(D3)`–`(D4)` (`Papers.arxiv_2110_03910.inertialModS_d3_d4_hold`)**:
+  Theorem 3.1 (`ASVAO-Template.tex:260–261`) lists `(D3)` and `(D4)` as extra hypotheses.
+  `inertialModS_d3_d4_hold` proves both automatically from `(D1)`–`(D2)`, nonexpansiveness of
+  $\mathcal{S}$ and $\mathfrak{J}'$, and existence of a common fixed point, so `theorem_3_1`–
+  `theorem_3_4` (and their `_general` and `_of_cocoercive` variants) omit `(D3)`–`(D4)` and
+  strictly strengthen the stated theorems.
+
+- **Proof refinements in Theorems 3.2 and 3.3 (`ASVAO-Template.tex:430, 441–446, 472–473, 478`)**:
+  `theorem_3_2` establishes weak convergence to a common fixed point in
+  $\mathcal{F}(\mathcal{S}) \cap \mathrm{Fix}(\mathfrak{J}')$ without asserting
+  $\mathrm{Fix}(\mathfrak{J}') = \Omega$ in the intermediate proof step, and `theorem_3_3` is
+  proved rigorously via uniform Cauchy tail bounds on `Metric.infDist` without the invalid
+  infimum splitting or assuming closedness of $\Sigma$.
+
 ---
 
-### 4. Example 1 & Table 1 (Eq. (4.1), Table 1, `ASVAO-Template.tex:500–540`)
+### 5. Example 1 & Table 1 (Eq. (4.1), Table 1, `ASVAO-Template.tex:500–540`)
 
 - **Source claims (`ASVAO-Template.tex:500–540`, `arXiv:2110.03910v1`)**:
   Section 4 defines $\mathcal{H}_1 = \mathcal{H}_2 = \mathbb{R}$, $\mathcal{U}(x) = (9x - 7)/2$,
@@ -140,7 +174,6 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Modules & Source Correspondence
 
-- `Papers/arxiv_2110_03910.lean` — root export module importing all five paper modules.
 - [`Preliminaries.lean`](Papers/arxiv_2110_03910/Preliminaries.lean) — Section 1 & Section 2 (`ASVAO-Template.tex:75–227`):
   - `resolvent_properties`, `smipSolSet`, `splitResolventOp`,
     `smipSolSet_subset_fixedPoints_splitResolventOp`, `lipschitzWith_one_splitResolventOp`,

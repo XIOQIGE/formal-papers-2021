@@ -18,17 +18,17 @@ import TauCeti.Analysis.Convex.Extreme
 /-!
 # $K$-Submodular Functions, Polytopality, and Threshold Bier Spheres
 
-Formalization of Section 4, Part 2 (``, ``,
+Formalization of Section 4, Part 2 (Definition 17, Theorem 18,
 and Corollary 19, lines 611–668) of `arXiv:2108.00618v1`
 (`bier_fans-3.tex`) under standard Lean axioms.
 
 ## Source correspondence
 
 Source file: `bier_fans-3.tex` (`arXiv:2108.00618v1`).
-- ``, `` (`bier_fans-3.tex:611-637`):
+- Definition 17, Theorem 18 (`bier_fans-3.tex:611-637`):
   `vertVal`, `IsKSubmodular`, `satisfiesWallCrossing_bierFan_iff_isKSubmodular`,
   `exists_normalFan_bierFan_iff_exists_isKSubmodular`, `normalFanPolytopeEquivKSubmodular`,
-  `exists_polar_realization_of_isKSubmodular`,
+  `zero_mem_interior_iff_pos_of_normalFan_bierFan`, `exists_polar_realization_of_isKSubmodular`,
   `isPolytopalSphere_bierSphereAbstract_of_isKSubmodular`.
 - Threshold Corollary 19 (`bier_fans-3.tex:640-665`):
   `isGeneralizedPermutahedron_subtype_image_of_normalFan_bierFan`, `thresholdComplex`,
@@ -38,10 +38,14 @@ Source file: `bier_fans-3.tex` (`arXiv:2108.00618v1`).
 
 ## Formalization Notes
 
-- In `\eqref{eq:K-2}` (`bier_fans-3.tex:614`), the paper printed `j ∉ X` instead of `j ∉ Y`
+- In Eq. (23) (`bier_fans-3.tex:614`), the paper printed `j ∉ X` instead of `j ∉ Y`
   (`j ∈ (X ∪ {c₁, c₂})ᶜ`), which double-counts `c̄₁, c̄₂`. `IsKSubmodular` uses `j ∉ Y`.
-- In `\eqref{eq:both}` (`bier_fans-3.tex:660`), the paper printed `ν μ_L(Y) > (1 - ν) μ_L(Yᶜ)`
-  with coefficients swapped; the true inequality matching `\eqref{eq:K-1}` is
+- In Theorem 18 (`bier_fans-3.tex:619-620`), `normalFanPolytopeEquivKSubmodular` gives the exact
+  bijection with polytopes having normal fan `bierFan hK` (since `f` need not be strictly
+  positive; `zero_mem_interior_iff_pos_of_normalFan_bierFan` characterizes `0 ∈ interior`),
+  complemented by `exists_polar_realization_of_isKSubmodular` via positive shift.
+- In Eq. (26) (`bier_fans-3.tex:660`), the paper printed `ν μ_L(Y) > (1 - ν) μ_L(Yᶜ)`
+  with coefficients swapped; the true inequality matching Eq. (22) is
   `(1 - ν) μ_L(Y) > ν μ_L(Yᶜ)` (with `μ_L(Y) ≠ ν`). See `README.md#formalization-notes`.
 -/
 
@@ -81,7 +85,7 @@ theorem vertVal_of_notMem {n : ℕ} {K : PreAbstractSimplicialComplex (Fin n)}
     vertVal f v = 0 := by
   simp [vertVal, hv]
 
-/-- **Definition 17** (``): `f : bierVertices K → ℝ` is **$K$-submodular**
+/-- **Definition 17** (`bier_fans-3.tex:611-617`): `f : bierVertices K → ℝ` is **$K$-submodular**
 (a $K$-wall-crossing function) if it satisfies the $\Lambda$-, repaired $V$-
 (`j ∈ (X ∪ {c₁, c₂})ᶜ`), and $X$-wall inequalities. -/
 def IsKSubmodular {n : ℕ} (K : PreAbstractSimplicialComplex (Fin n))
@@ -181,7 +185,7 @@ private lemma wallCrossing_of_unit_rel {n : ℕ} {K : PreAbstractSimplicialCompl
     rw [hβeq, hsg]; ring]
   exact mul_pos hα hineq₀
 
-/-- **Theorem 18 (wall-crossing vs. $K$-submodularity, ``)**: a height
+/-- **Theorem 18 (wall-crossing vs. $K$-submodularity, `bier_fans-3.tex:620-636`)**: a height
 vector `f : bierVertices K → ℝ` satisfies the wall-crossing condition for `bierFan hK` iff `f`
 is $K$-submodular. -/
 theorem satisfiesWallCrossing_bierFan_iff_isKSubmodular {n : ℕ}
@@ -273,7 +277,7 @@ private lemma facetPolyhedron_sSup_eq_of_normalFan_eq {n : ℕ}
     exact mul_le_mul_of_nonneg_left (Convex.PolyhedralFan.mem_facetPolyhedron_iff.mp hx v) (hd_nn v)
   · rw [hd_out v hv, zero_mul, zero_mul]
 
-/-- **Theorem 18 (polytopality characterization, ``)**: `bierFan hK` is
+/-- **Theorem 18 (polytopality characterization, `bier_fans-3.tex:619-620`)**: `bierFan hK` is
 the normal fan of a full-dimensional convex polytope in `ConvexBody.zeroSumSubspace n` iff `K`
 admits a $K$-submodular function. -/
 theorem exists_normalFan_bierFan_iff_exists_isKSubmodular {n : ℕ}
@@ -294,7 +298,7 @@ theorem exists_normalFan_bierFan_iff_exists_isKSubmodular {n : ℕ}
       ((satisfiesWallCrossing_bierFan_iff_isKSubmodular hK f).mpr hf)
     exact ⟨_, hP, hInt, hNF⟩
 
-/-- **Theorem 18 (explicit bijection, ``)**: full-dimensional convex
+/-- **Theorem 18 (explicit bijection, `bier_fans-3.tex:619-620`)**: full-dimensional convex
 polytopes in `ConvexBody.zeroSumSubspace n` with normal fan `bierFan hK` correspond bijectively to
 $K$-submodular functions `f : bierVertices K → ℝ`. -/
 noncomputable def normalFanPolytopeEquivKSubmodular {n : ℕ}
@@ -321,6 +325,37 @@ noncomputable def normalFanPolytopeEquivKSubmodular {n : ℕ}
     (Convex.PolyhedralFan.supportFun_eq_of_satisfiesWallCrossing (isComplete_bierFan hK)
       (isSimplicial_bierFan hK) (hasRayGenerators_bierFan hK)
       ((satisfiesWallCrossing_bierFan_iff_isKSubmodular hK f.1).mpr f.2) v).2
+
+/-- Support-function value of `normalFanPolytopeEquivKSubmodular`. -/
+@[simp] theorem normalFanPolytopeEquivKSubmodular_apply {n : ℕ}
+    {K : PreAbstractSimplicialComplex (Fin n)} (hK : IsProperComplex K)
+    (P : {P : Set (ConvexBody.zeroSumSubspace n) // ∃ (hP : Convex.IsPolytope P)
+      (hInt : (interior P).Nonempty), hP.normalFan hInt = bierFan hK}) (v : bierVertices K) :
+    (normalFanPolytopeEquivKSubmodular hK P).1 v =
+      sSup ((fun x ↦ ⟪bierRayGen v, x⟫) '' P.1) := by
+  rfl
+
+/-- Inverse `facetPolyhedron` of `normalFanPolytopeEquivKSubmodular`. -/
+@[simp] theorem normalFanPolytopeEquivKSubmodular_symm_apply {n : ℕ}
+    {K : PreAbstractSimplicialComplex (Fin n)} (hK : IsProperComplex K)
+    (f : {f : bierVertices K → ℝ // IsKSubmodular K f}) :
+    ((normalFanPolytopeEquivKSubmodular hK).symm f).1 =
+      Convex.PolyhedralFan.facetPolyhedron bierRayGen f.1 := by
+  rfl
+
+/-- A full-dimensional polytope `P` with normal fan `bierFan hK` contains `0` in its interior
+iff its support values `(normalFanPolytopeEquivKSubmodular hK P).1 v` are strictly positive. -/
+theorem zero_mem_interior_iff_pos_of_normalFan_bierFan {n : ℕ}
+    {K : PreAbstractSimplicialComplex (Fin n)} (hK : IsProperComplex K)
+    (P : {P : Set (ConvexBody.zeroSumSubspace n) // ∃ (hP : Convex.IsPolytope P)
+      (hInt : (interior P).Nonempty), hP.normalFan hInt = bierFan hK}) :
+    (0 : ConvexBody.zeroSumSubspace n) ∈ interior P.1 ↔
+      ∀ v : bierVertices K, 0 < (normalFanPolytopeEquivKSubmodular hK P).1 v := by
+  have hPeq := facetPolyhedron_sSup_eq_of_normalFan_eq hK P.2.choose P.2.choose_spec.choose
+    P.2.choose_spec.choose_spec
+  conv_lhs => rw [← hPeq]
+  exact Convex.PolyhedralFan.zero_mem_interior_facetPolyhedron_iff
+    (hasRayGenerators_bierFan hK).ne_zero _
 
 private lemma vectorSpan_pointedCone_eq_span {E : Type*} [AddCommGroup E] [Module ℝ E]
     (C : PointedCone ℝ E) : vectorSpan ℝ (C : Set E) = Submodule.span ℝ (C : Set E) :=
@@ -559,7 +594,7 @@ theorem exists_polar_realization_of_isKSubmodular {n : ℕ} (hn : 2 ≤ n)
     exact ((bierSphere K).isRelLowerSet_faces (τ.toFinset_mem_bierSphere_iff.mpr hτ_ne)).2
       hsub_τ hσne.map
 
-/-- **Theorem 18 (polytopal sphere realization, ``)**: if `2 ≤ n`,
+/-- **Theorem 18 (polytopal sphere realization, `bier_fans-3.tex:619-620`)**: if `2 ≤ n`,
 `K` is proper, and `K` admits a $K$-submodular function `f`, then `bierSphereAbstract K` is a
 polytopal `(n - 2)`-sphere. -/
 theorem isPolytopalSphere_bierSphereAbstract_of_isKSubmodular {n : ℕ} (hn : 2 ≤ n)
@@ -703,7 +738,8 @@ theorem exists_thresholdComplex_eq_generic {n : ℕ} {L : Fin n → ℝ} (hL : �
   · by_cases hlt : ∑ i ∈ I, L i < nu <;> [have := hmem_le I hlt; skip] <;> linarith
   · exact and_congr_right fun _ ↦ ⟨fun hlt ↦ by linarith [hmem_le S hlt], fun hlt ↦ by linarith⟩
 
-/-- Threshold weight vector `f(i) = (1 - ν) Lᵢ`, `f(j̄) = ν Lⱼ` (``). -/
+/-- Threshold weight vector `f(i) = (1 - ν) Lᵢ`, `f(j̄) = ν Lⱼ`
+(Eq. (25), `bier_fans-3.tex:656`). -/
 def thresholdWeight {n : ℕ} {K : PreAbstractSimplicialComplex (Fin n)} (L : Fin n → ℝ)
     (nu : ℝ) (v : bierVertices K) : ℝ :=
   Sum.elim (fun i ↦ (1 - nu) * L i) (fun j ↦ nu * L j) v.1

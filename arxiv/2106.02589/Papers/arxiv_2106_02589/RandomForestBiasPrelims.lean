@@ -40,7 +40,7 @@ Foundational bounds and measure-theoretic identities for Section 2.4 and Appendi
   identities, split-count binomial laws, and i.i.d. cluster-mixture data measures.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -48,6 +48,8 @@ open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped BigOperators ENNReal NNReal unitInterval
 
 namespace Papers.arxiv_2106_02589
+
+open scoped Papers.arxiv_2106_02589
 
 /-! ### Section 1: Binomial Inverse Second Moment and Dyadic Variance Bounds -/
 
@@ -599,7 +601,7 @@ theorem remark4_dyadicCell_sideLength (a : ℝ) (K : ℕ) (u : ℝ) :
   rw [dyadicRightEndpoint_sub_left, show (1 / 2 : ℝ) = (2 : ℝ) ^ (-1 : ℤ) by norm_num,
     ← zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0), add_comm (-1 : ℤ) (-(K : ℤ)), sub_eq_add_neg]
 
-/-- **Remark 4 (`rem: unif_leafsize`)**: a box with side lengths `2^(-K_j - 1)` and
+/-- **Remark 4 (`main.tex:878--897`)**: a box with side lengths `2^(-K_j - 1)` and
 `∑_{j ∈ S} K_j = L` has Lebesgue measure `2^(-L - |S|)`. -/
 theorem remark4_dyadicBox_lebesgueMeasure {p : ℕ} (S : Finset (Fin p)) (L : ℕ)
     (a b : Fin p → ℝ) (K : Fin p → ℕ)
@@ -842,14 +844,15 @@ section SparseGaussianAndClusters
 
 /-- Distribution of the sparse regression vector `β ∈ ℝ^p` with `β_j ∼ N(0, 1)` independently
 for `j ∈ S` and `β_j = 0` for `j ∉ S`. -/
+@[nolint defsWithUnderscore]
 def betaMeasure {p : ℕ} (S : Finset (Fin p)) : Measure (Fin p → ℝ) :=
   Measure.pi fun j : Fin p ↦ if j ∈ S then gaussianReal 0 1 else Measure.dirac 0
 
 lemma betaMeasure_def {p : ℕ} (S : Finset (Fin p)) :
     betaMeasure S =
-      Measure.pi fun j : Fin p ↦ if j ∈ S then gaussianReal 0 1 else Measure.dirac 0 := rfl
+      Measure.pi fun j : Fin p ↦ if j ∈ S then gaussianReal 0 1 else Measure.dirac 0 := by rfl
 
-instance isProbabilityMeasure_betaMeasure {p : ℕ} (S : Finset (Fin p)) :
+scoped instance isProbabilityMeasure_betaMeasure {p : ℕ} (S : Finset (Fin p)) :
     IsProbabilityMeasure (betaMeasure S) := by
   rw [betaMeasure_def]
   have : ∀ j : Fin p,
@@ -952,12 +955,13 @@ theorem integral_linearRegFun_sq {p : ℕ} (S : Finset (Fin p)) (v : Fin p → �
 
 /-- Product split measure on `L` i.i.d. coordinate choices `θ : Fin L → Fin p` with marginal
 `splitMeasure prob`. -/
+@[nolint defsWithUnderscore]
 def forestSplitMeasure {p : ℕ} (L : ℕ) (prob : Fin p → unitInterval) :
     Measure (Fin L → Fin p) :=
   Measure.pi fun _ : Fin L ↦ splitMeasure prob
 
 lemma forestSplitMeasure_def {p : ℕ} (L : ℕ) (prob : Fin p → unitInterval) :
-    forestSplitMeasure L prob = Measure.pi fun _ : Fin L ↦ splitMeasure prob := rfl
+    forestSplitMeasure L prob = Measure.pi fun _ : Fin L ↦ splitMeasure prob := by rfl
 
 lemma isProbabilityMeasure_forestSplitMeasure {p : ℕ} (L : ℕ)
     (prob : Fin p → unitInterval) (hsum : ∑ j : Fin p, (prob j : ℝ) = 1) :
@@ -1084,8 +1088,11 @@ theorem integral_two_pow_neg_two_mul_splitCount {p : ℕ} (L : ℕ) (prob : Fin 
     Measurable.of_discrete.aestronglyMeasurable
   exact hint.trans (integral_two_pow_neg_two_mul_binomial_eq L (prob j))
 
-/-- Equal-weight `K`-cluster uniform mixture measure on `Fin K × (Fin p → ℝ)`:
-cluster `t` is drawn uniformly from `Fin K` and covariates `x ∼ ∏_j Unif(a t, b t)`. -/
+/-- Equal-weight `K`-cluster uniform mixture measure on `Fin K × (Fin p → ℝ)`: cluster `t` is
+drawn uniformly from `Fin K` and covariates `x ∼ ∏_j Unif(a t, b t)`. Matches both the test-point
+mixture (`main.tex:372`) and the per-observation i.i.d. equal-weight mixture (`main.tex:370`,
+Appendices A.7--A.8). -/
+@[nolint defsWithUnderscore]
 def clusterPointMeasure (K p : ℕ) (a b : Fin K → ℝ) :
     Measure (Fin K × (Fin p → ℝ)) :=
   ∑ t : Fin K, ((K : ℝ≥0∞)⁻¹) •
@@ -1096,7 +1103,7 @@ lemma clusterPointMeasure_def (K p : ℕ) (a b : Fin K → ℝ) :
     clusterPointMeasure K p a b =
       ∑ t : Fin K, ((K : ℝ≥0∞)⁻¹) •
         (Measure.dirac t).prod
-          (Measure.pi fun _ : Fin p ↦ TauCeti.Probability.uniformMeasure (a t) (b t)) := rfl
+          (Measure.pi fun _ : Fin p ↦ TauCeti.Probability.uniformMeasure (a t) (b t)) := by rfl
 
 lemma isProbabilityMeasure_clusterPointMeasure (K p : ℕ) [NeZero K] {a b : Fin K → ℝ}
     (hab : ∀ t : Fin K, a t < b t) :
@@ -1179,14 +1186,19 @@ lemma integral_clusterPointMeasure {K p : ℕ} [NeZero K] {a b : Fin K → ℝ}
   rw [integral_smul_measure, ENNReal.toReal_inv, ENNReal.toReal_natCast, smul_eq_mul,
     Measure.dirac_prod, integral_map measurable_prodMk_left.aemeasurable (haesm t)]
 
-/-- I.i.d. sample measure for `n` training points `(C_i, x_i) ∼ clusterPointMeasure K p a b`. -/
+/-- I.i.d. sample measure for `n` training points `(C_i, x_i) ∼ clusterPointMeasure K p a b`,
+matching the i.i.d. equal-weight mixture model (`main.tex:370`, Appendices A.7--A.8). For the
+deterministic equal-cluster-count model (`n_t = m`, `n = K * m`, `main.tex:368`), see
+`detTrainingDataMeasure` (`RandomForestBiasDeterministicEngine`) and the corresponding
+deterministic Theorems 3 & 5 (`RandomForestBiasDeterministicTheorems`). -/
+@[nolint defsWithUnderscore]
 def trainingDataMeasure (K n p : ℕ) (a b : Fin K → ℝ) :
     Measure (Fin n → Fin K × (Fin p → ℝ)) :=
   Measure.pi fun _ : Fin n ↦ clusterPointMeasure K p a b
 
 lemma trainingDataMeasure_def (K n p : ℕ) (a b : Fin K → ℝ) :
     trainingDataMeasure K n p a b =
-      Measure.pi fun _ : Fin n ↦ clusterPointMeasure K p a b := rfl
+      Measure.pi fun _ : Fin n ↦ clusterPointMeasure K p a b := by rfl
 
 lemma isProbabilityMeasure_trainingDataMeasure (K n p : ℕ) [NeZero K] {a b : Fin K → ℝ}
     (hab : ∀ t : Fin K, a t < b t) :

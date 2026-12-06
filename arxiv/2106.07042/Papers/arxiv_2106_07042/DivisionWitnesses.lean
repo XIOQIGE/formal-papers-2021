@@ -52,7 +52,7 @@ dividing a hyperedge can strictly decrease, strictly increase, or preserve adjac
 
 ## Source correspondence
 
-`Energia_hipergrafos.tex`, `\label{division}` (ll. 686–714):
+`Energia_hipergrafos.tex`, Section 6 (Example 6.8, ll. 686–714):
 - Item (1) (`E(H) > E(H ◁ e)` on every division of every edge of `K_5^4`, ll. 689–696):
   `Hypergraph.completeUniform_five_four_energy`,
   `Hypergraph.completeUniform_five_four_divideEdge_two_two_energy`,
@@ -60,7 +60,7 @@ dividing a hyperedge can strictly decrease, strictly increase, or preserve adjac
 - Item (2) (`E(H) < E(H ◁ e)` on every division of every edge of `K_{2,2,2,2}^4`, ll. 697–708):
   `Hypergraph.completeQuadripartiteFour`, `Hypergraph.completeQuadripartiteFour_energy`,
   `Hypergraph.completeQuadripartiteFour_energy_lt_divideEdge_energy`.
-- Item (3) (`E(H) = E(H ◁ e)` via `A(H ◁ e) = A(H - e)` on `2`-edges and `\label{ExAresta}` (3),
+- Item (3) (`E(H) = E(H ◁ e)` via `A(H ◁ e) = A(H - e)` on `2`-edges and Example 5.3 (3),
   ll. 709–714): `Hypergraph.divideEdge_pair_charpoly_eq_deleteEdge_charpoly`,
   `Hypergraph.divideEdge_pair_energy_eq_deleteEdge_energy`,
   `Hypergraph.isSingleEdgeDivision_bridgedTwoCompleteFiveThree_zero`,
@@ -71,7 +71,7 @@ dividing a hyperedge can strictly decrease, strictly increase, or preserve adjac
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_07042
 
@@ -529,7 +529,7 @@ theorem completeUniform_five_four_divideEdge_energy_lt
 
 /-- The complete `4`-uniform `4`-partite hypergraph `K_{2,2,2,2}^4` on `Fin 8`, with parts
 `{0, 1}`, `{2, 3}`, `{4, 5}`, `{6, 7}`. -/
-def completeQuadripartiteFour : Hypergraph (Fin 8) where
+@[expose] def completeQuadripartiteFour : Hypergraph (Fin 8) where
   vertexSet := Set.univ
   edgeSet := {e : Set (Fin 8) | ∀ p : Fin 4, ∃! x ∈ e, x.1 / 2 = p.1}
   subset_vertexSet_of_mem_edgeSet' _ _ := Set.subset_univ _

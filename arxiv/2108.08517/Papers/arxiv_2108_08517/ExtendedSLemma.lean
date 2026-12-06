@@ -64,20 +64,20 @@ S-lemma: extensions and applications"* (`arXiv:2108.08517v1`):
 ## Source correspondence
 
 Section 4 of `SOC3.tex` (lines 742–819):
-- `\label{le:hs}` (Theorem 4.1, lines 745–751): `sLemma_homog_const_iff`.
-- `\label{le:slemma}` (Theorem 4.2 and preceding remark, lines 752–760):
+- Theorem 4.1 (`SOC3.tex`, lines 745–751): `sLemma_homog_const_iff`.
+- Theorem 4.2 and preceding remark (`SOC3.tex`, lines 752–760):
   `sLemma_extended_rank_le_two_iff`,
   `exists_sLemma_extended_rank_le_two_without_slater_counterexample`.
-- `\label{th:g_slemma}` (Theorem 4.3 and Remark 4.1, lines 762–803):
+- Theorem 4.3 and Remark 8 (`SOC3.tex`, lines 762–803):
   `sLemma_further_extended_iff`, `sLemma_polyak_fin_two_iff`.
-- `\label{th:g_slemma2}` (Theorem 4.4, lines 808–818): `sLemma_further_extended_eq_iff`.
+- Theorem 4.4 (`SOC3.tex`, lines 808–818): `sLemma_further_extended_eq_iff`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2108_08517
 

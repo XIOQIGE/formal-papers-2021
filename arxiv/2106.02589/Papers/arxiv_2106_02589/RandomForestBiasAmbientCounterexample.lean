@@ -27,7 +27,7 @@ Formalization of `theorem5_ambient_merged_counterexample`:
   `4^(r - 1) * ω^2 * S * k_n ^ logb 2 (1 - 3 * p_n / 4) * (1 + ε(n))` eventually.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -36,18 +36,22 @@ open scoped BigOperators ENNReal NNReal unitInterval
 
 namespace Papers.arxiv_2106_02589
 
+open scoped Papers.arxiv_2106_02589
+
 /-! ### Section 1: Separated Clusters and Ambient Cell Geometry -/
 
 section AmbientCounterexample
 
 /-- Left endpoints `![0, 100]` for the separated two-cluster counterexample to ambient merging. -/
+@[nolint defsWithUnderscore]
 def sepClusterA : Fin 2 → ℝ := ![0, 100]
 
 /-- Right endpoints `![1/2, 201/2]` for the separated two-cluster counterexample. -/
+@[nolint defsWithUnderscore]
 def sepClusterB : Fin 2 → ℝ := ![1 / 2, 201 / 2]
 
-lemma sepClusterA_def : sepClusterA = ![0, 100] := rfl
-lemma sepClusterB_def : sepClusterB = ![1 / 2, 201 / 2] := rfl
+lemma sepClusterA_def : sepClusterA = ![0, 100] := by rfl
+lemma sepClusterB_def : sepClusterB = ![1 / 2, 201 / 2] := by rfl
 
 private lemma sepCluster_width (t : Fin 2) : sepClusterB t - sepClusterA t = 1 / 2 := by
   fin_cases t <;> norm_num [sepClusterA_def, sepClusterB_def]
@@ -492,12 +496,17 @@ private lemma ambient_pointwise_lower_of_mem_Ioo {n L : ℕ}
     have hsplit : ∀ i : Fin n,
         ∫ D, rfIndicatorCellWeight E_z D i ∂DMeas = w * ∫ D, G i D ∂DMeas := fun i ↦ by
       simp_rw [hW_fac i]
-      have h1 := integral_pi_splitOne ZMeas i H (G i) (hG_indep i) hH_int (hG_int i)
+      have hDMeas : DMeas = Measure.pi fun _ : Fin n ↦ ZMeas :=
+        trainingDataMeasure_def 2 n 1 sepClusterA sepClusterB
+      have hGi : Integrable (G i) (Measure.pi fun _ : Fin n ↦ ZMeas) := by
+        simpa only [← hDMeas] using hG_int i
+      rw [hDMeas]
+      have h1 := integral_pi_splitOne ZMeas i H (G i) (hG_indep i) hH_int hGi
       have hH_eq : ∫ z, H z ∂ZMeas = w := by
         have : H = {z | E_z z}.indicator (1 : (Fin 2 × (Fin 1 → ℝ)) → ℝ) := by
           ext z; simp [H, Set.indicator]
         rw [this, integral_indicator_one hE_meas, hZ_real]
-      exact h1.trans (by rw [hH_eq]; rfl)
+      exact h1.trans (by rw [hH_eq])
     rw [Finset.mul_sum]
     simp_rw [← hsplit]
     rw [← integral_finsetSum _ (fun i _ ↦ by simpa only [hW_fac i] using hHG_int i)]
@@ -546,8 +555,13 @@ private lemma ambient_pointwise_lower_of_mem_Ioo {n L : ℕ}
     have hsplit : ∀ i : Fin n,
         ∫ D, F (D i) * G i D ∂DMeas =
           (w * ((ℓ + u) / 2 - zStar.2 0)) * ∫ D, G i D ∂DMeas := fun i ↦ by
-      have h1 := integral_pi_splitOne ZMeas i F (G i) (hG_indep i) hF_int (hG_int i)
-      exact h1.trans (by rw [hint_Z]; rfl)
+      have hDMeas : DMeas = Measure.pi fun _ : Fin n ↦ ZMeas :=
+        trainingDataMeasure_def 2 n 1 sepClusterA sepClusterB
+      have hGi : Integrable (G i) (Measure.pi fun _ : Fin n ↦ ZMeas) := by
+        simpa only [← hDMeas] using hG_int i
+      rw [hDMeas]
+      have h1 := integral_pi_splitOne ZMeas i F (G i) (hG_indep i) hF_int hGi
+      exact h1.trans (by rw [hint_Z])
     simp_rw [hsplit, ← Finset.mul_sum]
     calc
       w * ((ℓ + u) / 2 - zStar.2 0) * ∑ i : Fin n, ∫ D, G i D ∂DMeas

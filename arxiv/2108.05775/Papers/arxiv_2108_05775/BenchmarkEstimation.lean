@@ -56,8 +56,9 @@ stochastic differential equations* (`arXiv:2108.05775v1`):
 - **FitzHugh--Nagumo estimation (`Section 5.2.2`)**:
   `laggedObsDiffMat_fhn_one`, `satisfiesAssumptionH1Step_fhn`,
   `satisfiesAssumptionH1OnHorizon_fhn`, `laggedCovMat_fhn_one`, `posDef_laggedCovMat_fhn_one`,
-  `hasLaw_laggedInnovation_fhn_one`, `iIndepFun_laggedInnovation_fhn_one`, `fhnWeightGrid`,
-  `fhnTrueEps`, `fhnTrueGamma`, `fhnTrueBeta`, `fhnTrueSigma`, `fhnInitState`,
+  `hasLaw_laggedInnovation_fhn_one`, `iIndepFun_laggedInnovation_fhn_one`,
+  `hasLaw_laggedInnovation_fhn_eulerMaruyama`, `iIndepFun_laggedInnovation_fhn_eulerMaruyama`,
+  `fhnWeightGrid`, `fhnTrueEps`, `fhnTrueGamma`, `fhnTrueBeta`, `fhnTrueSigma`, `fhnInitState`,
   `fhn_intendedDomain_joint_satisfaction`.
 - **Synaptic-conductance estimation (`Section 5.2.3`)**:
   `laggedObsDiffMat_synaptic_one`, `satisfiesAssumptionH1Step_synaptic`,
@@ -73,17 +74,18 @@ Corresponds to `Manuscript.tex` (Section 5, lines 643–877):
 - Section 5.1 (`Manuscript.tex`, lines 646–659): `uniformTimeStep`, `uniformTimeGrid`,
   `mcSampleMean`, `mcEmpiricalBias`, `mcSampleVariance`, `mcMeanSquaredError`,
   `mcMeanSquaredError_eq_mcSampleVariance_add_mcEmpiricalBias_sq`.
-- Section 5.2.1 (`Manuscript.tex`, lines 665–734, ``):
+- Section 5.2.1 (`Manuscript.tex`, lines 665–734):
   `laggedNoiseGain_cyclic_two_two`, `laggedNoiseGain_cyclic_two_one`,
   `laggedNoiseGain_cyclic_two_zero`, `satisfiesAssumptionH1OnHorizon_cyclic`,
   `laggedInnovation_cyclic_two_eq_noise`, `laggedCovMat_cyclic_two`,
   `hasLaw_laggedInnovation_cyclic_two`, `iIndepFun_laggedInnovation_cyclic_two`,
   `cyclicWeightGrid`, `cyclic_intendedDomain_joint_satisfaction`.
-- Section 5.2.2 (`Manuscript.tex`, lines 736–816, ``):
+- Section 5.2.2 (`Manuscript.tex`, lines 736–816):
   `laggedObsDiffMat_fhn_one`, `satisfiesAssumptionH1OnHorizon_fhn`, `laggedCovMat_fhn_one`,
   `hasLaw_laggedInnovation_fhn_one`, `iIndepFun_laggedInnovation_fhn_one`,
+  `hasLaw_laggedInnovation_fhn_eulerMaruyama`, `iIndepFun_laggedInnovation_fhn_eulerMaruyama`,
   `fhnWeightGrid`, `fhn_intendedDomain_joint_satisfaction`.
-- Section 5.2.3 (`Manuscript.tex`, lines 817–877, ``):
+- Section 5.2.3 (`Manuscript.tex`, lines 817–877):
   `laggedObsDiffMat_synaptic_one`, `satisfiesAssumptionH1OnHorizon_synaptic`,
   `laggedCovMat_synaptic_one`, `hasLaw_laggedInnovation_synaptic_one`,
   `iIndepFun_laggedInnovation_synaptic_one`, `synapticBenchmarkParams`, `synapticInitState`,
@@ -108,7 +110,7 @@ including every Table 1 cyclic benchmark horizon $(T, n)$. The line 687 Lie brac
 $L_2 = (c, 0, \nu c^2)^T$ is documented in `Papers.arxiv_2108_05775.NeuronalDynamics`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real Set
 open scoped BigOperators Matrix RealInnerProductSpace
@@ -132,14 +134,15 @@ end PrivateHelpers
 section SimulationDesign
 
 /-- Uniform step size $\Delta = T / (n - 1)$ for $n$ observation points on $[0, T]$. -/
-noncomputable def uniformTimeStep (T : ℝ) (n : ℕ) : ℝ := T / ((n : ℝ) - 1)
+@[expose] noncomputable def uniformTimeStep (T : ℝ) (n : ℕ) : ℝ := T / ((n : ℝ) - 1)
 
 /-- Definitional formula for `uniformTimeStep`. -/
 theorem uniformTimeStep_def (T : ℝ) (n : ℕ) :
     uniformTimeStep T n = T / ((n : ℝ) - 1) := rfl
 
 /-- Uniform simulation grid $t_i = i \cdot \frac{T}{n - 1}$. -/
-noncomputable def uniformTimeGrid (T : ℝ) (n : ℕ) (i : ℕ) : ℝ := (i : ℝ) * uniformTimeStep T n
+@[expose] noncomputable def uniformTimeGrid (T : ℝ) (n : ℕ) (i : ℕ) : ℝ :=
+  (i : ℝ) * uniformTimeStep T n
 
 /-- Definitional formula for `uniformTimeGrid`. -/
 theorem uniformTimeGrid_def (T : ℝ) (n : ℕ) (i : ℕ) :
@@ -171,7 +174,7 @@ theorem uniformTimeGrid_succ_sub (T : ℝ) (n i : ℕ) :
 
 /-- Empirical Monte Carlo sample mean $\frac{1}{N_{\mathrm{MC}}} \sum_{k=1}^{N_{\mathrm{MC}}}
 \hat{\theta}^{(k)}$ across $N$ trials. -/
-noncomputable def mcSampleMean (N : ℕ) (est : Fin N → ℝ) : ℝ :=
+@[expose] noncomputable def mcSampleMean (N : ℕ) (est : Fin N → ℝ) : ℝ :=
   (∑ k : Fin N, est k) / (N : ℝ)
 
 /-- Definitional formula for `mcSampleMean`. -/
@@ -179,7 +182,7 @@ theorem mcSampleMean_def (N : ℕ) (est : Fin N → ℝ) :
     mcSampleMean N est = (∑ k : Fin N, est k) / (N : ℝ) := rfl
 
 /-- Empirical Monte Carlo bias $\bar{\theta}_{N} - \theta^{\star}$. -/
-noncomputable def mcEmpiricalBias (N : ℕ) (est : Fin N → ℝ) (θ_true : ℝ) : ℝ :=
+@[expose] noncomputable def mcEmpiricalBias (N : ℕ) (est : Fin N → ℝ) (θ_true : ℝ) : ℝ :=
   mcSampleMean N est - θ_true
 
 /-- Definitional formula for `mcEmpiricalBias`. -/
@@ -188,7 +191,7 @@ theorem mcEmpiricalBias_def (N : ℕ) (est : Fin N → ℝ) (θ_true : ℝ) :
 
 /-- Empirical Monte Carlo variance
 $\frac{1}{N_{\mathrm{MC}}} \sum_{k=1}^{N_{\mathrm{MC}}} (\hat{\theta}^{(k)} - \bar{\theta}_N)^2$. -/
-noncomputable def mcSampleVariance (N : ℕ) (est : Fin N → ℝ) : ℝ :=
+@[expose] noncomputable def mcSampleVariance (N : ℕ) (est : Fin N → ℝ) : ℝ :=
   (∑ k : Fin N, (est k - mcSampleMean N est) ^ 2) / (N : ℝ)
 
 /-- Definitional formula for `mcSampleVariance`. -/
@@ -197,7 +200,7 @@ theorem mcSampleVariance_def (N : ℕ) (est : Fin N → ℝ) :
 
 /-- Empirical Monte Carlo mean squared error
 $\frac{1}{N_{\mathrm{MC}}} \sum_{k=1}^{N_{\mathrm{MC}}} (\hat{\theta}^{(k)} - \theta^{\star})^2$. -/
-noncomputable def mcMeanSquaredError (N : ℕ) (est : Fin N → ℝ) (θ_true : ℝ) : ℝ :=
+@[expose] noncomputable def mcMeanSquaredError (N : ℕ) (est : Fin N → ℝ) (θ_true : ℝ) : ℝ :=
   (∑ k : Fin N, (est k - θ_true) ^ 2) / (N : ℝ)
 
 /-- Definitional formula for `mcMeanSquaredError`. -/
@@ -589,40 +592,44 @@ theorem posDef_laggedCovMat_fhn_one {Δ : ℝ} (hΔ : 0 < Δ) {ε : ℝ} (hε : 
   posDef_laggedCovMat hΔ (satisfiesAssumptionH1Step_fhn hΔ.ne' hε γ hσ t Z i)
 
 /-- Marginal Gaussian law $X_{i:i+2} \sim \mathcal{N}(0, (\Delta^3 \sigma^2 / \varepsilon^2) I_1)$
-for FitzHugh--Nagumo along any frozen pseudo-linear trajectory `Z` when $0 \le \Delta$. -/
+for FitzHugh--Nagumo along any frozen pseudo-linear trajectory `Z_frozen` with affine drift
+residual $r_{\varepsilon, \beta, s}(t) = (s / \varepsilon, \beta)^T$ when $0 \le \Delta$. -/
 theorem hasLaw_laggedInnovation_fhn_one {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {u : ℕ → Ω → EuclideanSpace ℝ (Fin 1)} (hu_indep : iIndepFun u P)
     (hu_law : ∀ k, HasLaw (u k) (multivariateGaussian 0 (1 : Matrix (Fin 1) (Fin 1) ℝ)) P)
-    {Δ : ℝ} (hΔ : 0 ≤ Δ) (ε γ σ : ℝ) (t : ℕ → ℝ)
+    {Δ : ℝ} (hΔ : 0 ≤ Δ) (ε γ β s σ : ℝ) (t : ℕ → ℝ)
     (Z_frozen : ℕ → EuclideanSpace ℝ (Fin 1 ⊕ Fin 1))
     {Y : Ω → ℕ → EuclideanSpace ℝ (Fin 1)} {Z : Ω → ℕ → EuclideanSpace ℝ (Fin 1 ⊕ Fin 1)}
     {i : ℕ}
     (hStep : ∀ ω k, Z ω (k + 1) =
       (pseudoLinearTransMat Δ (fhnPseudoLinearA ε γ) t Z_frozen k).toEuclideanLin (Z ω k) +
-        Δ • (0 : _) +
+        Δ • fhnResidual ε β s (t k) +
         Real.sqrt Δ • (splitDiffusionMat (fhnDiffB σ) (Z_frozen k) (t k)).toEuclideanLin (u k ω))
     (hY : ∀ ω, Y ω (i + 2) = fhnObsMat.toEuclideanLin (Z ω (i + 2))) :
     HasLaw (fun ω ↦ laggedInnovation Δ fhnObsMat
-        (pseudoLinearTransMat Δ (fhnPseudoLinearA ε γ) t Z_frozen) (fun _ ↦ 0) (Y ω) (Z ω) i 1)
+        (pseudoLinearTransMat Δ (fhnPseudoLinearA ε γ) t Z_frozen)
+        (fun k ↦ fhnResidual ε β s (t k)) (Y ω) (Z ω) i 1)
       (multivariateGaussian 0 (Matrix.of fun _ _ ↦ Δ ^ 3 * σ ^ 2 / ε ^ 2)) P := by
   have hlaw := hasLaw_laggedInnovation hu_indep hu_law hStep
     (by simpa only [show i + 1 + 1 = i + 2 by omega] using hY)
   rwa [laggedCovMat_fhn_one hΔ ε γ σ t Z_frozen i] at hlaw
 
 /-- Mutual independence (`ProbabilityTheory.iIndepFun`) of $1$-step lagged innovations for
-FitzHugh--Nagumo across any finite index set $s \subseteq \mathbb{N}$. -/
+FitzHugh--Nagumo across any finite index set $S \subseteq \mathbb{N}$ with affine drift residual
+`fhnResidual ε β s`. -/
 theorem iIndepFun_laggedInnovation_fhn_one {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {u : ℕ → Ω → EuclideanSpace ℝ (Fin 1)} (hu_indep : iIndepFun u P)
-    (Δ ε γ σ : ℝ) (t : ℕ → ℝ) (Z_frozen : ℕ → EuclideanSpace ℝ (Fin 1 ⊕ Fin 1))
+    (Δ ε γ β s σ : ℝ) (t : ℕ → ℝ) (Z_frozen : ℕ → EuclideanSpace ℝ (Fin 1 ⊕ Fin 1))
     {Y : Ω → ℕ → EuclideanSpace ℝ (Fin 1)} {Z : Ω → ℕ → EuclideanSpace ℝ (Fin 1 ⊕ Fin 1)}
-    {s : Finset ℕ}
+    {S : Finset ℕ}
     (hStep : ∀ ω k, Z ω (k + 1) =
       (pseudoLinearTransMat Δ (fhnPseudoLinearA ε γ) t Z_frozen k).toEuclideanLin (Z ω k) +
-        Δ • (0 : _) +
+        Δ • fhnResidual ε β s (t k) +
         Real.sqrt Δ • (splitDiffusionMat (fhnDiffB σ) (Z_frozen k) (t k)).toEuclideanLin (u k ω))
-    (hY : ∀ i ∈ s, ∀ ω, Y ω (i + 2) = fhnObsMat.toEuclideanLin (Z ω (i + 2))) :
-    iIndepFun (fun (i : s) ω ↦ laggedInnovation Δ fhnObsMat
-      (pseudoLinearTransMat Δ (fhnPseudoLinearA ε γ) t Z_frozen) (fun _ ↦ 0) (Y ω) (Z ω) i.1 1)
+    (hY : ∀ i ∈ S, ∀ ω, Y ω (i + 2) = fhnObsMat.toEuclideanLin (Z ω (i + 2))) :
+    iIndepFun (fun (i : S) ω ↦ laggedInnovation Δ fhnObsMat
+      (pseudoLinearTransMat Δ (fhnPseudoLinearA ε γ) t Z_frozen)
+      (fun k ↦ fhnResidual ε β s (t k)) (Y ω) (Z ω) i.1 1)
       P := by
   refine iIndepFun_laggedInnovation_of_singleStepSupport hu_indep hStep
     (fun i hi ω ↦ by simpa only [show i + 1 + 1 = i + 2 by omega] using hY i hi ω) ?_
@@ -631,6 +638,101 @@ theorem iIndepFun_laggedInnovation_fhn_one {Ω : Type*} [MeasurableSpace Ω] {P 
   subst hr1'
   exact laggedNoiseGain_one_one_of_mul_eq_zero Δ _
     (fhnObsMat_mul_splitDiffusionMat σ (Z_frozen (i + 1)) (t (i + 1)))
+
+private lemma laggedInnovation_fhn_eulerMaruyama_eq (Δ ε γ β s σ : ℝ) (t : ℕ → ℝ)
+    (u : ℕ → EuclideanSpace ℝ (Fin 1)) (z₀ : EuclideanSpace ℝ (Fin 1 ⊕ Fin 1))
+    {Y : ℕ → EuclideanSpace ℝ (Fin 1)} {i : ℕ}
+    (hY : Y (i + 2) = fhnObsMat.toEuclideanLin
+      (eulerMaruyamaRollout Δ (fhnDrift ε γ β s) (fhnDiffB σ) t u z₀ (i + 2))) :
+    let Z := eulerMaruyamaRollout Δ (fhnDrift ε γ β s) (fhnDiffB σ) t u z₀
+    let G : Matrix (Fin 1) (Fin 1) ℝ := (Δ * Real.sqrt Δ) • Matrix.of fun _ _ ↦ -σ / ε
+    laggedInnovation Δ fhnObsMat (pseudoLinearTransMat Δ (fhnPseudoLinearA ε γ) t Z)
+        (fun k ↦ fhnResidual ε β s (t k)) Y Z i 1 =
+      G.toEuclideanLin (u i) := by
+  dsimp only
+  have hma := eulerMaruyamaRollout_laggedInnovation_eq_sum_noise Δ
+    (isPseudoLinearDecomp_fhn ε γ β s) (fhnDiffB σ) fhnObsMat t u z₀
+    (i := i) (mB := 1) (by simpa only [show i + 1 + 1 = i + 2 by omega] using hY)
+  dsimp only at hma
+  change laggedInnovation Δ fhnObsMat
+      (pseudoLinearTransMat Δ (fhnPseudoLinearA ε γ) t
+        (eulerMaruyamaRollout Δ (fhnDrift ε γ β s) (fhnDiffB σ) t u z₀))
+      (fun k ↦ fhnResidual ε β s (t k)) Y
+      (eulerMaruyamaRollout Δ (fhnDrift ε γ β s) (fhnDiffB σ) t u z₀) i 1 = _ at hma
+  rw [hma, Finset.sum_range_succ, Finset.sum_range_one, Nat.add_zero]
+  rw [laggedNoiseGain_one_one_of_mul_eq_zero Δ _
+    (fhnObsMat_mul_splitDiffusionMat σ _ (t (i + 1))), map_zero, LinearMap.zero_apply, add_zero]
+  rw [laggedNoiseGain_one_zero
+    (A_next := fhnPseudoLinearA ε γ
+      (eulerMaruyamaRollout Δ (fhnDrift ε γ β s) (fhnDiffB σ) t u z₀ (i + 1)) (t (i + 1)))
+    rfl (fhnObsMat_mul_splitDiffusionMat σ _ (t i)),
+    fhnObsMat_mul_pseudoLinearA_mul_splitDiffusionMat]
+
+/-- Unconditional marginal Gaussian law
+$X_{i:i+2} \sim \mathcal{N}(0, (\Delta^3 \sigma^2 / \varepsilon^2) I_1)$ on the **actual
+nonlinear** FitzHugh--Nagumo Euler--Maruyama rollout (without freezing `A_disc`), because
+$C A_{\varepsilon,\gamma}(Z, t) \Gamma_\sigma = (-\sigma/\varepsilon)$ is state-independent. -/
+theorem hasLaw_laggedInnovation_fhn_eulerMaruyama {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {u : ℕ → Ω → EuclideanSpace ℝ (Fin 1)}
+    (hu_law : ∀ k, HasLaw (u k) (multivariateGaussian 0 (1 : Matrix (Fin 1) (Fin 1) ℝ)) P)
+    {Δ : ℝ} (hΔ : 0 ≤ Δ) (ε γ β s σ : ℝ) (t : ℕ → ℝ)
+    (z₀ : Ω → EuclideanSpace ℝ (Fin 1 ⊕ Fin 1)) {Y : Ω → ℕ → EuclideanSpace ℝ (Fin 1)} {i : ℕ}
+    (hY : ∀ ω, Y ω (i + 2) = fhnObsMat.toEuclideanLin
+      (eulerMaruyamaRollout Δ (fhnDrift ε γ β s) (fhnDiffB σ) t (fun k ↦ u k ω) (z₀ ω) (i + 2))) :
+    HasLaw (fun ω ↦
+        let Z := eulerMaruyamaRollout Δ (fhnDrift ε γ β s) (fhnDiffB σ) t (fun k ↦ u k ω) (z₀ ω)
+        laggedInnovation Δ fhnObsMat (pseudoLinearTransMat Δ (fhnPseudoLinearA ε γ) t Z)
+          (fun k ↦ fhnResidual ε β s (t k)) (Y ω) Z i 1)
+      (multivariateGaussian 0 (Matrix.of fun _ _ ↦ Δ ^ 3 * σ ^ 2 / ε ^ 2)) P := by
+  let G : Matrix (Fin 1) (Fin 1) ℝ := (Δ * Real.sqrt Δ) • Matrix.of fun _ _ ↦ -σ / ε
+  have hcov : G * Gᵀ = Matrix.of fun _ _ ↦ Δ ^ 3 * σ ^ 2 / ε ^ 2 := by
+    ext a b; fin_cases a; fin_cases b
+    simp only [G, Matrix.mul_apply, Fin.sum_univ_one, Matrix.transpose_apply, Matrix.smul_apply,
+      Matrix.of_apply, smul_eq_mul]
+    calc
+      (Δ * Real.sqrt Δ * (-σ / ε)) * (Δ * Real.sqrt Δ * (-σ / ε))
+          = Δ ^ 2 * (Real.sqrt Δ * Real.sqrt Δ) * σ ^ 2 / ε ^ 2 := by ring
+      _ = Δ ^ 2 * Δ * σ ^ 2 / ε ^ 2 := by rw [Real.mul_self_sqrt hΔ]
+      _ = Δ ^ 3 * σ ^ 2 / ε ^ 2 := by ring
+  have heq : (fun ω ↦
+      let Z := eulerMaruyamaRollout Δ (fhnDrift ε γ β s) (fhnDiffB σ) t (fun k ↦ u k ω) (z₀ ω)
+      laggedInnovation Δ fhnObsMat (pseudoLinearTransMat Δ (fhnPseudoLinearA ε γ) t Z)
+        (fun k ↦ fhnResidual ε β s (t k)) (Y ω) Z i 1) =
+      fun ω ↦ G.toEuclideanLin (u i ω) := by
+    ext ω k
+    exact congrArg (fun v ↦ v.ofLp k)
+      (laggedInnovation_fhn_eulerMaruyama_eq Δ ε γ β s σ t (fun k ↦ u k ω) (z₀ ω) (hY ω))
+  rw [heq, ← hcov]
+  exact hasLaw_toEuclideanLin_multivariateGaussian_one (hu_law i) G
+
+/-- Unconditional mutual independence (`ProbabilityTheory.iIndepFun`) of $1$-step lagged innovations
+on the **actual nonlinear** FitzHugh--Nagumo Euler--Maruyama rollout across any `S : Finset ℕ`. -/
+theorem iIndepFun_laggedInnovation_fhn_eulerMaruyama {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {u : ℕ → Ω → EuclideanSpace ℝ (Fin 1)} (hu_indep : iIndepFun u P)
+    (Δ ε γ β s σ : ℝ) (t : ℕ → ℝ) (z₀ : Ω → EuclideanSpace ℝ (Fin 1 ⊕ Fin 1))
+    {Y : Ω → ℕ → EuclideanSpace ℝ (Fin 1)} {S : Finset ℕ}
+    (hY : ∀ i ∈ S, ∀ ω, Y ω (i + 2) = fhnObsMat.toEuclideanLin
+      (eulerMaruyamaRollout Δ (fhnDrift ε γ β s) (fhnDiffB σ) t (fun k ↦ u k ω) (z₀ ω) (i + 2))) :
+    iIndepFun (fun (i : S) ω ↦
+      let Z := eulerMaruyamaRollout Δ (fhnDrift ε γ β s) (fhnDiffB σ) t (fun k ↦ u k ω) (z₀ ω)
+      laggedInnovation Δ fhnObsMat (pseudoLinearTransMat Δ (fhnPseudoLinearA ε γ) t Z)
+        (fun k ↦ fhnResidual ε β s (t k)) (Y ω) Z i.1 1)
+      P := by
+  let G : Matrix (Fin 1) (Fin 1) ℝ := (Δ * Real.sqrt Δ) • Matrix.of fun _ _ ↦ -σ / ε
+  let g : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
+    G.toEuclideanLin.toContinuousLinearMap
+  have hg_meas : Measurable g := by fun_prop
+  have hind : iIndepFun (fun (i : S) ↦ g ∘ u i.1) P :=
+    (hu_indep.precomp Subtype.val_injective).comp (fun _ ↦ g) (fun _ ↦ hg_meas)
+  have heq : (fun (i : S) ↦ g ∘ u i.1) = fun (i : S) ω ↦
+      let Z := eulerMaruyamaRollout Δ (fhnDrift ε γ β s) (fhnDiffB σ) t (fun k ↦ u k ω) (z₀ ω)
+      laggedInnovation Δ fhnObsMat (pseudoLinearTransMat Δ (fhnPseudoLinearA ε γ) t Z)
+        (fun k ↦ fhnResidual ε β s (t k)) (Y ω) Z i.1 1 := by
+    ext i ω k
+    exact (congrArg (fun v ↦ v.ofLp k)
+      (laggedInnovation_fhn_eulerMaruyama_eq Δ ε γ β s σ t (fun k ↦ u k ω) (z₀ ω)
+        (hY i.1 i.2 ω))).symm
+  rwa [← heq]
 
 /-- **Joint intended-domain satisfaction for the hypoelliptic FitzHugh--Nagumo benchmark**
 (`Section 5.2.2`): on the paper's true parameters $(\varepsilon, \gamma, \beta, \sigma) =
@@ -858,7 +960,8 @@ theorem posDef_laggedCovMat_synaptic_one {Δ : ℝ} (hΔ : 0 < Δ) {p : Synaptic
   posDef_laggedCovMat hΔ (satisfiesAssumptionH1Step_synaptic hΔ.ne' hCc hVEI hσE hσI t hz)
 
 /-- Marginal Gaussian law of $X_{i:i+2}$ on `positiveConductanceSet` for the synaptic-conductance
-model along any frozen pseudo-linear trajectory `Z_frozen` when $0 \le \Delta$. -/
+model along any frozen pseudo-linear trajectory `Z_frozen` with affine drift residual
+$r_p(t) = ((G_L V_L + I_{\mathrm{inj}})/C_c,\, g_E/\tau_E,\, g_I/\tau_I)^T$ when $0 \le \Delta$. -/
 theorem hasLaw_laggedInnovation_synaptic_one {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {u : ℕ → Ω → EuclideanSpace ℝ (Fin 2)} (hu_indep : iIndepFun u P)
     (hu_law : ∀ k, HasLaw (u k) (multivariateGaussian 0 (1 : Matrix (Fin 2) (Fin 2) ℝ)) P)
@@ -868,12 +971,13 @@ theorem hasLaw_laggedInnovation_synaptic_one {Ω : Type*} [MeasurableSpace Ω] {
     {i : ℕ} (hz : Z_frozen i ∈ positiveConductanceSet)
     (hStep : ∀ ω k, Z ω (k + 1) =
       (pseudoLinearTransMat Δ (synapticPseudoLinearA p) t Z_frozen k).toEuclideanLin (Z ω k) +
-        Δ • (0 : _) +
+        Δ • synapticResidual p (t k) +
         Real.sqrt Δ •
           (splitDiffusionMat (synapticDiffB p) (Z_frozen k) (t k)).toEuclideanLin (u k ω))
     (hY : ∀ ω, Y ω (i + 2) = synapticObsMat.toEuclideanLin (Z ω (i + 2))) :
     HasLaw (fun ω ↦ laggedInnovation Δ synapticObsMat
-        (pseudoLinearTransMat Δ (synapticPseudoLinearA p) t Z_frozen) (fun _ ↦ 0) (Y ω) (Z ω) i 1)
+        (pseudoLinearTransMat Δ (synapticPseudoLinearA p) t Z_frozen)
+        (fun k ↦ synapticResidual p (t k)) (Y ω) (Z ω) i 1)
       (multivariateGaussian 0 (Matrix.of fun _ _ ↦
         (Δ ^ 3 / p.Cc ^ 2) *
           (((Z_frozen (i + 1)).ofLp (Sum.inl 0) - p.VE) ^ 2 * p.σE ^ 2 *
@@ -885,7 +989,8 @@ theorem hasLaw_laggedInnovation_synaptic_one {Ω : Type*} [MeasurableSpace Ω] {
   rwa [laggedCovMat_synaptic_one hΔ p t hz] at hlaw
 
 /-- Mutual independence (`ProbabilityTheory.iIndepFun`) of $1$-step lagged innovations for the
-synaptic-conductance model across any finite index set $s \subseteq \mathbb{N}$. -/
+synaptic-conductance model across any finite index set $s \subseteq \mathbb{N}$ with affine drift
+residual `synapticResidual p`. -/
 theorem iIndepFun_laggedInnovation_synaptic_one {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {u : ℕ → Ω → EuclideanSpace ℝ (Fin 2)} (hu_indep : iIndepFun u P)
     (Δ : ℝ) (p : SynapticParams) (t : ℕ → ℝ)
@@ -894,12 +999,13 @@ theorem iIndepFun_laggedInnovation_synaptic_one {Ω : Type*} [MeasurableSpace Ω
     {s : Finset ℕ}
     (hStep : ∀ ω k, Z ω (k + 1) =
       (pseudoLinearTransMat Δ (synapticPseudoLinearA p) t Z_frozen k).toEuclideanLin (Z ω k) +
-        Δ • (0 : _) +
+        Δ • synapticResidual p (t k) +
         Real.sqrt Δ •
           (splitDiffusionMat (synapticDiffB p) (Z_frozen k) (t k)).toEuclideanLin (u k ω))
     (hY : ∀ i ∈ s, ∀ ω, Y ω (i + 2) = synapticObsMat.toEuclideanLin (Z ω (i + 2))) :
     iIndepFun (fun (i : s) ω ↦ laggedInnovation Δ synapticObsMat
-      (pseudoLinearTransMat Δ (synapticPseudoLinearA p) t Z_frozen) (fun _ ↦ 0) (Y ω) (Z ω) i.1 1)
+      (pseudoLinearTransMat Δ (synapticPseudoLinearA p) t Z_frozen)
+      (fun k ↦ synapticResidual p (t k)) (Y ω) (Z ω) i.1 1)
       P := by
   refine iIndepFun_laggedInnovation_of_singleStepSupport hu_indep hStep
     (fun i hi ω ↦ by simpa only [show i + 1 + 1 = i + 2 by omega] using hY i hi ω) ?_

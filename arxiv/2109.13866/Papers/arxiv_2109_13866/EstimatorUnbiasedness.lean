@@ -40,14 +40,14 @@ for the asynchronous one-point residual-feedback gradient estimator `asyncGradEs
 
 ## Source correspondence
 
-Formalizes Section 3 Lemma 3 (``) and the unbiasedness step
-(`\eqref{f_mu_i}`) of Theorem 1 in Yi Shen, Yan Zhang, Scott Nivison, Zachary I. Bell, and
+Formalizes Section 3 Lemma 3 (`root.tex`, lines 245–249) and the unbiasedness step
+(Eq. (26)) of Theorem 1 in Yi Shen, Yan Zhang, Scott Nivison, Zachary I. Bell, and
 Michael M. Zavlanos, "Asynchronous Zeroth-Order Distributed Optimization with Residual Feedback"
 (`arXiv:2109.13866v1`, `root.tex`, lines 245–263 and 633–642):
 
-* Lemma 3 (``): `lemma_3_condExp_unbiased_gradient`,
+* Lemma 3 (`root.tex`, lines 245–249): `lemma_3_condExp_unbiased_gradient`,
   `lemma_3_unbiased_gradient`.
-* Unbiasedness inner-product identity (`\eqref{f_mu_i}`): `lemma_3_inner_grad_eq`,
+* Unbiasedness inner-product identity (Eq. (26)): `lemma_3_inner_grad_eq`,
   `lemma_3_inner_localSmoothGrad_eq`.
 
 ## Formalization Notes
@@ -55,7 +55,7 @@ Michael M. Zavlanos, "Asynchronous Zeroth-Order Distributed Optimization with Re
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

@@ -23,12 +23,12 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 /-!
 # Petrov–Galerkin Model Reduction and A Posteriori Error Bounds
 
-Formalizes Sections 2.1 and 2.2 (``, ``) of Keil
+Formalizes Sections 2.1 and 2.2 (`paper.tex:197–280`) of Keil
 and Ohlberger (`arXiv:2105.01433v1`):
 
 1. **Discrete Petrov–Galerkin primal and dual systems**: `IsDiscretePrimalSolution`
-   (`\eqref{eq:state_h}`, `\eqref{eq:state_red}`), `IsDiscreteDualSolution`
-   (`\eqref{eq:dual_solution_h}`, `\eqref{eq:dual_solution_red}`), exact-constant Hilbert-space
+   (`Eq. (5)`, `Eq. (7a)`), `IsDiscreteDualSolution`
+   (`Eq. (6)`, `Eq. (7b)`), exact-constant Hilbert-space
    adjoint inf–sup stability (`satisfiesInfSupWith_flip_of_isAdjointNondegenerate`,
    `satisfiesInfSupWith_flip_of_finrank_eq`), existence and uniqueness under discrete inf–sup
    stability and equal finite dimensions (`existsUnique_discretePrimalSolution`,
@@ -39,10 +39,10 @@ and Ohlberger (`arXiv:2105.01433v1`):
    (`primalResidual_pg_dual_eq_zero`), vanishing of the dual residual on the reduced primal
    solution (`dualResidual_pg_primal_eq_zero`), automatic Fréchet differentiability of the PG-RB
    solution map (`differentiableAt_pgSolution_of_infSup`), and the exact PG-RB gradient identity
-   `\eqref{eq:red_gradient}` (`hasFDerivAt_pgReducedObjective`, `partial_pgReducedObjective_eq`,
+   `Eq. (9)` (`hasFDerivAt_pgReducedObjective`, `partial_pgReducedObjective_eq`,
    `pgRieszGrad_apply_eq`, `differentiableAt_pgSolution_of_infSup`,
    `hasFDerivAt_pgReducedObjective_of_infSup`, `pgRieszGrad_apply_eq_of_infSup`).
-3. **A posteriori error estimation (Proposition 2.1, ``)**:
+3. **A posteriori error estimation (Proposition 2.1, `paper.tex:261–272`)**:
    `primalErrorEst`, `dualErrorEst`, `objectiveErrorEst`, upper error bounds for the reduced
    primal solution (`norm_primal_sub_pg_le`), reduced dual solution (`norm_dual_sub_pg_le`), and
    reduced objective functional (`abs_fomObjective_sub_pgObjective_le`), plus snapshot value and
@@ -78,17 +78,17 @@ and Ohlberger (`arXiv:2105.01433v1`):
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2105.01433v1`), Sections 2.1 and 2.2:
-  - Discrete and RB primal equations ``, ``:
+  - Discrete and RB primal equations `Eq. (5)`, `Eq. (7a)`:
     `IsDiscretePrimalSolution`, `existsUnique_discretePrimalSolution`.
-  - Discrete and RB dual equations ``, ``:
+  - Discrete and RB dual equations `Eq. (6)`, `Eq. (7b)`:
     `IsDiscreteDualSolution`, `satisfiesInfSupWith_flip_of_isAdjointNondegenerate`,
     `satisfiesInfSupWith_flip_of_finrank_eq`, `existsUnique_discreteDualSolution`.
   - Conforming residual property $r_\mu^{\mathrm{pr}}(u_{r,\mu})[p_{r,\mu}] = 0$ and exact
-    reduced gradient ``: `primalResidual_pg_dual_eq_zero`,
+    reduced gradient `Eq. (9)`: `primalResidual_pg_dual_eq_zero`,
     `differentiableAt_pgSolution_of_infSup`, `hasFDerivAt_pgReducedObjective`,
     `hasFDerivAt_pgReducedObjective_of_infSup`, `partial_pgReducedObjective_eq`,
     `pgRieszGrad_apply_eq`, `pgRieszGrad_apply_eq_of_infSup`.
-  - Proposition 2.1 ``:
+  - Proposition 2.1 (`paper.tex:261–272`):
     - `(i)` `primalErrorEst`, `norm_primal_sub_pg_le`, `norm_primal_sub_pg_le_full`.
     - `(ii)` `dualErrorEst`, `norm_dual_sub_pg_le`, `norm_dual_sub_pg_le_full`.
     - `(iii)` `objectiveErrorEst`, `abs_fomObjective_sub_pgObjective_le`,
@@ -101,7 +101,7 @@ and Ohlberger (`arXiv:2105.01433v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter
 open scoped InnerProductSpace Topology
@@ -114,7 +114,7 @@ section DiscreteSystems
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
-/-- Discrete Petrov–Galerkin primal equation (``, ``):
+/-- Discrete Petrov–Galerkin primal equation (`Eq. (5)`, `Eq. (7a)`):
 $u \in W^{\mathrm{pr}}$ satisfies $a(u, v) = l(v)$ for all $v \in W^{\mathrm{du}}$. -/
 def IsDiscretePrimalSolution (a : V →L[ℝ] V →L[ℝ] ℝ) (l : V →L[ℝ] ℝ)
     (Wpr Wdu : Submodule ℝ V) (u : V) : Prop :=
@@ -123,10 +123,10 @@ def IsDiscretePrimalSolution (a : V →L[ℝ] V →L[ℝ] ℝ) (l : V →L[ℝ] 
 /-- Definitional unfolding of `IsDiscretePrimalSolution`. -/
 lemma isDiscretePrimalSolution_def (a : V →L[ℝ] V →L[ℝ] ℝ) (l : V →L[ℝ] ℝ)
     (Wpr Wdu : Submodule ℝ V) (u : V) :
-    IsDiscretePrimalSolution a l Wpr Wdu u = (u ∈ Wpr ∧ ∀ v ∈ Wdu, a u v = l v) := rfl
+    IsDiscretePrimalSolution a l Wpr Wdu u = (u ∈ Wpr ∧ ∀ v ∈ Wdu, a u v = l v) := by rfl
 
-/-- Discrete Petrov–Galerkin dual equation (``,
-``): $p \in W^{\mathrm{du}}$ satisfies
+/-- Discrete Petrov–Galerkin dual equation (`Eq. (6)`,
+`Eq. (7b)`): $p \in W^{\mathrm{du}}$ satisfies
 $a(q, p) = j(q) + 2 k(q, u)$ for all $q \in W^{\mathrm{pr}}$. -/
 def IsDiscreteDualSolution (a : V →L[ℝ] V →L[ℝ] ℝ) (j : V →L[ℝ] ℝ)
     (k : V →L[ℝ] V →L[ℝ] ℝ) (Wpr Wdu : Submodule ℝ V) (u p : V) : Prop :=
@@ -135,7 +135,7 @@ def IsDiscreteDualSolution (a : V →L[ℝ] V →L[ℝ] ℝ) (j : V →L[ℝ] �
 /-- Definitional unfolding of `IsDiscreteDualSolution`. -/
 lemma isDiscreteDualSolution_def (a : V →L[ℝ] V →L[ℝ] ℝ) (j : V →L[ℝ] ℝ)
     (k : V →L[ℝ] V →L[ℝ] ℝ) (Wpr Wdu : Submodule ℝ V) (u p : V) :
-    IsDiscreteDualSolution a j k Wpr Wdu u p = (p ∈ Wdu ∧ ∀ q ∈ Wpr, a q p = j q + 2 * k q u) :=
+    IsDiscreteDualSolution a j k Wpr Wdu u p = (p ∈ Wdu ∧ ∀ q ∈ Wpr, a q p = j q + 2 * k q u) := by
   rfl
 
 /-- Uniqueness of a discrete primal solution under discrete trial inf–sup stability. -/
@@ -295,8 +295,9 @@ theorem primalResidual_pg_dual_eq_zero {a : V →L[ℝ] V →L[ℝ] ℝ} {l j : 
     {k : V →L[ℝ] V →L[ℝ] ℝ} {Vrpr Vrdu : Submodule ℝ V} {u_r p_r : V}
     (hu_r : IsDiscretePrimalSolution a l Vrpr Vrdu u_r)
     (hp_r : IsDiscreteDualSolution a j k Vrpr Vrdu u_r p_r) :
-    primalResidual a l u_r p_r = 0 :=
-  sub_eq_zero.mpr (hu_r.2 p_r hp_r.1).symm
+    primalResidual a l u_r p_r = 0 := by
+  rw [primalResidual_apply]
+  exact sub_eq_zero.mpr (hu_r.2 p_r hp_r.1).symm
 
 /-- **Conforming PG-RB Dual Residual Identity**: Because $u_{r,\mu} \in V_r^{\mathrm{pr}}$ is a
 valid test function for the PG-RB dual equation, the dual residual vanishes on $u_{r,\mu}$
@@ -309,7 +310,7 @@ theorem dualResidual_pg_primal_eq_zero {a : V →L[ℝ] V →L[ℝ] ℝ} {l j : 
   rw [dualResidual_apply]
   linarith [hp_r.2 u_r hu_r.1]
 
-/-- **Exact PG-RB Reduced Gradient (``)**: Because the PG-RB primal and dual
+/-- **Exact PG-RB Reduced Gradient (`Eq. (9)`)**: Because the PG-RB primal and dual
 systems form a conforming approximation on $V_r^{\mathrm{pr}} \times V_r^{\mathrm{du}}$, the
 Fréchet derivative of $\hat{\mathcal{J}}_r(\mu) = \mathcal{J}(u_{r,\mu}, \mu)$ equals
 `adjointFDeriv DΘ Da Dl Dj Dk (u_r_sub μ : V) p_r`, with zero state-sensitivity terms. -/
@@ -334,7 +335,7 @@ theorem hasFDerivAt_pgReducedObjective {E : Type*} [NormedAddCommGroup E] [Inner
     (hu_sol.mono fun _ hν ↦ hν.2 p_r hp_sol.1)
     (fun h ↦ hp_sol.2 ((Vrpr.subtypeL.comp Du_r_sub) h) (Du_r_sub h).2)
 
-/-- Coordinate partial-derivative form of `\eqref{eq:red_gradient}` on `EuclideanSpace ℝ (Fin P)`:
+/-- Coordinate partial-derivative form of `Eq. (9)` on `EuclideanSpace ℝ (Fin P)`:
 $(\nabla_\mu \hat{\mathcal{J}}_r(\mu))_i = \partial_{\mu_i} \mathcal{J}(u_{r,\mu}, \mu) +
 \partial_{\mu_i} r_\mu^{\mathrm{pr}}(u_{r,\mu})[p_{r,\mu}]$. -/
 theorem partial_pgReducedObjective_eq {P : ℕ} {Vrpr Vrdu : Submodule ℝ V}
@@ -363,7 +364,7 @@ theorem partial_pgReducedObjective_eq {P : ℕ} {Vrpr Vrdu : Submodule ℝ V}
   rw [hd.fderiv, adjointFDeriv_apply]
   ring
 
-/-- Coordinate Riesz-gradient identity for `\eqref{eq:red_gradient}` on `EuclideanSpace ℝ (Fin P)`:
+/-- Coordinate Riesz-gradient identity for `Eq. (9)` on `EuclideanSpace ℝ (Fin P)`:
 the $i$-th coordinate of the Riesz gradient `(InnerProductSpace.toDual ℝ _).symm (fderiv ...)`
 equals $\partial_{\mu_i} \mathcal{J}(u_{r,\mu}, \mu) +
 \partial_{\mu_i} r_\mu^{\mathrm{pr}}(u_{r,\mu})[p_{r,\mu}]$. -/
@@ -455,7 +456,7 @@ theorem differentiableAt_pgSolution_of_infSup {E : Type*} [NormedAddCommGroup E]
       inv_mul_cancel, Units.val_one, one_apply_eq_self]
   exact hprod_diff.congr_of_eventuallyEq heq_nhds
 
-/-- **Exact PG-RB Reduced Gradient Under Inf–Sup Stability (``)**:
+/-- **Exact PG-RB Reduced Gradient Under Inf–Sup Stability (`Eq. (9)`)**:
 Eliminates the explicit solution-differentiability assumption `hu_diff` from
 `hasFDerivAt_pgReducedObjective` by deducing Fréchet differentiability of `u_r_sub` at `μ` via
 `differentiableAt_pgSolution_of_infSup`. -/
@@ -481,7 +482,7 @@ theorem hasFDerivAt_pgReducedObjective_of_infSup {E : Type*} [NormedAddCommGroup
     (differentiableAt_pgSolution_of_infSup hdim ha hl hα hu_sol).hasFDerivAt
     hk_symm hu_sol hp_sol
 
-/-- Coordinate Riesz-gradient identity for `\eqref{eq:red_gradient}` on `EuclideanSpace ℝ (Fin P)`
+/-- Coordinate Riesz-gradient identity for `Eq. (9)` on `EuclideanSpace ℝ (Fin P)`
 under discrete inf–sup stability, eliminating `Du_r_sub` and `hu_diff` from
 `pgRieszGrad_apply_eq` via `differentiableAt_pgSolution_of_infSup`. -/
 theorem pgRieszGrad_apply_eq_of_infSup {P : ℕ} {Vrpr Vrdu : Submodule ℝ V}
@@ -526,10 +527,20 @@ noncomputable def primalResidualNormOn (a : V →L[ℝ] V →L[ℝ] ℝ) (l : V 
     (Vhdu : Submodule ℝ V) (u : V) : ℝ :=
   ‖(primalResidual a l u).comp Vhdu.subtypeL‖
 
+/-- Definitional unfolding of `primalResidualNormOn`. -/
+lemma primalResidualNormOn_def (a : V →L[ℝ] V →L[ℝ] ℝ) (l : V →L[ℝ] ℝ)
+    (Vhdu : Submodule ℝ V) (u : V) :
+    primalResidualNormOn a l Vhdu u = ‖(primalResidual a l u).comp Vhdu.subtypeL‖ := by rfl
+
 /-- Dual norm of the dual residual restricted to the discrete FOM primal space `Vhpr`. -/
 noncomputable def dualResidualNormOn (a : V →L[ℝ] V →L[ℝ] ℝ) (j : V →L[ℝ] ℝ)
     (k : V →L[ℝ] V →L[ℝ] ℝ) (Vhpr : Submodule ℝ V) (u p : V) : ℝ :=
   ‖(dualResidual a j k u p).comp Vhpr.subtypeL‖
+
+/-- Definitional unfolding of `dualResidualNormOn`. -/
+lemma dualResidualNormOn_def (a : V →L[ℝ] V →L[ℝ] ℝ) (j : V →L[ℝ] ℝ)
+    (k : V →L[ℝ] V →L[ℝ] ℝ) (Vhpr : Submodule ℝ V) (u p : V) :
+    dualResidualNormOn a j k Vhpr u p = ‖(dualResidual a j k u p).comp Vhpr.subtypeL‖ := by rfl
 
 /-- The restricted primal residual norm is bounded above by the full dual norm on `V`. -/
 theorem primalResidualNormOn_le_norm (a : V →L[ℝ] V →L[ℝ] ℝ) (l : V →L[ℝ] ℝ)
@@ -553,6 +564,10 @@ $\Delta_{\mathrm{pr}}(\mu) := \alpha_\mu^{-1} \|r_\mu^{\mathrm{pr}}(u_{r,\mu})\|
 noncomputable def primalErrorEst (α resPr : ℝ) : ℝ :=
   α⁻¹ * resPr
 
+/-- Definitional unfolding of `primalErrorEst`. -/
+lemma primalErrorEst_def (α resPr : ℝ) :
+    primalErrorEst α resPr = α⁻¹ * resPr := by rfl
+
 /-- Dual a posteriori error estimator
 $\Delta_{\mathrm{du}}(\mu) :=
 \alpha_\mu^{-1} (2 \gamma_{k_\mu} \Delta_{\mathrm{pr}}(\mu) +
@@ -560,12 +575,21 @@ $\Delta_{\mathrm{du}}(\mu) :=
 noncomputable def dualErrorEst (α γk resPr resDu : ℝ) : ℝ :=
   α⁻¹ * (2 * γk * primalErrorEst α resPr + resDu)
 
+/-- Definitional unfolding of `dualErrorEst`. -/
+lemma dualErrorEst_def (α γk resPr resDu : ℝ) :
+    dualErrorEst α γk resPr resDu = α⁻¹ * (2 * γk * primalErrorEst α resPr + resDu) := by rfl
+
 /-- Objective functional a posteriori error estimator
 $\Delta_{\hat{\mathcal{J}}_r}(\mu) :=
 \Delta_{\mathrm{pr}}(\mu) \|r_\mu^{\mathrm{du}}(u_{r,\mu}, p_{r,\mu})\| +
 \Delta_{\mathrm{pr}}(\mu)^2 \gamma_{k_\mu}$ (Proposition 2.1 `(iii)`). -/
 noncomputable def objectiveErrorEst (α γk resPr resDu : ℝ) : ℝ :=
   primalErrorEst α resPr * resDu + (primalErrorEst α resPr) ^ 2 * γk
+
+/-- Definitional unfolding of `objectiveErrorEst`. -/
+lemma objectiveErrorEst_def (α γk resPr resDu : ℝ) :
+    objectiveErrorEst α γk resPr resDu =
+      primalErrorEst α resPr * resDu + (primalErrorEst α resPr) ^ 2 * γk := by rfl
 
 /-- Nonnegativity of `primalErrorEst` for `0 < α` and `0 ≤ resPr`. -/
 lemma primalErrorEst_nonneg {α resPr : ℝ} (hα : 0 < α) (hres : 0 ≤ resPr) :

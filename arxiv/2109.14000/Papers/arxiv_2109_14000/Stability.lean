@@ -24,10 +24,10 @@ Philip E. Paré, *"The Impact of Vaccine Hesitancy on Epidemic Spreading"*, `arX
 
 ## Main declarations
 
-* `Papers.arxiv_2109_14000.IsLyapunovStableOn`,
-  `Papers.arxiv_2109_14000.IsGloballyAttractiveOn`,
-  `Papers.arxiv_2109_14000.IsGloballyAsymptoticallyStableOn`: Lyapunov stability, global
-  attractivity, and global asymptotic stability on a forward-invariant set.
+* `Papers.arxiv_2109_14000.«sirs-v».IsLyapunovStableOn`,
+  `Papers.arxiv_2109_14000.«sirs-v».IsGloballyAttractiveOn`,
+  `Papers.arxiv_2109_14000.«sirs-v».IsGloballyAsymptoticallyStableOn`: Lyapunov stability,
+  global attractivity, and global asymptotic stability on a forward-invariant set.
 * `Papers.arxiv_2109_14000.dfe_isGloballyAsymptoticallyStableOn_of_le`: sufficiency of
   $(1 - \kappa)\frac{\beta}{\gamma} \le 1$ for GAS of the DFE on $\mathcal{S}$.
 * `Papers.arxiv_2109_14000.not_dfe_isGloballyAsymptoticallyStableOn_of_gt`: necessity of
@@ -60,7 +60,11 @@ open scoped NNReal intervalIntegral
 
 namespace Papers.arxiv_2109_14000
 
+open «sirs-v»
+
 /-! ### Stability definitions on an invariant subset -/
+
+namespace «sirs-v»
 
 /-- Lyapunov stability of a state $z^*$ on a subset $S \subseteq \mathbb{R}^4$ under a flow $\phi$:
 trajectories starting in $S$ sufficiently close to $z^*$ remain within any prescribed
@@ -70,11 +74,15 @@ def IsLyapunovStableOn (φ : Flow ℝ (EuclideanSpace ℝ (Fin 4)))
     (S : Set (EuclideanSpace ℝ (Fin 4))) (zstar : EuclideanSpace ℝ (Fin 4)) : Prop :=
   ∀ ε > 0, ∃ δ > 0, ∀ z₀ ∈ S, dist z₀ zstar < δ → ∀ t ≥ 0, dist (φ t z₀) zstar < ε
 
+end «sirs-v»
+
 theorem isLyapunovStableOn_def (φ : Flow ℝ (EuclideanSpace ℝ (Fin 4)))
     (S : Set (EuclideanSpace ℝ (Fin 4))) (zstar : EuclideanSpace ℝ (Fin 4)) :
     IsLyapunovStableOn φ S zstar ↔
       ∀ ε > 0, ∃ δ > 0, ∀ z₀ ∈ S, dist z₀ zstar < δ → ∀ t ≥ 0, dist (φ t z₀) zstar < ε :=
   Iff.rfl
+
+namespace «sirs-v»
 
 /-- Global attractivity of $z^*$ on $S$ under a flow $\phi$: every trajectory starting in $S$
 converges to $z^*$ as $t \to \infty$. -/
@@ -83,11 +91,15 @@ def IsGloballyAttractiveOn (φ : Flow ℝ (EuclideanSpace ℝ (Fin 4)))
     (S : Set (EuclideanSpace ℝ (Fin 4))) (zstar : EuclideanSpace ℝ (Fin 4)) : Prop :=
   ∀ z₀ ∈ S, Tendsto (fun t : ℝ ↦ φ t z₀) atTop (𝓝 zstar)
 
+end «sirs-v»
+
 theorem isGloballyAttractiveOn_def (φ : Flow ℝ (EuclideanSpace ℝ (Fin 4)))
     (S : Set (EuclideanSpace ℝ (Fin 4))) (zstar : EuclideanSpace ℝ (Fin 4)) :
     IsGloballyAttractiveOn φ S zstar ↔
       ∀ z₀ ∈ S, Tendsto (fun t : ℝ ↦ φ t z₀) atTop (𝓝 zstar) :=
   Iff.rfl
+
+namespace «sirs-v»
 
 /-- **Global asymptotic stability (GAS)** of $z^*$ on $S$ under a flow $\phi$: $z^*$ is both
 Lyapunov stable on $S$ and globally attractive on $S$. -/
@@ -95,6 +107,8 @@ Lyapunov stable on $S$ and globally attractive on $S$. -/
 def IsGloballyAsymptoticallyStableOn (φ : Flow ℝ (EuclideanSpace ℝ (Fin 4)))
     (S : Set (EuclideanSpace ℝ (Fin 4))) (zstar : EuclideanSpace ℝ (Fin 4)) : Prop :=
   IsLyapunovStableOn φ S zstar ∧ IsGloballyAttractiveOn φ S zstar
+
+end «sirs-v»
 
 theorem isGloballyAsymptoticallyStableOn_def (φ : Flow ℝ (EuclideanSpace ℝ (Fin 4)))
     (S : Set (EuclideanSpace ℝ (Fin 4))) (zstar : EuclideanSpace ℝ (Fin 4)) :

@@ -12,9 +12,9 @@ module
 -/
 
 public import PaperLib.Analysis.StokesBoundaryIntegral.StressletGauss
-public import Papers.arxiv_2108_13330.SmoothingKernels
 
 import Mathlib.Analysis.SpecialFunctions.PolarCoord
+import Papers.arxiv_2108_13330.SmoothingKernels
 import TauCeti.Analysis.Calculus.Taylor.Basic
 import TauCeti.MeasureTheory.Integral.NormRpow
 
@@ -43,9 +43,8 @@ Section 3).
 
 ## Source correspondence
 
-- `Higher_regularization_revised.tex`, Section 3
-  (`\label{sec:new_regularization}`, Eqs. (11)–(13)): planar Taylor expansion and second-moment
-  vanishing of the $O(\delta^4)$ error term in local boundary coordinates.
+- `Higher_regularization_revised.tex`, Section 3 (Eqs. (11)–(13)): planar Taylor expansion and
+  second-moment vanishing of the $O(\delta^4)$ error term in local boundary coordinates.
 
 -/
 

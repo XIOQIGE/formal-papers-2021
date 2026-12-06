@@ -109,7 +109,7 @@ and compact singular value decomposition interface for `arXiv:2109.11414v3`:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -123,6 +123,7 @@ section IndexingAndSignal
 
 /-- Equivalence identifying block-row index pairs `(j, ℓ) : Fin n₁ × Fin s` with flattened row
 indices in `Fin (s * n₁)` via `(j, ℓ) ↦ j * s + ℓ`. -/
+@[expose, nolint defsWithUnderscore]
 def hankelRowEquiv (s n₁ : ℕ) : Fin n₁ × Fin s ≃ Fin (s * n₁) :=
   finProdFinEquiv.trans (finCongr (Nat.mul_comm n₁ s))
 
@@ -143,6 +144,7 @@ theorem hankelRowEquiv_symm_apply (s n₁ : ℕ) (i : Fin (s * n₁)) :
 
 /-- Extraction of the `j`-th `s × m` block row `Z[j*s : (j+1)*s - 1, :]` from a block-stacked
 matrix `Z : Matrix (Fin (s * n₁)) m ℂ`. -/
+@[expose, nolint defsWithUnderscore]
 def blockRow {s n₁ : ℕ} {m : Type*} (Z : Matrix (Fin (s * n₁)) m ℂ) (j : Fin n₁) :
     Matrix (Fin s) m ℂ :=
   fun ℓ q ↦ Z (hankelRowEquiv s n₁ (j, ℓ)) q
@@ -167,6 +169,7 @@ theorem blockRow_apply {s n₁ : ℕ} {m : Type*} (Z : Matrix (Fin (s * n₁)) m
     (j : Fin n₁) : blockRow (c • A) j = c • blockRow A j := rfl
 
 /-- Complex Fourier steering vector `a_τ ∈ ℂ^n` with entries `j ↦ exp (-2π i τ j)`. -/
+@[expose, nolint defsWithUnderscore]
 def steeringVec (n : ℕ) (τ : ℝ) : Fin n → ℂ :=
   fun j ↦ Complex.exp (-2 * Real.pi * Complex.I * (τ : ℂ) * (j.1 : ℂ))
 
@@ -190,6 +193,7 @@ theorem steeringVec_add_idx (n n₁ n₂ : ℕ) (τ : ℝ) (j : Fin n₁) (q : F
   simp only [steeringVec_apply, Nat.cast_add, mul_add, Complex.exp_add]
 
 /-- Ground-truth point-source signal matrix `X^♮ = ∑_{k=0}^{r-1} d_k h_k a_{τ_k}^⊤ ∈ ℂ^{s × n}`. -/
+@[expose, nolint defsWithUnderscore]
 def groundTruthSignal (s n r : ℕ) (d : Fin r → ℂ) (h : Fin r → EuclideanSpace ℂ (Fin s))
     (τ : Fin r → ℝ) : Matrix (Fin s) (Fin n) ℂ :=
   ∑ k : Fin r, d k • Matrix.vecMulVec (h k).ofLp (steeringVec n (τ k))
@@ -211,6 +215,7 @@ theorem groundTruthSignal_apply (s n r : ℕ) (d : Fin r → ℂ) (h : Fin r →
 /-- Flattened columnwise Khatri--Rao product `A ⊙ B ∈ ℂ^{(s * n₁) × r}` of
 `A : Matrix (Fin n₁) (Fin r) ℂ` and `B : Matrix (Fin s) (Fin r) ℂ`, obtained by reindexing the
 canonical Khatri--Rao product `Matrix.khatriRao A B` along `(hankelRowEquiv s n₁).symm`. -/
+@[expose, nolint defsWithUnderscore]
 def khatriRao {n₁ s r : ℕ} (A : Matrix (Fin n₁) (Fin r) ℂ) (B : Matrix (Fin s) (Fin r) ℂ) :
     Matrix (Fin (s * n₁)) (Fin r) ℂ :=
   (Matrix.khatriRao A B).submatrix (hankelRowEquiv s n₁).symm id
@@ -249,6 +254,7 @@ section HankelOperators
 
 /-- Column index `j + q ∈ Fin n` corresponding to block row `j : Fin n₁` and block column
 `q : Fin n₂` under `n₁ + n₂ = n + 1`. -/
+@[expose, nolint defsWithUnderscore]
 def hankelIndex (n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1) (j : Fin n₁) (q : Fin n₂) : Fin n :=
   ⟨j.1 + q.1, by omega⟩
 
@@ -259,6 +265,7 @@ theorem hankelIndex_val (n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1) (j : Fin 
 
 /-- Vectorized Hankel lift operator `ℋ : ℂ^{s × n} → ℂ^{(s * n₁) × n₂}` mapping `X` to the
 block-Hankel matrix whose `(j, q)` block of size `s × 1` is column `j + q` of `X`. -/
+@[expose, nolint defsWithUnderscore]
 def hankelLift (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1) (X : Matrix (Fin s) (Fin n) ℂ) :
     Matrix (Fin (s * n₁)) (Fin n₂) ℂ :=
   fun i q ↦
@@ -301,6 +308,7 @@ theorem blockRow_hankelLift (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1) (X 
     hankelLift s n n₁ n₂ hn (c • X) = c • hankelLift s n n₁ n₂ hn X := rfl
 
 /-- Bundled `ℂ`-linear map for the vectorized Hankel lift `hankelLift`. -/
+@[expose, nolint defsWithUnderscore]
 def hankelLiftLinearMap (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1) :
     Matrix (Fin s) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin (s * n₁)) (Fin n₂) ℂ where
   toFun := hankelLift s n n₁ n₂ hn
@@ -344,6 +352,7 @@ theorem rank_hankelLift_groundTruthSignal_le (s n n₁ n₂ r : ℕ) (hn : n₁ 
 
 /-- Frobenius adjoint `ℋ^* : ℂ^{(s * n₁) × n₂} → ℂ^{s × n}` of the vectorized Hankel lift,
 summing block-Hankel antidiagonals `j + q = i`. -/
+@[expose, nolint defsWithUnderscore]
 def hankelAdjoint (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
     (Z : Matrix (Fin (s * n₁)) (Fin n₂) ℂ) : Matrix (Fin s) (Fin n) ℂ :=
   fun ℓ i ↦
@@ -386,6 +395,7 @@ theorem hankelAdjoint_apply (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
   ext ℓ i; simp [hankelAdjoint_apply, Finset.mul_sum]
 
 /-- Bundled `ℂ`-linear map for the Hankel adjoint `hankelAdjoint`. -/
+@[expose, nolint defsWithUnderscore]
 def hankelAdjointLinearMap (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1) :
     Matrix (Fin (s * n₁)) (Fin n₂) ℂ →ₗ[ℂ] Matrix (Fin s) (Fin n) ℂ where
   toFun := hankelAdjoint s n n₁ n₂ hn
@@ -447,6 +457,7 @@ theorem trace_conjTranspose_hankelLift_mul (s n n₁ n₂ : ℕ) (hn : n₁ + n�
         sum_hankel_fib hn (fun ℓ i ↦ star (X ℓ i)) (fun j ℓ q ↦ blockRow Z j ℓ q)
 
 /-- Antidiagonal multiplicity weight `w_i = #{(j, q) ∈ Fin n₁ × Fin n₂ | j + q = i}`. -/
+@[expose, nolint defsWithUnderscore]
 def hankelWeight (n n₁ n₂ : ℕ) (i : Fin n) : ℕ :=
   ((Finset.univ : Finset (Fin n₁ × Fin n₂)).filter fun p ↦ p.1.1 + p.2.1 = i.1).card
 
@@ -515,6 +526,7 @@ theorem hankelAdjoint_hankelLift_apply (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ =
   rw [hcongr, Finset.sum_const, nsmul_eq_mul]
 
 /-- Diagonal column-scaling operator `𝒟(X)[ℓ, i] = √w_i · X[ℓ, i]`. -/
+@[expose, nolint defsWithUnderscore]
 def hankelDiagScale (s n n₁ n₂ : ℕ) (X : Matrix (Fin s) (Fin n) ℂ) : Matrix (Fin s) (Fin n) ℂ :=
   fun ℓ i ↦ (Real.sqrt (hankelWeight n n₁ n₂ i : ℝ) : ℂ) * X ℓ i
 
@@ -531,6 +543,7 @@ theorem hankelDiagScale_apply (s n n₁ n₂ : ℕ) (X : Matrix (Fin s) (Fin n) 
       (Real.sqrt (hankelWeight n n₁ n₂ i : ℝ) : ℂ) * X ℓ i := rfl
 
 /-- Bundled `ℂ`-linear map for `hankelDiagScale`. -/
+@[expose, nolint defsWithUnderscore]
 def hankelDiagScaleLinearMap (s n n₁ n₂ : ℕ) :
     Matrix (Fin s) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin s) (Fin n) ℂ where
   toFun := hankelDiagScale s n n₁ n₂
@@ -543,6 +556,7 @@ theorem hankelDiagScaleLinearMap_apply (s n n₁ n₂ : ℕ) (X : Matrix (Fin s)
     hankelDiagScaleLinearMap s n n₁ n₂ X = hankelDiagScale s n n₁ n₂ X := rfl
 
 /-- Inverse diagonal column-scaling operator `𝒟⁻¹(X)[ℓ, i] = (√w_i)⁻¹ · X[ℓ, i]`. -/
+@[expose, nolint defsWithUnderscore]
 def hankelDiagScaleInv (s n n₁ n₂ : ℕ) (X : Matrix (Fin s) (Fin n) ℂ) :
     Matrix (Fin s) (Fin n) ℂ :=
   fun ℓ i ↦ ((Real.sqrt (hankelWeight n n₁ n₂ i : ℝ))⁻¹ : ℂ) * X ℓ i
@@ -560,6 +574,7 @@ theorem hankelDiagScaleInv_apply (s n n₁ n₂ : ℕ) (X : Matrix (Fin s) (Fin 
       ((Real.sqrt (hankelWeight n n₁ n₂ i : ℝ))⁻¹ : ℂ) * X ℓ i := rfl
 
 /-- Bundled `ℂ`-linear map for `hankelDiagScaleInv`. -/
+@[expose, nolint defsWithUnderscore]
 def hankelDiagScaleInvLinearMap (s n n₁ n₂ : ℕ) :
     Matrix (Fin s) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin s) (Fin n) ℂ where
   toFun := hankelDiagScaleInv s n n₁ n₂
@@ -572,6 +587,7 @@ theorem hankelDiagScaleInvLinearMap_apply (s n n₁ n₂ : ℕ) (X : Matrix (Fin
     hankelDiagScaleInvLinearMap s n n₁ n₂ X = hankelDiagScaleInv s n n₁ n₂ X := rfl
 
 /-- Moore--Penrose pseudoinverse `ℋ† = 𝒟⁻² ℋ^*` of the vectorized Hankel lift. -/
+@[expose, nolint defsWithUnderscore]
 def hankelPseudoinv (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
     (Z : Matrix (Fin (s * n₁)) (Fin n₂) ℂ) : Matrix (Fin s) (Fin n) ℂ :=
   hankelDiagScaleInv s n n₁ n₂ (hankelDiagScaleInv s n n₁ n₂ (hankelAdjoint s n n₁ n₂ hn Z))
@@ -595,6 +611,7 @@ theorem hankelPseudoinv_apply (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
   rw [← mul_inv, ← sq, Real.sq_sqrt (Nat.cast_nonneg _)]
 
 /-- Bundled `ℂ`-linear map for `hankelPseudoinv`. -/
+@[expose, nolint defsWithUnderscore]
 def hankelPseudoinvLinearMap (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1) :
     Matrix (Fin (s * n₁)) (Fin n₂) ℂ →ₗ[ℂ] Matrix (Fin s) (Fin n) ℂ where
   toFun := hankelPseudoinv s n n₁ n₂ hn
@@ -613,6 +630,7 @@ theorem hankelPseudoinvLinearMap_apply (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ =
     hankelPseudoinvLinearMap s n n₁ n₂ hn Z = hankelPseudoinv s n n₁ n₂ hn Z := rfl
 
 /-- Normalized vectorized Hankel lift `𝒢 = ℋ 𝒟⁻¹`. -/
+@[expose, nolint defsWithUnderscore]
 def hankelNormLift (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1) (X : Matrix (Fin s) (Fin n) ℂ) :
     Matrix (Fin (s * n₁)) (Fin n₂) ℂ :=
   hankelLift s n n₁ n₂ hn (hankelDiagScaleInv s n n₁ n₂ X)
@@ -650,6 +668,7 @@ theorem hankelNormLift_apply (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
   ext i q; simp [hankelNormLift_apply, mul_left_comm]
 
 /-- Bundled `ℂ`-linear map for `hankelNormLift`. -/
+@[expose, nolint defsWithUnderscore]
 def hankelNormLiftLinearMap (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1) :
     Matrix (Fin s) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin (s * n₁)) (Fin n₂) ℂ where
   toFun := hankelNormLift s n n₁ n₂ hn
@@ -663,6 +682,7 @@ theorem hankelNormLiftLinearMap_apply (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = 
     hankelNormLiftLinearMap s n n₁ n₂ hn X = hankelNormLift s n n₁ n₂ hn X := rfl
 
 /-- Adjoint `𝒢^* = 𝒟⁻¹ ℋ^*` of the normalized vectorized Hankel lift. -/
+@[expose, nolint defsWithUnderscore]
 def hankelNormAdjoint (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
     (Z : Matrix (Fin (s * n₁)) (Fin n₂) ℂ) : Matrix (Fin s) (Fin n) ℂ :=
   hankelDiagScaleInv s n n₁ n₂ (hankelAdjoint s n n₁ n₂ hn Z)
@@ -702,6 +722,7 @@ theorem hankelNormAdjoint_apply (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1)
     mul_left_comm]
 
 /-- Bundled `ℂ`-linear map for `hankelNormAdjoint`. -/
+@[expose, nolint defsWithUnderscore]
 def hankelNormAdjointLinearMap (s n n₁ n₂ : ℕ) (hn : n₁ + n₂ = n + 1) :
     Matrix (Fin (s * n₁)) (Fin n₂) ℂ →ₗ[ℂ] Matrix (Fin s) (Fin n) ℂ where
   toFun := hankelNormAdjoint s n n₁ n₂ hn
@@ -916,6 +937,7 @@ end HankelOperators
 section SensingOperator
 
 /-- Linear sensing operator `𝒜 : ℂ^{s × n} → ℂ^n` defined by `𝒜(X)[j] = ⟪b_j, X[:, j]⟫`. -/
+@[expose, nolint defsWithUnderscore]
 def sensingOp {s n : ℕ} (B : Fin n → EuclideanSpace ℂ (Fin s)) (X : Matrix (Fin s) (Fin n) ℂ) :
     EuclideanSpace ℂ (Fin n) :=
   WithLp.toLp 2 fun j ↦ ∑ ℓ : Fin s, star ((B j).ofLp ℓ) * X ℓ j
@@ -947,6 +969,7 @@ theorem sensingOp_apply {s n : ℕ} (B : Fin n → EuclideanSpace ℂ (Fin s))
   ext j; simp [sensingOp_apply, Finset.mul_sum, mul_left_comm]
 
 /-- Bundled `ℂ`-linear map for `sensingOp`. -/
+@[expose, nolint defsWithUnderscore]
 def sensingOpLinearMap {s n : ℕ} (B : Fin n → EuclideanSpace ℂ (Fin s)) :
     Matrix (Fin s) (Fin n) ℂ →ₗ[ℂ] EuclideanSpace ℂ (Fin n) where
   toFun := sensingOp B
@@ -960,6 +983,7 @@ theorem sensingOpLinearMap_apply {s n : ℕ} (B : Fin n → EuclideanSpace ℂ (
     sensingOpLinearMap B X = sensingOp B X := rfl
 
 /-- Adjoint sensing operator `𝒜^* : ℂ^n → ℂ^{s × n}` defined by `𝒜^*(y)[ℓ, j] = y[j] · b_j[ℓ]`. -/
+@[expose, nolint defsWithUnderscore]
 def sensingAdjoint {s n : ℕ} (B : Fin n → EuclideanSpace ℂ (Fin s))
     (y : EuclideanSpace ℂ (Fin n)) : Matrix (Fin s) (Fin n) ℂ :=
   fun ℓ j ↦ y.ofLp j * (B j).ofLp ℓ
@@ -991,6 +1015,7 @@ theorem sensingAdjoint_apply {s n : ℕ} (B : Fin n → EuclideanSpace ℂ (Fin 
   ext ℓ j; simp [sensingAdjoint_apply, mul_assoc]
 
 /-- Bundled `ℂ`-linear map for `sensingAdjoint`. -/
+@[expose, nolint defsWithUnderscore]
 def sensingAdjointLinearMap {s n : ℕ} (B : Fin n → EuclideanSpace ℂ (Fin s)) :
     EuclideanSpace ℂ (Fin n) →ₗ[ℂ] Matrix (Fin s) (Fin n) ℂ where
   toFun := sensingAdjoint B
@@ -1114,6 +1139,7 @@ section CompactSVD
 
 /-- Compact singular value decomposition `Z = U diag(σ) Vᴴ` of rank `r` with orthonormal columns
 `Uᴴ * U = 1`, `Vᴴ * V = 1`, and strictly positive nonincreasing singular values `σ : Fin r → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def IsCompactSVD {m n : Type*} [Fintype m] [Fintype n]
     (Z : Matrix m n ℂ) (r : ℕ) (U : Matrix m (Fin r) ℂ) (V : Matrix n (Fin r) ℂ)
     (σ : Fin r → ℝ) : Prop :=

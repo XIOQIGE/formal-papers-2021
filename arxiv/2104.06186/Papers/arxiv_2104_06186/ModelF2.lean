@@ -16,12 +16,12 @@ public import Papers.arxiv_2104_06186.ModelF1
 /-!
 # Integer Linear Programming Formulation F2 for Graph Edit Distance
 
-Formalization of Section 4 (``, `\eqref{eq:objective2}`,
-`\eqref{f2:o}`–`\eqref{f2:d2}`) of `arXiv:2104.06186v1`, establishing the reduced binary integer
+Formalization of Section 4 (Model `F2` / Model 2, Eq. `(10)`,
+Eqs. `(13a)`–`(13g)`) of `arXiv:2104.06186v1`, establishing the reduced binary integer
 linear programming formulation `F2` for the Graph Edit Distance (GED) problem and proving its exact
 equivalence (solution-set bijections and objective preservation) with Model `F1` and complete graph
 edit paths, including the Discrepancy 2 endpoint-filter refinement on
-`\eqref{f2:c3}`–`\eqref{f2:c4}`.
+Eqs. `(13d)`–`(13e)`.
 
 ## Main declarations
 
@@ -53,27 +53,27 @@ All declarations live under `Papers.arxiv_2104_06186.AttributedGraph`:
 ## Source correspondence
 
 - `elsarticle-template-1-num.tex` (Section 4):
-  - `\eqref{eq:objective2}`: `gedGamma`, `f2Cost`, `f1Cost_eq_f2Cost_toF2Assignment`.
-  - ``, `\eqref{f2:o}`–`\eqref{f2:d2}`: `IsF2Feasible`, `IsF2Optimal`, `minF2Cost`,
+  - Eq. `(10)`: `gedGamma`, `f2Cost`, `f1Cost_eq_f2Cost_toF2Assignment`.
+  - Model 2, Eqs. `(13a)`–`(13g)`: `IsF2Feasible`, `IsF2Optimal`, `minF2Cost`,
     `f1EquivF2`, `minF2Cost_eq_minF1Cost`, `minF2Cost_eq_graphEditDistance`, `editPathEquivF2`.
 
 ## Formalization notes
 
 - In `elsarticle-template-1-num.tex` (Section 4, Model `F2`,
-  ``), constraints `\eqref{f2:c3}` and `\eqref{f2:c4}` write
+  Model 2), constraints `(13d)` and `(13e)` write
   `\sum_{e_{kl} \in E_2} z_{ij,kl} \le y_{i,k}` for all `v_k \in V_2, e_{ij} \in E_1` and
   `\sum_{e_{kl} \in E_2} z_{ij,kl} \le y_{j,l}` for all `v_l \in V_2, e_{ij} \in E_1`, omitting
   the restriction of the summation index `e_{kl} \in E_2` to arcs with head `v_k` in
-  `\eqref{f2:c3}` and tail `v_l` in `\eqref{f2:c4}` needed to aggregate the topological
-  constraints `\eqref{eq:topology_1}`–`\eqref{eq:topology_2}`. Without those endpoint filters,
-  whenever `|V_2| \ge 2` the assignment constraints `\eqref{f2:c1}` force `y_{i,k} = 0` for some
+  `(13d)` and tail `v_l` in `(13e)` needed to aggregate the topological
+  constraints `(7)`–`(8)`. Without those endpoint filters,
+  whenever `|V_2| \ge 2` the assignment constraints `(13b)` force `y_{i,k} = 0` for some
   `v_k \in V_2`, forcing `z_{ij,kl} = 0` for all arc pairs. Accordingly, `IsF2Feasible` restricts
   the sums to `e₂.1.1 = k` and `e₂.1.2 = l`, from which the edge-degree bounds
   `∑ e₂ ∈ G₂.arcFinset, x.z e₁ e₂ ≤ 1` and `∑ e₁ ∈ G₁.arcFinset, x.z e₁ e₂ ≤ 1` are proved
   (`IsF2Feasible.sum_z_right_le_one`, `IsF2Feasible.sum_z_left_le_one`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_06186
 
@@ -89,7 +89,7 @@ variable {V₁ V₂ L_V L_E : Type*}
 variable {G₁ : AttributedGraph V₁ L_V L_E} {G₂ : AttributedGraph V₂ L_V L_E}
 
 /-- Zero assignment `(0, 0)` in `F2Assignment G₁ G₂`. -/
-instance instZero : Zero (F2Assignment G₁ G₂) := ⟨⟨0, 0⟩⟩
+scoped instance instZero : Zero (F2Assignment G₁ G₂) := ⟨⟨0, 0⟩⟩
 
 /-- Definitional unfolding of `0 : F2Assignment G₁ G₂`. -/
 lemma zero_def : (0 : F2Assignment G₁ G₂) = ⟨0, 0⟩ := rfl
@@ -103,6 +103,8 @@ theorem zero_y : (0 : F2Assignment G₁ G₂).y = 0 := rfl
 theorem zero_z : (0 : F2Assignment G₁ G₂).z = 0 := rfl
 
 end F2Assignment
+
+open scoped F2Assignment
 
 section ModelF2
 
@@ -127,7 +129,7 @@ private lemma finite_binary_fun2 {α β : Type*} [Finite α] [Finite β] :
 
 /-- Constant term `Γ` in the reduced Model F2 objective, equal to the cost of deleting every
 vertex and arc of `G₁` and inserting every vertex and arc of `G₂`. -/
-noncomputable def gedGamma [Fintype V₁] [Fintype V₂] (c : EditCost G₁ G₂) : ℝ :=
+@[expose] noncomputable def gedGamma [Fintype V₁] [Fintype V₂] (c : EditCost G₁ G₂) : ℝ :=
   ∑ i : V₁, c.vertexDel i + ∑ k : V₂, c.vertexIns k +
     ∑ e₁ ∈ G₁.arcFinset, c.edgeDel e₁ + ∑ e₂ ∈ G₂.arcFinset, c.edgeIns e₂
 
@@ -152,7 +154,7 @@ theorem gedGamma_nonneg [Fintype V₁] [Fintype V₂] {c : EditCost G₁ G₂} (
 
 /-- Linear objective function `C'(y, z)` of Model F2 under edit cost `c`, obtained by expressing
 deletions and insertions in terms of `y`, `z`, and `gedGamma c`. -/
-noncomputable def f2Cost [Fintype V₁] [Fintype V₂]
+@[expose] noncomputable def f2Cost [Fintype V₁] [Fintype V₂]
     (c : EditCost G₁ G₂) (x : F2Assignment G₁ G₂) : ℝ :=
   gedGamma c +
     (∑ i : V₁, ∑ k : V₂, (c.vertexSubst i k - c.vertexDel i - c.vertexIns k) * x.y i k) +
@@ -188,7 +190,7 @@ theorem f1Cost_eq_f2Cost_toF2Assignment [Fintype V₁] [Fintype V₂] (c : EditC
 `{0, 1}`-binarity of `x.z`, and topological head/tail arc-sum inequalities
 `∑_{e₂ ∈ G₂.arcFinset, e₂.1.1 = k} x.z e₁ e₂ ≤ x.y e₁.1.1 k` and
 `∑_{e₂ ∈ G₂.arcFinset, e₂.1.2 = l} x.z e₁ e₂ ≤ x.y e₁.1.2 l`. -/
-def IsF2Feasible [Fintype V₁] [Fintype V₂] (x : F2Assignment G₁ G₂) : Prop :=
+@[expose] def IsF2Feasible [Fintype V₁] [Fintype V₂] (x : F2Assignment G₁ G₂) : Prop :=
   IsMatchingFeasible x.y ∧
     (∀ e₁ e₂, x.z e₁ e₂ = 0 ∨ x.z e₁ e₂ = 1) ∧
     (∀ (e₁ : G₁.digraph.arcSet) (k : V₂),
@@ -208,7 +210,7 @@ lemma isF2Feasible_def [Fintype V₁] [Fintype V₂] (x : F2Assignment G₁ G₂
   rfl
 
 /-- Equivalence characterization of `IsF2Feasible`. -/
-@[simp, grind =]
+@[grind =]
 theorem isF2Feasible_iff [Fintype V₁] [Fintype V₂] (x : F2Assignment G₁ G₂) :
     IsF2Feasible x ↔
       IsMatchingFeasible x.y ∧
@@ -216,8 +218,8 @@ theorem isF2Feasible_iff [Fintype V₁] [Fintype V₂] (x : F2Assignment G₁ G�
         (∀ (e₁ : G₁.digraph.arcSet) (k : V₂),
           (by classical exact ∑ e₂ ∈ G₂.arcFinset with e₂.1.1 = k, x.z e₁ e₂) ≤ x.y e₁.1.1 k) ∧
         (∀ (e₁ : G₁.digraph.arcSet) (l : V₂),
-          (by classical exact ∑ e₂ ∈ G₂.arcFinset with e₂.1.2 = l, x.z e₁ e₂) ≤ x.y e₁.1.2 l) :=
-  .rfl
+          (by classical exact ∑ e₂ ∈ G₂.arcFinset with e₂.1.2 = l, x.z e₁ e₂) ≤ x.y e₁.1.2 l) := by
+  rw [isF2Feasible_def x]
 
 private lemma unique_of_binary_sum_le_one {α : Type*} {s : Finset α} {f : α → ℝ}
     (hf : ∀ a ∈ s, f a = 0 ∨ f a = 1) (hsum : ∑ a ∈ s, f a ≤ 1)
@@ -377,6 +379,7 @@ theorem finite_isF2Feasible [Fintype V₁] [Fintype V₂]
   exact ⟨hx.isMatchingFeasible.isBinaryMatrix, hx.z_binary⟩
 
 /-- Predicate stating that `xStar` is an optimal solution to Model F2 under edit cost `c`. -/
+@[expose]
 def IsF2Optimal [Fintype V₁] [Fintype V₂] (c : EditCost G₁ G₂) (xStar : F2Assignment G₁ G₂) :
     Prop :=
   IsF2Feasible xStar ∧ ∀ x, IsF2Feasible x → f2Cost c xStar ≤ f2Cost c x
@@ -389,16 +392,16 @@ lemma isF2Optimal_def [Fintype V₁] [Fintype V₂]
   rfl
 
 /-- Equivalence characterization of `IsF2Optimal`. -/
-@[simp, grind =]
+@[grind =]
 theorem isF2Optimal_iff [Fintype V₁] [Fintype V₂]
     (c : EditCost G₁ G₂) (xStar : F2Assignment G₁ G₂) :
     IsF2Optimal c xStar ↔
-      IsF2Feasible xStar ∧ ∀ x, IsF2Feasible x → f2Cost c xStar ≤ f2Cost c x :=
-  .rfl
+      IsF2Feasible xStar ∧ ∀ x, IsF2Feasible x → f2Cost c xStar ≤ f2Cost c x := by
+  rw [isF2Optimal_def c xStar]
 
 /-- Minimum achievable objective value of Model F2 over all F2-feasible assignments on finite
 graphs `G₁` and `G₂`. -/
-noncomputable def minF2Cost [Fintype V₁] [Fintype V₂] (c : EditCost G₁ G₂) : ℝ :=
+@[expose] noncomputable def minF2Cost [Fintype V₁] [Fintype V₂] (c : EditCost G₁ G₂) : ℝ :=
   sInf (f2Cost c '' {x | IsF2Feasible x})
 
 /-- Definitional unfolding of `minF2Cost`. -/
@@ -540,7 +543,7 @@ theorem isF1Feasible_of_isF2Feasible [Fintype V₁] [Fintype V₂]
       (hx.sum_z_left_le_one e₂) with h | h <;> [right; left] <;> linarith
 
 /-- Canonical bijection between feasible assignments of Model F1 and Model F2. -/
-noncomputable def f1EquivF2 (G₁ : AttributedGraph V₁ L_V L_E)
+@[expose] noncomputable def f1EquivF2 (G₁ : AttributedGraph V₁ L_V L_E)
     (G₂ : AttributedGraph V₂ L_V L_E) [Fintype V₁] [Fintype V₂] :
     {x : F1Assignment G₁ G₂ // IsF1Feasible x} ≃
       {x : F2Assignment G₁ G₂ // IsF2Feasible x} where
@@ -650,7 +653,7 @@ variable {G₁ : AttributedGraph V₁ L_V L_E} {G₂ : AttributedGraph V₂ L_V 
 
 /-- Canonical bijection between complete edit paths `IsEditPath G₁ G₂` and feasible assignments of
 Model F2 (`IsF2Feasible`), obtained by composing `editPathEquivF1` with `f1EquivF2`. -/
-noncomputable def editPathEquivF2 (G₁ : AttributedGraph V₁ L_V L_E)
+@[expose] noncomputable def editPathEquivF2 (G₁ : AttributedGraph V₁ L_V L_E)
     (G₂ : AttributedGraph V₂ L_V L_E) [Fintype V₁] [Fintype V₂] :
     {lam : Finset (EditOp G₁ G₂) // IsEditPath G₁ G₂ lam} ≃
       {x : F2Assignment G₁ G₂ // IsF2Feasible x} :=

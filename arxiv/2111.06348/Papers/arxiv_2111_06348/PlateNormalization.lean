@@ -20,9 +20,9 @@ import Mathlib.Tactic.Linarith
 /-!
 # Plate-Size Normalization and Child-Plate Properties (`arXiv:2111.06348`, Section 3)
 
-Formalization of Section 3 (``, *Notation, Discretization, and Plate-Size
-Normalization*) of Henrique Becker, Olinto Araujo, and Luciana S. Buriol,
-*Enhanced Formulation for Guillotine 2D Cutting Problems* (`arXiv:2111.06348`):
+Formalization of Section 3 (*Notation, Discretization, and Plate-Size Normalization*) of Henrique
+Becker, Olinto Araujo, and Luciana S. Buriol, *Enhanced Formulation for Guillotine 2D Cutting
+Problems* (`arXiv:2111.06348`):
 
 1. **Proposition `pro:normalization`** (`proposition_normalization_length`,
    `proposition_normalization_width`, `proposition_normalization_plate`,
@@ -58,9 +58,10 @@ Normalization*) of Henrique Becker, Olinto Araujo, and Luciana S. Buriol,
 
 ## Source correspondence
 
-Corresponds to `revised_PPG2KP.tex` Section 3 (``):
+Corresponds to `revised_PPG2KP.tex` Section 3 (*Notation, Discretization, and Plate-Size
+Normalization*):
 
-- `` (lines 311–316): `normalizedDim_eq_sSup_larger`,
+- Proposition `pro:normalization` (lines 311–316): `normalizedDim_eq_sSup_larger`,
   `proposition_normalization_dim`, `proposition_normalization_length`,
   `proposition_normalization_width`, `proposition_normalization_plate`.
 - Definition (lines 320–324): `IsDimNormalized`, `IsLengthNormalized`, `IsWidthNormalized`,
@@ -97,7 +98,7 @@ theorem normalizedDim_eq_sSup_larger {ι : Type*} [Fintype ι] (inst : Guillotin
   inst.normalizedDim_eq_sSup_of_plate hfit hother hlt
 
 /-- Replacing dimension `o` of usable plate `j` by `inst.normalizedDim j o hfit` preserves
-optimal guillotine profit (``). -/
+optimal guillotine profit (Proposition `pro:normalization`). -/
 theorem proposition_normalization_dim {ι : Type*} [Fintype ι] (inst : GuillotineProblem ι)
     (j : Plate) (o : CutOrientation) (hfit : (inst.fittingPieces j).Nonempty) :
     inst.optimalPlateProfit (inst.normalizePlateDim j o hfit) = inst.optimalPlateProfit j := by

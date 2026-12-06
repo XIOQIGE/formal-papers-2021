@@ -66,7 +66,7 @@ This module provides:
 See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2109_10666
 
@@ -93,7 +93,7 @@ lemma boxHMatrix_def (d : ℕ) :
           if i.val = j.val then 1 else 0
         else
           if i.val - d = j.val then -1 else 0 :=
-  rfl
+  by rfl
 
 /-- Entrywise evaluation of `boxHMatrix`. -/
 @[simp, grind =]
@@ -103,7 +103,7 @@ lemma boxHMatrix_apply (d : ℕ) (i : Fin (2 * d)) (j : Fin d) :
         if i.val = j.val then 1 else 0
       else
         if i.val - d = j.val then -1 else 0 :=
-  rfl
+  by rfl
 
 /-- Standard box polyhedron right-hand side vector $\begin{bmatrix} u \\ -\ell \end{bmatrix}$. -/
 def boxHRhs (d : ℕ) (lo hi : Fin d → ℝ) : Fin (2 * d) → ℝ :=
@@ -117,7 +117,7 @@ lemma boxHRhs_def (d : ℕ) (lo hi : Fin d → ℝ) :
       fun i ↦
         if h : i.val < d then hi ⟨i.val, h⟩
         else -(lo ⟨i.val - d, by omega⟩) :=
-  rfl
+  by rfl
 
 /-- Entrywise evaluation of `boxHRhs`. -/
 @[simp, grind =]
@@ -125,7 +125,7 @@ lemma boxHRhs_apply (d : ℕ) (lo hi : Fin d → ℝ) (i : Fin (2 * d)) :
     boxHRhs d lo hi i =
       if h : i.val < d then hi ⟨i.val, h⟩
       else -(lo ⟨i.val - d, by omega⟩) :=
-  rfl
+  by rfl
 
 /-- Membership in `matrixPolyhedron (boxHMatrix d) (boxHRhs d lo hi)` is equivalent to
 coordinatewise box bounds `lo j ≤ x j ∧ x j ≤ hi j`. -/
@@ -200,14 +200,14 @@ lemma droneContA_def :
     droneContA =
       Matrix.of fun i j ↦
         if (i.val = 0 ∧ j.val = 2) ∨ (i.val = 1 ∧ j.val = 3) then 1 else 0 :=
-  rfl
+  by rfl
 
 /-- Entrywise evaluation of `droneContA`. -/
 @[simp, grind =]
 lemma droneContA_apply (i j : Fin 4) :
     droneContA i j =
       if (i.val = 0 ∧ j.val = 2) ∨ (i.val = 1 ∧ j.val = 3) then 1 else 0 :=
-  rfl
+  by rfl
 
 /-- Continuous-time input matrix $\begin{bmatrix} 0_{2\times 2} \\ I_2 \end{bmatrix}$ of the
 4-state double-integrator drone dynamics. -/
@@ -216,12 +216,12 @@ def droneContB : Matrix (Fin 4) (Fin 2) ℝ :=
 
 /-- Definitional unfolding of `droneContB`. -/
 lemma droneContB_def :
-    droneContB = Matrix.of fun i j ↦ if i.val = j.val + 2 then 1 else 0 := rfl
+    droneContB = Matrix.of fun i j ↦ if i.val = j.val + 2 then 1 else 0 := by rfl
 
 /-- Entrywise evaluation of `droneContB`. -/
 @[simp, grind =]
 lemma droneContB_apply (i : Fin 4) (j : Fin 2) :
-    droneContB i j = if i.val = j.val + 2 then 1 else 0 := rfl
+    droneContB i j = if i.val = j.val + 2 then 1 else 0 := by rfl
 
 /-- Exact zero-order-hold state transition matrix
 $A(\Delta t) = \begin{bmatrix} I_2 & \Delta t I_2 \\ 0 & I_2 \end{bmatrix}$ of the 4-state
@@ -239,7 +239,7 @@ lemma droneDiscreteA_def (dt : ℝ) :
         if i = j then 1
         else if (i.val = 0 ∧ j.val = 2) ∨ (i.val = 1 ∧ j.val = 3) then dt
         else 0 :=
-  rfl
+  by rfl
 
 /-- Entrywise evaluation of `droneDiscreteA`. -/
 @[simp, grind =]
@@ -248,7 +248,7 @@ lemma droneDiscreteA_apply (dt : ℝ) (i j : Fin 4) :
       if i = j then 1
       else if (i.val = 0 ∧ j.val = 2) ∨ (i.val = 1 ∧ j.val = 3) then dt
       else 0 :=
-  rfl
+  by rfl
 
 /-- Exact zero-order-hold input matrix
 $B(\Delta t) = \begin{bmatrix} \frac{1}{2} \Delta t^2 I_2 \\ \Delta t I_2 \end{bmatrix}$ of the
@@ -266,7 +266,7 @@ lemma droneDiscreteB_def (dt : ℝ) :
         if i.val = j.val then dt ^ 2 / 2
         else if i.val = j.val + 2 then dt
         else 0 :=
-  rfl
+  by rfl
 
 /-- Entrywise evaluation of `droneDiscreteB`. -/
 @[simp, grind =]
@@ -275,7 +275,7 @@ lemma droneDiscreteB_apply (dt : ℝ) (i : Fin 4) (j : Fin 2) :
       if i.val = j.val then dt ^ 2 / 2
       else if i.val = j.val + 2 then dt
       else 0 :=
-  rfl
+  by rfl
 
 /-- **Exact zero-order-hold ODE verification for the double-integrator drone**: for any initial
 state $x_0 \in \mathbb{R}^4$ and constant input $u \in \mathbb{R}^2$, the trajectory
@@ -371,12 +371,12 @@ def droneOutputC : Matrix (Fin 2) (Fin 4) ℝ :=
 
 /-- Definitional unfolding of `droneOutputC`. -/
 lemma droneOutputC_def :
-    droneOutputC = Matrix.of fun i j ↦ if i.val = j.val then 1 else 0 := rfl
+    droneOutputC = Matrix.of fun i j ↦ if i.val = j.val then 1 else 0 := by rfl
 
 /-- Entrywise evaluation of `droneOutputC`. -/
 @[simp, grind =]
 lemma droneOutputC_apply (i : Fin 2) (j : Fin 4) :
-    droneOutputC i j = if i.val = j.val then 1 else 0 := rfl
+    droneOutputC i j = if i.val = j.val then 1 else 0 := by rfl
 
 /-- Double-integrator drone `PolyhedralSystem` at discretization step $\Delta t = 0.1$ with
 $\mathcal{W} = [-0.05, 0.05]^4$, $\mathcal{V} = [-0.05, 0.05]^2$,
@@ -419,7 +419,7 @@ lemma droneSystem_def (zLo zHi : Fin 2 → ℝ) :
         inputRhs := boxHRhs 2 (fun _ ↦ -20) (fun _ ↦ 20)
         safetyMat := boxHMatrix 2
         safetyRhs := boxHRhs 2 zLo zHi } :=
-  rfl
+  by rfl
 
 /-- The uncertainty polyhedra $\mathcal{X}_0, \mathcal{W}, \mathcal{V}$ of `droneSystem` are all
 nonempty (witnessed by $0$). -/
@@ -452,7 +452,7 @@ lemma lipmContA_def (ω : ℝ) :
         if i = 0 ∧ j = 1 then 1
         else if i = 1 ∧ j = 0 then ω ^ 2
         else 0 :=
-  rfl
+  by rfl
 
 /-- Entrywise evaluation of `lipmContA`. -/
 @[simp, grind =]
@@ -461,7 +461,7 @@ lemma lipmContA_apply (ω : ℝ) (i j : Fin 2) :
       if i = 0 ∧ j = 1 then 1
       else if i = 1 ∧ j = 0 then ω ^ 2
       else 0 :=
-  rfl
+  by rfl
 
 /-- Continuous-time input matrix $\begin{bmatrix} 0 \\ \omega^2 r^{foot} \end{bmatrix}$ of the
 2-state planar linear inverted pendulum dynamics. -/
@@ -470,12 +470,12 @@ def lipmContB (ω rFoot : ℝ) : Matrix (Fin 2) (Fin 1) ℝ :=
 
 /-- Definitional unfolding of `lipmContB`. -/
 lemma lipmContB_def (ω rFoot : ℝ) :
-    lipmContB ω rFoot = Matrix.of fun i _ ↦ if i = 1 then ω ^ 2 * rFoot else 0 := rfl
+    lipmContB ω rFoot = Matrix.of fun i _ ↦ if i = 1 then ω ^ 2 * rFoot else 0 := by rfl
 
 /-- Entrywise evaluation of `lipmContB`. -/
 @[simp, grind =]
 lemma lipmContB_apply (ω rFoot : ℝ) (i : Fin 2) (j : Fin 1) :
-    lipmContB ω rFoot i j = if i = 1 then ω ^ 2 * rFoot else 0 := rfl
+    lipmContB ω rFoot i j = if i = 1 then ω ^ 2 * rFoot else 0 := by rfl
 
 /-- Exact zero-order-hold state transition matrix
 $A(\Delta t) = \begin{bmatrix} \cosh(\omega \Delta t) & \frac{\sinh(\omega \Delta t)}{\omega} \\
@@ -496,7 +496,7 @@ lemma lipmDiscreteA_def (ω dt : ℝ) :
         else if i = 0 ∧ j = 1 then Real.sinh (ω * dt) / ω
         else if i = 1 ∧ j = 0 then ω * Real.sinh (ω * dt)
         else Real.cosh (ω * dt) :=
-  rfl
+  by rfl
 
 /-- Entrywise evaluation of `lipmDiscreteA`. -/
 @[simp, grind =]
@@ -506,7 +506,7 @@ lemma lipmDiscreteA_apply (ω dt : ℝ) (i j : Fin 2) :
       else if i = 0 ∧ j = 1 then Real.sinh (ω * dt) / ω
       else if i = 1 ∧ j = 0 then ω * Real.sinh (ω * dt)
       else Real.cosh (ω * dt) :=
-  rfl
+  by rfl
 
 /-- Exact zero-order-hold input matrix
 $B(\Delta t) = r^{foot} \begin{bmatrix} \cosh(\omega \Delta t) - 1 \\
@@ -522,7 +522,7 @@ lemma lipmDiscreteB_def (ω rFoot dt : ℝ) :
       Matrix.of fun i _ ↦
         if i = 0 then rFoot * (Real.cosh (ω * dt) - 1)
         else rFoot * ω * Real.sinh (ω * dt) :=
-  rfl
+  by rfl
 
 /-- Entrywise evaluation of `lipmDiscreteB`. -/
 @[simp, grind =]
@@ -530,7 +530,7 @@ lemma lipmDiscreteB_apply (ω rFoot dt : ℝ) (i : Fin 2) (j : Fin 1) :
     lipmDiscreteB ω rFoot dt i j =
       if i = 0 then rFoot * (Real.cosh (ω * dt) - 1)
       else rFoot * ω * Real.sinh (ω * dt) :=
-  rfl
+  by rfl
 
 /-- **Exact zero-order-hold ODE verification for the planar linear inverted pendulum**: for any
 $\omega \ne 0$, $r^{foot} \in \mathbb{R}$, initial state $x_0 \in \mathbb{R}^2$, and constant
@@ -645,7 +645,7 @@ lemma lipmSystem_def :
         safetyMat := boxHMatrix 2
         safetyRhs := boxHRhs 2 (fun i ↦ if i = 0 then -(3 / 4) else -5)
           (fun i ↦ if i = 0 then 3 / 4 else 5) } :=
-  rfl
+  by rfl
 
 /-- The uncertainty polyhedra $\mathcal{X}_0, \mathcal{W}, \mathcal{V}$ of `lipmSystem` are all
 nonempty (witnessed by $0$). -/
@@ -704,7 +704,7 @@ lemma unstableWitnessSystem_def :
         inputRhs := boxHRhs 1 (fun _ ↦ -2) (fun _ ↦ 2)
         safetyMat := boxHMatrix 2
         safetyRhs := boxHRhs 2 (fun _ ↦ -6) (fun _ ↦ 6) } :=
-  rfl
+  by rfl
 
 /-- `unstableWitnessSystem` has nonempty uncertainty polyhedra. -/
 theorem unstableWitnessSystem_uncertaintyNonempty :

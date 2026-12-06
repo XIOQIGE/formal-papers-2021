@@ -15,8 +15,9 @@ public import Papers.arxiv_2106_02589.RandomForestBiasAmbientCounterexample
 /-!
 # Centered Random Forest Bias under Covariate Shift (`arXiv:2106.02589`)
 
-Formalization of Section 2.4, Appendices A.6--A.8, Remarks 4 & 6, Theorems 3 & 5, and source
-errata counterexamples from `arXiv:2106.02589`, all proved under standard Lean axioms.
+Formalization of Section 2.4, Appendices A.6--A.8, Remarks 4 & 6, Theorems 3 & 5, and
+counterexamples to source-statement discrepancies from `arXiv:2106.02589`, all proved under
+standard Lean axioms.
 
 ## Main declarations
 
@@ -25,14 +26,14 @@ errata counterexamples from `arXiv:2106.02589`, all proved under standard Lean a
   `paper_binomial_inv_sq_counterexample`, `integral_two_pow_neg_two_mul_binomial_eq`,
   `integral_two_pow_neg_two_mul_binomial_le`, `remark4_dyadicBox_lebesgueMeasure`, and
   `remark4_exponent_counterexample`.
-* **Theorem 3 (`theorem: rf_uniform`)** (transitively exported from `RandomForestBiasTheorem3` and
+* **Theorem 3 (`main.tex:400--413`)** (transitively exported from `RandomForestBiasTheorem3` and
   `RandomForestBiasCounterexamples`): `theorem3_cell_cauchy_schwarz`,
   `theorem3_rf_uniform_ensemble_nonempty`, `theorem3_rf_uniform_ensemble_full`,
   `theorem3_rf_uniform_merged_nonempty`, `theorem3_rf_uniform_merged_full`,
   `theorem3_rf_uniform_contiguous_merged_nonempty`, `theorem3_rf_uniform_contiguous_merged_full`,
   unified `theorem3_rf_uniform`, and `theorem3_empty_cell_counterexample` at
   `k_n = n / Real.log (Real.log n)`.
-* **Remark 6 (`rem: gen_leafsize`) & Theorem 5 (`theorem: gen_moreclust`)**:
+* **Remark 6 (`main.tex:1157--1177`) & Theorem 5 (`main.tex:1138--1152`)**:
   `remark6_quantile_cell_width`, `theorem5_multiCluster_ensemble_nonempty`,
   `theorem5_multiCluster_ensemble_full`, `theorem5_multiCluster_merged_nonempty`,
   `theorem5_multiCluster_merged_full`, `theorem5_multiCluster_contiguous_merged_bounds`,
@@ -41,7 +42,7 @@ errata counterexamples from `arXiv:2106.02589`, all proved under standard Lean a
   and `[100, 100.5]`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -49,6 +50,8 @@ open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped BigOperators ENNReal NNReal unitInterval
 
 namespace Papers.arxiv_2106_02589
+
+open scoped Papers.arxiv_2106_02589
 
 /-! ### Section 1: Remark 6 and Theorem 5 (Multi-Cluster Uniform Covariate Shift, `K = 2^r`) -/
 
@@ -176,7 +179,7 @@ private lemma sum_cdf_uniformMeasure_contiguous {K : ℕ} (hK : 0 < K) (a₀ ω 
       field_simp [hK_pos.ne', hω.ne']
       ring
 
-/-- **Remark 6 (`rem: gen_leafsize`)**: for any `Unif(a, b)` of width `ω = b - a > 0`, the inverse
+/-- **Remark 6 (`main.tex:1157--1177`)**: for any `Unif(a, b)` of width `ω = b - a > 0`, the inverse
 CDF `F⁻¹(u) = a + ω * u` gives quantile-transformed dyadic cell endpoints of exact width
 `ω * 2^(-K_nj)`; and for any `K = 2^r` contiguous equal-width uniform clusters
 `Unif(a₀ + t * ω, a₀ + (t + 1) * ω)`, the equal-weight mixture equals `Unif(a₀, a₀ + K * ω)` and
@@ -278,7 +281,7 @@ theorem remark6_quantile_cell_width {a b : ℝ} (hab : a < b) :
       rw [ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_natCast, cdf_eq_real, Measure.real]
     exact ⟨hcdf_sum, hmix_eq, dyadicRightEndpoint_sub_left a₀ ((K : ℝ) * ω) K_nj u⟩
 
-/-- **Theorem 5(i), Multi-Cluster Ensemble leading+diag squared bias (`theorem: gen_moreclust`)**:
+/-- **Theorem 5(i), Multi-Cluster Ensemble leading+diag squared bias (`main.tex:1138--1152`)**:
 for any `K = 2^r` (`r ≥ 1`), equal cluster width `ω > 0`, and `k_n / n → 0`,
 `rfNonemptySquaredBias` for `rfClusterGatedEnsembleWeight` (and for `rfUnifEnsembleWeight` when
 clusters are pairwise disjoint) is bounded by
@@ -376,7 +379,7 @@ theorem theorem5_multiCluster_ensemble_nonempty {r : ℕ} (hr : 1 ≤ r) {p : �
     _ = (((2 ^ r : ℕ) : ℝ) / 4) * ω ^ 2 * (S.card : ℝ) *
           k_n n ^ Real.logb 2 (1 - 3 * p_n n / 4) * (1 + ε n) := by ring
 
-/-- **Theorem 5(i), Multi-Cluster Ensemble full squared bias (`theorem: gen_moreclust`)**: under
+/-- **Theorem 5(i), Multi-Cluster Ensemble full squared bias (`main.tex:1138--1152`)**: under
 `k_n * Real.log k_n / n → 0`, `rfSquaredBias` for `rfClusterGatedEnsembleWeight` (and for
 `rfUnifEnsembleWeight` when pairwise disjoint) satisfies the `(K / 4) * ω ^ 2 * S * k_n^(...)`
 bound for all `K = 2^r` (`r ≥ 1`), `ω > 0`. -/
@@ -473,7 +476,7 @@ theorem theorem5_multiCluster_ensemble_full {r : ℕ} (hr : 1 ≤ r) {p : ℕ}
     _ = (((2 ^ r : ℕ) : ℝ) / 4) * ω ^ 2 * (S.card : ℝ) *
           k_n n ^ Real.logb 2 (1 - 3 * p_n n / 4) * (1 + ε n) := by ring
 
-/-- **Theorem 5(ii), Multi-Cluster Merged leading+diag squared bias (`theorem: gen_moreclust`)**:
+/-- **Theorem 5(ii), Multi-Cluster Merged leading+diag squared bias (`main.tex:1138--1152`)**:
 under `k_n / n → 0` and Remark 6 within-cluster quantile cells (`rfClusterMergedWeight`),
 `rfNonemptySquaredBias` is bounded by `4 ^ (r - 1) * ω ^ 2 * S * k_n ^ logb 2 (1 - 3 * p_n / 4) *
 (1 + ε n)` for all `K = 2^r` (`r ≥ 1`), `ω > 0`. -/
@@ -522,7 +525,7 @@ theorem theorem5_multiCluster_merged_nonempty {r : ℕ} (hr : 1 ≤ r) {p : ℕ}
     _ = (4 : ℝ) ^ ((r : ℤ) - 1) * ω ^ 2 * (S.card : ℝ) *
           k_n n ^ Real.logb 2 (1 - 3 * p_n n / 4) * (1 + ε n) := by ring
 
-/-- **Theorem 5(ii), Multi-Cluster Merged full squared bias (`theorem: gen_moreclust`)**: under
+/-- **Theorem 5(ii), Multi-Cluster Merged full squared bias (`main.tex:1138--1152`)**: under
 `k_n * Real.log k_n / n → 0` and Remark 6 within-cluster quantile cells, `rfSquaredBias` for
 `rfClusterMergedWeight` is bounded by `4 ^ (r - 1) * ω ^ 2 * S * k_n ^ logb 2 (1 - 3 * p_n / 4) *
 (1 + ε n)`. -/
@@ -632,7 +635,7 @@ theorem theorem5_multiCluster_contiguous_merged_bounds {r p : ℕ} (hr : 1 ≤ r
     rcases hbase with ⟨ε, hε_lim, hε_nn, hbd⟩
     refine ⟨ε, hε_lim, hε_nn, fun n hn ↦ (hbd n hn).trans_eq (by rw [hCw_sq]; ring)⟩
 
-/-- **Unified Theorem 5 (`theorem: gen_moreclust`)**: for any `K = 2^r` (`r ≥ 1`) and equal
+/-- **Unified Theorem 5 (`main.tex:1138--1152`)**: for any `K = 2^r` (`r ≥ 1`) and equal
 cluster width `ω > 0`, establishes both (i) Ensemble `(K / 4) * ω ^ 2 * S * k_n^(...) * (1 + ε)`
 and (ii) Merged `4 ^ (r - 1) * ω ^ 2 * S * k_n^(...) * (1 + ε)` bounds for leading+diagonal squared
 bias under `k_n / n → 0` and full squared bias under `k_n * Real.log k_n / n → 0`. -/

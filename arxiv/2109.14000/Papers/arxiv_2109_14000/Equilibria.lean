@@ -11,35 +11,48 @@ See README.md. -/
 
 public import Papers.arxiv_2109_14000.Invariance
 
+public import Mathlib.Analysis.Calculus.FDeriv.Basic
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+
+import Mathlib.Analysis.Calculus.FDeriv.Add
+import Mathlib.Analysis.Calculus.FDeriv.Linear
+import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Tactic.FieldSimp
 
 /-!
 # Equilibria and Reproduction Numbers of the SIRS-$V_\kappa$ Model
 
-Equilibria, disease-free equilibrium (DFE), endemic equilibrium point (EEP), basic and effective
-reproduction numbers, strict positivity of the EEP, uniqueness of both equilibrium classes, and the
-threshold existence criterion $(1 - \kappa)\frac{\beta}{\gamma} > 1$ from Section III of
-C. H. Leung, María E. Gibbs, and Philip E. Paré, *"The Impact of Vaccine Hesitancy on Epidemic
-Spreading"*, `arXiv:2109.14000v1`.
+Equilibria, disease-free equilibrium (DFE), endemic equilibrium point (EEP), general
+next-generation matrix (NGM) basic and effective reproduction numbers, strict positivity of the
+EEP, uniqueness of both equilibrium classes, and the threshold existence criterion
+$(1 - \kappa)\frac{\beta}{\gamma} > 1$ from Section III of C. H. Leung, María E. Gibbs, and
+Philip E. Paré, *"The Impact of Vaccine Hesitancy on Epidemic Spreading"*, `arXiv:2109.14000v1`.
 
 ## Main declarations
 
-* `Papers.arxiv_2109_14000.IsEquilibrium`: admissible steady state $z \in \mathcal{S}$ where the
-  SIRS-$V_\kappa$ vector field vanishes.
-* `Papers.arxiv_2109_14000.IsDFE`, `Papers.arxiv_2109_14000.IsEEP`: disease-free ($I^* = 0$) and
-  endemic ($I^* > 0$) equilibria (Definitions III.1 and III.2).
-* `Papers.arxiv_2109_14000.basicReproductionNumber`,
-  `Papers.arxiv_2109_14000.effectiveReproductionNumber`,
+* `Papers.arxiv_2109_14000.«sirs-v».IsEquilibrium`: admissible steady state $z \in \mathcal{S}$
+  where the SIRS-$V_\kappa$ vector field vanishes.
+* `Papers.arxiv_2109_14000.«sirs-v».IsDFE`, `Papers.arxiv_2109_14000.«sirs-v».IsEEP`: disease-free
+  ($I^* = 0$) and endemic ($I^* > 0$) equilibria (Definitions III.1 and III.2).
+* `Papers.arxiv_2109_14000.«sirs-v».infectedJacobian`,
+  `Papers.arxiv_2109_14000.«sirs-v».nextGenerationMatrix`,
+  `Papers.arxiv_2109_14000.«sirs-v».ngmBasicReproductionNumber`: general $m \times m$
+  infected-compartment Jacobians $F, G$, next-generation matrix $F G^{-1}$, and spectral radius
+  $\sigma(F G^{-1})$ (Definition III.3).
+* `Papers.arxiv_2109_14000.«sirs-v».basicReproductionNumber`,
+  `Papers.arxiv_2109_14000.basicReproductionNumber_eq_div`,
+  `Papers.arxiv_2109_14000.«sirs-v».effectiveReproductionNumber`,
   `Papers.arxiv_2109_14000.effectiveReproductionNumber_le`: basic reproduction number
-  $\mathcal{R}_0 = \beta / \gamma$ and upper bound $\mathcal{R}_t \le (1 - V)\beta / \gamma$
-  (Definition III.3 and Proposition 1).
+  $\mathcal{R}_0 = \sigma(F G^{-1}) = \beta / \gamma$ and upper bound
+  $\mathcal{R}_t \le (1 - V)\beta / \gamma$ (Definition III.3 and Proposition 1).
 * `Papers.arxiv_2109_14000.pos_and_vaccinated_eq_of_isEEP`, `Papers.arxiv_2109_14000.pos_of_isEEP`,
   `Papers.arxiv_2109_14000.vaccinated_eq_kappaBar_and_kappa_lt_one_of_isEEP`: strict positivity of
   all four EEP compartments and $V^{(e)} = \underline{\kappa} = \kappa < 1$ (Lemma III.1).
-* `Papers.arxiv_2109_14000.dfeState`, `Papers.arxiv_2109_14000.isDFE_iff`,
+* `Papers.arxiv_2109_14000.«sirs-v».dfeState`, `Papers.arxiv_2109_14000.isDFE_iff`,
   `Papers.arxiv_2109_14000.existsUnique_isDFE`: existence and uniqueness of the DFE
   $(1 - \underline{\kappa}, 0, 0, \underline{\kappa})$ (Proposition 2).
-* `Papers.arxiv_2109_14000.eepState`, `Papers.arxiv_2109_14000.isEEP_iff`,
+* `Papers.arxiv_2109_14000.«sirs-v».eepState`, `Papers.arxiv_2109_14000.isEEP_iff`,
   `Papers.arxiv_2109_14000.eepState_infected_div_recovered`: closed-form uniqueness of the EEP and
   ratio $I^{(e)} / R^{(e)} = \omega / \gamma$ (Proposition 3).
 * `Papers.arxiv_2109_14000.exists_isEEP_iff`,
@@ -54,8 +67,9 @@ Spreading"*, `arXiv:2109.14000v1`.
   * Section III (line 875): Definition III.2 (`IsEEP`).
   * Section III (line 881): Lemma III.1 (`pos_and_vaccinated_eq_of_isEEP`, `pos_of_isEEP`,
     `vaccinated_eq_kappaBar_and_kappa_lt_one_of_isEEP`).
-  * Section III (lines 932–961): Definition III.3 (`basicReproductionNumber`,
-    `effectiveReproductionNumber`) and Proposition 1 (`basicReproductionNumber_eq_ngm`,
+  * Section III (lines 932–961): Definition III.3 (`infectedJacobian`, `nextGenerationMatrix`,
+    `ngmBasicReproductionNumber`, `basicReproductionNumber`, `effectiveReproductionNumber`) and
+    Proposition 1 (`basicReproductionNumber_eq_ngm`, `basicReproductionNumber_eq_div`,
     `effectiveReproductionNumber_le`, `effectiveReproductionNumber_le_of_sirsvSolution`).
   * Section III (line 982): Proposition 2 (`dfeState`, `isDFE_iff`, `existsUnique_isDFE`).
   * Section III (line 1053): Proposition 3 (`eepState`, `isEEP_iff`,
@@ -71,13 +85,19 @@ open scoped NNReal
 
 namespace Papers.arxiv_2109_14000
 
+open «sirs-v»
+
 /-! ### Admissible equilibria, DFE, and EEP (Definitions III.1 and III.2) -/
+
+namespace «sirs-v»
 
 /-- An admissible equilibrium of the grouped SIRS-$V_\kappa$ system: a state $z \in \mathcal{S}$
 at which the vector field vanishes identically. -/
 @[expose]
 def IsEquilibrium (β γ ρ κ ω : ℝ) (z : EuclideanSpace ℝ (Fin 4)) : Prop :=
   z ∈ admissibleSimplex κ ∧ sirsvField β γ ρ κ ω z = 0
+
+end «sirs-v»
 
 theorem isEquilibrium_def (β γ ρ κ ω : ℝ) (z : EuclideanSpace ℝ (Fin 4)) :
     IsEquilibrium β γ ρ κ ω z ↔ z ∈ admissibleSimplex κ ∧ sirsvField β γ ρ κ ω z = 0 :=
@@ -112,21 +132,29 @@ theorem sirsvFlow_eq_self_of_isEquilibrium {β γ ρ κ ω : ℝ}
   refine (TauCeti.forall_flowOfLipschitz_eq_self_iff _ z).mpr ?_ t
   rw [sirsvCutoffField_eq_of_mem_admissibleSimplex hz.1, hz.2]
 
+namespace «sirs-v»
+
 /-- **Disease-Free Equilibrium (DFE)**: an admissible equilibrium with zero infected population
 $I^{(d)} = 0$. -/
 @[expose]
 def IsDFE (β γ ρ κ ω : ℝ) (z : EuclideanSpace ℝ (Fin 4)) : Prop :=
   IsEquilibrium β γ ρ κ ω z ∧ z 1 = 0
 
+end «sirs-v»
+
 theorem isDFE_def (β γ ρ κ ω : ℝ) (z : EuclideanSpace ℝ (Fin 4)) :
     IsDFE β γ ρ κ ω z ↔ IsEquilibrium β γ ρ κ ω z ∧ z 1 = 0 :=
   Iff.rfl
+
+namespace «sirs-v»
 
 /-- **Endemic Equilibrium Point (EEP)**: an admissible equilibrium with strictly positive infected
 population $I^{(e)} > 0$. -/
 @[expose]
 def IsEEP (β γ ρ κ ω : ℝ) (z : EuclideanSpace ℝ (Fin 4)) : Prop :=
   IsEquilibrium β γ ρ κ ω z ∧ 0 < z 1
+
+end «sirs-v»
 
 theorem isEEP_def (β γ ρ κ ω : ℝ) (z : EuclideanSpace ℝ (Fin 4)) :
     IsEEP β γ ρ κ ω z ↔ IsEquilibrium β γ ρ κ ω z ∧ 0 < z 1 :=
@@ -147,7 +175,94 @@ theorem not_isDFE_and_isEEP {β γ ρ κ ω : ℝ} {z : EuclideanSpace ℝ (Fin 
   rintro ⟨⟨_, h0⟩, ⟨_, hpos⟩⟩
   linarith
 
-/-! ### Basic and effective reproduction numbers -/
+/-! ### General Next-Generation Matrix and Reproduction Numbers (Definition III.3, Proposition 1) -/
+
+namespace «sirs-v»
+
+/-- The $m \times m$ infected-compartment Jacobian matrix
+$\left[\frac{\partial h_i(z_0)}{\partial z_{\mathrm{idx}(j)}}\right]_{i,j}$ of a rate map
+$h : \mathbb{R}^n \to \mathbb{R}^m$ with respect to the $m$ infected compartments indexed by
+`idx : Fin m → Fin n` at reference state `z₀`. -/
+@[expose]
+noncomputable def infectedJacobian {n m : ℕ}
+    (h : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
+    (idx : Fin m → Fin n) (z₀ : EuclideanSpace ℝ (Fin n)) :
+    Matrix (Fin m) (Fin m) ℝ :=
+  Matrix.of fun i j ↦
+    fderiv ℝ (fun z ↦ h z i) z₀ (WithLp.toLp 2 (Pi.single (idx j) (1 : ℝ)))
+
+end «sirs-v»
+
+theorem infectedJacobian_apply {n m : ℕ}
+    (h : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
+    (idx : Fin m → Fin n) (z₀ : EuclideanSpace ℝ (Fin n)) (i j : Fin m) :
+    infectedJacobian h idx z₀ i j =
+      fderiv ℝ (fun z ↦ h z i) z₀ (WithLp.toLp 2 (Pi.single (idx j) (1 : ℝ))) :=
+  rfl
+
+namespace «sirs-v»
+
+/-- The $m \times m$ **next-generation matrix** $F G^{-1}$, where
+$F = \left[\frac{\partial f_i(z_0)}{\partial z_{\mathrm{idx}(j)}}\right]$ is the Jacobian of
+new-infection appearance rates and
+$G = \left[\frac{\partial g_i(z_0)}{\partial z_{\mathrm{idx}(j)}}\right]$ is the Jacobian of
+compartment-transfer rates at reference state $z_0$. -/
+@[expose]
+noncomputable def nextGenerationMatrix {n m : ℕ}
+    (f g : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
+    (idx : Fin m → Fin n) (z₀ : EuclideanSpace ℝ (Fin n)) :
+    Matrix (Fin m) (Fin m) ℝ :=
+  infectedJacobian f idx z₀ * (infectedJacobian g idx z₀)⁻¹
+
+end «sirs-v»
+
+theorem nextGenerationMatrix_def {n m : ℕ}
+    (f g : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
+    (idx : Fin m → Fin n) (z₀ : EuclideanSpace ℝ (Fin n)) :
+    nextGenerationMatrix f g idx z₀ =
+      infectedJacobian f idx z₀ * (infectedJacobian g idx z₀)⁻¹ :=
+  rfl
+
+namespace «sirs-v»
+
+/-- **General NGM basic reproduction number** (Definition III.3): the spectral radius
+$\sigma(F G^{-1})$ of the $m \times m$ next-generation matrix evaluated at $z_0$. -/
+@[expose]
+noncomputable def ngmBasicReproductionNumber {n m : ℕ}
+    (f g : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
+    (idx : Fin m → Fin n) (z₀ : EuclideanSpace ℝ (Fin n)) : ℝ :=
+  (spectralRadius ℂ ((nextGenerationMatrix f g idx z₀).map Complex.ofRealHom)).toReal
+
+end «sirs-v»
+
+theorem ngmBasicReproductionNumber_def {n m : ℕ}
+    (f g : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
+    (idx : Fin m → Fin n) (z₀ : EuclideanSpace ℝ (Fin n)) :
+    ngmBasicReproductionNumber f g idx z₀ =
+      (spectralRadius ℂ ((nextGenerationMatrix f g idx z₀).map Complex.ofRealHom)).toReal :=
+  rfl
+
+private lemma spectralRadius_fin_one_real (K : Matrix (Fin 1) (Fin 1) ℝ) :
+    (spectralRadius ℂ (K.map Complex.ofRealHom)).toReal = |K 0 0| := by
+  let M : Matrix (Fin 1) (Fin 1) ℂ := K.map Complex.ofRealHom
+  have hM_alg : M = algebraMap ℂ (Matrix (Fin 1) (Fin 1) ℂ) (K 0 0 : ℂ) := by
+    ext i j
+    have hi : i = 0 := Subsingleton.elim i 0
+    have hj : j = 0 := Subsingleton.elim j 0
+    subst hi hj
+    simp [M, Algebra.algebraMap_eq_smul_one]
+  have hspec : spectrum ℂ M = {(K 0 0 : ℂ)} := by
+    ext r
+    rw [spectrum.mem_iff, hM_alg, ← map_sub, Matrix.isUnit_iff_isUnit_det]
+    have hdet : (algebraMap ℂ (Matrix (Fin 1) (Fin 1) ℂ) (r - (K 0 0 : ℂ))).det =
+        r - (K 0 0 : ℂ) := by
+      simp [Algebra.algebraMap_eq_smul_one]
+    rw [hdet, isUnit_iff_ne_zero, not_not, sub_eq_zero, Set.mem_singleton_iff]
+  rw [show (spectralRadius ℂ (K.map Complex.ofRealHom)) = spectralRadius ℂ M from rfl,
+    spectralRadius_eq_of_unital, hspec, iSup_singleton, ENNReal.coe_toReal, coe_nnNorm,
+    Complex.norm_real, Real.norm_eq_abs]
+
+namespace «sirs-v»
 
 /-- Rate of appearance of new infections $f(S, I) = \beta S I$ in the next-generation
 decomposition $\dot{I} = f(S, I) - g(I)$. -/
@@ -158,6 +273,8 @@ def newInfectionRate (β S I : ℝ) : ℝ := β * S * I
 decomposition $\dot{I} = f(S, I) - g(I)$. -/
 @[expose]
 def removalRate (γ I : ℝ) : ℝ := γ * I
+
+end «sirs-v»
 
 theorem sirsvField_apply_one_eq_sub (β γ ρ κ ω : ℝ) (z : EuclideanSpace ℝ (Fin 4)) :
     sirsvField β γ ρ κ ω z 1 = newInfectionRate β (z 0) (z 1) - removalRate γ (z 1) :=
@@ -173,34 +290,165 @@ theorem hasDerivAt_removalRate (γ I : ℝ) :
     HasDerivAt (fun x ↦ removalRate γ x) γ I :=
   ((hasDerivAt_id I).const_mul γ).congr_deriv (mul_one _)
 
-/-- **Basic reproduction number** $\mathcal{R}_0 := \beta / \gamma$, equal to the
-next-generation ratio $F(1) G^{-1} = (\beta \cdot 1) \gamma^{-1}$ at the fully susceptible state
-$S = 1$. -/
+namespace «sirs-v»
+
+/-- Vector-valued new-infection appearance rate $f : \mathbb{R}^4 \to \mathbb{R}^1$ for the
+single infected compartment $I = z_1$ of the grouped SIRS-$V_\kappa$ system. -/
 @[expose]
-noncomputable def basicReproductionNumber (β γ : ℝ) : ℝ := β / γ
+def sirsvNewInfection (β : ℝ) (z : EuclideanSpace ℝ (Fin 4)) : Fin 1 → ℝ :=
+  fun _ ↦ newInfectionRate β (z 0) (z 1)
 
-theorem basicReproductionNumber_def (β γ : ℝ) : basicReproductionNumber β γ = β / γ := rfl
+/-- Vector-valued infected-removal rate $g : \mathbb{R}^4 \to \mathbb{R}^1$ for the single
+infected compartment $I = z_1$ of the grouped SIRS-$V_\kappa$ system. -/
+@[expose]
+def sirsvRemoval (γ : ℝ) (z : EuclideanSpace ℝ (Fin 4)) : Fin 1 → ℝ :=
+  fun _ ↦ removalRate γ (z 1)
 
-/-- Next-generation matrix identity $F(1) G^{-1} = (\beta \cdot 1) \gamma^{-1} = \mathcal{R}_0$. -/
+/-- Infected-compartment coordinate index map for the grouped SIRS-$V_\kappa$ system ($m = 1$,
+$n = 4$, selecting coordinate $1$, i.e., $I$). -/
+@[expose]
+def sirsvInfectedIdx : Fin 1 → Fin 4 := fun _ ↦ 1
+
+end «sirs-v»
+
+theorem sirsvField_apply_one_eq_ngm_sub (β γ ρ κ ω : ℝ) (z : EuclideanSpace ℝ (Fin 4)) :
+    sirsvField β γ ρ κ ω z 1 = sirsvNewInfection β z 0 - sirsvRemoval γ z 0 :=
+  rfl
+
+private noncomputable def coordCLM (k : Fin 4) : EuclideanSpace ℝ (Fin 4) →L[ℝ] ℝ :=
+  (ContinuousLinearMap.proj k).comp
+    (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 4 ↦ ℝ)).toContinuousLinearMap
+
+private lemma coordCLM_apply (k : Fin 4) (z : EuclideanSpace ℝ (Fin 4)) :
+    coordCLM k z = z k := rfl
+
+private lemma hasFDerivAt_coord (k : Fin 4) (z₀ : EuclideanSpace ℝ (Fin 4)) :
+    HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 4) ↦ z k) (coordCLM k) z₀ :=
+  (coordCLM k).hasFDerivAt
+
+/-- Infected-compartment Jacobian $F = \left[\frac{\partial (\beta S I)}{\partial I}(z_0)\right]
+= [\beta S_0]$ of the SIRS-$V_\kappa$ new-infection map. -/
+theorem infectedJacobian_sirsvNewInfection (β : ℝ) (z₀ : EuclideanSpace ℝ (Fin 4)) :
+    infectedJacobian (sirsvNewInfection β) sirsvInfectedIdx z₀ = Matrix.of ![![β * z₀ 0]] := by
+  ext i j
+  have hi : i = 0 := Subsingleton.elim i 0
+  have hj : j = 0 := Subsingleton.elim j 0
+  subst hi hj
+  have h0 : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 4) ↦ β * z 0)
+      (β • coordCLM 0) z₀ :=
+    (hasFDerivAt_coord 0 z₀).const_mul β
+  have h1 : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 4) ↦ z 1) (coordCLM 1) z₀ :=
+    hasFDerivAt_coord 1 z₀
+  have hmul : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 4) ↦ sirsvNewInfection β z 0)
+      ((β * z₀ 0) • coordCLM 1 + z₀ 1 • (β • coordCLM 0)) z₀ :=
+    h0.mul h1
+  rw [infectedJacobian_apply, hmul.fderiv]
+  simp [sirsvInfectedIdx, coordCLM_apply]
+
+/-- Infected-compartment Jacobian $G = \left[\frac{\partial (\gamma I)}{\partial I}(z_0)\right]
+= [\gamma]$ of the SIRS-$V_\kappa$ removal map. -/
+theorem infectedJacobian_sirsvRemoval (γ : ℝ) (z₀ : EuclideanSpace ℝ (Fin 4)) :
+    infectedJacobian (sirsvRemoval γ) sirsvInfectedIdx z₀ = Matrix.of ![![γ]] := by
+  ext i j
+  have hi : i = 0 := Subsingleton.elim i 0
+  have hj : j = 0 := Subsingleton.elim j 0
+  subst hi hj
+  have h1 : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 4) ↦ sirsvRemoval γ z 0)
+      (γ • coordCLM 1) z₀ :=
+    (hasFDerivAt_coord 1 z₀).const_mul γ
+  rw [infectedJacobian_apply, h1.fderiv]
+  simp [sirsvInfectedIdx, coordCLM_apply]
+
+/-- When $\gamma \ne 0$, the infected-removal Jacobian $G = [\gamma]$ is invertible. -/
+theorem isUnit_det_infectedJacobian_sirsvRemoval {γ : ℝ} (hγ : γ ≠ 0)
+    (z₀ : EuclideanSpace ℝ (Fin 4)) :
+    IsUnit (infectedJacobian (sirsvRemoval γ) sirsvInfectedIdx z₀).det := by
+  rw [infectedJacobian_sirsvRemoval, Matrix.det_fin_one]
+  simpa using hγ
+
+/-- Closed-form $1 \times 1$ next-generation matrix $F G^{-1} = [\beta S_0 / \gamma]$ of the
+grouped SIRS-$V_\kappa$ system at state $z_0$. -/
+theorem nextGenerationMatrix_sirsv (β γ : ℝ) (z₀ : EuclideanSpace ℝ (Fin 4)) :
+    nextGenerationMatrix (sirsvNewInfection β) (sirsvRemoval γ) sirsvInfectedIdx z₀ =
+      Matrix.of ![![β * z₀ 0 / γ]] := by
+  rw [nextGenerationMatrix_def, infectedJacobian_sirsvNewInfection, infectedJacobian_sirsvRemoval]
+  ext i j
+  have hi : i = 0 := Subsingleton.elim i 0
+  have hj : j = 0 := Subsingleton.elim j 0
+  subst hi hj
+  rw [Matrix.mul_apply, Fin.sum_univ_one, Matrix.inv_def]
+  simp [div_eq_mul_inv]
+
+/-- General NGM spectral radius $\sigma(F G^{-1}) = |\beta S_0 / \gamma|$ of the grouped
+SIRS-$V_\kappa$ system at any state $z_0$. -/
+theorem ngmBasicReproductionNumber_sirsv (β γ : ℝ) (z₀ : EuclideanSpace ℝ (Fin 4)) :
+    ngmBasicReproductionNumber (sirsvNewInfection β) (sirsvRemoval γ) sirsvInfectedIdx z₀ =
+      |β * z₀ 0 / γ| := by
+  rw [ngmBasicReproductionNumber_def, nextGenerationMatrix_sirsv, spectralRadius_fin_one_real]
+  rfl
+
+namespace «sirs-v»
+
+/-- **Basic reproduction number** $\mathcal{R}_0 := \sigma(F G^{-1})$ of the grouped
+SIRS-$V_\kappa$ model, defined via the general next-generation matrix spectral radius evaluated at
+the fully susceptible state $z_0 = (1, 0, 0, 0)$. -/
+@[expose]
+noncomputable def basicReproductionNumber (β γ : ℝ) : ℝ :=
+  ngmBasicReproductionNumber (sirsvNewInfection β) (sirsvRemoval γ)
+    sirsvInfectedIdx (mkState 1 0 0 0)
+
+end «sirs-v»
+
+theorem basicReproductionNumber_def (β γ : ℝ) :
+    basicReproductionNumber β γ =
+      ngmBasicReproductionNumber (sirsvNewInfection β) (sirsvRemoval γ)
+        sirsvInfectedIdx (mkState 1 0 0 0) :=
+  rfl
+
+/-- Next-generation matrix identity $\mathcal{R}_0 = \sigma(F G^{-1})$ for the grouped
+SIRS-$V_\kappa$ model at the fully susceptible state $z_0 = (1, 0, 0, 0)$. -/
 theorem basicReproductionNumber_eq_ngm (β γ : ℝ) :
-    (β * 1) * γ⁻¹ = basicReproductionNumber β γ := by
-  simp only [basicReproductionNumber, mul_one, div_eq_mul_inv]
+    basicReproductionNumber β γ =
+      (spectralRadius ℂ
+        ((infectedJacobian (sirsvNewInfection β) sirsvInfectedIdx (mkState 1 0 0 0) *
+          (infectedJacobian (sirsvRemoval γ) sirsvInfectedIdx (mkState 1 0 0 0))⁻¹).map
+            Complex.ofRealHom)).toReal :=
+  rfl
+
+/-- **Proposition 1 (part 1)**: For positive parameters $\beta, \gamma > 0$ (and any fully
+susceptible reference state $z_0$ with $S_0 = 1$), the next-generation spectral radius equals
+$\frac{\beta}{\gamma}$. -/
+theorem ngmBasicReproductionNumber_sirsv_of_susceptible {β γ : ℝ} (hβ : 0 < β) (hγ : 0 < γ)
+    {z₀ : EuclideanSpace ℝ (Fin 4)} (hS : z₀ 0 = 1) :
+    ngmBasicReproductionNumber (sirsvNewInfection β) (sirsvRemoval γ) sirsvInfectedIdx z₀ =
+      β / γ := by
+  rw [ngmBasicReproductionNumber_sirsv, hS, mul_one, abs_of_pos (div_pos hβ hγ)]
+
+/-- **Proposition 1 (part 1)**: The basic reproduction number of the grouped SIRS-$V_\kappa$ model
+is $\mathcal{R}_0 = \frac{\beta}{\gamma}$ for $\beta, \gamma > 0$. -/
+theorem basicReproductionNumber_eq_div {β γ : ℝ} (hβ : 0 < β) (hγ : 0 < γ) :
+    basicReproductionNumber β γ = β / γ :=
+  ngmBasicReproductionNumber_sirsv_of_susceptible hβ hγ rfl
+
+namespace «sirs-v»
 
 /-- **Effective reproduction number** $\mathcal{R}_t := S \cdot \mathcal{R}_0$. -/
 @[expose]
 noncomputable def effectiveReproductionNumber (β γ S : ℝ) : ℝ :=
   S * basicReproductionNumber β γ
 
+end «sirs-v»
+
 theorem effectiveReproductionNumber_def (β γ S : ℝ) :
     effectiveReproductionNumber β γ S = S * basicReproductionNumber β γ := rfl
 
-/-- **Upper bound on the effective reproduction number**: for any admissible state
-$z \in \mathcal{S}$ and $\beta, \gamma > 0$,
+/-- **Upper bound on the effective reproduction number** (Proposition 1, part 2): for any
+admissible state $z \in \mathcal{S}$ and $\beta, \gamma > 0$,
 $\mathcal{R}_t = S \frac{\beta}{\gamma} \le (1 - V) \frac{\beta}{\gamma}$. -/
 theorem effectiveReproductionNumber_le {β γ κ : ℝ} (hβ : 0 < β) (hγ : 0 < γ)
     {z : EuclideanSpace ℝ (Fin 4)} (hz : z ∈ admissibleSimplex κ) :
     effectiveReproductionNumber β γ (z 0) ≤ (1 - z 3) * (β / γ) := by
-  rw [effectiveReproductionNumber_def, basicReproductionNumber_def]
+  rw [effectiveReproductionNumber_def, basicReproductionNumber_eq_div hβ hγ]
   rw [mem_admissibleSimplex_iff_nonneg] at hz
   rcases hz with ⟨_, hI, hR, _, _, hsum⟩
   have hS : z 0 ≤ 1 - z 3 := by linarith
@@ -281,10 +529,14 @@ theorem vaccinated_eq_kappaBar_and_kappa_lt_one_of_isEEP {β γ ρ κ ω : ℝ}
 
 /-! ### Existence and uniqueness of the DFE -/
 
+namespace «sirs-v»
+
 /-- Canonical disease-free equilibrium $(1 - \underline{\kappa}, 0, 0, \underline{\kappa})$. -/
 @[expose]
 def dfeState (κ : ℝ) : EuclideanSpace ℝ (Fin 4) :=
   mkState (1 - kappaBar κ) 0 0 (kappaBar κ)
+
+end «sirs-v»
 
 theorem dfeState_def (κ : ℝ) :
     dfeState κ = mkState (1 - kappaBar κ) 0 0 (kappaBar κ) := rfl
@@ -374,6 +626,8 @@ theorem existsUnique_isDFE {β γ ρ κ ω : ℝ} (hρ : 0 < ρ) (hκ : 0 < κ) 
 
 /-! ### Existence and uniqueness of the EEP -/
 
+namespace «sirs-v»
+
 /-- Closed-form endemic equilibrium point
 $\left(\frac{\gamma}{\beta}, \frac{1 - \kappa - \gamma/\beta}{1 + \gamma/\omega},
 \frac{1 - \kappa - \gamma/\beta}{1 + \omega/\gamma}, \kappa\right)$. -/
@@ -381,6 +635,8 @@ $\left(\frac{\gamma}{\beta}, \frac{1 - \kappa - \gamma/\beta}{1 + \gamma/\omega}
 noncomputable def eepState (β γ κ ω : ℝ) : EuclideanSpace ℝ (Fin 4) :=
   mkState (γ / β) ((1 - κ - γ / β) / (1 + γ / ω))
     ((1 - κ - γ / β) / (1 + ω / γ)) κ
+
+end «sirs-v»
 
 theorem eepState_def (β γ κ ω : ℝ) :
     eepState β γ κ ω =

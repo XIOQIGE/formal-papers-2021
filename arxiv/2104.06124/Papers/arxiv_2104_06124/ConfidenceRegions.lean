@@ -38,7 +38,7 @@ From `3-confidence_disc-revised.tex` (`arXiv:2104.06124`),
 Section 3 (`lines 468–695`): Lemma 3.1, Lemma 3.3, Lemma 3.4,
 Theorem 3.5, Corollary 3.6, and
 Corollary 3.7. See `README.md ## Formalization Notes` regarding
-`cauchySampleLogVar` (`eq. (2)`).
+`cauchySampleLogVar` (`Eq. (3)`, `lines 518–520`).
 -/
 
 public section

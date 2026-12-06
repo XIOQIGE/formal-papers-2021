@@ -92,51 +92,51 @@ namespace DptParameters
 def totalMass (p : DptParameters) : ℝ := p.m1 + p.m2
 
 theorem totalMass_def (p : DptParameters) : p.totalMass = p.m1 + p.m2 := by
-  unfold totalMass; rfl
+  cases p; unfold totalMass; rfl
 
 @[simp]
 theorem totalMass_eq (p : DptParameters) : p.totalMass = p.m1 + p.m2 := by
-  unfold totalMass; rfl
+  cases p; unfold totalMass; rfl
 
 /-- Mass difference `δm = m1 - m2`. -/
 def massDiff (p : DptParameters) : ℝ := p.m1 - p.m2
 
 theorem massDiff_def (p : DptParameters) : p.massDiff = p.m1 - p.m2 := by
-  unfold massDiff; rfl
+  cases p; unfold massDiff; rfl
 
 @[simp]
 theorem massDiff_eq (p : DptParameters) : p.massDiff = p.m1 - p.m2 := by
-  unfold massDiff; rfl
+  cases p; unfold massDiff; rfl
 
 /-- Mass-scaled quartic coefficient `ᾱ_s = (1 - D) / M^2`. -/
 def alphaBarS (p : DptParameters) : ℝ := (1 - p.D) / p.totalMass ^ 2
 
 theorem alphaBarS_def (p : DptParameters) : p.alphaBarS = (1 - p.D) / p.totalMass ^ 2 := by
-  unfold alphaBarS; rfl
+  cases p; unfold alphaBarS; rfl
 
 @[simp]
 theorem alphaBarS_eq (p : DptParameters) : p.alphaBarS = (1 - p.D) / p.totalMass ^ 2 := by
-  unfold alphaBarS; rfl
+  cases p; unfold alphaBarS; rfl
 
 /-- Mass-scaled quartic coefficient `ᾱ_a = (1 - D) / M^2`. -/
 def alphaBarA (p : DptParameters) : ℝ := (1 - p.D) / p.totalMass ^ 2
 
 theorem alphaBarA_def (p : DptParameters) : p.alphaBarA = (1 - p.D) / p.totalMass ^ 2 := by
-  unfold alphaBarA; rfl
+  cases p; unfold alphaBarA; rfl
 
 @[simp]
 theorem alphaBarA_eq (p : DptParameters) : p.alphaBarA = (1 - p.D) / p.totalMass ^ 2 := by
-  unfold alphaBarA; rfl
+  cases p; unfold alphaBarA; rfl
 
 /-- Mass-scaled cross-coupling coefficient `R̄ = (3 + D) / M^2`. -/
 def rBar (p : DptParameters) : ℝ := (3 + p.D) / p.totalMass ^ 2
 
 theorem rBar_def (p : DptParameters) : p.rBar = (3 + p.D) / p.totalMass ^ 2 := by
-  unfold rBar; rfl
+  cases p; unfold rBar; rfl
 
 @[simp]
 theorem rBar_eq (p : DptParameters) : p.rBar = (3 + p.D) / p.totalMass ^ 2 := by
-  unfold rBar; rfl
+  cases p; unfold rBar; rfl
 
 /-- Symmetric well displacement `ΔX_s = √(M (1 + G) / (1 - D))`. -/
 def deltaXs (p : DptParameters) : ℝ :=
@@ -144,12 +144,12 @@ def deltaXs (p : DptParameters) : ℝ :=
 
 theorem deltaXs_def (p : DptParameters) :
     p.deltaXs = Real.sqrt (p.totalMass * (1 + p.G) / (1 - p.D)) := by
-  unfold deltaXs; rfl
+  cases p; unfold deltaXs; rfl
 
 @[simp]
 theorem deltaXs_eq (p : DptParameters) :
     p.deltaXs = Real.sqrt (p.totalMass * (1 + p.G) / (1 - p.D)) := by
-  unfold deltaXs; rfl
+  cases p; unfold deltaXs; rfl
 
 /-- Antisymmetric well displacement `ΔX_a = √(M (1 - G) / (1 - D))`. -/
 def deltaXa (p : DptParameters) : ℝ :=
@@ -157,12 +157,12 @@ def deltaXa (p : DptParameters) : ℝ :=
 
 theorem deltaXa_def (p : DptParameters) :
     p.deltaXa = Real.sqrt (p.totalMass * (1 - p.G) / (1 - p.D)) := by
-  unfold deltaXa; rfl
+  cases p; unfold deltaXa; rfl
 
 @[simp]
 theorem deltaXa_eq (p : DptParameters) :
     p.deltaXa = Real.sqrt (p.totalMass * (1 - p.G) / (1 - p.D)) := by
-  unfold deltaXa; rfl
+  cases p; unfold deltaXa; rfl
 
 /-- Constant potential shift `𝒰(G, D) = 1 - ᾱ_s (ΔX_s)^4 - ᾱ_a (ΔX_a)^4`. -/
 def energyShift (p : DptParameters) : ℝ :=
@@ -170,12 +170,12 @@ def energyShift (p : DptParameters) : ℝ :=
 
 theorem energyShift_def (p : DptParameters) :
     p.energyShift = 1 - p.alphaBarS * p.deltaXs ^ 4 - p.alphaBarA * p.deltaXa ^ 4 := by
-  unfold energyShift; rfl
+  cases p; unfold energyShift; rfl
 
 @[simp]
 theorem energyShift_eq (p : DptParameters) :
     p.energyShift = 1 - p.alphaBarS * p.deltaXs ^ 4 - p.alphaBarA * p.deltaXa ^ 4 := by
-  unfold energyShift; rfl
+  cases p; unfold energyShift; rfl
 
 /-- Standing admissibility conditions on parameters: positive masses, `0 < G < 1/2`,
 `|D| < 2 G`, and `0 < ωY`. -/
@@ -186,14 +186,14 @@ def IsAdmissible (p : DptParameters) : Prop :=
 theorem isAdmissible_iff (p : DptParameters) :
     p.IsAdmissible ↔
       0 < p.m1 ∧ 0 < p.m2 ∧ 0 < p.G ∧ p.G < 1 / 2 ∧ |p.D| < 2 * p.G ∧ 0 < p.ωY := by
-  unfold IsAdmissible; rfl
+  cases p; unfold IsAdmissible; exact Iff.rfl
 
 /-- Symmetric-mass condition `m1 = m2` (no isotope substitution, `δm = 0`). -/
 def IsSymmetricMass (p : DptParameters) : Prop := p.m1 = p.m2
 
 @[simp]
 theorem isSymmetricMass_iff (p : DptParameters) : p.IsSymmetricMass ↔ p.m1 = p.m2 := by
-  unfold IsSymmetricMass; rfl
+  cases p; unfold IsSymmetricMass; exact Iff.rfl
 
 theorem IsSymmetricMass.massDiff_eq_zero {p : DptParameters} (hs : p.IsSymmetricMass) :
     p.massDiff = 0 := by
@@ -371,27 +371,27 @@ def phasePointEquiv : PhasePoint ≃ (Fin 6 → ℝ) where
 
 @[simp]
 theorem phasePointEquiv_apply_zero (z : PhasePoint) : phasePointEquiv z 0 = z.Xs := by
-  unfold phasePointEquiv; rfl
+  cases z; unfold phasePointEquiv; rfl
 
 @[simp]
 theorem phasePointEquiv_apply_one (z : PhasePoint) : phasePointEquiv z 1 = z.Xa := by
-  unfold phasePointEquiv; rfl
+  cases z; unfold phasePointEquiv; rfl
 
 @[simp]
 theorem phasePointEquiv_apply_two (z : PhasePoint) : phasePointEquiv z 2 = z.Y := by
-  unfold phasePointEquiv; rfl
+  cases z; unfold phasePointEquiv; rfl
 
 @[simp]
 theorem phasePointEquiv_apply_three (z : PhasePoint) : phasePointEquiv z 3 = z.Ps := by
-  unfold phasePointEquiv; rfl
+  cases z; unfold phasePointEquiv; rfl
 
 @[simp]
 theorem phasePointEquiv_apply_four (z : PhasePoint) : phasePointEquiv z 4 = z.Pa := by
-  unfold phasePointEquiv; rfl
+  cases z; unfold phasePointEquiv; rfl
 
 @[simp]
 theorem phasePointEquiv_apply_five (z : PhasePoint) : phasePointEquiv z 5 = z.Py := by
-  unfold phasePointEquiv; rfl
+  cases z; unfold phasePointEquiv; rfl
 
 /-! ### 1D Quartic Double-Well Oscillator and Dimensional Scaling -/
 
@@ -691,7 +691,7 @@ def ham3D (p : DptParameters) (z : PhasePoint) : ℝ :=
 
 theorem ham3D_def (p : DptParameters) (z : PhasePoint) :
     ham3D p z = (z.Ps ^ 2 + z.Pa ^ 2 + z.Py ^ 2) / 2 + potential3D p z.Xs z.Xa z.Y := by
-  unfold ham3D; rfl
+  cases p; cases z; unfold ham3D; rfl
 
 /-- Three-degree-of-freedom DPT Hamiltonian for general proton masses including `(δm / M) P_s P_a`
 (matching the general vector field in Appendix B, Eq. `eqn:massscaled_vf3dof`). -/
@@ -703,13 +703,13 @@ theorem ham3DGeneralMass_def (p : DptParameters) (z : PhasePoint) :
     ham3DGeneralMass p z =
       (z.Ps ^ 2 + z.Pa ^ 2 + z.Py ^ 2) / 2 +
         (p.massDiff / p.totalMass) * z.Ps * z.Pa + potential3D p z.Xs z.Xa z.Y := by
-  unfold ham3DGeneralMass; rfl
+  cases p; cases z; unfold ham3DGeneralMass; rfl
 
 /-- For symmetric proton masses `m_1 = m_2`, `ham3DGeneralMass` reduces to `ham3D`. -/
 theorem ham3DGeneralMass_eq_ham3D_of_isSymmetricMass {p : DptParameters} (hs : p.IsSymmetricMass)
     (z : PhasePoint) :
     ham3DGeneralMass p z = ham3D p z := by
-  rw [ham3DGeneralMass_def, ham3D_def, hs.massDiff_eq_zero]
+  rw [ham3DGeneralMass_def p z, ham3D_def p z, hs.massDiff_eq_zero]
   simp
 
 /-- On the adiabatic transverse sheet `Y = (lam / ωY^2) X_s^2 + (lam' / ωY^2) X_a^2` with `P_y = 0`,
@@ -724,7 +724,7 @@ one-dimensional harmonic oscillator `(P_y^2 + ωY^2 Y^2) / 2`. -/
 theorem ham3D_uncoupled {p : DptParameters} (hlam : p.lam = 0) (hlam' : p.lam' = 0)
     (z : PhasePoint) :
     ham3D p z = ham2D p z.Xs z.Xa z.Ps z.Pa + (z.Py ^ 2 + p.ωY ^ 2 * z.Y ^ 2) / 2 := by
-  simp only [ham3D_def, potential3D_def, ham2D_def, hlam, hlam']
+  simp only [ham3D_def p z, potential3D_def, ham2D_def, hlam, hlam']
   ring
 
 end

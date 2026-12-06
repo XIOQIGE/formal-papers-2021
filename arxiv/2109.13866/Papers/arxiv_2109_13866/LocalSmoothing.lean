@@ -42,16 +42,15 @@ projected-gradient approximation error bounds.
 
 ## Source correspondence
 
-Formalizes Section 2 (`\eqref{local_smooth}`, unlabeled regularity lemma, and Lemma 2
-``) of Yi Shen, Yan Zhang, Scott Nivison, Zachary I. Bell, and
-Michael M. Zavlanos, "Asynchronous Zeroth-Order Distributed Optimization with Residual Feedback"
-(`arXiv:2109.13866v1`, `root.tex`, lines 160–186):
+Formalizes Section 2 (Eq. (7), Lemma 1, and Lemma 2) of Yi Shen, Yan Zhang, Scott Nivison,
+Zachary I. Bell, and Michael M. Zavlanos, "Asynchronous Zeroth-Order Distributed Optimization with
+Residual Feedback" (`arXiv:2109.13866v1`, `root.tex`, lines 160–186):
 
-* Local Gaussian smoothing (`\eqref{local_smooth}`): `localSmooth`, `localSmoothGrad`,
+* Local Gaussian smoothing (Eq. (7)): `localSmooth`, `localSmoothGrad`,
   `le_localSmooth_of_le`, `IsSmoothLipschitzBoundedBelow.le_localSmooth`.
-* Unlabeled regularity lemma (Section 2, lines 170–172): `lemma_1_lipschitz`,
+* Unlabeled regularity lemma (Lemma 1, `root.tex`, lines 170–172): `lemma_1_lipschitz`,
   `lemma_1_hasLipschitzGrad`, `lemma_1_localSmooth_regularity`.
-* Lemma 2 (``, `\eqref{function_error}`, `\eqref{gradient_error}`):
+* Lemma 2 (`root.tex`, lines 175–185; Eq. (8), Eq. (9)):
   `lemma_2_function_error`, `lemma_2_gradient_error`, `lemma_2_gradient_error_sqrt`.
 
 ## Formalization Notes
@@ -59,7 +58,7 @@ Michael M. Zavlanos, "Asynchronous Zeroth-Order Distributed Optimization with Re
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -74,6 +73,7 @@ section LocalSmoothingDefs
 
 /-- Local Gaussian smoothing of `f : BlockEuclidean N n → ℝ` along agent `i`'s coordinate block
 `blockEmbed i : ℝ^{n i} →ₗᵢ[ℝ] BlockEuclidean N n` with smoothing radius `μ : ℝ`. -/
+@[expose]
 noncomputable def localSmooth {N : ℕ} {n : Fin N → ℕ} (f : BlockEuclidean N n → ℝ)
     (i : Fin N) (μ : ℝ) (x : BlockEuclidean N n) : ℝ :=
   Optimization.subspaceGaussianSmooth (blockEmbed i) f μ x
@@ -85,6 +85,7 @@ theorem localSmooth_def {N : ℕ} {n : Fin N → ℕ} (f : BlockEuclidean N n �
 
 /-- Local Gaussian-smoothed gradient field of `gradf` along agent `i`'s coordinate block
 `blockEmbed i` with smoothing radius `μ : ℝ`. -/
+@[expose]
 noncomputable def localSmoothGrad {N : ℕ} {n : Fin N → ℕ}
     (gradf : BlockEuclidean N n → BlockEuclidean N n) (i : Fin N) (μ : ℝ)
     (x : BlockEuclidean N n) : BlockEuclidean N n :=

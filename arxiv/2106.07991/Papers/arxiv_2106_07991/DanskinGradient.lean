@@ -43,7 +43,7 @@ and Zhang (`arXiv:2106.07991`):
 - `partialGradX`, `partialGradY`, `hasGradientAt_partialGradX`, `hasGradientAt_partialGradY`:
   partial gradients on $\mathbb{R}^m \times \mathbb{R}^n$.
 - `hasGradientAt_regLLValue`: differentiability and gradient of $f^*_\mu$.
-- `hasGradientAt_barrierValue`, `bvfiGradApprox_eq_gradient`: Proposition 1
+- `hasGradientAt_barrierValue`, `bvfiGradApprox_eq_gradient_formula`: Proposition 1
   and exact correspondence with Algorithm 1.
 - `egbm_hasFDerivAt`, `igbm_hypergradient_eq`: Section 2 unified hypergradient identities.
 
@@ -52,7 +52,7 @@ and Zhang (`arXiv:2106.07991`):
 Corresponds to `BIM0611.tex`:
 - Section 2: `egbm_hasFDerivAt`, `igbm_hypergradient_eq`.
 - Section 3 & Appendix A: `hasGradientAt_regLLValue`,
-  `hasGradientAt_barrierValue`, `bvfiGradApprox_eq_gradient`.
+  `hasGradientAt_barrierValue`, `bvfiGradApprox_eq_gradient_formula`.
 
 ## Formalization Notes
 
@@ -241,6 +241,7 @@ variable {m n : ℕ}
 
 /-- Partial gradient $\nabla_x g(x, y) \in \mathbb{R}^m$ of $g : \mathbb{R}^m \times \mathbb{R}^n
 \to \mathbb{R}$ with respect to the first variable $x$. -/
+@[nolint defsWithUnderscore]
 noncomputable def partialGradX
     (g : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) :
@@ -249,6 +250,7 @@ noncomputable def partialGradX
 
 /-- Partial gradient $\nabla_y g(x, y) \in \mathbb{R}^n$ of $g : \mathbb{R}^m \times \mathbb{R}^n
 \to \mathbb{R}$ with respect to the second variable $y$. -/
+@[nolint defsWithUnderscore]
 noncomputable def partialGradY
     (g : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) :
@@ -387,7 +389,7 @@ theorem hasGradientAt_regLLValue
     simpa using hFGrad.add_const ((μ.1 / 2) * ‖z₀‖ ^ 2 + μ.2)
   exact DFunLike.congr_fun (hFGrad'.unique hRegGrad) h
 
-/-- **Proposition 1** (`\label{gradient}`, Eqs. `\eqref{g_varphi}` and `\eqref{def_G}`):
+/-- **Proposition 1** (`BIM0611.tex:277–298`, Eqs. (16)–(17)):
 when $F$ and $f$ are continuously differentiable, $\theta > 0$, $\tau > 0$, and the regularized
 LL problem and log-barrier subproblem admit unique minimizers $z^*_\mu(x_0)$ and
 $y^*_{\mu,\theta,\tau}(x_0)$ (with locally bounded minimizer selections near $x_0$), the
@@ -993,6 +995,7 @@ $y_{t+1}(x) = \Phi_t(x, y_t(x))$, if $F$ and each $\Phi_t$ are differentiable al
 trajectory with partial derivatives $D_x \Phi_t, D_y \Phi_t$ and $D y_0(x) = J_0$, then
 $D_x (F(x, y_T(x))) = D_x F(x, y_T(x)) + D_y F(x, y_T(x)) \circ J_T$, where
 $J_{t+1} = D_x \Phi_t(x, y_t(x)) + D_y \Phi_t(x, y_t(x)) \circ J_t$. -/
+@[nolint defsWithUnderscore]
 def egbmJacobian
     (DΦx : ℕ → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin n))

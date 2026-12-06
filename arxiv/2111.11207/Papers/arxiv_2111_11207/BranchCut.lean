@@ -61,7 +61,7 @@ multi-action branch-and-cut (Section 4.3) continue in `CuttingPlanes.lean`:
 ## Formalization Notes
 
 See `JeroslowBranching.lean` for the repaired statement and counterexample of Theorem 4.1
-(Section 4.1.1). No additional errata in Section 4.1.2.
+(Section 4.1.1). All definitions and results in Section 4.1.2 match the manuscript statements.
 -/
 
 public section
@@ -85,7 +85,7 @@ namespace IPConstraint
 def toList {n : ℕ} (c : IPConstraint n) : List ℤ := c.rhs :: List.ofFn c.normal
 
 lemma toList_def {n : ℕ} (c : IPConstraint n) :
-    c.toList = c.rhs :: List.ofFn c.normal := by rw [toList]
+    c.toList = c.rhs :: List.ofFn c.normal := by cases c; rw [toList]
 
 lemma toList_injective {n : ℕ} : Function.Injective (toList (n := n)) := by
   intro a b h
@@ -97,7 +97,8 @@ def halfspace {n : ℕ} (c : IPConstraint n) : Set (Fin n → ℝ) :=
   {x | (fun j ↦ (c.normal j : ℝ)) ⬝ᵥ x ≤ (c.rhs : ℝ)}
 
 lemma halfspace_def {n : ℕ} (c : IPConstraint n) :
-    c.halfspace = {x | (fun j ↦ (c.normal j : ℝ)) ⬝ᵥ x ≤ (c.rhs : ℝ)} := by rw [halfspace]
+    c.halfspace = {x | (fun j ↦ (c.normal j : ℝ)) ⬝ᵥ x ≤ (c.rhs : ℝ)} := by
+  cases c; rw [halfspace]
 
 @[simp, grind =] theorem mem_halfspace_iff {n : ℕ} {c : IPConstraint n} {x : Fin n → ℝ} :
     x ∈ c.halfspace ↔ (fun j ↦ (c.normal j : ℝ)) ⬝ᵥ x ≤ (c.rhs : ℝ) := by
@@ -172,7 +173,7 @@ def toList {n : ℕ} (node : BCNode n) : List ℝ :=
 lemma toList_def {n : ℕ} (node : BCNode n) :
     node.toList = List.ofFn node.obj ++
       node.constraints.flatMap fun c ↦ (c.rhs : ℝ) :: List.ofFn fun j ↦ (c.normal j : ℝ) := by
-  rw [toList]
+  cases node; rw [toList]
 
 lemma toList_injective {n : ℕ} : Function.Injective (toList (n := n)) := by
   intro a b h
@@ -190,7 +191,8 @@ def matrix {n : ℕ} (node : BCNode n) : Matrix (Fin node.constraints.length) (F
   Matrix.of fun i j ↦ (node.constraints[i]).normal j
 
 lemma matrix_def {n : ℕ} (node : BCNode n) :
-    node.matrix = Matrix.of fun i j ↦ (node.constraints[i]).normal j := by rw [matrix]
+    node.matrix = Matrix.of fun i j ↦ (node.constraints[i]).normal j := by
+  cases node; rw [matrix]
 
 @[simp, grind =] theorem matrix_apply {n : ℕ} (node : BCNode n)
     (i : Fin node.constraints.length) (j : Fin n) :
@@ -201,7 +203,8 @@ def rhsVec {n : ℕ} (node : BCNode n) : Fin node.constraints.length → ℤ :=
   fun i ↦ (node.constraints[i]).rhs
 
 lemma rhsVec_def {n : ℕ} (node : BCNode n) :
-    node.rhsVec = fun i ↦ (node.constraints[i]).rhs := by unfold rhsVec; rfl
+    node.rhsVec = fun i ↦ (node.constraints[i]).rhs := by
+  cases node; unfold rhsVec; rfl
 
 @[simp, grind =] theorem rhsVec_apply {n : ℕ} (node : BCNode n)
     (i : Fin node.constraints.length) :
@@ -214,7 +217,7 @@ def halfspace {n : ℕ} (node : BCNode n) : Set (Fin n → ℝ) :=
 lemma halfspace_def {n : ℕ} (node : BCNode n) :
     node.halfspace =
       (node.matrix.map (Int.cast : ℤ → ℝ)).halfspacePolyhedron
-        (fun i ↦ (node.rhsVec i : ℝ)) := by rw [halfspace]
+        (fun i ↦ (node.rhsVec i : ℝ)) := by cases node; rw [halfspace]
 
 theorem mem_halfspace_iff {n : ℕ} {node : BCNode n} {x : Fin n → ℝ} :
     x ∈ node.halfspace ↔
@@ -234,9 +237,10 @@ def polyhedron {n : ℕ} (node : BCNode n) : Set (Fin n → ℝ) :=
   node.halfspace ∩ {x | ∀ j, 0 ≤ x j}
 
 lemma polyhedron_def {n : ℕ} (node : BCNode n) :
-    node.polyhedron = node.halfspace ∩ {x | ∀ j, 0 ≤ x j} := by rw [polyhedron]
+    node.polyhedron = node.halfspace ∩ {x | ∀ j, 0 ≤ x j} := by
+  cases node; rw [polyhedron]
 
-@[simp, grind =] theorem mem_polyhedron_iff {n : ℕ} {node : BCNode n} {x : Fin n → ℝ} :
+@[grind =] theorem mem_polyhedron_iff {n : ℕ} {node : BCNode n} {x : Fin n → ℝ} :
     x ∈ node.polyhedron ↔ x ∈ node.halfspace ∧ ∀ j, 0 ≤ x j := by rw [polyhedron_def]; rfl
 
 /-- Every `node.halfspace` is a rational polyhedron for `Pi.isIntegralLatticeInt (Fin n)`. -/
@@ -294,7 +298,8 @@ def addConstraint {n : ℕ} (node : BCNode n) (con : IPConstraint n) : BCNode n 
   constraints := node.constraints ++ [con]
 
 lemma addConstraint_def {n : ℕ} (node : BCNode n) (con : IPConstraint n) :
-    node.addConstraint con = ⟨node.obj, node.constraints ++ [con]⟩ := by rw [addConstraint]
+    node.addConstraint con = ⟨node.obj, node.constraints ++ [con]⟩ := by
+  cases node; cases con; rw [addConstraint]
 
 @[simp, grind =] theorem addConstraint_obj {n : ℕ} (node : BCNode n) (con : IPConstraint n) :
     (node.addConstraint con).obj = node.obj := by rw [addConstraint_def]
@@ -306,7 +311,7 @@ lemma addConstraint_def {n : ℕ} (node : BCNode n) (con : IPConstraint n) :
 theorem addConstraint_constraints_length {n : ℕ} (node : BCNode n)
     (con : IPConstraint n) :
     (node.addConstraint con).constraints.length = node.constraints.length + 1 := by
-  simp [addConstraint_def]
+  simp [addConstraint_def node con]
 
 @[simp, grind =] theorem halfspace_addConstraint {n : ℕ} (node : BCNode n)
     (con : IPConstraint n) :
@@ -330,7 +335,8 @@ def addConstraints {n : ℕ} (node : BCNode n) (cs : List (IPConstraint n)) : BC
   constraints := node.constraints ++ cs
 
 lemma addConstraints_def {n : ℕ} (node : BCNode n) (cs : List (IPConstraint n)) :
-    node.addConstraints cs = ⟨node.obj, node.constraints ++ cs⟩ := by rw [addConstraints]
+    node.addConstraints cs = ⟨node.obj, node.constraints ++ cs⟩ := by
+  cases node; rw [addConstraints]
 
 @[simp, grind =] theorem addConstraints_obj {n : ℕ} (node : BCNode n)
     (cs : List (IPConstraint n)) :
@@ -347,12 +353,12 @@ lemma addConstraints_def {n : ℕ} (node : BCNode n) (cs : List (IPConstraint n)
 theorem addConstraints_cons {n : ℕ} (node : BCNode n) (c : IPConstraint n)
     (cs : List (IPConstraint n)) :
     node.addConstraints (c :: cs) = (node.addConstraint c).addConstraints cs := by
-  ext <;> simp [addConstraints_def, addConstraint_def, List.append_assoc]
+  ext <;> simp [addConstraints_def node, addConstraint_def node c, List.append_assoc]
 
 theorem addConstraints_constraints_length {n : ℕ} (node : BCNode n)
     (cs : List (IPConstraint n)) :
     (node.addConstraints cs).constraints.length = node.constraints.length + cs.length := by
-  simp [addConstraints_def]
+  simp [addConstraints_def node cs]
 
 theorem polyhedron_addConstraints {n : ℕ} (node : BCNode n) (cs : List (IPConstraint n)) :
     (node.addConstraints cs).polyhedron =
@@ -368,16 +374,17 @@ def feasibleIntPoints {n : ℕ} (node : BCNode n) : Set (Fin n → ℝ) :=
   node.polyhedron ∩ intPoints (Fin n)
 
 lemma feasibleIntPoints_def {n : ℕ} (node : BCNode n) :
-    node.feasibleIntPoints = node.polyhedron ∩ intPoints (Fin n) := by rw [feasibleIntPoints]
+    node.feasibleIntPoints = node.polyhedron ∩ intPoints (Fin n) := by
+  cases node; rw [feasibleIntPoints]
 
-@[simp, grind =] theorem mem_feasibleIntPoints_iff {n : ℕ} {node : BCNode n} {x : Fin n → ℝ} :
+@[grind =] theorem mem_feasibleIntPoints_iff {n : ℕ} {node : BCNode n} {x : Fin n → ℝ} :
     x ∈ node.feasibleIntPoints ↔ x ∈ node.polyhedron ∧ x ∈ intPoints (Fin n) := by
   rw [feasibleIntPoints_def]; rfl
 
 theorem feasibleIntPoints_addConstraint {n : ℕ} (node : BCNode n) (con : IPConstraint n) :
     (node.addConstraint con).feasibleIntPoints = node.feasibleIntPoints ∩ con.halfspace := by
   ext x
-  simp only [mem_feasibleIntPoints_iff, polyhedron_addConstraint, Set.mem_inter_iff]
+  simp only [mem_feasibleIntPoints_iff, polyhedron_addConstraint node con, Set.mem_inter_iff]
   tauto
 
 /-- Mixed-integer feasible set `node.polyhedron ∩ mixedIntPoints I`. -/
@@ -386,15 +393,16 @@ def feasibleMixedIntPoints {n : ℕ} (I : Set (Fin n)) (node : BCNode n) : Set (
 
 lemma feasibleMixedIntPoints_def {n : ℕ} (I : Set (Fin n)) (node : BCNode n) :
     node.feasibleMixedIntPoints I = node.polyhedron ∩ mixedIntPoints I := by
-  rw [feasibleMixedIntPoints]
+  cases node; rw [feasibleMixedIntPoints]
 
 /-- The Chvátal–Gomory closure `Matrix.cgClosure` of `node.halfspace` preserves the node's
 integer feasible points. -/
 theorem cgClosure_halfspace_inter_intPoints {n : ℕ} (node : BCNode n) :
     node.matrix.cgClosure node.rhsVec ∩ {x | ∀ j, 0 ≤ x j} ∩ intPoints (Fin n) =
       node.feasibleIntPoints := by
-  rw [Matrix.cgClosure_eq_elemCGClosure, ← halfspace_def, Set.inter_right_comm,
-    elemCGClosure_inter_intPoints, feasibleIntPoints_def, polyhedron_def, Set.inter_right_comm]
+  rw [Matrix.cgClosure_eq_elemCGClosure, ← halfspace_def node, Set.inter_right_comm,
+    elemCGClosure_inter_intPoints, feasibleIntPoints_def node, polyhedron_def node,
+    Set.inter_right_comm]
 
 /-- Any `IsIntegerCutOperator` applied to `node.polyhedron` preserves `node.feasibleIntPoints`. -/
 theorem isIntegerCutOperator_preserves_feasibleIntPoints {n : ℕ}
@@ -409,7 +417,7 @@ end BCNode
 def TreePath.curr {Q : Type*} (u : TreePath Q) : Q := u.steps.getLastD u.root
 
 lemma TreePath.curr_def {Q : Type*} (u : TreePath Q) :
-    u.curr = u.steps.getLastD u.root := by rw [TreePath.curr]
+    u.curr = u.steps.getLastD u.root := by cases u; rw [TreePath.curr]
 
 @[simp, grind =] theorem TreePath.curr_rootOnly {Q : Type*} (q : Q) :
     (TreePath.rootOnly q).curr = q := by rw [TreePath.curr_def]; rfl
@@ -562,7 +570,7 @@ theorem nodeLPOptimum_spec {n : ℕ} {node : BCNode n}
 
 /-- Standard branch-and-cut fathoming rule on `BCNode n` (`arxiv.tex` line 192): fathoms at `u`
 when `u.curr.polyhedron` is empty, its LP optimum is integral, or its LP optimum is bounded above
-by a feasible integral solution already found in `T.nodes`. -/
+by an integral LP-relaxation optimum already found at a fathomed node `v ∈ T.fathomed`. -/
 noncomputable def bcLPRelaxationFathom {n : ℕ} {A : Type*} :
     PartialTree (BCNode n) → TreePath (BCNode n) → Option A → Bool :=
   let _ := Classical.propDecidable
@@ -570,7 +578,8 @@ noncomputable def bcLPRelaxationFathom {n : ℕ} {A : Type*} :
     decide (¬ u.curr.polyhedron.Nonempty ∨
       (∃ x ∈ u.curr.polyhedron, IsMaxOn (fun y ↦ u.curr.obj ⬝ᵥ y) u.curr.polyhedron x ∧
         x ∈ intPoints (Fin n)) ∨
-      (∃ v ∈ T.nodes, ∃ z ∈ v.curr.feasibleIntPoints,
+      (∃ v ∈ T.fathomed, ∃ z ∈ v.curr.polyhedron,
+        IsMaxOn (fun y ↦ v.curr.obj ⬝ᵥ y) v.curr.polyhedron z ∧ z ∈ intPoints (Fin n) ∧
         ∀ y ∈ u.curr.polyhedron, u.curr.obj ⬝ᵥ y ≤ v.curr.obj ⬝ᵥ z))
 
 lemma bcLPRelaxationFathom_def {n : ℕ} {A : Type*}
@@ -580,20 +589,22 @@ lemma bcLPRelaxationFathom_def {n : ℕ} {A : Type*}
       decide (¬ u.curr.polyhedron.Nonempty ∨
         (∃ x ∈ u.curr.polyhedron, IsMaxOn (fun y ↦ u.curr.obj ⬝ᵥ y) u.curr.polyhedron x ∧
           x ∈ intPoints (Fin n)) ∨
-        (∃ v ∈ T.nodes, ∃ z ∈ v.curr.feasibleIntPoints,
+        (∃ v ∈ T.fathomed, ∃ z ∈ v.curr.polyhedron,
+          IsMaxOn (fun y ↦ v.curr.obj ⬝ᵥ y) v.curr.polyhedron z ∧ z ∈ intPoints (Fin n) ∧
           ∀ y ∈ u.curr.polyhedron, u.curr.obj ⬝ᵥ y ≤ v.curr.obj ⬝ᵥ z)) := by
   rw [bcLPRelaxationFathom]
 
 /-- Exact characterization of the three branch-and-cut fathoming conditions (`arxiv.tex` line 192):
-LP infeasibility, LP integrality, or dominance by an incumbent feasible integer solution in
-`T.nodes`. -/
-@[simp, grind =] theorem bcLPRelaxationFathom_eq_true_iff {n : ℕ} {A : Type*}
+LP infeasibility, LP integrality, or dominance by an integral LP-relaxation optimum found at a
+fathomed node in `T.fathomed`. -/
+@[grind =] theorem bcLPRelaxationFathom_eq_true_iff {n : ℕ} {A : Type*}
     (T : PartialTree (BCNode n)) (u : TreePath (BCNode n)) (oa : Option A) :
     bcLPRelaxationFathom T u oa = true ↔
       ¬ u.curr.polyhedron.Nonempty ∨
         (∃ x ∈ u.curr.polyhedron, IsMaxOn (fun y ↦ u.curr.obj ⬝ᵥ y) u.curr.polyhedron x ∧
           x ∈ intPoints (Fin n)) ∨
-        (∃ v ∈ T.nodes, ∃ z ∈ v.curr.feasibleIntPoints,
+        (∃ v ∈ T.fathomed, ∃ z ∈ v.curr.polyhedron,
+          IsMaxOn (fun y ↦ v.curr.obj ⬝ᵥ y) v.curr.polyhedron z ∧ z ∈ intPoints (Fin n) ∧
           ∀ y ∈ u.curr.polyhedron, u.curr.obj ⬝ᵥ y ≤ v.curr.obj ⬝ᵥ z) := by
   let _ := Classical.propDecidable
   rw [bcLPRelaxationFathom_def]
@@ -1057,7 +1068,7 @@ lemma boundedDisjunctions_def (n C : ℕ) :
       (Fintype.piFinset fun _ : Fin (n + 1) ↦ Finset.Icc (-(C : ℤ)) (C : ℤ)).image fun v ↦
         ⟨fun i ↦ v i.castSucc, v (Fin.last n)⟩ := by rw [boundedDisjunctions]
 
-@[simp] theorem mem_boundedDisjunctions_iff {n C : ℕ} {d : IPDisjunction n} :
+theorem mem_boundedDisjunctions_iff {n C : ℕ} {d : IPDisjunction n} :
     d ∈ boundedDisjunctions n C ↔ (∀ i, |d.normal i| ≤ (C : ℤ)) ∧ |d.rhs| ≤ (C : ℤ) := by
   rw [boundedDisjunctions_def, Finset.mem_image]
   constructor
@@ -1097,7 +1108,8 @@ lemma disjunctionBranchEngine_def (n C : ℕ)
       ⟨fun _ _ ↦ boundedDisjunctions n C,
        fun _ u d ↦
          [u.curr.addConstraint d.leftConstraint, u.curr.addConstraint d.rightConstraint],
-       fathomFn⟩ := by rw [disjunctionBranchEngine]
+       fathomFn⟩ := by
+  show disjunctionBranchEngine n C fathomFn = _; rw [disjunctionBranchEngine]
 
 /-- `disjunctionBranchEngine` is path-wise, produces `≤ 2` children, and has at most
 `(2 * C + 1) ^ (n + 1)` actions per node. -/
@@ -1298,8 +1310,8 @@ lemma gmiTableauDisjunctions_def {m n : ℕ}
         match tableauRows node i with
         | none => ∅
         | some r => {gmiSplitDisjunction r.1 r.2} := by
-  unfold gmiTableauDisjunctions
-  rfl
+  cases node; show gmiTableauDisjunctions tableauRows _ = _
+  rw [gmiTableauDisjunctions]; rfl
 
 theorem card_gmiTableauDisjunctions_le {m n : ℕ}
     (tableauRows : BCNode n → Fin m → Option ((Fin n → ℝ) × ℝ)) (node : BCNode n) :
@@ -1340,7 +1352,8 @@ lemma gmiBranchEngine_def (m n : ℕ)
       ⟨fun _ u ↦ gmiTableauDisjunctions tableauRows u.curr,
        fun _ u d ↦
          [u.curr.addConstraint d.leftConstraint, u.curr.addConstraint d.rightConstraint],
-       fathomFn⟩ := by rw [gmiBranchEngine]
+       fathomFn⟩ := by
+  show gmiBranchEngine m n tableauRows fathomFn = _; rw [gmiBranchEngine]
 
 /-- `gmiBranchEngine` is path-wise, produces `≤ 2` children, and has at most `m` actions. -/
 theorem gmiBranchEngine_spec (m n : ℕ)

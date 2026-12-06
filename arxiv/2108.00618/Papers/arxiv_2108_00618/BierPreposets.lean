@@ -42,16 +42,16 @@ arrangement fan `braidFan n` with unique permutation-to-facet containment for
 ## Source correspondence
 
 Source file: `bier_fans-3.tex` (`arXiv:2108.00618v1`).
-- ``, ``, Lemma 2 (`bier_fans-3.tex:218-247`):
+- Eq. (3), Eq. (7), Lemma 2 (`bier_fans-3.tex:218-247`):
   `bierPreposet_transGen_sup_eq`, `isPreposetContraction_bierPreposet_left`,
   `isPreposetContraction_bierPreposet_right`, `bierCone_inf`.
-- ``, `` (`bier_fans-3.tex:146-217`): `braidFan`,
+- Section 1, Theorem 1 (`bier_fans-3.tex:146-217`): `braidFan`,
   `isComplete_braidFan`, `isSimplicial_braidFan`,
   `existsUnique_facet_braidPermCone_le_bierCone`.
 
 ## Formalization Notes
 
-- In `` (`bier_fans-3.tex:166-170`), `bierPreposet` uses the
+- In Eq. (3) (`bier_fans-3.tex:166-170`), `bierPreposet` uses the
   reflexive-transitive closure `Relation.ReflTransGen` of `bierGenRel` so that Lemma 2 holds
   identically (see `README.md#formalization-notes`).
 -/

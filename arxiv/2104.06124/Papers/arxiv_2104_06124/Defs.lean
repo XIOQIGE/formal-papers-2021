@@ -72,6 +72,7 @@ namespace Papers.arxiv_2104_06124
 /-! ### 1. Complex Cauchy Parameter and Estimators -/
 
 /-- Complex parameter `γ := μ + iσ` for a Cauchy distribution `C(μ, σ)`. -/
+@[nolint defsWithUnderscore]
 def cauchyComplexParam (μ σ : ℝ) : ℂ :=
   (μ : ℂ) + (σ : ℂ) * Complex.I
 
@@ -93,6 +94,7 @@ theorem cauchyComplexParam_ne_zero {μ σ : ℝ} (hσ : 0 < σ) :
   simp [hσ.ne'] at this
 
 /-- Log-variance `v := 2 * arg γ * (π - arg γ)` of `log X` for `X ~ C(μ, σ)`. -/
+@[nolint defsWithUnderscore]
 def cauchyLogVar (μ σ : ℝ) : ℝ :=
   2 * Complex.arg (cauchyComplexParam μ σ) * (Real.pi - Complex.arg (cauchyComplexParam μ σ))
 
@@ -113,6 +115,7 @@ theorem cauchyLogVar_pos (μ : ℝ) {σ : ℝ} (hσ : 0 < σ) : 0 < cauchyLogVar
   nlinarith
 
 /-- Geometric mean estimator `P_N := ∏ j ∈ range N, X_j ^ (1 / N)` on branch `k`. -/
+@[nolint defsWithUnderscore]
 def cauchyGeometricMean {Ω : Type*} (k : ℤ) (N : ℕ) (X : ℕ → Ω → ℝ) (ω : Ω) : ℂ :=
   ∏ j ∈ Finset.range N, cauchyBranchPow k (X j ω : ℂ) ((N : ℝ)⁻¹)
 
@@ -145,8 +148,9 @@ theorem measurable_cauchyGeometricMean {Ω : Type*} [MeasurableSpace Ω] (k : �
     (measurable_cauchyBranchPow k ((N : ℝ)⁻¹)).comp
       (Complex.continuous_ofReal.measurable.comp (hX j (Finset.mem_range.mp hj)))
 
-/-- Sample log-variance `V_N` as defined in equation `(eq:sample-variance)`:
+/-- Sample log-variance `V_N` as defined in Eq. (3) (`3-confidence_disc-revised.tex:518`):
 `((N - 1)⁻¹) * ∑ |log X_j|² - |(N⁻¹) * ∑ log X_j|²`. -/
+@[nolint defsWithUnderscore]
 def cauchySampleLogVar {Ω : Type*} (k : ℤ) (N : ℕ) (X : ℕ → Ω → ℝ) (ω : Ω) : ℝ :=
   ((N : ℝ) - 1)⁻¹ * ∑ j ∈ Finset.range N, ‖cauchyBranchLog k (X j ω : ℂ)‖ ^ 2 -
     ‖((N : ℂ)⁻¹) * ∑ j ∈ Finset.range N, cauchyBranchLog k (X j ω : ℂ)‖ ^ 2
@@ -181,6 +185,7 @@ theorem measurable_cauchySampleLogVar {Ω : Type*} [MeasurableSpace Ω] (k : ℤ
 
 /-- Unbiased corrected sample log-variance:
 `V_N^* := (N - 1)⁻¹ * ∑ ‖log X_j - mean(log X)‖²`. -/
+@[nolint defsWithUnderscore]
 def cauchySampleLogVarCorrected {Ω : Type*} (k : ℤ) (N : ℕ) (X : ℕ → Ω → ℝ) (ω : Ω) : ℝ :=
   ((N : ℝ) - 1)⁻¹ * ∑ j ∈ Finset.range N,
     ‖cauchyBranchLog k (X j ω : ℂ) -
@@ -202,6 +207,7 @@ theorem cauchySampleLogVarCorrected_apply {Ω : Type*} (k : ℤ) (N : ℕ) (X : 
 /-! ### 2. Complex Variance, Pseudo-Variance, and Properness -/
 
 /-- Complex variance `Var(Z) := E[|Z - E[Z]|²]`. -/
+@[nolint defsWithUnderscore]
 def complexVar {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (Z : Ω → ℂ) : ℝ :=
   ∫ ω, ‖Z ω - ∫ ω', Z ω' ∂P‖ ^ 2 ∂P
 
@@ -209,6 +215,7 @@ theorem complexVar_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (Z : �
     complexVar P Z = ∫ ω, ‖Z ω - ∫ ω', Z ω' ∂P‖ ^ 2 ∂P := by rfl
 
 /-- Complex pseudo-variance `PV(Z) := E[(Z - E[Z])²]`. -/
+@[nolint defsWithUnderscore]
 def complexPseudoVar {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (Z : Ω → ℂ) : ℂ :=
   ∫ ω, (Z ω - ∫ ω', Z ω' ∂P) ^ 2 ∂P
 
@@ -216,6 +223,7 @@ theorem complexPseudoVar_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) 
     complexPseudoVar P Z = ∫ ω, (Z ω - ∫ ω', Z ω' ∂P) ^ 2 ∂P := by rfl
 
 /-- A complex random variable `Z` is proper if `Z ∈ L²(P)`, `E[Z] = 0`, and `E[Z²] = 0`. -/
+@[nolint defsWithUnderscore]
 def IsProperComplexRV {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (Z : Ω → ℂ) : Prop :=
   MemLp Z 2 P ∧ ∫ ω, Z ω ∂P = 0 ∧ ∫ ω, Z ω ^ 2 ∂P = 0
 
@@ -362,6 +370,7 @@ theorem map_mul_stdComplexGaussianMeasure {u : ℂ} (hu : ‖u‖ = 1) :
 
 /-- A complex random variable `Z` is standard complex normal if `Re Z` and `Im Z` are
 independent and both obey `N(0, 1 / 2)`. -/
+@[nolint defsWithUnderscore]
 def IsStdComplexNormal {Ω : Type*} [MeasurableSpace Ω] (Z : Ω → ℂ) (P : Measure Ω) : Prop :=
   IndepFun (fun ω ↦ (Z ω).re) (fun ω ↦ (Z ω).im) P ∧
     HasLaw (fun ω ↦ (Z ω).re) (gaussianReal 0 (1 / 2)) P ∧
@@ -435,6 +444,7 @@ theorem isStdComplexNormal_id : IsStdComplexNormal (id : ℂ → ℂ) stdComplex
   isStdComplexNormal_iff_hasLaw_stdComplexGaussianMeasure.mpr HasLaw.id
 
 /-- Closed confidence square `Q(p, r) = [Re p - r, Re p + r] + i [Im p - r, Im p + r]` in `ℂ`. -/
+@[nolint defsWithUnderscore]
 def confidenceSquare (p : ℂ) (r : ℝ) : Set ℂ :=
   {z : ℂ | z.re ∈ Set.Icc (p.re - r) (p.re + r) ∧ z.im ∈ Set.Icc (p.im - r) (p.im + r)}
 
@@ -452,6 +462,7 @@ theorem mem_confidenceSquare_iff {p z : ℂ} {r : ℝ} :
 
 /-- The `(⌊N / 2⌋ + 1)`-th order statistic `X^{(⌊N / 2⌋ + 1)}` (built on `TauCeti.orderStatistic`),
 totalized to `0` at `N = 0`. -/
+@[nolint defsWithUnderscore]
 def orderStatMedian (N : ℕ) (X : ℕ → ℝ) : ℝ :=
   if hN : 0 < N then TauCeti.orderStatistic ⟨N / 2, Nat.div_lt_self hN one_lt_two⟩
     (fun j : Fin N ↦ X j)

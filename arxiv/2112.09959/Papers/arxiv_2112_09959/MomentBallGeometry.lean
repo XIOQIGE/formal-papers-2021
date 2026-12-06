@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viet Anh Nguyen, Soroosh Shafiee, Damir
-   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v1),
+   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v3),
    https://arxiv.org/abs/2112.09959. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Topology.MetricSpace.HausdorffDistance
 # Convexity and Compactness of Moment Uncertainty Balls and Gelbrich Ambiguity Sets
 
 Formalization of Section 3.3 and Appendix B (computational properties) of Nguyen, Shafiee,
-Filipović, and Kuhn, *"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.09959v1`), proved
+Filipović, and Kuhn, *"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.09959v3`), proved
 under standard Lean axioms:
 
 - **Proposition 2 (`prop:compact:U`)**: convexity (`convex_meanCovBall`) and compactness
@@ -35,7 +35,7 @@ under standard Lean axioms:
   `sSup_gelbrichAmbiguitySet_eq_twoLayer_secondMomentBall`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -695,6 +695,7 @@ theorem convex_secondMomentBall {ρ : ℝ} (hρ : 0 ≤ ρ) (μHat : EuclideanSp
         (EuclideanSpace ℝ (Fin n) × Matrix (Fin n) (Fin n) ℝ))
 
 /-- **Second-moment matrix** `E_Q[ξ ξᵀ]` of a Borel measure `Q` on `EuclideanSpace ℝ (Fin n)`. -/
+@[expose]
 def momentMatrix (Q : Measure (EuclideanSpace ℝ (Fin n))) :
     Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ ∫ x, x i * x j ∂Q
@@ -829,8 +830,8 @@ theorem convex_gelbrichAmbiguitySet_of_convex
   exact (covMatrix_convexComb Q₁ Q₂ (ENNReal.ofReal a • Q₁ + ENNReal.ofReal b • Q₂)
     hQ₁M2 hQ₂M2 ha hb hab rfl) ▸ hU
 
-/-- Pre-image / union representation of `G_ρ(μHat, SHat)` over `V_ρ(μHat, SHat)` (`arxiv.tex:489,
-498`): for any `S ⊆ M2 n`, `gelbrichAmbiguitySet S ρ μHat SHat` equals the union over
+/-- Pre-image / union representation of `G_ρ(μHat, SHat)` over `V_ρ(μHat, SHat)` (`arxiv.tex:557,
+569`): for any `S ⊆ M2 n`, `gelbrichAmbiguitySet S ρ μHat SHat` equals the union over
 `(μ, M) ∈ secondMomentBall ρ μHat SHat` of `{Q ∈ S | ∫ x, x ∂Q = μ ∧ momentMatrix Q = M}`. -/
 theorem gelbrichAmbiguitySet_eq_iUnion_secondMomentBall
     {S : Set (Measure (EuclideanSpace ℝ (Fin n)))} (hS : S ⊆ M2 n)
@@ -848,7 +849,7 @@ theorem gelbrichAmbiguitySet_eq_iUnion_secondMomentBall
   · rintro ⟨⟨μ, M⟩, ⟨_, hU⟩, hQS, rfl, rfl⟩
     exact ⟨hQS, by rwa [momentMatrix_sub_eq_covMatrix (hS hQS)] at hU⟩
 
-/-- **Two-layer Gelbrich decomposition over `U_ρ` (`eq:two-layer-a`, `arxiv.tex:495`)**:
+/-- **Two-layer Gelbrich decomposition over `U_ρ` (`eq:two-layer-a`, `arxiv.tex:564–565`)**:
 for any `f : Measure (EuclideanSpace ℝ (Fin n)) → ℝ` bounded above on `G_ρ(μHat, SHat)`, with
 `0 ≤ ρ`, `SHat ⪰ 0`, and every Chebyshev slice `C(μ, S₀)` (`(μ, S₀) ∈ U_ρ(μHat, SHat)`) nonempty,
 `sSup (f '' G_ρ(μHat, SHat)) = sSup ((fun p ↦ sSup (f '' C(p.1, p.2))) '' U_ρ(μHat, SHat))`. -/
@@ -889,7 +890,7 @@ theorem sSup_gelbrichAmbiguitySet_eq_twoLayer_meanCovBall
     le_csSup (hbdd.mono (image_mono (hsub _ hQball))) ⟨Q, ⟨hQS, rfl, rfl⟩, rfl⟩
   exact h1.trans (le_csSup hbdd_outer ⟨(∫ x, x ∂Q, TauCeti.covMatrix Q), hQball, rfl⟩)
 
-/-- **Two-layer Gelbrich decomposition over `V_ρ` (`eq:two-layer-b`, `arxiv.tex:498`)**:
+/-- **Two-layer Gelbrich decomposition over `V_ρ` (`eq:two-layer-b`, `arxiv.tex:566`)**:
 for any `S ⊆ M2 n` and `f : Measure (EuclideanSpace ℝ (Fin n)) → ℝ` bounded above on
 `G_ρ(μHat, SHat)`, with `0 ≤ ρ`, `SHat ⪰ 0`, and every Chebyshev slice nonempty,
 maximizing `f` over `G_ρ(μHat, SHat)` equals maximizing over `(μ, M) ∈ V_ρ(μHat, SHat)` the inner

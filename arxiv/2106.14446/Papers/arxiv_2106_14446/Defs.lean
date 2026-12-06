@@ -404,7 +404,7 @@ theorem IsEF1.toCslibEF1 {A : BundleAllocation n m} (hEF1 : I.IsEF1 A)
 
 /-- Re-indexing agents by a permutation `σ : Equiv.Perm (Fin n)` (used to reduce arbitrary budgets
 to sorted budgets without loss of generality). -/
-def reindexAgents (σ : Equiv.Perm (Fin n)) : BudgetInstance n m R where
+@[expose] def reindexAgents (σ : Equiv.Perm (Fin n)) : BudgetInstance n m R where
   size := I.size
   value := I.value
   budget := I.budget ∘ σ
@@ -431,6 +431,11 @@ theorem reindexAgents_budget (σ : Equiv.Perm (Fin n)) (i : Fin n) :
 theorem reindexAgents_size (σ : Equiv.Perm (Fin n)) (g : Fin m) :
     (I.reindexAgents σ).size g = I.size g := by
   simp only [reindexAgents]
+
+@[simp]
+theorem reindexAgents_density (σ : Equiv.Perm (Fin n)) (g : Fin m) :
+    (I.reindexAgents σ).density g = I.density g := by
+  simp only [reindexAgents, density]
 
 theorem isBudgetFeasible_reindexAgents_iff (σ : Equiv.Perm (Fin n)) (A : BundleAllocation n m) :
     (I.reindexAgents σ).IsBudgetFeasible (A.relabel σ) ↔ I.IsBudgetFeasible A := by
@@ -613,6 +618,157 @@ theorem minValAgent_le_of_eq (A : BundleAllocation n m) {S : Finset (Fin n)} (hS
   have hmem :=
     Finset.mem_filter.1 ((S.filter fun k => I.bundleVal (A.bundle k) = minV).min'_mem hne)
   exact Finset.min'_le _ i (Finset.mem_filter.2 ⟨hi, hEq.trans hmem.2⟩)
+
+/-! ### Arbitrary Valid Tie-Breaker Predicates and Parametric Item Ordering -/
+
+/-- Predicate characterizing an arbitrary valid minimum-value agent tie-breaker on `I`:
+given any allocation `alloc` and nonempty active set `S`, returns an agent `i ∈ S` minimizing
+`I.bundleVal (alloc.bundle i)`. -/
+@[expose] def IsMinValAgentSelector (I : BudgetInstance n m R)
+    (pickAgent : (alloc : BundleAllocation n m) → (S : Finset (Fin n)) → S.Nonempty → Fin n) :
+    Prop :=
+  ∀ alloc S hS, pickAgent alloc S hS ∈ S ∧
+    ∀ k ∈ S, I.bundleVal (alloc.bundle (pickAgent alloc S hS)) ≤ I.bundleVal (alloc.bundle k)
+
+/-- Predicate characterizing an arbitrary valid maximum-density item tie-breaker on `I`:
+given any allocation `alloc`, agent `i`, and nonempty candidate set `U`, returns an item `g ∈ U`
+maximizing `I.density g`. -/
+@[expose] def IsDensestItemSelector (I : BudgetInstance n m R)
+    (pickItem : (alloc : BundleAllocation n m) → Fin n → (U : Finset (Fin m)) →
+      U.Nonempty → Fin m) : Prop :=
+  ∀ alloc i U hU, pickItem alloc i U hU ∈ U ∧
+    ∀ e ∈ U, I.density e ≤ I.density (pickItem alloc i U hU)
+
+theorem isMinValAgentSelector_minValAgent (I : BudgetInstance n m R) :
+    I.IsMinValAgentSelector I.minValAgent := fun alloc S hS =>
+  ⟨I.minValAgent_mem alloc S hS, fun _ hi => I.minValAgent_le_bundleVal alloc hS hi⟩
+
+theorem isDensestItemSelector_densestItem (I : BudgetInstance n m R) :
+    I.IsDensestItemSelector (fun _ _ U hU => I.densestItem U hU) := fun _ _ U hU =>
+  ⟨I.densestItem_mem U hU, fun _ hg => I.density_le_densestItem hU hg⟩
+
+/-- Maximum-density item in a nonempty set `U ⊆ Fin m`, breaking density ties by the minimum
+element under an arbitrary strict total order `itemLt`. -/
+def densestItemBy (itemLt : Fin m → Fin m → Prop) [DecidableRel itemLt]
+    (U : Finset (Fin m)) (hU : U.Nonempty) : Fin m :=
+  let maxD := (U.image I.density).max' (hU.image _)
+  let top := U.filter fun g => I.density g = maxD
+  have htop : top.Nonempty := by
+    obtain ⟨g, hg, hgd⟩ := Finset.mem_image.1 ((U.image I.density).max'_mem (hU.image _))
+    exact ⟨g, Finset.mem_filter.2 ⟨hg, hgd⟩⟩
+  match hlist : (List.finRange m).filter (fun g => decide (g ∈ top)) with
+  | [] =>
+    False.elim (by
+      obtain ⟨g, hg⟩ := htop
+      have hmem : g ∈ (List.finRange m).filter (fun g => decide (g ∈ top)) :=
+        List.mem_filter.2 ⟨List.mem_finRange g, decide_eq_true hg⟩
+      rw [hlist] at hmem
+      exact List.not_mem_nil hmem)
+  | x₀ :: xs => xs.foldl (fun best x => if itemLt x best then x else best) x₀
+
+private theorem densestItemBy_fold_spec (itemLt : Fin m → Fin m → Prop) [DecidableRel itemLt]
+    [IsStrictTotalOrder (Fin m) itemLt] (top : Finset (Fin m)) :
+    ∀ (xs : List (Fin m)) (seen : List (Fin m)) (best : Fin m),
+      best ∈ top →
+      (∀ x ∈ xs, x ∈ top) →
+      (∀ y ∈ seen, y ≠ best → itemLt best y) →
+      let res := xs.foldl (fun b x => if itemLt x b then x else b) best
+      res ∈ top ∧ ∀ y ∈ seen ++ xs, y ≠ res → itemLt res y
+  | [], seen, best, hbest, _, hseen => ⟨hbest, by simpa using hseen⟩
+  | x :: xs, seen, best, hbest, hxs, hseen => by
+    have hx_top : x ∈ top := hxs x List.mem_cons_self
+    have hxs_tail : ∀ z ∈ xs, z ∈ top := fun z hz => hxs z (List.mem_cons_of_mem x hz)
+    by_cases hlt : itemLt x best
+    · have hseen' : ∀ y ∈ seen ++ [x], y ≠ x → itemLt x y := by
+        intro y hy hne
+        rw [List.mem_append] at hy
+        rcases hy with hy_s | hy_x
+        · by_cases hyb : y = best
+          · exact hyb ▸ hlt
+          · exact (IsStrictTotalOrder.toIsStrictOrder.toIsTrans.trans _ _ _) hlt
+              (hseen y hy_s hyb)
+        · exact absurd (List.mem_singleton.1 hy_x) hne
+      have ih := densestItemBy_fold_spec itemLt top xs (seen ++ [x]) x hx_top hxs_tail hseen'
+      simpa [List.foldl, hlt, List.append_assoc] using ih
+    · have hseen' : ∀ y ∈ seen ++ [x], y ≠ best → itemLt best y := by
+        intro y hy hne
+        rw [List.mem_append] at hy
+        rcases hy with hy_s | hy_x
+        · exact hseen y hy_s hne
+        · have hyx : y = x := List.mem_singleton.1 hy_x
+          subst hyx
+          rcases trichotomous_of itemLt y best with h1 | rfl | h2
+          · exact absurd h1 hlt
+          · exact absurd rfl hne
+          · exact h2
+      have ih := densestItemBy_fold_spec itemLt top xs (seen ++ [x]) best hbest hxs_tail hseen'
+      simpa [List.foldl, hlt, List.append_assoc] using ih
+
+private theorem densestItemBy_spec (itemLt : Fin m → Fin m → Prop) [DecidableRel itemLt]
+    [IsStrictTotalOrder (Fin m) itemLt] (U : Finset (Fin m)) (hU : U.Nonempty) :
+    I.densestItemBy itemLt U hU ∈ U ∧
+      I.density (I.densestItemBy itemLt U hU) = (U.image I.density).max' (hU.image _) ∧
+      ∀ g ∈ U, I.density g = I.density (I.densestItemBy itemLt U hU) →
+        g ≠ I.densestItemBy itemLt U hU → itemLt (I.densestItemBy itemLt U hU) g := by
+  classical
+  let maxD := (U.image I.density).max' (hU.image _)
+  let top := U.filter fun g => I.density g = maxD
+  have htop : top.Nonempty := by
+    obtain ⟨g, hg, hgd⟩ := Finset.mem_image.1 ((U.image I.density).max'_mem (hU.image _))
+    exact ⟨g, Finset.mem_filter.2 ⟨hg, hgd⟩⟩
+  unfold densestItemBy
+  dsimp only
+  split
+  · next hlist =>
+    obtain ⟨g, hg⟩ := htop
+    have hmem : g ∈ (List.finRange m).filter (fun g => decide (g ∈ top)) :=
+      List.mem_filter.2 ⟨List.mem_finRange g, decide_eq_true hg⟩
+    rw [hlist] at hmem
+    exact False.elim (List.not_mem_nil hmem)
+  · next x₀ xs hlist =>
+    have hall : ∀ z ∈ x₀ :: xs, z ∈ top := fun z hz => by
+      have hm : z ∈ (List.finRange m).filter (fun g => decide (g ∈ top)) := hlist ▸ hz
+      exact of_decide_eq_true (List.mem_filter.1 hm).2
+    have hspec := densestItemBy_fold_spec itemLt top xs [x₀] x₀
+      (hall x₀ List.mem_cons_self) (fun z hz => hall z (List.mem_cons_of_mem x₀ hz))
+      (fun y hy hne => absurd (List.mem_singleton.1 hy) hne)
+    obtain ⟨hmem_top, hmin⟩ := hspec
+    have hmemU : (xs.foldl (fun best x => if itemLt x best then x else best) x₀) ∈ U :=
+      (Finset.mem_filter.1 hmem_top).1
+    have hden : I.density (xs.foldl (fun best x => if itemLt x best then x else best) x₀) =
+        maxD := (Finset.mem_filter.1 hmem_top).2
+    refine ⟨hmemU, hden, fun g hgU hgd hne => ?_⟩
+    have hg_top : g ∈ top := Finset.mem_filter.2 ⟨hgU, hgd.trans hden⟩
+    have hg_mem : g ∈ [x₀] ++ xs := by
+      have hm : g ∈ (List.finRange m).filter (fun g => decide (g ∈ top)) :=
+        List.mem_filter.2 ⟨List.mem_finRange g, decide_eq_true hg_top⟩
+      rw [hlist] at hm
+      simpa using hm
+    exact hmin g hg_mem hne
+
+theorem densestItemBy_mem (itemLt : Fin m → Fin m → Prop) [DecidableRel itemLt]
+    [IsStrictTotalOrder (Fin m) itemLt] (U : Finset (Fin m)) (hU : U.Nonempty) :
+    I.densestItemBy itemLt U hU ∈ U :=
+  (I.densestItemBy_spec itemLt U hU).1
+
+theorem density_le_densestItemBy (itemLt : Fin m → Fin m → Prop) [DecidableRel itemLt]
+    [IsStrictTotalOrder (Fin m) itemLt] {U : Finset (Fin m)} (hU : U.Nonempty)
+    {g : Fin m} (hg : g ∈ U) :
+    I.density g ≤ I.density (I.densestItemBy itemLt U hU) := by
+  rw [(I.densestItemBy_spec itemLt U hU).2.1]
+  exact Finset.le_max' _ _ (Finset.mem_image_of_mem _ hg)
+
+theorem densestItemBy_lt_of_density_eq (itemLt : Fin m → Fin m → Prop) [DecidableRel itemLt]
+    [IsStrictTotalOrder (Fin m) itemLt] {U : Finset (Fin m)} (hU : U.Nonempty)
+    {g : Fin m} (hg : g ∈ U) (hEq : I.density g = I.density (I.densestItemBy itemLt U hU))
+    (hne : g ≠ I.densestItemBy itemLt U hU) :
+    itemLt (I.densestItemBy itemLt U hU) g :=
+  (I.densestItemBy_spec itemLt U hU).2.2 g hg hEq hne
+
+theorem isDensestItemSelector_densestItemBy (I : BudgetInstance n m R)
+    (itemLt : Fin m → Fin m → Prop) [DecidableRel itemLt] [IsStrictTotalOrder (Fin m) itemLt] :
+    I.IsDensestItemSelector (fun _ _ U hU => I.densestItemBy itemLt U hU) := fun _ _ U hU =>
+  ⟨I.densestItemBy_mem itemLt U hU, fun _ hg => I.density_le_densestItemBy itemLt hU hg⟩
 
 /-! ### Shared Density Inequalities & Lemma 4.7 (`lem:greedy:charity`) -/
 
@@ -839,6 +995,13 @@ theorem exists_trim_subset_size_gt {S : Finset (Fin m)} {C ε : R} (hC : 0 ≤ C
 
 end Basic
 
+attribute [nolint defsWithUnderscore] size value budget toAdditiveValuation bundleSize bundleVal
+  density avgDensity IsBudgetFeasible IsTight IsFeasibleConfig IsAlphaEF IsEF IsAlphaEF1 IsEF1
+  minBudgetRatio densestItem minDensityItem minValAgent reindexAgents IsMinValAgentSelector
+  IsDensestItemSelector densestItemBy
+
 end BudgetInstance
+
+attribute [nolint defsWithUnderscore] charity bundlePlus
 
 end Papers.arxiv_2106_14446

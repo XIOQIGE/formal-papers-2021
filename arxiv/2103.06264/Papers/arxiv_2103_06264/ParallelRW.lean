@@ -38,17 +38,16 @@ Vijay K. Garg (`arXiv:2103.06264`).
   `Cslib.Distributed.SharedMemory.RegOp` on `registerObj`.
 * `Papers.arxiv_2103_06264.CREWProgram`: a finite sequence of exclusive-write CREW steps with
   explicit parallel time (`steps.length`) and processor count.
-* `Papers.arxiv_2103_06264.reduceStep`, `Papers.arxiv_2103_06264.reduceProgram`: parallel
-  binary-tree reduction over `m` elements in `Nat.clog 2 m` parallel read-write steps.
+* `Papers.arxiv_2103_06264.batchedReduceStep`, `Papers.arxiv_2103_06264.batchedReduceSteps`:
+  batched parallel binary-tree reduction over `2 ^ d` elements in `d` parallel read-write steps.
 
 ## Main results
 
 * `Papers.arxiv_2103_06264.crewStep_eq_seqRegOps`: every exclusive-write `CREWStep` has the
   exact same memory effect as any sequential linearization of its atomic `registerObj` read and
   write operations (establishing strict read-write atomicity without locks or CAS).
-* `Papers.arxiv_2103_06264.reduceProgram_exec_root`: for any associative operation with right
-  identity `e`, `reduceProgram` computes the exact fold over `Fin m` in `Nat.clog 2 m` parallel
-  read-write steps.
+* `Papers.arxiv_2103_06264.batchedReduceSteps_spec`: for any commutative monoid `(op, e)`,
+  `batchedReduceSteps` computes the exact fold over `Fin (2 ^ d)` in `d` parallel read-write steps.
 -/
 
 public section
@@ -270,8 +269,7 @@ theorem execSteps_nil (mem : Addr → Val) :
 @[simp]
 theorem execSteps_cons (s : CREWStep P Addr Val) (rest : List (CREWStep P Addr Val))
     (mem : Addr → Val) :
-    execSteps (s :: rest) mem = execSteps rest (s.exec mem) := by
-  rfl
+    execSteps (s :: rest) mem = execSteps rest (s.exec mem) := by rfl
 
 /-- Predicate asserting that every step in `steps` satisfies `ExclusiveWrites` along the execution
 starting from `mem`. -/
@@ -289,8 +287,7 @@ theorem validCREWExecution_nil (mem : Addr → Val) :
 theorem validCREWExecution_cons_iff (s : CREWStep P Addr Val) (rest : List (CREWStep P Addr Val))
     (mem : Addr → Val) :
     ValidCREWExecution (s :: rest) mem ↔
-      s.ExclusiveWrites mem ∧ ValidCREWExecution rest (s.exec mem) := by
-  rfl
+      s.ExclusiveWrites mem ∧ ValidCREWExecution rest (s.exec mem) := by rfl
 
 /-- Concatenation law for `execSteps`. -/
 theorem execSteps_append (s₁ s₂ : List (CREWStep P Addr Val)) (mem : Addr → Val) :
@@ -638,5 +635,10 @@ theorem batchedReduceSteps_spec {Bank Addr Val : Type*} (d : ℕ)
   exact hgen d le_rfl mem
 
 end ParallelReduction
+
+attribute [nolint defsWithUnderscore]
+  applyRegOp applyAtomicWrites CREWStep.read1 CREWStep.read2 CREWStep.writeAddr CREWStep.writeVal
+  CREWStep.ExclusiveWrites CREWStep.exec CREWProgram.steps execSteps ValidCREWExecution
+  CREWProgram.parallelTime CREWProgram.run finFold batchedReduceStep batchedReduceSteps
 
 end Papers.arxiv_2103_06264

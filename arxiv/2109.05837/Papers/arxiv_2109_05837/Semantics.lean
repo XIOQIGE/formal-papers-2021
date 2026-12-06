@@ -382,16 +382,22 @@ noncomputable def ctxSplitIso (I : EnumInterpretation S C) :
 
 theorem ctxSplitIso_nil (I : EnumInterpretation S C) :
     ctxSplitIso I (CtxSplit.nil (S := S) (Var := Var)) = (λ_ (𝟙_ C)).symm := by
-  ext
-  simp [ctxSplitIso]
+  have hhom :
+      (ctxSplitIso I (CtxSplit.nil (S := S) (Var := Var))).hom = (λ_ (𝟙_ C)).symm.hom := by
+    simp [ctxSplitIso]
+  exact CategoryTheory.Iso.ext hhom
 
 theorem ctxSplitIso_left (I : EnumInterpretation S C) (p : Var × ValType S)
     {Δ Δ₁ Δ₂ : Ctx S Var} (hnot : ∀ q ∈ Δ, q.1 ≠ p.1) (hsp : CtxSplit Δ Δ₁ Δ₂) :
     ctxSplitIso I (CtxSplit.left p hnot hsp) =
       (Iso.refl (denoteType I p.2) ⊗ᵢ ctxSplitIso I hsp) ≪≫
       (α_ (denoteType I p.2) (denoteCtx I Δ₁) (denoteCtx I Δ₂)).symm := by
-  ext
-  simp [ctxSplitIso, eqToIso]
+  have hhom :
+      (ctxSplitIso I (CtxSplit.left p hnot hsp)).hom =
+        ((Iso.refl (denoteType I p.2) ⊗ᵢ ctxSplitIso I hsp) ≪≫
+          (α_ (denoteType I p.2) (denoteCtx I Δ₁) (denoteCtx I Δ₂)).symm).hom := by
+    simp [ctxSplitIso, eqToIso]
+  exact CategoryTheory.Iso.ext hhom
 
 theorem ctxSplitIso_right (I : EnumInterpretation S C) (p : Var × ValType S)
     {Δ Δ₁ Δ₂ : Ctx S Var} (hnot : ∀ q ∈ Δ, q.1 ≠ p.1) (hsp : CtxSplit Δ Δ₁ Δ₂) :
@@ -468,6 +474,7 @@ theorem denoteVal_eq_of_eq (I : EnumInterpretation S C) {Δ : Ctx S Var}
     (h₁ : ValTyping Δ v₁ a) (h₂ : ValTyping Δ v₂ a) :
     denoteVal I h₁ = denoteVal I h₂ := by
   subst heq
+  show denoteVal I h₁ = denoteVal I h₂
   rfl
 
 @[simp] theorem denoteVal_const (I : EnumInterpretation S C) (α : S.EnumTy) (c : S.Const α) :
@@ -1022,8 +1029,7 @@ noncomputable def denoteClause (I : EnumInterpretation S C) {Δ : Ctx S Var}
 theorem denoteClause_eq (I : EnumInterpretation S C) {Δ : Ctx S Var}
     {v v' : Val S Var} {a b : ValType S}
     (hv : ValTyping Δ v a) (hv' : ValTyping Δ v' b) :
-    denoteClause I hv hv' = pinv (denoteVal I hv) ≫ denoteVal I hv' := by
-  rfl
+    denoteClause I hv hv' = pinv (denoteVal I hv) ≫ denoteVal I hv' := by rfl
 
 /-- Clause denotation is independent of the context ordering `Δ` (`Δ₁` vs `Δ₂`). -/
 theorem denoteClause_eq_any_ctx (I : EnumInterpretation S C)
@@ -1069,7 +1075,7 @@ theorem mem_isoClauseSet_iff (I : EnumInterpretation S C) {ω : Iso S Var} {a b 
     f ∈ isoClauseSet I hω ↔
       ∃ (c : Val S Var × Val S Var) (_hc : c ∈ ω.clauses)
         (Δ : Ctx S Var) (hv : ValTyping Δ c.1 a) (hv' : ValTyping Δ c.2 b),
-        f = denoteClause I hv hv' := Iff.rfl
+        f = denoteClause I hv hv' := by rfl
 
 /-- Clause denotations of a well-typed iso form an inverse-compatible set. -/
 theorem isoClauseSet_invCompat (I : EnumInterpretation S C) {ω : Iso S Var} {a b : ValType S}
@@ -1097,8 +1103,7 @@ noncomputable def denoteIso (I : EnumInterpretation S C) {ω : Iso S Var} {a b :
 
 theorem denoteIso_eq_sJoin (I : EnumInterpretation S C) {ω : Iso S Var} {a b : ValType S}
     (hω : IsoTyping ω a b) :
-    denoteIso I hω = sJoin (isoClauseSet I hω) (isoClauseSet_invCompat I hω) := by
-  rfl
+    denoteIso I hω = sJoin (isoClauseSet I hω) (isoClauseSet_invCompat I hω) := by rfl
 
 /-- For a two-clause iso `{ | v₁ ↔ v₁' | v₂ ↔ v₂' }`, `denoteIso` is the binary join of its
 two clause denotations (matching `ex:pattern`). -/
@@ -1166,15 +1171,13 @@ noncomputable def denoteTerm (I : EnumInterpretation S C) :
 
 @[simp] theorem denoteTerm_val (I : EnumInterpretation S C) {v : Val S Var} {a : ValType S}
     (hv : ValTyping [] v a) :
-    denoteTerm I (TermTyping.val hv) = denoteVal I hv := by
-  rfl
+    denoteTerm I (TermTyping.val hv) = denoteVal I hv := by rfl
 
 theorem denoteTerm_app_choose (I : EnumInterpretation S C) {ω : Iso S Var} {t : Term S Var}
     {b : ValType S} (h : TermTyping (.app ω t) b) :
     denoteTerm I h =
       denoteTerm I (termTyping_app_inv h).choose_spec.1 ≫
-      denoteIso I (termTyping_app_inv h).choose_spec.2 := by
-  rfl
+      denoteIso I (termTyping_app_inv h).choose_spec.2 := by rfl
 
 end Semantics
 

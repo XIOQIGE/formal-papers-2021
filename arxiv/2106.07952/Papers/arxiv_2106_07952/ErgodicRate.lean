@@ -66,6 +66,8 @@ open scoped ComplexOrder ENNReal Matrix Topology
 
 namespace Papers.arxiv_2106_07952
 
+open scoped Papers.arxiv_2106_07952
+
 section AppendixAMoments
 
 /-- Product law of independent effective channel conjugate vectors
@@ -79,7 +81,7 @@ theorem effChannelLaw_def {M K : ℕ} (Φ : Fin K → Matrix (Fin M) (Fin M) ℂ
       Measure.pi fun k ↦ properComplexGaussianMeasure (0 : Fin M → ℂ) (Φ k) := by
   rfl
 
-instance isProbabilityMeasure_effChannelLaw {M K : ℕ}
+scoped instance isProbabilityMeasure_effChannelLaw {M K : ℕ}
     (Φ : Fin K → Matrix (Fin M) (Fin M) ℂ) : IsProbabilityMeasure (effChannelLaw Φ) := by
   rw [effChannelLaw_def]; infer_instance
 
@@ -93,7 +95,7 @@ theorem pilotNoiseLaw_def (M τ : ℕ) (σBS : ℝ) :
       (((σBS ^ 2 : ℝ) : ℂ) • (1 : Matrix (Fin M × Fin τ) (Fin M × Fin τ) ℂ)) := by
   rfl
 
-instance isProbabilityMeasure_pilotNoiseLaw (M τ : ℕ) (σBS : ℝ) :
+scoped instance isProbabilityMeasure_pilotNoiseLaw (M τ : ℕ) (σBS : ℝ) :
     IsProbabilityMeasure (pilotNoiseLaw M τ σBS) := by
   rw [pilotNoiseLaw_def]; infer_instance
 
@@ -109,7 +111,7 @@ theorem jointChannelNoiseMeasure_def {M K : ℕ}
     jointChannelNoiseMeasure Φ τ σBS = (effChannelLaw Φ).prod (pilotNoiseLaw M τ σBS) := by
   rfl
 
-instance isProbabilityMeasure_jointChannelNoiseMeasure {M K : ℕ}
+scoped instance isProbabilityMeasure_jointChannelNoiseMeasure {M K : ℕ}
     (Φ : Fin K → Matrix (Fin M) (Fin M) ℂ) (τ : ℕ) (σBS : ℝ) :
     IsProbabilityMeasure (jointChannelNoiseMeasure Φ τ σBS) := by
   rw [jointChannelNoiseMeasure_def]; infer_instance

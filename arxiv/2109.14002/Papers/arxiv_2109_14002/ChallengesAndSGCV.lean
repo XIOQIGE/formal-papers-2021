@@ -67,15 +67,15 @@ Newman, Chung, Chung, and Ruthotto (`arXiv:2109.14002`):
 ## Source correspondence
 
 Corresponds to `slimTrain_arXiv.tex`:
-- Section 2.3 (`\label{sub:challengesVarPro}`, lines 250–254): `uniformSampleMeasure` through
+- Section 2.3 (lines 250–254): `uniformSampleMeasure` through
   `exists_inexact_weights_gradient_bias_fin_two`.
-- Section 3.1 (`\label{sub:slimTik}`, lines 290–337; linear `r = 0` dual equivalence
+- Section 3.1 (lines 290–337; linear `r = 0` dual equivalence
   in `NumericalAnalysis.slimTikStepAt_zero_eq_dual`): `sTikTrajectory_batchKronecker_last_unvec`
   through `exists_isMinOn_repairedKroneckerSGCVObj_Icc`.
 
 ## Formalization Notes
 
-- **Section 3.1, `\label{eq:sGCV}` (`arXiv:2109.14002`, lines 308–314)**: For `nTarget` targets,
+- **Section 3.1, Eq. (3.4) (`arXiv:2109.14002v2`, lines 308–314)**: For `nTarget` targets,
   `A_k = Z_kᵀ ⊗ I_{nTarget}` has `|T_k| * nTarget` rows and influence trace
   `tr(A_k T_k(Λ) A_kᵀ) = nTarget * tr(Z_kᵀ T_k^{(0)}(Λ) Z_k)`. Pairing unscaled `|T_k|` with
   `tr(A_k T_k(Λ) A_kᵀ)` agrees when `nTarget = 1`

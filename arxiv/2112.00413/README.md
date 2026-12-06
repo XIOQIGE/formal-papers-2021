@@ -42,7 +42,6 @@ Anchored to `manuscript.tex` (`arXiv:2112.00413v1`, 2021-12-01).
 
 ## Module Overview
 
-- Root umbrella: [`Papers/arxiv_2112_00413.lean`](Papers/arxiv_2112_00413/)
 - [`Defs.lean`](Papers/arxiv_2112_00413/Defs.lean): Euclidean splitting/flattening equivalences, weighted Euclidean norm, `plateaus`, `SingularNLP`, two-phase subproblem predicates, `BolzaControlProblem`, and `DiscreteControlProblem`.
 - [`Motivation.lean`](Papers/arxiv_2112_00413/Motivation.lean): Section 1 continuous Bolza motivation problem `(P_Motiv)`, annular plateaus, same-plateau Lagrange ordering, and Figure 1(b) witnesses.
 - [`GenericReformulation.lean`](Papers/arxiv_2112_00413/GenericReformulation.lean): Section 2 generic singular optimization reformulation (`ε`-feasibility, Propositions 2.4 and 2.9, Examples 2.5–2.8, and Section 2.3 two-phase subproblem resolution and Example 2.10).
@@ -51,4 +50,3 @@ Anchored to `manuscript.tex` (`arXiv:2112.00413v1`, 2021-12-01).
 - [`SmoothingAndRK4.lean`](Papers/arxiv_2112_00413/SmoothingAndRK4.lean): Section 3.2 uncontrolled trajectory initialization, reduced DFBBO equivalence, $C^\infty$ truncated floor smoothing (including sharpness counterexamples), and Section 4 RK4 + left-rectangle discretization.
 - [`BenchmarkOscillator.lean`](Papers/arxiv_2112_00413/BenchmarkOscillator.lean): AC-to-ODE and path-constraint bridges together with Section 4.1 truncated harmonic oscillator (`harmonicOscillatorBolza`, `harmonicOscillatorDiscrete`).
 - [`BenchmarkZermeloLV.lean`](Papers/arxiv_2112_00413/BenchmarkZermeloLV.lean): Sections 4.2–4.4 Zermelo river-crossing problems (`zermelo1Bolza`, `zermelo2Bolza`) and Lotka–Volterra stabilization (`lotkaVolterraBolza`, periodicity, RK4 equilibrium invariance, and subproblem gluing).
-- `## Formalization Notes`: Formalization notes and Lean counterexamples for compiled-source statement discrepancies.

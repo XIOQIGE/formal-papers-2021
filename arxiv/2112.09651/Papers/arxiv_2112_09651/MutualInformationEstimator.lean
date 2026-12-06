@@ -58,11 +58,10 @@ carrier rather than a local reimplementation.
 
 * `bare_jrnl.tex` (`arXiv:2112.09651v1`):
   - Section III-B, Theorem 1 (Eq. 9 at lines 649–651, block lines 648–653), Eq. (10)
-    (`\label{Eq.11}`, lines 660–663), Eq. (11) (lines 667–669), Definition 1 (`\label{def1}`,
-    Eq. 12 at lines 674–676, block lines 671–679), Algorithm 1 (`\label{alg1}`, lines 689–711;
-    sampling and evaluation lines 699–705), Algorithm 2 (`\label{alg2}`, lines 738–778; evaluation
-    lines 755–757), and Appendix (Eqs. 15–17, lines 999–1028: Eq. 15 at lines 1003–1012, Eq. 16 at
-    lines 1014–1022, Eq. 17 at lines 1024–1026).
+    (lines 660–663), Eq. (11) (lines 667–669), Definition 1 (Eq. 12 at lines 674–676, block lines
+    671–679), Algorithm 1 (lines 689–711; sampling and evaluation lines 699–705), Algorithm 2
+    (lines 738–778; evaluation lines 755–757), and Appendix (Eqs. 15–17, lines 999–1028: Eq. 15 at
+    lines 1003–1012, Eq. 16 at lines 1014–1022, Eq. 17 at lines 1024–1026).
 
 ## Formalization Notes
 
@@ -71,7 +70,7 @@ For full context on base conventions and batch indexing in
 `Papers/arxiv_2112_09651/README.md`:
 
 1. **Formalization Note Item 1 (Mixed logarithm/exponential bases)**: Theorem 1 / Eq. (9)
-   (`bare_jrnl.tex:649–651`), Eq. (10) (`\label{Eq.11}`, `bare_jrnl.tex:660–663`), Eq. (11)
+   (`bare_jrnl.tex:649–651`), Eq. (10) (`bare_jrnl.tex:660–663`), Eq. (11)
    (`bare_jrnl.tex:667–669`), Definition 1 / Eq. (12) (`bare_jrnl.tex:674–676`), and Appendix
    Eqs. (15)–(17) (`bare_jrnl.tex:1003–1026`) pair base-$2$ logarithm $\log_2$ with base-$e$
    exponential $e^T$ without scaling $T$, writing $T(x) = \log_2 e^{T(x)}$ at line 1007.
@@ -354,7 +353,7 @@ theorem dv_rpow_two_logb_le_toReal_klDivBits {P Q : Measure Ω} [IsProbabilityMe
 
 /-! ### Eqs. (10)–(11): Function-Family and Neural-Network Lower Bounds -/
 
-/-- **Eq. (10) (`\label{Eq.11}`, nats)**: restricting the Donsker–Varadhan supremum to any family
+/-- **Eq. (10) (nats)**: restricting the Donsker–Varadhan supremum to any family
 $\mathcal{F} \subseteq \mathbb{R}^\Omega$ of integrable test functions yields a lower bound on
 $D_{\mathrm{KL}}(P \parallel Q)$. -/
 theorem iSup_family_dv_le_klDiv {P Q : Measure Ω} [IsProbabilityMeasure P]
@@ -363,7 +362,7 @@ theorem iSup_family_dv_le_klDiv {P Q : Measure Ω} [IsProbabilityMeasure P]
     (⨆ T ∈ 𝓕, ENNReal.ofReal (∫ x, T x ∂P - Real.log (∫ x, Real.exp (T x) ∂Q))) ≤ klDiv P Q :=
   iSup₂_le fun T hT ↦ ofReal_integral_sub_log_integral_exp_le_klDiv (hP T hT) (hQ T hT)
 
-/-- **Eq. (10) (`\label{Eq.11}`, base-2 bits via $2^T$)**: restricting the base-2 Donsker–Varadhan
+/-- **Eq. (10) (base-2 bits via $2^T$)**: restricting the base-2 Donsker–Varadhan
 supremum to any integrable family $\mathcal{F}$ yields a lower bound on `klDivBits P Q`. -/
 theorem iSup_family_dv_rpow_two_le_klDivBits {P Q : Measure Ω} [IsProbabilityMeasure P]
     [IsProbabilityMeasure Q] {𝓕 : Set (Ω → ℝ)}
@@ -517,7 +516,7 @@ lemma mineEstimator_def {n : ℕ} (jointSamples : Fin n → S × Y)
     mineEstimator jointSamples marginalYSamples T =
       ⨆ θ : Θ, ENNReal.ofReal (mineObjective jointSamples marginalYSamples (T θ)) := by rfl
 
-/-- **Definition 1 (`\label{def1}`, base-2 bits)**: the consistent base-2 Mutual Information Neural
+/-- **Definition 1 (base-2 bits)**: the consistent base-2 Mutual Information Neural
 Estimator $\widehat{I}^{(2)}(S; Y)_n$ ($n \ge 1$) over a parameterized family
 $T : \Theta \to S \times Y \to \mathbb{R}$ (`bare_jrnl.tex:675`). -/
 def mineEstimatorBits {n : ℕ} (jointSamples : Fin n → S × Y)
@@ -554,7 +553,7 @@ private lemma measurable_rpow_two {α : Type*} [MeasurableSpace α] {f : α → 
 /-- For any measurable test function $T : S \times Y \to \mathbb{R}$, `mineObjectiveBits` equals
 the base-2 Donsker–Varadhan functional with $2^T$ evaluated on the canonical empirical joint
 measure `empiricalMeasureOfFintype jointSamples` and the product of empirical marginals
-$\hat{P}_S^{(n)} \otimes \hat{P}_Y^{(n)}$ (`\label{def1}`, `bare_jrnl.tex:675`). -/
+$\hat{P}_S^{(n)} \otimes \hat{P}_Y^{(n)}$ (Definition 1, `bare_jrnl.tex:675`). -/
 theorem mineObjectiveBits_eq_empirical_dv {n : ℕ} [NeZero n] (jointSamples : Fin n → S × Y)
     (marginalYSamples : Fin n → Y) {T : S × Y → ℝ} (hT : Measurable T) :
     mineObjectiveBits jointSamples marginalYSamples T =

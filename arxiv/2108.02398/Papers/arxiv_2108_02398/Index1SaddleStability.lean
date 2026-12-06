@@ -75,18 +75,17 @@ def hessianV (p : DptParameters) (z : PhasePoint) : Matrix (Fin 3) (Fin 3) ℝ :
 
 theorem hessianV_def (p : DptParameters) (z : PhasePoint) :
     hessianV p z = Matrix.of fun i j ↦ -jacobian3D p z (Fin.natAdd 3 i) (Fin.castAdd 3 j) := by
-  unfold hessianV; rfl
+  cases p; cases z; unfold hessianV; rfl
 
 @[simp]
 theorem hessianV_apply (p : DptParameters) (z : PhasePoint) (i j : Fin 3) :
     hessianV p z i j = -jacobian3D p z (Fin.natAdd 3 i) (Fin.castAdd 3 j) := by
-  unfold hessianV; rfl
+  cases p; cases z; unfold hessianV; rfl
 
 /-- The potential Hessian `hessianV p z` is symmetric (`IsHermitian` over `ℝ`). -/
 theorem hessianV_isHermitian (p : DptParameters) (z : PhasePoint) :
     (hessianV p z).IsHermitian := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [hessianV_apply, jacobian3D_apply]
+  cases p; cases z; ext i j; fin_cases i <;> fin_cases j <;> simp
 
 private theorem hessianV_00 (p : DptParameters) (z : PhasePoint) :
     hessianV p z 0 0 =
@@ -412,16 +411,20 @@ def eqConfig (z : PhasePoint) : EuclideanSpace ℝ (Fin 3) :=
   (WithLp.equiv 2 (Fin 3 → ℝ)).symm ![z.Xs, z.Xa, z.Y]
 
 theorem eqConfig_def (z : PhasePoint) :
-    eqConfig z = (WithLp.equiv 2 (Fin 3 → ℝ)).symm ![z.Xs, z.Xa, z.Y] := by unfold eqConfig; rfl
+    eqConfig z = (WithLp.equiv 2 (Fin 3 → ℝ)).symm ![z.Xs, z.Xa, z.Y] := by
+  cases z; unfold eqConfig; rfl
 
 @[simp]
-theorem eqConfig_apply_zero (z : PhasePoint) : eqConfig z 0 = z.Xs := by unfold eqConfig; rfl
+theorem eqConfig_apply_zero (z : PhasePoint) : eqConfig z 0 = z.Xs := by
+  cases z; unfold eqConfig; rfl
 
 @[simp]
-theorem eqConfig_apply_one (z : PhasePoint) : eqConfig z 1 = z.Xa := by unfold eqConfig; rfl
+theorem eqConfig_apply_one (z : PhasePoint) : eqConfig z 1 = z.Xa := by
+  cases z; unfold eqConfig; rfl
 
 @[simp]
-theorem eqConfig_apply_two (z : PhasePoint) : eqConfig z 2 = z.Y := by unfold eqConfig; rfl
+theorem eqConfig_apply_two (z : PhasePoint) : eqConfig z 2 = z.Y := by
+  cases z; unfold eqConfig; rfl
 
 private abbrev eProj (i : Fin 3) : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ := EuclideanSpace.proj i
 
@@ -568,8 +571,16 @@ theorem morseIndex_potential3DEuclid_eq_sigNeg_hessianV (p : DptParameters) (hω
     (z : PhasePoint) :
     TauCeti.morseIndex (potential3DEuclid p) (eqConfig z) =
       sigNeg (hessianV p z).toQuadraticForm' := by
-  rw [TauCeti.morseIndex_def]
-  exact (hessianQuadraticForm_potential3DEuclid_equivalent p hω z).sigNeg_eq
+  have heq :
+      QuadraticMap.Equivalent (TauCeti.hessianQuadraticForm (potential3DEuclid p) (eqConfig z))
+        (hessianV p z).toQuadraticForm' :=
+    hessianQuadraticForm_potential3DEuclid_equivalent p hω z
+  have hmorse :
+      TauCeti.morseIndex (potential3DEuclid p) (eqConfig z) =
+        sigNeg (TauCeti.hessianQuadraticForm (potential3DEuclid p) (eqConfig z)) := by
+    rw [TauCeti.morseIndex_def]
+  rw [hmorse]
+  exact heq.sigNeg_eq
 
 private theorem sigNeg_toQuadraticForm'_eq_ncard {A : Matrix (Fin 3) (Fin 3) ℝ}
     (hA : A.IsHermitian) :

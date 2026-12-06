@@ -35,7 +35,7 @@ the canonical `Hypergraph.toMultiHypergraph` embedding under standard Lean axiom
 - **Isomorphism transport (`Hypergraph.Iso`)**:
   `Iso.charpoly_eq`, `Iso.adjEigenvalues_eq`, `Iso.energy_eq`, `Iso.adjDet_eq`,
   `Iso.maxEigenvalue_eq`, `Iso.adjSpectralRadius_eq`, `Iso.zagrebIndex_eq`, `Iso.avgDegree_eq`,
-  `Iso.coRank_eq`, `Iso.maxRank_eq`.
+  `Iso.coRank_eq`, `Iso.maxRank_eq`, `Iso.degree_eq`.
 - **`MultiHypergraph` spectral invariants & `toMultiHypergraph`**:
   `MultiHypergraph.setDegree`, `MultiHypergraph.adjMatrix`, `MultiHypergraph.charpoly`,
   `MultiHypergraph.adjEigenvalues`, `MultiHypergraph.energy`, `Hypergraph.toMultiHypergraph`,
@@ -44,16 +44,16 @@ the canonical `Hypergraph.toMultiHypergraph` embedding under standard Lean axiom
 ## Source correspondence
 
 Corresponds to `Energia_hipergrafos.tex`:
-- `\label{sec:pre}` (lines 117–133): multi-hypergraphs, singular-value and eigenvalue-sum
+- Section 2 (lines 117–133): multi-hypergraphs, singular-value and eigenvalue-sum
   definitions of adjacency energy `E(H)`.
-- `\label{lem}` (lines 374–378): `E(H) = 2 ∑_{λ_i > 0} λ_i`.
+- Lemma 7 (lines 374–378): `E(H) = 2 ∑_{λ_i > 0} λ_i`.
 
 ## Formalization Notes
 
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_07042
 
@@ -68,6 +68,7 @@ section EnergyAndIso
 variable {V W : Type*}
 
 /-- The *(adjacency) energy* `E(H) = ∑_{i=1}^n |λ_i(H)|` of a hypergraph `H`. -/
+@[expose]
 noncomputable def energy (H : Hypergraph V) : ℝ := ∑ i : Fin H.order, |(adjEigenvalues H) i|
 lemma energy_def (H : Hypergraph V) : (energy H) = ∑ i : Fin H.order, |(adjEigenvalues H) i| := rfl
 
@@ -327,7 +328,7 @@ variable {V E : Type*}
 
 /-- The *degree of a vertex subset* `s : Set V` in a multi-hypergraph `M`: the number of active
 edge indices `e ∈ M.edges` whose incident vertex set contains `s`. -/
-noncomputable def setDegree (M : MultiHypergraph V E) (s : Set V) : ℕ :=
+@[expose] noncomputable def setDegree (M : MultiHypergraph V E) (s : Set V) : ℕ :=
   #(@Finset.filter E (fun e ↦ s ⊆ (M.inc e : Set V)) (Classical.decPred _) M.edges)
 
 lemma setDegree_def (M : MultiHypergraph V E) (s : Set V) :
@@ -346,7 +347,7 @@ theorem setDegree_pair_comm (M : MultiHypergraph V E) (u v : V) :
 
 /-- The real *adjacency matrix* `A(M) : Matrix M.verts M.verts ℝ` of a multi-hypergraph `M`, with
 `0` on the diagonal and `M.setDegree {i, j}` off the diagonal. -/
-noncomputable def adjMatrix (M : MultiHypergraph V E) : Matrix M.verts M.verts ℝ :=
+@[expose] noncomputable def adjMatrix (M : MultiHypergraph V E) : Matrix M.verts M.verts ℝ :=
   Matrix.of fun i j ↦
     by classical exact if (i : V) = (j : V) then 0 else ((setDegree M) {(i : V), (j : V)} : ℝ)
 lemma adjMatrix_def (M : MultiHypergraph V E) :
@@ -381,7 +382,7 @@ theorem isHermitian_adjMatrix (M : MultiHypergraph V E) : (adjMatrix M).IsHermit
   simp [Matrix.trace]
 
 /-- Monic real characteristic polynomial `det(λ I - A(M)) ∈ ℝ[X]` of a multi-hypergraph `M`. -/
-noncomputable def charpoly (M : MultiHypergraph V E) : ℝ[X] :=
+@[expose] noncomputable def charpoly (M : MultiHypergraph V E) : ℝ[X] :=
   by classical exact (adjMatrix M).charpoly
 lemma charpoly_def (M : MultiHypergraph V E) :
     (charpoly M) = by classical exact (adjMatrix M).charpoly := rfl
@@ -391,7 +392,7 @@ theorem charpoly_eq_adjMatrix_charpoly (M : MultiHypergraph V E) [DecidableEq M.
     (charpoly M) = (adjMatrix M).charpoly := by rw [charpoly_def]; congr
 
 /-- Ordered real adjacency eigenvalues `λ_1(M) ≥ ⋯ ≥ λ_n(M)` of `M`, indexed by `Fin #M.verts`. -/
-noncomputable def adjEigenvalues (M : MultiHypergraph V E) : Fin #M.verts → ℝ :=
+@[expose] noncomputable def adjEigenvalues (M : MultiHypergraph V E) : Fin #M.verts → ℝ :=
   by classical exact (isHermitian_adjMatrix M).eigenvalues₀ ∘ finCongr (Fintype.card_coe
     M.verts).symm
 lemma adjEigenvalues_def (M : MultiHypergraph V E) :
@@ -435,6 +436,7 @@ theorem adjEigenvalues_antitone (M : MultiHypergraph V E) : Antitone (adjEigenva
   simpa [(trace_adjMatrix M)] using (isHermitian_adjMatrix M).trace_eq_sum_eigenvalues.symm
 
 /-- The *(adjacency) energy* `E(M) = ∑_{i=1}^n |λ_i(M)|` of a multi-hypergraph `M`. -/
+@[expose]
 noncomputable def energy (M : MultiHypergraph V E) : ℝ := ∑ i : Fin #M.verts, |(adjEigenvalues M) i|
 lemma energy_def (M : MultiHypergraph V E) : (energy M) = ∑ i : Fin #M.verts, |(adjEigenvalues
   M) i| :=
@@ -486,7 +488,7 @@ variable {V : Type*}
 
 /-- Canonical embedding of a finite hypergraph `H` (`hV : V(H).Finite`) as an edge-indexed
 multi-hypergraph `MultiHypergraph V (Set V)` indexed by `E(H)`. -/
-noncomputable def toMultiHypergraph (H : Hypergraph V) (hV : V(H).Finite) :
+@[expose] noncomputable def toMultiHypergraph (H : Hypergraph V) (hV : V(H).Finite) :
     MultiHypergraph V (Set V) where
   verts := hV.toFinset
   edges := (H.finite_edgeSet_of_finite_vertexSet hV).toFinset

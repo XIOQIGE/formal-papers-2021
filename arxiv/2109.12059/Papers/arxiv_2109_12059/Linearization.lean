@@ -18,7 +18,9 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -38,8 +40,9 @@ explicit counterexamples to three printed typographical errors in the source pap
 - `gmeeResidual_zero_a1`, `gmeeResidual_zero_k`, `gmeeResidual_zero_a1_zero_k`:
   collapses of `GMEE0` into MEE, DHO, and HO.
 - `hasDerivAt_nonlocalTransform`, `deriv_nonlocalTransform`, `deriv_nonlocalTransform_div`,
-  `deriv_nonlocalTransform_linear_div`: differentiation and logarithmic-derivative formulas (`NLT`
-  and `NL1`).
+  `deriv_nonlocalTransform_linear_div`, `nonlocalTransform_iff_logDeriv_eq`,
+  `nonlocalTransform_linear_iff_logDeriv_eq`: differentiation and logarithmic-derivative
+  formulas and equivalences (`NLT` and `NL1`).
 - `dhoResidual_nonlocalTransform`, `dhoResidual_nonlocalTransform_eq_zero_iff`:
   master second-order nonlocal linearization identity and equivalence.
 - `hoResidual_nonlocalTransform_eq_zero_iff`,
@@ -108,6 +111,7 @@ theorem gmeeResidual_zero_a1_zero_k (ω₀ : ℝ) (q : ℝ → ℝ) (t : ℝ) :
 theorem hasDerivAt_nonlocalTransform {q F : ℝ → ℝ} {q' F' t : ℝ}
     (hq : HasDerivAt q q' t) (hF : HasDerivAt F F' t) :
     HasDerivAt (nonlocalTransform q F) ((q' + q t * F') * Real.exp (F t)) t := by
+  rw [nonlocalTransform_def]
   refine (hq.fun_mul ((Real.hasDerivAt_exp (F t)).comp t hF)).congr_deriv ?_
   dsimp [Function.comp_def]; ring
 
@@ -117,7 +121,7 @@ theorem deriv_nonlocalTransform {q F : ℝ → ℝ} {t : ℝ}
     deriv (nonlocalTransform q F) t = (deriv q t + q t * deriv F t) * Real.exp (F t) :=
   (hasDerivAt_nonlocalTransform hq.hasDerivAt hF.hasDerivAt).deriv
 
-/-- Logarithmic-derivative equivalence (`NLT`, eq. 2):
+/-- Logarithmic-derivative forward rule (`NLT`, eq. 2):
 `U'(t) / U(t) = q'(t) / q(t) + F'(t)` whenever `q(t) ≠ 0`. -/
 theorem deriv_nonlocalTransform_div {q F : ℝ → ℝ} {t : ℝ}
     (hq : DifferentiableAt ℝ q t) (hF : DifferentiableAt ℝ F t) (hqt : q t ≠ 0) :
@@ -137,22 +141,97 @@ theorem deriv_nonlocalTransform_linear_div {α s ζ : ℝ} {q F : ℝ → ℝ} {
   rw [deriv_nonlocalTransform_div hq hF.differentiableAt hqt, hF.deriv]
   ring
 
+/-- Bidirectional nonlocal transformation equivalence (`NLT`, eq. 2) on a connected open set `S`:
+if `F'(τ) = f (q τ)` on `S` and `U, q` are differentiable and nonzero on `S` with `U t₀ / q t₀ > 0`
+at some `t₀ ∈ S`, then `U(τ) = q(τ) exp(F(τ) + c)` on `S` for some constant `c` if and only if
+`U'(τ) / U(τ) = q'(τ) / q(τ) + f(q(τ))` on `S`. -/
+theorem nonlocalTransform_iff_logDeriv_eq {S : Set ℝ} {t₀ : ℝ} {f U q F : ℝ → ℝ}
+    (hS_open : IsOpen S) (hS_conn : IsPreconnected S) (ht₀ : t₀ ∈ S)
+    (hU_diff : ∀ τ ∈ S, DifferentiableAt ℝ U τ) (hU_ne : ∀ τ ∈ S, U τ ≠ 0)
+    (hq_diff : ∀ τ ∈ S, DifferentiableAt ℝ q τ) (hq_ne : ∀ τ ∈ S, q τ ≠ 0)
+    (hF : ∀ τ ∈ S, HasDerivAt F (f (q τ)) τ) (hsign : 0 < U t₀ / q t₀) :
+    (∃ c : ℝ, ∀ τ ∈ S, U τ = nonlocalTransform q (fun r ↦ F r + c) τ) ↔
+      ∀ τ ∈ S, deriv U τ / U τ = deriv q τ / q τ + f (q τ) := by
+  constructor
+  · rintro ⟨c, hU_eq⟩ τ hτ
+    have hev : U =ᶠ[𝓝 τ] nonlocalTransform q (fun r ↦ F r + c) :=
+      Filter.eventuallyEq_of_mem (hS_open.mem_nhds hτ) hU_eq
+    have hFc : HasDerivAt (fun r ↦ F r + c) (f (q τ)) τ := (hF τ hτ).add_const c
+    rw [hev.deriv_eq, hU_eq τ hτ,
+      deriv_nonlocalTransform_div (hq_diff τ hτ) hFc.differentiableAt (hq_ne τ hτ), hFc.deriv]
+  · intro hlog
+    let c : ℝ := Real.log (U t₀ / (q t₀ * Real.exp (F t₀)))
+    have hpos : 0 < U t₀ / (q t₀ * Real.exp (F t₀)) := by
+      have heq : U t₀ / (q t₀ * Real.exp (F t₀)) = (U t₀ / q t₀) / Real.exp (F t₀) := by ring
+      rw [heq]
+      exact div_pos hsign (Real.exp_pos _)
+    let g : ℝ → ℝ := fun τ ↦ U τ / nonlocalTransform q (fun r ↦ F r + c) τ
+    have hg_deriv : ∀ τ ∈ S, HasDerivAt g 0 τ := fun τ hτ ↦ by
+      have hFc : HasDerivAt (fun r ↦ F r + c) (f (q τ)) τ := (hF τ hτ).add_const c
+      have hnl : HasDerivAt (nonlocalTransform q (fun r ↦ F r + c))
+          ((deriv q τ + q τ * f (q τ)) * Real.exp (F τ + c)) τ :=
+        hasDerivAt_nonlocalTransform (hq_diff τ hτ).hasDerivAt hFc
+      have hnl_ne : nonlocalTransform q (fun r ↦ F r + c) τ ≠ 0 := by
+        rw [nonlocalTransform_apply]
+        exact mul_ne_zero (hq_ne τ hτ) (Real.exp_ne_zero _)
+      have hU' : deriv U τ = U τ * (deriv q τ / q τ + f (q τ)) := by
+        rw [← hlog τ hτ]
+        field_simp [hU_ne τ hτ]
+      refine ((hU_diff τ hτ).hasDerivAt.div hnl hnl_ne).congr_deriv ?_
+      rw [nonlocalTransform_apply, hU']
+      have hqτ : q τ ≠ 0 := hq_ne τ hτ
+      have hexpτ : Real.exp (F τ + c) ≠ 0 := Real.exp_ne_zero _
+      field_simp [hqτ, hexpτ]
+      ring
+    have hg_diff : DifferentiableOn ℝ g S := fun τ hτ ↦
+      (hg_deriv τ hτ).differentiableAt.differentiableWithinAt
+    have hg_zero : S.EqOn (deriv g) 0 := fun τ hτ ↦ (hg_deriv τ hτ).deriv
+    have hnl_t₀ : nonlocalTransform q (fun r ↦ F r + c) t₀ = U t₀ := by
+      rw [nonlocalTransform_apply, Real.exp_add, Real.exp_log hpos]
+      have hqt₀ : q t₀ ≠ 0 := hq_ne t₀ ht₀
+      have hexpt₀ : Real.exp (F t₀) ≠ 0 := Real.exp_ne_zero _
+      field_simp [hqt₀, hexpt₀]
+    refine ⟨c, fun τ hτ ↦ ?_⟩
+    have hconst : g τ = g t₀ := hS_open.is_const_of_deriv_eq_zero hS_conn hg_diff hg_zero hτ ht₀
+    have hg_t₀ : g t₀ = 1 := by
+      simp only [g, hnl_t₀, div_self (hU_ne t₀ ht₀)]
+    have hnl_ne : nonlocalTransform q (fun r ↦ F r + c) τ ≠ 0 := by
+      rw [nonlocalTransform_apply]
+      exact mul_ne_zero (hq_ne τ hτ) (Real.exp_ne_zero _)
+    rw [hg_t₀] at hconst
+    exact (div_eq_one_iff_eq hnl_ne).mp hconst
+
+/-- Bidirectional linear nonlocal transformation equivalence (`NL1`, eq. 4) on a connected open
+set `S`: if `F'(τ) = α q(τ) + s ζ` on `S` and `U, q` are differentiable and nonzero on `S` with
+`U t₀ / q t₀ > 0` at some `t₀ ∈ S`, then `U(τ) = q(τ) exp(F(τ) + c)` on `S` for some constant `c`
+if and only if `U'(τ) / U(τ) = q'(τ) / q(τ) + α q(τ) + s ζ` on `S`. -/
+theorem nonlocalTransform_linear_iff_logDeriv_eq {S : Set ℝ} {t₀ α s ζ : ℝ} {U q F : ℝ → ℝ}
+    (hS_open : IsOpen S) (hS_conn : IsPreconnected S) (ht₀ : t₀ ∈ S)
+    (hU_diff : ∀ τ ∈ S, DifferentiableAt ℝ U τ) (hU_ne : ∀ τ ∈ S, U τ ≠ 0)
+    (hq_diff : ∀ τ ∈ S, DifferentiableAt ℝ q τ) (hq_ne : ∀ τ ∈ S, q τ ≠ 0)
+    (hF : ∀ τ ∈ S, HasDerivAt F (α * q τ + s * ζ) τ) (hsign : 0 < U t₀ / q t₀) :
+    (∃ c : ℝ, ∀ τ ∈ S, U τ = nonlocalTransform q (fun r ↦ F r + c) τ) ↔
+      ∀ τ ∈ S, deriv U τ / U τ = deriv q τ / q τ + α * q τ + s * ζ := by
+  simpa [add_assoc] using
+    nonlocalTransform_iff_logDeriv_eq (f := fun y ↦ α * y + s * ζ)
+      hS_open hS_conn ht₀ hU_diff hU_ne hq_diff hq_ne hF hsign
+
 /-! ### Master Nonlocal Linearization Identity and Specializations -/
 
 /-- Master second-order nonlocal linearization identity: if `q` is twice differentiable at `t`
-and `F'(τ) = α q(τ) + c` everywhere, then applying the linear damped harmonic oscillator operator
-`dhoResidual μ ω` to `U(t) = q(t) exp(F(t))` yields `exp(F(t))` times the generalized modified
-Emden residual. -/
+and `F'(τ) = α q(τ) + c` locally near `t`, then applying the linear damped harmonic oscillator
+operator `dhoResidual μ ω` to `U(t) = q(t) exp(F(t))` yields `exp(F(t))` times the generalized
+modified Emden residual. -/
 theorem dhoResidual_nonlocalTransform {μ ω₀ α c : ℝ} {q F : ℝ → ℝ} {t : ℝ}
     (hq₁ : ∀ᶠ τ in 𝓝 t, DifferentiableAt ℝ q τ) (hq₂ : DifferentiableAt ℝ (deriv q) t)
-    (hF : ∀ τ, HasDerivAt F (α * q τ + c) τ) :
+    (hF : ∀ᶠ τ in 𝓝 t, HasDerivAt F (α * q τ + c) τ) :
     dhoResidual μ ω₀ (nonlocalTransform q F) t =
       Real.exp (F t) * (deriv (deriv q) t + (3 * α * q t + 2 * c + μ) * deriv q t +
         (ω₀ ^ 2 + c ^ 2 + μ * c) * q t + (2 * c + μ) * α * q t ^ 2 + α ^ 2 * q t ^ 3) := by
   have hd1_ev : deriv (nonlocalTransform q F) =ᶠ[𝓝 t]
       fun τ ↦ (deriv q τ + q τ * (α * q τ + c)) * Real.exp (F τ) := by
-    filter_upwards [hq₁] with τ hqτ
-    rw [deriv_nonlocalTransform hqτ (hF τ).differentiableAt, (hF τ).deriv]
+    filter_upwards [hq₁, hF] with τ hqτ hFτ
+    rw [deriv_nonlocalTransform hqτ hFτ.differentiableAt, hFτ.deriv]
   have hq0 : HasDerivAt q (deriv q t) t := hq₁.self_of_nhds.hasDerivAt
   have hlin : HasDerivAt (fun τ ↦ α * q τ + c) (α * deriv q t) t :=
     (hq0.const_mul α).add_const c
@@ -160,7 +239,7 @@ theorem dhoResidual_nonlocalTransform {μ ω₀ α c : ℝ} {q F : ℝ → ℝ} 
       (deriv (deriv q) t + (deriv q t * (α * q t + c) + q t * (α * deriv q t))) t :=
     hq₂.hasDerivAt.fun_add (hq0.fun_mul hlin)
   have hexp : HasDerivAt (fun τ ↦ Real.exp (F τ)) (Real.exp (F t) * (α * q t + c)) t :=
-    (Real.hasDerivAt_exp (F t)).comp t (hF t)
+    (Real.hasDerivAt_exp (F t)).comp t hF.self_of_nhds
   have hd2 : deriv (deriv (nonlocalTransform q F)) t =
       (deriv (deriv q) t + (deriv q t * (α * q t + c) + q t * (α * deriv q t))) *
         Real.exp (F t) +
@@ -178,7 +257,7 @@ linear damped harmonic oscillator `U'' + μ U' + ω^2 U = 0` at `t` if and only 
 corresponding generalized modified Emden equation at `t`. -/
 theorem dhoResidual_nonlocalTransform_eq_zero_iff {μ ω₀ α c : ℝ} {q F : ℝ → ℝ} {t : ℝ}
     (hq₁ : ∀ᶠ τ in 𝓝 t, DifferentiableAt ℝ q τ) (hq₂ : DifferentiableAt ℝ (deriv q) t)
-    (hF : ∀ τ, HasDerivAt F (α * q τ + c) τ) :
+    (hF : ∀ᶠ τ in 𝓝 t, HasDerivAt F (α * q τ + c) τ) :
     dhoResidual μ ω₀ (nonlocalTransform q F) t = 0 ↔
       deriv (deriv q) t + (3 * α * q t + 2 * c + μ) * deriv q t +
         (ω₀ ^ 2 + c ^ 2 + μ * c) * q t + (2 * c + μ) * α * q t ^ 2 + α ^ 2 * q t ^ 3 = 0 := by
@@ -186,11 +265,12 @@ theorem dhoResidual_nonlocalTransform_eq_zero_iff {μ ω₀ α c : ℝ} {q F : �
     or_iff_right (Real.exp_ne_zero (F t))]
 
 /-- Linearization equivalence into the simple harmonic oscillator (`GMEE1`, eq. 11):
-for `s ^ 2 = 1` and `F'(τ) = α q(τ) + s ζ`, `U'' + ω^2 U = 0` at `t` if and only if
+for `s ^ 2 = 1` and `F'(τ) = α q(τ) + s ζ` near `t`, `U'' + ω^2 U = 0` at `t` if and only if
 `gmeeHOResidual s α ω ζ q t = 0`. -/
 theorem hoResidual_nonlocalTransform_eq_zero_iff {s α ω₀ ζ : ℝ} {q F : ℝ → ℝ} {t : ℝ}
     (hs : s ^ 2 = 1) (hq₁ : ∀ᶠ τ in 𝓝 t, DifferentiableAt ℝ q τ)
-    (hq₂ : DifferentiableAt ℝ (deriv q) t) (hF : ∀ τ, HasDerivAt F (α * q τ + s * ζ) τ) :
+    (hq₂ : DifferentiableAt ℝ (deriv q) t)
+    (hF : ∀ᶠ τ in 𝓝 t, HasDerivAt F (α * q τ + s * ζ) τ) :
     hoResidual ω₀ (nonlocalTransform q F) t = 0 ↔ gmeeHOResidual s α ω₀ ζ q t = 0 := by
   have h : hoResidual ω₀ (nonlocalTransform q F) t =
       dhoResidual 0 ω₀ (nonlocalTransform q F) t := by
@@ -212,12 +292,12 @@ theorem hoResidual_nonlocalTransform_eq_zero_iff {s α ω₀ ζ : ℝ} {q F : �
           rw [hs, one_mul]
   rw [hpoly]
 
-/-- Linearization equivalence into the damped harmonic oscillator (`GMEE2`, eq. 20):
-for `F'(τ) = α q(τ) + ζ`, `U'' + 2 ζ U' + ω^2 U = 0` at `t` if and only if
+/-- Linearization equivalence into the damped harmonic oscillator (`GMEE2`, eq. 21):
+for `F'(τ) = α q(τ) + ζ` near `t`, `U'' + 2 ζ U' + ω^2 U = 0` at `t` if and only if
 `gmeeDHOResidual α ω ζ q t = 0`. -/
 theorem dhoPlusResidual_nonlocalTransform_gmeeDHO_eq_zero_iff {α ω₀ ζ : ℝ} {q F : ℝ → ℝ} {t : ℝ}
     (hq₁ : ∀ᶠ τ in 𝓝 t, DifferentiableAt ℝ q τ) (hq₂ : DifferentiableAt ℝ (deriv q) t)
-    (hF : ∀ τ, HasDerivAt F (α * q τ + ζ) τ) :
+    (hF : ∀ᶠ τ in 𝓝 t, HasDerivAt F (α * q τ + ζ) τ) :
     dhoPlusResidual ζ ω₀ (nonlocalTransform q F) t = 0 ↔ gmeeDHOResidual α ω₀ ζ q t = 0 := by
   have h : dhoPlusResidual ζ ω₀ (nonlocalTransform q F) t =
       dhoResidual (2 * ζ) ω₀ (nonlocalTransform q F) t := by
@@ -232,11 +312,11 @@ theorem dhoPlusResidual_nonlocalTransform_gmeeDHO_eq_zero_iff {α ω₀ ζ : ℝ
   rw [hpoly]
 
 /-- Linearization equivalence of the modified Emden equation into the damped harmonic oscillator
-(`MEE1`, eq. 26): for `F'(τ) = α q(τ) - ζ`, `U'' + 2 ζ U' + ω^2 U = 0` at `t` if and only if
-`meeResidual α ω ζ q t = 0`. -/
+(`MEE1`, eq. 27): for `F'(τ) = α q(τ) - ζ` near `t`, `U'' + 2 ζ U' + ω^2 U = 0` at `t` if and
+only if `meeResidual α ω ζ q t = 0`. -/
 theorem dhoPlusResidual_nonlocalTransform_mee_eq_zero_iff {α ω₀ ζ : ℝ} {q F : ℝ → ℝ} {t : ℝ}
     (hq₁ : ∀ᶠ τ in 𝓝 t, DifferentiableAt ℝ q τ) (hq₂ : DifferentiableAt ℝ (deriv q) t)
-    (hF : ∀ τ, HasDerivAt F (α * q τ + (-ζ)) τ) :
+    (hF : ∀ᶠ τ in 𝓝 t, HasDerivAt F (α * q τ + (-ζ)) τ) :
     dhoPlusResidual ζ ω₀ (nonlocalTransform q F) t = 0 ↔ meeResidual α ω₀ ζ q t = 0 := by
   have h : dhoPlusResidual ζ ω₀ (nonlocalTransform q F) t =
       dhoResidual (2 * ζ) ω₀ (nonlocalTransform q F) t := by
@@ -294,6 +374,7 @@ private lemma eulerLagrange1D_duffingLagrangian (ω₀ α : ℝ) {q : ℝ → �
     change -(deriv (fun y : ℝ ↦ duffingPotential ω₀ α y) (q t)) = _
     have hd : HasDerivAt (fun y : ℝ ↦ duffingPotential ω₀ α y)
         (ω₀ ^ 2 * q t + α ^ 2 * q t ^ 3) (q t) := by
+      simp only [duffingPotential_apply]
       have h1 : HasDerivAt (fun y : ℝ ↦ ω₀ ^ 2 * y ^ 2 / 2) (ω₀ ^ 2 * q t) (q t) :=
         (((hasDerivAt_pow 2 (q t)).const_mul (ω₀ ^ 2)).div_const 2).congr_deriv
           (by simp; ring)
@@ -338,7 +419,7 @@ theorem gmeeParamResidual_eq_gmeeResidual (s α ω₀ γ₀ γ₁ : ℝ) (q : �
   simp only [gmeeParamResidual_apply, gmeeResidual_apply]; ring
 
 /-- Euler–Lagrange plus corrected Rayleigh force `rayleighHO` derivation of `GMEE1`
-(eqs. 11–14). -/
+(eqs. 11–15). -/
 theorem eulerLagrange_rayleighHO_eq_gmeeHOResidual (s α ω₀ ζ : ℝ) {q : ℝ → ℝ} {t : ℝ}
     (hq : ContDiffAt ℝ 2 q t) :
     TauCeti.eulerLagrange1D (duffingLagrangian ω₀ α) q t +
@@ -351,7 +432,7 @@ theorem eulerLagrange_rayleighHO_eq_gmeeHOResidual (s α ω₀ ζ : ℝ) {q : �
   ring
 
 /-- Euler–Lagrange plus corrected Rayleigh force `rayleighDHOPlus` derivation of `GMEE2`
-(eqs. 20–21). -/
+(eqs. 21–22). -/
 theorem eulerLagrange_rayleighDHOPlus_eq_gmeeDHOResidual (α ω₀ ζ : ℝ) {q : ℝ → ℝ} {t : ℝ}
     (hq : ContDiffAt ℝ 2 q t) :
     TauCeti.eulerLagrange1D (duffingLagrangian ω₀ α) q t +
@@ -363,7 +444,7 @@ theorem eulerLagrange_rayleighDHOPlus_eq_gmeeDHOResidual (α ω₀ ζ : ℝ) {q 
     gmeeParamResidual_apply, gmeeDHOResidual_apply]
   ring
 
-/-- Euler–Lagrange plus Rayleigh force `rayleighMEE` derivation of `MEE1` (eqs. 26–27). -/
+/-- Euler–Lagrange plus Rayleigh force `rayleighMEE` derivation of `MEE1` (eqs. 27–28). -/
 theorem eulerLagrange_rayleighMEE_eq_meeResidual (α ω₀ ζ : ℝ) {q : ℝ → ℝ} {t : ℝ}
     (hq : ContDiffAt ℝ 2 q t) :
     TauCeti.eulerLagrange1D (duffingLagrangian ω₀ α) q t +
@@ -416,7 +497,7 @@ theorem erratum_rayleighHO_printed_counterexample :
     simp only [deriv_const', hd.deriv]
     norm_num
 
-/-- Counterexample to the printed Rayleigh function `R2` (`GMEE-PDM.tex:263-266`, eq. 21),
+/-- Counterexample to the printed Rayleigh function `R2` (`GMEE-PDM.tex:263-266`, eq. 22),
 which omits the factor `q` in `3 ζ^2 q q'`: for `α = 1, ω = 1, ζ = 1` and the trivial
 equilibrium `q(t) = 0`, `gmeeDHOResidual 1 1 1 (fun _ ↦ 0) 0 = 0`, whereas the Euler–Lagrange
 equation with `rayleighDHOPlusPaper` evaluates to `3 ≠ 0`. -/
@@ -431,6 +512,7 @@ theorem erratum_rayleighDHOPlus_printed_counterexample :
   · simp [gmeeDHOResidual_apply]
   · rw [eulerLagrange1D_duffingLagrangian 1 1 contDiffAt_const, TauCeti.lagrangianVelDeriv_def]
     have hd : HasDerivAt (fun w : ℝ ↦ rayleighDHOPlusPaper 1 1 (w, (0 : ℝ), (0 : ℝ))) 3 0 := by
+      rw [rayleighDHOPlusPaper_def]
       have h1 : HasDerivAt (fun w : ℝ ↦ (3 * 1 * 0 + 4 * 1) * w ^ 2 / 2) 0 0 :=
         (((hasDerivAt_pow 2 (0 : ℝ)).const_mul (3 * 1 * 0 + 4 * 1)).div_const 2).congr_deriv
           (by norm_num)

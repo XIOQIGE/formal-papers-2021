@@ -74,7 +74,7 @@ From `main.tex` (`arXiv:2107.08529v1`, Sections 1–3):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set TauCeti.Probability
 
@@ -86,7 +86,7 @@ section SubmodelParam
 
 /-- Predictor `i : Fin p` is active in full parameter vector `β : Fin (p + 1) → ℝ` when its
 coefficient `β i.succ` is nonzero. -/
-def isActiveVar {p : ℕ} (β : Fin (p + 1) → ℝ) (i : Fin p) : Prop := β i.succ ≠ 0
+@[expose] def isActiveVar {p : ℕ} (β : Fin (p + 1) → ℝ) (i : Fin p) : Prop := β i.succ ≠ 0
 
 lemma isActiveVar_def {p : ℕ} (β : Fin (p + 1) → ℝ) (i : Fin p) :
     isActiveVar β i = (β i.succ ≠ 0) := rfl
@@ -96,7 +96,7 @@ lemma isActiveVar_def {p : ℕ} (β : Fin (p + 1) → ℝ) (i : Fin p) :
 
 /-- Predictor `i : Fin p` is inactive in full parameter vector `β : Fin (p + 1) → ℝ` when its
 coefficient `β i.succ` vanishes. -/
-def isInactiveVar {p : ℕ} (β : Fin (p + 1) → ℝ) (i : Fin p) : Prop := β i.succ = 0
+@[expose] def isInactiveVar {p : ℕ} (β : Fin (p + 1) → ℝ) (i : Fin p) : Prop := β i.succ = 0
 
 lemma isInactiveVar_def {p : ℕ} (β : Fin (p + 1) → ℝ) (i : Fin p) :
     isInactiveVar β i = (β i.succ = 0) := rfl
@@ -109,7 +109,7 @@ lemma not_isActiveVar_iff_isInactiveVar {p : ℕ} (β : Fin (p + 1) → ℝ) (i 
 
 /-- The true active predictor subset of a parameter vector `β : Fin (p + 1) → ℝ`, collecting
 all predictor indices `i : Fin p` with `β i.succ ≠ 0`. -/
-noncomputable def trueModel {p : ℕ} (β : Fin (p + 1) → ℝ) : Finset (Fin p) :=
+@[expose] noncomputable def trueModel {p : ℕ} (β : Fin (p + 1) → ℝ) : Finset (Fin p) :=
   Finset.univ.filter fun i ↦ β i.succ ≠ 0
 
 lemma trueModel_def {p : ℕ} (β : Fin (p + 1) → ℝ) :
@@ -148,7 +148,7 @@ lemma card_submodelIndex {p : ℕ} (M : Finset (Fin p)) :
 /-- Embeds a submodel parameter vector `γ : SubmodelIndex M → ℝ` into `Fin (p + 1) → ℝ`,
 preserving the intercept `0`, mapping `i.succ` for `i ∈ M` to `γ ⟨i.succ, ...⟩`, and padding
 inactive coordinates `i ∉ M` with `0`. -/
-def augmentSubmodelVec {p : ℕ} (M : Finset (Fin p)) (γ : SubmodelIndex M → ℝ) :
+@[expose] def augmentSubmodelVec {p : ℕ} (M : Finset (Fin p)) (γ : SubmodelIndex M → ℝ) :
     Fin (p + 1) → ℝ :=
   Fin.cases (γ ⟨0, Or.inl rfl⟩) fun i ↦
     if hi : i ∈ M then γ ⟨i.succ, Or.inr ⟨i, hi, rfl⟩⟩ else 0
@@ -186,7 +186,7 @@ lemma augmentSubmodelVec_succ {p : ℕ} (M : Finset (Fin p)) (γ : SubmodelIndex
 
 /-- Restricts a full parameter vector `β : Fin (p + 1) → ℝ` to the submodel index subtype
 `SubmodelIndex M`. -/
-def restrictSubmodelVec {p : ℕ} (M : Finset (Fin p)) (β : Fin (p + 1) → ℝ) :
+@[expose] def restrictSubmodelVec {p : ℕ} (M : Finset (Fin p)) (β : Fin (p + 1) → ℝ) :
     SubmodelIndex M → ℝ := fun k ↦ β k.1
 
 lemma restrictSubmodelVec_def {p : ℕ} (M : Finset (Fin p)) (β : Fin (p + 1) → ℝ) :
@@ -224,7 +224,7 @@ lemma trueModel_augmentSubmodelVec_subset {p : ℕ} (M : Finset (Fin p))
 
 /-- The $L_0$ parameter count $\|\beta\|_0$ of a full parameter vector `β : Fin (p + 1) → ℝ`,
 counting the number of nonzero entries among the intercept and `p` predictor coefficients. -/
-noncomputable def paramL0Norm {p : ℕ} (β : Fin (p + 1) → ℝ) : ℕ :=
+@[expose] noncomputable def paramL0Norm {p : ℕ} (β : Fin (p + 1) → ℝ) : ℕ :=
   (Finset.univ.filter fun k ↦ β k ≠ 0).card
 
 lemma paramL0Norm_def {p : ℕ} (β : Fin (p + 1) → ℝ) :
@@ -288,13 +288,13 @@ section CriteriaAndCMC
 
 /-- Akaike Information Criterion $\mathrm{AIC}(M) = -2 l(\hat{\beta}_M) + 2 d$ for maximum
 log-likelihood `maxLogLik` and `d` active predictor variables. -/
-def regAIC (maxLogLik : ℝ) (d : ℕ) : ℝ := -2 * maxLogLik + 2 * (d : ℝ)
+@[expose] def regAIC (maxLogLik : ℝ) (d : ℕ) : ℝ := -2 * maxLogLik + 2 * (d : ℝ)
 
 lemma regAIC_def (maxLogLik : ℝ) (d : ℕ) : regAIC maxLogLik d = -2 * maxLogLik + 2 * (d : ℝ) := rfl
 
 /-- Bayesian Information Criterion $\mathrm{BIC}(M) = -2 l(\hat{\beta}_M) + d \log n$ for
 maximum log-likelihood `maxLogLik`, `d` active predictor variables, and sample size `n`. -/
-noncomputable def regBIC (maxLogLik : ℝ) (d n : ℕ) : ℝ :=
+@[expose] noncomputable def regBIC (maxLogLik : ℝ) (d n : ℕ) : ℝ :=
   -2 * maxLogLik + (d : ℝ) * Real.log (n : ℝ)
 
 lemma regBIC_def (maxLogLik : ℝ) (d n : ℕ) :
@@ -303,7 +303,7 @@ lemma regBIC_def (maxLogLik : ℝ) (d n : ℕ) :
 /-- Maximum log-likelihood ratio statistic
 $\lambda(\beta) = -2 \{l(\beta) - l(\hat{\beta})\}$ relative to the full-model maximum
 likelihood estimate `fullMLE`. -/
-def regLogLikelihoodRatio {p : ℕ} (logLik : (Fin (p + 1) → ℝ) → ℝ)
+@[expose] def regLogLikelihoodRatio {p : ℕ} (logLik : (Fin (p + 1) → ℝ) → ℝ)
     (fullMLE β : Fin (p + 1) → ℝ) : ℝ := -2 * (logLik β - logLik fullMLE)
 
 lemma regLogLikelihoodRatio_def {p : ℕ} (logLik : (Fin (p + 1) → ℝ) → ℝ)
@@ -339,7 +339,7 @@ lemma regBIC_sub_regBIC_eq {p : ℕ} (logLik : (Fin (p + 1) → ℝ) → ℝ)
 /-- The level-`α` asymptotic confidence region
 $\mathcal{C}_\alpha = \{\beta \in \mathbb{R}^{p+1} : \lambda(\beta) \le \chi^2_{1-\alpha, p+1}\}$
 induced by the log-likelihood ratio test. -/
-noncomputable def cmcConfidenceRegion (p : ℕ) (α : ℝ) (logLik : (Fin (p + 1) → ℝ) → ℝ)
+@[expose] noncomputable def cmcConfidenceRegion (p : ℕ) (α : ℝ) (logLik : (Fin (p + 1) → ℝ) → ℝ)
     (fullMLE : Fin (p + 1) → ℝ) : Set (Fin (p + 1) → ℝ) :=
   {β | regLogLikelihoodRatio logLik fullMLE β ≤
     (chiSquaredMeasure (p + 1 : ℕ)).quantile (1 - α)}
@@ -388,7 +388,7 @@ lemma cmcConfidenceRegion_antitone_alpha (p : ℕ) {α₁ α₂ : ℝ}
 /-- The finite collection of candidate submodels `M : Finset (Fin p)` whose zero-padded MLE
 `augmentSubmodelVec M (subMLE M)` falls inside the level-`α` confidence region
 `cmcConfidenceRegion p α logLik fullMLE`. -/
-noncomputable def plausibleModels {p : ℕ} (α : ℝ) (logLik : (Fin (p + 1) → ℝ) → ℝ)
+@[expose] noncomputable def plausibleModels {p : ℕ} (α : ℝ) (logLik : (Fin (p + 1) → ℝ) → ℝ)
     (fullMLE : Fin (p + 1) → ℝ)
     (subMLE : (M : Finset (Fin p)) → SubmodelIndex M → ℝ) : Finset (Finset (Fin p)) :=
   let _ := Classical.propDecidable
@@ -577,7 +577,7 @@ private lemma selectMinBy_congr_order {p : ℕ} (S : Finset (Finset (Fin p)))
 `plausibleModels`, breaking ties by highest log-likelihood
 `logLik (augmentSubmodelVec M (subMLE M))` and then by canonical binary `Finset` encoding
 (defaulting to `Finset.univ` when `plausibleModels` is empty). -/
-noncomputable def cmcSelectByL0 {p : ℕ} (α : ℝ) (logLik : (Fin (p + 1) → ℝ) → ℝ)
+@[expose] noncomputable def cmcSelectByL0 {p : ℕ} (α : ℝ) (logLik : (Fin (p + 1) → ℝ) → ℝ)
     (fullMLE : Fin (p + 1) → ℝ)
     (subMLE : (M : Finset (Fin p)) → SubmodelIndex M → ℝ) : Finset (Fin p) :=
   let code : Finset (Fin p) → ℕ := fun M ↦ ∑ i ∈ M, 2 ^ (i : ℕ)
@@ -589,7 +589,7 @@ noncomputable def cmcSelectByL0 {p : ℕ} (α : ℝ) (logLik : (Fin (p + 1) → 
   else Finset.univ
 
 /-- The CMC solution vector in $\mathbb{R}^{p+1}$ corresponding to `cmcSelectByL0`. -/
-noncomputable def cmcSolutionByL0 {p : ℕ} (α : ℝ) (logLik : (Fin (p + 1) → ℝ) → ℝ)
+@[expose] noncomputable def cmcSolutionByL0 {p : ℕ} (α : ℝ) (logLik : (Fin (p + 1) → ℝ) → ℝ)
     (fullMLE : Fin (p + 1) → ℝ)
     (subMLE : (M : Finset (Fin p)) → SubmodelIndex M → ℝ) : Fin (p + 1) → ℝ :=
   augmentSubmodelVec (cmcSelectByL0 α logLik fullMLE subMLE)
@@ -642,7 +642,7 @@ lemma cmcSelectByL0_eq_of_strictMin {p : ℕ} {α : ℝ} {logLik : (Fin (p + 1) 
 /-- The CMC model selection minimizing predictor count `M.card` over `plausibleModels`,
 breaking ties by highest log-likelihood `logLik (augmentSubmodelVec M (subMLE M))` and then by
 canonical binary `Finset` encoding (defaulting to `Finset.univ` when `plausibleModels` is empty). -/
-noncomputable def cmcSelectBySize {p : ℕ} (α : ℝ) (logLik : (Fin (p + 1) → ℝ) → ℝ)
+@[expose] noncomputable def cmcSelectBySize {p : ℕ} (α : ℝ) (logLik : (Fin (p + 1) → ℝ) → ℝ)
     (fullMLE : Fin (p + 1) → ℝ)
     (subMLE : (M : Finset (Fin p)) → SubmodelIndex M → ℝ) : Finset (Fin p) :=
   let code : Finset (Fin p) → ℕ := fun M ↦ ∑ i ∈ M, 2 ^ (i : ℕ)
@@ -653,7 +653,7 @@ noncomputable def cmcSelectBySize {p : ℕ} (α : ℝ) (logLik : (Fin (p + 1) �
   else Finset.univ
 
 /-- The CMC solution vector in $\mathbb{R}^{p+1}$ corresponding to `cmcSelectBySize`. -/
-noncomputable def cmcSolutionBySize {p : ℕ} (α : ℝ) (logLik : (Fin (p + 1) → ℝ) → ℝ)
+@[expose] noncomputable def cmcSolutionBySize {p : ℕ} (α : ℝ) (logLik : (Fin (p + 1) → ℝ) → ℝ)
     (fullMLE : Fin (p + 1) → ℝ)
     (subMLE : (M : Finset (Fin p)) → SubmodelIndex M → ℝ) : Fin (p + 1) → ℝ :=
   augmentSubmodelVec (cmcSelectBySize α logLik fullMLE subMLE)
@@ -748,7 +748,7 @@ section AccuracyMetrics
 /-- False active rate (FAR): the proportion of inactive predictors in the full model (`Finset.univ \
 MTrue`) erroneously included in the selected model `MHat` (totalized to `0` when all predictors are
 active). -/
-noncomputable def falseActiveRate (p : ℕ) (MTrue MHat : Finset (Fin p)) : ℝ :=
+@[expose] noncomputable def falseActiveRate (p : ℕ) (MTrue MHat : Finset (Fin p)) : ℝ :=
   ((MHat \ MTrue).card : ℝ) / ((Finset.univ \ MTrue).card : ℝ)
 
 lemma falseActiveRate_def (p : ℕ) (MTrue MHat : Finset (Fin p)) :
@@ -757,14 +757,14 @@ lemma falseActiveRate_def (p : ℕ) (MTrue MHat : Finset (Fin p)) :
 
 /-- False inactive rate (FIR): the proportion of true active predictors (`MTrue`) omitted from the
 selected model `MHat` (totalized to `0` when `MTrue = ∅`). -/
-noncomputable def falseInactiveRate (p : ℕ) (MTrue MHat : Finset (Fin p)) : ℝ :=
+@[expose] noncomputable def falseInactiveRate (p : ℕ) (MTrue MHat : Finset (Fin p)) : ℝ :=
   ((MTrue \ MHat).card : ℝ) / (MTrue.card : ℝ)
 
 lemma falseInactiveRate_def (p : ℕ) (MTrue MHat : Finset (Fin p)) :
     falseInactiveRate p MTrue MHat = ((MTrue \ MHat).card : ℝ) / (MTrue.card : ℝ) := rfl
 
 /-- Overall model selection error rate $\mathrm{FIR} + \mathrm{FAR}$. -/
-noncomputable def overallErrorRate (p : ℕ) (MTrue MHat : Finset (Fin p)) : ℝ :=
+@[expose] noncomputable def overallErrorRate (p : ℕ) (MTrue MHat : Finset (Fin p)) : ℝ :=
   falseInactiveRate p MTrue MHat + falseActiveRate p MTrue MHat
 
 lemma overallErrorRate_def (p : ℕ) (MTrue MHat : Finset (Fin p)) :

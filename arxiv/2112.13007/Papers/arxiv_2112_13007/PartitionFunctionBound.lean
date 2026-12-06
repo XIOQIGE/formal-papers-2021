@@ -25,37 +25,37 @@ import TauCeti.Probability.Distributions.Gaussian.Basic
 /-!
 # Partition Function Lower Bound via Tilted Drift Measure
 
-This module formalizes Section 2.4 (`\eqref{hat-P-meas}`--`\eqref{log-z}`),
-`Proposition \ref{prop-bnd-I}(iii)`, and Section 4 (`\eqref{l2-dec}`--`\eqref{i2-fin}`) of Mueller
+This module formalizes Section 2.4 (eq. (2.12)--eq. (2.15)),
+Proposition 2.2(iii), and Section 4 (eq. (4.1)--eq. (4.5)) of Mueller
 and Neuman (*The Effective Radius of Self Repelling Elastic Manifolds*, `arXiv:2112.13007`):
 
 1. **Shifted Gaussian law and Cameron--Martin / Radon--Nikodym tilt**:
    `shiftedModeMean`, `shiftedModeLaw`, `shiftedDgffMeasure`, `tiltLogLikelihood`,
    `partitionFunction_eq_shifted_integral`, and Jensen's lower bound
    `-(driftCollisionEnergy + driftTiltEntropy) ≤ Real.log (partitionFunction d d N β γ)`
-   (`\eqref{log-z}`).
-2. **Exact formula and upper bound on $I_2$ (`Proposition \ref{prop-bnd-I}(iii)`)**:
-   `driftTiltEntropy_eq` (`\eqref{i2-fin}`) and `driftTiltEntropy_le` (`d ≥ 2`).
+   (eq. (2.15)).
+2. **Exact formula and upper bound on $I_2$ (Proposition 2.2(iii))**:
+   `driftTiltEntropy_eq` (eq. (4.5)) and `driftTiltEntropy_le` (`d ≥ 2`).
 
 ## Main declarations
 
 * `Papers.arxiv_2112_13007.shiftedModeLaw`, `Papers.arxiv_2112_13007.shiftedDgffMeasure`,
   `Papers.arxiv_2112_13007.driftCollisionEnergy`, `Papers.arxiv_2112_13007.driftTiltEntropy`,
   `Papers.arxiv_2112_13007.neg_add_le_log_partitionFunction`: tilted measure $\hat P^{(a)}$ and
-  Jensen lower bound `\eqref{log-z}`.
+  Jensen lower bound (eq. (2.15)).
 * `Papers.arxiv_2112_13007.driftTiltEntropy_eq`, `Papers.arxiv_2112_13007.driftTiltEntropy_le`:
-  exact representation `\eqref{i2-fin}` and `Proposition \ref{prop-bnd-I}(iii)`.
+  exact representation (eq. (4.5)) and Proposition 2.2(iii).
 
 ## Source correspondence
 
-* Section 2.4 (`\eqref{hat-P-meas}`--`\eqref{log-z}`, `main.tex` lines 572--610):
+* Section 2.4 (eq. (2.12)--eq. (2.15), `main.tex` lines 572--610):
   `shiftedModeLaw`, `shiftedDgffMeasure`, `tiltLogLikelihood`,
   `partitionFunction_eq_shifted_integral`, `neg_add_le_log_partitionFunction`.
-* Section 2.4 & Section 4 (`Proposition \ref{prop-bnd-I}(iii)`, `main.tex` lines 626--630,
+* Section 2.4 & Section 4 (Proposition 2.2(iii), `main.tex` lines 626--630,
   809--910): `driftTiltEntropy_eq`, `driftTiltEntropy_le`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,8 +69,8 @@ namespace Papers.arxiv_2112_13007
 section TiltedMeasure
 
 /-- Mode-space mean shift `μ_{i, k} = (driftModeShift d N a k)_i` corresponding to adding the
-linear drift `a x` (`\eqref{u-drift}`). -/
-def shiftedModeMean (d N : ℕ) (a : ℝ) (idx : ModeIdx d d N) : ℝ :=
+linear drift `a x` (eq. (2.9)). -/
+@[expose] def shiftedModeMean (d N : ℕ) (a : ℝ) (idx : ModeIdx d d N) : ℝ :=
   (driftModeShift d N a idx.2).ofLp idx.1
 
 /-- Definitional unfolding of `shiftedModeMean`. -/
@@ -101,8 +101,8 @@ theorem modeCoordsToField_add_shiftedModeMean {d : ℕ} (hd : 1 ≤ d) (N : ℕ)
     exact modeSynthesisField_driftModeShift hd N a
   rw [hlin, hshift]
 
-/-- Shifted product Gaussian law `\hat P^{(a)}` on mode coordinates (`\eqref{u-drift}`). -/
-def shiftedModeLaw (d N : ℕ) (β a : ℝ) : Measure (ModeIdx d d N → ℝ) :=
+/-- Shifted product Gaussian law `\hat P^{(a)}` on mode coordinates (eq. (2.9)). -/
+@[expose] def shiftedModeLaw (d N : ℕ) (β a : ℝ) : Measure (ModeIdx d d N → ℝ) :=
   Measure.pi fun idx : ModeIdx d d N ↦
     gaussianReal (shiftedModeMean d N a idx) (modeVariance d N β idx.2)
 
@@ -119,7 +119,7 @@ instance isProbabilityMeasure_shiftedModeLaw (d N : ℕ) (β a : ℝ) :
   infer_instance
 
 /-- Law of the drifted field `u_a` on `FieldSpace d d N` under `\hat P^{(a)}`. -/
-def shiftedDgffMeasure (d N : ℕ) (β a : ℝ) : Measure (FieldSpace d d N) :=
+@[expose] def shiftedDgffMeasure (d N : ℕ) (β a : ℝ) : Measure (FieldSpace d d N) :=
   (shiftedModeLaw d N β a).map modeCoordsToField
 
 /-- Definitional unfolding of `shiftedDgffMeasure`. -/
@@ -165,8 +165,8 @@ theorem shiftedDgffMeasure_eq_map_add {d : ℕ} (hd : 1 ≤ d) (N : ℕ) (β a :
 
 /-- Log Radon--Nikodym tilt
 `\log(d\hat P^{(a)} / dP) = ∑_{i, k} β λ_k (2 μ_{i,k} x_{i,k} - μ_{i,k}^2)`
-(`\eqref{hat-P-meas}`, `\eqref{y-rv}`). -/
-def tiltLogLikelihood (d N : ℕ) (β a : ℝ) (x : ModeIdx d d N → ℝ) : ℝ :=
+(eq. (2.12), eq. (2.14)). -/
+@[expose] def tiltLogLikelihood (d N : ℕ) (β a : ℝ) (x : ModeIdx d d N → ℝ) : ℝ :=
   ∑ idx : ModeIdx d d N,
     β * eigVal idx.2.1 *
       (2 * shiftedModeMean d N a idx * x idx - shiftedModeMean d N a idx ^ 2)
@@ -203,7 +203,7 @@ private lemma gaussianPDFReal_zero_eq_mul_exp (μ : ℝ) {v : ℝ≥0} (hv : v �
   field_simp [hv_pos.ne']
   ring
 
-/-- Exact tilted expectation formula for `partitionFunction` (`\eqref{z-hat-mod}`--`\eqref{y-rv}`):
+/-- Exact tilted expectation formula for `partitionFunction` (eq. (2.10)--eq. (2.14)):
 `Z_N = \hat E^{(a)}[ℰ_N(u) \exp(-\log(d\hat P^{(a)} / dP))]`. -/
 theorem partitionFunction_eq_shifted_integral (d N : ℕ) {β : ℝ} (hβ : 0 < β) (γ a : ℝ) :
     partitionFunction d d N β γ =
@@ -363,8 +363,8 @@ theorem integral_le_log_integral_exp {Ω : Type*} [MeasurableSpace Ω] {μ : Mea
   rw [← Real.log_exp m]
   exact Real.log_le_log (Real.exp_pos m) hm_le
 
-/-- Collision penalty expectation `I_1 = γ \hat E^{(a)}[∫ ℓ_N(y, u)^2 dy]` (`\eqref{log-z}`). -/
-def driftCollisionEnergy (d N : ℕ) (β γ a : ℝ) : ℝ :=
+/-- Collision penalty expectation `I_1 = γ \hat E^{(a)}[∫ ℓ_N(y, u)^2 dy]` (eq. (2.15)). -/
+@[expose] def driftCollisionEnergy (d N : ℕ) (β γ a : ℝ) : ℝ :=
   γ * ∫ u : FieldSpace d d N,
     (∫ z : EuclideanSpace ℝ (Fin d), localTime d d N z u ^ 2) ∂(shiftedDgffMeasure d N β a)
 
@@ -377,8 +377,8 @@ theorem driftCollisionEnergy_def (d N : ℕ) (β γ a : ℝ) :
 
 /-- Relative entropy / Cameron--Martin drift cost
 `I_2 = \hat E^{(a)}[\log(d\hat P^{(a)} / dP)] = d β a^2 ∑_{j ≠ 0} α_j^2 λ_{j e_1}`
-(`\eqref{log-z}`, `\eqref{i2-fin}`). -/
-def driftTiltEntropy (d N : ℕ) (β a : ℝ) : ℝ :=
+(eq. (2.15), eq. (4.5)). -/
+@[expose] def driftTiltEntropy (d N : ℕ) (β a : ℝ) : ℝ :=
   ∫ x : ModeIdx d d N → ℝ, tiltLogLikelihood d N β a x ∂(shiftedModeLaw d N β a)
 
 /-- Definitional unfolding of `driftTiltEntropy`. -/
@@ -460,7 +460,7 @@ private lemma integrable_tiltLogLikelihood (d N : ℕ) (β a : ℝ) :
       (integrable_const _)).const_mul _
   exact hterm.add ih
 
-/-- Jensen lower bound on `\log Z_N` (`\eqref{log-z}`):
+/-- Jensen lower bound on `\log Z_N` (eq. (2.15)):
 `-(I_1 + I_2) ≤ \log Z_{N, d, d, β, γ}`. -/
 theorem neg_add_le_log_partitionFunction (d N : ℕ) {β γ : ℝ} (hβ : 0 < β) (hγ : 0 ≤ γ) (a : ℝ) :
     -(driftCollisionEnergy d N β γ a + driftTiltEntropy d N β a) ≤
@@ -581,11 +581,11 @@ theorem neg_add_le_log_partitionFunction (d N : ℕ) {β γ : ℝ} (hβ : 0 < β
 
 end TiltedMeasure
 
-/-! ### 2. Bound on $I_2$ (`Proposition \ref{prop-bnd-I}(iii)`) -/
+/-! ### 2. Bound on $I_2$ (Proposition 2.2(iii)) -/
 
 section TiltEntropyBound
 
-/-- Exact formula for `driftTiltEntropy` (`\eqref{i2-fin}`):
+/-- Exact formula for `driftTiltEntropy` (eq. (4.5)):
 `I_2 = d β a^2 ∑_{j ∈ S_N^1 \ {0}} α_j^2 λ_{j e_0}`. -/
 theorem driftTiltEntropy_eq {d : ℕ} (hd : 1 ≤ d) (N : ℕ) (β a : ℝ) :
     driftTiltEntropy d N β a =
@@ -704,7 +704,7 @@ theorem driftTiltEntropy_eq {d : ℕ} (hd : 1 ≤ d) (N : ℕ) (β a : ℝ) :
   simp_rw [hcoord, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   ring
 
-/-- Upper bound on $I_2$ (`Proposition \ref{prop-bnd-I}(iii)`):
+/-- Upper bound on $I_2$ (Proposition 2.2(iii)):
 `I_2 ≤ (d π^2 3^d) β a^2 N^d` for `d ≥ 2` and `0 ≤ β`. -/
 theorem driftTiltEntropy_le {d : ℕ} (hd : 2 ≤ d) (N : ℕ) {β : ℝ} (hβ : 0 ≤ β) (a : ℝ) :
     driftTiltEntropy d N β a ≤

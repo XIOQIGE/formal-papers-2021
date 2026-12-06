@@ -99,7 +99,7 @@ non-decomposable. -/
 theorem denoteClosedVal_lnd (I : EnumInterpretation S C) {v : Val S Var} {a : ValType S}
     (hv : ValTyping [] v a) (hl : IsLinearlyNonDecomposable (𝟙 (𝟙_ C))) :
     IsLinearlyNonDecomposable (denoteVal I hv) :=
-  total_preserves_lnd hl
+  total_preserves_lnd (h := denoteVal I hv) hl
 
 /-- Theorem `lem:denct` (strong case, `main.tex:1621-1626`): if `𝟙 1` is strongly
 non-decomposable, then the denotation of every closed well-typed value is strongly
@@ -107,7 +107,7 @@ non-decomposable. -/
 theorem denoteClosedVal_snd (I : EnumInterpretation S C) {v : Val S Var} {a : ValType S}
     (hv : ValTyping [] v a) (hs : IsStronglyNonDecomposable (𝟙 (𝟙_ C))) :
     IsStronglyNonDecomposable (denoteVal I hv) :=
-  total_preserves_snd hs
+  total_preserves_snd (h := denoteVal I hv) hs
 
 /-- Pattern-matching selection over arbitrary finite nonempty compatible joins
 (`main.tex:1656-1661`): if `𝟙 1` is linearly non-decomposable, composing a closed value's

@@ -15,18 +15,18 @@ public import PaperLib.Geometry.Convex.PolyhedralFan.WallCrossing
 /-!
 # Wall-Crossing Functions, Boundary Pairs, and Ridge Classification
 
-Formalization of Section 4, Part 1 (``, Definition 15, and
-``, lines 561–610) of `arXiv:2108.00618v1`
+Formalization of Section 4, Part 1 (Proposition 14, Definition 15, and
+Proposition 16, lines 561–610) of `arXiv:2108.00618v1`
 (`bier_fans-3.tex`) under standard Lean axioms (`K`-submodularity
 and threshold polytopality continue in `KSubmodularPolytopality.lean`).
 
 ## Source correspondence
 
 Source file: `bier_fans-3.tex` (`arXiv:2108.00618v1`).
-- ``: `prop_wall_crossing`, `prop_wall_crossing_pos_shift`.
+- Proposition 14 (`bier_fans-3.tex:566-586`): `prop_wall_crossing`, `prop_wall_crossing_pos_shift`.
 - Definition 15 (`bier_fans-3.tex:588-590`): `IsBoundarySimplex`, `IsBoundaryNonSimplex`,
   `IsBoundaryPair`, `isBoundaryPair_iff_facet`, `boundaryPairEquivFacet`.
-- `` (`bier_fans-3.tex:594-609`, Figure 2 `l-conf.tex`, `v-conf.tex`,
+- Proposition 16 (`bier_fans-3.tex:594-609`, Figure 2 `l-conf.tex`, `v-conf.tex`,
   `x-conf.tex`): `IsRidgeInterval`, `IsLambdaConfig`, `IsVConfig`, `IsXConfig`, `prop_ridges`,
   `areAdjacentChambers_bierFan_iff`, `adjacentChambersEquivRidgeConfig`.
 
@@ -46,7 +46,7 @@ open scoped Pointwise RealInnerProductSpace
 
 section PropWallCrossingAndDef15
 
-/-- **Proposition 14** (``): for a complete simplicial fan `Δ` with
+/-- **Proposition 14** (`bier_fans-3.tex:566-586`): for a complete simplicial fan `Δ` with
 ray generators `v`, `facetPolyhedron v h` is a full-dimensional polytope with normal fan `Δ` iff
 `h` satisfies wall crossing. -/
 theorem prop_wall_crossing {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -58,8 +58,8 @@ theorem prop_wall_crossing {E ι : Type*} [NormedAddCommGroup E] [InnerProductSp
     Δ.SatisfiesWallCrossing v h :=
   Convex.PolyhedralFan.normalFan_facetPolyhedron_eq_iff_satisfiesWallCrossing hComp hSimp hv h
 
-/-- Positive interior translation of a wall-crossing height vector (``).
--/
+/-- Positive interior translation of a wall-crossing height vector
+(used for polar realizations in Theorem 18). -/
 theorem prop_wall_crossing_pos_shift {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [Fintype ι] {Δ : Convex.PolyhedralFan E} {v : ι → E}
     (hComp : Δ.IsComplete) (hSimp : Δ.IsSimplicial) (hv : Δ.HasRayGenerators v) {h : ι → ℝ}
@@ -166,14 +166,26 @@ def boundaryPairEquivFacet {n : ℕ} {K : PreAbstractSimplicialComplex (Fin n)}
     change τ.1.upperᶜ = τ.1.snd
     rw [upper_eq_compl_snd, compl_compl])
 
+/-- Forward `fst` coordinate of `boundaryPairEquivFacet`. -/
+@[simp] theorem boundaryPairEquivFacet_apply_fst {n : ℕ}
+    {K : PreAbstractSimplicialComplex (Fin n)} (hK : IsProperComplex K)
+    (p : {p : Finset (Fin n) × Finset (Fin n) // IsBoundaryPair K p.1 p.2}) :
+    (boundaryPairEquivFacet hK p).1.fst = p.1.1 := by rfl
+
+/-- Inverse of `boundaryPairEquivFacet`. -/
+@[simp] theorem boundaryPairEquivFacet_symm_apply {n : ℕ}
+    {K : PreAbstractSimplicialComplex (Fin n)} (hK : IsProperComplex K)
+    (τ : {τ : BierExtendedFace K // τ.rest.card = 1}) :
+    ((boundaryPairEquivFacet hK).symm τ).1 = (τ.1.fst, τ.1.upper) := by rfl
+
 end PropWallCrossingAndDef15
 
 /-! ### 2. Ridges, configurations ($\Lambda$, $V$, $X$), and Proposition 16 -/
 
 section PropRidges
 
-/-- Ridge interval `(X, Y)` (``): `X ∈ K.faceIdeal`, `Y ∉ K`, `X ⊂ Y`,
-`(Y \ X).card = 2`, and `(X, Y) ≠ (∅, univ)`. -/
+/-- Ridge interval `(X, Y)` (Proposition 16, `bier_fans-3.tex:594-596`): `X ∈ K.faceIdeal`,
+`Y ∉ K`, `X ⊂ Y`, `(Y \ X).card = 2`, and `(X, Y) ≠ (∅, univ)`. -/
 def IsRidgeInterval {n : ℕ} (K : PreAbstractSimplicialComplex (Fin n))
     (X Y : Finset (Fin n)) : Prop :=
   (X : Set (Fin n)) ∈ K.faceIdeal ∧ Y ∉ K ∧ X ⊂ Y ∧ (Y \ X).card = 2 ∧
@@ -397,6 +409,19 @@ def ridgeSimplexEquivExtendedFace {n : ℕ} {K : PreAbstractSimplicialComplex (F
     dsimp; rw [BierExtendedFace.toFinset_def]; ext x; cases x <;> simp
   right_inv τ := Subtype.ext <| by ext i <;> simp
 
+/-- Underlying finset of `ridgeSimplexEquivExtendedFace`. -/
+@[simp] theorem ridgeSimplexEquivExtendedFace_apply_toFinset {n : ℕ}
+    {K : PreAbstractSimplicialComplex (Fin n)} (hn : 3 ≤ n)
+    (σ : {σ : Finset (Fin n ⊕ Fin n) // σ ∈ bierSphere K ∧ σ.card = n - 2}) :
+    (ridgeSimplexEquivExtendedFace hn σ).1.toFinset = σ.1 := by
+  rw [BierExtendedFace.toFinset_def]; ext x; cases x <;> simp [ridgeSimplexEquivExtendedFace]
+
+/-- Inverse of `ridgeSimplexEquivExtendedFace`. -/
+@[simp] theorem ridgeSimplexEquivExtendedFace_symm_apply {n : ℕ}
+    {K : PreAbstractSimplicialComplex (Fin n)} (hn : 3 ≤ n)
+    (τ : {τ : BierExtendedFace K // τ.rest.card = 2 ∧ τ ≠ ⊥}) :
+    ((ridgeSimplexEquivExtendedFace hn).symm τ).1 = τ.1.toFinset := by rfl
+
 /-- Bijection between `{τ : BierExtendedFace K // τ.rest.card = 2 ∧ τ ≠ ⊥}` and
 `IsRidgeInterval K X Y`. -/
 def ridgeExtendedFaceEquivInterval {n : ℕ} {K : PreAbstractSimplicialComplex (Fin n)}
@@ -434,8 +459,20 @@ def ridgeExtendedFaceEquivInterval {n : ℕ} {K : PreAbstractSimplicialComplex (
   right_inv p := Subtype.ext <| Prod.ext rfl (by
     dsimp only; rw [upper_eq_compl_snd]; exact compl_compl _)
 
-/-- **Proposition 16 (ridge classification, ``)**: every ridge interval `(X, Y)`
-admits `c₁, c₂` with `Y = X ∪ {c₁, c₂}` satisfying `IsLambdaConfig`, `IsVConfig`, or
+/-- Forward map of `ridgeExtendedFaceEquivInterval`. -/
+@[simp] theorem ridgeExtendedFaceEquivInterval_apply {n : ℕ}
+    {K : PreAbstractSimplicialComplex (Fin n)} (hK : IsProperComplex K)
+    (τ : {τ : BierExtendedFace K // τ.rest.card = 2 ∧ τ ≠ ⊥}) :
+    (ridgeExtendedFaceEquivInterval hK τ).1 = (τ.1.fst, τ.1.upper) := by rfl
+
+/-- Left coordinate of the inverse of `ridgeExtendedFaceEquivInterval`. -/
+@[simp] theorem ridgeExtendedFaceEquivInterval_symm_apply_fst {n : ℕ}
+    {K : PreAbstractSimplicialComplex (Fin n)} (hK : IsProperComplex K)
+    (p : {p : Finset (Fin n) × Finset (Fin n) // IsRidgeInterval K p.1 p.2}) :
+    ((ridgeExtendedFaceEquivInterval hK).symm p).1.fst = p.1.1 := by rfl
+
+/-- **Proposition 16 (ridge classification, `bier_fans-3.tex:594-609`)**: every ridge interval
+`(X, Y)` admits `c₁, c₂` with `Y = X ∪ {c₁, c₂}` satisfying `IsLambdaConfig`, `IsVConfig`, or
 `IsXConfig`. -/
 theorem prop_ridges {n : ℕ} {K : PreAbstractSimplicialComplex (Fin n)} {X Y : Finset (Fin n)}
     (hXY : IsRidgeInterval K X Y) :
@@ -459,6 +496,11 @@ theorem prop_ridges {n : ℕ} {K : PreAbstractSimplicialComplex (Fin n)} {X Y : 
 def boundaryPairFacet {n : ℕ} {K : PreAbstractSimplicialComplex (Fin n)}
     (hK : IsProperComplex K) {A B : Finset (Fin n)} (h : IsBoundaryPair K A B) :
     BierExtendedFace K := (boundaryPairEquivFacet hK ⟨(A, B), h⟩).1
+
+/-- Definitional unfolding of `boundaryPairFacet`. -/
+theorem boundaryPairFacet_def {n : ℕ} {K : PreAbstractSimplicialComplex (Fin n)}
+    (hK : IsProperComplex K) {A B : Finset (Fin n)} (h : IsBoundaryPair K A B) :
+    boundaryPairFacet hK h = (boundaryPairEquivFacet hK ⟨(A, B), h⟩).1 := by rfl
 
 @[simp]
 theorem boundaryPairFacet_fst {n : ℕ} {K : PreAbstractSimplicialComplex (Fin n)}
@@ -577,9 +619,9 @@ private lemma wall_elim_eq_zero {n : ℕ} {K : PreAbstractSimplicialComplex (Fin
     exact ht.elim (fun h1 ↦ False.elim (hk h1 (by simp [BierExtendedFace.toFinset_def, ht1, h.1])))
       (fun h2 ↦ False.elim (hk h2 (by simp [BierExtendedFace.toFinset_def, ht1, h.2])))
 
-/-- **Proposition 16 (adjacent chambers & wall relations for $\Lambda$, $V$, $X$)**
-(``): each ridge configuration gives adjacent chambers and its wall relation.
--/
+/-- **Proposition 16 (adjacent chambers & wall relations for $\Lambda$, $V$, $X$,
+`bier_fans-3.tex:594-609`)**: each ridge configuration gives adjacent chambers and its wall
+relation. -/
 theorem areAdjacentChambers_and_wallRelation_of_isLambdaConfig {n : ℕ}
     {K : PreAbstractSimplicialComplex (Fin n)} (hK : IsProperComplex K)
     {X : Finset (Fin n)} {c₁ c₂ : Fin n} (hL : IsLambdaConfig K X c₁ c₂) :
@@ -697,7 +739,7 @@ theorem areAdjacentChambers_and_wallRelation_of_isXConfig {n : ℕ}
     by_cases hjc₁ : j = c₁ <;> by_cases hjc₂ : j = c₂ <;>
       simp [hjc₁, hjc₂, hX.1, hX.2.1, hX.2.2.1]
 
-/-- **Proposition 16 (adjacent-chamber classification, ``)**:
+/-- **Proposition 16 (adjacent-chamber classification, `bier_fans-3.tex:594-609`)**:
 adjacent chambers `(σ₁, σ₂)` across `(r, s)` in `bierFan hK` correspond 1-to-1 to $\Lambda$, $V$,
 and (oriented) $X$ configurations. -/
 theorem areAdjacentChambers_bierFan_iff {n : ℕ} {K : PreAbstractSimplicialComplex (Fin n)}
@@ -902,7 +944,7 @@ private noncomputable def adjOfRidgeConfig {n : ℕ}
       (⟨.inr q.1.2.2, h.choose_spec.choose⟩, ⟨.inl q.1.2.2, h.choose⟩)),
       h.choose_spec.choose_spec.1.symm⟩
 
-/-- **Proposition 16 (1-to-1 ridge correspondence, ``)**: ordered pairs of
+/-- **Proposition 16 (1-to-1 ridge correspondence, `bier_fans-3.tex:594-609`)**: ordered pairs of
 adjacent chambers `(σ₁, σ₂)` across `(r, s)` in `bierFan hK` correspond bijectively to
 $\Lambda$-configurations, $V$-configurations, and Boolean-oriented $X$-configurations. -/
 noncomputable def adjacentChambersEquivRidgeConfig {n : ℕ}
@@ -970,6 +1012,76 @@ noncomputable def adjacentChambersEquivRidgeConfig {n : ℕ}
     · exact ⟨.inr (.inr (⟨(X, c₁, c₂), hX⟩, true)),
         mk_eq (Subtype.ext hr.symm) (Subtype.ext hs.symm) _ hadj⟩
   exact (Equiv.ofBijective (adjOfRidgeConfig hK) ⟨hinj, hsurj⟩).symm
+
+/-- Chamber pair and vertex pair produced by `(adjacentChambersEquivRidgeConfig hK).symm` on a
+$\Lambda$-configuration. -/
+theorem adjacentChambersEquivRidgeConfig_symm_apply_inl {n : ℕ}
+    {K : PreAbstractSimplicialComplex (Fin n)} (hK : IsProperComplex K)
+    (q : {q : Finset (Fin n) × Fin n × Fin n // IsLambdaConfig K q.1 q.2.1 q.2.2}) :
+    ((adjacentChambersEquivRidgeConfig hK).symm (.inl q)).1.1 =
+      (bierCone (boundaryPairFacet hK q.2.isBoundaryPair_left),
+       bierCone (boundaryPairFacet hK q.2.isBoundaryPair_right)) ∧
+    ((adjacentChambersEquivRidgeConfig hK).symm (.inl q)).1.2.1.1 = .inl q.1.2.1 ∧
+    ((adjacentChambersEquivRidgeConfig hK).symm (.inl q)).1.2.2.1 = .inl q.1.2.2 := by
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Chamber pair and vertex pair produced by `(adjacentChambersEquivRidgeConfig hK).symm` on a
+$V$-configuration. -/
+theorem adjacentChambersEquivRidgeConfig_symm_apply_inr_inl {n : ℕ}
+    {K : PreAbstractSimplicialComplex (Fin n)} (hK : IsProperComplex K)
+    (q : {q : Finset (Fin n) × Fin n × Fin n // IsVConfig K q.1 q.2.1 q.2.2}) :
+    ((adjacentChambersEquivRidgeConfig hK).symm (.inr (.inl q))).1.1 =
+      (bierCone (boundaryPairFacet hK q.2.isBoundaryPair_left),
+       bierCone (boundaryPairFacet hK q.2.isBoundaryPair_right)) ∧
+    ((adjacentChambersEquivRidgeConfig hK).symm (.inr (.inl q))).1.2.1.1 = .inr q.1.2.2 ∧
+    ((adjacentChambersEquivRidgeConfig hK).symm (.inr (.inl q))).1.2.2.1 = .inr q.1.2.1 := by
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Chamber pair and vertex pair produced by `(adjacentChambersEquivRidgeConfig hK).symm` on a
+positively-oriented $X$-configuration. -/
+theorem adjacentChambersEquivRidgeConfig_symm_apply_inr_inr_false {n : ℕ}
+    {K : PreAbstractSimplicialComplex (Fin n)} (hK : IsProperComplex K)
+    (q : {q : Finset (Fin n) × Fin n × Fin n // IsXConfig K q.1 q.2.1 q.2.2}) :
+    ((adjacentChambersEquivRidgeConfig hK).symm (.inr (.inr (q, false)))).1.1 =
+      (bierCone (boundaryPairFacet hK q.2.isBoundaryPair_left),
+       bierCone (boundaryPairFacet hK q.2.isBoundaryPair_right)) ∧
+    ((adjacentChambersEquivRidgeConfig hK).symm (.inr (.inr (q, false)))).1.2.1.1 =
+      .inl q.1.2.2 ∧
+    ((adjacentChambersEquivRidgeConfig hK).symm (.inr (.inr (q, false)))).1.2.2.1 =
+      .inr q.1.2.2 := by
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Chamber pair and vertex pair produced by `(adjacentChambersEquivRidgeConfig hK).symm` on a
+negatively-oriented $X$-configuration. -/
+theorem adjacentChambersEquivRidgeConfig_symm_apply_inr_inr_true {n : ℕ}
+    {K : PreAbstractSimplicialComplex (Fin n)} (hK : IsProperComplex K)
+    (q : {q : Finset (Fin n) × Fin n × Fin n // IsXConfig K q.1 q.2.1 q.2.2}) :
+    ((adjacentChambersEquivRidgeConfig hK).symm (.inr (.inr (q, true)))).1.1 =
+      (bierCone (boundaryPairFacet hK q.2.isBoundaryPair_right),
+       bierCone (boundaryPairFacet hK q.2.isBoundaryPair_left)) ∧
+    ((adjacentChambersEquivRidgeConfig hK).symm (.inr (.inr (q, true)))).1.2.1.1 =
+      .inr q.1.2.2 ∧
+    ((adjacentChambersEquivRidgeConfig hK).symm (.inr (.inr (q, true)))).1.2.2.1 =
+      .inl q.1.2.2 := by
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Characterization of when `adjacentChambersEquivRidgeConfig` maps to a $\Lambda$-configuration.
+-/
+theorem adjacentChambersEquivRidgeConfig_eq_inl_iff {n : ℕ}
+    {K : PreAbstractSimplicialComplex (Fin n)} (hK : IsProperComplex K)
+    (p : {p : (PointedCone ℝ (ConvexBody.zeroSumSubspace n) ×
+          PointedCone ℝ (ConvexBody.zeroSumSubspace n)) ×
+        (bierVertices K × bierVertices K) //
+      (bierFan hK).AreAdjacentChambers bierRayGen p.1.1 p.1.2 p.2.1 p.2.2})
+    (q : {q : Finset (Fin n) × Fin n × Fin n // IsLambdaConfig K q.1 q.2.1 q.2.2}) :
+    adjacentChambersEquivRidgeConfig hK p = .inl q ↔
+      p.1.1 = (bierCone (boundaryPairFacet hK q.2.isBoundaryPair_left),
+        bierCone (boundaryPairFacet hK q.2.isBoundaryPair_right)) ∧
+      p.1.2.1.1 = .inl q.1.2.1 ∧ p.1.2.2.1 = .inl q.1.2.2 := by
+  rw [← Equiv.eq_symm_apply]
+  refine ⟨fun hp ↦ hp ▸ adjacentChambersEquivRidgeConfig_symm_apply_inl hK q, ?_⟩
+  rintro ⟨h1, h2, h3⟩
+  exact Subtype.ext (Prod.ext h1 (Prod.ext (Subtype.ext h2) (Subtype.ext h3)))
 
 end PropRidges
 

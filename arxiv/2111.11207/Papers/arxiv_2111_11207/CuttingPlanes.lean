@@ -47,8 +47,12 @@ waves, and continuum multi-round CG cuts via Buck's hyperplane arrangement face 
   `finite_realizableSingleCGCuts`, `card_realizableSingleCGCuts_le`
   (`≤ (4 * node.matrixL1Norm + 4 * node.rhsL1Norm + 4 * n + 5) ^ node.constraints.length`),
   `realizableCGWaves`, `feasibleIntPoints_addConstraints_of_mem_realizableCGWaves`,
-  `finite_realizableCGWaves`, `card_realizableCGWaves_le`, `card_realizableCGWaves_domain_le`,
-  `arbCGCutEngine`, and `arbCGCutEngine_spec`.
+  `constraints_length_addConstraints_of_mem_realizableCGWaves`,
+  `matrixL1Norm_addConstraints_of_mem_realizableCGWaves`,
+  `rhsL1Norm_addConstraints_of_mem_realizableCGWaves`, `finite_realizableCGWaves`,
+  `card_realizableCGWaves_le`, `card_realizableCGWaves_domain_le`, `arbCGCutEngine`,
+  `arbCGCutEngine_spec`, `inheritedArbCGCutEngine`, `inheritedArbCGCutEngine_spec`, and
+  `exists_inherited_cgWave_norm_growth`.
 - **Section 4.3 — Simultaneous multi-action branch-and-cut (`d = 2`) and witness**:
   `BCCombinedAction`, `bcMultiEngine`, `bcMultiEngine_spec`, `bcWaveDisjunctionMultiEngine`,
   `bcWaveDisjunctionMultiEngine_spec`, `bcWaveDisjunction_partition_feasibleIntPoints`, and
@@ -61,13 +65,15 @@ waves, and continuum multi-round CG cuts via Buck's hyperplane arrangement face 
   `card_tableauCGWaves_le`, `tableauCGCutEngine`, `tableauCGCutEngine_spec`.
 - Section 4.2 (lines 225–226): `BCNode.matrixL1Norm`, `BCNode.rhsL1Norm`, `cgCutArrangement`,
   `cgRoundCut_eq_of_faceAt_eq`, `realizableSingleCGCuts`, `card_realizableSingleCGCuts_le`,
-  `realizableCGWaves`, `card_realizableCGWaves_le`, `arbCGCutEngine`, `arbCGCutEngine_spec`.
+  `realizableCGWaves`, `card_realizableCGWaves_le`, `arbCGCutEngine`, `arbCGCutEngine_spec`,
+  `inheritedArbCGCutEngine`, `exists_inherited_cgWave_norm_growth`.
 - Section 4.3 (lines 346–353): `BCCombinedAction`, `bcMultiEngine`, `bcMultiEngine_spec`,
   `bcWaveDisjunctionMultiEngine`, `bcWaveDisjunctionMultiEngine_spec`.
 
 ## Formalization Notes
 
-None.
+See `BranchCutBounds.lean` and `README.md` regarding the Section 4.2 (`arxiv.tex`, lines 225–226)
+norm-growth gap for inherited continuum CG cut waves (`exists_inherited_cgWave_norm_growth`).
 -/
 
 public section
@@ -91,7 +97,7 @@ lemma cgRoundCut_def {n : ℕ} (node : BCNode n) (u : Fin node.constraints.lengt
     cgRoundCut node u =
       ⟨fun j ↦ ⌊∑ i : Fin node.constraints.length, u i * (node.matrix i j : ℝ)⌋,
        ⌊∑ i : Fin node.constraints.length, u i * (node.rhsVec i : ℝ)⌋⟩ := by
-  rw [cgRoundCut]
+  cases node; rw [cgRoundCut]
 
 @[simp, grind =] theorem cgRoundCut_normal {n : ℕ} (node : BCNode n)
     (u : Fin node.constraints.length → ℝ) (j : Fin n) :
@@ -178,9 +184,9 @@ lemma tableauCGWaves_def {n : ℕ} (w : ℕ) (tableauCuts : BCNode n → Finset 
     (q : BCNode n) :
     tableauCGWaves w tableauCuts q =
       (Fintype.piFinset fun _ : Fin w ↦ tableauCuts q).image List.ofFn := by
-  rw [tableauCGWaves]
+  cases q; show tableauCGWaves w tableauCuts _ = _; rw [tableauCGWaves]
 
-@[simp, grind =] theorem mem_tableauCGWaves_iff {n : ℕ} {w : ℕ}
+@[grind =] theorem mem_tableauCGWaves_iff {n : ℕ} {w : ℕ}
     {tableauCuts : BCNode n → Finset (IPConstraint n)} {q : BCNode n} {wave : CGCutWave n} :
     wave ∈ tableauCGWaves w tableauCuts q ↔
       wave.length = w ∧ ∀ c ∈ wave, c ∈ tableauCuts q := by
@@ -235,7 +241,7 @@ lemma tableauCGCutEngine_def {n : ℕ} (w : ℕ)
     tableauCGCutEngine w tableauCuts branchFn fathomFn =
       ⟨fun _ u ↦ tableauCGWaves w tableauCuts u.curr,
        fun _ u wave ↦ branchFn (u.curr.addConstraints wave), fathomFn⟩ := by
-  rw [tableauCGCutEngine]
+  show tableauCGCutEngine w tableauCuts branchFn fathomFn = _; rw [tableauCGCutEngine]
 
 /-- `tableauCGCutEngine` is path-wise, has action cardinality `≤ M ^ w` whenever
 `∀ q, (tableauCuts q).card ≤ M`, and produces `≤ 2` children under binary branching. -/
@@ -275,7 +281,7 @@ def matrixL1Norm {n : ℕ} (node : BCNode n) : ℕ :=
 lemma matrixL1Norm_def {n : ℕ} (node : BCNode n) :
     node.matrixL1Norm =
       ∑ i : Fin node.constraints.length, ∑ j : Fin n, (node.matrix i j).natAbs := by
-  rw [matrixL1Norm]
+  cases node; rw [matrixL1Norm]
 
 /-- Vector `ℓ₁` norm `‖b‖_1 = ∑_i |b_i|` of `node.rhsVec`. -/
 def rhsL1Norm {n : ℕ} (node : BCNode n) : ℕ :=
@@ -283,7 +289,7 @@ def rhsL1Norm {n : ℕ} (node : BCNode n) : ℕ :=
 
 lemma rhsL1Norm_def {n : ℕ} (node : BCNode n) :
     node.rhsL1Norm = ∑ i : Fin node.constraints.length, (node.rhsVec i).natAbs := by
-  rw [rhsL1Norm]
+  cases node; rw [rhsL1Norm]
 
 /-- Column `ℓ₁` norm `∑_i |A_{i, j}|` of the `j`-th column of `node.matrix`. -/
 def colL1Norm {n : ℕ} (node : BCNode n) (j : Fin n) : ℕ :=
@@ -291,11 +297,11 @@ def colL1Norm {n : ℕ} (node : BCNode n) (j : Fin n) : ℕ :=
 
 lemma colL1Norm_def {n : ℕ} (node : BCNode n) (j : Fin n) :
     node.colL1Norm j = ∑ i : Fin node.constraints.length, (node.matrix i j).natAbs := by
-  rw [colL1Norm]
+  cases node; rw [colL1Norm]
 
 theorem sum_colL1Norm {n : ℕ} (node : BCNode n) :
     (∑ j : Fin n, node.colL1Norm j) = node.matrixL1Norm := by
-  simp only [colL1Norm_def, matrixL1Norm_def]
+  simp only [colL1Norm_def node, matrixL1Norm_def node]
   exact Finset.sum_comm
 
 @[simp] theorem ofMatrix_matrixL1Norm {m n : ℕ} (c : Fin n → ℝ)
@@ -481,7 +487,8 @@ lemma cgCutArrangement_def {n : ℕ} (node : BCNode n) (idx : CGCutHyperplaneIdx
       match idx with
       | Sum.inl ⟨j, ⟨z, _⟩⟩ => (intVecLinearMap fun i ↦ node.matrix i j, (z : ℝ))
       | Sum.inr ⟨z, _⟩ => (intVecLinearMap node.rhsVec, (z : ℝ)) := by
-  cases idx <;> rfl
+  cases node
+  rcases idx with ⟨j, ⟨z, hz⟩⟩ | ⟨z, hz⟩ <;> simp [cgCutArrangement]
 
 private lemma floor_eq_of_sign_eq_on_Icc {B : ℕ} {s₁ s₂ : ℝ} (hs₁ : |s₁| ≤ (B : ℝ))
     (hsign : ∀ z : ℤ, z ∈ Finset.Icc (-(B : ℤ)) ((B : ℤ) + 1) →
@@ -541,9 +548,9 @@ lemma realizableSingleCGCuts_def {n : ℕ} (node : BCNode n) :
     realizableSingleCGCuts node =
       cgRoundCut node ''
         (Set.pi Set.univ fun _ : Fin node.constraints.length ↦ Set.Ico (0 : ℝ) 1) := by
-  rw [realizableSingleCGCuts]
+  cases node; rw [realizableSingleCGCuts]
 
-@[simp, grind =] theorem mem_realizableSingleCGCuts_iff {n : ℕ} {node : BCNode n}
+@[grind =] theorem mem_realizableSingleCGCuts_iff {n : ℕ} {node : BCNode n}
     {c : IPConstraint n} :
     c ∈ realizableSingleCGCuts node ↔
       ∃ u ∈ Set.pi Set.univ (fun _ : Fin node.constraints.length ↦ Set.Ico (0 : ℝ) 1),
@@ -634,13 +641,13 @@ noncomputable def realizableCGWaves {n : ℕ} : ℕ → BCNode n → Set (CGCutW
         ∃ cs ∈ realizableCGWaves w (node.addConstraint c), wave = c :: cs}
 
 @[simp] theorem realizableCGWaves_zero {n : ℕ} (node : BCNode n) :
-    realizableCGWaves 0 node = {[]} := by rw [realizableCGWaves]
+    realizableCGWaves 0 node = {[]} := by cases node; rw [realizableCGWaves]
 
 theorem realizableCGWaves_succ {n : ℕ} (w : ℕ) (node : BCNode n) :
     realizableCGWaves (w + 1) node =
       {wave | ∃ c ∈ realizableSingleCGCuts node,
         ∃ cs ∈ realizableCGWaves w (node.addConstraint c), wave = c :: cs} := by
-  rw [realizableCGWaves]
+  cases node; rw [realizableCGWaves]
 
 /-- Every sequential CG cut wave `wave ∈ realizableCGWaves w node` preserves the integer feasible
 set `node.feasibleIntPoints` (`arxiv.tex`, Section 4.2, line 225). -/
@@ -660,6 +667,65 @@ theorem feasibleIntPoints_addConstraints_of_mem_realizableCGWaves {n : ℕ} :
     rw [BCNode.addConstraints_cons,
       feasibleIntPoints_addConstraints_of_mem_realizableCGWaves hcs,
       feasibleIntPoints_addConstraint_cgRoundCut node hu_nonneg]
+
+/-- Every `w`-round wave `wave ∈ realizableCGWaves w node` appends exactly `w` constraints. -/
+theorem constraints_length_addConstraints_of_mem_realizableCGWaves {n : ℕ} :
+    ∀ {w : ℕ} {node : BCNode n} {wave : CGCutWave n},
+      wave ∈ realizableCGWaves w node →
+      (node.addConstraints wave).constraints.length = node.constraints.length + w
+  | 0, node, _, hwave => by
+    rw [realizableCGWaves_zero, Set.mem_singleton_iff] at hwave
+    subst hwave
+    simp
+  | w + 1, node, _, hwave => by
+    rw [realizableCGWaves_succ] at hwave
+    rcases hwave with ⟨c, _, cs, hcs, rfl⟩
+    rw [BCNode.addConstraints_cons,
+      constraints_length_addConstraints_of_mem_realizableCGWaves hcs,
+      BCNode.addConstraint_constraints_length]
+    omega
+
+/-- Appending a `w`-round wave `wave ∈ realizableCGWaves w node` multiplies `matrixL1Norm` by at
+most `2 ^ w`. -/
+theorem matrixL1Norm_addConstraints_of_mem_realizableCGWaves {n : ℕ} :
+    ∀ {w : ℕ} {node : BCNode n} {wave : CGCutWave n},
+      wave ∈ realizableCGWaves w node →
+      (node.addConstraints wave).matrixL1Norm ≤ 2 ^ w * node.matrixL1Norm
+  | 0, node, _, hwave => by
+    rw [realizableCGWaves_zero, Set.mem_singleton_iff] at hwave
+    subst hwave
+    simp
+  | w + 1, node, _, hwave => by
+    rw [realizableCGWaves_succ] at hwave
+    rcases hwave with ⟨c, hc, cs, hcs, rfl⟩
+    obtain ⟨u, hu, rfl⟩ := mem_realizableSingleCGCuts_iff.mp hc
+    rw [BCNode.addConstraints_cons]
+    refine (matrixL1Norm_addConstraints_of_mem_realizableCGWaves hcs).trans ?_
+    calc 2 ^ w * (node.addConstraint (cgRoundCut node u)).matrixL1Norm
+        ≤ 2 ^ w * (2 * node.matrixL1Norm) :=
+          Nat.mul_le_mul_left _ (matrixL1Norm_addConstraint_cgRoundCut_le node hu)
+      _ = 2 ^ (w + 1) * node.matrixL1Norm := by rw [pow_succ']; ring
+
+/-- Appending a `w`-round wave `wave ∈ realizableCGWaves w node` multiplies `rhsL1Norm` by at most
+`2 ^ w`. -/
+theorem rhsL1Norm_addConstraints_of_mem_realizableCGWaves {n : ℕ} :
+    ∀ {w : ℕ} {node : BCNode n} {wave : CGCutWave n},
+      wave ∈ realizableCGWaves w node →
+      (node.addConstraints wave).rhsL1Norm ≤ 2 ^ w * node.rhsL1Norm
+  | 0, node, _, hwave => by
+    rw [realizableCGWaves_zero, Set.mem_singleton_iff] at hwave
+    subst hwave
+    simp
+  | w + 1, node, _, hwave => by
+    rw [realizableCGWaves_succ] at hwave
+    rcases hwave with ⟨c, hc, cs, hcs, rfl⟩
+    obtain ⟨u, hu, rfl⟩ := mem_realizableSingleCGCuts_iff.mp hc
+    rw [BCNode.addConstraints_cons]
+    refine (rhsL1Norm_addConstraints_of_mem_realizableCGWaves hcs).trans ?_
+    calc 2 ^ w * (node.addConstraint (cgRoundCut node u)).rhsL1Norm
+        ≤ 2 ^ w * (2 * node.rhsL1Norm) :=
+          Nat.mul_le_mul_left _ (rhsL1Norm_addConstraint_cgRoundCut_le node hu)
+      _ = 2 ^ (w + 1) * node.rhsL1Norm := by rw [pow_succ']; ring
 
 /-- For every `w : ℕ` and `node : BCNode n`, the set `realizableCGWaves w node` of `w`-round
 continuum CG cut sequences is finite. -/
@@ -787,7 +853,7 @@ lemma arbCGCutEngine_def {n : ℕ} (w : ℕ) (branchFn : BCNode n → List (BCNo
     arbCGCutEngine w branchFn fathomFn =
       ⟨fun _ u ↦ (finite_realizableCGWaves w u.curr).toFinset,
        fun _ u wave ↦ branchFn (u.curr.addConstraints wave), fathomFn⟩ := by
-  rw [arbCGCutEngine]
+  show arbCGCutEngine w branchFn fathomFn = _; rw [arbCGCutEngine]
 
 /-- `arbCGCutEngine` is path-wise, satisfies the Buck-arrangement multi-round action bound at
 every node, and produces `≤ 2` children under binary branching. -/
@@ -805,6 +871,250 @@ theorem arbCGCutEngine_spec {n : ℕ} (w : ℕ) (branchFn : BCNode n → List (B
     exact card_realizableCGWaves_le w u.curr
   · rw [arbCGCutEngine_def]
     exact hbranch (u.curr.addConstraints wave)
+
+/-- Uncapped binary-branching continuum CG cut-wave B&C engine with **inherited cuts**: at each
+node `u`, it selects a `w`-round wave `wave ∈ realizableCGWaves w u.curr`, forms the cut-augmented
+node `post = u.curr.addConstraints wave`, and appends the binary branching constraint `x_j ≤ 0` or
+`x_j ≥ 1` directly to `post`, so child subproblems inherit `wave`. -/
+noncomputable def inheritedArbCGCutEngine {n : ℕ} (w : ℕ)
+    (branchVar : BCNode n → Option (Fin n))
+    (fathomFn : PartialTree (BCNode n) → TreePath (BCNode n) → Option (CGCutWave n) → Bool) :
+    TreeSearchEngine (BCNode n) (CGCutWave n) :=
+  arbCGCutEngine w
+    (fun post ↦
+      match branchVar post with
+      | none => []
+      | some j =>
+          [post.addConstraint ⟨Pi.single j 1, 0⟩,
+           post.addConstraint ⟨Pi.single j (-1), -1⟩])
+    fathomFn
+
+lemma inheritedArbCGCutEngine_def {n : ℕ} (w : ℕ)
+    (branchVar : BCNode n → Option (Fin n))
+    (fathomFn : PartialTree (BCNode n) → TreePath (BCNode n) → Option (CGCutWave n) → Bool) :
+    inheritedArbCGCutEngine w branchVar fathomFn =
+      ⟨fun _ u ↦ (finite_realizableCGWaves w u.curr).toFinset,
+       fun _ u wave ↦
+         match branchVar (u.curr.addConstraints wave) with
+         | none => []
+         | some j =>
+             [(u.curr.addConstraints wave).addConstraint ⟨Pi.single j 1, 0⟩,
+              (u.curr.addConstraints wave).addConstraint ⟨Pi.single j (-1), -1⟩],
+       fathomFn⟩ := by
+  show inheritedArbCGCutEngine w branchVar fathomFn = _
+  rw [inheritedArbCGCutEngine, arbCGCutEngine]; rfl
+
+/-- `inheritedArbCGCutEngine` is path-wise and produces at most `2` children per node. -/
+theorem inheritedArbCGCutEngine_spec {n : ℕ} (w : ℕ)
+    (branchVar : BCNode n → Option (Fin n))
+    (fathomFn : PartialTree (BCNode n) → TreePath (BCNode n) → Option (CGCutWave n) → Bool) :
+    IsPathWiseEngine (inheritedArbCGCutEngine w branchVar fathomFn) ∧
+      (∀ T u wave, ((inheritedArbCGCutEngine w branchVar fathomFn).children T u wave).length ≤
+        2) := by
+  refine ⟨⟨fun _ _ _ ↦ by rw [inheritedArbCGCutEngine_def],
+      fun _ _ _ _ ↦ by rw [inheritedArbCGCutEngine_def]⟩, fun _ u wave ↦ ?_⟩
+  rw [inheritedArbCGCutEngine_def]
+  dsimp only
+  cases branchVar (u.curr.addConstraints wave) <;> simp
+
+private lemma single_round_col0_norm_growth {n : ℕ} (j₀ : Fin n) {node : BCNode n}
+    (hc : ∀ c ∈ node.constraints, 0 ≤ c.normal j₀ ∧ (∀ j ≠ j₀, c.normal j = 0) ∧ c.rhs = 0)
+    (hL : 2 ≤ node.matrixL1Norm) :
+    ∃ c ∈ realizableSingleCGCuts node,
+      (∀ d ∈ (node.addConstraint c).constraints,
+        0 ≤ d.normal j₀ ∧ (∀ j ≠ j₀, d.normal j = 0) ∧ d.rhs = 0) ∧
+      2 ≤ (node.addConstraint c).matrixL1Norm ∧
+      (node.addConstraint c).matrixL1Norm - 1 = 2 * (node.matrixL1Norm - 1) := by
+  let L : ℕ := node.matrixL1Norm
+  let u : Fin node.constraints.length → ℝ := fun _ ↦ 1 - 1 / (2 * (L : ℝ))
+  have hL_real : (2 : ℝ) ≤ (L : ℝ) := by exact_mod_cast hL
+  have hu : u ∈ Set.pi Set.univ fun _ : Fin node.constraints.length ↦ Set.Ico (0 : ℝ) 1 := by
+    intro _ _
+    have hpos : 0 < 2 * (L : ℝ) := by linarith
+    have hlt1 : 1 / (2 * (L : ℝ)) < 1 := (div_lt_one hpos).mpr (by linarith)
+    have hpos_div : 0 < 1 / (2 * (L : ℝ)) := div_pos zero_lt_one hpos
+    exact ⟨by linarith, by linarith⟩
+  have hcol0 : ∀ i : Fin node.constraints.length,
+      (0 ≤ node.matrix i j₀) ∧ (∀ j ≠ j₀, node.matrix i j = 0) := by
+    intro i
+    have hmem := hc node.constraints[i] (List.getElem_mem _)
+    exact ⟨by simpa using hmem.1, fun j hj ↦ by simpa using hmem.2.1 j hj⟩
+  have hL_eq : (L : ℝ) = ∑ i : Fin node.constraints.length, (node.matrix i j₀ : ℝ) := by
+    have hnat : L = ∑ i : Fin node.constraints.length, (node.matrix i j₀).natAbs := by
+      dsimp only [L]
+      rw [BCNode.matrixL1Norm_def]
+      refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_eq_single j₀ ?_ (by simp)
+      intro j _ hj
+      rw [(hcol0 i).2 j hj]
+      simp
+    rw [hnat, Nat.cast_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [← Int.cast_natCast, Int.ofNat_natAbs_of_nonneg (hcol0 i).1]
+  have hsum0 : (∑ i : Fin node.constraints.length, u i * (node.matrix i j₀ : ℝ)) =
+      (L : ℝ) - 1 / 2 := by
+    have hne : (L : ℝ) ≠ 0 := by linarith
+    calc ∑ i : Fin node.constraints.length, u i * (node.matrix i j₀ : ℝ)
+        = (1 - 1 / (2 * (L : ℝ))) * ∑ i : Fin node.constraints.length, (node.matrix i j₀ : ℝ) := by
+          simp_rw [u, Finset.mul_sum]
+      _ = (1 - 1 / (2 * (L : ℝ))) * (L : ℝ) := by rw [hL_eq]
+      _ = (L : ℝ) - 1 / 2 := by field_simp
+  let c := cgRoundCut node u
+  have hc0 : c.normal j₀ = (L : ℤ) - 1 := by
+    rw [cgRoundCut_normal, hsum0]
+    exact Int.floor_eq_iff.mpr ⟨by push_cast; linarith, by push_cast; linarith⟩
+  have hcj : ∀ j ≠ j₀, c.normal j = 0 := fun j hj ↦ by
+    rw [cgRoundCut_normal]
+    have hz : (∑ i : Fin node.constraints.length, u i * (node.matrix i j : ℝ)) = 0 := by
+      refine Finset.sum_eq_zero fun i _ ↦ ?_
+      rw [(hcol0 i).2 j hj]
+      simp
+    rw [hz]
+    norm_num
+  have hcrhs : c.rhs = 0 := by
+    rw [cgRoundCut_rhs]
+    have hz : (∑ i : Fin node.constraints.length, u i * (node.rhsVec i : ℝ)) = 0 := by
+      refine Finset.sum_eq_zero fun i _ ↦ ?_
+      have hmem := hc node.constraints[i] (List.getElem_mem _)
+      rw [BCNode.rhsVec_apply, hmem.2.2]
+      simp
+    rw [hz]
+    norm_num
+  have hnorm_c : (∑ j : Fin n, (c.normal j).natAbs) = L - 1 := by
+    rw [Finset.sum_eq_single j₀ (fun j _ hj ↦ by simp [hcj j hj]) (by simp), hc0]
+    omega
+  have hnorm_add : (node.addConstraint c).matrixL1Norm = L + (L - 1) := by
+    rw [BCNode.matrixL1Norm_addConstraint, hnorm_c]
+  refine ⟨c, ⟨u, hu, rfl⟩, fun d hd ↦ ?_, by omega, by omega⟩
+  rw [BCNode.addConstraint_constraints, List.mem_append, List.mem_singleton] at hd
+  rcases hd with hd | rfl
+  · exact hc d hd
+  · exact ⟨by omega, hcj, hcrhs⟩
+
+private lemma wave_col0_norm_growth {n : ℕ} (j₀ : Fin n) :
+    ∀ (w : ℕ) (node : BCNode n),
+      (∀ c ∈ node.constraints, 0 ≤ c.normal j₀ ∧ (∀ j ≠ j₀, c.normal j = 0) ∧ c.rhs = 0) →
+      2 ≤ node.matrixL1Norm →
+      ∃ wave ∈ realizableCGWaves w node,
+        (∀ d ∈ (node.addConstraints wave).constraints,
+          0 ≤ d.normal j₀ ∧ (∀ j ≠ j₀, d.normal j = 0) ∧ d.rhs = 0) ∧
+        2 ≤ (node.addConstraints wave).matrixL1Norm ∧
+        (node.addConstraints wave).matrixL1Norm - 1 = 2 ^ w * (node.matrixL1Norm - 1)
+  | 0, node, hc, hL => by
+    refine ⟨[], by simp, ?_, ?_, ?_⟩
+    · simpa [BCNode.addConstraints_nil] using hc
+    · simpa [BCNode.addConstraints_nil] using hL
+    · simp [BCNode.addConstraints_nil]
+  | w + 1, node, hc, hL => by
+    obtain ⟨c, hc_mem, hc', hL', heq'⟩ := single_round_col0_norm_growth j₀ hc hL
+    obtain ⟨cs, hcs_mem, hc'', hL'', heq''⟩ :=
+      wave_col0_norm_growth j₀ w (node.addConstraint c) hc' hL'
+    refine ⟨c :: cs, ?_, ?_, ?_, ?_⟩
+    · rw [realizableCGWaves_succ]
+      exact ⟨c, hc_mem, cs, hcs_mem, rfl⟩
+    · simpa [BCNode.addConstraints_cons] using hc''
+    · simpa [BCNode.addConstraints_cons] using hL''
+    · rw [BCNode.addConstraints_cons, heq'', heq', pow_succ']; ring
+
+/-- **Exponential `2 ^ (w * Δ)` norm growth under inherited continuum CG cuts (`arxiv.tex`
+lines 225–226)**: for every `n ≥ 1`, `w`, `α ≥ 2`, and `Δ`, starting from the 1-constraint root
+IP `q₀ : α x₀ ≤ 0` (`constraints.length = 1`, `matrixL1Norm = α`, `rhsL1Norm = 0`), there exists
+a depth-`Δ` sequence of valid `w`-round CG waves `wave ∈ realizableCGWaves w (q t)` followed by
+single-variable branches `x₀ ≤ 0` whose inherited constraint matrix grows exponentially:
+`(q Δ).matrixL1Norm ≥ 2 ^ (w * Δ) * (α - 1) + 1` (strictly exceeding `α` for `w ≥ 1, Δ ≥ 1`). -/
+theorem exists_inherited_cgWave_norm_growth {n : ℕ} (hn : 1 ≤ n) (w α Δ : ℕ) (hα : 2 ≤ α) :
+    let j₀ : Fin n := ⟨0, hn⟩
+    let q₀ : BCNode n := ⟨0, [⟨Pi.single j₀ (α : ℤ), 0⟩]⟩
+    q₀.constraints.length = 1 ∧ q₀.matrixL1Norm = α ∧ q₀.rhsL1Norm = 0 ∧
+    ∃ q : ℕ → BCNode n, q 0 = q₀ ∧
+      (∀ t, ∃ wave ∈ realizableCGWaves w (q t),
+        q (t + 1) = ((q t).addConstraints wave).addConstraint ⟨Pi.single j₀ 1, 0⟩) ∧
+      2 ^ (w * Δ) * (α - 1) + 1 ≤ (q Δ).matrixL1Norm ∧
+      (1 ≤ w → 1 ≤ Δ → α < (q Δ).matrixL1Norm) := by
+  let j₀ : Fin n := ⟨0, hn⟩
+  let q₀ : BCNode n := ⟨0, [⟨Pi.single j₀ (α : ℤ), 0⟩]⟩
+  have hlen0 : q₀.constraints.length = 1 := rfl
+  have hmat0 : q₀.matrixL1Norm = α := by
+    rw [BCNode.matrixL1Norm_def]
+    have hsum : (∑ i : Fin q₀.constraints.length, ∑ j : Fin n, (q₀.matrix i j).natAbs) =
+        ∑ j : Fin n, ((Pi.single j₀ (α : ℤ) : Fin n → ℤ) j).natAbs := by
+      simp_rw [BCNode.matrix_apply]
+      change (∑ i : Fin 1, ∑ j : Fin n, ((q₀.constraints[i]).normal j).natAbs) = _
+      rw [Fin.sum_univ_one]
+      rfl
+    rw [hsum, Finset.sum_eq_single j₀ (fun j _ hj ↦ by simp [hj]) (by simp)]
+    simp
+  have hrhs0 : q₀.rhsL1Norm = 0 := by
+    rw [BCNode.rhsL1Norm_def]
+    simp_rw [BCNode.rhsVec_apply]
+    change (∑ i : Fin 1, (q₀.constraints[i]).rhs.natAbs) = 0
+    rw [Fin.sum_univ_one]
+    rfl
+  have hstep : ∀ node : BCNode n,
+      (∀ c ∈ node.constraints, 0 ≤ c.normal j₀ ∧ (∀ j ≠ j₀, c.normal j = 0) ∧ c.rhs = 0) →
+      2 ≤ node.matrixL1Norm →
+      ∃ wave ∈ realizableCGWaves w node,
+        let next := (node.addConstraints wave).addConstraint ⟨Pi.single j₀ 1, 0⟩
+        (∀ d ∈ next.constraints, 0 ≤ d.normal j₀ ∧ (∀ j ≠ j₀, d.normal j = 0) ∧ d.rhs = 0) ∧
+        2 ≤ next.matrixL1Norm ∧
+        2 ^ w * (node.matrixL1Norm - 1) ≤ next.matrixL1Norm - 1 := by
+    intro node hc hL
+    obtain ⟨wave, hwave, hc', hL', heq'⟩ := wave_col0_norm_growth j₀ w node hc hL
+    let next := (node.addConstraints wave).addConstraint ⟨Pi.single j₀ 1, 0⟩
+    refine ⟨wave, hwave, fun d hd ↦ ?_, ?_, ?_⟩
+    · rw [BCNode.addConstraint_constraints, List.mem_append, List.mem_singleton] at hd
+      rcases hd with hd | rfl
+      · exact hc' d hd
+      · refine ⟨by simp, fun j hj ↦ by simp [hj], rfl⟩
+    · rw [BCNode.matrixL1Norm_addConstraint]; omega
+    · rw [BCNode.matrixL1Norm_addConstraint]; omega
+  let P (node : BCNode n) : Prop :=
+    (∀ c ∈ node.constraints, 0 ≤ c.normal j₀ ∧ (∀ j ≠ j₀, c.normal j = 0) ∧ c.rhs = 0) ∧
+      2 ≤ node.matrixL1Norm
+  have hP0 : P q₀ := by
+    refine ⟨fun c hc ↦ ?_, by omega⟩
+    simp only [q₀, List.mem_singleton] at hc
+    subst hc
+    refine ⟨by simp, fun j hj ↦ by simp [hj], rfl⟩
+  let stepFn : {node : BCNode n // P node} → {node : BCNode n // P node} := fun ⟨node, hP⟩ ↦
+    let hex := hstep node hP.1 hP.2
+    let wave := Classical.choose hex
+    let next := (node.addConstraints wave).addConstraint ⟨Pi.single j₀ 1, 0⟩
+    ⟨next, ⟨(Classical.choose_spec hex).2.1, (Classical.choose_spec hex).2.2.1⟩⟩
+  let seq : ℕ → {node : BCNode n // P node} := fun t ↦ stepFn^[t] ⟨q₀, hP0⟩
+  let q : ℕ → BCNode n := fun t ↦ (seq t).1
+  have hq0 : q 0 = q₀ := rfl
+  have hq_succ : ∀ t, ∃ wave ∈ realizableCGWaves w (q t),
+      q (t + 1) = ((q t).addConstraints wave).addConstraint ⟨Pi.single j₀ 1, 0⟩ := by
+    intro t
+    dsimp only [q, seq]
+    rw [Function.iterate_succ_apply']
+    let hex := hstep (seq t).1 (seq t).2.1 (seq t).2.2
+    exact ⟨Classical.choose hex, (Classical.choose_spec hex).1, rfl⟩
+  have hq_lb : ∀ t, 2 ^ (w * t) * (α - 1) ≤ (q t).matrixL1Norm - 1 := by
+    intro t
+    induction t with
+    | zero => simp [hq0, hmat0]
+    | succ t ih =>
+      have hsucc : 2 ^ w * ((q t).matrixL1Norm - 1) ≤ (q (t + 1)).matrixL1Norm - 1 := by
+        dsimp only [q, seq]
+        rw [Function.iterate_succ_apply']
+        exact (Classical.choose_spec (hstep (seq t).1 (seq t).2.1 (seq t).2.2)).2.2.2
+      calc 2 ^ (w * (t + 1)) * (α - 1)
+          = 2 ^ w * (2 ^ (w * t) * (α - 1)) := by
+            rw [mul_add, mul_one, add_comm, pow_add, mul_assoc]
+        _ ≤ 2 ^ w * ((q t).matrixL1Norm - 1) := Nat.mul_le_mul_left _ ih
+        _ ≤ (q (t + 1)).matrixL1Norm - 1 := hsucc
+  have hq_Δ : 2 ^ (w * Δ) * (α - 1) + 1 ≤ (q Δ).matrixL1Norm := by
+    have h2 : 2 ≤ (q Δ).matrixL1Norm := (seq Δ).2.2
+    have h1 := hq_lb Δ
+    omega
+  refine ⟨hlen0, hmat0, hrhs0, q, hq0, hq_succ, hq_Δ, fun hw hΔ ↦ ?_⟩
+  have hprod : 1 ≤ w * Δ := Nat.mul_pos hw hΔ
+  have hpow2 : 2 ≤ 2 ^ (w * Δ) := by
+    calc 2 = 2 ^ 1 := (pow_one 2).symm
+      _ ≤ 2 ^ (w * Δ) := Nat.pow_le_pow_right (by decide) hprod
+  have hmul : 2 * (α - 1) ≤ 2 ^ (w * Δ) * (α - 1) := Nat.mul_le_mul_right _ hpow2
+  omega
 
 /-! ### 3. Section 4.3: Simultaneous Multi-Action B&C Engine (`d = 2`) and Non-Vacuity Witness -/
 
@@ -847,8 +1157,8 @@ lemma bcMultiEngine_def {n : ℕ} {B C : Type*} [DecidableEq B] [DecidableEq C]
           | Sum.inl b, Sum.inr c => applyBranch (applyCut u.curr c) b
           | _, _ => [],
        fathomFn⟩ := by
-  unfold bcMultiEngine
-  rfl
+  show bcMultiEngine branchActions cutActions applyCut applyBranch fathomFn = _
+  rw [bcMultiEngine]; rfl
 
 /-- Specification of `bcMultiEngine` for Section 4.3 (`arxiv.tex`, lines 348–352):
 `bcMultiEngine` is a path-wise `d = 2` multi-action engine with branching action cardinality
@@ -925,7 +1235,8 @@ lemma bcWaveDisjunctionMultiEngine_def {n : ℕ}
       bcMultiEngine disjunctions cutWaves BCNode.addConstraints
         (fun q d ↦ [q.addConstraint d.leftConstraint, q.addConstraint d.rightConstraint])
         fathomFn := by
-  unfold bcWaveDisjunctionMultiEngine; rfl
+  show bcWaveDisjunctionMultiEngine disjunctions cutWaves fathomFn = _
+  rw [bcWaveDisjunctionMultiEngine]
 
 /-- `bcWaveDisjunctionMultiEngine` is path-wise, satisfies action bounds `b₁`, `b₂`, and `b₁ + b₂`,
 and expands every node into at most `2` children. -/

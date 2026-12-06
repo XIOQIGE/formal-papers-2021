@@ -42,11 +42,11 @@ Mingao Yuan and Zuofeng Shang, *Heterogeneous Dense Subhypergraph Detection*
 ## Source correspondence
 
 - `main.tex`:
-  - Section 3 (``, lines 371–384, eq. ``):
+  - Section 3 (`main.tex:371–384`, Eq. (15)):
     `adaptiveSubsetScanStat`, `adaptiveScanStat`, `adaptiveScanTest`, `nullExpectedOddCut`,
     `idealOddCutWeightSum`, `adaptiveRootDiff_ideal_eq_weightSum_pow_div_factorial`.
-  - Section 4 (``, Lemma 4.4 `` and Lemma 4.6
-    ``, lines 586–675): `rank1lemma1_card_optimalSignalSubset_ge`,
+  - Section 4 (Lemma 4.4 and Lemma 4.6, `main.tex:586–675`):
+    `rank1lemma1_card_optimalSignalSubset_ge`,
     `rank1_nonInjectiveWeightSum_div_nullExpectedEdges_tendsto_zero`,
     `rank1_weightSum_pow_div_nullExpectedEdges_tendsto_one`,
     `rank1_nullExpectedOddCut_div_tendsto_one`.
@@ -94,6 +94,7 @@ theorem regAdaptiveEdgeEstimator_nonneg {m N : ℕ} (D : Finset (Fin N))
     hpow_even
 
 /-- The modified (adaptive) subhypergraph scan statistic $\widehat{T}_D(\omega)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def adaptiveSubsetScanStat {m N : ℕ} (D : Finset (Fin N))
     (ω : HypergraphSample m N) : ℝ :=
   (regAdaptiveEdgeEstimator D ω *
@@ -185,6 +186,7 @@ theorem adaptiveSubsetScanStat_le_subsetScanStat_of_le {m N : ℕ} (p : Hyperedg
 
 /-- The modified (adaptive) hypergraphic scan statistic
 $$\widehat{T}_n(\omega) = \max_{D \subseteq [N], \, |D| \le n} \widehat{T}_D(\omega).$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def adaptiveScanStat {m N : ℕ} (n : ℕ) (ω : HypergraphSample m N) : ℝ :=
   sSup ((fun D ↦ adaptiveSubsetScanStat D ω) '' {D : Finset (Fin N) | D.card ≤ n})
 
@@ -225,6 +227,7 @@ theorem exists_card_le_and_adaptiveSubsetScanStat_eq_adaptiveScanStat {m N : ℕ
   exact ⟨D, hD, hEq⟩
 
 /-- The modified (adaptive) scan test $\mathbb{I}(\widehat{T}_n(\omega) \ge \tau)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def adaptiveScanTest {m N : ℕ} (n : ℕ) (τ : ℝ) (ω : HypergraphSample m N) : ℕ :=
   if τ ≤ adaptiveScanStat n ω then 1 else 0
 
@@ -656,6 +659,7 @@ theorem rank1_weightSum_pow_div_nullExpectedEdges_tendsto_one {m : ℕ} (hm : 2 
   exact hdiag D hD
 
 /-- Expected cross-cut hyperedge count $\mathbb{E}_0[A_{D, D^c}]$ under $\mathcal{H}_m(N, p)$. -/
+@[nolint defsWithUnderscore]
 def nullExpectedOddCut {m N : ℕ} (p : Hyperedge m N → unitInterval) (D : Finset (Fin N)) : ℝ :=
   ∑ e ∈ oddCutHyperedges m D, (p e : ℝ)
 
@@ -681,6 +685,7 @@ theorem integral_oddCutEdgeCount_nullMeasure_eq_nullExpectedOddCut {m N : ℕ}
 $$\frac{1}{m!} \sum_{j = 1}^{t_m} \binom{m}{2j - 1}
   \left(\sum_{i \in D^c} W_i\right)^{m - (2j - 1)}
   \left(\sum_{i \in D} W_i\right)^{2j - 1}.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def idealOddCutWeightSum (m : ℕ) {N : ℕ} (W : Fin N → unitInterval)
     (D : Finset (Fin N)) : ℝ :=
   (1 / (m.factorial : ℝ)) *

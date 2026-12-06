@@ -18,7 +18,7 @@ public import Papers.arxiv_2104_04047.AdaptivePlantedConsistency
 # Asymptotic Power of the Adaptive Hypergraphic Scan Test and $3$-Uniform Witness
 
 This module formalizes the full asymptotic power of the adaptive (modified) hypergraphic scan test
-$\widehat{T}_n$ under rank-1 null heterogeneity (Theorem 3.1, ``) by combining the
+$\widehat{T}_n$ under rank-1 null heterogeneity (Theorem 3.1, `main.tex:387–391`) by combining the
 adaptive null Type I error bound (`rank1_nullMeasure_adaptiveScanStat_ge_tendsto_zero`) and planted
 adaptive edge-estimator consistency (`rank1_plantedMeasure_adaptiveEdgeEstimator_consistent_at`),
 and constructs a concrete $3$-uniform intended-domain witness jointly satisfying all hypotheses of
@@ -40,7 +40,7 @@ Theorem 3.1.
 ## Source correspondence
 
 - `main.tex`:
-  - Section 3 (``, lines 387–523, Theorem 3.1 ``):
+  - Section 3 (Theorem 3.1, `main.tex:387–523`):
     `thm3_adaptiveScanTest_asymptotically_powerful`, `exists_detectable_hypergraph_model_m3`.
 
 ## Formalization Notes
@@ -49,13 +49,16 @@ Theorem 3.1.
   relative positive bias of order $1 / |D|$ (at least $6 / n$ for $m = 4$ and $n \approx |D|$),
   which dominates $\rho_{k, S} - 1$ near the detection boundary when $\rho_{k, S} \to 1$ slowly.
   For example, when $m = 4$, $n_k = M_k^2$, $N_k = M_k^4$, $W_{k,i} \equiv 1/2$, and
-  $\rho_{k,S} = 1 + 1 / n_k$, all literal hypotheses of `` (`main.tex:387–391`)
+  $\rho_{k,S} = 1 + 1 / n_k$, all literal hypotheses of Theorem 3.1 (`main.tex:387–391`)
   hold yet $\widehat{T}_{n_k} \to 0$ in $\mathbb{P}_{S_0}$-probability so the planted risk tends
   to $1$ and `IsAsymptoticallyPowerful` fails (`thm3_literal_counterexample_m4` in
   `AdaptiveCounterexample.lean`). Adding the sharp constant separation $1 + c \le \rho_{k, S}$
-  ($c > 0$) repairs Theorem 3.1 for all $m \ge 2$, and `thm3_polyWeightExample_3_4` in
-  `AdaptiveWitness.lean` verifies all hypotheses on the paper's heterogeneous weight family
-  `polyWeightExample 3 4` (`main.tex:367`).
+  ($c > 0$) repairs Theorem 3.1 for all $m \ge 2$ under the paper's qualitative
+  `RankOneHeterogeneityCond` (vanishing local alternatives $\rho_{k, S} \to 1$ would require
+  quantitative bias and concentration control of order $o_P(\rho_{k, S} - 1)$ beyond
+  `RankOneHeterogeneityCond`), and `thm3_polyWeightExample_3_4` in `AdaptiveWitness.lean` verifies
+  all hypotheses on the paper's heterogeneous weight family `polyWeightExample 3 4`
+  (`main.tex:367`).
 -/
 
 public section
@@ -687,12 +690,12 @@ private lemma eventually_adaptiveSubsetScanStat_ge_of_nullExpectedEdges_lt_regFl
   rw [adaptiveSubsetScanStat_def, le_div_iff₀ hden_pos]
   exact hnum_ge
 
-/-- **Asymptotic power of the adaptive scan test** (Theorem 3.1 of Yuan–Shang, ``,
-Case-1 separation repair): under rank-1 null heterogeneity (`RankOneHeterogeneityCond`),
-$n_k = o(N_k)$, uniform signal separation $1 + c \le \rho_{k, S}$ ($c > 0$),
-$\min_{|S| = n_k} \rho_{k, S} \mathbb{E}_0[A_{D^*_S}] \to \infty$, and the above-boundary signal
-condition `hCond3`, the adaptive scan test $\psi_n^{\mathrm{ad}}$ at threshold $1 + \epsilon / 3$
-is asymptotically powerful. -/
+/-- **Asymptotic power of the adaptive scan test** (Theorem 3.1 of Yuan–Shang,
+`main.tex:387–391`, with uniform signal separation): under rank-1 null heterogeneity
+(`RankOneHeterogeneityCond`), $n_k = o(N_k)$, uniform signal separation $1 + c \le \rho_{k, S}$
+($c > 0$), $\min_{|S| = n_k} \rho_{k, S} \mathbb{E}_0[A_{D^*_S}] \to \infty$, and the
+above-boundary signal condition `hCond3`, the adaptive scan test $\widehat{T}_{n_k}$ at threshold
+$1 + \epsilon / 3$ is asymptotically powerful. -/
 theorem thm3_adaptiveScanTest_asymptotically_powerful {m : ℕ} (hm : 2 ≤ m) {N n : ℕ → ℕ}
     (W : ∀ k, Fin (N k) → unitInterval) (ρ : ∀ k, Finset (Fin (N k)) → ℝ) {δm : ℝ}
     (hn : ∀ k, m ≤ n k ∧ n k < N k) (hn_top : Filter.Tendsto n Filter.atTop Filter.atTop)

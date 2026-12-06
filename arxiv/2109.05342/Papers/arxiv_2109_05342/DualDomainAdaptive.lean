@@ -43,10 +43,13 @@ Anchored to `yukawa_correctionSept11.tex`:
 
 ## Formalization Notes
 
-None.
+- Appendix A (line 2412) writes `w_kᴴ y(k)` in the numerator of `g_k^(1)`; under the
+  conjugate-first inner product `⟪x, y⟫_𝕜 = xᴴ y`, `affineHyperplaneProjDiff` uses
+  `⟪y, w⟫_𝕜 = yᴴ w` so that `w + affineHyperplaneProjDiff h₀ w y` lies on `H_k` and is the
+  unique metric projection over `ℂ` as well as `ℝ`. See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped InnerProductSpace Matrix ComplexOrder

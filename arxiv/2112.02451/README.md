@@ -72,10 +72,13 @@ main stabilization mechanism of Section 3 (`Proposition 1` and `Remark 2`).
     compact if and only if $\forall u \neq 0,\ \exists i,\ \langle v_i, u \rangle > 0$, under which
     $\phi_3$ is a nonnegative gauge satisfying $\phi_3(u) = 0 \iff u = 0$; conversely, every convex
     polytope $P \subset \mathbb{R}^m$ with $0 \in \mathrm{int}\, P$ admits such a representation.
-  - `Papers.arxiv_2112_02451.cvsSublevel_weightedL1Gauge_eq_convexHull_signedAxes` and
+  - `Papers.arxiv_2112_02451.cvsSublevel_weightedL1Gauge_eq_convexHull_signedAxes`,
+    `Papers.arxiv_2112_02451.extremePoints_cvsSublevel_weightedL1Gauge_eq`,
+    `Papers.arxiv_2112_02451.card_signedAxes_eq_two_mul`,
+    `Papers.arxiv_2112_02451.erratum_weightedL1_vertex_count_counterexample`, and
     `Papers.arxiv_2112_02451.isPolytope_cvsSublevel_weightedL1Gauge` (`ControlValueSets.lean`):
     prove that $U_{\phi_1}$ is the convex hull of the $2m$ signed scaled coordinate-axis vertices
-    $\pm l_i^{-1} e_i$.
+    $\pm l_i^{-1} e_i$, which are precisely its extreme points (`2m = 6 ≠ 2^3 = 8` for `m = 3`).
 
 ---
 
@@ -210,4 +213,3 @@ boundary smoothing.
 | `Papers/arxiv_2112_02451/HyperboxStabilization.lean` | Sections 2.3, 3 | Closed-loop hyperbox GAS (`leyvaHyperbox_globalAsymptoticallyStable`), high-gain limit $\lim_{\varepsilon \to \infty} u^\varepsilon(x) = \overline{\omega}(\beta(x))$ (`tendsto_leyvaHyperboxControl_atTop`, `tendsto_leyvaHyperboxControl_atTop_and_vertex`), and planar asymmetric-hyperbox witness (`planarAsymmetric_stabilization_witness`). |
 | `Papers/arxiv_2112_02451/NormalizedFeedback.lean` | Sections 2.2, 3, 5 | Inclusion transfer (`sInf_hyperbox_le_sInf_cvsSublevel`, `isCLF_hyperbox_of_cvsSublevel_subset`, `hasSCP_hyperboxGauge_of_cvsSublevel_subset`), `normalizedFeedback`, **Proposition 1** (`proposition_1_admissible_and_gas`, `proposition_1_of_cvs_clf_scp`), **Remark 2** (`remark_2_scaled_instability_tradeoff`), boundary inheritance (`normalizedFeedback_mem_frontier_of_mem_frontier`), high-gain frontier convergence (`tendsto_normalizedFeedback_atTop_mem_frontier`), and cross-polytope witness (`weightedL1_diamond_stabilization_witness`). |
 | `Papers/arxiv_2112_02451/PlanarTriangleExample.lean` | Sections 4, 5 | Triangle $T = \mathrm{conv}\{(0, -2), (\sqrt{3}, 1), (-\sqrt{3}, 1)\}$ (`triangleCVS`, `triangleGauge`), normal cones $C_1, C_2, C_3$ (`triangleCone_union_eq_univ`), discontinuous vertex minimizer (`triangleOptimalVertex`, `not_continuousAt_triangleOptimalVertex_zero`), enclosing hyperbox $H = [-\sqrt{3}, \sqrt{3}] \times [-2, 1]$ with $M = 5/2$ (`hyperboxMaxGauge_triangleGauge_eq`), planar nonlinear drift `exampleDrift` global CLF and SCP proofs, end-to-end triangle GAS (`planarTriangle_globalAsymptoticallyStable`), and formal counterexamples for `## Formalization Notes`. |
-| `Papers/arxiv_2112_02451.lean` | All | Top-level umbrella re-exporting all six submodules. |

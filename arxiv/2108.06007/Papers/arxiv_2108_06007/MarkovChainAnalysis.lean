@@ -18,7 +18,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 /-!
 # Markov Chain Recurrent Set, Unique Indexing, and Transience (Lemma 8)
 
-Formalization of Section V (`\label{prop:transient}`, Lemma 8) of
+Formalization of Section V (Lemma 8) of
 `AgeVSenergy.tex` (`arXiv:2108.06007v1`): the recurrent state set
 `\tilde{\mathcal{A}}`, canonical `j`-indexing `recurrentStateAt`, one-step and multi-step closure
 of `\tilde{\mathcal{A}}`, transience of all states in `\mathcal{A} \setminus \tilde{\mathcal{A}}`,
@@ -31,14 +31,13 @@ potential analysis, under standard Lean axioms.
   `mem_recurrentStates_iff`, `recurrentStateAt`, `recurrentStateAt_def`, `recurrentStateAt_aoiR`,
   `recurrentStateAt_aoiT_of_le`, `recurrentStateAt_aoiT_of_gt`, `recurrentStateAt_mem`,
   `eq_recurrentStateAt_of_mem`, `recurrentStateAt_aoiT_eq_iff`.
-- **Closure and transience (`\label{prop:transient}`, Lemma 8)**: `stepProb`, `stepProb_def`,
+- **Closure and transience (Lemma 8)**: `stepProb`, `stepProb_def`,
   `stepProb_apply`, `stepProb_zero`, `recurrentStates_closed`, `stateDistAt_mem_recurrentStates`,
   `stepProb_transient_eq_zero`, `tsum_stepProb_transient_eq_one`.
 
 ## Source correspondence
 
-Anchored to `AgeVSenergy.tex` (`arXiv:2108.06007v1`, Section V
-`\label{sec:solve}`).
+Anchored to `AgeVSenergy.tex` (`arXiv:2108.06007v1`, Section V).
 
 ## Formalization Notes
 
@@ -55,6 +54,7 @@ open scoped ENNReal
 /-! ### Recurrent State Set and Unique `j`-Indexing -/
 
 /-- Recurrent state set `\tilde{\mathcal{A}}` induced by thresholds `(θ_t, θ_r)`. -/
+@[expose]
 def recurrentStates (θT θR : ℕ) : Set AoIState :=
   {x : AoIState | (x.aoiR ≤ θR ∧ x.aoiT = x.aoiR) ∨
     (θR < x.aoiR ∧ x.aoiT ≤ θT ∧ ∃ k : ℕ, x.aoiR = θR + k * θT + x.aoiT)}
@@ -65,12 +65,11 @@ theorem recurrentStates_def (θT θR : ℕ) :
         (θR < x.aoiR ∧ x.aoiT ≤ θT ∧ ∃ k : ℕ, x.aoiR = θR + k * θT + x.aoiT)} := by
   unfold recurrentStates; rfl
 
-@[simp]
 theorem mem_recurrentStates_iff (θT θR : ℕ) (x : AoIState) :
     x ∈ recurrentStates θT θR ↔
       (x.aoiR ≤ θR ∧ x.aoiT = x.aoiR) ∨
-        (θR < x.aoiR ∧ x.aoiT ≤ θT ∧ ∃ k : ℕ, x.aoiR = θR + k * θT + x.aoiT) := by
-  rw [recurrentStates_def]; rfl
+        (θR < x.aoiR ∧ x.aoiT ≤ θT ∧ ∃ k : ℕ, x.aoiR = θR + k * θT + x.aoiT) :=
+  (Iff.rfl : x ∈ recurrentStates θT θR ↔ _)
 
 /-- Canonical state in `\tilde{\mathcal{A}}` uniquely indexed by receiver AoI `j ≥ 1`. -/
 def recurrentStateAt (θT θR : ℕ) (hT : 1 ≤ θT) (_hTR : θT ≤ θR) (j : ℕ) (hj : 1 ≤ j) :
@@ -137,7 +136,7 @@ theorem recurrentStateAt_aoiT_eq_iff {θT θR j r : ℕ} (hT : 1 ≤ θT) (hTR :
   · rintro ⟨m, hm⟩; rw [show j - θR - 1 = (r - 1) + m * θT by omega,
       Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]; omega
 
-/-! ### Transience of `\mathcal{A} \setminus \tilde{\mathcal{A}}` (Lemma 8, `prop:transient`) -/
+/-! ### Transience of `\mathcal{A} \setminus \tilde{\mathcal{A}}` (Lemma 8) -/
 
 /-- `n`-step transition probability `P^n(x, y)` under deterministic stationary policy `μ`. -/
 noncomputable def stepProb (params : StatusUpdateParams) (μ : DeterministicPolicy)

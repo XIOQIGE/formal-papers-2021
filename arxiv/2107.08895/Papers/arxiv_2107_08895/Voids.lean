@@ -260,7 +260,9 @@ theorem voidEquilibrium_unique (F : FilterKernel d) {p ρMin cF : ℝ} (hp : 0 �
     (hu_weak : ∀ v : D.TestSpace,
       voidWeakForm D F p C_s C_r epsStar f φ ρ u (v : TauCeti.PDE.SobolevH1Vec D.dom) = 0) :
     u = voidEquilibrium D F hp hρMin hcF hF_pos C_s C_r epsStar f u₀ hφ hρ :=
-  weightedEquilibrium_unique D C_s C_r _ _ _ _ _ _ _ _ _ epsStar f u₀ hu_adm hu_weak
+  weightedEquilibrium_unique D C_s C_r
+    (ws := voidStructWeight D F p φ ρ) (wr := voidRespWeight D F p φ ρ)
+    _ _ _ _ _ _ _ _ _ epsStar f u₀ hu_adm hu_weak
 
 theorem isMinOn_voidEquilibrium (F : FilterKernel d) {p ρMin cF : ℝ} (hp : 0 ≤ p)
     (hρMin : 0 < ρMin) (hcF : 0 < cF)
@@ -272,10 +274,12 @@ theorem isMinOn_voidEquilibrium (F : FilterKernel d) {p ρMin cF : ℝ} (hp : 0 
     (hρ : ∀ᵐ y ∂(volume.restrict (D.dom : Set (EuclideanSpace ℝ (Fin d)))), ρ y ∈ Icc ρMin 1) :
     IsMinOn (voidEnergy D F p C_s C_r epsStar f φ ρ) {w | D.InAdmissibleDisp u₀ w}
       (voidEquilibrium D F hp hρMin hcF hF_pos C_s C_r epsStar f u₀ hφ hρ) :=
-  isMinOn_weightedEquilibrium D C_s C_r _ _ _ _ _ _ _ _ _ epsStar f u₀
+  isMinOn_weightedEquilibrium D C_s C_r
+    (ws := voidStructWeight D F p φ ρ) (wr := voidRespWeight D F p φ ρ)
+    _ _ _ _ _ _ _ _ _ epsStar f u₀
 
 /-- Quantitative `O((cF * ρ_min)^{-p})` stability bound for the void equilibrium displacement
-(`responsive.tex:740`, footnote 1). -/
+(`responsive.tex:740`, footnote 1) with respect to the domain Korn constant `D.kornConst`. -/
 theorem norm_voidEquilibrium_le (F : FilterKernel d) {p ρMin cF : ℝ} (hp : 0 ≤ p)
     (hρMin : 0 < ρMin) (hcF : 0 < cF)
     (hF_pos : ∀ x ∈ (D.dom : Set (EuclideanSpace ℝ (Fin d))),
@@ -284,13 +288,12 @@ theorem norm_voidEquilibrium_le (F : FilterKernel d) {p ρMin cF : ℝ} (hp : 0 
     (u₀ : TauCeti.PDE.SobolevH1Vec D.dom) {φ ρ : DensityField D}
     (hφ : ∀ᵐ y ∂(volume.restrict (D.dom : Set (EuclideanSpace ℝ (Fin d)))), φ y ∈ Icc 0 1)
     (hρ : ∀ᵐ y ∂(volume.restrict (D.dom : Set (EuclideanSpace ℝ (Fin d)))), ρ y ∈ Icc ρMin 1) :
-    ∃ cK > 0,
-      let α := (cF * ρMin) ^ p * min C_s.lowerBound C_r.lowerBound * cK
-      ‖voidEquilibrium D F hp hρMin hcF hF_pos C_s C_r epsStar f u₀ hφ hρ‖ ≤
-        ‖u₀‖ + α⁻¹ * (‖D.tractionFunctional f‖ +
-          1 * C_r.upperBound * ‖(TauCeti.PDE.sobolevSymmStrainL (Ω := D.dom))‖ * ‖epsStar‖ +
-          1 * (C_s.upperBound + C_r.upperBound) *
-            ‖(TauCeti.PDE.sobolevSymmStrainL (Ω := D.dom))‖ ^ 2 * ‖u₀‖) :=
+    let α := (cF * ρMin) ^ p * min C_s.lowerBound C_r.lowerBound * D.kornConst
+    ‖voidEquilibrium D F hp hρMin hcF hF_pos C_s C_r epsStar f u₀ hφ hρ‖ ≤
+      ‖u₀‖ + α⁻¹ * (‖D.tractionFunctional f‖ +
+        1 * C_r.upperBound * ‖(TauCeti.PDE.sobolevSymmStrainL (Ω := D.dom))‖ * ‖epsStar‖ +
+        1 * (C_s.upperBound + C_r.upperBound) *
+          ‖(TauCeti.PDE.sobolevSymmStrainL (Ω := D.dom))‖ ^ 2 * ‖u₀‖) :=
   norm_weightedEquilibrium_le D C_s C_r _ zero_le_one _ _ _ _ _
     (Real.rpow_pos_of_pos (mul_pos hcF hρMin) p) _ epsStar f u₀
 

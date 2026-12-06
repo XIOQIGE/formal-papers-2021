@@ -32,7 +32,7 @@ Formalization of Section III (`Global Optimization Solution`) and Appendix A of
    `mem_ineqFeasibleSet_locConstraints_iff`, `convexOn_locConstraints`,
    `exists_isMinOn_P2Loc_of_nonempty`, `exists_min_P2Loc_of_feasible`.
 3. **Lagrangian & dual boundedness**: `dualLagrangian`, `dualLagrangian_eq_ineqLagrangian`,
-   `dualVal_ereal`, `lemma2_literal_bddAbove_counterexample`, `lemma2_bddBelow_iff_sum_eq_one`.
+   `dualValEReal`, `lemma2_literal_bddAbove_counterexample`, `lemma2_bddBelow_iff_sum_eq_one`.
 4. **KKT `qStar`, Slater duality, subgradients, & exhaustive search**: `qStar`, `dualFn`,
    `dualLagrangian_eq_dualFn_add_sq`, `isMin_dualLagrangian_qStar`,
    `hasGradientAt_dualLagrangian_qStar`, `exists_dualOptimal_of_hasSlaterCondition`,
@@ -45,7 +45,7 @@ Formalization of Section III (`Global Optimization Solution`) and Appendix A of
   `isFeasibleP2Loc_iff_exists_isFeasibleP2`.
 * `Papers.arxiv_2110_01133.LocIdx`, `locConstraints`, `convexOn_locConstraints`,
   `exists_isMinOn_P2Loc_of_nonempty`, `exists_min_P2Loc_of_feasible`.
-* `Papers.arxiv_2110_01133.dualLagrangian`, `dualVal_ereal`, `qStar`, `dualFn`,
+* `Papers.arxiv_2110_01133.dualLagrangian`, `dualValEReal`, `qStar`, `dualFn`,
   `lemma2_literal_bddAbove_counterexample`, `lemma2_bddBelow_iff_sum_eq_one`,
   `isMin_dualLagrangian_qStar`, `hasGradientAt_dualLagrangian_qStar`.
 * `Papers.arxiv_2110_01133.exists_dualOptimal_of_hasSlaterCondition`,
@@ -59,11 +59,11 @@ Formalization of Section III (`Global Optimization Solution`) and Appendix A of
 
 Read against `IEEEtran.tex` (`arXiv:2110.01133v1`):
 
-* Lemma 1 (`\label{equ: lemma31}`, Appendix A `\label{appendix:lemma1}`, Eq. (18)):
+* Lemma 1 (`IEEEtran.tex:494–499`, Appendix A `IEEEtran.tex:1114–1138`, Eq. (18)):
   `closedFormPower`, `lemma1_closedFormPower_eq`, `eq_closedFormPower_of_qos_eq`.
 * Problem (11)/(12)/(19): `locConstraints`, `convex_ineqFeasibleSet_locConstraints`,
   `exists_isMinOn_P2Loc_of_nonempty`, `exists_min_P2Loc_of_feasible`.
-* Lagrangian (Eq. (23)), dual (Eq. (20)), Lemma 2: `dualLagrangian`, `dualVal_ereal`,
+* Lagrangian (Eq. (23)), dual (Eq. (20)), Lemma 2: `dualLagrangian`, `dualValEReal`,
   `lemma2_literal_bddAbove_counterexample`, `lemma2_bddBelow_iff_sum_eq_one`.
 * KKT solution (Eq. (21)), Slater strong duality, subgradients
   (`IEEEtran.tex:552–553`), Algorithms 1–2,
@@ -73,7 +73,7 @@ Read against `IEEEtran.tex` (`arXiv:2110.01133v1`):
 
 ## Formalization Notes
 
-* Lemma 2 (`\label{lemma_dual}`, `IEEEtran.tex:523–529`) claims `f(λ, μ, v) < +∞` implies
+* Lemma 2 (`IEEEtran.tex:523–529`) claims `f(λ, μ, v) < +∞` implies
   `∑ λ_m E_{π(m)} = 1`. In fact `f(λ, μ, v) < +∞` holds unconditionally, whereas
   `∑ λ_m E_{π(m)} = 1` characterizes `f > -∞` (`lemma2_literal_bddAbove_counterexample`,
   `lemma2_bddBelow_iff_sum_eq_one`).
@@ -666,35 +666,35 @@ theorem dualLagrangian_eq_ineqLagrangian {K : ℕ} (w : Fin K → EuclideanSpace
   · rw [Finset.mul_sum, ← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun m _ ↦ by ring
 
 /-- Extended-real dual function `⨅ (ζ, q), L(ζ, q, λ, μ, v)` of the reduced location problem. -/
-def dualVal_ereal {K : ℕ} (w : Fin K → EuclideanSpace ℝ (Fin 2)) (H ρ₀ sigmaSq : ℝ)
+def dualValEReal {K : ℕ} (w : Fin K → EuclideanSpace ℝ (Fin 2)) (H ρ₀ sigmaSq : ℝ)
     (E P_tilde : Fin K → ℝ) (P_c r_star : ℝ) (π : Equiv.Perm (Fin K))
     (lam mu : Fin K → ℝ) (v : Fin (K - 1) → ℝ) : EReal :=
   ⨅ x : ℝ × EuclideanSpace ℝ (Fin 2),
     (dualLagrangian w H ρ₀ sigmaSq E P_tilde P_c r_star π x.1 x.2 lam mu v : EReal)
 
-/-- Defining formula for `dualVal_ereal`. -/
+/-- Defining formula for `dualValEReal`. -/
 theorem dualVal_ereal_def {K : ℕ} (w : Fin K → EuclideanSpace ℝ (Fin 2)) (H ρ₀ sigmaSq : ℝ)
     (E P_tilde : Fin K → ℝ) (P_c r_star : ℝ) (π : Equiv.Perm (Fin K))
     (lam mu : Fin K → ℝ) (v : Fin (K - 1) → ℝ) :
-    dualVal_ereal w H ρ₀ sigmaSq E P_tilde P_c r_star π lam mu v =
+    dualValEReal w H ρ₀ sigmaSq E P_tilde P_c r_star π lam mu v =
       ⨅ x : ℝ × EuclideanSpace ℝ (Fin 2), (dualLagrangian w H ρ₀ sigmaSq E P_tilde P_c r_star π
         x.1 x.2 lam mu v : EReal) := by rfl
 
-/-- Evaluation lemma for `dualVal_ereal`. -/
+/-- Evaluation lemma for `dualValEReal`. -/
 @[simp, grind =]
 theorem dualVal_ereal_apply {K : ℕ} (w : Fin K → EuclideanSpace ℝ (Fin 2)) (H ρ₀ sigmaSq : ℝ)
     (E P_tilde : Fin K → ℝ) (P_c r_star : ℝ) (π : Equiv.Perm (Fin K))
     (lam mu : Fin K → ℝ) (v : Fin (K - 1) → ℝ) :
-    dualVal_ereal w H ρ₀ sigmaSq E P_tilde P_c r_star π lam mu v =
+    dualValEReal w H ρ₀ sigmaSq E P_tilde P_c r_star π lam mu v =
       ⨅ x : ℝ × EuclideanSpace ℝ (Fin 2), (dualLagrangian w H ρ₀ sigmaSq E P_tilde P_c r_star π
         x.1 x.2 lam mu v : EReal) := by rfl
 
-/-- `dualVal_ereal` is unconditionally strictly below `⊤` for every choice of parameters and
+/-- `dualValEReal` is unconditionally strictly below `⊤` for every choice of parameters and
 multipliers. -/
 theorem dualVal_ereal_lt_top {K : ℕ} (w : Fin K → EuclideanSpace ℝ (Fin 2)) (H ρ₀ sigmaSq : ℝ)
     (E P_tilde : Fin K → ℝ) (P_c r_star : ℝ) (π : Equiv.Perm (Fin K))
     (lam mu : Fin K → ℝ) (v : Fin (K - 1) → ℝ) :
-    dualVal_ereal w H ρ₀ sigmaSq E P_tilde P_c r_star π lam mu v < ⊤ := by
+    dualValEReal w H ρ₀ sigmaSq E P_tilde P_c r_star π lam mu v < ⊤ := by
   rw [dualVal_ereal_apply]
   exact lt_of_le_of_lt (iInf_le (fun x : ℝ × EuclideanSpace ℝ (Fin 2) ↦
     (dualLagrangian w H ρ₀ sigmaSq E P_tilde P_c r_star π x.1 x.2 lam mu v : EReal)) (0, 0))
@@ -717,11 +717,11 @@ theorem not_bddBelow_dualLagrangian_of_sum_ne_one {K : ℕ} (w : Fin K → Eucli
     simp only [dualLagrangian_apply, a, c₀, mul_zero]; ring
   have hmul : a * ζ = lb - c₀ - 1 := mul_div_cancel₀ _ ha; linarith
 
-/-- When `∑ m, lam m * E (π m) ≠ 1`, `dualVal_ereal` collapses to `⊥` (`-∞`). -/
+/-- When `∑ m, lam m * E (π m) ≠ 1`, `dualValEReal` collapses to `⊥` (`-∞`). -/
 theorem dualVal_ereal_eq_bot_of_sum_ne_one {K : ℕ} (w : Fin K → EuclideanSpace ℝ (Fin 2))
     (H ρ₀ sigmaSq : ℝ) (E P_tilde : Fin K → ℝ) (P_c r_star : ℝ) (π : Equiv.Perm (Fin K))
     (lam mu : Fin K → ℝ) (v : Fin (K - 1) → ℝ) (hsum : ∑ m : Fin K, lam m * E (π m) ≠ 1) :
-    dualVal_ereal w H ρ₀ sigmaSq E P_tilde P_c r_star π lam mu v = ⊥ := by
+    dualValEReal w H ρ₀ sigmaSq E P_tilde P_c r_star π lam mu v = ⊥ := by
   rw [dualVal_ereal_apply, iInf_eq_bot]; intro b hb
   rcases eq_or_ne b ⊥ with rfl | hb_bot; · exact absurd hb (lt_irrefl ⊥)
   rcases eq_or_ne b ⊤ with rfl | hb_top; · exact ⟨(0, 0), EReal.coe_lt_top _⟩
@@ -730,7 +730,7 @@ theorem dualVal_ereal_eq_bot_of_sum_ne_one {K : ℕ} (w : Fin K → EuclideanSpa
     hsum ⟨b, fun y ⟨x, hx⟩ ↦ hx ▸ EReal.coe_le_coe_iff.mp (hall x)⟩
 
 /-- Strictly positive two-device counterexample with `w 0 ≠ w 1` and multipliers `λ = μ = v = 0`
-satisfying `∑ m, λ m * E (π m) ≠ 1` for which `dualVal_ereal < ⊤` and `dualVal_ereal = ⊥`. -/
+satisfying `∑ m, λ m * E (π m) ≠ 1` for which `dualValEReal < ⊤` and `dualValEReal = ⊥`. -/
 theorem lemma2_literal_bddAbove_counterexample :
     ∃ (w : Fin 2 → EuclideanSpace ℝ (Fin 2)) (H ρ₀ sigmaSq : ℝ) (E P_tilde : Fin 2 → ℝ)
       (P_c r_star : ℝ) (π : Equiv.Perm (Fin 2)) (lam mu : Fin 2 → ℝ) (v : Fin 1 → ℝ),
@@ -739,8 +739,8 @@ theorem lemma2_literal_bddAbove_counterexample :
       (∃ ζ₀ q₀, IsFeasibleP2Loc w H ρ₀ sigmaSq E P_tilde P_c r_star ζ₀ q₀ π) ∧
       (∀ m, 0 ≤ lam m) ∧ (∀ m, 0 ≤ mu m) ∧ (∀ m, 0 ≤ v m) ∧
       ∑ m : Fin 2, lam m * E (π m) ≠ 1 ∧
-      dualVal_ereal w H ρ₀ sigmaSq E P_tilde P_c r_star π lam mu v < ⊤ ∧
-      dualVal_ereal w H ρ₀ sigmaSq E P_tilde P_c r_star π lam mu v = ⊥ := by
+      dualValEReal w H ρ₀ sigmaSq E P_tilde P_c r_star π lam mu v < ⊤ ∧
+      dualValEReal w H ρ₀ sigmaSq E P_tilde P_c r_star π lam mu v = ⊥ := by
   obtain ⟨w, H, ρ₀, sigmaSq, E, P_tilde, P_c, r_star, π,
       hw, hH, hρ, hσ, hE, hP, hPc, hr, hsl⟩ := fin2_slater_instance
   obtain ⟨x₀, hx₀⟩ := hsl.nonempty_ineqFeasibleSet
@@ -873,14 +873,14 @@ theorem sum_powerCoeff_mul_add_pos {K : ℕ} {r_star sigmaSq ρ₀ : ℝ} {E : F
     (Finset.sum_nonneg fun m _ ↦
       add_nonneg (mul_nonneg (powerCoeff_pos hr hσ hρ m).le (hlam m)) (hmu m))
 
-/-- `dualVal_ereal` equals `(dualFn ... : EReal)` whenever `∑ m, λ_m E_{π(m)} = 1` and
+/-- `dualValEReal` equals `(dualFn ... : EReal)` whenever `∑ m, λ_m E_{π(m)} = 1` and
 `0 < ∑ m, (c_m λ_m + μ_m)`. -/
 theorem dualVal_ereal_eq_dualFn {K : ℕ} (w : Fin K → EuclideanSpace ℝ (Fin 2))
     (H ρ₀ sigmaSq : ℝ) (E P_tilde : Fin K → ℝ) (P_c r_star : ℝ) (π : Equiv.Perm (Fin K))
     (lam mu : Fin K → ℝ) (v : Fin (K - 1) → ℝ)
     (hsum : ∑ m : Fin K, lam m * E (π m) = 1)
     (hpos : 0 < ∑ m : Fin K, (powerCoeff K r_star sigmaSq ρ₀ m * lam m + mu m)) :
-    dualVal_ereal w H ρ₀ sigmaSq E P_tilde P_c r_star π lam mu v =
+    dualValEReal w H ρ₀ sigmaSq E P_tilde P_c r_star π lam mu v =
       (dualFn w H ρ₀ sigmaSq E P_tilde P_c r_star π lam mu v : EReal) := by
   rw [dualVal_ereal_apply]
   refine le_antisymm ?_ (le_iInf fun ⟨ζ, q⟩ ↦ ?_)
@@ -911,14 +911,14 @@ theorem lemma2_bddBelow_iff_sum_eq_one {K : ℕ} (w : Fin K → EuclideanSpace �
     hsum hpos.ne']
   linarith [mul_nonneg hpos.le (sq_nonneg ‖q - qStar w ρ₀ sigmaSq r_star π lam mu v‖)]
 
-/-- Extended-real dual finiteness characterization: `dualVal_ereal ≠ ⊥` iff
+/-- Extended-real dual finiteness characterization: `dualValEReal ≠ ⊥` iff
 `∑ m, λ_m E_{π(m)} = 1` for non-negative multipliers and positive parameters. -/
 theorem dualVal_ereal_ne_bot_iff_sum_eq_one {K : ℕ} (w : Fin K → EuclideanSpace ℝ (Fin 2))
     (H ρ₀ sigmaSq : ℝ) (E P_tilde : Fin K → ℝ) (P_c r_star : ℝ) (π : Equiv.Perm (Fin K))
     (lam mu : Fin K → ℝ) (v : Fin (K - 1) → ℝ)
     (hρ : 0 < ρ₀) (hσ : 0 < sigmaSq) (hr : 0 < r_star)
     (hlam : ∀ m, 0 ≤ lam m) (hmu : ∀ m, 0 ≤ mu m) :
-    dualVal_ereal w H ρ₀ sigmaSq E P_tilde P_c r_star π lam mu v ≠ ⊥ ↔
+    dualValEReal w H ρ₀ sigmaSq E P_tilde P_c r_star π lam mu v ≠ ⊥ ↔
       ∑ m : Fin K, lam m * E (π m) = 1 := by
   refine ⟨fun hne ↦ by_contra fun hne' ↦
     hne (dualVal_ereal_eq_bot_of_sum_ne_one w H ρ₀ sigmaSq E P_tilde P_c r_star π lam mu v hne'),

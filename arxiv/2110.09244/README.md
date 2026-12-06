@@ -7,8 +7,8 @@ Lean 4 formalization of Carolin Hannusch and Roland S. Major, *"The search of Ty
 
 The notes below record four source discrepancies in Carolin Hannusch and Roland S. Major,
 *"The search of Type I codes"*, `arXiv:2110.09244v1` (`hm_type1codes_arxiv.tex` and `graph.jpg`),
-together with one formalization scope note on Proposition 2, all established under standard Lean
-axioms (`propext`, `Classical.choice`, `Quot.sound`).
+together with two formalization scope notes on Proposition 2 and Section 2.3, all established
+under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
@@ -171,6 +171,24 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
   the converse for `IsOrderedPrefixMatrix A` fails without additional ordering and cardinality
   hypotheses on the level data `(numLevels, L, c₁, c₀)`.
 
+---
+
+### 6. Section 2.3 Overlap Bounds Domain Conditions (Section 2.3, `hm_type1codes_arxiv.tex`, lines 126–128)
+
+- **Source Location**: `arXiv:2110.09244v1`, Section 2.3
+  (`hm_type1codes_arxiv.tex:126–128`).
+- **Mathematical Discussion**:
+  When stating $d \le w(x + y) \le n - d$ for $x, y \in C$ and applying this to two rows
+  $r_1, r_2$ of $A$ in $G = (I_k \mid A)$, the source text tacitly excludes the degenerate cases
+  $x = y$ (where $x + y = \mathbf{0}$ has weight $0 < d$) and $x + y = \mathbf{1}$ (where
+  $w(x + y) = n > n - d$). For two distinct rows $i \neq j$ of $G = (I_k \mid A)$, the left
+  identity block $I_k$ ensures $G_i + G_j \neq \mathbf{1}$ whenever $k \ge 3$ (whereas at $k = 2$,
+  e.g. for $G = (I_2 \mid I_2)$, the two rows sum to $\mathbf{1}$ of weight $4 > 4 - 2$).
+  Accordingly, `Papers.arxiv_2110_09244.hammingNorm_add_bounds_of_isSelfDual` and
+  `Papers.arxiv_2110_09244.overlapMu_bounds_of_isSelfDual` explicitly take `x ≠ y` and
+  `x + y ≠ 1`, and `Papers.arxiv_2110_09244.overlapMu_row_mem_allowedRowOverlaps` explicitly
+  takes `3 ≤ k` and `i ≠ j`.
+
 ## Source & Attribution
 
 - **Title**: *The search of Type I codes*
@@ -179,13 +197,13 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Source**: https://arxiv.org/abs/2110.09244 (`arXiv:2110.09244v1`); arXiv cs.IT (2021)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Mathematical Summary
 
 Every definition, proposition, corollary, theorem, remark, example, and overlap table in the
 compiled source `arXiv:2110.09244v1` (`hm_type1codes_arxiv.tex` and `graph.jpg`) is formalized in
-`Papers/arxiv-2110.09244/` on top of reusable `PaperLib` coding-theory modules
+`Papers/arxiv_2110_09244/` on top of reusable `PaperLib` coding-theory modules
 (`PaperLib.InformationTheory.Coding.SystematicStandardForm`,
 `PaperLib.InformationTheory.Coding.RainsShadowBound`, and
 `PaperLib.InformationTheory.Coding.SelfDualNeighbors`); the Section 1 recalls of Rains' shadow
@@ -281,7 +299,7 @@ upper bound (`hammingMinDist_le_rainsUpperBound`,
   `childrenMatrices`, `descendantsMatrices`), an explicit length-$8$ neighbor pair
   (`witnessCode8TypeI` of parameters $(8, 4, 2)$ and `witnessCode8TypeII` of parameters $(8, 4, 4)$,
   `areNeighbors_witnessCode8`) jointly inhabiting Theorem 3.2, an explicit Type I $(12, 6, 4)$-code
-  in standard form (`witnessMatrixA12`, `witnessCode12_6_4`) matching Table 2
+  in standard form (`witnessMatrixA12`, `witnessCode12`) matching Table 2
   row 1 (`isOrderedPrefixMatrix_witnessMatrixA12`, `card_singlyEvenRows_witnessMatrixA12`), and the
   verification that Table 2 row 8's printed `(28, 12, 6)` parameters cannot belong to any self-dual
   binary code (`not_exists_selfDual_28_12_6`; see `## Formalization Notes`). Section 6 consists of concluding
@@ -296,6 +314,5 @@ upper bound (`hammingMinDist_le_rainsUpperBound`,
 | Section 2.2 | `Papers/arxiv_2110_09244/GeneratorGraph.lean` | `HasDecreasingRowWeights`, `HasLeadingOnesFirstRow`, `IsOrderedPrefixMatrix`, `oneChild`, `zeroChild`, `treeLevelNodes`, `treeLeafNodes`, `generatorTreeGraph`, `connected_generatorTreeGraph`, `card_treeLeafNodes_le`, `example1Matrix`, `oneChild_example1Matrix_five_singleton_five`, `levelBranchGraph`, `IsBinarySubsetLevelData`, `RealizesLevelBranchTree`, `exists_matrix_realizesLevelBranchTree_iff` |
 | Section 2.3 | `Papers/arxiv_2110_09244/Properties.lean` | `overlapMu`, `hammingNorm_add_bounds_of_isSelfDual`, `overlapMu_bounds_of_isSelfDual`, `allowedRowOverlaps`, `allowedRowOverlaps_comm`, `overlapMu_row_mem_allowedRowOverlaps`, `table1_allowedRowOverlaps_56_28_12`, `exists_doublyEven_selfOrthogonal_subcode_chain` |
 | Section 3 | `Papers/arxiv_2110_09244/Neighbors.lean` | `AreNeighbors`, `neighborSubcode`, `exists_two_neighbors_sharing_doublyEvenSubcode_of_four_dvd`, `exists_two_doublyEven_or_singlyEven_neighbors_of_four_le`, `not_forall_exists_two_neighbors_of_isTypeI`, `inf_eq_doublyEvenSubcode_of_areNeighbors`, `hammingNorm_bounds_of_mem_dual_inf_of_isSinglyEvenWord`, `hammingNorm_bounds_of_mem_dual_doublyEvenSubcode_of_isSinglyEvenWord`, `not_exists_isSinglyEvenWord_lt_of_mem_dual_doublyEvenSubcode` |
-| Sections 4–5 | `Papers/arxiv_2110_09244/Neighbors.lean` | `extendMatrixRow`, `starterMatrices`, `childrenMatrices`, `descendantsMatrices`, `witnessCode8TypeI`, `witnessCode8TypeII`, `areNeighbors_witnessCode8`, `witnessMatrixA12`, `witnessCode12_6_4`, `not_exists_selfDual_28_12_6` |
+| Sections 4–5 | `Papers/arxiv_2110_09244/Neighbors.lean` | `extendMatrixRow`, `starterMatrices`, `childrenMatrices`, `descendantsMatrices`, `witnessCode8TypeI`, `witnessCode8TypeII`, `areNeighbors_witnessCode8`, `witnessMatrixA12`, `witnessCode12`, `not_exists_selfDual_28_12_6` |
 | Shared coding theory | `PaperLib/InformationTheory/Coding/` | `SystematicStandardForm.lean`, `RainsShadowBound.lean`, `SelfDualNeighbors.lean` |
-| Umbrella | `Papers/arxiv_2110_09244.lean` | Re-exports all paper modules above |

@@ -14,7 +14,7 @@ public import Papers.arxiv_2111_02731.NegativeRegimeAsymptotics
 public import Papers.arxiv_2111_02731.PositiveRegimeAsymptotics
 
 /-!
-# Negative-Regime Weak Limits (`arXiv:2111.02731v1`, Section 2, Theorems 1 (ii) & 3 (ii))
+# Negative-Regime Weak Limits (`arXiv:2111.02731v1`, Section 2, Theorems 1 (ii) & 4 (ii))
 
 This module completes the negative-regime ($\alpha < 0$, $z < 0$) asymptotic theorems of
 Dolera and Favaro (`arXiv:2111.02731v1`, Section 2):
@@ -30,7 +30,7 @@ open scoped ENNReal NNReal Topology Nat
 
 namespace Papers.arxiv_2111_02731
 
-@[expose] public section
+public section
 
 /-! ### 1. Lower Tail & Concentration of $\tilde{X}_{\alpha, z, n} / n^{-\alpha/(1-\alpha)}$ -/
 

@@ -56,15 +56,15 @@ characterization and disconnected witness.
 
 ## Source correspondence
 
-`Energia_hipergrafos.tex`, `\label{bounds}` (lines 797–832 &
+`Energia_hipergrafos.tex`, Section 7 (lines 797–832 &
 886–902):
-- `\label{lema-cota1}` (lines 800–815): `Hypergraph.two_mul_sum_adjEigenvalues_sq_le_energy_sq`,
+- Lemma 25 (lines 800–815): `Hypergraph.two_mul_sum_adjEigenvalues_sq_le_energy_sq`,
   `Hypergraph.energy_sq_eq_two_mul_sum_adjEigenvalues_sq_iff`.
-- `\label{cota-inf1}` (lines 822–831):
+- Theorem 26 (lines 822–831):
   `Hypergraph.sqrt_two_mul_order_mul_coRank_sub_one_mul_avgDegree_le_energy`,
   `Hypergraph.energy_eq_sqrt_two_mul_order_mul_coRank_sub_one_mul_avgDegree_iff`,
   `Hypergraph.edgePlusIsolatedThree`.
-- `\label{obs-cota-inf}` (lines 886–902):
+- Lemma 29 (lines 886–902):
   `Hypergraph.order_mul_coRank_sub_one_mul_avgDegree_le_sum_adjEigenvalues_sq`,
   `Hypergraph.coRank_sub_one_sq_div_order_mul_zagrebIndex_le_sum_adjEigenvalues_sq`,
   `Hypergraph.coRank_sub_one_sq_div_order_sub_one_mul_zagrebIndex_le_sum_adjEigenvalues_sq`,
@@ -72,10 +72,10 @@ characterization and disconnected witness.
 
 ## Formalization Notes
 
-None in this module (see `LowerBounds` for the `\label{cota-inf2}` errata).
+None in this module (see `LowerBounds` for the Theorem 27 equality discrepancy note).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_07042
 
@@ -95,6 +95,7 @@ variable {V W : Type*}
 possibly isolated vertices) if there exist disjoint subsets `A, B ⊆ V(H)` such that `E(H)` consists
 precisely of all pairs `{a, b}` with `a ∈ A` and `b ∈ B`. (Choosing `A = ∅` or `B = ∅` yields
 `E(H) = ∅`.) -/
+@[expose]
 def IsAtMostOneCompleteBipartite (H : Hypergraph V) : Prop :=
   ∃ A B : Set V, A ⊆ V(H) ∧ B ⊆ V(H) ∧ Disjoint A B ∧
     E(H) = {e | ∃ a ∈ A, ∃ b ∈ B, e = {a, b}}
@@ -1053,7 +1054,7 @@ theorem energy_eq_sqrt_two_mul_order_mul_coRank_sub_one_mul_avgDegree_iff {H : H
 
 /-- Concrete `3`-vertex hypergraph on `Fin 3` with `V = Set.univ` and single edge `{0, 1}` (leaving
 vertex `2` isolated). -/
-def edgePlusIsolatedThree : Hypergraph (Fin 3) where
+@[expose] def edgePlusIsolatedThree : Hypergraph (Fin 3) where
   vertexSet := Set.univ
   edgeSet := {{0, 1}}
   subset_vertexSet_of_mem_edgeSet' _ _ := Set.subset_univ _

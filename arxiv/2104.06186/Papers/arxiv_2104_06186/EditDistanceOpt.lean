@@ -17,8 +17,8 @@ public import Papers.arxiv_2104_06186.GraphEditDistance
 # Graph Edit Distance Optimization and Edge-Matching Properties
 
 Formalization of Section 2.2 (`arXiv:2104.06186v1`) covering the Graph Edit Distance (GED)
-minimization problem (``) and the edge-matching properties driven by vertex
-correspondences (``, including the Case 1 edge-subadditivity refinement).
+minimization problem (Problem 1, Eq. `(3)`) and the edge-matching properties driven by vertex
+correspondences (Property 1, including the Case 1 edge-subadditivity refinement).
 
 ## Main declarations
 
@@ -56,10 +56,10 @@ All declarations live under `Papers.arxiv_2104_06186.AttributedGraph`:
 ## Source correspondence
 
 - `elsarticle-template-1-num.tex` (Section 2.2):
-  - ``: `trivialEditPath`, `trivialEditPath_isEditPath`, `editPathCost`,
+  - Problem 1 (Eq. `(3)`): `trivialEditPath`, `trivialEditPath_isEditPath`, `editPathCost`,
     `finite_isEditPath`, `graphEditDistance`, `IsOptimalEditPath`, `exists_isOptimalEditPath`,
     `isOptimalEditPath_iff_cost_eq_ged`, `exists_editPathCost_eq_graphEditDistance`.
-  - ``: `isEditPath_delEdge_of_not_adj` (Case 2),
+  - Property 1: `isEditPath_delEdge_of_not_adj` (Case 2),
     `isEditPath_insEdge_of_not_adj` (Case 3),
     `isOptimalEditPath_substEdge_of_strict_subadditive` and
     `exists_isOptimalEditPath_case1_of_subadditive` (Case 1).
@@ -67,10 +67,10 @@ All declarations live under `Papers.arxiv_2104_06186.AttributedGraph`:
 ## Formalization notes
 
 - In `elsarticle-template-1-num.tex` (Section 2.2,
-  ``, Case 1), the source claims that whenever endpoints `(u_i, u_j)` and
+  Property 1, Case 1), the source claims that whenever endpoints `(u_i, u_j)` and
   `(v_k, v_l)` are matched and both directed arcs `(u_i, u_j) ∈ E_1` and `(v_k, v_l) ∈ E_2`
   exist, edge substitution `((u_i, u_j) → (v_k, v_l))` is performed solely from the topological
-  constraint (``). In fact, deleting `(u_i, u_j)` and inserting
+  constraint (Definition 4). In fact, deleting `(u_i, u_j)` and inserting
   `(v_k, v_l)` also satisfies all edit path and topological constraints, and is strictly cheaper
   when `edgeDel e₁ + edgeIns e₂ < edgeSubst e₁ e₂`. Under strict edge subadditivity
   (`EditCost.IsStrictEdgeSubadditive`), every optimal edit path performs `substEdge e₁ e₂`
@@ -79,7 +79,7 @@ All declarations live under `Papers.arxiv_2104_06186.AttributedGraph`:
   for all matched endpoint pairs (`exists_isOptimalEditPath_case1_of_subadditive`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_06186
 
@@ -94,7 +94,7 @@ variable {G₁ : AttributedGraph V₁ L_V L_E} {G₂ : AttributedGraph V₂ L_V 
 
 /-- Trivial edit path transforming `G₁` into `G₂` by deleting every vertex and arc of `G₁` and
 inserting every vertex and arc of `G₂`. -/
-noncomputable def trivialEditPath [Fintype V₁] [Fintype V₂]
+@[expose] noncomputable def trivialEditPath [Fintype V₁] [Fintype V₂]
     (G₁ : AttributedGraph V₁ L_V L_E) (G₂ : AttributedGraph V₂ L_V L_E) :
     Finset (EditOp G₁ G₂) :=
   (((Finset.univ.map ⟨EditOp.delVertex, by intro _ _ h; cases h; rfl⟩).disjUnion
@@ -159,7 +159,7 @@ theorem trivialEditPath_isEditPath [Fintype V₁] [Fintype V₂]
     fun e₁ e₂ h ↦ ?_⟩ <;> simp at *
 
 /-- Total cost of an edit operation set `lam` under edit cost function `c`. -/
-def editPathCost (c : EditCost G₁ G₂) (lam : Finset (EditOp G₁ G₂)) : ℝ :=
+@[expose] def editPathCost (c : EditCost G₁ G₂) (lam : Finset (EditOp G₁ G₂)) : ℝ :=
   ∑ o ∈ lam, c.eval o
 
 /-- Definitional unfolding of `editPathCost`. -/
@@ -178,7 +178,7 @@ theorem editPathCost_trivialEditPath [Fintype V₁] [Fintype V₂] (c : EditCost
     editPathCost c (trivialEditPath G₁ G₂) =
       ∑ u : V₁, c.vertexDel u + ∑ v : V₂, c.vertexIns v +
       ∑ e₁ ∈ G₁.arcFinset, c.edgeDel e₁ + ∑ e₂ ∈ G₂.arcFinset, c.edgeIns e₂ := by
-  rw [editPathCost_def, trivialEditPath_def]
+  rw [editPathCost_def c, trivialEditPath_def]
   simp only [sum_disjUnion, sum_map, Function.Embedding.coeFn_mk,
     EditCost.eval_delVertex, EditCost.eval_insVertex,
     EditCost.eval_delEdge, EditCost.eval_insEdge]
@@ -191,7 +191,7 @@ theorem finite_isEditPath [Finite V₁] [Finite V₂]
 
 /-- The Graph Edit Distance `d_min(G₁, G₂)` between attributed graphs `G₁` and `G₂` under edit
 cost `c`, defined as the infimum of `editPathCost c lam` over all `IsEditPath G₁ G₂ lam`. -/
-noncomputable def graphEditDistance (c : EditCost G₁ G₂) : ℝ :=
+@[expose] noncomputable def graphEditDistance (c : EditCost G₁ G₂) : ℝ :=
   sInf (editPathCost c '' {lam | IsEditPath G₁ G₂ lam})
 
 /-- Definitional unfolding of `graphEditDistance`. -/
@@ -200,7 +200,7 @@ lemma graphEditDistance_def (c : EditCost G₁ G₂) :
 
 /-- Predicate expressing that `lam` is a minimum-cost complete edit path between `G₁` and `G₂`
 under `c`. -/
-def IsOptimalEditPath (c : EditCost G₁ G₂) (lam : Finset (EditOp G₁ G₂)) : Prop :=
+@[expose] def IsOptimalEditPath (c : EditCost G₁ G₂) (lam : Finset (EditOp G₁ G₂)) : Prop :=
   IsEditPath G₁ G₂ lam ∧ ∀ lam', IsEditPath G₁ G₂ lam' → editPathCost c lam ≤ editPathCost c lam'
 
 /-- Definitional unfolding of `IsOptimalEditPath`. -/
@@ -210,12 +210,12 @@ lemma isOptimalEditPath_def (c : EditCost G₁ G₂) (lam : Finset (EditOp G₁ 
         ∀ lam', IsEditPath G₁ G₂ lam' → editPathCost c lam ≤ editPathCost c lam') :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isOptimalEditPath_iff (c : EditCost G₁ G₂) (lam : Finset (EditOp G₁ G₂)) :
     IsOptimalEditPath c lam ↔
       IsEditPath G₁ G₂ lam ∧
-        ∀ lam', IsEditPath G₁ G₂ lam' → editPathCost c lam ≤ editPathCost c lam' :=
-  .rfl
+        ∀ lam', IsEditPath G₁ G₂ lam' → editPathCost c lam ≤ editPathCost c lam' := by
+  rw [isOptimalEditPath_def c lam]
 
 /-- The set of costs of valid complete edit paths between finite graphs is nonempty. -/
 theorem editPathCost_image_nonempty [Finite V₁] [Finite V₂] (c : EditCost G₁ G₂) :

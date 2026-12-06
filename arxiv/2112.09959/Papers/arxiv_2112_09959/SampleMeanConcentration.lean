@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viet Anh Nguyen, Soroosh Shafiee, Damir
-   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v1),
+   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v3),
    https://arxiv.org/abs/2112.09959. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,15 +21,15 @@ import TauCeti.Analysis.Matrix.FunctionalCalculus
 
 Formalization of empirical mean / covariance estimators and the repaired sample-mean concentration
 inequality (Lemma 5, `lemma:sample-mean`, Appendix B) of Nguyen, Shafiee, Filipović, and Kuhn,
-*"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.09959v1`), proved under standard Lean
+*"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.09959v3`), proved under standard Lean
 axioms:
 
 - `sampleMeanVec`, `sampleSecondMomentMat`, `sampleCovMat`, `posSemidef_sampleCovMat`.
 - `sample_mean_concentration_explicit`, `sample_mean_concentration`: Hsu–Kakutani–Zhang tail
-  bound with `C ≤ √(σ² / λ_min(S))` repairing `C ≤ σ / √‖S‖` in `arxiv.tex:1405, 1420`.
+  bound with `C ≤ √(σ² / λ_min(S))` repairing `C ≤ σ / √‖S‖` in `arxiv.tex:1703, 1713`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -45,7 +45,9 @@ open scoped Matrix.Norms.L2Operator NNReal
 variable {n N : ℕ}
 
 /-- **Sample mean estimator** `(1 / N) • ∑ k : Fin N, ω k` (`corollary:finite-sample:SAA`). -/
-def sampleMeanVec (N : ℕ) (ω : Fin N → EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
+@[expose]
+def sampleMeanVec (N : ℕ) (ω : Fin N → EuclideanSpace ℝ (Fin n)) :
+    EuclideanSpace ℝ (Fin n) :=
   (N : ℝ)⁻¹ • ∑ k : Fin N, ω k
 
 /-- Definitional expansion of `sampleMeanVec`. -/
@@ -55,6 +57,7 @@ lemma sampleMeanVec_def (N : ℕ) (ω : Fin N → EuclideanSpace ℝ (Fin n)) :
 
 /-- **Sample second-moment matrix** `(1 / N) • ∑ k : Fin N, ω k (ω k)ᵀ`
 (`corollary:finite-sample:SAA`). -/
+@[expose]
 def sampleSecondMomentMat (N : ℕ) (ω : Fin N → EuclideanSpace ℝ (Fin n)) :
     Matrix (Fin n) (Fin n) ℝ :=
   (N : ℝ)⁻¹ • ∑ k : Fin N, Matrix.of fun i j ↦ ω k i * ω k j
@@ -67,6 +70,7 @@ lemma sampleSecondMomentMat_def (N : ℕ) (ω : Fin N → EuclideanSpace ℝ (Fi
 
 /-- **Sample covariance matrix** `sampleSecondMomentMat N ω - μHat_N μHat_Nᵀ`
 (`corollary:finite-sample:SAA`). -/
+@[expose]
 def sampleCovMat (N : ℕ) (ω : Fin N → EuclideanSpace ℝ (Fin n)) :
     Matrix (Fin n) (Fin n) ℝ :=
   sampleSecondMomentMat N ω - Matrix.of fun i j ↦ sampleMeanVec N ω i * sampleMeanVec N ω j
@@ -427,7 +431,7 @@ theorem sample_mean_concentration_explicit [NeZero n] [NeZero N]
 if `P` is sub-Gaussian with variance proxy `σSq > 0`, mean `μ`, and covariance `S ≻ 0`
 (`[NeZero n]`, `[NeZero N]`), then there exists `C > 0` with `C ≤ √(σSq / λ_min(S))` such that
 `P^N { ‖μHat_N - μ‖ ≤ C * (√(Tr(S) / N) + √(2 ‖S‖ log(1 / η) / N)) } ≥ 1 - η` for every
-`η ∈ (0, 1]`. (Repairs `arxiv.tex:1405, 1420`, which claimed `C ≤ σ / √‖S‖`.) -/
+`η ∈ (0, 1]`. (Repairs `arxiv.tex:1703, 1713`, which claimed `C ≤ σ / √‖S‖`.) -/
 theorem sample_mean_concentration [NeZero n] [NeZero N]
     {σSq : ℝ} {P : Measure (EuclideanSpace ℝ (Fin n))}
     (hP : IsSubGaussianDist σSq P) (hσ : 0 < σSq)

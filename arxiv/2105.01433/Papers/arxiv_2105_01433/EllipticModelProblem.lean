@@ -24,7 +24,7 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 /-!
 # Quadratic $L^2$-Misfit Elliptic Model Problem and Intended-Domain Instantiation
 
-Formalizes Section 3.1 (``) of Keil and Ohlberger (`arXiv:2105.01433v1`)
+Formalizes Section 3.1 (`paper.tex:362–406`) of Keil and Ohlberger (`arXiv:2105.01433v1`)
 together with concrete non-degenerate intended-domain instantiations of the PG-RB, TR-RB, and
 Sobolev Robin heat PDE frameworks:
 
@@ -33,7 +33,7 @@ Sobolev Robin heat PDE frameworks:
    (`quadMisfitObjective_eq_quadraticObjective`), strict positivity $\mathcal{J}(v, \mu) \ge 1 > 0$
    (`quadMisfitObjective_ge_one`), continuous linear/bilinear functional realizations on
    `MeasureTheory.Lp ℝ 2 ν` and continuously embedded Hilbert spaces (`quadMisfitLinear`,
-   `quadMisfitBilinear`, `norm_quadMisfitBilinear_apply_le`), and the Case-1 counterexamples
+   `quadMisfitBilinear`, `norm_quadMisfitBilinear_apply_le`), and the counterexamples
    (`quadMisfitParamTerm_paper_ne`, `quadMisfitParamTerm_paper_direct_ne`) refuting the stray
    $\sigma_d / 2$ factor and omitted `+ 1` in `paper.tex:371`.
 2. **Concrete non-degenerate intended-domain instantiations**:
@@ -54,7 +54,7 @@ Sobolev Robin heat PDE frameworks:
 ## Main declarations
 
 - `Papers.arxiv_2105_01433.quadMisfitParamTerm`,
-  `Papers.arxiv_2105_01433.quadMisfitParamTerm_paper`,
+  `Papers.arxiv_2105_01433.quadMisfitParamTermPaper`,
   `Papers.arxiv_2105_01433.quadMisfitParamTerm_paper_ne`,
   `Papers.arxiv_2105_01433.quadMisfitParamTerm_paper_direct_ne`,
   `Papers.arxiv_2105_01433.quadMisfitLinear`,
@@ -71,30 +71,29 @@ Sobolev Robin heat PDE frameworks:
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2105.01433v1`), Section 3.1
-  (``):
+- `paper.tex` (`arXiv:2105.01433v1`), Section 3.1 (`paper.tex:362–406`):
   - Weighted $L^2$-misfit and Tikhonov objective functional (`paper.tex:367–373`):
     `quadMisfitObjective`, `quadMisfitObjective_eq_quadraticObjective`,
     `quadMisfitObjective_ge_one`, `quadMisfitLinear`, `quadMisfitBilinear`,
     `norm_quadMisfitBilinear_apply_le`.
-  - Parameterized elliptic PDE weak formulation `` and non-degenerate PG-RB,
+  - Parameterized elliptic PDE weak formulation (`Eq. (14)`) and non-degenerate PG-RB,
     TR-RB, and Sobolev $H^1(\Omega_{\mathrm{rect}})$ witnesses: `modelEllipticBilinear`,
     `modelElliptic_isCoercive`, `modelElliptic_pg_witness`,
     `modelElliptic_tr_convergence_witness`, `blueprintRect_robinHeatVar_misfit_witness`.
 
 ## Formalization notes
 
-- **Case 1 (minor repairable algebraic typo at `paper.tex:371`)**: In the decomposition of
+- **Minor repairable algebraic typo at `paper.tex:371`**: In the decomposition of
   $\mathcal{J}(v, \mu)$ (`paper.tex:367`) into $\Theta(\mu) + j_\mu(v) + k_\mu(v, v)$,
   `paper.tex:371` writes an extraneous factor $\frac{\sigma_d}{2}$ in front of
   $\sum_{i=1}^M \sigma_i (\mu_i - \mu^{\mathrm{d}}_i)^2$ instead of $\frac{1}{2}$ (and omits
-  the constant `+ 1` from `paper.tex:367`). Formalized via `quadMisfitParamTerm_paper`, refuted
+  the constant `+ 1` from `paper.tex:367`). Formalized via `quadMisfitParamTermPaper`, refuted
   by `quadMisfitParamTerm_paper_ne` and `quadMisfitParamTerm_paper_direct_ne`, and repaired in
   `quadMisfitParamTerm` and `quadMisfitObjective_eq_quadraticObjective`. See
-  `Papers/arxiv_2105_01433/README.md` (`## Formalization Notes`).
+  `README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter
 open scoped InnerProductSpace Topology
@@ -116,14 +115,28 @@ noncomputable def quadMisfitParamTerm {P : ℕ} (σd : ℝ) (σ : Fin P → ℝ)
   (1 / 2 : ℝ) * ∑ i : Fin P, σ i * (μ i - μd i) ^ 2 +
     (σd / 2) * ∫ x in D, (ud x) ^ 2 ∂ν + 1
 
+/-- Definitional unfolding of `quadMisfitParamTerm`. -/
+lemma quadMisfitParamTerm_def {P : ℕ} (σd : ℝ) (σ : Fin P → ℝ)
+    (μd μ : EuclideanSpace ℝ (Fin P)) (D : Set Ω) (ud : Lp ℝ 2 ν) :
+    quadMisfitParamTerm σd σ μd μ D ud =
+      (1 / 2 : ℝ) * ∑ i : Fin P, σ i * (μ i - μd i) ^ 2 +
+        (σd / 2) * ∫ x in D, (ud x) ^ 2 ∂ν + 1 := by rfl
+
 /-- Unrepaired parameter-only term printed in `paper.tex:371` with the extraneous factor
 $\frac{\sigma_d}{2}$ on the Tikhonov sum (and omitting `+ 1`):
 $\Theta_{\mathrm{paper}}(\mu) = \frac{\sigma_d}{2} \sum_{i=1}^P \sigma_i
 (\mu_i - \mu^{\mathrm{d}}_i)^2 + \frac{\sigma_d}{2} \int_D (u^{\mathrm{d}})^2 \, d\nu$. -/
-noncomputable def quadMisfitParamTerm_paper {P : ℕ} (σd : ℝ) (σ : Fin P → ℝ)
+noncomputable def quadMisfitParamTermPaper {P : ℕ} (σd : ℝ) (σ : Fin P → ℝ)
     (μd μ : EuclideanSpace ℝ (Fin P)) (D : Set Ω) (ud : Lp ℝ 2 ν) : ℝ :=
   (σd / 2) * ∑ i : Fin P, σ i * (μ i - μd i) ^ 2 +
     (σd / 2) * ∫ x in D, (ud x) ^ 2 ∂ν
+
+/-- Definitional unfolding of `quadMisfitParamTermPaper`. -/
+lemma quadMisfitParamTermPaper_def {P : ℕ} (σd : ℝ) (σ : Fin P → ℝ)
+    (μd μ : EuclideanSpace ℝ (Fin P)) (D : Set Ω) (ud : Lp ℝ 2 ν) :
+    quadMisfitParamTermPaper σd σ μd μ D ud =
+      (σd / 2) * ∑ i : Fin P, σ i * (μ i - μd i) ^ 2 +
+        (σd / 2) * ∫ x in D, (ud x) ^ 2 ∂ν := by rfl
 
 /-- Helper integral bound `|∫ x in D, f x * g x ∂ν| ≤ ‖f‖ * ‖g‖` on `Lp ℝ 2 ν`. -/
 private lemma abs_setIntegral_mul_le_norm {D : Set Ω} (f g : Lp ℝ 2 ν) :
@@ -200,7 +213,7 @@ noncomputable def quadMisfitLinear {V : Type*} [NormedAddCommGroup V] [InnerProd
 @[simp]
 lemma quadMisfitLinear_apply {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     (ι : V →L[ℝ] Lp ℝ 2 ν) (σd : ℝ) (D : Set Ω) (ud : Lp ℝ 2 ν) (u : V) :
-    quadMisfitLinear ι σd D ud u = -σd * ∫ x in D, ud x * (ι u) x ∂ν := rfl
+    quadMisfitLinear ι σd D ud u = -σd * ∫ x in D, ud x * (ι u) x ∂ν := by rfl
 
 /-- Continuous symmetric bilinear objective form
 $k(u, w) = \frac{\sigma_d}{2} \int_D u w \, d\nu$ pulled back along `ι : V →L[ℝ] Lp ℝ 2 ν`. -/
@@ -272,7 +285,7 @@ noncomputable def quadMisfitBilinear {V : Type*} [NormedAddCommGroup V] [InnerPr
 @[simp]
 lemma quadMisfitBilinear_apply {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     (ι : V →L[ℝ] Lp ℝ 2 ν) (σd : ℝ) (D : Set Ω) (u w : V) :
-    quadMisfitBilinear ι σd D u w = (σd / 2) * ∫ x in D, (ι u) x * (ι w) x ∂ν := rfl
+    quadMisfitBilinear ι σd D u w = (σd / 2) * ∫ x in D, (ι u) x * (ι w) x ∂ν := by rfl
 
 /-- Continuity bound `|quadMisfitBilinear ι σd D u w| ≤ (|σd / 2| * ‖ι‖ ^ 2) * ‖u‖ * ‖w‖`
 giving an explicit continuity constant $\gamma_k = \frac{|\sigma_d|}{2} \|\iota\|^2$ for
@@ -306,6 +319,13 @@ noncomputable def quadMisfitObjective {P : ℕ} (σd : ℝ) (σ : Fin P → ℝ)
     (μd μ : EuclideanSpace ℝ (Fin P)) (D : Set Ω) (ud v : Lp ℝ 2 ν) : ℝ :=
   (σd / 2) * ∫ x in D, (v x - ud x) ^ 2 ∂ν +
     (1 / 2 : ℝ) * ∑ i : Fin P, σ i * (μ i - μd i) ^ 2 + 1
+
+/-- Definitional unfolding of `quadMisfitObjective`. -/
+lemma quadMisfitObjective_def {P : ℕ} (σd : ℝ) (σ : Fin P → ℝ)
+    (μd μ : EuclideanSpace ℝ (Fin P)) (D : Set Ω) (ud v : Lp ℝ 2 ν) :
+    quadMisfitObjective σd σ μd μ D ud v =
+      (σd / 2) * ∫ x in D, (v x - ud x) ^ 2 ∂ν +
+        (1 / 2 : ℝ) * ∑ i : Fin P, σ i * (μ i - μd i) ^ 2 + 1 := by rfl
 
 /-- Strict positivity $\mathcal{J}(v, \mu) \ge 1 > 0$ whenever $\sigma_d \ge 0$ and
 $\sigma_i \ge 0$ for all $i$. -/
@@ -352,10 +372,10 @@ theorem quadMisfitObjective_eq_quadraticObjective {P : ℕ} {V : Type*} [NormedA
     quadMisfitLinear_apply, quadMisfitBilinear_apply, hsq, hvv]
   ring
 
-/-- **Case-1 Counterexample (`paper.tex:371`, Tikhonov coefficient mismatch)**: On `Ω = Unit` with
+/-- **Counterexample (`paper.tex:371`, Tikhonov coefficient mismatch)**: On `Ω = Unit` with
 counting measure, $\sigma_d = 4$, $\sigma_0 = 1$, $\mu^{\mathrm{d}} = 0$, $\mu = 1$,
 $D = \mathrm{univ}$, and $u^{\mathrm{d}} = 0$, even after restoring the omitted `+ 1`,
-`quadMisfitParamTerm_paper` evaluates to `2 + 1 = 3`, whereas the true objective
+`quadMisfitParamTermPaper` evaluates to `2 + 1 = 3`, whereas the true objective
 `quadMisfitObjective` equals `3 / 2`. -/
 theorem quadMisfitParamTerm_paper_ne :
     let σd : ℝ := 4
@@ -363,7 +383,7 @@ theorem quadMisfitParamTerm_paper_ne :
     let μd : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![0]
     let μ : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
     let ud : Lp ℝ 2 (Measure.count : Measure Unit) := 0
-    quadMisfitParamTerm_paper σd σ μd μ Set.univ ud + 1 ≠
+    quadMisfitParamTermPaper σd σ μd μ Set.univ ud + 1 ≠
       quadMisfitObjective σd σ μd μ Set.univ ud (0 : Lp ℝ 2 (Measure.count : Measure Unit)) := by
   intro σd σ μd μ ud
   have hud0 : (ud : Unit → ℝ) =ᵐ[Measure.count] fun _ ↦ (0 : ℝ) :=
@@ -376,13 +396,13 @@ theorem quadMisfitParamTerm_paper_ne :
         ∂(Measure.count : Measure Unit) = 0 :=
     setIntegral_eq_zero_of_ae_eq_zero
       (hud0.mono fun x hx _ ↦ by dsimp only [ud] at hx ⊢; rw [hx]; ring)
-  rw [quadMisfitParamTerm_paper, quadMisfitObjective, hint_ud, hint_diff]
+  rw [quadMisfitParamTermPaper, quadMisfitObjective, hint_ud, hint_diff]
   simp [σd, σ, μd, μ]
   norm_num
 
-/-- **Case-1 Counterexample (`paper.tex:371`, literal expression)**: On `Ω = Unit` with counting
+/-- **Counterexample (`paper.tex:371`, literal expression)**: On `Ω = Unit` with counting
 measure, $\sigma_d = 4$, $\sigma_0 = 1$, $\mu^{\mathrm{d}} = 0$, $\mu = 1$, $D = \mathrm{univ}$,
-and $u^{\mathrm{d}} = 0$, the literal printed formula `quadMisfitParamTerm_paper` equals `2`,
+and $u^{\mathrm{d}} = 0$, the literal printed formula `quadMisfitParamTermPaper` equals `2`,
 whereas `quadMisfitObjective` equals `3 / 2`. -/
 theorem quadMisfitParamTerm_paper_direct_ne :
     let σd : ℝ := 4
@@ -390,7 +410,7 @@ theorem quadMisfitParamTerm_paper_direct_ne :
     let μd : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![0]
     let μ : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
     let ud : Lp ℝ 2 (Measure.count : Measure Unit) := 0
-    quadMisfitParamTerm_paper σd σ μd μ Set.univ ud ≠
+    quadMisfitParamTermPaper σd σ μd μ Set.univ ud ≠
       quadMisfitObjective σd σ μd μ Set.univ ud (0 : Lp ℝ 2 (Measure.count : Measure Unit)) := by
   intro σd σ μd μ ud
   have hud0 : (ud : Unit → ℝ) =ᵐ[Measure.count] fun _ ↦ (0 : ℝ) :=
@@ -403,7 +423,7 @@ theorem quadMisfitParamTerm_paper_direct_ne :
         ∂(Measure.count : Measure Unit) = 0 :=
     setIntegral_eq_zero_of_ae_eq_zero
       (hud0.mono fun x hx _ ↦ by dsimp only [ud] at hx ⊢; rw [hx]; ring)
-  rw [quadMisfitParamTerm_paper, quadMisfitObjective, hint_ud, hint_diff]
+  rw [quadMisfitParamTermPaper, quadMisfitObjective, hint_ud, hint_diff]
   simp [σd, σ, μd, μ]
   norm_num
 
@@ -490,6 +510,7 @@ theorem modelElliptic_pg_witness :
           (dualResidualNormOn (modelEllipticBilinear μ) j k ⊤ u_r p_r) := by
   intro μa μb μ e0 eDiag Vrpr Vrdu l j k u_h u_r p_h p_r
   have hμ_mem : μ ∈ boxParamSet μa μb := by
+    rw [mem_boxParamSet_iff]
     intro i; fin_cases i <;> simp [μa, μb, μ] <;> norm_num
   have hne_sub : Vrpr ≠ Vrdu := by
     intro heq
@@ -510,15 +531,18 @@ theorem modelElliptic_pg_witness :
     simp [p_r] at h
   have hinner : ∀ x y : EuclideanSpace ℝ (Fin 2), (innerSL ℝ) x y = ⟪x, y⟫_ℝ := fun _ _ ↦ rfl
   have hu_h : IsDiscretePrimalSolution (modelEllipticBilinear μ) l ⊤ ⊤ u_h := by
+    rw [isDiscretePrimalSolution_def]
     refine ⟨trivial, fun v _ ↦ ?_⟩
     simp [modelEllipticBilinear_apply, l, μ, u_h]
   have hp_h : IsDiscreteDualSolution (modelEllipticBilinear μ) j k ⊤ ⊤ u_h p_h := by
+    rw [isDiscreteDualSolution_def]
     refine ⟨trivial, fun q _ ↦ ?_⟩
     simp only [modelEllipticBilinear_apply, j, k, smul_apply, PiLp.proj_apply,
       smul_eq_mul, hinner, PiLp.inner_apply, Fin.sum_univ_two, RCLike.inner_apply, conj_trivial,
       μ, u_h, p_h, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
     ring
   have hu_r : IsDiscretePrimalSolution (modelEllipticBilinear μ) l Vrpr Vrdu u_r := by
+    rw [isDiscretePrimalSolution_def]
     refine ⟨?_, fun v hv ↦ ?_⟩
     · exact Submodule.mem_span_singleton.mpr ⟨1, by simp [e0, u_r]⟩
     · rw [Submodule.mem_span_singleton] at hv
@@ -528,6 +552,7 @@ theorem modelElliptic_pg_witness :
         Matrix.cons_val_one, Matrix.cons_val_fin_one, smul_eq_mul]
       ring
   have hp_r : IsDiscreteDualSolution (modelEllipticBilinear μ) j k Vrpr Vrdu u_r p_r := by
+    rw [isDiscreteDualSolution_def]
     refine ⟨?_, fun q hq ↦ ?_⟩
     · exact Submodule.mem_span_singleton.mpr ⟨3 / 2, by
         ext i; fin_cases i <;> simp [eDiag, p_r]⟩
@@ -630,7 +655,8 @@ theorem modelElliptic_tr_convergence_witness :
   have hdim_r : ∀ _ : ℕ, Module.finrank ℝ Vrpr = Module.finrank ℝ Vrdu := fun _ ↦ by
     simp [Vrpr, Vrdu, finrank_span_singleton hePr_ne, finrank_span_singleton heDu_ne]
   have hmem : ∀ _ : ℕ, μBar ∈ boxParamSet μa μb := by
-    intro _ i; fin_cases i <;> simp [μa, μb, μBar]; norm_num
+    intro _; rw [mem_boxParamSet_iff]
+    intro i; fin_cases i <;> simp [μa, μb, μBar]; norm_num
   have hα_h : ∀ _ : ℕ, ((modelEllipticBilinear μBar).bilinearComp
       (⊤ : Submodule ℝ (EuclideanSpace ℝ (Fin 2))).subtypeL
       (⊤ : Submodule ℝ (EuclideanSpace ℝ (Fin 2))).subtypeL).SatisfiesInfSupWith 1 := fun _ ↦
@@ -691,12 +717,14 @@ theorem modelElliptic_tr_convergence_witness :
     have hmem_open : μBar ∈ {ν : EuclideanSpace ℝ (Fin 2) | 0 < ν 0 ∧ 0 < ν 1} := by
       simp [μBar]
     filter_upwards [hopen.mem_nhds hmem_open] with ν ⟨hν0, hν1⟩
+    rw [isDiscretePrimalSolution_def]
     refine ⟨trivial, fun v _ ↦ ?_⟩
     simp [modelEllipticBilinear_apply, l, u_h, mul_inv_cancel₀ hν0.ne', mul_inv_cancel₀ hν1.ne']
   have hp_h_sol : ∀ _ : ℕ,
       IsDiscreteDualSolution (modelEllipticBilinear μBar) j k ⊤ ⊤
         (u_h μBar : EuclideanSpace ℝ (Fin 2)) eDu := by
     intro _
+    rw [isDiscreteDualSolution_def]
     refine ⟨trivial, fun q _ ↦ ?_⟩
     simp [modelEllipticBilinear_apply, j, k, μBar, eDu]
     ring
@@ -714,6 +742,7 @@ theorem modelElliptic_tr_convergence_witness :
     have hmem_open : μBar ∈ {ν : EuclideanSpace ℝ (Fin 2) | (1 / 4 : ℝ) * ν 0 - ν 1 < 0} := by
       simp [μBar]; norm_num
     filter_upwards [hopen.mem_nhds hmem_open] with ν hν
+    rw [isDiscretePrimalSolution_def]
     refine ⟨(u_r_sub ν).2, fun v hv ↦ ?_⟩
     obtain ⟨d, rfl⟩ := Submodule.mem_span_singleton.mp hv
     have hdenom : (1 / 4 : ℝ) * ν 0 - ν 1 ≠ 0 := hν.ne
@@ -729,6 +758,7 @@ theorem modelElliptic_tr_convergence_witness :
       IsDiscreteDualSolution (modelEllipticBilinear μBar) j k Vrpr Vrdu
         (u_r_sub μBar : EuclideanSpace ℝ (Fin 2)) eDu := by
     intro _
+    rw [isDiscreteDualSolution_def]
     refine ⟨Submodule.subset_span rfl, fun q hq ↦ ?_⟩
     obtain ⟨d, rfl⟩ := Submodule.mem_span_singleton.mp hq
     simp only [modelEllipticBilinear_apply, j, k, μBar, ePr, eDu, sub_apply, zero_apply,
@@ -741,6 +771,7 @@ theorem modelElliptic_tr_convergence_witness :
     fun ν ↦ (1 / 4 - ((ν 0) ^ 2)⁻¹) • p0 + (1 + ((ν 1) ^ 2)⁻¹) • p1
   have hbox_pos : ∀ ν ∈ boxParamSet μa μb, 0 < ν 0 ∧ 0 < ν 1 := by
     intro ν hν
+    rw [mem_boxParamSet_iff] at hν
     have h0 := (hν 0).1
     have h1 := (hν 1).1
     simp [μa] at h0 h1
@@ -817,6 +848,7 @@ theorem modelElliptic_tr_convergence_witness :
     rw [Optimization.eq_metricProj_iff ⟨μBar, hmem 0⟩ (isClosed_boxParamSet μa μb)
       (convex_boxParamSet μa μb)]
     refine ⟨hmem 0, fun ν hν ↦ ?_⟩
+    rw [mem_boxParamSet_iff] at hν
     have hν1 := (hν 1).1
     simp [μa] at hν1
     rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two]
@@ -826,8 +858,9 @@ theorem modelElliptic_tr_convergence_witness :
       reducedObjectiveRieszGrad (fun ν ↦ ΘL ν) (fun _ ↦ j) (fun _ ↦ k)
         (fun ν ↦ (u_r_sub ν : EuclideanSpace ℝ (Fin 2))) μBar =
       reducedObjectiveRieszGrad (fun ν ↦ ΘL ν) (fun _ ↦ j) (fun _ ↦ k)
-        (fun ν ↦ (u_h ν : EuclideanSpace ℝ (Fin 2))) μBar :=
-    pg_rieszGrad_exact_of_mem_subspace rfl (hdim_r 0) le_top le_top
+        (fun ν ↦ (u_h ν : EuclideanSpace ℝ (Fin 2))) μBar := by
+    rw [reducedObjectiveRieszGrad_def, reducedObjectiveRieszGrad_def]
+    exact pg_rieszGrad_exact_of_mem_subspace rfl (hdim_r 0) le_top le_top
       ΘL.hasFDerivAt aL.hasFDerivAt (hasFDerivAt_const l μBar)
       (hasFDerivAt_const j μBar) (hasFDerivAt_const k μBar) (fun _ _ ↦ rfl)
       (hα_h 0) (hα_r 0) (hu_h_sol 0) (hp_h_sol 0) (hu_h_mem 0) (hp_h_mem 0)
@@ -844,7 +877,8 @@ theorem modelElliptic_tr_convergence_witness :
   have hsuff : ∀ m : ℕ, SatisfiesSufficientDecrease
       (fun ν ↦ quadraticObjective (ΘL ν) j k (u_r_sub ν : EuclideanSpace ℝ (Fin 2)))
       (fun ν ↦ quadraticObjective (ΘL ν) j k (u_r_sub ν : EuclideanSpace ℝ (Fin 2)))
-      (μ (m + 1)) μBar := fun _ ↦ le_rfl
+      (μ (m + 1)) μBar := fun _ ↦ by
+    rw [satisfiesSufficientDecrease_def]
   obtain ⟨hne_cl, hcrit⟩ := pg_tr_rb_convergence_boxParamSet (μa := μa) (μb := μb)
     (Vhpr := ⊤) (Vhdu := ⊤) rfl (Vrpr := fun _ ↦ Vrpr) (Vrdu := fun _ ↦ Vrdu)
     hdim_r (fun _ ↦ le_top) (fun _ ↦ le_top)

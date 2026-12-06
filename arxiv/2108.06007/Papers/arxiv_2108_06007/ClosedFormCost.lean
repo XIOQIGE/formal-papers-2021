@@ -18,30 +18,30 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 /-!
 # Closed-Form Average Costs and Two-Thresholds Optimality (Theorems 1–2)
 
-Formalization of Section V Theorems 1–2 (`\label{thm:closed}`, Eqs. (26)–(28))
+Formalization of Section V Theorems 1–2 (Eqs. (39)–(41))
 and Appendix K of `AgeVSenergy.tex`
 (`arXiv:2108.06007v1`) under standard Lean axioms:
 
-- **Closed-form average costs (Theorem 1, Eqs. (26)–(27))**:
+- **Closed-form average costs (Theorem 1, Eqs. (39)–(40))**:
   `closedFormAoIR`, `closedFormEnergy`, `closedFormWeightedCost`,
   `tsum_stationaryPMF_aoiR_add_half`, `tsum_stationaryPMF_stageEnergy_of_sub_le`,
   `hasAvgAoIR_thresholdPolicy`,
   `hasAvgEnergy_thresholdPolicy` (under the sharp diagonal condition `tp.θSub j ≤ j` for
   `1 ≤ j < tp.θR`), `hasAvgCost_thresholdPolicy`, and specializations for `twoThresholdPolicy`.
-- **Source erratum witness & discounted diagonal bound**: `discThresholdPolicy_sub_le_self` and
-  `erratum_thmClosed_energy_counterexample` (disproving Eq. (27) and `AgeVSenergy.tex:488` when
+- **Source counterexample & discounted diagonal bound**: `discThresholdPolicy_sub_le_self` and
+  `erratum_thmClosed_energy_counterexample` (disproving Eq. (40) and `AgeVSenergy.tex:488` when
   `j < tp.θSub j`).
-- **Two-thresholds optimal stationary policy (Theorem 2, Eq. (28))**:
+- **Two-thresholds optimal stationary policy (Theorem 2, Eq. (41))**:
   `exists_twoThreshold_optimal_avgPolicy` and `twoThreshold_minimizes_closedFormWeightedCost`.
 
 ## Source correspondence
 
-Anchored to `AgeVSenergy.tex` (`arXiv:2108.06007v1`, Section V
-`\label{sec:solve}`, lines 476–502, and Appendix K `\label{proof:closed}`, lines 984–1006).
+Anchored to `AgeVSenergy.tex` (`arXiv:2108.06007v1`, Section V,
+lines 476–502, and Appendix K, lines 984–1006).
 
 ## Formalization Notes
 
-Theorem 1 and `AgeVSenergy.tex:488` require the additional condition
+Theorem 1 (Eq. (40)) and `AgeVSenergy.tex:488` require the additional condition
 `∀ j, 1 ≤ j → j < θ_r → θ(j) ≤ j`, since recurrent diagonal states `(j, j)` take action `1`
 (energy `E_t > 0`) instead of `0` whenever `j < θ(j)`. Both `discThresholdPolicy` and
 `twoThresholdPolicy` satisfy `θ(j) ≤ j`, so Proposition 3 and Theorem 2 remain valid.
@@ -53,10 +53,10 @@ namespace Papers.arxiv_2108_06007
 
 open MeasureTheory ProbabilityTheory
 
-/-! ### Closed-Form Average AoIR and Energy (Theorem 1, Eqs. (26)–(27)) -/
+/-! ### Closed-Form Average AoIR and Energy (Theorem 1, Eqs. (39)–(40)) -/
 
 /-- Closed-form continuous-time average AoIR `\bar{\Delta}` under threshold parameters `(θ_t, θ_r)`
-(Eq. (26)), incorporating the `+ 1 / 2` trapezoid offset over slot-start
+(Eq. (39)), incorporating the `+ 1 / 2` trapezoid offset over slot-start
 `HasAvgAoIR`. -/
 noncomputable def closedFormAoIR (p : ℝ) (θT θR : ℕ) : ℝ :=
   (θT : ℝ) / 2 +
@@ -73,7 +73,8 @@ theorem closedFormAoIR_def (p : ℝ) (θT θR : ℕ) :
   unfold closedFormAoIR; rfl
 
 /-- Closed-form average energy consumption `\bar{E}` under threshold parameters `(θ_t, θ_r)`
-with `θ(j) ≤ j` for `1 ≤ j < θ_r` (Eq. (27)). -/
+with `θ(j) ≤ j` for `1 ≤ j < θ_r` (Eq. (40)). -/
+@[expose]
 noncomputable def closedFormEnergy (params : StatusUpdateParams) (θT θR : ℕ) : ℝ :=
   ((1 - params.p ^ θT) / (1 - params.p) * params.eT + params.eS) /
     ((θR : ℝ) * (1 - params.p ^ θT) + (θT : ℝ) * params.p ^ θT)
@@ -81,18 +82,17 @@ noncomputable def closedFormEnergy (params : StatusUpdateParams) (θT θR : ℕ)
 theorem closedFormEnergy_def (params : StatusUpdateParams) (θT θR : ℕ) :
     closedFormEnergy params θT θR =
       ((1 - params.p ^ θT) / (1 - params.p) * params.eT + params.eS) /
-        ((θR : ℝ) * (1 - params.p ^ θT) + (θT : ℝ) * params.p ^ θT) := by
-  unfold closedFormEnergy; rfl
+        ((θR : ℝ) * (1 - params.p ^ θT) + (θT : ℝ) * params.p ^ θT) := rfl
 
 /-- Closed-form continuous-time weighted sum cost `F(θ_t, θ_r) = \bar{\Delta} + ω \bar{E}`
 (line 512 of `AgeVSenergy.tex`; equals slot-start `HasAvgCost` plus `1 / 2`). -/
+@[expose]
 noncomputable def closedFormWeightedCost (params : StatusUpdateParams) (θT θR : ℕ) : ℝ :=
   closedFormAoIR params.p θT θR + params.ω * closedFormEnergy params θT θR
 
 theorem closedFormWeightedCost_def (params : StatusUpdateParams) (θT θR : ℕ) :
     closedFormWeightedCost params θT θR =
-      closedFormAoIR params.p θT θR + params.ω * closedFormEnergy params θT θR := by
-  unfold closedFormWeightedCost; rfl
+      closedFormAoIR params.p θT θR + params.ω * closedFormEnergy params θT θR := rfl
 
 private lemma sum_range_succ_nat_mul_two (k : ℕ) :
     2 * ∑ n ∈ Finset.range k, ((n : ℝ) + 1) = (k : ℝ) * ((k : ℝ) + 1) := by
@@ -144,7 +144,7 @@ private lemma tsum_succ_mul_pow {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) :
     _ = (1 + p * (1 - p)⁻¹) * (1 - p) := by rw [hmul]
     _ = 1 := by field_simp; ring
 
-/-- Evaluation of `∑' x, π(x) * x.aoiR + 1 / 2` to Eq. (26). -/
+/-- Evaluation of `∑' x, π(x) * x.aoiR + 1 / 2` to Eq. (39). -/
 theorem tsum_stationaryPMF_aoiR_add_half (params : StatusUpdateParams) {θT θR : ℕ}
     (hT : 1 ≤ θT) (hTR : θT ≤ θR) :
     (∑' x : AoIState, (stationaryPMF params θT θR hT hTR x).toReal * (x.aoiR : ℝ)) + 1 / 2 =
@@ -238,7 +238,7 @@ private lemma dvd_iff_pred_mod_add_one_ge {θT n : ℕ} (hT : 1 ≤ θT) (hn : 1
     have hsub : n - 1 = (θT - 1) + (k - 1) * θT := by rw [hk, Nat.mul_comm, ← hksub]; omega
     rw [hsub, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]; omega
 
-/-- Evaluation of `∑' x, π(x) * stageEnergy params (tp.toPolicy x)` to Eq. (27), under the sharp
+/-- Evaluation of `∑' x, π(x) * stageEnergy params (tp.toPolicy x)` to Eq. (40), under the sharp
 diagonal condition
 `∀ j, 1 ≤ j → j < tp.θR → tp.θSub j ≤ j`. -/
 theorem tsum_stationaryPMF_stageEnergy_of_sub_le (params : StatusUpdateParams)
@@ -357,7 +357,7 @@ theorem tsum_stationaryPMF_stageEnergy_of_sub_le (params : StatusUpdateParams)
     ((1 - p ^ tp.θT) / (1 - p) * params.eT + params.eS) / D
   field_simp
 
-/-- Theorem 1 (`\label{thm:closed}`, Eq. (26)): infinite-horizon average slot-start AoIR under any
+/-- Theorem 1 (Eq. (39)): infinite-horizon average slot-start AoIR under any
 `ThresholdPolicy` equals `closedFormAoIR params.p tp.θT tp.θR - 1 / 2` (so continuous-time
 average AoIR equals `closedFormAoIR`). -/
 theorem hasAvgAoIR_thresholdPolicy (params : StatusUpdateParams) (tp : ThresholdPolicy)
@@ -370,7 +370,7 @@ theorem hasAvgAoIR_thresholdPolicy (params : StatusUpdateParams) (tp : Threshold
       closedFormAoIR params.p tp.θT tp.θR - 1 / 2 from by
     linarith [tsum_stationaryPMF_aoiR_add_half params tp.one_le_θT tp.θT_le_θR]] at h
 
-/-- Theorem 1 (`\label{thm:closed}`, Eq. (27), repaired with `tp.θSub j ≤ j` for `1 ≤ j < tp.θR`):
+/-- Theorem 1 (Eq. (40), repaired with `tp.θSub j ≤ j` for `1 ≤ j < tp.θR`):
 infinite-horizon average stage energy under `tp` equals `closedFormEnergy params tp.θT tp.θR`. -/
 theorem hasAvgEnergy_thresholdPolicy (params : StatusUpdateParams) (tp : ThresholdPolicy)
     (hsub : ∀ j, 1 ≤ j → j < tp.θR → tp.θSub j ≤ j) (x₀ : AoIState) :
@@ -391,7 +391,7 @@ theorem hasAvgCost_thresholdPolicy (params : StatusUpdateParams) (tp : Threshold
       closedFormWeightedCost params tp.θT tp.θR - 1 / 2 by
     rw [closedFormWeightedCost_def]; ring] at hc
 
-/-- Specialized Eq. (26) for `twoThresholdPolicy θT θR`. -/
+/-- Specialized Eq. (39) for `twoThresholdPolicy θT θR`. -/
 theorem hasAvgAoIR_twoThresholdPolicy (params : StatusUpdateParams) (θT θR : ℕ)
     (hT : 1 ≤ θT) (hTR : θT ≤ θR) (x₀ : AoIState) :
     HasAvgAoIR params.p params.hp0.le params.hp1.le
@@ -399,7 +399,7 @@ theorem hasAvgAoIR_twoThresholdPolicy (params : StatusUpdateParams) (θT θR : �
       (closedFormAoIR params.p θT θR - 1 / 2) :=
   hasAvgAoIR_thresholdPolicy params (twoThresholdPolicy θT θR hT hTR) x₀
 
-/-- Specialized Eq. (27) for `twoThresholdPolicy θT θR` (satisfies `θSub j = 1 ≤ j`
+/-- Specialized Eq. (40) for `twoThresholdPolicy θT θR` (satisfies `θSub j = 1 ≤ j`
 automatically). -/
 theorem hasAvgEnergy_twoThresholdPolicy (params : StatusUpdateParams) (θT θR : ℕ)
     (hT : 1 ≤ θT) (hTR : θT ≤ θR) (x₀ : AoIState) :
@@ -416,7 +416,7 @@ theorem hasAvgCost_twoThresholdPolicy (params : StatusUpdateParams) (θT θR : �
   hasAvgCost_thresholdPolicy params (twoThresholdPolicy θT θR hT hTR)
     (fun _ hj _ ↦ hj) x₀
 
-/-! ### Source Erratum Counterexample and Discounted Diagonal Bound -/
+/-! ### Source Counterexample and Discounted Diagonal Bound -/
 
 /-- The discounted threshold policy `discThresholdPolicy` satisfies the diagonal bound
 `θSub j ≤ j` for `1 ≤ j < θR` (since retransmission is never optimal on `(j, j)`). -/
@@ -433,9 +433,9 @@ theorem discThresholdPolicy_sub_le_self (params : StatusUpdateParams) {α : ℝ}
   rw [ite_eq_left_iff.mpr fun h ↦ absurd hj_lt h] at hpol
   exact hne hpol
 
-/-- Disproof of Theorem 1 Eq. and `AgeVSenergy.tex:488` without the
+/-- Disproof of Theorem 1 Eq. (40) and `AgeVSenergy.tex:488` without the
 hypothesis `θ(j) ≤ j`: with `p = 1/2, E_s = 1, E_t = 1, ω = 1, θ_t = 2, θ_r = 2, θ(1) = 2`,
-all hypotheses of Eq. (25) hold, yet the true infinite-horizon average energy exceeds
+all hypotheses of Eq. (38) hold, yet the true infinite-horizon average energy exceeds
 `closedFormEnergy` by `π₁ · E_t = 1 / 4`. -/
 theorem erratum_thmClosed_energy_counterexample :
     let params : StatusUpdateParams :=
@@ -505,9 +505,9 @@ theorem erratum_thmClosed_energy_counterexample :
   have heq := tendsto_nhds_unique htsum hbad
   linarith
 
-/-! ### Theorem 2: Two-Thresholds Optimal Stationary Policy (`\label{thm:two}`, Eq. (28)) -/
+/-! ### Theorem 2: Two-Thresholds Optimal Stationary Policy (Eq. (41)) -/
 
-/-- Theorem 2 (`\label{thm:two}`, Eq. (28)): there exists an optimal two-thresholds stationary
+/-- Theorem 2 (Eq. (41)): there exists an optimal two-thresholds stationary
 policy `twoThresholdPolicy θT θR` achieving optimal average cost `closedFormWeightedCost - 1/2`
 across all Markov policies. -/
 theorem exists_twoThreshold_optimal_avgPolicy (params : StatusUpdateParams) :

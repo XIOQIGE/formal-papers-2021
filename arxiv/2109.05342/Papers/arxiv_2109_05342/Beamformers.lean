@@ -40,19 +40,19 @@ Temporally-Correlated Interference* (`arXiv:2109.05342v1`), Sections 3 and 4.1.
   `rzfBeamformer_eq_of_lambda`.
 - **Unbiasedness (Remark 1)**: `expectation_linearEstimator_eq`,
   `unbiased_of_zero_mean_interference`, `unbiased_of_nulling_nonzero_mean_interference`.
-- **Subspace Span Reduction (eq. (12))**: `rzfBeamformerOfLambda_mem_span`,
+- **Subspace Span Reduction (eq. (13))**: `rzfBeamformerOfLambda_mem_span`,
   `zfBeamformer_mem_span`, `mmseDrBeamformer_mem_span`.
 
 ## Source correspondence
 
 Anchored to `yukawa_correctionSept11.tex`:
-- Section 3, eqs. (5)--(8): `rzfRegMatrix`, `rzfBeamformerOfLambda`, `mvdrBeamformer`, `epsMvdr`,
+- Section 3, eqs. (6a)--(7): `rzfRegMatrix`, `rzfBeamformerOfLambda`, `mvdrBeamformer`, `epsMvdr`,
   `zfBeamformer`, `rzfLambda`, `rzfBeamformer`, `rzfBeamformerOfLambda_isUniqueMinOn_ball`,
   `zfBeamformer_isUniqueMinOn`, `rzfBeamformer_isUniqueMinOn`, `strictAntiOn_interferenceLeakage`,
   `existsUnique_lambda_of_eps_mem_Ioc`.
 - Section 3, Remark 1: `expectation_linearEstimator_eq`, `unbiased_of_zero_mean_interference`,
   `unbiased_of_nulling_nonzero_mean_interference`.
-- Section 4.1, eq. (12): `rzfBeamformerOfLambda_mem_span`, `zfBeamformer_mem_span`,
+- Section 4.1, eq. (13): `rzfBeamformerOfLambda_mem_span`, `zfBeamformer_mem_span`,
   `mmseDrBeamformer_mem_span`.
 
 ## Formalization Notes
@@ -60,7 +60,7 @@ Anchored to `yukawa_correctionSept11.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped InnerProductSpace Matrix ComplexOrder Topology
@@ -72,6 +72,7 @@ section Beamformers
 variable {𝕜 : Type*} [RCLike 𝕜] {N J : ℕ}
 
 /-- Regularized covariance matrix `R_λ = R + λ H_I H_Iᴴ` for RZF beamforming. -/
+@[expose]
 def rzfRegMatrix (R : Matrix (Fin N) (Fin N) 𝕜) (H_I : Matrix (Fin N) (Fin J) 𝕜)
     (lam : ℝ) : Matrix (Fin N) (Fin N) 𝕜 :=
   R + (lam : 𝕜) • (H_I * H_Iᴴ)
@@ -88,6 +89,7 @@ theorem rzfRegMatrix_zero (R : Matrix (Fin N) (Fin N) 𝕜) (H_I : Matrix (Fin N
   simp [rzfRegMatrix_def]
 
 /-- RZF beamformer parameterized by Lagrange multiplier `λ ≥ 0`. -/
+@[expose]
 noncomputable def rzfBeamformerOfLambda (R : Matrix (Fin N) (Fin N) 𝕜)
     (h₀ : EuclideanSpace 𝕜 (Fin N)) (H_I : Matrix (Fin N) (Fin J) 𝕜) (lam : ℝ) :
     EuclideanSpace 𝕜 (Fin N) :=
@@ -103,6 +105,7 @@ theorem rzfBeamformerOfLambda_def (R : Matrix (Fin N) (Fin N) 𝕜)
   rfl
 
 /-- Minimum variance distortionless response (MVDR) beamformer `R⁻¹ h₀ / ⟪h₀, R⁻¹ h₀⟫_𝕜`. -/
+@[expose]
 noncomputable def mvdrBeamformer (R : Matrix (Fin N) (Fin N) 𝕜)
     (h₀ : EuclideanSpace 𝕜 (Fin N)) : EuclideanSpace 𝕜 (Fin N) :=
   (⟪h₀, R⁻¹.toEuclideanLin h₀⟫_𝕜)⁻¹ • R⁻¹.toEuclideanLin h₀
@@ -119,6 +122,7 @@ theorem rzfBeamformerOfLambda_zero (R : Matrix (Fin N) (Fin N) 𝕜)
   simp [rzfBeamformerOfLambda_def, mvdrBeamformer_def]
 
 /-- Interference leakage power `ε_MVDR = ‖H_Iᴴ w_MVDR‖²` attained by the MVDR beamformer. -/
+@[expose]
 noncomputable def epsMvdr (R : Matrix (Fin N) (Fin N) 𝕜) (h₀ : EuclideanSpace 𝕜 (Fin N))
     (H_I : Matrix (Fin N) (Fin J) 𝕜) : ℝ :=
   ‖WithLp.toLp 2 (H_Iᴴ *ᵥ (mvdrBeamformer R h₀).ofLp)‖ ^ 2
@@ -142,6 +146,7 @@ theorem epsMvdr_interferenceMatrix (R : Matrix (Fin N) (Fin N) 𝕜)
   rw [epsMvdr_def, interferenceLeakageSq_eq_norm_sq]
 
 /-- Zero-forcing (ZF) beamformer `R⁻¹ H (Hᴴ R⁻¹ H)⁻¹ c₀` where `c₀ = [1, 0, ..., 0]ᵀ`. -/
+@[expose]
 noncomputable def zfBeamformer (R : Matrix (Fin N) (Fin N) 𝕜) (h₀ : EuclideanSpace 𝕜 (Fin N))
     (H_I : Matrix (Fin N) (Fin J) 𝕜) : EuclideanSpace 𝕜 (Fin N) :=
   let H := augChannelMatrix h₀ H_I
@@ -158,6 +163,7 @@ theorem zfBeamformer_def (R : Matrix (Fin N) (Fin N) 𝕜) (h₀ : EuclideanSpac
   rfl
 
 /-- Lagrange multiplier `λ_ε ≥ 0` associated with interference leakage threshold `ε`. -/
+@[expose]
 noncomputable def rzfLambda (R : Matrix (Fin N) (Fin N) 𝕜) (h₀ : EuclideanSpace 𝕜 (Fin N))
     (H_I : Matrix (Fin N) (Fin J) 𝕜) (eps : ℝ) : ℝ := by
   classical
@@ -169,6 +175,7 @@ noncomputable def rzfLambda (R : Matrix (Fin N) (Fin N) 𝕜) (h₀ : EuclideanS
 /-- Relaxed zero-forcing (RZF) beamformer for interference leakage bound `ε ≥ 0`, reducing to
 `zfBeamformer` at `ε = 0` and `rzfBeamformerOfLambda R h₀ H_I (rzfLambda R h₀ H_I ε)` for `ε > 0`.
 -/
+@[expose]
 noncomputable def rzfBeamformer (R : Matrix (Fin N) (Fin N) 𝕜) (h₀ : EuclideanSpace 𝕜 (Fin N))
     (H_I : Matrix (Fin N) (Fin J) 𝕜) (eps : ℝ) : EuclideanSpace 𝕜 (Fin N) :=
   if eps ≤ 0 then zfBeamformer R h₀ H_I
@@ -947,7 +954,7 @@ theorem rzfBeamformerOfLambda_mem_span (m : CorrelatedSignalModel 𝕜 Ω N J)
   refine Submodule.smul_mem _ _ ?_
   let H := channelMatrix m.h₀ m.hI
   let Ψ : Matrix (Fin (J + 1)) (Fin (J + 1)) 𝕜 :=
-    sourceCovMatrix m.σ₀Sq m.c m.C_I +
+    sourceCovMatrix m.σ₀Sq m.c m.cI +
       Matrix.diagonal (Fin.cases (0 : 𝕜) (fun _ => (lam : 𝕜)))
   have hdecomp : rzfRegMatrix (signalCovMatrix m) (interferenceMatrix m.hI) lam =
       (m.σnSq : 𝕜) • 1 + H * Ψ * Hᴴ := by
@@ -1000,7 +1007,7 @@ theorem zfBeamformer_mem_span (m : CorrelatedSignalModel 𝕜 Ω N J) :
   rw [hsum]
   refine Submodule.sum_mem _ fun a _ => Submodule.smul_mem _ _ ?_
   have hmem := mulVec_inv_mem_span_of_eq_smul_one_add
-    (signalCovMatrix_posDef m) m.σnSq_pos.ne' H (sourceCovMatrix m.σ₀Sq m.c m.C_I)
+    (signalCovMatrix_posDef m) m.σnSq_pos.ne' H (sourceCovMatrix m.σ₀Sq m.c m.cI)
     (signalCovMatrix_def m) (WithLp.toLp 2 (H.col a))
   have hcol : WithLp.toLp 2 (H.col a) ∈ Submodule.span 𝕜 (insert m.h₀ (Set.range m.hI)) := by
     rw [← span_channelMatrix_cols]
@@ -1012,16 +1019,16 @@ theorem zfBeamformer_mem_span (m : CorrelatedSignalModel 𝕜 Ω N J) :
     exact sup_le ((Submodule.span_singleton_le_iff_mem _ _).mpr hcol) le_rfl
   exact hsub hmem
 
-/-- Span reduction: `mmseDrBeamformer` for `distortionlessMseMatrix m.σnSq m.hI m.C_I` lies in
+/-- Span reduction: `mmseDrBeamformer` for `distortionlessMseMatrix m.σnSq m.hI m.cI` lies in
 `Submodule.span 𝕜 (insert m.h₀ (Set.range m.hI))`. -/
 theorem mmseDrBeamformer_mem_span (m : CorrelatedSignalModel 𝕜 Ω N J) :
-    mmseDrBeamformer (distortionlessMseMatrix m.σnSq m.hI m.C_I) m.h₀ ∈
+    mmseDrBeamformer (distortionlessMseMatrix m.σnSq m.hI m.cI) m.h₀ ∈
       Submodule.span 𝕜 (insert m.h₀ (Set.range m.hI)) := by
   rw [mmseDrBeamformer_def]
   refine Submodule.smul_mem _ _ ?_
   have hmem := mulVec_inv_mem_span_of_eq_smul_one_add
-    (distortionlessMseMatrix_posDef m) m.σnSq_pos.ne' (interferenceMatrix m.hI) m.C_Iᵀ
-    (distortionlessMseMatrix_def m.σnSq m.hI m.C_I) m.h₀
+    (distortionlessMseMatrix_posDef m) m.σnSq_pos.ne' (interferenceMatrix m.hI) m.cIᵀ
+    (distortionlessMseMatrix_def m.σnSq m.hI m.cI) m.h₀
   have hcol : ∀ j : Fin J,
       WithLp.toLp 2 ((interferenceMatrix m.hI).col j) = m.hI j := fun j => by
     ext i; simp

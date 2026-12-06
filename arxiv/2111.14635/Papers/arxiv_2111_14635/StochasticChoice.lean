@@ -39,11 +39,14 @@ Formalizes Section 5 of V. I. Yukalov, *"A Resolution of St. Petersburg Paradox"
   canonical attributes, and infinite-state Gibbs posteriors.
 * `tendsto_finiteTiltedProb_atTop_of_eq_sup'`, `tendsto_finiteTiltedProb_atTop_one_of_unique_max`:
   strong-belief and strong-disbelief limits.
-* `not_summable_def4_nonneg_of_nonneg`, `beta_lt_zero_of_normalized_def4`,
-  `tendsto_finiteTilted_mean_atTop_of_nonneg`: necessity of `β < 0` when `U_n → +∞`.
+* `not_summable_def4_nonneg_of_not_bddAbove`, `beta_lt_zero_of_normalized_def4_of_not_bddAbove`,
+  `not_summable_def4_nonneg_of_nonneg`, `beta_lt_zero_of_normalized_def4`,
+  `tendsto_finiteTilted_mean_atTop_of_nonneg`: necessity of `β < 0` when `U` is unbounded above.
 * `stPetersburg_last_prob_zero`, `tendsto_stPetersburg_last_prob_of_pos`,
-  `not_summable_def4_neg_mean_at_zero`, `stPetersburg_neg_counterexample_mean_tendsto_atBot`:
-  errata counterexamples.
+  `not_summable_def4_neg_of_beta_neg`, `beta_nonneg_of_normalized_def4_neg`,
+  `not_summable_def4_neg_mean_at_zero`, `beta_pos_of_normalized_def4_neg_and_mean`,
+  `beta_pos_of_infiniteTiltedProb_def4_neg`, `stPetersburg_neg_counterexample_mean_tendsto_atBot`:
+  errata counterexamples and strict `β > 0` necessity for negative utilities.
 
 ## Source correspondence
 
@@ -58,6 +61,9 @@ Formalizes Section 5 of V. I. Yukalov, *"A Resolution of St. Petersburg Paradox"
   `def4_neg`, `tsum_infiniteTiltedProb`, `infiniteTiltedProb_zero`; Eqs. (21)–(22):
   `tendsto_finiteTiltedProb_atTop_of_eq_sup'`, `tendsto_finiteTiltedProb_atTop_one_of_unique_max`,
   `tendsto_finiteTiltedProb_atTop_zero_of_lt_sup'`, and `atBot` counterparts; Thm. 3:
+  `not_summable_tilted_weight_of_not_bddAbove`, `not_summable_def4_nonneg_of_not_bddAbove`,
+  `beta_lt_zero_of_normalized_tilted_of_not_bddAbove`,
+  `beta_lt_zero_of_normalized_def4_of_not_bddAbove`,
   `not_summable_tilted_weight_of_nonneg`, `not_summable_def4_nonneg_of_nonneg`,
   `beta_lt_zero_of_normalized_tilted`, `beta_lt_zero_of_normalized_def4`,
   `tendsto_finiteTilted_mean_atTop_of_nonneg`.
@@ -69,13 +75,18 @@ Formalizes Section 5 of V. I. Yukalov, *"A Resolution of St. Petersburg Paradox"
   `p_N(L_N) = 2 / (N + 2) → 0` (`β = 0`, `stPetersburg_last_prob_zero`) and
   `p_N(L_N) ≤ (1 + exp (-β) / 2)⁻¹ < 1`, limit `1 - exp (-β) < 1` (`β > 0`,
   `stPetersburg_last_prob_lt_one`, `tendsto_stPetersburg_last_prob_of_pos`).
-* Remark after Thm. 3: Claims `β ≥ 0` suffices when `min U_n → -∞`. For `U_n < 0`, Eq. (20) at
-  `β = 0` cannot make both partition sum and mean converge (`not_summable_def4_neg_mean_at_zero`);
-  `U_n = -(n + 1)^2` gives a `PMF ℕ` (`stPetersburg_neg_counterexample_pmf`) with partial means
-  `→ -∞` (`stPetersburg_neg_counterexample_mean_tendsto_atBot`). Strict `β > 0` is needed.
+* Remark after Thm. 3: Claims `β ≥ 0` suffices when `min U_n → -∞`. For `U_n < 0`, Eq. (20)
+  already forces `β ≥ 0` from normalizability alone (`not_summable_def4_neg_of_beta_neg`,
+  `beta_nonneg_of_normalized_def4_neg`), while at `β = 0` Eq. (20) cannot make both partition sum
+  and mean converge (`not_summable_def4_neg_mean_at_zero`); `U_n = -(n + 1)^2` gives a `PMF ℕ`
+  (`stPetersburgNegCounterexamplePMF`) with partial means `→ -∞`
+  (`stPetersburg_neg_counterexample_mean_tendsto_atBot`). Together, normalizability and finite
+  global mean force strict `0 < β` (`beta_pos_of_normalized_def4_neg_and_mean`,
+  `beta_pos_of_infiniteTiltedProb_def4_neg`), witnessed non-vacuously by `U_n = -(n + 1)` at
+  `β = 1` (`beta_pos_def4_neg_nonvacuous_witness`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset InformationTheory MeasureTheory Real
 open scoped ENNReal Topology
@@ -96,11 +107,11 @@ def StochasticIndifferent (p : ι → ℝ) (i j : ι) : Prop := p i = p j
 def StochasticOptimal (p : ι → ℝ) (i : ι) : Prop := ∀ j, p j ≤ p i
 
 theorem stochasticPreferred_def (p : ι → ℝ) (i j : ι) :
-    StochasticPreferred p i j ↔ p j < p i := Iff.rfl
+    StochasticPreferred p i j ↔ p j < p i := by rfl
 theorem stochasticIndifferent_def (p : ι → ℝ) (i j : ι) :
-    StochasticIndifferent p i j ↔ p i = p j := Iff.rfl
+    StochasticIndifferent p i j ↔ p i = p j := by rfl
 theorem stochasticOptimal_def (p : ι → ℝ) (i : ι) :
-    StochasticOptimal p i ↔ ∀ j, p j ≤ p i := Iff.rfl
+    StochasticOptimal p i ↔ ∀ j, p j ≤ p i := by rfl
 theorem stochasticPreferred_irrefl (p : ι → ℝ) (i : ι) : ¬ StochasticPreferred p i i :=
   lt_irrefl (p i)
 theorem stochasticPreferred_asymm {p : ι → ℝ} {i j : ι}
@@ -112,7 +123,8 @@ theorem isStrictOrder_stochasticPreferred (p : ι → ℝ) :
     IsStrictOrder ι (StochasticPreferred p) where
   irrefl := stochasticPreferred_irrefl p
   trans _ _ _ := stochasticPreferred_trans
-theorem stochasticIndifferent_refl (p : ι → ℝ) (i : ι) : StochasticIndifferent p i i := rfl
+theorem stochasticIndifferent_refl (p : ι → ℝ) (i : ι) : StochasticIndifferent p i i := by
+  rw [StochasticIndifferent]
 theorem stochasticIndifferent_symm {p : ι → ℝ} {i j : ι}
     (h : StochasticIndifferent p i j) : StochasticIndifferent p j i := h.symm
 theorem stochasticIndifferent_trans {p : ι → ℝ} {i j k : ι}
@@ -152,7 +164,7 @@ noncomputable def klInformationFunctional {N : ℕ} (p p₀ U_vec : Fin N → �
 theorem klInformationFunctional_def {N : ℕ} (p p₀ U_vec : Fin N → ℝ) (α β U_bar : ℝ) :
     klInformationFunctional p p₀ U_vec α β U_bar =
       (∑ n, p n * Real.log (p n / p₀ n)) +
-        α * (1 - ∑ n, p n) + β * (U_bar - ∑ n, p n * U_vec n) := rfl
+        α * (1 - ∑ n, p n) + β * (U_bar - ∑ n, p n * U_vec n) := by rfl
 
 /-- The Boltzmann–Gibbs / exponentially tilted probability weights on `Fin N` with prior `p₀`,
 utility vector `U_vec`, and parameter `β`. -/
@@ -161,7 +173,7 @@ noncomputable def finiteTiltedProb {N : ℕ} (p₀ U_vec : Fin N → ℝ) (β : 
 
 theorem finiteTiltedProb_def {N : ℕ} (p₀ U_vec : Fin N → ℝ) (β : ℝ) (n : Fin N) :
     finiteTiltedProb p₀ U_vec β n =
-      (p₀ n * Real.exp (β * U_vec n)) / ∑ k, p₀ k * Real.exp (β * U_vec k) := rfl
+      (p₀ n * Real.exp (β * U_vec n)) / ∑ k, p₀ k * Real.exp (β * U_vec k) := by rfl
 
 private theorem sum_tilted_weight_pos {N : ℕ} {p₀ U_vec : Fin N → ℝ}
     (hp₀_nonneg : ∀ k, 0 ≤ p₀ k) (hp₀_pos : ∃ k, 0 < p₀ k) (β : ℝ) :
@@ -206,7 +218,7 @@ noncomputable def finiteTiltedPMF {N : ℕ} (p₀ U_vec : Fin N → ℝ) (β : �
 theorem finiteTiltedPMF_apply {N : ℕ} (p₀ U_vec : Fin N → ℝ) (β : ℝ)
     (hp₀_nonneg : ∀ k, 0 ≤ p₀ k) (hp₀_pos : ∃ k, 0 < p₀ k) (n : Fin N) :
     finiteTiltedPMF p₀ U_vec β hp₀_nonneg hp₀_pos n =
-      ENNReal.ofReal (finiteTiltedProb p₀ U_vec β n) := rfl
+      ENNReal.ofReal (finiteTiltedProb p₀ U_vec β n) := by rfl
 theorem finiteTiltedPMF_toReal {N : ℕ} (p₀ U_vec : Fin N → ℝ) (β : ℝ)
     (hp₀_nonneg : ∀ k, 0 ≤ p₀ k) (hp₀_pos : ∃ k, 0 < p₀ k) (n : Fin N) :
     (finiteTiltedPMF p₀ U_vec β hp₀_nonneg hp₀_pos n).toReal = finiteTiltedProb p₀ U_vec β n :=
@@ -216,7 +228,7 @@ theorem finiteTiltedPMF_toReal {N : ℕ} (p₀ U_vec : Fin N → ℝ) (β : ℝ)
 noncomputable def priorMeasure {N : ℕ} (p₀ : Fin N → ℝ) : Measure (Fin N) :=
   Measure.count.withDensity fun n ↦ ENNReal.ofReal (p₀ n)
 theorem priorMeasure_def {N : ℕ} (p₀ : Fin N → ℝ) :
-    priorMeasure p₀ = Measure.count.withDensity fun n ↦ ENNReal.ofReal (p₀ n) := rfl
+    priorMeasure p₀ = Measure.count.withDensity fun n ↦ ENNReal.ofReal (p₀ n) := by rfl
 @[simp]
 theorem priorMeasure_singleton {N : ℕ} (p₀ : Fin N → ℝ) (n : Fin N) :
     priorMeasure p₀ {n} = ENNReal.ofReal (p₀ n) := by
@@ -228,7 +240,7 @@ theorem priorMeasure_real_singleton {N : ℕ} {p₀ : Fin N → ℝ} (hp₀ : �
   rw [Measure.real, priorMeasure_singleton, ENNReal.toReal_ofReal (hp₀ n)]
 theorem priorMeasure_singleton_ne_zero {N : ℕ} {p₀ : Fin N → ℝ} {n : Fin N} (hn : 0 < p₀ n) :
     priorMeasure p₀ {n} ≠ 0 := by rw [priorMeasure_singleton]; exact (ENNReal.ofReal_pos.mpr hn).ne'
-instance isFiniteMeasure_priorMeasure {N : ℕ} (p₀ : Fin N → ℝ) :
+scoped instance isFiniteMeasure_priorMeasure {N : ℕ} (p₀ : Fin N → ℝ) :
     IsFiniteMeasure (priorMeasure p₀) :=
   ⟨by rw [← Finset.coe_univ, ← sum_measure_singleton]; simp only [priorMeasure_singleton]
       exact ENNReal.sum_lt_top.mpr fun _ _ ↦ ENNReal.ofReal_lt_top⟩
@@ -238,7 +250,7 @@ applied to `priorMeasure p₀` with potential `n ↦ β * U_vec n`. -/
 noncomputable def finiteTiltedMeasure {N : ℕ} (p₀ U_vec : Fin N → ℝ) (β : ℝ) : Measure (Fin N) :=
   (priorMeasure p₀).tilted fun n ↦ β * U_vec n
 theorem finiteTiltedMeasure_def {N : ℕ} (p₀ U_vec : Fin N → ℝ) (β : ℝ) :
-    finiteTiltedMeasure p₀ U_vec β = (priorMeasure p₀).tilted fun n ↦ β * U_vec n := rfl
+    finiteTiltedMeasure p₀ U_vec β = (priorMeasure p₀).tilted fun n ↦ β * U_vec n := by rfl
 private theorem integral_priorMeasure {N : ℕ} {p₀ : Fin N → ℝ} (hp₀ : ∀ k, 0 ≤ p₀ k)
     (f : Fin N → ℝ) : ∫ k, f k ∂priorMeasure p₀ = ∑ k, p₀ k * f k := by
   rw [integral_fintype Integrable.of_finite]
@@ -540,18 +552,19 @@ section InfiniteLuceAndLimits
 
 /-- The Luce trial prior induced by nonnegative attributes `a : ℕ → ℝ`. -/
 noncomputable def lucePrior (a : ℕ → ℝ) (n : ℕ) : ℝ := a n / ∑' k, a k
-theorem lucePrior_def (a : ℕ → ℝ) (n : ℕ) : lucePrior a n = a n / ∑' k, a k := rfl
+theorem lucePrior_def (a : ℕ → ℝ) (n : ℕ) : lucePrior a n = a n / ∑' k, a k := by rfl
 
 /-- The infinite-series Boltzmann–Gibbs posterior weights with attributes `a` and utilities `U`. -/
 noncomputable def infiniteTiltedProb (a U : ℕ → ℝ) (β : ℝ) (n : ℕ) : ℝ :=
   (a n * Real.exp (β * U n)) / ∑' k, a k * Real.exp (β * U k)
 theorem infiniteTiltedProb_def (a U : ℕ → ℝ) (β : ℝ) (n : ℕ) :
-    infiniteTiltedProb a U β n = (a n * Real.exp (β * U n)) / ∑' k, a k * Real.exp (β * U k) :=
+    infiniteTiltedProb a U β n = (a n * Real.exp (β * U n)) / ∑' k, a k * Real.exp (β * U k) := by
   rfl
 
 /-- Canonical lottery attribute function: `u` when `0 ≤ u`, and `|u|⁻¹` when `u < 0`. -/
 noncomputable def canonicalAttribute (u : ℝ) : ℝ := if 0 ≤ u then u else |u|⁻¹
-theorem canonicalAttribute_def (u : ℝ) : canonicalAttribute u = if 0 ≤ u then u else |u|⁻¹ := rfl
+theorem canonicalAttribute_def (u : ℝ) : canonicalAttribute u = if 0 ≤ u then u else |u|⁻¹ := by
+  rfl
 theorem canonicalAttribute_of_nonneg {u : ℝ} (hu : 0 ≤ u) : canonicalAttribute u = u := by
   simp [canonicalAttribute_def, hu]
 theorem canonicalAttribute_of_neg {u : ℝ} (hu : u < 0) : canonicalAttribute u = |u|⁻¹ := by
@@ -610,7 +623,7 @@ noncomputable def infiniteTiltedPMF {a U : ℕ → ℝ} {β : ℝ} (ha_nonneg : 
 @[simp]
 theorem infiniteTiltedPMF_apply {a U : ℕ → ℝ} {β : ℝ} (ha_nonneg : ∀ k, 0 ≤ a k)
     (ha_pos : ∃ k, 0 < a k) (hs : Summable (fun k ↦ a k * Real.exp (β * U k))) (n : ℕ) :
-    infiniteTiltedPMF ha_nonneg ha_pos hs n = ENNReal.ofReal (infiniteTiltedProb a U β n) := rfl
+    infiniteTiltedPMF ha_nonneg ha_pos hs n = ENNReal.ofReal (infiniteTiltedProb a U β n) := by rfl
 
 theorem infiniteTiltedProb_zero (a U : ℕ → ℝ) (n : ℕ) :
     infiniteTiltedProb a U 0 n = lucePrior a n := by simp [infiniteTiltedProb_def, lucePrior_def]
@@ -726,6 +739,67 @@ theorem tendsto_finiteTiltedProb_atBot_zero_of_inf'_lt {N : ℕ} [NeZero N] {a :
 end InfiniteLuceAndLimits
 
 section NegativeBetaTheorem
+
+private theorem frequently_gt_of_not_bddAbove {U : ℕ → ℝ}
+    (hU : ¬ BddAbove (Set.range U)) (M : ℝ) : ∃ᶠ n in atTop, M < U n := by
+  rw [Filter.frequently_atTop]
+  intro N
+  by_contra! hle
+  apply hU
+  let B := Finset.sup' (Finset.range (N + 1)) ⟨0, Finset.mem_range.mpr (Nat.zero_lt_succ N)⟩ U
+  refine ⟨max M B, ?_⟩
+  rintro y ⟨n, rfl⟩
+  by_cases hn : n ≤ N
+  · exact (Finset.le_sup' U (Finset.mem_range.mpr (Nat.lt_succ_of_le hn))).trans (le_max_right _ _)
+  · exact (hle n (Nat.lt_of_not_ge hn).le).trans (le_max_left _ _)
+
+/-- If `U` is unbounded above (`¬ BddAbove (Set.range U)`) and `a_n ≥ c > 0` whenever `1 ≤ U_n`,
+then the tilted partition sum diverges for every `β ≥ 0`. -/
+theorem not_summable_tilted_weight_of_not_bddAbove {a U : ℕ → ℝ}
+    (hU : ¬ BddAbove (Set.range U)) (ha : ∃ c > 0, ∀ n, 1 ≤ U n → c ≤ a n)
+    {β : ℝ} (hβ : 0 ≤ β) : ¬ Summable (fun n ↦ a n * Real.exp (β * U n)) := by
+  intro hs
+  obtain ⟨c, hc, hca⟩ := ha
+  have hfreq : ∃ᶠ n in atTop, c ≤ a n * Real.exp (β * U n) := by
+    refine (frequently_gt_of_not_bddAbove hU 1).mono fun n hn ↦ ?_
+    have hcn := hca n hn.le
+    calc c ≤ a n * 1 := by simpa using hcn
+      _ ≤ a n * Real.exp (β * U n) := mul_le_mul_of_nonneg_left
+          (Real.one_le_exp (mul_nonneg hβ (by linarith))) (hc.le.trans hcn)
+  have hev : ∀ᶠ n in atTop, a n * Real.exp (β * U n) < c :=
+    hs.tendsto_atTop_zero.eventually (gt_mem_nhds hc)
+  obtain ⟨n, hge, hlt⟩ := (hfreq.and_eventually hev).exists
+  exact (not_le_of_gt hlt) hge
+
+/-- Under the canonical nonnegative weights `a_n = U_n`, if `U` is unbounded above
+(`¬ BddAbove (Set.range U)`) and `β ≥ 0`, the partition sum `∑' n, U_n exp (β U_n)` diverges. -/
+theorem not_summable_def4_nonneg_of_not_bddAbove {U : ℕ → ℝ} (hU : ¬ BddAbove (Set.range U))
+    {β : ℝ} (hβ : 0 ≤ β) : ¬ Summable (fun n ↦ U n * Real.exp (β * U n)) :=
+  not_summable_tilted_weight_of_not_bddAbove hU ⟨1, one_pos, fun _ hn ↦ hn⟩ hβ
+
+/-- Existence of a finite partition sum for `U` unbounded above with positive weights on `1 ≤ U_n`
+implies `β < 0`. -/
+theorem beta_lt_zero_of_summable_tilted_of_not_bddAbove {a U : ℕ → ℝ}
+    (hU : ¬ BddAbove (Set.range U)) (ha : ∃ c > 0, ∀ n, 1 ≤ U n → c ≤ a n) {β : ℝ}
+    (hs : Summable (fun n ↦ a n * Real.exp (β * U n))) : β < 0 := by
+  by_contra h
+  exact not_summable_tilted_weight_of_not_bddAbove hU ha (not_lt.mp h) hs
+
+/-- Any normalizable posterior proportional to `a_n exp (β U_n)` with `U` unbounded above forces
+`β < 0`. -/
+theorem beta_lt_zero_of_normalized_tilted_of_not_bddAbove {a U p : ℕ → ℝ}
+    (hU : ¬ BddAbove (Set.range U)) (ha : ∃ c > 0, ∀ n, 1 ≤ U n → c ≤ a n) {β Z : ℝ}
+    (hZ : 0 < Z) (hp_sum : Summable p) (hp : ∀ n, p n = a n * Real.exp (β * U n) / Z) :
+    β < 0 :=
+  beta_lt_zero_of_summable_tilted_of_not_bddAbove hU ha
+    ((hp_sum.mul_right Z).congr fun n ↦ by rw [hp n, div_mul_cancel₀ _ hZ.ne'])
+
+/-- Theorem 3 under unboundedness above (`¬ BddAbove (Set.range U)`): any normalizable posterior
+proportional to `U_n exp (β U_n)` forces `β < 0`. -/
+theorem beta_lt_zero_of_normalized_def4_of_not_bddAbove {U p : ℕ → ℝ}
+    (hU : ¬ BddAbove (Set.range U)) {β Z : ℝ} (hZ : 0 < Z) (hp_sum : Summable p)
+    (hp : ∀ n, p n = U n * Real.exp (β * U n) / Z) : β < 0 :=
+  beta_lt_zero_of_normalized_tilted_of_not_bddAbove hU ⟨1, one_pos, fun _ hn ↦ hn⟩ hZ hp_sum hp
 
 /-- If `U_n → +∞` and the weights `a_n` are eventually bounded below by a positive constant `c`,
 the partition function diverges for every `β ≥ 0`. -/
@@ -965,13 +1039,21 @@ theorem summable_stPetersburg_neg_counterexample_den :
     abs_neg, abs_of_nonneg (sq_nonneg _), zero_mul, Real.exp_zero, mul_one]
 
 /-- Genuine `PMF ℕ` inhabited by Counterexample 2 (`U_n = -(n + 1)^2`) at `β = 0`. -/
-noncomputable def stPetersburg_neg_counterexample_pmf : PMF ℕ :=
+noncomputable def stPetersburgNegCounterexamplePMF : PMF ℕ :=
   infiniteTiltedPMF (a := fun k : ℕ ↦ canonicalAttribute (-((k : ℝ) + 1) ^ 2))
     (U := fun k : ℕ ↦ -((k : ℝ) + 1) ^ 2) (β := 0)
     (fun k ↦ by
       rw [canonicalAttribute_of_neg (neg_lt_zero.mpr (sq_pos_of_pos (by positivity)))]; positivity)
     ⟨0, by rw [canonicalAttribute_of_neg (neg_lt_zero.mpr (sq_pos_of_pos (by norm_num)))]; norm_num⟩
     summable_stPetersburg_neg_counterexample_den
+
+@[simp]
+theorem stPetersburgNegCounterexamplePMF_apply (n : ℕ) :
+    stPetersburgNegCounterexamplePMF n =
+      ENNReal.ofReal
+        (infiniteTiltedProb (fun k : ℕ ↦ canonicalAttribute (-((k : ℝ) + 1) ^ 2))
+          (fun k : ℕ ↦ -((k : ℝ) + 1) ^ 2) 0 n) := by
+  rfl
 
 /-- Explicit divergence of the partial expected utilities on `U_n = -(n + 1)^2` at `β = 0`,
 refuting sufficiency of `β ≥ 0` in the remark after the negative-`β` theorem. -/
@@ -991,6 +1073,115 @@ theorem stPetersburg_neg_counterexample_mean_tendsto_atBot :
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_neg]
   exact tendsto_neg_atTop_atBot.comp
     (tendsto_natCast_atTop_atTop.atTop_mul_const (inv_pos.mpr hZpos))
+
+/-- If `U_n < 0` for all `n` and `β < 0`, the partition sum `∑' n, |U_n|⁻¹ * exp (β * U_n)`
+diverges because each summand is bounded below by `-β > 0`. -/
+theorem not_summable_def4_neg_of_beta_neg {U : ℕ → ℝ} (hU : ∀ n, U n < 0)
+    {β : ℝ} (hβ : β < 0) : ¬ Summable (fun n ↦ |U n|⁻¹ * Real.exp (β * U n)) := by
+  intro hs
+  have hge : ∀ n : ℕ, -β ≤ |U n|⁻¹ * Real.exp (β * U n) := fun n ↦ by
+    have hUn : 0 < |U n| := abs_pos.mpr (hU n).ne
+    have hexp : (-β) * |U n| ≤ Real.exp (β * U n) := by
+      have h1 : (-β) * |U n| ≤ (-β) * |U n| + 1 := le_add_of_nonneg_right zero_le_one
+      have h2 := Real.add_one_le_exp ((-β) * |U n|)
+      rw [abs_of_neg (hU n)] at h1 h2 ⊢
+      have heq : (-β) * (-U n) = β * U n := by ring
+      rw [heq] at h2
+      linarith
+    calc -β = |U n|⁻¹ * ((-β) * |U n|) := by field_simp [hUn.ne']
+      _ ≤ |U n|⁻¹ * Real.exp (β * U n) :=
+        mul_le_mul_of_nonneg_left hexp (inv_nonneg.mpr hUn.le)
+  have hneg : 0 < -β := neg_pos.mpr hβ
+  exact hneg.not_ge (ge_of_tendsto hs.tendsto_atTop_zero (Filter.Eventually.of_forall hge))
+
+/-- Normalizability of Eq. (20) (`p_n = |U_n|⁻¹ * exp (β * U_n) / Z` with `Z > 0`) for negative
+utilities `U_n < 0` forces `0 ≤ β`. -/
+theorem beta_nonneg_of_normalized_def4_neg {U p : ℕ → ℝ} (hU : ∀ n, U n < 0)
+    {β Z : ℝ} (hZ : 0 < Z) (hp_sum : Summable p)
+    (hp : ∀ n, p n = |U n|⁻¹ * Real.exp (β * U n) / Z) : 0 ≤ β := by
+  by_contra h
+  exact not_summable_def4_neg_of_beta_neg hU (not_le.mp h)
+    ((hp_sum.mul_right Z).congr fun n ↦ by rw [hp n, div_mul_cancel₀ _ hZ.ne'])
+
+/-- Sharp repair of the Remark after Theorem 3: for negative utilities `U_n < 0` under Eq. (20),
+normalizability together with a finite global mean (condition (13)) forces strict `0 < β`. -/
+theorem beta_pos_of_normalized_def4_neg_and_mean {U p : ℕ → ℝ} (hU : ∀ n, U n < 0)
+    {β Z : ℝ} (hZ : 0 < Z) (hp_sum : Summable p)
+    (hmean : Summable (fun n ↦ p n * U n))
+    (hp : ∀ n, p n = |U n|⁻¹ * Real.exp (β * U n) / Z) : 0 < β := by
+  have hnn : 0 ≤ β := beta_nonneg_of_normalized_def4_neg hU hZ hp_sum hp
+  refine lt_of_le_of_ne hnn (Ne.symm ?_)
+  rintro rfl
+  have hconst : ∀ n, p n * U n = -(Z⁻¹) := fun n ↦ by
+    rw [hp n, zero_mul, Real.exp_zero, mul_one, div_mul_eq_mul_div,
+      show |U n|⁻¹ * U n = -1 by
+        rw [abs_of_neg (hU n), inv_neg, neg_mul, inv_mul_cancel₀ (hU n).ne],
+      neg_div, one_div]
+  simp_rw [hconst] at hmean
+  exact (neg_ne_zero.mpr (inv_ne_zero hZ.ne'))
+    (tendsto_nhds_unique tendsto_const_nhds hmean.tendsto_atTop_zero)
+
+/-- `infiniteTiltedProb` form of the strict `0 < β` necessity for negative utilities `U_n < 0`. -/
+theorem beta_pos_of_infiniteTiltedProb_def4_neg {U : ℕ → ℝ} (hU : ∀ n, U n < 0) {β : ℝ}
+    (hs : Summable (fun n ↦ canonicalAttribute (U n) * Real.exp (β * U n)))
+    (hmean : Summable
+      (fun n ↦ infiniteTiltedProb (fun k ↦ canonicalAttribute (U k)) U β n * U n)) :
+    0 < β := by
+  have hZpos : 0 < ∑' k, |U k|⁻¹ * Real.exp (β * U k) := by
+    have hs' : Summable (fun n ↦ |U n|⁻¹ * Real.exp (β * U n)) :=
+      hs.congr fun n ↦ by rw [canonicalAttribute_of_neg (hU n)]
+    exact tsum_infinite_tilted_pos (fun k ↦ inv_nonneg.mpr (abs_nonneg _))
+      ⟨0, inv_pos.mpr (abs_pos.mpr (hU 0).ne)⟩ hs'
+  have hp_sum : Summable (infiniteTiltedProb (fun k ↦ canonicalAttribute (U k)) U β) :=
+    hs.div_const _
+  exact beta_pos_of_normalized_def4_neg_and_mean hU hZpos hp_sum hmean fun n ↦ def4_neg hU β n
+
+/-- Non-vacuity witness for `beta_pos_of_normalized_def4_neg_and_mean`: on `U_n = -(n + 1)`
+(which satisfies `U_n < 0` and `¬ BddBelow (Set.range U)`) with `β = 1`, Eq. (20) yields a
+normalizable distribution with finite global mean. -/
+theorem beta_pos_def4_neg_nonvacuous_witness :
+    let U : ℕ → ℝ := fun n ↦ -((n : ℝ) + 1)
+    let β : ℝ := 1
+    (∀ n, U n < 0) ∧
+      ¬ BddBelow (Set.range U) ∧
+      Summable (fun n ↦ canonicalAttribute (U n) * Real.exp (β * U n)) ∧
+      Summable (fun n ↦ infiniteTiltedProb (fun k ↦ canonicalAttribute (U k)) U β n * U n) ∧
+      0 < β := by
+  let U : ℕ → ℝ := fun n ↦ -((n : ℝ) + 1)
+  have hU : ∀ n, U n < 0 := fun n ↦ neg_lt_zero.mpr (by positivity)
+  have hUnbdd : ¬ BddBelow (Set.range U) := by
+    rintro ⟨B, hB⟩
+    obtain ⟨n, hn⟩ := exists_nat_gt (-B)
+    have hle : B ≤ U n := hB ⟨n, rfl⟩
+    dsimp [U] at hle
+    linarith
+  have hgeom : Summable (fun n : ℕ ↦ (Real.exp (-1)) ^ n) :=
+    summable_geometric_of_lt_one (Real.exp_pos _).le (Real.exp_lt_one_iff.mpr (by norm_num))
+  have hexp : Summable (fun n : ℕ ↦ Real.exp (1 * U n)) := by
+    refine (hgeom.mul_left (Real.exp (-1))).congr fun n ↦ ?_
+    dsimp [U]
+    rw [one_mul, neg_add, Real.exp_add, mul_comm (Real.exp (-1)), ← Real.exp_nat_mul]
+    congr 1; ring_nf
+  have hden : Summable (fun n ↦ canonicalAttribute (U n) * Real.exp (1 * U n)) := by
+    refine Summable.of_nonneg_of_le (fun n ↦ mul_nonneg (by
+      rw [canonicalAttribute_of_neg (hU n)]; positivity) (Real.exp_pos _).le) (fun n ↦ ?_) hexp
+    rw [canonicalAttribute_of_neg (hU n)]
+    have hle1 : |U n|⁻¹ ≤ 1 := by
+      rw [abs_of_neg (hU n)]
+      have hge1 : (1 : ℝ) ≤ -U n := by dsimp [U]; linarith
+      exact inv_le_one_of_one_le₀ hge1
+    exact mul_le_of_le_one_left (Real.exp_pos _).le hle1
+  have hmean : Summable
+      (fun n ↦ infiniteTiltedProb (fun k ↦ canonicalAttribute (U k)) U 1 n * U n) := by
+    have hrew : ∀ n, infiniteTiltedProb (fun k ↦ canonicalAttribute (U k)) U 1 n * U n =
+        -(∑' k, |U k|⁻¹ * Real.exp (1 * U k))⁻¹ * Real.exp (1 * U n) := fun n ↦ by
+      rw [def4_neg hU, div_mul_eq_mul_div, mul_assoc, mul_comm (Real.exp (1 * U n)) (U n),
+        ← mul_assoc, show |U n|⁻¹ * U n = -1 by
+          rw [abs_of_neg (hU n), inv_neg, neg_mul, inv_mul_cancel₀ (hU n).ne]]
+      ring
+    simp_rw [hrew]
+    exact hexp.mul_left _
+  exact ⟨hU, hUnbdd, hden, hmean, zero_lt_one⟩
 
 end ErrataCounterexamples
 

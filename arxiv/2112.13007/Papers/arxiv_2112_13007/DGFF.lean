@@ -33,18 +33,18 @@ This module formalizes the discrete Gaussian free field (DGFF) with Neumann boun
 from Sections 1.2, 2.2, 3, and 7 of Mueller and Neuman (*The Effective Radius of Self Repelling
 Elastic Manifolds*, `arXiv:2112.13007`):
 
-1. **Karhunen--Loève mode expansion and DGFF law (`\eqref{u-eigen}`--`\eqref{DGFF-def}`)**:
+1. **Karhunen--Loève mode expansion and DGFF law (eq. (1.3)--eq. (1.4))**:
    `ModeIdx`, `modeVariance` $(2 \beta \lambda_{\mathbf{k}})^{-1}$, `modeLaw`,
    `modeCoordsToField`, `dgffMeasure` $P_{N,d,D,\beta}$, `dgffZeroSumMeasure` on
    `zeroSumSubspace`, and `hasLaw_dgff_of_iIndepFun` connecting any collection of independent
    centered Gaussian mode random variables $(X_{\mathbf{k}}^{(i)})$ on an ambient probability
    space to `dgffMeasure`.
-2. **Joint Gaussian density on $\mathbf{V}_{N,d}$ (`\eqref{eq:prob-density}`, `\eqref{z-n}`)**:
+2. **Joint Gaussian density on $\mathbf{V}_{N,d}$ (eq. (1.5), eq. (2.5))**:
    `dgffNormConst` $C_{N,\beta,d,D}$, `modeLaw_eq_withDensity`,
    `integral_exp_neg_mul_dirichletEnergy`, and `dgffZeroSumMeasure_eq_withDensity`.
 3. **Gaussianity and exact spectral variance of increments**: `hasGaussianLaw_dgff_increment`,
    `variance_dgff_increment_eq_sum`, and `variance_dgff_increment_of_hasLaw`.
-4. **Increment variance bounds (`Proposition \ref{lem-cov}`)**: uniform lower bound
+4. **Increment variance bounds (Proposition 3.1)**: uniform lower bound
    $(4 d \beta)^{-1} \le \mathrm{Var}(u^{(i)}(\mathbf{z}) - u^{(i)}(\mathbf{w}))$ for
    $\mathbf{w} \ne \mathbf{z}$ (`variance_dgff_increment_ge`), upper bound
    $\le C_2 \beta^{-1} (\log N)^2$ in $d = 2$ for $N \ge 2$ (`variance_dgff_increment_le_two`,
@@ -61,30 +61,30 @@ Elastic Manifolds*, `arXiv:2112.13007`):
   ambient probability-space characterization.
 * `Papers.arxiv_2112_13007.dgffNormConst`,
   `Papers.arxiv_2112_13007.dgffZeroSumMeasure_eq_withDensity`: Section 2.2 joint Gaussian
-  density `\eqref{eq:prob-density}` and partition constant `\eqref{z-n}`.
+  density (eq. (1.5)) and partition constant (eq. (2.5)).
 * `Papers.arxiv_2112_13007.hasGaussianLaw_dgff_increment`,
   `Papers.arxiv_2112_13007.variance_dgff_increment_eq_sum`: Gaussian law and spectral variance
   identity for field increments.
 * `Papers.arxiv_2112_13007.variance_dgff_increment_ge`,
   `Papers.arxiv_2112_13007.variance_dgff_increment_le_two`,
   `Papers.arxiv_2112_13007.variance_dgff_increment_le_three`,
-  `Papers.arxiv_2112_13007.not_prop_lem_cov_at_one`: `Proposition \ref{lem-cov}` and the $N = 1$
+  `Papers.arxiv_2112_13007.not_prop_lem_cov_at_one`: Proposition 3.1 and the $N = 1$
   boundary counterexample.
 
 ## Source correspondence
 
-* Section 1.2 (`\eqref{u-eigen}`--`\eqref{eq:prob-density}`, `main.tex` lines 204--243):
+* Section 1.2 (eq. (1.3)--eq. (1.5), `main.tex` lines 204--243):
   `ModeIdx`, `modeVariance`, `modeLaw`, `modeCoordsToField`, `dgffMeasure`,
   `hasLaw_dgff_of_iIndepFun`.
-* Section 2.2 (`section-gff-density`, `\eqref{z-n}`, `main.tex` lines 392--422, 489--498):
+* Section 2.2 (eq. (2.5), `main.tex` lines 392--422, 489--498):
   `zeroSumLebesgueMeasure`, `dgffZeroSumMeasure`, `dgffNormConst`,
   `dgffZeroSumMeasure_eq_withDensity`, `integral_exp_neg_mul_dirichletEnergy`.
-* Section 3 & Section 7 (`Proposition \ref{lem-cov}`, `main.tex` lines 668--682, 1114--1426):
+* Section 3 & Section 7 (Proposition 3.1, `main.tex` lines 668--682, 1114--1426):
   `variance_dgff_increment_ge`, `variance_dgff_increment_le_two`,
   `variance_dgff_increment_le_three`, `prop_lem_cov_two`, `prop_lem_cov_three`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -103,7 +103,7 @@ abbrev ModeIdx (d D N : ℕ) : Type :=
   Fin D × NonzeroMode d N
 
 /-- Variance `(2 β λ_k)^{-1}` of each nonzero-mode Gaussian coefficient `X_k^{(i)}`. -/
-def modeVariance (d N : ℕ) (β : ℝ) (k : NonzeroMode d N) : ℝ≥0 :=
+@[expose] def modeVariance (d N : ℕ) (β : ℝ) (k : NonzeroMode d N) : ℝ≥0 :=
   ((2 * β * eigVal k.1)⁻¹).toNNReal
 
 /-- Definitional unfolding of `modeVariance`. -/
@@ -129,7 +129,7 @@ theorem modeVariance_ne_zero {d N : ℕ} {β : ℝ} (hβ : 0 < β) (k : NonzeroM
   exact absurd hv (inv_ne_zero (by positivity))
 
 /-- Product Gaussian law `∏_{i, k} N(0, (2 β λ_k)^{-1})` on mode coordinates `ModeIdx d D N → ℝ`. -/
-def modeLaw (d D N : ℕ) (β : ℝ) : Measure (ModeIdx d D N → ℝ) :=
+@[expose] def modeLaw (d D N : ℕ) (β : ℝ) : Measure (ModeIdx d D N → ℝ) :=
   Measure.pi fun idx : ModeIdx d D N ↦ gaussianReal 0 (modeVariance d N β idx.2)
 
 /-- Definitional unfolding of `modeLaw`. -/
@@ -144,8 +144,8 @@ instance isProbabilityMeasure_modeLaw (d D N : ℕ) (β : ℝ) :
   infer_instance
 
 /-- Synthesize a vector-valued field `u : S_N^d → ℝ^D` from mode coordinates
-`x : ModeIdx d D N → ℝ` via `u^{(i)}(z) = ∑_{k ≠ 0} x_k^{(i)} φ_k(z)` (`\eqref{u-eigen}`). -/
-def modeCoordsToField {d D N : ℕ} (x : ModeIdx d D N → ℝ) : FieldSpace d D N :=
+`x : ModeIdx d D N → ℝ` via `u^{(i)}(z) = ∑_{k ≠ 0} x_k^{(i)} φ_k(z)` (eq. (1.3)). -/
+@[expose] def modeCoordsToField {d D N : ℕ} (x : ModeIdx d D N → ℝ) : FieldSpace d D N :=
   fun z ↦ WithLp.toLp 2 fun i : Fin D ↦ ∑ k : NonzeroMode d N, x (i, k) * eigMode k.1 z
 
 /-- Definitional unfolding of `modeCoordsToField`. -/
@@ -197,6 +197,7 @@ theorem dirichletEnergy_modeCoordsToField {d D N : ℕ} (x : ModeIdx d D N → �
   rw [Real.norm_eq_abs, sq_abs]
 
 /-- `ℝ`-linear map `modeCoordsToFieldLinearMap : (ModeIdx d D N → ℝ) →ₗ[ℝ] FieldSpace d D N`. -/
+@[expose]
 def modeCoordsToFieldLinearMap (d D N : ℕ) : (ModeIdx d D N → ℝ) →ₗ[ℝ] FieldSpace d D N where
   toFun := modeCoordsToField
   map_add' x y := by
@@ -226,7 +227,7 @@ theorem measurable_modeCoordsToField (d D N : ℕ) :
   (continuous_modeCoordsToField d D N).measurable
 
 /-- The law `P_{N, d, D, β}` of the `ℝ^D`-valued Neumann DGFF on `FieldSpace d D N`. -/
-def dgffMeasure (d D N : ℕ) (β : ℝ) : Measure (FieldSpace d D N) :=
+@[expose] def dgffMeasure (d D N : ℕ) (β : ℝ) : Measure (FieldSpace d D N) :=
   (modeLaw d D N β).map modeCoordsToField
 
 /-- Definitional unfolding of `dgffMeasure`. -/
@@ -298,7 +299,7 @@ def dgffZeroSumMeasure (d D N : ℕ) (β : ℝ) : Measure (zeroSumSubspace d D N
 
 /-- Any collection `(X_k^{(i)})` of independent centered Gaussian variables with variances
 `(2 β λ_k)^{-1}` on an ambient probability space `(Ω, P)` synthesizes a DGFF realization
-`\eqref{u-eigen}`--`\eqref{DGFF-def}` with law `dgffMeasure d D N β`. -/
+eq. (1.3)--eq. (1.4) with law `dgffMeasure d D N β`. -/
 theorem hasLaw_dgff_of_iIndepFun {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {d D N : ℕ} {β : ℝ} {X : ModeIdx d D N → Ω → ℝ}
     (hX_law : ∀ idx : ModeIdx d D N,
@@ -327,8 +328,8 @@ end DGFFConstruction
 
 section JointDensity
 
-/-- Normalizing constant `C_{N, β, d, D} = ∏_{i, k} √(2 π (2 β λ_k)^{-1})` (`\eqref{z-n}`). -/
-def dgffNormConst (d D N : ℕ) (β : ℝ) : ℝ :=
+/-- Normalizing constant `C_{N, β, d, D} = ∏_{i, k} √(2 π (2 β λ_k)^{-1})` (eq. (2.5)). -/
+@[expose] def dgffNormConst (d D N : ℕ) (β : ℝ) : ℝ :=
   ∏ idx : ModeIdx d D N, Real.sqrt (2 * Real.pi * (modeVariance d N β idx.2 : ℝ))
 
 /-- Definitional unfolding of `dgffNormConst`. -/
@@ -347,7 +348,7 @@ theorem dgffNormConst_pos {d D N : ℕ} {β : ℝ} (hβ : 0 < β) :
   positivity
 
 /-- Closed-form product representation of `dgffNormConst`:
-`C_{N, β, d, D} = ∏_{k ≠ 0} (√(π / (β λ_k)))^D` (`\eqref{z-n}`). -/
+`C_{N, β, d, D} = ∏_{k ≠ 0} (√(π / (β λ_k)))^D` (eq. (2.5)). -/
 theorem dgffNormConst_eq_prod {d D N : ℕ} {β : ℝ} (hβ : 0 < β) :
     dgffNormConst d D N β =
       ∏ k : NonzeroMode d N, (Real.sqrt (Real.pi / (β * eigVal k.1))) ^ D := by
@@ -363,7 +364,7 @@ theorem dgffNormConst_eq_prod {d D N : ℕ} {β : ℝ} (hβ : 0 < β) :
   rw [Finset.prod_congr rfl hterm, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
 /-- Joint Gaussian density of `modeLaw d D N β` with respect to Lebesgue measure on
-`ModeIdx d D N → ℝ` (`\eqref{eq:prob-density}`). -/
+`ModeIdx d D N → ℝ` (eq. (1.5)). -/
 theorem modeLaw_eq_withDensity {d D N : ℕ} {β : ℝ} (hβ : 0 < β) :
     modeLaw d D N β =
       (MeasureTheory.volume : Measure (ModeIdx d D N → ℝ)).withDensity (fun x ↦
@@ -427,7 +428,7 @@ private lemma continuous_dirichletEnergy (d D N : ℕ) :
     simp only [Finset.sum_insert ‹k ∉ s›]
     exact (continuous_const.mul ((hcoeff k).norm.pow 2)).add ih
 
-/-- Normalization integral `\eqref{z-n}`:
+/-- Normalization integral (eq. (2.5)):
 `∫ exp(-β H(u(x))) dx = C_{N, β, d, D}`. -/
 theorem integral_exp_neg_mul_dirichletEnergy {d D N : ℕ} {β : ℝ} (hβ : 0 < β) :
     ∫ x : ModeIdx d D N → ℝ, Real.exp (-β * dirichletEnergy (modeCoordsToField x)) =
@@ -453,7 +454,7 @@ theorem integral_exp_neg_mul_dirichletEnergy {d D N : ℕ} {β : ℝ} (hβ : 0 <
   rw [integral_const_mul] at hint1
   exact ((inv_mul_eq_one₀ hc_pos.ne').mp hint1).symm
 
-/-- Joint Gaussian density on the zero-sum subspace `\mathbf{V}_{N,d}` (`\eqref{eq:prob-density}`):
+/-- Joint Gaussian density on the zero-sum subspace `\mathbf{V}_{N,d}` (eq. (1.5)):
 `d P_{N,d,D,β} / d μ_{N,d,D}(u) = C_{N,β,d,D}^{-1} exp(-β H(u))`. -/
 theorem dgffZeroSumMeasure_eq_withDensity {d D N : ℕ} {β : ℝ} (hβ : 0 < β) :
     dgffZeroSumMeasure d D N β =
@@ -618,11 +619,11 @@ theorem variance_dgff_increment_of_hasLaw {Ω : Type*} [MeasurableSpace Ω] {P :
 
 end IncrementVariance
 
-/-! ### 4. Increment Variance Bounds (`Proposition \ref{lem-cov}`) and `N = 1` Counterexample -/
+/-! ### 4. Increment Variance Bounds (Proposition 3.1) and `N = 1` Counterexample -/
 
 section PropositionLemCov
 
-/-- Uniform lower bound in `Proposition \ref{lem-cov}`: for `1 ≤ d`, `0 < β`, and `w ≠ z`,
+/-- Uniform lower bound in Proposition 3.1: for `1 ≤ d`, `0 < β`, and `w ≠ z`,
 `(4 d β)^{-1} ≤ Var(u^{(i)}(z) - u^{(i)}(w))`. -/
 theorem variance_dgff_increment_ge {d D N : ℕ} (hd : 1 ≤ d) {β : ℝ} (hβ : 0 < β) (i : Fin D)
     {w z : CubePoint d N} (hwz : w ≠ z) :
@@ -673,7 +674,7 @@ theorem variance_dgff_increment_ge {d D N : ℕ} (hd : 1 ≤ d) {β : ℝ} (hβ 
           Finset.sum_le_sum fun k _ ↦ hterm_ge k
 
 /-- Sup-norm frequency shell index `max_i |k_i|` of a mode `k ∈ S_N^d`. -/
-def modeMaxFreq {d N : ℕ} (k : CubePoint d N) : ℕ :=
+@[expose] def modeMaxFreq {d N : ℕ} (k : CubePoint d N) : ℕ :=
   Finset.univ.sup fun i : Fin d ↦ (k.coord i).1.natAbs
 
 /-- Definitional unfolding of `modeMaxFreq`. -/
@@ -925,12 +926,12 @@ private lemma half_le_log_of_two_le {N : ℕ} (hN : 2 ≤ N) : (1 : ℝ) / 2 ≤
   have h2N : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
   exact hlog2.trans (Real.log_le_log (by norm_num) h2N)
 
-/-- Upper bound in `Proposition \ref{lem-cov}(i)` for `d = 2` and `N ≥ 2`:
-`Var(u^{(i)}(z) - u^{(i)}(w)) ≤ 144 β^{-1} (log N)^2`. -/
-theorem variance_dgff_increment_le_two {D N : ℕ} (hN : 2 ≤ N) {β : ℝ} (hβ : 0 < β) (i : Fin D)
-    (w z : CubePoint 2 N) :
+/-- Sharp `O(β^{-1} log N)` upper bound on the `d = 2` increment variance for `N ≥ 2`:
+`Var(u^{(i)}(z) - u^{(i)}(w)) ≤ 72 β^{-1} log N`. -/
+theorem variance_dgff_increment_le_two_log {D N : ℕ} (hN : 2 ≤ N) {β : ℝ} (hβ : 0 < β)
+    (i : Fin D) (w z : CubePoint 2 N) :
     Var[fun u : FieldSpace 2 D N ↦ (u z).ofLp i - (u w).ofLp i; dgffMeasure 2 D N β] ≤
-      144 * β⁻¹ * (Real.log (N : ℝ)) ^ 2 := by
+      72 * β⁻¹ * Real.log (N : ℝ) := by
   rw [variance_dgff_increment_eq_sum hβ i z w]
   have hpart :
       (∑ k : NonzeroMode 2 N, (eigMode k.1 z - eigMode k.1 w) ^ 2 / (2 * β * eigVal k.1)) =
@@ -995,8 +996,7 @@ theorem variance_dgff_increment_le_two {D N : ℕ} (hN : 2 ≤ N) {β : ℝ} (h�
           field_simp [hm_pos.ne']
           ring
   have hlog_ge : (1 : ℝ) / 2 ≤ Real.log (N : ℝ) := half_le_log_of_two_le hN
-  have hlog_sq : 1 + Real.log (N : ℝ) ≤ 6 * (Real.log (N : ℝ)) ^ 2 := by
-    nlinarith [sq_nonneg (Real.log (N : ℝ) - 1 / 2)]
+  have hlog_lin : 1 + Real.log (N : ℝ) ≤ 3 * Real.log (N : ℝ) := by linarith
   calc
     (∑ k : NonzeroMode 2 N, (eigMode k.1 z - eigMode k.1 w) ^ 2 / (2 * β * eigVal k.1))
       = ∑ m ∈ Finset.Icc 1 N,
@@ -1006,9 +1006,21 @@ theorem variance_dgff_increment_le_two {D N : ℕ} (hN : 2 ≤ N) {β : ℝ} (h�
     _ = 24 * β⁻¹ * ∑ m ∈ Finset.Icc 1 N, (1 : ℝ) / (m : ℝ) := by rw [← Finset.mul_sum]
     _ ≤ 24 * β⁻¹ * (1 + Real.log (N : ℝ)) :=
         mul_le_mul_of_nonneg_left (sum_inv_Icc_le_one_add_log N) (by positivity)
-    _ ≤ 24 * β⁻¹ * (6 * (Real.log (N : ℝ)) ^ 2) :=
-        mul_le_mul_of_nonneg_left hlog_sq (by positivity)
-    _ = 144 * β⁻¹ * (Real.log (N : ℝ)) ^ 2 := by ring
+    _ ≤ 24 * β⁻¹ * (3 * Real.log (N : ℝ)) :=
+        mul_le_mul_of_nonneg_left hlog_lin (by positivity)
+    _ = 72 * β⁻¹ * Real.log (N : ℝ) := by ring
+
+/-- Upper bound in Proposition 3.1(i) for `d = 2` and `N ≥ 2`:
+`Var(u^{(i)}(z) - u^{(i)}(w)) ≤ 144 β^{-1} (log N)^2`. -/
+theorem variance_dgff_increment_le_two {D N : ℕ} (hN : 2 ≤ N) {β : ℝ} (hβ : 0 < β) (i : Fin D)
+    (w z : CubePoint 2 N) :
+    Var[fun u : FieldSpace 2 D N ↦ (u z).ofLp i - (u w).ofLp i; dgffMeasure 2 D N β] ≤
+      144 * β⁻¹ * (Real.log (N : ℝ)) ^ 2 := by
+  have hlog_ge : (1 : ℝ) / 2 ≤ Real.log (N : ℝ) := half_le_log_of_two_le hN
+  have hlog_sq : Real.log (N : ℝ) ≤ 2 * (Real.log (N : ℝ)) ^ 2 := by nlinarith
+  have hmul : 72 * β⁻¹ * Real.log (N : ℝ) ≤ 72 * β⁻¹ * (2 * (Real.log (N : ℝ)) ^ 2) :=
+    mul_le_mul_of_nonneg_left hlog_sq (by positivity)
+  exact (variance_dgff_increment_le_two_log hN hβ i w z).trans (by linarith)
 
 /-- Repaired `d = 2` upper bound valid for all `N ≥ 1` using `max ((log N)^2) 1`. -/
 theorem variance_dgff_increment_le_two_of_one_le {D N : ℕ} (hN : 1 ≤ N) {β : ℝ} (hβ : 0 < β)
@@ -1066,7 +1078,7 @@ theorem variance_dgff_increment_le_two_of_one_le {D N : ℕ} (hN : 1 ≤ N) {β 
       _ ≤ 144 * β⁻¹ * max ((Real.log (N : ℝ)) ^ 2) 1 :=
           mul_le_mul_of_nonneg_left (le_max_left _ _) (by positivity)
 
-/-- Uniform upper bound in `Proposition \ref{lem-cov}(ii)` for `d ≥ 3` and `N ≥ 1`:
+/-- Uniform upper bound in Proposition 3.1(ii) for `d ≥ 3` and `N ≥ 1`:
 `Var(u^{(i)}(z) - u^{(i)}(w)) ≤ (2^d d 3^{d - 1}) β^{-1}`. -/
 theorem variance_dgff_increment_le_three {d D N : ℕ} (hd : 3 ≤ d) (hN : 1 ≤ N) {β : ℝ}
     (hβ : 0 < β) (i : Fin D) (w z : CubePoint d N) :
@@ -1184,7 +1196,7 @@ theorem variance_dgff_increment_le_three {d D N : ℕ} (hd : 3 ≤ d) (hN : 1 �
     _ = (2 ^ d * (d : ℝ) * 3 ^ (d - 1)) * β⁻¹ := by
         field_simp [hN_pos.ne']
 
-/-- `Proposition \ref{lem-cov}(i)` (for `d = 2` and `N ≥ 2`): there exist `C₁, C₂ > 0`
+/-- Proposition 3.1(i) (for `d = 2` and `N ≥ 2`): there exist `C₁, C₂ > 0`
 independent of `N, β, w, z, i` such that for all `w ≠ z` in `S_N^2`, `β > 0`, and `i : Fin D`,
 `C₁ β^{-1} ≤ Var(u^{(i)}(z) - u^{(i)}(w)) ≤ C₂ β^{-1} (log N)^2`. -/
 theorem prop_lem_cov_two {D : ℕ} :
@@ -1198,7 +1210,7 @@ theorem prop_lem_cov_two {D : ℕ} :
     ⟨variance_dgff_increment_ge (by norm_num : 1 ≤ 2) hβ i hwz,
      variance_dgff_increment_le_two hN hβ i w z⟩⟩
 
-/-- `Proposition \ref{lem-cov}(ii)` (for `d ≥ 3` and `N ≥ 1`): there exist `C₁, C₂ > 0`
+/-- Proposition 3.1(ii) (for `d ≥ 3` and `N ≥ 1`): there exist `C₁, C₂ > 0`
 independent of `N, β, w, z, i` such that for all `w ≠ z` in `S_N^d`, `β > 0`, and `i : Fin D`,
 `C₁ β^{-1} ≤ Var(u^{(i)}(z) - u^{(i)}(w)) ≤ C₂ β^{-1}`. -/
 theorem prop_lem_cov_three {d D : ℕ} (hd : 3 ≤ d) :
@@ -1214,7 +1226,7 @@ theorem prop_lem_cov_three {d D : ℕ} (hd : 3 ≤ d) :
       ⟨variance_dgff_increment_ge (by omega) hβ i hwz,
        variance_dgff_increment_le_three hd hN hβ i w z⟩⟩
 
-/-- Counterexample at `d = 2, N = 1, β = 1` showing `Proposition \ref{lem-cov}(i)` fails at
+/-- Counterexample at `d = 2, N = 1, β = 1` showing Proposition 3.1(i) fails at
 `N = 1` without a `max ((log N)^2) 1` floor:
 `(log 1)^2 = 0 < 1 / 8 ≤ Var(u^{(0)}(1) - u^{(0)}(0))`. -/
 theorem not_prop_lem_cov_at_one :

@@ -10,8 +10,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2106_02589.Defs
+import Papers.arxiv_2106_02589.Defs
 public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+public import Mathlib.Probability.Independence.Basic
 public import TauCeti.Analysis.Matrix.L2OpNorm
 
 import PaperLib.Probability.SpikedSampleCovariance.QuadraticMoment
@@ -21,7 +25,7 @@ import Mathlib.Probability.ProductMeasure
 /-!
 # Bai–Silverstein Quadratic-Form Concentration (Lemma 2 of `arXiv:2106.02589`)
 
-Formalizes Lemma 2 (``) of Section 2.2 /
+Formalizes Lemma 2 (`main.tex:479--489`) of Section 2.2 /
 Appendix A.2 of `arXiv:2106.02589`, proving polynomial tail concentration
 `P(|z_*^T A_p z_* - (σ^2 / p) tr(A_p)| > ε) ≤ C_const * p^(-1 - η/4)` for independent
 standardized entries with uniformly bounded `(4 + η)`-th moments and an independent random
@@ -33,11 +37,10 @@ symmetric matrix `A_p` with uniformly bounded `ℓ²` operator norm.
 
 ## Source correspondence
 
-* `main.tex` (lines 479--489):
-  Lemma 2 (``).
+* `main.tex` (lines 479--489): Lemma 2.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

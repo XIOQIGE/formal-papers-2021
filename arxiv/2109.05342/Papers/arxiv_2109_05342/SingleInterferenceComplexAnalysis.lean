@@ -19,18 +19,20 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 # Strict Superiority and Remarks for Single-Interference Complex Beamformers
 
 Strict superiority characterizations of RZF over MVDR and ZF (Theorem 4), optimality/ratio/boundary
-identities (Remark 4), phase-alignment analysis of the zero-th coordinate (Remark 5), and
+identities (Remark 3), phase-alignment analysis of the zero-th coordinate (Remark 5), and
 compiling counterexamples for the two Theorem 4 discrepancies in Kono, Yukawa, and Piotrowski,
 *Relaxed Zero-Forcing Beamformer under Temporally-Correlated Interference* (`arXiv:2109.05342v1`),
-Sections 4.3 and 4.4.4.
+Sections 4.3 and 4.4.5.
 
 ## Main declarations
 
 - **Theorem 4 (Strict Superiority & Non-Necessity)**: `rzf_strict_superiority_iff`,
   `rzf_strict_superiority_of_sin_cos_neg`, `rzf_strict_superiority_not_only_if`.
-- **Remark 4 Identities, Ratios, and Boundary Cases**: `remark_complex_mse_eq_mmseDr_iff`,
+- **Remark 3 Identities, Ratios, and Boundary/Asymptotic Cases**:
+  `remark_complex_mse_eq_mmseDr_iff`, `remark_complex_mse_eq_mmseDr_inf_iff`,
+  `remark_cos_eq_neg_one_iff_delta_eq_and_gamma`,
   `remark_mmseDr_div_zf_eq`, `remark_mmseDr_div_mvdr_eq`, `remark_mmseDr_div_mvdr_mem_Ioc`,
-  `remark_mvdr_strictMono_c₁NormSq`, `remark_rzf_boundary_cases`.
+  `remark_mvdr_strictMono_c₁NormSq`, `remark_rzf_boundary_cases`, `remark_rzf_asymptotic_cases`.
 - **Remark 5 Phase Alignment**: `complexTwoDimRzf_coordZero_phase_uncorr`.
 - **Theorem 4 Errata Counterexamples**: `rzf_superiority_missing_sigmaN_counterexample`,
   `rzf_not_equal_mmseDr_counterexample`.
@@ -40,10 +42,11 @@ Sections 4.3 and 4.4.4.
 Anchored to `yukawa_correctionSept11.tex`:
 - Section 4.3, Theorem 4: `rzf_strict_superiority_iff`, `rzf_strict_superiority_of_sin_cos_neg`,
   `rzf_strict_superiority_not_only_if`.
-- Section 4.3, Remark 4: `remark_complex_mse_eq_mmseDr_iff`, `remark_mmseDr_div_zf_eq`,
-  `remark_mmseDr_div_mvdr_eq`, `remark_mmseDr_div_mvdr_mem_Ioc`, `remark_mvdr_strictMono_c₁NormSq`,
-  `remark_rzf_boundary_cases`.
-- Section 4.4.4, Remark 5 (eqs. (35)--(36)): `complexTwoDimRzf_coordZero_phase_uncorr`.
+- Section 4.3, Remark 3: `remark_complex_mse_eq_mmseDr_iff`,
+  `remark_complex_mse_eq_mmseDr_inf_iff`, `remark_cos_eq_neg_one_iff_delta_eq_and_gamma`,
+  `remark_mmseDr_div_zf_eq`, `remark_mmseDr_div_mvdr_eq`, `remark_mmseDr_div_mvdr_mem_Ioc`,
+  `remark_mvdr_strictMono_c₁NormSq`, `remark_rzf_boundary_cases`, `remark_rzf_asymptotic_cases`.
+- Section 4.4.5, Remark 5: `complexTwoDimRzf_coordZero_phase_uncorr`.
 
 ## Formalization Notes
 
@@ -54,14 +57,14 @@ Anchored to `yukawa_correctionSept11.tex`:
   `README.md#formalization-notes`.
 - Theorem 4 (`theorem:rzf_superiority`, lines 1065--1067) states in parentheses that RZF with
   optimal `λ_ε` achieves the minimum distortionless MSE (`MSE_MMSE-DR`) whenever
-  `0 < δ₁ σₙ² tan τ < |δ₂|²`. By Theorem 5 (eq. (31)) and Remark 4.1 (lines 1128--1132), for
+  `0 < δ₁ σₙ² tan τ < |δ₂|²`. By Theorem 5 (eq. (30)) and Remark 3 item 1 (lines 1128--1132), for
   complex correlations with `sin(φ_c + φ_z) ≠ 0`, `0 < δ₁ σₙ² tan τ < |δ₂|²` yields
   `MSE_MMSE-DR < MSE_RZF < min(MSE_MVDR, MSE_ZF)`. Formalized in
   `rzf_not_equal_mmseDr_counterexample` and `remark_complex_mse_eq_mmseDr_iff`; see
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped InnerProductSpace Matrix ComplexOrder Topology
@@ -247,14 +250,82 @@ theorem rzf_strict_superiority_not_only_if :
   · simp [c₁Abs, Complex.exp_ne_zero]
   · simp [hcos_phase]
 
-/-- Remark 4.1 (`remark:theorem_complex_mse`): for `δ₁ ≠ 0`, `τ ∈ (0, π / 2)`, `σ₁² > 0`,
-`σₙ² > 0`, `|c₁| > 0`, and `γ ∈ (0, 1)`, the optimal complex RZF beamformer achieves
-`singleInterfMmseDrMse` if and only if `cos(φ_c + φ_z) = -1` (equivalently `δ₂ = (δ₁ : ℂ)`). -/
+private lemma complexGamma_mem_Ioo_of_cos_eq_neg_one {σnSq τ c₁Abs ϕc ϕz : ℝ}
+    (hτ : τ ∈ Set.Ioo 0 (Real.pi / 2)) (hσn : 0 < σnSq) (hc₁ : 0 < c₁Abs)
+    (hm1 : Real.cos (ϕc + ϕz) = -1) :
+    0 < complexDeltaOne σnSq τ c₁Abs ϕc ϕz ∧
+      Real.sin (ϕc + ϕz) = 0 ∧
+      Complex.normSq (complexDeltaTwo σnSq τ c₁Abs ϕc ϕz) =
+        (complexDeltaOne σnSq τ c₁Abs ϕc ϕz) ^ 2 ∧
+      complexGamma σnSq τ c₁Abs ϕc ϕz ∈ Set.Ioo 0 1 := by
+  have hcos : 0 < Real.cos τ := cos_pos_of_mem_Ico_pi_half ⟨hτ.1.le, hτ.2⟩
+  have hsin : 0 < Real.sin τ := Real.sin_pos_of_mem_Ioo ⟨hτ.1, by linarith [hτ.2, Real.pi_pos]⟩
+  have htan : 0 < Real.tan τ := by rw [Real.tan_eq_sin_div_cos]; exact div_pos hsin hcos
+  have hsc : Real.sin (ϕc + ϕz) ^ 2 + Real.cos (ϕc + ϕz) ^ 2 = 1 :=
+    Real.sin_sq_add_cos_sq (ϕc + ϕz)
+  have hsin0 : Real.sin (ϕc + ϕz) = 0 := by
+    rw [hm1] at hsc
+    nlinarith [sq_nonneg (Real.sin (ϕc + ϕz))]
+  have hδ₁_eq : complexDeltaOne σnSq τ c₁Abs ϕc ϕz =
+      σnSq * Real.tan τ + c₁Abs * Real.cos τ := by
+    rw [complexDeltaOne_def, hm1]; ring
+  have hδ₁_pos : 0 < complexDeltaOne σnSq τ c₁Abs ϕc ϕz := by
+    rw [hδ₁_eq]; exact add_pos (mul_pos hσn htan) (mul_pos hc₁ hcos)
+  have hnsq_eq : Complex.normSq (complexDeltaTwo σnSq τ c₁Abs ϕc ϕz) =
+      (complexDeltaOne σnSq τ c₁Abs ϕc ϕz) ^ 2 := by
+    rw [normSq_complexDeltaTwo_eq, hsin0]; ring
+  have hγ_eq : complexGamma σnSq τ c₁Abs ϕc ϕz =
+      (σnSq * Real.tan τ) / complexDeltaOne σnSq τ c₁Abs ϕc ϕz := by
+    rw [complexGamma_def, hnsq_eq]
+    field_simp [hδ₁_pos.ne']
+  refine ⟨hδ₁_pos, hsin0, hnsq_eq, ?_⟩
+  rw [hγ_eq]
+  refine ⟨div_pos (mul_pos hσn htan) hδ₁_pos, (div_lt_one hδ₁_pos).mpr ?_⟩
+  rw [hδ₁_eq]
+  linarith [mul_pos hc₁ hcos]
+
+private lemma cos_phase_eq_neg_one_of_sin_zero_of_gamma {σnSq τ c₁Abs ϕc ϕz : ℝ}
+    (hτ : τ ∈ Set.Ioo 0 (Real.pi / 2)) (hσn : 0 < σnSq) (hc₁ : 0 < c₁Abs)
+    (hδ₁ : complexDeltaOne σnSq τ c₁Abs ϕc ϕz ≠ 0)
+    (hγ : complexGamma σnSq τ c₁Abs ϕc ϕz ∈ Set.Ioo 0 1)
+    (hsin0 : Real.sin (ϕc + ϕz) = 0) :
+    Real.cos (ϕc + ϕz) = -1 := by
+  have hcos : 0 < Real.cos τ := cos_pos_of_mem_Ico_pi_half ⟨hτ.1.le, hτ.2⟩
+  have hsin : 0 < Real.sin τ := Real.sin_pos_of_mem_Ioo ⟨hτ.1, by linarith [hτ.2, Real.pi_pos]⟩
+  have htan : 0 < Real.tan τ := by rw [Real.tan_eq_sin_div_cos]; exact div_pos hsin hcos
+  have hsc : Real.sin (ϕc + ϕz) ^ 2 + Real.cos (ϕc + ϕz) ^ 2 = 1 :=
+    Real.sin_sq_add_cos_sq (ϕc + ϕz)
+  rw [hsin0, zero_pow two_ne_zero, zero_add] at hsc
+  rcases sq_eq_one_iff.mp hsc with h1 | hm1
+  · exfalso
+    have hnsq_pos : 0 < Complex.normSq (complexDeltaTwo σnSq τ c₁Abs ϕc ϕz) := by
+      rw [normSq_complexDeltaTwo_eq, hsin0, mul_zero, zero_pow two_ne_zero, add_zero]
+      exact sq_pos_of_ne_zero hδ₁
+    have h1' : 0 < complexDeltaOne σnSq τ c₁Abs ϕc ϕz * σnSq * Real.tan τ := by
+      have hpos : 0 < complexGamma σnSq τ c₁Abs ϕc ϕz := hγ.1
+      rw [complexGamma_def] at hpos
+      exact (div_pos_iff_of_pos_right hnsq_pos).mp hpos
+    have hδ₁_pos : 0 < complexDeltaOne σnSq τ c₁Abs ϕc ϕz := by
+      rw [mul_assoc] at h1'
+      exact pos_of_mul_pos_left h1' (mul_pos hσn htan).le
+    have h2' : complexDeltaOne σnSq τ c₁Abs ϕc ϕz * σnSq * Real.tan τ <
+        Complex.normSq (complexDeltaTwo σnSq τ c₁Abs ϕc ϕz) :=
+      (div_lt_one hnsq_pos).mp hγ.2
+    rw [normSq_complexDeltaTwo_eq, hsin0, mul_zero, zero_pow two_ne_zero, add_zero] at h2'
+    have hδ₁_def : complexDeltaOne σnSq τ c₁Abs ϕc ϕz =
+        σnSq * Real.tan τ - c₁Abs * Real.cos τ := by
+      simp [complexDeltaOne_def, h1]
+    have hsub_pos : 0 < c₁Abs * Real.cos τ := mul_pos hc₁ hcos
+    nlinarith
+  · exact hm1
+
+/-- Remark 3 item 1 (`remark:theorem_complex_mse`): for `δ₁ ≠ 0`, `τ ∈ (0, π / 2)`, `σ₁² > 0`,
+`σₙ² > 0`, and `|c₁| > 0`, the optimal complex RZF beamformer achieves `singleInterfMmseDrMse` if
+and only if `cos(φ_c + φ_z) = -1` (without assuming `γ ∈ (0, 1)`). -/
 theorem remark_complex_mse_eq_mmseDr_iff {σ₁Sq σnSq τ c₁Abs ϕc ϕz : ℝ}
     (hτ : τ ∈ Set.Ioo 0 (Real.pi / 2))
     (hσ₁ : 0 < σ₁Sq) (hσn : 0 < σnSq) (hc₁ : 0 < c₁Abs)
-    (hδ₁ : complexDeltaOne σnSq τ c₁Abs ϕc ϕz ≠ 0)
-    (hγ : complexGamma σnSq τ c₁Abs ϕc ϕz ∈ Set.Ioo 0 1) :
+    (hδ₁ : complexDeltaOne σnSq τ c₁Abs ϕc ϕz ≠ 0) :
     complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz
         (complexOptimalLambda σ₁Sq σnSq τ c₁Abs ϕc ϕz) =
       singleInterfMmseDrMse σ₁Sq σnSq τ ↔
@@ -270,48 +341,121 @@ theorem remark_complex_mse_eq_mmseDr_iff {σ₁Sq σnSq τ c₁Abs ϕc ϕz : ℝ
     hδ₁ (complexDeltaOne_eq_zero_of_deltaTwo_eq_zero h0)
   have hnsq_pos : 0 < Complex.normSq (complexDeltaTwo σnSq τ c₁Abs ϕc ϕz) :=
     Complex.normSq_pos.mpr hδ₂ne
-  have hthm5 := (achieved_mse_complex_eq (σ₁Sq := σ₁Sq) hτ' hσ₁ hσn).2.1 hδ₂ne hγ
-  rw [hthm5, add_eq_left, mul_eq_zero]
-  have hfac_ne : σnSq ^ 2 * Real.tan τ ^ 2 / (σ₁Sq * Real.cos τ ^ 2 + σnSq) ≠ 0 :=
-    div_ne_zero (mul_ne_zero (pow_ne_zero 2 hσn.ne') (pow_ne_zero 2 htan.ne')) hden0.ne'
-  rw [or_iff_left hfac_ne, sub_eq_zero, eq_comm, div_eq_one_iff_eq hnsq_pos.ne',
-    normSq_complexDeltaTwo_eq, eq_comm, add_eq_left, sq_eq_zero_iff, mul_eq_zero, mul_eq_zero,
-    or_iff_right hc₁.ne', or_iff_right hcos.ne']
   constructor
-  · intro hsin0
-    have hsc : Real.sin (ϕc + ϕz) ^ 2 + Real.cos (ϕc + ϕz) ^ 2 = 1 :=
-      Real.sin_sq_add_cos_sq (ϕc + ϕz)
-    rw [hsin0, zero_pow two_ne_zero, zero_add] at hsc
-    rcases sq_eq_one_iff.mp hsc with h1 | hm1
+  · intro heq
+    by_cases hγ : complexGamma σnSq τ c₁Abs ϕc ϕz ∈ Set.Ioo 0 1
+    · have hthm5 := (achieved_mse_complex_eq (σ₁Sq := σ₁Sq) hτ' hσ₁ hσn).2.1 hδ₂ne hγ
+      rw [hthm5, add_eq_left, mul_eq_zero] at heq
+      have hfac_ne : σnSq ^ 2 * Real.tan τ ^ 2 / (σ₁Sq * Real.cos τ ^ 2 + σnSq) ≠ 0 :=
+        div_ne_zero (mul_ne_zero (pow_ne_zero 2 hσn.ne') (pow_ne_zero 2 htan.ne')) hden0.ne'
+      rw [or_iff_left hfac_ne, sub_eq_zero, eq_comm, div_eq_one_iff_eq hnsq_pos.ne',
+        normSq_complexDeltaTwo_eq, eq_comm, add_eq_left, sq_eq_zero_iff, mul_eq_zero, mul_eq_zero,
+        or_iff_right hc₁.ne', or_iff_right hcos.ne'] at heq
+      exact cos_phase_eq_neg_one_of_sin_zero_of_gamma hτ hσn hc₁ hδ₁ hγ heq
     · exfalso
-      have hγ_pos : 0 < complexGamma σnSq τ c₁Abs ϕc ϕz := hγ.1
-      have hγ_lt1 : complexGamma σnSq τ c₁Abs ϕc ϕz < 1 := hγ.2
-      have h1' : 0 < complexDeltaOne σnSq τ c₁Abs ϕc ϕz * σnSq * Real.tan τ := by
-        by_contra hle
-        have : complexGamma σnSq τ c₁Abs ϕc ϕz ≤ 0 :=
-          div_nonpos_of_nonpos_of_nonneg (not_lt.mp hle) hnsq_pos.le
-        linarith
-      have h2' : complexDeltaOne σnSq τ c₁Abs ϕc ϕz * σnSq * Real.tan τ <
-          Complex.normSq (complexDeltaTwo σnSq τ c₁Abs ϕc ϕz) :=
-        (div_lt_one hnsq_pos).mp hγ_lt1
-      have hδ₁σn_pos : 0 < complexDeltaOne σnSq τ c₁Abs ϕc ϕz * σnSq :=
-        pos_of_mul_pos_left h1' htan.le
-      have hδ₁_pos : 0 < complexDeltaOne σnSq τ c₁Abs ϕc ϕz :=
-        pos_of_mul_pos_left hδ₁σn_pos hσn.le
-      rw [normSq_complexDeltaTwo_eq, hsin0, mul_zero, zero_pow two_ne_zero, add_zero] at h2'
-      have hδ₁_def : complexDeltaOne σnSq τ c₁Abs ϕc ϕz =
-          σnSq * Real.tan τ - c₁Abs * Real.cos τ := by
-        simp [complexDeltaOne_def, h1]
-      have hsub_pos : 0 < c₁Abs * Real.cos τ := mul_pos hc₁ hcos
-      nlinarith
-    · exact hm1
+      have hlam0 : complexOptimalLambda σ₁Sq σnSq τ c₁Abs ϕc ϕz = 0 := by
+        simp [complexOptimalLambda_def, hγ]
+      rw [hlam0, complexRzfMseFormula_zero hcos.ne' hden0.ne',
+        singleInterfMmseDrMse_eq_mvdr_sub σ₁Sq σnSq τ (c₁Abs ^ 2)] at heq
+      have hdiff_pos : 0 < c₁Abs ^ 2 * Real.cos τ ^ 2 / (σ₁Sq * Real.cos τ ^ 2 + σnSq) :=
+        div_pos (mul_pos (sq_pos_of_pos hc₁) (sq_pos_of_pos hcos)) hden0
+      linarith
   · intro hm1
-    have hsc : Real.sin (ϕc + ϕz) ^ 2 + Real.cos (ϕc + ϕz) ^ 2 = 1 :=
-      Real.sin_sq_add_cos_sq (ϕc + ϕz)
-    rw [hm1] at hsc
-    nlinarith
+    obtain ⟨hδ₁_pos, _, hnsq_eq, hγ⟩ :=
+      complexGamma_mem_Ioo_of_cos_eq_neg_one hτ hσn hc₁ hm1
+    have hthm5 := (achieved_mse_complex_eq (σ₁Sq := σ₁Sq) hτ' hσ₁ hσn).2.1 hδ₂ne hγ
+    rw [hthm5, hnsq_eq, div_self (sq_pos_of_pos hδ₁_pos).ne']
+    ring
 
-/-- Remark 4.2 (`remark:theorem_complex_mse`): ratio `MSE_MMSE-DR / MSE_ZF` in the
+/-- Remark 3 item 1 (`remark:theorem_complex_mse`, infimum form including `γ ≤ 0`):
+`inf_{λ ≥ 0} MSE_RZF(λ) = MSE_MMSE-DR` if and only if `cos(φ_c + φ_z) = -1`. -/
+theorem remark_complex_mse_eq_mmseDr_inf_iff {σ₁Sq σnSq τ c₁Abs ϕc ϕz : ℝ}
+    (hτ : τ ∈ Set.Ioo 0 (Real.pi / 2))
+    (hσ₁ : 0 < σ₁Sq) (hσn : 0 < σnSq) (hc₁ : 0 < c₁Abs)
+    (hδ₁ : complexDeltaOne σnSq τ c₁Abs ϕc ϕz ≠ 0) :
+    sInf (complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz '' Set.Ici (0 : ℝ)) =
+      singleInterfMmseDrMse σ₁Sq σnSq τ ↔
+      Real.cos (ϕc + ϕz) = -1 := by
+  have hτ' : τ ∈ Set.Ico 0 (Real.pi / 2) := ⟨hτ.1.le, hτ.2⟩
+  have hcos : 0 < Real.cos τ := cos_pos_of_mem_Ico_pi_half hτ'
+  have hsin : 0 < Real.sin τ := Real.sin_pos_of_mem_Ioo ⟨hτ.1, by linarith [hτ.2, Real.pi_pos]⟩
+  have htan : 0 < Real.tan τ := by rw [Real.tan_eq_sin_div_cos]; exact div_pos hsin hcos
+  have hden0 : 0 < σ₁Sq * Real.cos τ ^ 2 + σnSq := by
+    have : 0 ≤ σ₁Sq * Real.cos τ ^ 2 := mul_nonneg hσ₁.le (sq_nonneg _)
+    linarith
+  have hδ₂ne : complexDeltaTwo σnSq τ c₁Abs ϕc ϕz ≠ 0 := fun h0 =>
+    hδ₁ (complexDeltaOne_eq_zero_of_deltaTwo_eq_zero h0)
+  obtain ⟨_, _, hcase2b, hcase2c⟩ :=
+    complexRzfMseFormula_isMinOn (σ₁Sq := σ₁Sq) hτ' hσ₁ hσn
+  have hsInf_of_nonneg : 0 < complexGamma σnSq τ c₁Abs ϕc ϕz →
+      sInf (complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz '' Set.Ici (0 : ℝ)) =
+        complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz
+          (complexOptimalLambda σ₁Sq σnSq τ c₁Abs ϕc ϕz) := by
+    intro hγ_pos
+    have hlam0 : 0 ≤ complexOptimalLambda σ₁Sq σnSq τ c₁Abs ϕc ϕz := by
+      by_cases hγ : complexGamma σnSq τ c₁Abs ϕc ϕz ∈ Set.Ioo 0 1
+      · exact (hcase2c hδ₂ne hγ).1.le
+      · simp [complexOptimalLambda_def, hγ]
+    have hmin : IsMinOn (complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz) (Set.Ici 0)
+        (complexOptimalLambda σ₁Sq σnSq τ c₁Abs ϕc ϕz) := by
+      by_cases hγ : complexGamma σnSq τ c₁Abs ϕc ϕz ∈ Set.Ioo 0 1
+      · exact (hcase2c hδ₂ne hγ).2.1
+      · have hge1 : 1 ≤ complexGamma σnSq τ c₁Abs ϕc ϕz := by
+          by_contra hlt
+          exact hγ ⟨hγ_pos, not_le.mp hlt⟩
+        have h0 := (hcase2b hδ₂ne hge1).2.1
+        rw [h0]
+        exact (hcase2b hδ₂ne hge1).2.2
+    exact le_antisymm
+      (csInf_le ⟨complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz
+          (complexOptimalLambda σ₁Sq σnSq τ c₁Abs ϕc ϕz),
+        by rintro y ⟨lam, hlam, rfl⟩; exact hmin hlam⟩ ⟨_, hlam0, rfl⟩)
+      (le_csInf ⟨_, 0, le_rfl, rfl⟩ (by rintro y ⟨lam, hlam, rfl⟩; exact hmin hlam))
+  by_cases hγ_le : complexGamma σnSq τ c₁Abs ϕc ϕz ≤ 0
+  · have hsInf_zf :
+        sInf (complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz '' Set.Ici (0 : ℝ)) =
+          singleInterfZfMse σnSq τ :=
+      ((achieved_mse_complex_eq (σ₁Sq := σ₁Sq) hτ' hσ₁ hσn).2.2.2 hδ₂ne hγ_le).2
+    have hzf_gt : singleInterfMmseDrMse σ₁Sq σnSq τ < singleInterfZfMse σnSq τ := by
+      rw [singleInterfMmseDrMse_eq_zf_sub hcos.ne' hden0.ne']
+      have hpos : 0 < σnSq ^ 2 * Real.tan τ ^ 2 / (σ₁Sq * Real.cos τ ^ 2 + σnSq) :=
+        div_pos (mul_pos (sq_pos_of_pos hσn) (sq_pos_of_pos htan)) hden0
+      linarith
+    have hcos_ne : Real.cos (ϕc + ϕz) ≠ -1 := by
+      intro hm1
+      have hγ := (complexGamma_mem_Ioo_of_cos_eq_neg_one hτ hσn hc₁ hm1).2.2.2
+      linarith [hγ.1]
+    rw [hsInf_zf]
+    exact ⟨fun heq => absurd heq hzf_gt.ne', fun hm1 => absurd hm1 hcos_ne⟩
+  · rw [hsInf_of_nonneg (lt_of_not_ge hγ_le)]
+    exact remark_complex_mse_eq_mmseDr_iff hτ hσ₁ hσn hc₁ hδ₁
+
+/-- Remark 3 item 1 (`remark:theorem_complex_mse`, parenthetical equivalence):
+`cos(φ_c + φ_z) = -1` holds if and only if `δ₂ = (δ₁ : ℂ)` and `γ ∈ (0, 1)`. -/
+theorem remark_cos_eq_neg_one_iff_delta_eq_and_gamma {σnSq τ c₁Abs ϕc ϕz : ℝ}
+    (hτ : τ ∈ Set.Ioo 0 (Real.pi / 2))
+    (hσn : 0 < σnSq) (hc₁ : 0 < c₁Abs)
+    (hδ₁ : complexDeltaOne σnSq τ c₁Abs ϕc ϕz ≠ 0) :
+    Real.cos (ϕc + ϕz) = -1 ↔
+      complexDeltaTwo σnSq τ c₁Abs ϕc ϕz =
+        (complexDeltaOne σnSq τ c₁Abs ϕc ϕz : ℂ) ∧
+        complexGamma σnSq τ c₁Abs ϕc ϕz ∈ Set.Ioo 0 1 := by
+  have hcos : 0 < Real.cos τ := cos_pos_of_mem_Ico_pi_half ⟨hτ.1.le, hτ.2⟩
+  constructor
+  · intro hm1
+    obtain ⟨_, hsin0, _, hγ⟩ := complexGamma_mem_Ioo_of_cos_eq_neg_one hτ hσn hc₁ hm1
+    refine ⟨?_, hγ⟩
+    apply Complex.ext
+    · simp
+    · simp [hsin0]
+  · rintro ⟨hδ₂_eq, hγ⟩
+    have him : (complexDeltaTwo σnSq τ c₁Abs ϕc ϕz).im = 0 := by
+      rw [hδ₂_eq, Complex.ofReal_im]
+    rw [complexDeltaTwo_im, neg_eq_zero, mul_eq_zero, mul_eq_zero,
+      or_iff_right hc₁.ne', or_iff_right hcos.ne'] at him
+    exact cos_phase_eq_neg_one_of_sin_zero_of_gamma hτ hσn hc₁ hδ₁ hγ him
+
+/-- Remark 3 item 2 (`remark:theorem_complex_mse`): ratio `MSE_MMSE-DR / MSE_ZF` in the
 single-interference case. -/
 theorem remark_mmseDr_div_zf_eq {σ₁Sq σnSq τ : ℝ}
     (hτ : τ ∈ Set.Ioo 0 (Real.pi / 2))
@@ -337,8 +481,8 @@ theorem remark_mmseDr_div_zf_eq {σ₁Sq σnSq τ : ℝ}
   rw [hsc2]
   ring
 
-/-- Remark 4.3 (`remark:theorem_complex_mse`): exact formula and `(σₙ² / (σₙ² + 1), 1]` bounds for
-the ratio `MSE_MMSE-DR / MSE_MVDR` when `|c₁|² ≤ σ₁²` (i.e. `σ₀² = 1`). -/
+/-- Remark 3 item 3 (`remark:theorem_complex_mse`): exact formula and `(σₙ² / (σₙ² + 1), 1]`
+bounds for the ratio `MSE_MMSE-DR / MSE_MVDR` when `|c₁|² ≤ σ₁²` (i.e. `σ₀² = 1`). -/
 theorem remark_mmseDr_div_mvdr_eq {σ₁Sq σnSq τ c₁AbsSq : ℝ}
     (hσ₁ : 0 < σ₁Sq) (hσn : 0 < σnSq) (hc₁ : 0 ≤ c₁AbsSq) :
     singleInterfMmseDrMse σ₁Sq σnSq τ / singleInterfMvdrMse σ₁Sq σnSq τ c₁AbsSq =
@@ -351,7 +495,7 @@ theorem remark_mmseDr_div_mvdr_eq {σ₁Sq σnSq τ c₁AbsSq : ℝ}
   rw [singleInterfMmseDrMse_def, singleInterfMvdrMse_def]
   field_simp [hden0.ne', h1.ne', h2.ne']
 
-/-- Remark 4.3 (`remark:theorem_complex_mse`): interval membership
+/-- Remark 3 item 3 (`remark:theorem_complex_mse`): interval membership
 `MSE_MMSE-DR / MSE_MVDR ∈ (σₙ² / (σₙ² + 1), 1]` for `0 ≤ |c₁|² ≤ σ₁²` and `σ₁² > 0`, `σₙ² > 0`. -/
 theorem remark_mmseDr_div_mvdr_mem_Ioc {σ₁Sq σnSq τ c₁AbsSq : ℝ}
     (hσ₁ : 0 < σ₁Sq) (hσn : 0 < σnSq) (hc₁0 : 0 ≤ c₁AbsSq) (hc₁1 : c₁AbsSq ≤ σ₁Sq) :
@@ -375,7 +519,7 @@ theorem remark_mmseDr_div_mvdr_mem_Ioc {σ₁Sq σnSq τ c₁AbsSq : ℝ}
     linarith
   · exact div_le_one_of_le₀ (by linarith) (by linarith)
 
-/-- Remark 4.4 (`remark:theorem_complex_mse`): `singleInterfMvdrMse` is strictly increasing in
+/-- Remark 3 item 4 (`remark:theorem_complex_mse`): `singleInterfMvdrMse` is strictly increasing in
 `|c₁|²` whenever `Real.cos τ ≠ 0`, `0 < σ₁Sq`, and `0 < σnSq`. -/
 theorem remark_mvdr_strictMono_c₁NormSq {σ₁Sq σnSq τ : ℝ}
     (hcos : Real.cos τ ≠ 0) (hσ₁ : 0 < σ₁Sq) (hσn : 0 < σnSq) :
@@ -387,7 +531,7 @@ theorem remark_mvdr_strictMono_c₁NormSq {σ₁Sq σnSq τ : ℝ}
   rw [singleInterfMvdrMse_def, singleInterfMvdrMse_def]
   exact div_lt_div_of_pos_right (by nlinarith [sq_pos_of_ne_zero hcos]) hden0
 
-/-- Remark 4.5 (`remark:theorem_complex_mse`): boundary identities `MSE_RZF = MSE_MVDR` when
+/-- Remark 3 item 5 (`remark:theorem_complex_mse`): boundary identities `MSE_RZF = MSE_MVDR` when
 `c₁ = 0` and `inf_{λ ≥ 0} MSE_RZF(λ) = MSE_ZF` when `τ = 0` (`sin τ = 0`). -/
 theorem remark_rzf_boundary_cases {σ₁Sq σnSq τ c₁Abs ϕc ϕz : ℝ}
     (hτ : τ ∈ Set.Ico 0 (Real.pi / 2)) (hσ₁ : 0 < σ₁Sq) (hσn : 0 < σnSq) :
@@ -449,24 +593,309 @@ theorem remark_rzf_boundary_cases {σ₁Sq σnSq τ c₁Abs ϕc ϕz : ℝ}
       filter_upwards [eventually_ge_atTop (0 : ℝ)] with lam hlam
       exact csInf_le hbdd ⟨lam, hlam, rfl⟩)
 
+private lemma singleInterfMmseDrMse_le_complexRzfMseFormula {σ₁Sq σnSq τ c₁Abs ϕc ϕz lam : ℝ}
+    (hcos : Real.cos τ ≠ 0) (hσ₁ : 0 < σ₁Sq) (hσn : 0 < σnSq) (hlam : 0 ≤ lam) :
+    singleInterfMmseDrMse σ₁Sq σnSq τ ≤
+      complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz lam := by
+  have hden0 : 0 < σ₁Sq * Real.cos τ ^ 2 + σnSq := by
+    have : 0 ≤ σ₁Sq * Real.cos τ ^ 2 := mul_nonneg hσ₁.le (sq_nonneg _)
+    linarith
+  have hden : 0 < singleInterfDenom σ₁Sq σnSq τ lam :=
+    singleInterfDenom_pos hσ₁.le hσn hlam
+  rw [complexRzfMseFormula_eq_mmseDr_add_sq hcos hden0.ne' hden.ne']
+  have h1 : 0 ≤ (c₁Abs * Real.cos τ * Real.sin (ϕc + ϕz)) ^ 2 *
+      (σ₁Sq * Real.cos τ ^ 2 + σnSq) / (singleInterfDenom σ₁Sq σnSq τ lam) ^ 2 := by positivity
+  have h2 : 0 ≤ (σ₁Sq * Real.cos τ ^ 2 + σnSq) *
+      (complexDeltaOne σnSq τ c₁Abs ϕc ϕz / singleInterfDenom σ₁Sq σnSq τ lam -
+        σnSq * Real.tan τ / (σ₁Sq * Real.cos τ ^ 2 + σnSq)) ^ 2 :=
+    mul_nonneg hden0.le (sq_nonneg _)
+  linarith
+
+private lemma complexRzf_sInf_bounds {σ₁Sq σnSq τ c₁Abs ϕc ϕz : ℝ}
+    (hτ : τ ∈ Set.Ico 0 (Real.pi / 2)) (hσ₁ : 0 < σ₁Sq) (hσn : 0 < σnSq) :
+    singleInterfMmseDrMse σ₁Sq σnSq τ ≤
+      sInf (complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz '' Set.Ici (0 : ℝ)) ∧
+    sInf (complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz '' Set.Ici (0 : ℝ)) ≤
+      complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz
+        (complexOptimalLambda σ₁Sq σnSq τ c₁Abs ϕc ϕz) ∧
+    sInf (complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz '' Set.Ici (0 : ℝ)) ≤
+      singleInterfZfMse σnSq τ ∧
+    complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz
+        (complexOptimalLambda σ₁Sq σnSq τ c₁Abs ϕc ϕz) ≤
+      singleInterfMvdrMse σ₁Sq σnSq τ (c₁Abs ^ 2) := by
+  have hcos : 0 < Real.cos τ := cos_pos_of_mem_Ico_pi_half hτ
+  have hden0 : 0 < σ₁Sq * Real.cos τ ^ 2 + σnSq := by
+    have : 0 ≤ σ₁Sq * Real.cos τ ^ 2 := mul_nonneg hσ₁.le (sq_nonneg _)
+    linarith
+  have hne : (complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz '' Set.Ici (0 : ℝ)).Nonempty :=
+    ⟨complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz 0, 0, le_rfl, rfl⟩
+  have hbdd : BddBelow (complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz '' Set.Ici (0 : ℝ)) :=
+    ⟨singleInterfMmseDrMse σ₁Sq σnSq τ, by
+      rintro y ⟨lam, hlam, rfl⟩
+      exact singleInterfMmseDrMse_le_complexRzfMseFormula hcos.ne' hσ₁ hσn hlam⟩
+  have hlam_opt_nonneg : 0 ≤ complexOptimalLambda σ₁Sq σnSq τ c₁Abs ϕc ϕz := by
+    by_cases hγ : complexGamma σnSq τ c₁Abs ϕc ϕz ∈ Set.Ioo 0 1
+    · have h1 : 0 < 1 - complexGamma σnSq τ c₁Abs ϕc ϕz := sub_pos.mpr hγ.2
+      have h2 : 0 < complexGamma σnSq τ c₁Abs ϕc ϕz := hγ.1
+      simp only [complexOptimalLambda_def, hγ, ↓reduceIte]
+      positivity
+    · simp [complexOptimalLambda_def, hγ]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact le_csInf hne (by
+      rintro y ⟨lam, hlam, rfl⟩
+      exact singleInterfMmseDrMse_le_complexRzfMseFormula hcos.ne' hσ₁ hσn hlam)
+  · exact csInf_le hbdd ⟨_, hlam_opt_nonneg, rfl⟩
+  · have htend := tendsto_complexRzfMseFormula_atTop (σ₁Sq := σ₁Sq) (σnSq := σnSq)
+      (c₁Abs := c₁Abs) (ϕc := ϕc) (ϕz := ϕz) hcos.ne'
+    exact ge_of_tendsto htend (by
+      filter_upwards [eventually_ge_atTop (0 : ℝ)] with lam hlam
+      exact csInf_le hbdd ⟨lam, hlam, rfl⟩)
+  · by_cases hγ : complexGamma σnSq τ c₁Abs ϕc ϕz ∈ Set.Ioo 0 1
+    · obtain ⟨_, _, _, hcase2c⟩ :=
+        complexRzfMseFormula_isMinOn (σ₁Sq := σ₁Sq) hτ hσ₁ hσn
+      have hδ₂ne : complexDeltaTwo σnSq τ c₁Abs ϕc ϕz ≠ 0 := by
+        intro h0
+        have hγ0 : complexGamma σnSq τ c₁Abs ϕc ϕz = 0 := by
+          simp [complexGamma_def, h0]
+        linarith [hγ.1]
+      rw [← complexRzfMseFormula_zero (σ₁Sq := σ₁Sq) (σnSq := σnSq)
+        (τ := τ) (c₁Abs := c₁Abs) (ϕc := ϕc) (ϕz := ϕz) hcos.ne' hden0.ne']
+      exact (hcase2c hδ₂ne hγ).2.1 (le_rfl : (0 : ℝ) ∈ Set.Ici 0)
+    · have hlam0 : complexOptimalLambda σ₁Sq σnSq τ c₁Abs ϕc ϕz = 0 := by
+        simp [complexOptimalLambda_def, hγ]
+      rw [hlam0, complexRzfMseFormula_zero hcos.ne' hden0.ne']
+
+/-- Remark 3 item 5 (`remark:theorem_complex_mse`): remaining boundary and asymptotic cases:
+(1) `MSE_RZF - MSE_MVDR → 0` as `σₙ² → +∞`;
+(2) `MSE_RZF - MSE_MVDR → 0` as `τ → (π / 2)⁻` (`cos² τ → 0`);
+(3) `inf_{λ ≥ 0} MSE_RZF(λ) = MSE_ZF = 0` at `σₙ² = 0` and
+`inf_{λ ≥ 0} MSE_RZF(λ) - MSE_ZF → 0` as `σₙ² → 0⁺`;
+(4) `inf_{λ ≥ 0} MSE_RZF(λ) → MSE_ZF` and `MSE_RZF(λ_opt) → MSE_ZF` as `σ₁² → +∞`. -/
+theorem remark_rzf_asymptotic_cases {σ₁Sq σnSq τ c₁Abs ϕc ϕz : ℝ}
+    (hτ : τ ∈ Set.Ico 0 (Real.pi / 2)) (hσ₁ : 0 < σ₁Sq) (hσn : 0 < σnSq) :
+    Tendsto (fun σnSq' =>
+        complexRzfMseFormula σ₁Sq σnSq' τ c₁Abs ϕc ϕz
+            (complexOptimalLambda σ₁Sq σnSq' τ c₁Abs ϕc ϕz) -
+          singleInterfMvdrMse σ₁Sq σnSq' τ (c₁Abs ^ 2))
+      atTop (𝓝 0) ∧
+    Tendsto (fun τ' =>
+        complexRzfMseFormula σ₁Sq σnSq τ' c₁Abs ϕc ϕz
+            (complexOptimalLambda σ₁Sq σnSq τ' c₁Abs ϕc ϕz) -
+          singleInterfMvdrMse σ₁Sq σnSq τ' (c₁Abs ^ 2))
+      (𝓝[<] (Real.pi / 2)) (𝓝 0) ∧
+    (sInf (complexRzfMseFormula σ₁Sq 0 τ c₁Abs ϕc ϕz '' Set.Ici (0 : ℝ)) =
+        singleInterfZfMse 0 τ ∧
+      Tendsto (fun σnSq' =>
+          sInf (complexRzfMseFormula σ₁Sq σnSq' τ c₁Abs ϕc ϕz '' Set.Ici (0 : ℝ)) -
+            singleInterfZfMse σnSq' τ)
+        (𝓝[>] 0) (𝓝 0)) ∧
+    (Tendsto (fun σ₁Sq' =>
+        sInf (complexRzfMseFormula σ₁Sq' σnSq τ c₁Abs ϕc ϕz '' Set.Ici (0 : ℝ)))
+      atTop (𝓝 (singleInterfZfMse σnSq τ)) ∧
+      Tendsto (fun σ₁Sq' =>
+          complexRzfMseFormula σ₁Sq' σnSq τ c₁Abs ϕc ϕz
+            (complexOptimalLambda σ₁Sq' σnSq τ c₁Abs ϕc ϕz))
+        atTop (𝓝 (singleInterfZfMse σnSq τ))) := by
+  have hcos : 0 < Real.cos τ := cos_pos_of_mem_Ico_pi_half hτ
+  refine ⟨?_, ?_, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
+  · -- (1) σₙ² → +∞: MSE_RZF(λ_opt) - MSE_MVDR → 0
+    have hlo : Tendsto (fun σnSq' =>
+        -(c₁Abs ^ 2 * Real.cos τ ^ 2 / (σ₁Sq * Real.cos τ ^ 2 + σnSq'))) atTop (𝓝 0) := by
+      have hden : Tendsto (fun σnSq' : ℝ => σ₁Sq * Real.cos τ ^ 2 + σnSq') atTop atTop :=
+        tendsto_const_nhds.add_atTop tendsto_id
+      simpa using (tendsto_const_nhds.div_atTop hden).neg
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo tendsto_const_nhds ?_ ?_
+    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with σnSq' hσn'
+      have hb := complexRzf_sInf_bounds (σ₁Sq := σ₁Sq) (σnSq := σnSq')
+        (τ := τ) (c₁Abs := c₁Abs) (ϕc := ϕc) (ϕz := ϕz) hτ hσ₁ hσn'
+      have hsub := singleInterfMmseDrMse_eq_mvdr_sub σ₁Sq σnSq' τ (c₁Abs ^ 2)
+      linarith [hb.1, hb.2.1]
+    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with σnSq' hσn'
+      have hb := complexRzf_sInf_bounds (σ₁Sq := σ₁Sq) (σnSq := σnSq')
+        (τ := τ) (c₁Abs := c₁Abs) (ϕc := ϕc) (ϕz := ϕz) hτ hσ₁ hσn'
+      linarith [hb.2.2.2]
+  · -- (2) τ → (π / 2)⁻: MSE_RZF(λ_opt) - MSE_MVDR → 0
+    have hcos_tend : Tendsto Real.cos (𝓝[<] (Real.pi / 2)) (𝓝 0) := by
+      have hc : Tendsto Real.cos (𝓝 (Real.pi / 2)) (𝓝 (Real.cos (Real.pi / 2))) :=
+        Real.continuous_cos.continuousAt.tendsto
+      rw [Real.cos_pi_div_two] at hc
+      exact hc.mono_left nhdsWithin_le_nhds
+    have hlo : Tendsto (fun τ' =>
+        -(c₁Abs ^ 2 * Real.cos τ' ^ 2 / (σ₁Sq * Real.cos τ' ^ 2 + σnSq)))
+        (𝓝[<] (Real.pi / 2)) (𝓝 0) := by
+      have hnum : Tendsto (fun τ' => c₁Abs ^ 2 * Real.cos τ' ^ 2)
+          (𝓝[<] (Real.pi / 2)) (𝓝 (c₁Abs ^ 2 * 0 ^ 2)) :=
+        tendsto_const_nhds.mul (hcos_tend.pow 2)
+      have hden : Tendsto (fun τ' => σ₁Sq * Real.cos τ' ^ 2 + σnSq)
+          (𝓝[<] (Real.pi / 2)) (𝓝 (σ₁Sq * 0 ^ 2 + σnSq)) :=
+        (tendsto_const_nhds.mul (hcos_tend.pow 2)).add tendsto_const_nhds
+      simpa using ((hnum.div hden (by linarith)).neg)
+    have hev : ∀ᶠ τ' in 𝓝[<] (Real.pi / 2), τ' ∈ Set.Ico 0 (Real.pi / 2) := by
+      have hpos : ∀ᶠ τ' in 𝓝[<] (Real.pi / 2), (0 : ℝ) ≤ τ' :=
+        nhdsWithin_le_nhds ((isOpen_Ioi.eventually_mem (by linarith [Real.pi_pos] :
+          (0 : ℝ) < Real.pi / 2)).mono fun _ hx => hx.le)
+      exact hpos.and eventually_mem_nhdsWithin
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo tendsto_const_nhds ?_ ?_
+    · filter_upwards [hev] with τ' hτ'
+      have hb := complexRzf_sInf_bounds (σ₁Sq := σ₁Sq) (σnSq := σnSq)
+        (τ := τ') (c₁Abs := c₁Abs) (ϕc := ϕc) (ϕz := ϕz) hτ' hσ₁ hσn
+      have hsub := singleInterfMmseDrMse_eq_mvdr_sub σ₁Sq σnSq τ' (c₁Abs ^ 2)
+      linarith [hb.1, hb.2.1]
+    · filter_upwards [hev] with τ' hτ'
+      have hb := complexRzf_sInf_bounds (σ₁Sq := σ₁Sq) (σnSq := σnSq)
+        (τ := τ') (c₁Abs := c₁Abs) (ϕc := ϕc) (ϕz := ϕz) hτ' hσ₁ hσn
+      linarith [hb.2.2.2]
+  · -- (3a) σₙ² = 0: inf_{λ ≥ 0} MSE_RZF(λ) = MSE_ZF = 0
+    have hlb : ∀ lam ∈ Set.Ici (0 : ℝ),
+        singleInterfZfMse 0 τ ≤ complexRzfMseFormula σ₁Sq 0 τ c₁Abs ϕc ϕz lam := by
+      intro lam hlam
+      have hden_pos : 0 < singleInterfDenom σ₁Sq 0 τ lam := by
+        rw [singleInterfDenom_def, add_zero]
+        have h1 : 0 ≤ Real.cos τ ^ 2 * lam := mul_nonneg (sq_nonneg _) hlam
+        have h2 : 0 < σ₁Sq * Real.cos τ ^ 2 := mul_pos hσ₁ (sq_pos_of_pos hcos)
+        linarith
+      rw [complexRzfMseFormula_def, singleInterfZfMse_def]
+      simp only [mul_zero, zero_mul, zero_div, sub_zero, add_zero]
+      exact div_nonneg (mul_nonneg (Complex.normSq_nonneg _)
+        (mul_nonneg hσ₁.le (sq_nonneg _))) (sq_nonneg _)
+    have hne : (complexRzfMseFormula σ₁Sq 0 τ c₁Abs ϕc ϕz '' Set.Ici (0 : ℝ)).Nonempty :=
+      ⟨complexRzfMseFormula σ₁Sq 0 τ c₁Abs ϕc ϕz 0, 0, le_rfl, rfl⟩
+    have hbdd : BddBelow (complexRzfMseFormula σ₁Sq 0 τ c₁Abs ϕc ϕz '' Set.Ici (0 : ℝ)) :=
+      ⟨singleInterfZfMse 0 τ, by rintro y ⟨lam, hlam, rfl⟩; exact hlb lam hlam⟩
+    refine le_antisymm ?_ (le_csInf hne (by rintro y ⟨lam, hlam, rfl⟩; exact hlb lam hlam))
+    have htend := tendsto_complexRzfMseFormula_atTop (σ₁Sq := σ₁Sq) (σnSq := 0)
+      (c₁Abs := c₁Abs) (ϕc := ϕc) (ϕz := ϕz) hcos.ne'
+    exact ge_of_tendsto htend (by
+      filter_upwards [eventually_ge_atTop (0 : ℝ)] with lam hlam
+      exact csInf_le hbdd ⟨lam, hlam, rfl⟩)
+  · -- (3b) σₙ² → 0⁺: inf_{λ ≥ 0} MSE_RZF(λ) - MSE_ZF → 0
+    have hden0_pos : 0 < σ₁Sq * Real.cos τ ^ 2 := mul_pos hσ₁ (sq_pos_of_pos hcos)
+    have hlo : Tendsto (fun σnSq' =>
+        -(σnSq' ^ 2 * Real.tan τ ^ 2 / (σ₁Sq * Real.cos τ ^ 2 + σnSq')))
+        (𝓝[>] 0) (𝓝 0) := by
+      have hid : Tendsto (fun σnSq' : ℝ => σnSq') (𝓝[>] 0) (𝓝 0) :=
+        continuous_id.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+      have hnum : Tendsto (fun σnSq' : ℝ => σnSq' ^ 2 * Real.tan τ ^ 2)
+          (𝓝[>] 0) (𝓝 (0 ^ 2 * Real.tan τ ^ 2)) :=
+        (hid.pow 2).mul tendsto_const_nhds
+      have hden : Tendsto (fun σnSq' : ℝ => σ₁Sq * Real.cos τ ^ 2 + σnSq')
+          (𝓝[>] 0) (𝓝 (σ₁Sq * Real.cos τ ^ 2 + 0)) :=
+        tendsto_const_nhds.add hid
+      simpa using ((hnum.div hden (by linarith)).neg)
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo tendsto_const_nhds ?_ ?_
+    · filter_upwards [eventually_mem_nhdsWithin] with σnSq' hσn'
+      have hσn'_pos : 0 < σnSq' := hσn'
+      have hb := complexRzf_sInf_bounds (σ₁Sq := σ₁Sq) (σnSq := σnSq')
+        (τ := τ) (c₁Abs := c₁Abs) (ϕc := ϕc) (ϕz := ϕz) hτ hσ₁ hσn'_pos
+      have hden' : σ₁Sq * Real.cos τ ^ 2 + σnSq' ≠ 0 := by positivity
+      have hsub := singleInterfMmseDrMse_eq_zf_sub hcos.ne' hden'
+      linarith [hb.1]
+    · filter_upwards [eventually_mem_nhdsWithin] with σnSq' hσn'
+      have hσn'_pos : 0 < σnSq' := hσn'
+      have hb := complexRzf_sInf_bounds (σ₁Sq := σ₁Sq) (σnSq := σnSq')
+        (τ := τ) (c₁Abs := c₁Abs) (ϕc := ϕc) (ϕz := ϕz) hτ hσ₁ hσn'_pos
+      linarith [hb.2.2.1]
+  · -- (4a) σ₁² → +∞: inf_{λ ≥ 0} MSE_RZF(λ) → MSE_ZF
+    have hcos_sq_pos : 0 < Real.cos τ ^ 2 := sq_pos_of_pos hcos
+    have hlo : Tendsto (fun σ₁Sq' =>
+        singleInterfZfMse σnSq τ -
+          σnSq ^ 2 * Real.tan τ ^ 2 / (σ₁Sq' * Real.cos τ ^ 2 + σnSq))
+        atTop (𝓝 (singleInterfZfMse σnSq τ)) := by
+      have hden : Tendsto (fun σ₁Sq' : ℝ => σ₁Sq' * Real.cos τ ^ 2 + σnSq) atTop atTop :=
+        (tendsto_id.atTop_mul_const hcos_sq_pos).atTop_add tendsto_const_nhds
+      simpa using tendsto_const_nhds.sub (tendsto_const_nhds.div_atTop hden)
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo tendsto_const_nhds ?_ ?_
+    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with σ₁Sq' hσ₁'
+      have hb := complexRzf_sInf_bounds (σ₁Sq := σ₁Sq') (σnSq := σnSq)
+        (τ := τ) (c₁Abs := c₁Abs) (ϕc := ϕc) (ϕz := ϕz) hτ hσ₁' hσn
+      have hden' : σ₁Sq' * Real.cos τ ^ 2 + σnSq ≠ 0 := by positivity
+      have hsub := singleInterfMmseDrMse_eq_zf_sub hcos.ne' hden'
+      linarith [hb.1]
+    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with σ₁Sq' hσ₁'
+      have hb := complexRzf_sInf_bounds (σ₁Sq := σ₁Sq') (σnSq := σnSq)
+        (τ := τ) (c₁Abs := c₁Abs) (ϕc := ϕc) (ϕz := ϕz) hτ hσ₁' hσn
+      exact hb.2.2.1
+  · -- (4b) σ₁² → +∞: MSE_RZF(λ_opt) → MSE_ZF
+    have hcos_sq_pos : 0 < Real.cos τ ^ 2 := sq_pos_of_pos hcos
+    have hden_atTop : Tendsto (fun σ₁Sq' : ℝ => σ₁Sq' * Real.cos τ ^ 2 + σnSq) atTop atTop :=
+      (tendsto_id.atTop_mul_const hcos_sq_pos).atTop_add tendsto_const_nhds
+    have hlo : Tendsto (fun σ₁Sq' => singleInterfMmseDrMse σ₁Sq' σnSq τ)
+        atTop (𝓝 (singleInterfZfMse σnSq τ)) := by
+      have heq : (fun σ₁Sq' => singleInterfMmseDrMse σ₁Sq' σnSq τ) =ᶠ[atTop]
+          (fun σ₁Sq' => singleInterfZfMse σnSq τ -
+            σnSq ^ 2 * Real.tan τ ^ 2 / (σ₁Sq' * Real.cos τ ^ 2 + σnSq)) := by
+        filter_upwards [eventually_gt_atTop (0 : ℝ)] with σ₁Sq' hσ₁'
+        have hden' : σ₁Sq' * Real.cos τ ^ 2 + σnSq ≠ 0 := by positivity
+        exact singleInterfMmseDrMse_eq_zf_sub hcos.ne' hden'
+      refine Tendsto.congr' heq.symm ?_
+      simpa using tendsto_const_nhds.sub (tendsto_const_nhds.div_atTop hden_atTop)
+    have hhi : Tendsto (fun σ₁Sq' => singleInterfMvdrMse σ₁Sq' σnSq τ (c₁Abs ^ 2))
+        atTop (𝓝 (singleInterfZfMse σnSq τ)) := by
+      have heq : (fun σ₁Sq' => singleInterfMvdrMse σ₁Sq' σnSq τ (c₁Abs ^ 2)) =ᶠ[atTop]
+          (fun σ₁Sq' => singleInterfMmseDrMse σ₁Sq' σnSq τ +
+            c₁Abs ^ 2 * Real.cos τ ^ 2 / (σ₁Sq' * Real.cos τ ^ 2 + σnSq)) := by
+        filter_upwards [eventually_gt_atTop (0 : ℝ)] with σ₁Sq' hσ₁'
+        linarith [singleInterfMmseDrMse_eq_mvdr_sub σ₁Sq' σnSq τ (c₁Abs ^ 2)]
+      refine Tendsto.congr' heq.symm ?_
+      simpa using hlo.add (tendsto_const_nhds.div_atTop hden_atTop)
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo hhi ?_ ?_
+    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with σ₁Sq' hσ₁'
+      have hb := complexRzf_sInf_bounds (σ₁Sq := σ₁Sq') (σnSq := σnSq)
+        (τ := τ) (c₁Abs := c₁Abs) (ϕc := ϕc) (ϕz := ϕz) hτ hσ₁' hσn
+      linarith [hb.1, hb.2.1]
+    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with σ₁Sq' hσ₁'
+      have hb := complexRzf_sInf_bounds (σ₁Sq := σ₁Sq') (σnSq := σnSq)
+        (τ := τ) (c₁Abs := c₁Abs) (ϕc := ϕc) (ϕz := ϕz) hτ hσ₁' hσn
+      exact hb.2.2.2
+
 /-- Remark 5 (`remark:noiseamp_complex`): when `c₁ = 0`, the first coordinates of the 2D complex
 RZF (`lam ≥ 0`), MVDR, MMSE-DR, and ZF beamformers are all positive real multiples of
 `-cos τ * z*`. -/
-theorem complexTwoDimRzf_coordZero_phase_uncorr {σ₁Sq σnSq τ ϕz lam : ℝ}
-    (_hτ : τ ∈ Set.Ico 0 (Real.pi / 2)) (_hσ₁ : 0 < σ₁Sq) (_hσn : 0 < σnSq) (_hlam : 0 ≤ lam) :
+theorem complexTwoDimRzf_coordZero_phase_uncorr {σ₀Sq σ₁Sq σnSq τ ϕz lam : ℝ}
+    (hτ : τ ∈ Set.Ico 0 (Real.pi / 2)) (hσ₀ : 0 < σ₀Sq)
+    (hσ₁ : 0 < σ₁Sq) (hσn : 0 < σnSq) (hlam : 0 ≤ lam) :
+    let h₀ := canonicalTwoDir₀ ℂ
+    let h₁ := canonicalTwoDir₁Complex τ ϕz
+    let R₂ := twoDimSignalCovMatrix σ₀Sq σnSq 0 (Matrix.of ![![(σ₁Sq : ℂ)]]) h₀ h₁
     let z : ℂ := (Real.sin τ : ℂ) * Complex.exp (Complex.I * (ϕz : ℂ))
     let dir : ℂ := -(Real.cos τ : ℂ) * star z
-    (complexTwoDimRzf σ₁Sq σnSq τ ϕz 0 0 lam).ofLp 0 =
-      (((σ₁Sq + lam) / ((σ₁Sq + lam) * Real.cos τ ^ 2 + σnSq) : ℝ) : ℂ) * dir ∧
-    (complexTwoDimMvdr σ₁Sq σnSq τ ϕz 0 0).ofLp 0 =
-      ((σ₁Sq / (σ₁Sq * Real.cos τ ^ 2 + σnSq) : ℝ) : ℂ) * dir ∧
-    (complexTwoDimMmseDr σ₁Sq σnSq τ ϕz).ofLp 0 =
-      ((σ₁Sq / (σ₁Sq * Real.cos τ ^ 2 + σnSq) : ℝ) : ℂ) * dir := by
-  intro z dir
-  simp only [complexTwoDimRzf_def, complexTwoDimMvdr_def, complexTwoDimMmseDr_def,
-    PiLp.toLp_apply, Matrix.cons_val_zero, Complex.ofReal_zero, zero_mul, add_zero, z, dir]
-  push_cast
-  refine ⟨?_, ?_, ?_⟩ <;> ring
+    let aRzf : ℝ := (σ₁Sq + lam) / ((σ₁Sq + lam) * Real.cos τ ^ 2 + σnSq)
+    let aMvdr : ℝ := σ₁Sq / (σ₁Sq * Real.cos τ ^ 2 + σnSq)
+    let aZf : ℝ := (Real.cos τ ^ 2)⁻¹
+    (0 < aRzf ∧ 0 < aMvdr ∧ 0 < aZf) ∧
+      (complexTwoDimRzf σ₁Sq σnSq τ ϕz 0 0 lam).ofLp 0 = (aRzf : ℂ) * dir ∧
+      (complexTwoDimMvdr σ₁Sq σnSq τ ϕz 0 0).ofLp 0 = (aMvdr : ℂ) * dir ∧
+      (complexTwoDimMmseDr σ₁Sq σnSq τ ϕz).ofLp 0 = (aMvdr : ℂ) * dir ∧
+      (zfBeamformer R₂ h₀ (interferenceMatrix (fun _ : Fin 1 => h₁))).ofLp 0 =
+        (aZf : ℂ) * dir := by
+  intro h₀ h₁ R₂ z dir aRzf aMvdr aZf
+  have hcos : 0 < Real.cos τ := cos_pos_of_mem_Ico_pi_half hτ
+  have hden_lam : 0 < (σ₁Sq + lam) * Real.cos τ ^ 2 + σnSq := by
+    have : 0 ≤ (σ₁Sq + lam) * Real.cos τ ^ 2 := mul_nonneg (by linarith) (sq_nonneg _)
+    linarith
+  have hden0 : 0 < σ₁Sq * Real.cos τ ^ 2 + σnSq := by
+    have : 0 ≤ σ₁Sq * Real.cos τ ^ 2 := mul_nonneg hσ₁.le (sq_nonneg _)
+    linarith
+  have hzf := complexTwoDimZf_eq_zfBeamformer (σ₀Sq := σ₀Sq) (σ₁Sq := σ₁Sq) (σnSq := σnSq)
+    (τ := τ) (ϕz := ϕz) (c₁Abs := 0) (ϕc := 0) hτ hσ₀ hσ₁.le hσn
+    (by rw [zero_pow two_ne_zero]; exact mul_nonneg hσ₀.le hσ₁.le)
+  simp only [Complex.ofReal_zero, zero_mul] at hzf
+  refine ⟨⟨div_pos (by linarith) hden_lam, div_pos hσ₁ hden0, inv_pos.mpr (sq_pos_of_pos hcos)⟩,
+      ?_, ?_, ?_, ?_⟩
+  · simp only [complexTwoDimRzf_def, PiLp.toLp_apply, Matrix.cons_val_zero, Complex.ofReal_zero,
+      zero_mul, add_zero, z, dir, aRzf]
+    push_cast; ring
+  · simp only [complexTwoDimMvdr_def, PiLp.toLp_apply, Matrix.cons_val_zero, Complex.ofReal_zero,
+      zero_mul, add_zero, z, dir, aMvdr]
+    push_cast; ring
+  · simp only [complexTwoDimMmseDr_def, PiLp.toLp_apply, Matrix.cons_val_zero, z, dir, aMvdr]
+    push_cast; ring
+  · change (zfBeamformer R₂ h₀ (interferenceMatrix (fun _ : Fin 1 => h₁))).ofLp 0 = (aZf : ℂ) * dir
+    rw [hzf]
+    simp only [Matrix.cons_val_zero, z, dir, aZf]
+    have hcos_c_ne : (Real.cos τ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hcos.ne'
+    push_cast
+    field_simp [hcos_c_ne]
 
 /-- Source Erratum 1 counterexample (`theorem:rzf_superiority`, line 1067 of
 `yukawa_correctionSept11.tex`): exhibits two genuine single-interference `CorrelatedSignalModel`
@@ -484,28 +913,34 @@ theorem rzf_superiority_missing_sigmaN_counterexample :
     (∃ m : @CorrelatedSignalModel ℂ _ Ω instMS 2 1,
       @IsProbabilityMeasure Ω instMS.toMeasurableSpace instMS.volume ∧
       m.h₀ = h₀ ∧ m.hI 0 = h₁ ∧ m.HasNonzeroCorr ∧
+      m.cI = Matrix.of ![![(1 : ℂ)]] ∧ m.c 0 = -1 ∧
       ¬ (0 < complexDeltaOne m.σnSq (Real.pi / 4) 1 Real.pi 0 * Real.tan (Real.pi / 4) ∧
           complexDeltaOne m.σnSq (Real.pi / 4) 1 Real.pi 0 * Real.tan (Real.pi / 4) <
             Complex.normSq (complexDeltaTwo m.σnSq (Real.pi / 4) 1 Real.pi 0)) ∧
-      beamformerMSE m.σnSq m.hI m.C_I
+      beamformerMSE m.σnSq m.hI m.cI
         (rzfBeamformerOfLambda (signalCovMatrix m) m.h₀ (interferenceMatrix m.hI)
           (complexOptimalLambda 1 m.σnSq (Real.pi / 4) 1 Real.pi 0)) <
-        beamformerMSE m.σnSq m.hI m.C_I (mvdrBeamformer (signalCovMatrix m) m.h₀) ∧
-      beamformerMSE m.σnSq m.hI m.C_I
+        beamformerMSE m.σnSq m.hI m.cI (mvdrBeamformer (signalCovMatrix m) m.h₀) ∧
+      beamformerMSE m.σnSq m.hI m.cI
         (rzfBeamformerOfLambda (signalCovMatrix m) m.h₀ (interferenceMatrix m.hI)
           (complexOptimalLambda 1 m.σnSq (Real.pi / 4) 1 Real.pi 0)) <
-        beamformerMSE m.σnSq m.hI m.C_I
+        beamformerMSE m.σnSq m.hI m.cI
           (zfBeamformer (signalCovMatrix m) m.h₀ (interferenceMatrix m.hI))) ∧
     (∃ m : @CorrelatedSignalModel ℂ _ Ω instMS 2 1,
       @IsProbabilityMeasure Ω instMS.toMeasurableSpace instMS.volume ∧
       m.h₀ = h₀ ∧ m.hI 0 = h₁ ∧ m.HasNonzeroCorr ∧
+      m.cI = Matrix.of ![![(1 : ℂ)]] ∧ m.c 0 = 1 ∧
       (0 < complexDeltaOne m.σnSq (Real.pi / 4) 1 0 0 * Real.tan (Real.pi / 4) ∧
         complexDeltaOne m.σnSq (Real.pi / 4) 1 0 0 * Real.tan (Real.pi / 4) <
           Complex.normSq (complexDeltaTwo m.σnSq (Real.pi / 4) 1 0 0)) ∧
-      beamformerMSE m.σnSq m.hI m.C_I
+      beamformerMSE m.σnSq m.hI m.cI
         (rzfBeamformerOfLambda (signalCovMatrix m) m.h₀ (interferenceMatrix m.hI)
           (complexOptimalLambda 1 m.σnSq (Real.pi / 4) 1 0 0)) =
-        beamformerMSE m.σnSq m.hI m.C_I (mvdrBeamformer (signalCovMatrix m) m.h₀)) := by
+        beamformerMSE m.σnSq m.hI m.cI (mvdrBeamformer (signalCovMatrix m) m.h₀) ∧
+      ∀ lam : ℝ, 0 ≤ lam →
+        beamformerMSE m.σnSq m.hI m.cI (mvdrBeamformer (signalCovMatrix m) m.h₀) ≤
+          beamformerMSE m.σnSq m.hI m.cI
+            (rzfBeamformerOfLambda (signalCovMatrix m) m.h₀ (interferenceMatrix m.hI) lam)) := by
   intro Ω instMS h₀ h₁
   have hh₀ : ‖h₀‖ = 1 := norm_canonicalTwoDir₀ ℂ
   have hh₁ : ‖h₁‖ = 1 := norm_canonicalTwoDir₁Complex (Real.pi / 4) 0
@@ -560,21 +995,21 @@ theorem rzf_superiority_missing_sigmaN_counterexample :
       intro h0; rw [h0, Complex.normSq_zero] at hnsq; exact absurd hnsq.symm (by positivity)
     have hlam_nonneg : 0 ≤ complexOptimalLambda 1 m.σnSq (Real.pi / 4) 1 Real.pi 0 :=
       ((complexRzfMseFormula_isMinOn (σ₁Sq := 1) hτ one_pos m.σnSq_pos).2.2.2 hδ₂ne hγIoo).1.le
-    have hmse_rzf : beamformerMSE m.σnSq m.hI m.C_I
+    have hmse_rzf : beamformerMSE m.σnSq m.hI m.cI
         (rzfBeamformerOfLambda (signalCovMatrix m) m.h₀ (interferenceMatrix m.hI)
           (complexOptimalLambda 1 m.σnSq (Real.pi / 4) 1 Real.pi 0)) =
         complexRzfMseFormula 1 m.σnSq (Real.pi / 4) 1 Real.pi 0
           (complexOptimalLambda 1 m.σnSq (Real.pi / 4) 1 Real.pi 0) :=
       beamformerMSE_rzf_complex_eq (σ₁Sq := 1) m hτ zero_le_one hmC
         (by rw [hm₀, hmI]; exact hz_inner) hmc hlam_nonneg
-    have hmse_mvdr : beamformerMSE m.σnSq m.hI m.C_I
+    have hmse_mvdr : beamformerMSE m.σnSq m.hI m.cI
         (mvdrBeamformer (signalCovMatrix m) m.h₀) =
         singleInterfMvdrMse 1 m.σnSq (Real.pi / 4) (1 ^ 2) := by
       have h0 := beamformerMSE_rzf_complex_eq (σ₁Sq := 1) m hτ zero_le_one hmC
         (by rw [hm₀, hmI]; exact hz_inner) hmc le_rfl
       rw [rzfBeamformerOfLambda_zero] at h0
       rw [h0, complexRzfMseFormula_zero (by rw [hcos]; positivity) (by nlinarith [m.σnSq_pos])]
-    have hmse_zf : beamformerMSE m.σnSq m.hI m.C_I
+    have hmse_zf : beamformerMSE m.σnSq m.hI m.cI
         (zfBeamformer (signalCovMatrix m) m.h₀ (interferenceMatrix m.hI)) =
         singleInterfZfMse m.σnSq (Real.pi / 4) := by
       have hsub : m.hI = fun _ : Fin 1 => h₁ := funext fun j => by fin_cases j; exact hmI
@@ -634,7 +1069,7 @@ theorem rzf_superiority_missing_sigmaN_counterexample :
       rw [hzf_eq]
       simp [beamformerMSE_def, singleInterfZfMse_def, hsub, hmC, h₁, canonicalTwoDir₁Complex_def,
         PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two, PiLp.inner_apply, htan, hcos, Real.sin_pi_div_four]
-    refine ⟨m, hprob, hm₀, hmI, hcorr, hfail, ?_, ?_⟩
+    refine ⟨m, hprob, hm₀, hmI, hcorr, by simpa using hmC, hmc.trans hc₁_val, hfail, ?_, ?_⟩
     · rw [hmse_rzf, hmse_mvdr]; exact hsup.1
     · rw [hmse_rzf, hmse_zf]; exact hsup.2
   · obtain ⟨m, hprob, hm₀, hmI, _, hσn_eq, hmc, hmC⟩ :=
@@ -665,8 +1100,22 @@ theorem rzf_superiority_missing_sigmaN_counterexample :
       simp [complexOptimalLambda_def,
         show ¬ (complexGamma m.σnSq (Real.pi / 4) 1 0 0 ∈ Set.Ioo 0 1) from
           fun h => not_lt_of_ge hγ_ge1 h.2]
-    refine ⟨m, hprob, hm₀, hmI, hcorr, hhold, ?_⟩
-    rw [hlam0, rzfBeamformerOfLambda_zero]
+    have hδ₂ne : complexDeltaTwo m.σnSq (Real.pi / 4) 1 0 0 ≠ 0 := by
+      intro h0; rw [h0, Complex.normSq_zero] at hnsq
+      have hpos : 0 < 10 - Real.sqrt 2 / 2 := by linarith [hsqrt2_lt2]
+      linarith [sq_pos_of_pos hpos]
+    refine ⟨m, hprob, hm₀, hmI, hcorr, by simpa using hmC, hmc, hhold, ?_, ?_⟩
+    · rw [hlam0, rzfBeamformerOfLambda_zero]
+    · intro lam hlam
+      have hc0 : m.c 0 = (1 : ℂ) * Complex.exp (Complex.I * ((0 : ℝ) : ℂ)) := by
+        rw [hmc]; simp
+      rw [← rzfBeamformerOfLambda_zero (signalCovMatrix m) m.h₀ (interferenceMatrix m.hI),
+        beamformerMSE_rzf_complex_eq (σ₁Sq := 1) m hτ zero_le_one hmC
+          (by rw [hm₀, hmI]; exact hz_inner) hc0 le_rfl,
+        beamformerMSE_rzf_complex_eq (σ₁Sq := 1) m hτ zero_le_one hmC
+          (by rw [hm₀, hmI]; exact hz_inner) hc0 hlam]
+      exact ((complexRzfMseFormula_isMinOn (σ₁Sq := 1) hτ one_pos m.σnSq_pos).2.2.1
+        hδ₂ne hγ_ge1).2.2 hlam
 
 /-- Source Erratum 2 counterexample (`theorem:rzf_superiority`, lines 1065--1067 of
 `yukawa_correctionSept11.tex`): exhibits a genuine single-interference `CorrelatedSignalModel`
@@ -682,14 +1131,15 @@ theorem rzf_not_equal_mmseDr_counterexample :
     ∃ m : @CorrelatedSignalModel ℂ _ Ω instMS 2 1,
       @IsProbabilityMeasure Ω instMS.toMeasurableSpace instMS.volume ∧
       m.h₀ = h₀ ∧ m.hI 0 = h₁ ∧ m.HasNonzeroCorr ∧
+      m.cI = Matrix.of ![![(1 : ℂ)]] ∧ m.c 0 = Complex.I ∧
       (0 < complexDeltaOne m.σnSq (Real.pi / 4) 1 (Real.pi / 2) 0 * m.σnSq *
           Real.tan (Real.pi / 4) ∧
         complexDeltaOne m.σnSq (Real.pi / 4) 1 (Real.pi / 2) 0 * m.σnSq *
           Real.tan (Real.pi / 4) <
           Complex.normSq (complexDeltaTwo m.σnSq (Real.pi / 4) 1 (Real.pi / 2) 0)) ∧
-      beamformerMSE m.σnSq m.hI m.C_I
-        (mmseDrBeamformer (distortionlessMseMatrix m.σnSq m.hI m.C_I) m.h₀) <
-      beamformerMSE m.σnSq m.hI m.C_I
+      beamformerMSE m.σnSq m.hI m.cI
+        (mmseDrBeamformer (distortionlessMseMatrix m.σnSq m.hI m.cI) m.h₀) <
+      beamformerMSE m.σnSq m.hI m.cI
         (rzfBeamformerOfLambda (signalCovMatrix m) m.h₀ (interferenceMatrix m.hI)
           (complexOptimalLambda 1 m.σnSq (Real.pi / 4) 1 (Real.pi / 2) 0)) := by
   intro Ω instMS h₀ h₁
@@ -736,7 +1186,7 @@ theorem rzf_not_equal_mmseDr_counterexample :
   have hz_inner : ⟪m.h₀, m.hI 0⟫_ℂ =
       (Real.sin (Real.pi / 4) : ℂ) * Complex.exp (Complex.I * (0 : ℂ)) := by
     rw [hm₀, hmI]; exact inner_canonicalTwoDir₀_dir₁Complex (Real.pi / 4) 0
-  have hmse_rzf : beamformerMSE m.σnSq m.hI m.C_I
+  have hmse_rzf : beamformerMSE m.σnSq m.hI m.cI
       (rzfBeamformerOfLambda (signalCovMatrix m) m.h₀ (interferenceMatrix m.hI)
         (complexOptimalLambda 1 m.σnSq (Real.pi / 4) 1 (Real.pi / 2) 0)) =
       complexRzfMseFormula 1 m.σnSq (Real.pi / 4) 1 (Real.pi / 2) 0
@@ -744,8 +1194,8 @@ theorem rzf_not_equal_mmseDr_counterexample :
     beamformerMSE_rzf_complex_eq (σ₁Sq := 1) m hτ zero_le_one hmC hz_inner hmc hlam_nonneg
   have hthm5 := (achieved_mse_complex_eq (σ₁Sq := 1) hτ one_pos m.σnSq_pos).2.1 hδ₂ne hγIoo
   have hsub : m.hI = fun _ : Fin 1 => h₁ := funext fun j => by fin_cases j; exact hmI
-  have hmse_mmse : beamformerMSE m.σnSq m.hI m.C_I
-      (mmseDrBeamformer (distortionlessMseMatrix m.σnSq m.hI m.C_I) m.h₀) =
+  have hmse_mmse : beamformerMSE m.σnSq m.hI m.cI
+      (mmseDrBeamformer (distortionlessMseMatrix m.σnSq m.hI m.cI) m.h₀) =
       singleInterfMmseDrMse 1 m.σnSq (Real.pi / 4) := by
     rw [hm₀, hsub, hmC]
     change beamformerMSE m.σnSq (fun _ : Fin 1 => h₁) (Matrix.of ![![((1 : ℝ) : ℂ)]])
@@ -763,7 +1213,7 @@ theorem rzf_not_equal_mmseDr_counterexample :
     rw [← hvec, h0, complexRzfMseFormula_zero (by rw [Real.cos_pi_div_four]; positivity)
       (by nlinarith [m.σnSq_pos])]
     simp [singleInterfMvdrMse_def, singleInterfMmseDrMse_def]
-  refine ⟨m, hprob, hm₀, hmI, hcorr, hcond, ?_⟩
+  refine ⟨m, hprob, hm₀, hmI, hcorr, by simpa using hmC, hmc.trans hc₁_val, hcond, ?_⟩
   rw [hmse_mmse, hmse_rzf, hthm5, hδ₁, hnsq, hσn_eq, htan, hcos_sq]
   norm_num
 

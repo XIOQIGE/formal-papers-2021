@@ -12,13 +12,9 @@ Lean 4 formalization of Ariel Kellison's constructive neutral-geometry proof of 
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Axioms
-
-All axiomatic geometry modules (`Defs`, `OrderAndBetweenness`, `Constructions`, `Angles`, and `SteinerLehmus`) are proved constructively in Lean 4 with zero `Classical.choice` and zero `Quot.sound` (using at most `propext`). The soundness models and intended-domain witnesses in `Model` use standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) via Mathlib's real numbers `ℝ` and `EuclideanSpace ℝ (Fin 2)`.
-
 ## Module Structure
 
-All declarations live inside `namespace Papers.arxiv_2112_11182` and are re-exported by `Papers/arxiv_2112_11182.lean`:
+All declarations live inside `namespace Papers.arxiv_2112_11182`:
 
 | Module | Contents |
 | :--- | :--- |
@@ -27,7 +23,11 @@ All declarations live inside `namespace Papers.arxiv_2112_11182` and are re-expo
 | `Papers.arxiv_2112_11182.Constructions` | Segment addition/subtraction, inner five-segment, `geo_extend_exists` (`lem:SE`), `euclid_prop10` (`thm:E10`), `vert_angles_congruent` (`thm:E15`), `euclid_prop4` (`thm:E4`), `euclid_prop5` (`thm:E5`), `euclid_prop6` (`thm:E6`), `euclid_prop27` (`thm:E27`). |
 | `Papers.arxiv_2112_11182.Angles` | Strict angle order (`angleLt_irrefl`, `angleLt_trans`), exterior angle theorem (`exterior_angle_lt`), angle copying, `euclid_prop18` (`thm:E18`), `euclid_prop25` (`thm:E25`), `hp_angle_sum_lt4` (`lem:anglesumineq`). |
 | `Papers.arxiv_2112_11182.SteinerLehmus` | Section 5 main results: `parallelogram_exists` (`lem:parallelogram`) and `steiner_lehmus` (`thm:SL`). |
-| `Papers.arxiv_2112_11182.Model` | Section 6 models: `ConstructiveReal`, `crGt` (`def:consR`), `rat_gt_decidable`, `coordMatrix`, `detLeft`, `euclideanPlaneModel`, `constructiveRealPlaneModel`, and concrete witnesses `steiner_lehmus_witness` and `steiner_lehmus_conclusion_nontrivial`. |
+| `Papers.arxiv_2112_11182.ConstructiveReals` | Section 6 Bickford constructive reals (`ConstructiveReal`, `crGt`, `rat_gt_decidable`) with constructive arithmetic (`crAdd`, `crNeg`, `crSub`, `crMul`, `crSq`, `crAbs`, `crMin`, `crMax`, `crSqrt`, `crInvAt`). |
+| `Papers.arxiv_2112_11182.ConstructiveRealAlgebra` | Multivariate polynomial reflection (`CRPoly`), constructive order, field-inverse, square-root, and absolute-value algebra on `ConstructiveReal` without classical `ℝ`. |
+| `Papers.arxiv_2112_11182.ConstructiveModel` | Constructive distance `crDist`, determinant `crDet`, `constructiveRealGeoSpace`, affine interpolation, and Axioms `U1`–`U3`, `U6`, `U8`–`U10` over `ConstructiveReal × ConstructiveReal`. |
+| `Papers.arxiv_2112_11182.ConstructiveModelPlane` | Constructive Axioms `U4`–`U5`, `U7`, `U11`–`U13`, and `C1`–`C5`, `constructiveRealPlaneModel`, and constructive witnesses `cr_steiner_lehmus_witness` and `cr_steiner_lehmus_conclusion_nontrivial`. |
+| `Papers.arxiv_2112_11182.Model` | Classical comparison bridge (`ConstructiveReal.toReal`, `ConstructiveReal.ofReal`, `crGt_iff_toReal_gt`), Euclidean plane model (`coordMatrix`, `detLeft`, `euclideanPlaneModel`), and `ℝ²` witnesses (`steiner_lehmus_witness`, `steiner_lehmus_conclusion_nontrivial`). |
 
 ## Paper-to-Lean Correspondence
 
@@ -92,6 +92,13 @@ All 13 universally quantified axioms (`U1`–`U13`, `main.tex:285-353`) and all 
 | Paper item (`main.tex`) | Lean declaration (`Papers.arxiv_2112_11182.*`) |
 | :--- | :--- |
 | Definition `def:consR` (L615–617) | `ConstructiveReal`, `crGt`, `rat_gt_decidable`, `crGt_iff_toReal_gt` |
-| Definition (Determinant orientation, L620–626) | `coordMatrix`, `detLeft` |
-| Soundness of Axioms U1–U13 and C1–C5 (L613, L628–631) | `euclideanPlaneModel`, `constructiveRealPlaneModel` |
-| Joint non-vacuity and nontriviality witnesses | `steiner_lehmus_witness`, `steiner_lehmus_conclusion_nontrivial` |
+| Constructive distance & orientation (L620–626) | `crDist`, `crDet`, `constructiveRealGeoSpace` |
+| Euclidean plane orientation (L620–626) | `coordMatrix`, `detLeft`, `euclideanGeoSpace` |
+| Soundness of Axioms U1–U13 and C1–C5 (L613, L628–631) | `constructiveRealPlaneModel`, `euclideanPlaneModel` |
+| Joint non-vacuity and nontriviality witnesses | `cr_steiner_lehmus_witness`, `cr_steiner_lehmus_conclusion_nontrivial`, `steiner_lehmus_witness`, `steiner_lehmus_conclusion_nontrivial` |
+
+## Formalization Notes
+
+- **Direct constructive Section 6 soundness proof**: In `ConstructiveReals`, `ConstructiveRealAlgebra`, `ConstructiveModel`, and `ConstructiveModelPlane`, Bickford's scaled regular rational Cauchy reals `ConstructiveReal`, constructive distance `crDist`, determinant orientation `crDet`, `constructiveRealGeoSpace`, and all 18 axioms of `constructiveRealPlaneModel` are formalized and verified directly over `ConstructiveReal × ConstructiveReal` without routing through Mathlib's classical `ℝ`, `Real.sqrt`, or `euclideanPlaneModel`.
+- **Axiom behavior under Lean 4's core rational type**: All axiomatic geometry modules (`Defs` through `SteinerLehmus`) use only `propext` (with zero `Classical.choice` and zero `Quot.sound`). The constructive Section 6 development avoids `ℝ` and classical choice in its definitions and proofs; however, Lean 4 core's `Init.Data.Rat.normalize` transitively invokes `Classical.choice` and `Quot.sound`, so kernel axiom inspection of Section 6 declarations (`ConstructiveModel`, `ConstructiveModelPlane`, `Model`) reports the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). The classical `ℝ²` comparison bridge and `euclideanPlaneModel` are preserved in `Model`.
+

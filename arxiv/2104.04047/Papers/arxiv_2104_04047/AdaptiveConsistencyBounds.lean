@@ -15,7 +15,7 @@ public import Papers.arxiv_2104_04047.AdaptiveConsistency
 /-!
 # Plug-In Estimator Consistency and Unconditional Edge-Count Concentration
 
-This module completes the proof of Lemma 4.6 (``) and establishes the
+This module completes the proof of Lemma 4.6 (`main.tex:637–675`) and establishes the
 unconditional multiplicative Chernoff concentration bounds for $A_{\mathcal{V}}$ and
 $A_{D, D^c}$ under both $\mathbb{P}_0$ and $\mathbb{P}_S$ from Section 3 and Section 4 of
 Mingao Yuan and Zuofeng Shang, *Heterogeneous Dense Subhypergraph Detection* (`arXiv:2104.04047v1`).
@@ -40,11 +40,11 @@ Mingao Yuan and Zuofeng Shang, *Heterogeneous Dense Subhypergraph Detection* (`a
 ## Source correspondence
 
 - `main.tex`:
-  - Section 3 (``, lines 450–523):
+  - Section 3 (`main.tex:450–523`):
     `nullExpectedEdges_rankOneProb_univ_ge`, `nullExpectedOddCut_rankOneProb_ge`,
     `nullExpectedOddCut_rankOneProb_ge_of_floor`,
     `rank1_nullMeasure_subEdgeCount_univ_concentrates`.
-  - Section 4 (``, Lemma 4.6 ``, lines 637–675):
+  - Section 4 (Lemma 4.6, `main.tex:637–675`):
     `rank1_adaptiveEdgeEstimator_deterministic_bounds`,
     `rank1lemma2_adaptiveEdgeEstimator_consistency`.
 

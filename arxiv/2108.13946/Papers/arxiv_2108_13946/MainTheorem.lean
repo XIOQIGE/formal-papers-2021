@@ -1,20 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Ved Prakash Gupta, Lav Kumar Singh, "On
-   strong Arens irregularity of projective tensor product of Hilbert-Schmidt space",
-   arXiv:2108.13946, https://arxiv.org/abs/2108.13946. Original paper copyright (c) 2022 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
   Authors: Ved Prakash Gupta, Lav Kumar Singh
   Title: On strong Arens irregularity of projective tensor product of Hilbert-Schmidt space
-  Source: arXiv:2108.13946 (https://arxiv.org/abs/2108.13946);
+  Source: arXiv:2108.13946v2 (https://arxiv.org/abs/2108.13946v2);
     Houston J. Mathematics 48 (2) (2022), 337-351
   Copyright: Copyright (c) 2021-2022 Ved Prakash Gupta, Lav Kumar Singh (retained under CC BY 4.0)
   Source license: Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -23,6 +12,7 @@ Source paper attribution (adapted work):
     (provided without warranties per Section 5, Disclaimer of Warranties)
   Adaptation notice: This Lean 4 file is an AI-generated formalization adapted from the source.
   Non-endorsement: No endorsement by the original authors or publisher is implied.
+  See README.md.
 -/
 
 public import Papers.arxiv_2108_13946.NonArensRegular
@@ -37,7 +27,7 @@ import TauCeti.Analysis.OperatorIdeal.Family.TraceClass
 
 This module formalizes Section 3.3 (Theorems 3.5, 3.6, Corollary 3.7, Remark 3.8, Theorem 3.9,
 and Remark 3.10) of Ved Prakash Gupta and Lav Kumar Singh, *"On strong Arens irregularity of
-projective tensor product of Hilbert-Schmidt space"* (`arXiv:2108.13946`, Houston J. Mathematics
+projective tensor product of Hilbert-Schmidt space"* (`arXiv:2108.13946v2`, Houston J. Mathematics
 48 (2) (2022), 337–351):
 
 - **Theorem 3.5**: For any non-principal ultrafilter $\mathcal U$ on

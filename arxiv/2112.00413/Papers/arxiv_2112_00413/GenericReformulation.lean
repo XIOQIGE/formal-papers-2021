@@ -71,7 +71,7 @@ Statement note in `manuscript.tex` (`arXiv:2112.00413v1`):
   `example2_10_neg_y_counterexample`), agreeing with `y` on `y \in [0, 1)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2112_00413
 
@@ -109,7 +109,8 @@ theorem isOpt_iff_isFWD_exists {n d : ℕ} (P : SingularNLP n d) :
 
 /-- Unconstrained minimal-infeasibility auxiliary nonlinear program `(H)` minimizing `P.violation`
 over `ℝⁿ`. -/
-noncomputable def minInfeasibilityNLP {n d : ℕ} (P : SingularNLP n d) : SingularNLP n 1 where
+@[expose] noncomputable def minInfeasibilityNLP {n d : ℕ} (P : SingularNLP n d) :
+    SingularNLP n 1 where
   obj := P.violation
   con := fun _ ↦ 0
 
@@ -441,7 +442,7 @@ private lemma exp_subproblemVal_eq_zero {p d : ℕ} (P : SingularNLP (p + 1) d)
     exact EReal.coe_nonneg.mpr (mul_nonneg ha.le (Real.exp_pos _).le)
 
 /-- Unconstrained `SingularNLP 2 1` with objective `φ(y, z) = exp(|y| + z)` and `c ≡ 0`. -/
-noncomputable def example25NLP : SingularNLP 2 1 where
+@[expose] noncomputable def example25NLP : SingularNLP 2 1 where
   obj x := Real.exp (|x 0| + x 1)
   con _ := 0
 
@@ -500,7 +501,7 @@ theorem example2_5_props :
 
 /-- Unconstrained `SingularNLP 2 1` with objective `φ(y, z) = |y| * exp z + |y - 1| * z ^ 2`
 and `c ≡ 0`. -/
-noncomputable def example26NLP : SingularNLP 2 1 where
+@[expose] noncomputable def example26NLP : SingularNLP 2 1 where
   obj x := |x 0| * Real.exp (x 1) + |x 0 - 1| * x 1 ^ 2
   con _ := 0
 
@@ -630,7 +631,7 @@ theorem example2_6_props :
   exact ⟨hP_FWD, hP_opt, hR_FWD, hR_opt, ⟨hS0_FWD, hS0_opt⟩, hS1_props⟩
 
 /-- Unconstrained `SingularNLP 2 1` with objective `φ(y, z) = |y| * exp z` and `c ≡ 0`. -/
-noncomputable def example27NLP : SingularNLP 2 1 where
+@[expose] noncomputable def example27NLP : SingularNLP 2 1 where
   obj x := |x 0| * Real.exp (x 1)
   con _ := 0
 
@@ -673,7 +674,7 @@ theorem example2_7_props :
 
 /-- Constrained `SingularNLP 2 2` with objective `φ(y, z) = |y| + z ^ 2` and
 `c(y, z) = (1 - y - z, 1 - y + z)`. -/
-noncomputable def example28NLP : SingularNLP 2 2 where
+@[expose] noncomputable def example28NLP : SingularNLP 2 2 where
   obj x := |x 0| + x 1 ^ 2
   con x := WithLp.toLp 2 ![1 - x 0 - x 1, 1 - x 0 + x 1]
 

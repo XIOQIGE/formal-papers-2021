@@ -49,31 +49,31 @@ $\mathcal{P}(\mathbb{C}, \ker T^*)$ by finitely supported sequences
 
 ## Main declarations
 
-* `Papers.«arxiv-2109.10846».cyclicSpan`, `Papers.«arxiv-2109.10846».IsCyclicSubspace`,
-  `Papers.«arxiv-2109.10846».IsFinitelyCyclic`,
-  `Papers.«arxiv-2109.10846».HasWanderingSubspaceProperty`,
-  `Papers.«arxiv-2109.10846».cyclicSpan_sub_smul_eq`
-* `Papers.«arxiv-2109.10846».evalKerPoly`, `Papers.«arxiv-2109.10846».evalOpKerPoly`,
-  `Papers.«arxiv-2109.10846».evalKerPolyLM`, `Papers.«arxiv-2109.10846».evalOpKerPolyLM`,
-  `Papers.«arxiv-2109.10846».denseRange_evalOpKerPoly_iff`
-* `Papers.«arxiv-2109.10846».IsBoundedPointEvaluation`, `Papers.«arxiv-2109.10846».bpe`,
-  `Papers.«arxiv-2109.10846».bpeEval`,
-  `Papers.«arxiv-2109.10846».HasWanderingSubspaceProperty.surjective_bpeEval`,
-  `Papers.«arxiv-2109.10846».HasWanderingSubspaceProperty.bpeEval_unique`
-* `Papers.«arxiv-2109.10846».zero_mem_bpe`,
-  `Papers.«arxiv-2109.10846».HasWanderingSubspaceProperty.bpe_subset_conj_eigenvalues_adjoint`,
-  `Papers.«arxiv-2109.10846».HasWanderingSubspaceProperty.range_adjoint_bpeEval`,
-  `Papers.«arxiv-2109.10846».HasWanderingSubspaceProperty.adjointBpeEvalEquiv`,
-  `Papers.«arxiv-2109.10846».HasWanderingSubspaceProperty.ker_bpeEval_eq_topologicalClosure_range`,
-  `Papers.«arxiv-2109.10846».HasWanderingSubspaceProperty.isUnit_bpeEval_comp_adjoint`,
-  `Papers.«arxiv-2109.10846».HasWanderingSubspaceProperty.bpeEval_zero_eq_orthogonalProjectionOnto`,
-  `Papers.«arxiv-2109.10846».HasWanderingSubspaceProperty.bpeEval_zero_comp_adjoint`,
-  `Papers.«arxiv-2109.10846».HasWanderingSubspaceProperty.bpeEval_pow_apply`
+* `Papers.arxiv_2109_10846.cyclicSpan`, `Papers.arxiv_2109_10846.IsCyclicSubspace`,
+  `Papers.arxiv_2109_10846.IsFinitelyCyclic`,
+  `Papers.arxiv_2109_10846.HasWanderingSubspaceProperty`,
+  `Papers.arxiv_2109_10846.cyclicSpan_sub_smul_eq`
+* `Papers.arxiv_2109_10846.evalKerPoly`, `Papers.arxiv_2109_10846.evalOpKerPoly`,
+  `Papers.arxiv_2109_10846.evalKerPolyLM`, `Papers.arxiv_2109_10846.evalOpKerPolyLM`,
+  `Papers.arxiv_2109_10846.denseRange_evalOpKerPoly_iff`
+* `Papers.arxiv_2109_10846.IsBoundedPointEvaluation`, `Papers.arxiv_2109_10846.bpe`,
+  `Papers.arxiv_2109_10846.bpeEval`,
+  `Papers.arxiv_2109_10846.HasWanderingSubspaceProperty.surjective_bpeEval`,
+  `Papers.arxiv_2109_10846.HasWanderingSubspaceProperty.bpeEval_unique`
+* `Papers.arxiv_2109_10846.zero_mem_bpe`,
+  `Papers.arxiv_2109_10846.HasWanderingSubspaceProperty.bpe_subset_conj_eigenvalues_adjoint`,
+  `Papers.arxiv_2109_10846.HasWanderingSubspaceProperty.range_adjoint_bpeEval`,
+  `Papers.arxiv_2109_10846.HasWanderingSubspaceProperty.adjointBpeEvalEquiv`,
+  `Papers.arxiv_2109_10846.HasWanderingSubspaceProperty.ker_bpeEval_eq_topologicalClosure_range`,
+  `Papers.arxiv_2109_10846.HasWanderingSubspaceProperty.isUnit_bpeEval_comp_adjoint`,
+  `Papers.arxiv_2109_10846.HasWanderingSubspaceProperty.bpeEval_zero_eq_orthogonalProjectionOnto`,
+  `Papers.arxiv_2109_10846.HasWanderingSubspaceProperty.bpeEval_zero_comp_adjoint`,
+  `Papers.arxiv_2109_10846.HasWanderingSubspaceProperty.bpeEval_pow_apply`
 
 ## Source correspondence
 
 * Section 2 cyclic subspaces, wandering subspace property, and $\mathcal{P}(\mathbb{C}, \ker T^*)$
-  (`arXiv:2109.10846v1`, `main.tex`, lines 417–426, eq. (2.1) `\label{h-pw}`):
+  (`arXiv:2109.10846v1`, `main.tex`, lines 417–426, eq. (2.1)):
   `cyclicSpan`, `IsCyclicSubspace`, `IsFinitelyCyclic`, `HasWanderingSubspaceProperty`,
   `evalKerPoly`, `evalOpKerPoly`, `denseRange_evalOpKerPoly_iff`,
   `inner_right_evalOpKerPoly`, `inner_left_evalOpKerPoly`.
@@ -83,7 +83,7 @@ $\mathcal{P}(\mathbb{C}, \ker T^*)$ by finitely supported sequences
   `HasWanderingSubspaceProperty.bpeEval_coe_ker`,
   `HasWanderingSubspaceProperty.surjective_bpeEval`,
   `HasWanderingSubspaceProperty.bpeEval_unique`.
-* Proposition 2.2 (`\label{bpe-prop}`, `arXiv:2109.10846v1`, `main.tex`, lines 443–490):
+* Proposition 2.2 (`arXiv:2109.10846v1`, `main.tex`, lines 443–490):
   - `(i)`: `zero_mem_bpe`,
     `HasWanderingSubspaceProperty.bpe_subset_conj_eigenvalues_adjoint`.
   - `(ii)`: `HasWanderingSubspaceProperty.adjoint_bpeEval_mem_ker`,

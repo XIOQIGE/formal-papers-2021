@@ -47,7 +47,7 @@ programming branching and cutting-plane engines of `BranchCut.lean` and `Cutting
   `hasPseudoDimLe_gmiBranchEngine`, `pseudoDim_gmiBranchEngine_le`, and
   `isUniformSampleComplexity_gmiBranchEngine`.
 - **Section 4.2 — Tableau CG cut waves (`Pdim = O(n^2 + n w log(m + n w))`) and continuum CG cut
-  waves (`Pdim = O(n^2 w^3 m log(α + β + n))`, lines 221–226)**:
+  waves (`arxiv.tex` lines 221–226)**:
   `hasPseudoDimLe_tableauCGCutEngine_depth`, `pseudoDim_tableauCGCutEngine_depth_le`,
   `hasPseudoDimLe_tableauCGCutEngine`, `pseudoDim_tableauCGCutEngine_le`,
   `isUniformSampleComplexity_tableauCGCutEngine`, `boundedArbCGCutEngine`,
@@ -59,8 +59,9 @@ programming branching and cutting-plane engines of `BranchCut.lean` and `Cutting
   `rootBranchedArbCGCutEngine_spec`, `hasPseudoDimLe_rootBranchedArbCGCutEngine`,
   `pseudoDim_rootBranchedArbCGCutEngine_le`, and
   `isUniformSampleComplexity_rootBranchedArbCGCutEngine`.
-  (Section 4.3 simultaneous node, branching, and cutting-plane bounds — Theorem 4.2 — and the
-  joint branch-and-cut witness continue in `SimultaneousBounds.lean`.)
+  (Uncapped inherited continuum CG bounds continue in `InheritedCGCutBounds.lean`; Section 4.3
+  simultaneous node, branching, and cutting-plane bounds — Theorem 4.2 — and the joint
+  branch-and-cut witness continue in `SimultaneousBounds.lean`.)
 
 ## Source correspondence
 
@@ -75,11 +76,26 @@ programming branching and cutting-plane engines of `BranchCut.lean` and `Cutting
   `hasPseudoDimLe_boundedArbCGCutEngine`, `pseudoDim_boundedArbCGCutEngine_le`,
   `rootBranchedArbCGCutEngine`, `hasPseudoDimLe_rootBranchedArbCGCutEngine`,
   `pseudoDim_rootBranchedArbCGCutEngine_le`,
-  `isUniformSampleComplexity_rootBranchedArbCGCutEngine`.
+  `isUniformSampleComplexity_rootBranchedArbCGCutEngine` (and `InheritedCGCutBounds.lean` for
+  `inheritedArbCGCutEngine`).
 
 ## Formalization Notes
 
-None.
+- **Section 4.2 continuum CG cut waves (`arxiv.tex`, lines 225–226)**: When `w`-round continuum
+  Chvátal–Gomory cut waves are inherited across depth-`Δ` branch-and-cut trees, the constraint
+  norms `‖A‖_{1,1}` and `‖b‖_1` can double `w` times per depth
+  (`exists_inherited_cgWave_norm_growth` gives `≥ 2 ^ (w * Δ) * (α - 1) + 1` on `q₀ : α x₀ ≤ 0`),
+  so root-only `α, β` bounds do not remain invariant down the tree. We therefore provide all four
+  complementary formalizations:
+  1. `boundedArbCGCutEngine`: inherited cuts under an explicit per-node `(K, α, β)` cap,
+     giving $O(n^2 w^3 m \log(\alpha + \beta + n))$;
+  2. `hasPseudoDimLe_arbCGCutEngine_rootDomain_depth_one`: uncapped inherited cuts at depth `Δ = 1`;
+  3. `rootBranchedArbCGCutEngine`: uncapped root-bounded IPs with *local-only* cuts (applying
+     `wave` to `fathomFn` and `branchVar`, then forming children from `u.curr.addConstraint` so
+     children do not inherit `wave`), recovering $O(n^2 w^3 m \log(\alpha + \beta + n))$;
+  4. `inheritedArbCGCutEngine` (in `InheritedCGCutBounds.lean`): uncapped root-bounded IPs with
+     *inherited* cuts (`u.curr.addConstraints wave` passed to children), giving the sharp
+     $O(n^3 w^4 m + n^2 w^3 m \log(\alpha + \beta + n))$ bound.
 -/
 
 public section
@@ -706,7 +722,7 @@ lemma boundedArbCGCutEngine_def (n w K α β : ℕ)
           (finite_realizableCGWaves w u.curr).toFinset
         else ∅,
        fun _ u wave ↦ branchFn (u.curr.addConstraints wave), fathomFn⟩ := by
-  rw [boundedArbCGCutEngine]
+  show boundedArbCGCutEngine n w K α β branchFn fathomFn = _; rw [boundedArbCGCutEngine]
 
 /-- On every node satisfying `constraints.length ≤ K`, `matrixL1Norm ≤ α`, and `rhsL1Norm ≤ β`,
 `boundedArbCGCutEngine` has the exact same action set as uncapped `arbCGCutEngine`. -/
@@ -718,8 +734,12 @@ theorem boundedArbCGCutEngine_actions_eq {n w K α β : ℕ}
     (hB : u.curr.rhsL1Norm ≤ β) :
     (boundedArbCGCutEngine n w K α β branchFn fathomFn).actions T u =
       (arbCGCutEngine w branchFn fathomFn).actions T u := by
-  rw [boundedArbCGCutEngine_def, arbCGCutEngine_def]
-  simp [hK, hA, hB]
+  calc (boundedArbCGCutEngine n w K α β branchFn fathomFn).actions T u
+      = if u.curr.constraints.length ≤ K ∧ u.curr.matrixL1Norm ≤ α ∧ u.curr.rhsL1Norm ≤ β then
+          (finite_realizableCGWaves w u.curr).toFinset
+        else ∅ := by rw [boundedArbCGCutEngine_def]
+    _ = (arbCGCutEngine w branchFn fathomFn).actions T u := by
+      simp [arbCGCutEngine_def, hK, hA, hB]
 
 /-- `boundedArbCGCutEngine` is path-wise, satisfies the uniform Buck-arrangement domain bound
 `(4 * 2 ^ w * α + 4 * 2 ^ w * β + 4 * n + 5) ^ (w * (K + w))`, and produces `≤ 2` children. -/
@@ -742,7 +762,7 @@ theorem boundedArbCGCutEngine_spec (n w K α β : ℕ)
   · dsimp only [E]; rw [boundedArbCGCutEngine_def]
     exact hbranch (u.curr.addConstraints wave)
 
-private theorem hasPseudoDimLe_of_cgActionBound {n m w α β c Δ : ℕ}
+theorem hasPseudoDimLe_of_cgActionBound {n m w α β c Δ : ℕ}
     (hm : 1 ≤ m) (hw : 1 ≤ w) (habn : 2 ≤ α + β + n) (hΔ : Δ ≤ c * n)
     (E : TreeSearchEngine (BCNode n) (CGCutWave n)) (heng : IsPathWiseEngine E)
     (hb : ∀ T u, (E.actions T u).card ≤
@@ -918,7 +938,7 @@ theorem isUniformSampleComplexity_boundedArbCGCutEngine {n m w α β c Δ : ℕ}
       cost n₁ n₂ hn₁ hn₂ a₁ a₂ ha₁ ha₂)
     hsep hmeas hH hbdd hε hδ0 hδ1
 
-private lemma runTreeSearch_eq_of_actions_eq_on_iterates {Q A : Type*} [LinearOrder Q]
+lemma runTreeSearch_eq_of_actions_eq_on_iterates {Q A : Type*} [LinearOrder Q]
     [LinearOrder A] (E₁ E₂ : TreeSearchEngine Q A)
     (hch : E₁.children = E₂.children) (hfath : E₁.fathom = E₂.fathom)
     (n₁ n₂ : PartialTree Q → TreePath Q → ℝ)
@@ -1041,10 +1061,12 @@ theorem pseudoDim_arbCGCutEngine_rootDomain_depth_one_le {n m w α β : ℕ}
     (hasPseudoDimLe_arbCGCutEngine_rootDomain_depth_one hn hm hw habn branchFn hbranch fathomFn
       cost n₁ n₂ hn₁ hn₂ a₁ a₂ ha₁ ha₂)
 
-/-- Binary-branching continuum CG cut-wave B&C engine with **zero node-norm cap**: at each node `u`
-it selects any `w`-round continuum CG cut wave `wave ∈ realizableCGWaves w u.curr`, checks
-fathoming, and branches on the binary variable `branchVar (u.curr.addConstraints wave)` (`x_j ≤ 0`
-vs `x_j ≥ 1`). -/
+/-- Binary-branching continuum CG cut-wave B&C engine with **zero node-norm cap** and
+**local-only cuts**: at each node `u`, it selects any `w`-round continuum CG cut wave
+`wave ∈ realizableCGWaves w u.curr`, evaluates `fathomFn` and `branchVar (u.curr.addConstraints
+wave)`, and forms children `u.curr.addConstraint (x_j ≤ 0)` and `u.curr.addConstraint (x_j ≥ 1)`
+without inheriting `wave` into child subproblems (avoiding the $2^{w\Delta}$ norm growth of
+`exists_inherited_cgWave_norm_growth`; see `inheritedArbCGCutEngine` for inherited cuts). -/
 noncomputable def rootBranchedArbCGCutEngine {n : ℕ} (w : ℕ)
     (branchVar : BCNode n → Option (Fin n))
     (fathomFn : PartialTree (BCNode n) → TreePath (BCNode n) → Option (CGCutWave n) → Bool) :
@@ -1069,7 +1091,8 @@ lemma rootBranchedArbCGCutEngine_def {n : ℕ} (w : ℕ)
              [u.curr.addConstraint ⟨Pi.single j 1, 0⟩,
               u.curr.addConstraint ⟨Pi.single j (-1), -1⟩],
        fathomFn⟩ := by
-  unfold rootBranchedArbCGCutEngine; rfl
+  show rootBranchedArbCGCutEngine w branchVar fathomFn = _
+  rw [rootBranchedArbCGCutEngine]; rfl
 
 /-- `rootBranchedArbCGCutEngine` is path-wise and produces at most `2` children per node. -/
 theorem rootBranchedArbCGCutEngine_spec {n : ℕ} (w : ℕ)
@@ -1113,9 +1136,9 @@ private lemma rootBranched_child_bounds {n w : ℕ}
       · rw [BCNode.matrixL1Norm_addConstraint, sum_natAbs_pi_single_int]; rfl
       · rw [BCNode.rhsL1Norm_addConstraint]; dsimp only; omega
 
-/-- **Uncapped root-domain continuum CG cut-wave bound (`HasPseudoDimLe` form, `arxiv.tex`
-lines 225–226)**: on `BoundedBCNode n m α β`, for `1 ≤ m`, `1 ≤ w`, `2 ≤ α + β + n`, and
-`Δ ≤ c * n`, `rootBranchedArbCGCutEngine` (with **zero** node-norm cap) satisfies
+/-- **Uncapped root-domain local-only continuum CG cut-wave bound (`HasPseudoDimLe` form,
+`arxiv.tex` lines 225–226)**: on `BoundedBCNode n m α β`, for `1 ≤ m`, `1 ≤ w`, `2 ≤ α + β + n`,
+and `Δ ≤ c * n`, `rootBranchedArbCGCutEngine` (zero node-norm cap, local-only cuts) satisfies
 `HasPseudoDimLe ... ⌊3024 * c^2 * (4 * c + 1) * (n^2 * w^3 * m * log(α + β + n))⌋₊ =
 O(n^2 w^3 m log(α + β + n))` solely from the root IP bounds `(m, α, β)`. -/
 theorem hasPseudoDimLe_rootBranchedArbCGCutEngine {n m w α β c Δ : ℕ}
@@ -1252,8 +1275,8 @@ theorem hasPseudoDimLe_rootBranchedArbCGCutEngine {n m w α β c Δ : ℕ}
       _ = (3024 * (c : ℝ) ^ 2 * (4 * (c : ℝ) + 1)) *
             ((n : ℝ) ^ 2 * (w : ℝ) ^ 3 * (m : ℝ) * Real.log (S : ℝ)) := by ring
 
-/-- **Uncapped root-domain continuum CG cut-wave bound (`pseudoDim` form, `arxiv.tex`
-lines 225–226)**: on `BoundedBCNode n m α β`,
+/-- **Uncapped root-domain local-only continuum CG cut-wave bound (`pseudoDim` form,
+`arxiv.tex` lines 225–226)**: on `BoundedBCNode n m α β`,
 $\mathrm{Pdim}(\{\mathrm{cost}_{\mu, \lambda}\}) \le
 \lfloor 3024 c^2 (4 c + 1) n^2 w^3 m \log(\alpha + \beta + n) \rfloor =
 O(n^2 w^3 m \log(\alpha + \beta + n))$. -/
@@ -1276,7 +1299,7 @@ theorem pseudoDim_rootBranchedArbCGCutEngine_le {n m w α β c Δ : ℕ}
     (hasPseudoDimLe_rootBranchedArbCGCutEngine hm hw habn hΔ branchVar fathomFn
       cost n₁ n₂ hn₁ hn₂ a₁ a₂ ha₁ ha₂)
 
-/-- Uniform sample complexity guarantee on `BoundedBCNode n m α β` for uncapped
+/-- Uniform sample complexity guarantee on `BoundedBCNode n m α β` for uncapped local-only
 `rootBranchedArbCGCutEngine` (`arxiv.tex` line 226). -/
 theorem isUniformSampleComplexity_rootBranchedArbCGCutEngine {n m w α β c Δ : ℕ}
     [MeasurableSpace (BoundedBCNode n m α β)]

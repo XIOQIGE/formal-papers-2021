@@ -59,7 +59,7 @@ Anchored to `manuscript.tex` (`arXiv:2112.00413v1`):
   DFBBO equivalence `toReducedNLP`, `isFeasible_iff_eq_reducedXVec_and_isReducedFeasible`,
   `isOptimal_iff_eq_reducedXVec_and_isReducedOptimal`, `toReducedNLP_isFD_iff_isFD`,
   `toReducedNLP_isFWD_iff_isFWD`.
-- Remark (, lines 909–935):
+- Remark 3.1 (lines 909–935):
   `smoothFloorTau`, `smoothFloor_contDiff`, `smoothFloor_mem_range_Icc`,
   `smoothFloor_deriv_exponential_decay`, `smoothFloor_not_constOn_unit_interval`,
   `smoothFloor_not_int_at_integers`, `smoothFloor_tau75_not_int`,
@@ -84,11 +84,11 @@ Statement note in `manuscript.tex` (`arXiv:2112.00413v1`):
   exponential threshold `(b - a - 1) * exp (-τ) ≤ exp (-1)` (`smoothFloor_tau75_not_int`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2112_00413
 
-open Filter Set
+open Filter Set PaperLib
 open scoped BigOperators ENNReal Topology
 
 /-! ### 1. Uncontrolled Trajectory and Reduced DFBBO Formulation -/
@@ -102,7 +102,8 @@ variable {n m N : ℕ} {Ω : Finset ℕ} {d : ℕ → ℕ} {dN : ℕ}
 
 /-- Discrete state trajectory rolled out from `P.x₀` under a finite-horizon control sequence
 `uVec : Fin N → ℝᵐ` (padded by `0` for `k ≥ N`). -/
-def reducedTraj (uVec : Fin N → EuclideanSpace ℝ (Fin m)) : ℕ → EuclideanSpace ℝ (Fin n) :=
+@[expose] def reducedTraj (uVec : Fin N → EuclideanSpace ℝ (Fin m)) :
+    ℕ → EuclideanSpace ℝ (Fin n) :=
   Dynamics.stateRollout P.dynamics P.x₀ (fun k ↦ if h : k < N then uVec ⟨k, h⟩ else 0)
 
 theorem reducedTraj_def (uVec : Fin N → EuclideanSpace ℝ (Fin m)) :
@@ -133,7 +134,7 @@ theorem reducedTraj_zero_eq_uncontrolledTraj (k : ℕ) :
 
 /-- Finite state vector `xVec : Fin N → ℝⁿ` extracted from `P.reducedTraj uVec` at steps
 `1, ..., N`. -/
-def reducedXVec (uVec : Fin N → EuclideanSpace ℝ (Fin m)) :
+@[expose] def reducedXVec (uVec : Fin N → EuclideanSpace ℝ (Fin m)) :
     Fin N → EuclideanSpace ℝ (Fin n) :=
   fun k ↦ P.reducedTraj uVec (k.1 + 1)
 
@@ -185,7 +186,7 @@ theorem state_recurrence_iff_eq_reducedXVec (xVec : Fin N → EuclideanSpace ℝ
       P.reducedTraj_succ_of_lt uVec k.isLt]
 
 /-- Control-only reduced objective `uVec ↦ P.obj (P.reducedXVec uVec) uVec`. -/
-def reducedObj (uVec : Fin N → EuclideanSpace ℝ (Fin m)) : ℝ :=
+@[expose] def reducedObj (uVec : Fin N → EuclideanSpace ℝ (Fin m)) : ℝ :=
   P.obj (P.reducedXVec uVec) uVec
 
 theorem reducedObj_def : P.reducedObj = fun uVec ↦ P.obj (P.reducedXVec uVec) uVec := rfl
@@ -209,7 +210,7 @@ theorem reducedObj_eq_of_subset (hΩ : ∀ k ∈ Ω, k ≤ N)
 
 /-- Feasibility predicate for the control-only reduced problem: path constraints along
 `P.reducedTraj uVec` and terminal constraints at `P.reducedTraj uVec N`. -/
-def IsReducedFeasible (uVec : Fin N → EuclideanSpace ℝ (Fin m)) : Prop :=
+@[expose] def IsReducedFeasible (uVec : Fin N → EuclideanSpace ℝ (Fin m)) : Prop :=
   (∀ k : Fin N, ∀ q : Fin (d k.1),
     P.pathCon k.1 (P.reducedTraj uVec k.1) (uVec k) q ≤ 0) ∧
   (∀ q : Fin dN, P.termCon (P.reducedTraj uVec N) q ≤ 0)
@@ -220,14 +221,14 @@ theorem isReducedFeasible_def (uVec : Fin N → EuclideanSpace ℝ (Fin m)) :
         P.pathCon k.1 (P.reducedTraj uVec k.1) (uVec k) q ≤ 0) ∧
       (∀ q : Fin dN, P.termCon (P.reducedTraj uVec N) q ≤ 0)) := rfl
 
-@[simp, grind =] theorem isReducedFeasible_iff (uVec : Fin N → EuclideanSpace ℝ (Fin m)) :
+@[grind =] theorem isReducedFeasible_iff (uVec : Fin N → EuclideanSpace ℝ (Fin m)) :
     P.IsReducedFeasible uVec ↔
       (∀ k : Fin N, ∀ q : Fin (d k.1),
         P.pathCon k.1 (P.reducedTraj uVec k.1) (uVec k) q ≤ 0) ∧
       (∀ q : Fin dN, P.termCon (P.reducedTraj uVec N) q ≤ 0) := Iff.rfl
 
 /-- Global optimality predicate for the control-only reduced problem. -/
-def IsReducedOptimal (uVec : Fin N → EuclideanSpace ℝ (Fin m)) : Prop :=
+@[expose] def IsReducedOptimal (uVec : Fin N → EuclideanSpace ℝ (Fin m)) : Prop :=
   P.IsReducedFeasible uVec ∧
     ∀ uVec' : Fin N → EuclideanSpace ℝ (Fin m),
       P.IsReducedFeasible uVec' → P.reducedObj uVec ≤ P.reducedObj uVec'
@@ -237,14 +238,14 @@ theorem isReducedOptimal_def (uVec : Fin N → EuclideanSpace ℝ (Fin m)) :
       ∀ uVec' : Fin N → EuclideanSpace ℝ (Fin m),
         P.IsReducedFeasible uVec' → P.reducedObj uVec ≤ P.reducedObj uVec') := rfl
 
-@[simp, grind =] theorem isReducedOptimal_iff (uVec : Fin N → EuclideanSpace ℝ (Fin m)) :
+@[grind =] theorem isReducedOptimal_iff (uVec : Fin N → EuclideanSpace ℝ (Fin m)) :
     P.IsReducedOptimal uVec ↔ P.IsReducedFeasible uVec ∧
       ∀ uVec' : Fin N → EuclideanSpace ℝ (Fin m),
         P.IsReducedFeasible uVec' → P.reducedObj uVec ≤ P.reducedObj uVec' := Iff.rfl
 
 /-- Reduced finite-dimensional nonlinear program `SingularNLP (N * m) ((∑ k : Fin N, d k.1) + dN)`
 representing the DFBBO control-only reformulation of `P`. -/
-noncomputable def toReducedNLP : SingularNLP (N * m) ((∑ k : Fin N, d k.1) + dN) where
+@[expose] noncomputable def toReducedNLP : SingularNLP (N * m) ((∑ k : Fin N, d k.1) + dN) where
   obj u := P.reducedObj ((finFunEuclideanCLE N m).symm u)
   con u :=
     let uVec := (finFunEuclideanCLE N m).symm u
@@ -577,7 +578,7 @@ section SmoothFloorApprox
 
 /-- Default strengthening parameter `τ = 75` used for the smooth floor approximation in the
 numerical experiments. -/
-def smoothFloorTau : ℝ := 75
+@[expose] def smoothFloorTau : ℝ := 75
 
 theorem smoothFloorTau_def : smoothFloorTau = 75 := rfl
 
@@ -688,7 +689,7 @@ theorem remark3_1_small_tau_int_counterexample :
 
 /-- Smoothed discrete optimal control problem obtained from `P` by replacing `P.mayer` with
 `mayerSmooth` while preserving `x₀`, `lagrange`, `dynamics`, `pathCon`, and `termCon`. -/
-def smoothedDiscreteControl {n m N : ℕ} {Ω : Finset ℕ} {d : ℕ → ℕ} {dN : ℕ}
+@[expose] def smoothedDiscreteControl {n m N : ℕ} {Ω : Finset ℕ} {d : ℕ → ℕ} {dN : ℕ}
     (P : DiscreteControlProblem n m N Ω d dN)
     (mayerSmooth : (↥(Ω : Set ℕ) → EuclideanSpace ℝ (Fin n)) → ℝ) :
     DiscreteControlProblem n m N Ω d dN where
@@ -737,15 +738,15 @@ theorem smoothedDiscreteControl_stateAt {n m N : ℕ} {Ω : Finset ℕ} {d : ℕ
     (smoothedDiscreteControl P mayerSmooth).stateAt xVec = P.stateAt xVec := by
   funext k
   cases k with
-  | zero => rw [DiscreteControlProblem.stateAt_zero, DiscreteControlProblem.stateAt_zero,
+  | zero => rw [DiscreteControlProblem.stateAt_zero, DiscreteControlProblem.stateAt_zero P,
       smoothedDiscreteControl_x₀]
   | succ j =>
     by_cases hj : j < N
     · rw [DiscreteControlProblem.stateAt_succ_of_lt _ _ hj,
-        DiscreteControlProblem.stateAt_succ_of_lt _ _ hj]
+        DiscreteControlProblem.stateAt_succ_of_lt P xVec hj]
     · have hle : N ≤ j := Nat.le_of_not_lt hj
       rw [DiscreteControlProblem.stateAt_succ_of_ge _ _ hle,
-        DiscreteControlProblem.stateAt_succ_of_ge _ _ hle]
+        DiscreteControlProblem.stateAt_succ_of_ge P xVec hle]
 
 /-- `uncontrolledTraj` is unchanged by `smoothedDiscreteControl`. -/
 theorem smoothedDiscreteControl_uncontrolledTraj {n m N : ℕ} {Ω : Finset ℕ} {d : ℕ → ℕ} {dN : ℕ}
@@ -792,7 +793,7 @@ end SmoothFloorApprox
 section RK4Discretization
 
 /-- Grid index `⌊t / (P.horizon / N)⌋₊` associated to evaluation time `t`. -/
-noncomputable def rk4GridIndex {n m dc dT : ℕ} {ΩCont : Finset ℝ}
+@[expose] noncomputable def rk4GridIndex {n m dc dT : ℕ} {ΩCont : Finset ℝ}
     (P : BolzaControlProblem n m ΩCont dc dT) (N : ℕ) (t : ℝ) : ℕ :=
   Nat.floor (t / (P.horizon / (N : ℝ)))
 
@@ -815,7 +816,7 @@ theorem rk4GridIndex_eq_of_eq {n m dc dT : ℕ} {ΩCont : Finset ℝ}
 /-- Discrete Mayer cost induced from `P.mayer` when `0 < P.horizon`, `0 < N`, and every
 continuous Mayer node `t ∈ ΩCont` lies on the uniform grid `k * (P.horizon / N)` for some
 `k ∈ ΩDisc`. -/
-noncomputable def rk4MayerFromCont {n m dc dT : ℕ} {ΩCont : Finset ℝ}
+@[expose] noncomputable def rk4MayerFromCont {n m dc dT : ℕ} {ΩCont : Finset ℝ}
     (P : BolzaControlProblem n m ΩCont dc dT) (N : ℕ) (ΩDisc : Finset ℕ)
     (hT : 0 < P.horizon) (hN : 0 < N)
     (hΩ : ∀ t ∈ ΩCont, ∃ k ∈ ΩDisc, (k : ℝ) * (P.horizon / (N : ℝ)) = t)
@@ -861,7 +862,7 @@ theorem rk4MayerFromCont_eq_of_grid {n m dc dT : ℕ} {ΩCont : Finset ℝ}
 
 /-- Full RK4 + left-rectangle discretization of a continuous `BolzaControlProblem` onto `N`
 uniform steps of size `P.horizon / N`. -/
-noncomputable def rk4Discretize {n m dc dT : ℕ} {ΩCont : Finset ℝ}
+@[expose] noncomputable def rk4Discretize {n m dc dT : ℕ} {ΩCont : Finset ℝ}
     (P : BolzaControlProblem n m ΩCont dc dT) (N : ℕ) (ΩDisc : Finset ℕ)
     (mayerDisc : (↥(ΩDisc : Set ℕ) → EuclideanSpace ℝ (Fin n)) → ℝ) :
     DiscreteControlProblem n m N ΩDisc (fun _ ↦ dc) dT where
@@ -961,7 +962,8 @@ theorem rk4Discretize_equilibrium_invariant {n m dc dT : ℕ} {ΩCont : Finset �
     (mayerDisc : (↥(ΩDisc : Set ℕ) → EuclideanSpace ℝ (Fin n)) → ℝ)
     (hEq : ∀ t, P.dynamics t P.x₀ 0 = 0) (k : ℕ) :
     (rk4Discretize P N ΩDisc mayerDisc).uncontrolledTraj k = P.x₀ := by
-  rw [rk4Discretize_uncontrolledTraj_eq, rk4Trajectory_eq_self_of_equilibrium hEq]
+  rw [rk4Discretize_uncontrolledTraj_eq P N ΩDisc mayerDisc k,
+    rk4Trajectory_eq_self_of_equilibrium hEq]
 
 /-- Simpson's `1/3` quadrature reduction: when `P.dynamics · · u` is state-independent
 (`P.dynamics t z u = g t`), one step of `(rk4Discretize ...).dynamics k x u` reduces to Simpson's

@@ -1,7 +1,7 @@
 # Simplified Quantum Algorithm for the Oracle Identification Problem
 
 Lean 4 formalization of Leila Taghavi, *Simplified Quantum Algorithm for the Oracle Identification
-Problem* (`arXiv:2109.03902`, Physical Review A **106**, 062414, 2022), verified under standard
+Problem* (`arXiv:2109.03902v1`, Physical Review A **106**, 062414, 2022), verified under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on top of `Mathlib`, `Cslib`, and
 `CslibFrontier`.
 
@@ -10,7 +10,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on top of `Mathlib`, `
 - **Title**: *Simplified Quantum Algorithm for the Oracle Identification Problem*
 - **Author(s)**: Leila Taghavi
 - **Copyright**: Copyright © 2021 Leila Taghavi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2109.03902 (`arXiv:2109.03902`)
+- **Source**: https://arxiv.org/abs/2109.03902 (`arXiv:2109.03902v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -52,8 +52,8 @@ decision trees equipped with guessing colorings (**G-colorings**) and **Non-Bina
 
 ## Module Structure and Main Results
 
-All declarations live in `namespace Papers.arxiv_2109_03902` and are re-exported by
-`Papers/arxiv_2109_03902.lean`:
+All declarations live in `namespace Papers.arxiv_2109_03902` across six modules under
+`Papers/arxiv_2109_03902/`:
 
 | Module | Source Reference | Key Lean Declarations |
 | :--- | :--- | :--- |
@@ -72,7 +72,7 @@ In Section 2 (`OIP-PRA.tex:207`), the witness size along path $P_x$ evaluates to
 
 $$wsize^+(x) = \sum_{g = 0}^{G_x - 1} \left(\frac{1}{\sqrt{T_{g, x} + 1} - \sqrt{T_{g, x}}} + \sqrt{T_{g, x}}\right) + \sqrt{T_{G_x, x}} = \sum_{g = 0}^{G_x - 1} \left(\sqrt{T_{g, x} + 1} + 2\sqrt{T_{g, x}}\right) + \sqrt{T_{G_x, x}}.$$
 
-In `OIP-PRA.tex:212-215` (`arXiv:2109.03902`), factoring $\sqrt{T_{g, x}}$ out of
+In `OIP-PRA.tex:212-215` (`arXiv:2109.03902v1`), factoring $\sqrt{T_{g, x}}$ out of
 $(\sqrt{T_{g, x} + 1} - \sqrt{T_{g, x}})^{-1}$ divides inside the radical by $T_{g, x}$, which
 assumes $T_{g, x} \ge 1$. When a `.red` edge occurs immediately at the root or immediately after
 another `.red` edge, the intermediate black-edge count is $T_{g, x} = 0$, where the red-edge
@@ -93,9 +93,23 @@ contribution to $wsize^+(x)$ is $(\sqrt{1} - \sqrt{0})^{-1} = 1$ rather than $0$
   `Papers.arxiv_2109_03902.nonvacuity_thm_binaryClassical2quantumW`), together with the unshifted
   specialization `Papers.arxiv_2109_03902.thm_binaryClassical2quantumW_literal_of_pos_runs` when
   $T_{g, x} \ge 1$ on all red-terminated segments.
+- **Zero-bit inputs ($n = 0$)**: `Cslib.Quantum.State n W` uses `Fin n` for the query register, so
+  `HasBoundedErrorQuantumQueryAlg` uses `Cslib.Quantum.run` for $0 < n$ and zero-bit quantum state
+  preparation and measurement on $\mathbb{C}^d$ for $n = 0$. Consequently, Theorem 2
+  (`thm_binaryClassical2quantumW`, `thm_binaryClassical2quantumW_shifted`,
+  `thm_binaryClassical2quantumW_literal_of_pos_runs`) holds for all $n \in \mathbb{N}$ without an
+  extra $0 < n$ hypothesis.
+
+### Theorem 1 Conventions (`OIP-PRA.tex:88-90`)
+
+- **Logarithm base and $0 < n$ guard**: `thm_OIP` and `thm_OIP_worstCase` express the bound using
+  the natural logarithm `Real.log` (which is $\Theta$-equivalent to $\log_2$ on $1 \le n < M \le 2^n$
+  and absorbed into `oipConstant = 256000`) and include `0 < n` explicitly so that $n < M \le 2^n$
+  forces $M \ge 2$, $\log M > 0$, and $n / \log M \ge 1$ (avoiding $\log 1 = 0$ division at
+  $(n, M) = (0, 1)$).
 - **Theorem 1 holds unmodified**: in the proof of Theorem 1 (`OIP-PRA.tex:247-260`), $p_i \ge 1$
   denotes the 1-based query position of the $i$-th mismatch within stage $i$, so there are
   $T_{i - 1, x} = p_i - 1$ preceding `.black` queries and $\sqrt{T_{i - 1, x} + 1} = \sqrt{p_i}$
   holds identically even when $p_i = 1$ ($T_{i - 1, x} = 0$). Consequently, Theorem 1
   (`Papers.arxiv_2109_03902.thm_OIP` and `Papers.arxiv_2109_03902.thm_OIP_worstCase`) holds
-  literally as stated (`0 < n`, $n < M \le 2^n$).
+  literally as stated ($0 < n$, $n < M \le 2^n$).

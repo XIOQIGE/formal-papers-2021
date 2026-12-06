@@ -865,7 +865,8 @@ theorem norm_weightedEquilibrium_le_of_korn {ws wr : EuclideanSpace ℝ (Fin d) 
     hsum_ge hcK hkorn epsStar f u₀ _ hs.1 hs.2
 
 /-- Quantitative `H¹(Ω)` norm bound showing explicit `O(c₀⁻¹)` scaling of the equilibrium
-displacement (`O(ρ_min^{-p})` in Section 6). -/
+displacement (`O(ρ_min^{-p})` in Section 6) with respect to the domain Korn constant `D.kornConst`.
+-/
 theorem norm_weightedEquilibrium_le {ws wr : EuclideanSpace ℝ (Fin d) → ℝ}
     (hws_meas : AEStronglyMeasurable ws (volume.restrict (D.dom : Set (EuclideanSpace ℝ (Fin d)))))
     {K : ℝ} (hK : 0 ≤ K)
@@ -878,17 +879,15 @@ theorem norm_weightedEquilibrium_le {ws wr : EuclideanSpace ℝ (Fin d) → ℝ}
     (hsum_ge : ∀ᵐ x ∂volume.restrict (D.dom : Set (EuclideanSpace ℝ (Fin d))), c₀ ≤ ws x + wr x)
     (epsStar : L2TensorField D.dom) (f : D.TractionSpace)
     (u₀ : TauCeti.PDE.SobolevH1Vec D.dom) :
-    ∃ cK > 0,
-      let α := c₀ * min C_s.lowerBound C_r.lowerBound * cK
-      let u := weightedEquilibrium D C_s C_r hws_meas hK hws_bdd hwr_meas hwr_bdd
-        hws_nn hwr_nn hc₀ hsum_ge epsStar f u₀
-      ‖u‖ ≤ ‖u₀‖ + α⁻¹ * (‖D.tractionFunctional f‖ +
-        K * C_r.upperBound * ‖(TauCeti.PDE.sobolevSymmStrainL (Ω := D.dom))‖ * ‖epsStar‖ +
-        K * (C_s.upperBound + C_r.upperBound) *
-          ‖(TauCeti.PDE.sobolevSymmStrainL (Ω := D.dom))‖ ^ 2 * ‖u₀‖) :=
-  have ⟨cK, hcK, hkorn⟩ := D.exists_korn_clamped
-  ⟨cK, hcK, norm_weightedEquilibrium_le_of_korn D C_s C_r hws_meas hK hws_bdd hwr_meas hwr_bdd
-    hws_nn hwr_nn hc₀ hsum_ge hcK hkorn epsStar f u₀⟩
+    let α := c₀ * min C_s.lowerBound C_r.lowerBound * D.kornConst
+    let u := weightedEquilibrium D C_s C_r hws_meas hK hws_bdd hwr_meas hwr_bdd
+      hws_nn hwr_nn hc₀ hsum_ge epsStar f u₀
+    ‖u‖ ≤ ‖u₀‖ + α⁻¹ * (‖D.tractionFunctional f‖ +
+      K * C_r.upperBound * ‖(TauCeti.PDE.sobolevSymmStrainL (Ω := D.dom))‖ * ‖epsStar‖ +
+      K * (C_s.upperBound + C_r.upperBound) *
+        ‖(TauCeti.PDE.sobolevSymmStrainL (Ω := D.dom))‖ ^ 2 * ‖u₀‖) :=
+  norm_weightedEquilibrium_le_of_korn D C_s C_r hws_meas hK hws_bdd hwr_meas hwr_bdd
+    hws_nn hwr_nn hc₀ hsum_ge D.kornConst_pos D.korn_clamped epsStar f u₀
 
 /-- Structural compliance `𝒞(ws, wr) = ∫_{∂_f Ω} f · u ds` (`eq:defCompliance`). -/
 def weightedCompliance {ws wr : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -1080,7 +1079,7 @@ theorem weightedCompliance_bounds_of_zero_of_korn {ws wr : EuclideanSpace ℝ (F
     hws_nn hwr_nn hc₀ hsum_ge hcK hkorn f _ hs.1 hs.2
 
 /-- When `u₀ = 0` and `ε* = 0`, `𝒞 = a(u, u) ≥ 0` and admits uniform positive lower/upper
-bounds whenever `f|_{U₀} ≠ 0`. -/
+bounds whenever `f|_{U₀} ≠ 0`, anchored to the domain Korn constant `D.kornConst`. -/
 theorem weightedCompliance_bounds_of_zero {ws wr : EuclideanSpace ℝ (Fin d) → ℝ}
     (hws_meas : AEStronglyMeasurable ws (volume.restrict (D.dom : Set (EuclideanSpace ℝ (Fin d)))))
     {K : ℝ} (hK : 0 ≤ K)
@@ -1098,16 +1097,14 @@ theorem weightedCompliance_bounds_of_zero {ws wr : EuclideanSpace ℝ (Fin d) �
       hws_nn hwr_nn hc₀ hsum_ge 0 f 0
     c = weightedElasticBilin D C_s C_r hws_meas hK hws_bdd hwr_meas hwr_bdd u u ∧
       0 ≤ c ∧
-      (∀ v : D.TestSpace, (∃ cK > 0,
-        let α := c₀ * min C_s.lowerBound C_r.lowerBound * cK
+      (∀ v : D.TestSpace,
+        let α := c₀ * min C_s.lowerBound C_r.lowerBound * D.kornConst
         let M := K * (C_s.upperBound + C_r.upperBound) *
           ‖(TauCeti.PDE.sobolevSymmStrainL (Ω := D.dom))‖ ^ 2
         ‖D.tractionFunctional f (v : TauCeti.PDE.SobolevH1Vec D.dom)‖ ^ 2 ≤ M * ‖v‖ ^ 2 * c ∧
-        c ≤ α⁻¹ * ‖D.tractionFunctional f‖ ^ 2)) :=
-  have ⟨cK, hcK, hkorn⟩ := D.exists_korn_clamped
-  have hb := weightedCompliance_bounds_of_zero_of_korn D C_s C_r hws_meas hK hws_bdd hwr_meas
-    hwr_bdd hws_nn hwr_nn hc₀ hsum_ge hcK hkorn f
-  ⟨hb.1, hb.2.1, fun v ↦ ⟨cK, hcK, hb.2.2 v⟩⟩
+        c ≤ α⁻¹ * ‖D.tractionFunctional f‖ ^ 2) :=
+  weightedCompliance_bounds_of_zero_of_korn D C_s C_r hws_meas hK hws_bdd hwr_meas
+    hwr_bdd hws_nn hwr_nn hc₀ hsum_ge D.kornConst_pos D.korn_clamped f
 
 end WeightedElasticity
 

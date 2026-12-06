@@ -63,11 +63,15 @@ CC0 1.0).
 
 ## Source correspondence
 
-* Section 4.2 (`\label{Sec. ADMM-PnP}`, lines 531–591).
+* Section 4.2, Eqs. (4.10)–(4.19) (lines 531–591).
 
 ## Formalization Notes
 
-None.
+First-step strict descent (`Papers.arxiv_2106_07795.isDescentDir_admmPnp_zero_init`,
+`Papers.arxiv_2106_07795.admmPnpX_one_zero_init_mem_structuredFamilyI5`) and the necessity of
+`ρ(δ) → 0` (`Papers.arxiv_2106_07795.tendsto_rho_zero_of_lsDiscrepancy_admmFirstStep_le`)
+explicitly assume the implicit non-degeneracy condition `A.adjoint b_δ ≠ 0` (respectively
+`A.adjoint b ≠ 0` in the limit), corresponding to lines 556–558 of `main.tex`.
 -/
 
 public section
@@ -87,6 +91,7 @@ variable {H₁ H₂ : Type*}
 
 /-- The continuous linear equivalence `A^* A + ρ • I : H₁ ≃L[ℝ] H₁` (`0 < ρ`) obtained via
 Lax–Milgram from the `ρ`-coercive bilinear form `A.tikhonovBilin ρ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tikhonovResolvent (A : H₁ →L[ℝ] H₂) {ρ : ℝ} (hρ : 0 < ρ) : H₁ ≃L[ℝ] H₁ :=
   (A.isCoercive_tikhonovBilin hρ).continuousLinearEquivOfBilin
 
@@ -273,6 +278,7 @@ variable {H₁ H₂ : Type*}
 
 /-- One step of the ADMM-PnP algorithm mapping state `(x, z, u)` to `(x', z', u + x' - z')`, where
 `x' = A.tikhonovMinimizer hρ b_δ (z - u)` and `z' = H (x' + u)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def admmPnpStep (A : H₁ →L[ℝ] H₂) (b_δ : H₂) {ρ : ℝ} (hρ : 0 < ρ) (H : H₁ → H₁)
     (s : H₁ × H₁ × H₁) : H₁ × H₁ × H₁ :=
   let x' := A.tikhonovMinimizer hρ b_δ (s.2.1 - s.2.2)
@@ -295,6 +301,7 @@ theorem admmPnpStep_def (A : H₁ →L[ℝ] H₂) (b_δ : H₂) {ρ : ℝ} (hρ 
 
 /-- Step-indexed ADMM-PnP iteration starting from `s₀ = (x₀, z₀, u₀)` with denoiser schedule
 `H : ℕ → H₁ → H₁`. -/
+@[nolint defsWithUnderscore]
 noncomputable def admmPnpIter (A : H₁ →L[ℝ] H₂) (b_δ : H₂) {ρ : ℝ} (hρ : 0 < ρ)
     (H : ℕ → H₁ → H₁) (s₀ : H₁ × H₁ × H₁) : ℕ → H₁ × H₁ × H₁
   | 0 => s₀
@@ -316,6 +323,7 @@ theorem admmPnpIter_def (A : H₁ →L[ℝ] H₂) (b_δ : H₂) {ρ : ℝ} (hρ 
       admmPnpStep A b_δ hρ (H k) (admmPnpIter A b_δ hρ H s₀ k) := by rfl
 
 /-- Primal data-consistency sequence `x_k^δ` extracted from `admmPnpIter`. -/
+@[nolint defsWithUnderscore]
 noncomputable def admmPnpX (A : H₁ →L[ℝ] H₂) (b_δ : H₂) {ρ : ℝ} (hρ : 0 < ρ)
     (H : ℕ → H₁ → H₁) (s₀ : H₁ × H₁ × H₁) (k : ℕ) : H₁ :=
   (admmPnpIter A b_δ hρ H s₀ k).1
@@ -325,6 +333,7 @@ theorem admmPnpX_def (A : H₁ →L[ℝ] H₂) (b_δ : H₂) {ρ : ℝ} (hρ : 0
     admmPnpX A b_δ hρ H s₀ k = (admmPnpIter A b_δ hρ H s₀ k).1 := by rfl
 
 /-- Denoised auxiliary sequence `z_k^δ` extracted from `admmPnpIter`. -/
+@[nolint defsWithUnderscore]
 noncomputable def admmPnpZ (A : H₁ →L[ℝ] H₂) (b_δ : H₂) {ρ : ℝ} (hρ : 0 < ρ)
     (H : ℕ → H₁ → H₁) (s₀ : H₁ × H₁ × H₁) (k : ℕ) : H₁ :=
   (admmPnpIter A b_δ hρ H s₀ k).2.1
@@ -334,6 +343,7 @@ theorem admmPnpZ_def (A : H₁ →L[ℝ] H₂) (b_δ : H₂) {ρ : ℝ} (hρ : 0
     admmPnpZ A b_δ hρ H s₀ k = (admmPnpIter A b_δ hρ H s₀ k).2.1 := by rfl
 
 /-- Scaled dual / noise-update sequence `u_k^δ` extracted from `admmPnpIter`. -/
+@[nolint defsWithUnderscore]
 noncomputable def admmPnpU (A : H₁ →L[ℝ] H₂) (b_δ : H₂) {ρ : ℝ} (hρ : 0 < ρ)
     (H : ℕ → H₁ → H₁) (s₀ : H₁ × H₁ × H₁) (k : ℕ) : H₁ :=
   (admmPnpIter A b_δ hρ H s₀ k).2.2
@@ -372,6 +382,7 @@ theorem admmPnpU_def (A : H₁ →L[ℝ] H₂) (b_δ : H₂) {ρ : ℝ} (hρ : 0
 
 /-- The zero-initialized first ADMM-PnP primal iterate `x_1^δ(ρ) = (A^* A + ρ I)⁻¹ (A^* b_δ)` as a
 total function of `ρ : ℝ` (returning `0` when `ρ ≤ 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def admmFirstStep (A : H₁ →L[ℝ] H₂) (b_δ : H₂) (ρ : ℝ) : H₁ :=
   if hρ : 0 < ρ then A.tikhonovMinimizer hρ b_δ 0 else 0
 
@@ -431,6 +442,7 @@ theorem monotoneOn_lsDiscrepancy_admmFirstStep (A : H₁ →L[ℝ] H₂) (b_δ :
 end AdmmPnpDefs
 
 /-- Scaled denoiser `H_{σ / ρ}` obtained from a noise-level-indexed denoiser family `H_fam`. -/
+@[nolint defsWithUnderscore]
 noncomputable def scaledDenoiser {X : Type*} (H_fam : ℝ → X → X) (σ ρ : ℝ) : X → X := H_fam (σ / ρ)
 
 theorem scaledDenoiser_def {X : Type*} (H_fam : ℝ → X → X) (σ ρ : ℝ) :

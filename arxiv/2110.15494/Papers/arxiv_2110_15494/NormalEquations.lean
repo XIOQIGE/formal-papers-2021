@@ -27,7 +27,7 @@ Inverse Problem* (`arXiv:2110.15494`):
   with respect to slowness `m`;
 - coercivity, explicit `ContinuousLinearEquiv` invertibility (`normalOpEquiv`, `IsUnit`,
   `Function.Bijective`, `IsCoercive`), existence and uniqueness of normal-equation solutions, and
-  the noise-free formula (`\label{thm:norminvexp}` Items 1–3);
+  the noise-free formula (Proposition 2 Items 1–3);
 - quadratic completion and Variable Projection equivalence between local minimizers of `J_α` and
   `\tilde{J}_α`, with counterexample at `α = 0`
   (`normInv_zero_alpha_false`);
@@ -59,35 +59,34 @@ Inverse Problem* (`arXiv:2110.15494`):
 ## Source correspondence
 
 `paper.ltx`:
-- `\label{eqn:norm}` (ll. 412–415): `normalOp`, `normalOp_normalSol_eq`.
-- `\label{eqn:norm1}`, `\label{eqn:norm2}` (ll. 444–455): `normalOp_eq_intervalCutoffL_add`,
+- eq. (19) (ll. 412–415): `normalOp`, `normalOp_normalSol_eq`.
+- eqs. (22), (23) (ll. 444–455): `normalOp_eq_intervalCutoffL_add`,
   `normalOp_multOp_eq`, `coeFn_normalOp_multOp`.
-- `\label{thm:norminvexp}` Item 1 (ll. 465–483): `coercive_normalOp`, `isCoercive_normalOp`,
+- Proposition 2 Item 1 (ll. 465–483): `coercive_normalOp`, `isCoercive_normalOp`,
   `normalOpEquiv`, `normalOp_isUnit`, `bijective_normalOp`.
-- `\label{thm:norminvexp}` Item 2, `\label{eqn:normsol}` (ll. 484–496): `normalSol`,
+- Proposition 2 Item 2, eq. (25) (ll. 484–496): `normalSol`,
   `coeFn_normalSol`, `normalOp_normalSol_eq`, `eq_normalSol_of_normalOp_eq`,
   `existsUnique_normalOp_eq`.
-- `\label{thm:norminvexp}` Item 3, `\label{eqn:solnonoise}` (ll. 497–502):
+- Proposition 2 Item 3, eq. (26) (ll. 497–502):
   `coeFn_normalSol_noiseFree`.
-- `\label{thm:norminv}`, `\label{eqn:redexp1}` (ll. 546–567): `extObj_eq_extObj_normalSol_add`,
+- Theorem 2, eq. (27) (ll. 546–567): `extObj_eq_extObj_normalSol_add`,
   `vpmObj_eq_extObj_normalSol`, `unique_minimizer_extObj`, `isLocalMin_extObj_iff_vpmObj`,
   `isLocalMinOn_extObj_iff_vpmObj`.
-- `\label{thm:epjgen}`,
-  `\label{eqn:expjgen}` (ll. 585–604): `relError_normalSol_eq`, `extPenalty_normalSol_eq`,
+- Proposition 3, eq. (30) (ll. 585–604): `relError_normalSol_eq`, `extPenalty_normalSol_eq`,
   `vpmObj_eq_integral`.
 
 ## Formalization Notes
 
 - `paper.ltx`, ll. 546–567: omits `α > 0`
-  (while appealing to `\label{thm:norminvexp}`, which assumes `α > 0`). When `α = 0` (even with
+  (while appealing to Proposition 2, which assumes `α > 0`). When `α = 0` (even with
   `d ≠ 0`), uniqueness of the normal-equation solution and `w = w_α[m; d]` fail
   (`normInv_zero_alpha_false`). Formalized with explicit `0 < alpha` (and standing `d ≠ 0` guard).
 - `paper.ltx`, l. 516: prints `min{(4πr)², ...}` inside the
-  coercivity bound of `\label{thm:norminvexp}`, a typo for `(4πr)⁻²` (`coercive_normalOp`).
+  coercivity bound of Proposition 2, a typo for `(4πr)⁻²` (`coercive_normalOp`).
 - `paper.ltx`, ll. 595, 625: prints
   `p[m, w_α[m, d]; d]` for `g[w_α[m; d]; d]` (`extPenalty`).
-- Generality: `0 < λ_max` and `a ≥ 0` everywhere are redundant in `\label{thm:norminvexp}` and
-  `\label{thm:norminv}` once `C > 0` and `C ≤ a(t)` for `|t| ≥ λ_max`; `\label{thm:epjgen}` only
+- Generality: `0 < λ_max` and `a ≥ 0` everywhere are redundant in Proposition 2 and
+  Theorem 2 once `C > 0` and `C ≤ a(t)` for `|t| ≥ λ_max`; Proposition 3 only
   needs `0 < r` and `d ≠ 0`.
 -/
 
@@ -443,7 +442,7 @@ theorem coercive_normalOp {tMin tMax r mMin mMax lamMax C alpha m : ℝ}
   filter_upwards [ae_le_normalOpSymbol hrec hr.le hm hC ha_bdd] with t ht
   exact mul_le_mul_of_nonneg_right ht (sq_nonneg _)
 
-/-- `IsCoercive` bilinear form for `N_α[m]` with `A = multOp a` (`\label{thm:norminvexp}`
+/-- `IsCoercive` bilinear form for `N_α[m]` with `A = multOp a` (Proposition 2
 Item 1). -/
 theorem isCoercive_normalOp {tMin tMax r mMin mMax lamMax C alpha m : ℝ}
     {a : Lp ℝ ⊤ (volume : Measure ℝ)}
@@ -544,7 +543,7 @@ private lemma normalOp_comp_normalOpInvCLM {tMin tMax r mMin mMax lamMax C alpha
   dsimp only [normalOpSymbol] at hne
   rw [hn, hm1, hi]; dsimp only [normalOpSymbol]; rw [← mul_assoc, mul_inv_cancel₀ hne, one_mul]
 
-/-- Continuous linear equivalence `N_α[m] : L²(ℝ) ≃L[ℝ] L²(ℝ)` (`\label{thm:norminvexp}` Item 1). -/
+/-- Continuous linear equivalence `N_α[m] : L²(ℝ) ≃L[ℝ] L²(ℝ)` (Proposition 2 Item 1). -/
 def normalOpEquiv {tMin tMax r mMin mMax lamMax C alpha m : ℝ}
     {a : Lp ℝ ⊤ (volume : Measure ℝ)}
     (hrec : FullRecordCondition tMin tMax r mMin mMax lamMax)
@@ -578,7 +577,7 @@ theorem normalOpEquiv_apply {tMin tMax r mMin mMax lamMax C alpha m : ℝ}
     normalOpEquiv hrec hr hm halpha hC ha_bdd w = normalOp tMin tMax r (multOp a) alpha m w := by
   rfl
 
-/-- Invertibility of `N_α[m]` as a unit in `B(L²(ℝ))` (`\label{thm:norminvexp}` Item 1). -/
+/-- Invertibility of `N_α[m]` as a unit in `B(L²(ℝ))` (Proposition 2 Item 1). -/
 theorem normalOp_isUnit {tMin tMax r mMin mMax lamMax C alpha m : ℝ}
     {a : Lp ℝ ⊤ (volume : Measure ℝ)}
     (hrec : FullRecordCondition tMin tMax r mMin mMax lamMax)
@@ -589,7 +588,7 @@ theorem normalOp_isUnit {tMin tMax r mMin mMax lamMax C alpha m : ℝ}
     ContinuousLinearMap.ext (normalOp_comp_normalOpInvCLM hrec hr hm halpha hC ha_bdd),
     ContinuousLinearMap.ext (normalOpInvCLM_comp_normalOp hrec hr hm halpha hC ha_bdd)⟩, rfl⟩
 
-/-- Bijectivity of `N_α[m]` on `L²(ℝ)` (`\label{thm:norminvexp}` Item 1). -/
+/-- Bijectivity of `N_α[m]` on `L²(ℝ)` (Proposition 2 Item 1). -/
 theorem bijective_normalOp {tMin tMax r mMin mMax lamMax C alpha m : ℝ}
     {a : Lp ℝ ⊤ (volume : Measure ℝ)}
     (hrec : FullRecordCondition tMin tMax r mMin mMax lamMax)
@@ -617,7 +616,7 @@ theorem surjective_normalOp {tMin tMax r mMin mMax lamMax C alpha m : ℝ}
   (bijective_normalOp hrec hr hm halpha hC ha_bdd).2
 
 /-- For `0 < r`, `w_α[m; d]` solves the normal equation `N_α[m] w_α[m; d] = F[m]^T d`
-(`\label{eqn:norm}`, `\label{thm:norminvexp}` Item 2). -/
+(eq. (19), Proposition 2 Item 2). -/
 theorem normalOp_normalSol_eq {tMin tMax r : ℝ} (hr : 0 < r)
     (a : Lp ℝ ⊤ (volume : Measure ℝ)) (alpha m : ℝ)
     (d : Lp ℝ 2 ((volume : Measure ℝ).restrict (Set.Icc tMin tMax))) :
@@ -637,7 +636,7 @@ theorem normalOp_normalSol_eq {tMin tMax r : ℝ} (hr : 0 < r)
   · simp [htm]
 
 /-- Any solution of the normal equation under the coercivity hypotheses equals `w_α[m; d]`
-(`\label{thm:norminvexp}` Item 2). -/
+(Proposition 2 Item 2). -/
 theorem eq_normalSol_of_normalOp_eq {tMin tMax r mMin mMax lamMax C alpha m : ℝ}
     {a : Lp ℝ ⊤ (volume : Measure ℝ)}
     (hrec : FullRecordCondition tMin tMax r mMin mMax lamMax)
@@ -650,7 +649,7 @@ theorem eq_normalSol_of_normalOp_eq {tMin tMax r mMin mMax lamMax C alpha m : �
   injective_normalOp hrec hr hm halpha hC ha_bdd
     (hw.trans (normalOp_normalSol_eq hr a alpha m d).symm)
 
-/-- Existence and uniqueness of the normal-equation solution (`\label{thm:norminvexp}` Item 2). -/
+/-- Existence and uniqueness of the normal-equation solution (Proposition 2 Item 2). -/
 theorem existsUnique_normalOp_eq {tMin tMax r mMin mMax lamMax C alpha m : ℝ}
     {a : Lp ℝ ⊤ (volume : Measure ℝ)}
     (hrec : FullRecordCondition tMin tMax r mMin mMax lamMax)
@@ -673,7 +672,7 @@ theorem normalOpEquiv_symm_apply_forwardAdjointOp {tMin tMax r mMin mMax lamMax 
   apply (normalOpEquiv hrec hr hm halpha hC ha_bdd).injective
   rw [ContinuousLinearEquiv.apply_symm_apply, normalOpEquiv_apply, normalOp_normalSol_eq hr]
 
-/-- Noise-free normal solution formula `\label{eqn:solnonoise}` (`\label{thm:norminvexp}` Item 3):
+/-- Noise-free normal solution formula eq. (26) (Proposition 2 Item 3):
 under the full-record condition for `d = F[m_*] w_*` with `w_* ∈ W_λ`, `λ ∈ (0, λ_max]`, and
 `m_* ∈ (mMin, mMax)`, `w_α[m; d](t) = (1 + (4πr)² α² a(t)²)⁻¹ w_*(t + (m - m_*) r)` a.e. -/
 theorem coeFn_normalSol_noiseFree {tMin tMax r mMin mMax lamMax lam mStar : ℝ}
@@ -797,7 +796,7 @@ theorem extObj_normalSol_le {tMin tMax r : ℝ} (hr : 0 < r)
   exact le_add_of_nonneg_right hnn
 
 /-- Variable Projection evaluation identity `\tilde{J}_α[m; d] = J_α[m, w_α[m; d]; d]`
-(`\label{eqn:redexp1}`, `\label{thm:norminv}` Item 1). -/
+(eq. (27), Theorem 2 Item 1). -/
 theorem vpmObj_eq_extObj_normalSol {tMin tMax r : ℝ} (hr : 0 < r)
     (a : Lp ℝ ⊤ (volume : Measure ℝ)) (alpha m : ℝ)
     {d : Lp ℝ 2 ((volume : Measure ℝ).restrict (Set.Icc tMin tMax))} (hd : d ≠ 0) :
@@ -836,7 +835,7 @@ theorem eq_normalSol_of_extObj_le {tMin tMax r mMin mMax lamMax C alpha m : ℝ}
     nlinarith [norm_nonneg (w - normalSol tMin tMax r a alpha m d)]
   exact sub_eq_zero.mp (norm_eq_zero.mp hnorm0)
 
-/-- Uniqueness of the inner minimizer of `w ↦ J_α[m, w; d]` (`\label{thm:norminv}` Item 1). -/
+/-- Uniqueness of the inner minimizer of `w ↦ J_α[m, w; d]` (Theorem 2 Item 1). -/
 theorem unique_minimizer_extObj {tMin tMax r mMin mMax lamMax C alpha m : ℝ}
     {a : Lp ℝ ⊤ (volume : Measure ℝ)}
     (hrec : FullRecordCondition tMin tMax r mMin mMax lamMax)
@@ -850,7 +849,7 @@ theorem unique_minimizer_extObj {tMin tMax r mMin mMax lamMax C alpha m : ℝ}
   exact eq_normalSol_of_extObj_le hrec hr hm halpha hC ha_bdd hd hw.le
 
 /-- Equivalence between local minimizers of `J_α` on `ℝ × L²(ℝ)` and local minimizers of
-`\tilde{J}_α` on `ℝ` (`\label{thm:norminv}` Item 2). -/
+`\tilde{J}_α` on `ℝ` (Theorem 2 Item 2). -/
 theorem isLocalMin_extObj_iff_vpmObj {tMin tMax r mMin mMax lamMax C alpha m : ℝ}
     {a : Lp ℝ ⊤ (volume : Measure ℝ)}
     (hrec : FullRecordCondition tMin tMax r mMin mMax lamMax)
@@ -918,7 +917,7 @@ theorem isLocalMin_extObj_iff_vpmObj {tMin tMax r mMin mMax lamMax C alpha m : �
     exact hp.trans (vpmObj_le_extObj tMin tMax r (multOp a) alpha p.1 p.2 d)
 
 /-- Equivalence between local minimizers of `J_α` on `(mMin, mMax) × L²(ℝ)` and local minimizers of
-`\tilde{J}_α` on `(mMin, mMax)` (`\label{thm:norminv}` Item 2). -/
+`\tilde{J}_α` on `(mMin, mMax)` (Theorem 2 Item 2). -/
 theorem isLocalMinOn_extObj_iff_vpmObj {tMin tMax r mMin mMax lamMax C alpha m : ℝ}
     {a : Lp ℝ ⊤ (volume : Measure ℝ)}
     (hrec : FullRecordCondition tMin tMax r mMin mMax lamMax)
@@ -979,7 +978,7 @@ private lemma indicatorConstLp_restrict_Icc_ne_zero {a b : ℝ} (hab : a < b)
   rw [h0, norm_zero] at hnorm
   exact (Real.rpow_pos_of_pos (sub_pos.mpr hab) _).ne hnorm
 
-/-- Compiling erratum disproof for `\label{thm:norminv}` when `α = 0` is permitted: even with
+/-- Compiling erratum disproof for Theorem 2 when `α = 0` is permitted: even with
 `0 < mMin`, `d ≠ 0`, and all remaining hypotheses satisfied, both uniqueness of the normal-equation
 solution and the local-minimizer implication `w = w_α[m; d]` fail at `α = 0`. -/
 theorem normInv_zero_alpha_false :
@@ -1140,7 +1139,7 @@ private lemma aeStronglyMeasurable_shift_rational (a : Lp ℝ ⊤ (volume : Meas
     (fun t ↦ (c₁ * a (t - m * r)) ^ k / (1 + (c₂ * a (t - m * r)) ^ 2) ^ l)
     (volume.restrict s)).aestronglyMeasurable
 
-/-- `IntegrableOn` verification for the integrand in `\label{eqn:residnormgen}`. -/
+/-- `IntegrableOn` verification for the integrand in eq. (28). -/
 theorem integrableOn_relError_normalSol (tMin tMax r : ℝ)
     (a : Lp ℝ ⊤ (volume : Measure ℝ)) (alpha m : ℝ)
     (d : Lp ℝ 2 ((volume : Measure ℝ).restrict (Set.Icc tMin tMax))) :
@@ -1157,7 +1156,7 @@ theorem integrableOn_relError_normalSol (tMin tMax r : ℝ)
   rw [Real.norm_eq_abs, abs_of_nonneg hnonneg, div_le_one hden]
   nlinarith [sq_nonneg y]
 
-/-- `IntegrableOn` verification for the integrand in `\label{eqn:anninormgen}`. -/
+/-- `IntegrableOn` verification for the integrand in eq. (29). -/
 theorem integrableOn_extPenalty_normalSol (tMin tMax r : ℝ)
     (a : Lp ℝ ⊤ (volume : Measure ℝ)) (alpha m : ℝ)
     (d : Lp ℝ 2 ((volume : Measure ℝ).restrict (Set.Icc tMin tMax))) :
@@ -1182,7 +1181,7 @@ theorem integrableOn_extPenalty_normalSol (tMin tMax r : ℝ)
     _ = (4 * Real.pi * r) ^ 2 * |a (t - m * r)| ^ 2 := by rw [sq_abs]; ring
     _ ≤ (4 * Real.pi * r) ^ 2 * ‖a‖ ^ 2 := by gcongr
 
-/-- `IntegrableOn` verification for the integrand in `\label{eqn:expjgen}`. -/
+/-- `IntegrableOn` verification for the integrand in eq. (30). -/
 theorem integrableOn_vpmObj_integrand (tMin tMax r : ℝ)
     (a : Lp ℝ ⊤ (volume : Measure ℝ)) (alpha m : ℝ)
     (d : Lp ℝ 2 ((volume : Measure ℝ).restrict (Set.Icc tMin tMax))) :

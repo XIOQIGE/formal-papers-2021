@@ -37,16 +37,14 @@ Dietrich, Tom Bertalan, Danimir T. Doncevic, Manuel Dahmen, Ioannis G. Kevrekidi
 
 ## Source correspondence
 
-- `results.tex`: §4.1 (`30–106`), §4.3 (`149–245`,
-  ``, ``, ``,
-  ``).
+- `results.tex`: §4.1 (`30–106`), §4.3 (`149–245`, Eqs. (28)–(32), Figure 4).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2105_01303
 open Filter Set Topology
 open scoped Asymptotics ContDiff NNReal
@@ -132,12 +130,12 @@ theorem contDiffAt_squareTaskExactSol_zero {a y₀ : ℝ} (hy₀ : y₀ ≠ 0) (
 /-- Training step-size open interval `(1 / 100, 1 / 10)`. -/
 noncomputable def trainingStepInterval : Set ℝ := Ioo (1 / 100) (1 / 10)
 lemma trainingStepInterval_def : trainingStepInterval = Ioo (1 / 100) (1 / 10) := by rfl
-@[simp, grind =] lemma mem_trainingStepInterval_iff {h : ℝ} :
+@[grind =] lemma mem_trainingStepInterval_iff {h : ℝ} :
     h ∈ trainingStepInterval ↔ 1 / 100 < h ∧ h < 1 / 10 := by rfl
 /-- Extended evaluation step-size open interval `(1 / 1000, 1 / 10)`. -/
 noncomputable def extendedTestStepInterval : Set ℝ := Ioo (1 / 1000) (1 / 10)
 lemma extendedTestStepInterval_def : extendedTestStepInterval = Ioo (1 / 1000) (1 / 10) := by rfl
-@[simp, grind =] lemma mem_extendedTestStepInterval_iff {h : ℝ} :
+@[grind =] lemma mem_extendedTestStepInterval_iff {h : ℝ} :
     h ∈ extendedTestStepInterval ↔ 1 / 1000 < h ∧ h < 1 / 10 := by rfl
 /-- Every training step size in `(1 / 100, 1 / 10)` lies in `(1 / 1000, 1 / 10)`. -/
 theorem trainingStepInterval_subset_extendedTestStepInterval :
@@ -268,7 +266,7 @@ def IsSquareOrderThreeTwoStage (θ₁ θc1 θc2 : ℝ) : Prop :=
 lemma isSquareOrderThreeTwoStage_def (θ₁ θc1 θc2 : ℝ) :
     IsSquareOrderThreeTwoStage θ₁ θc1 θc2 =
       (θc1 + θc2 = 1 ∧ 2 * θ₁ * θc2 = 1 ∧ θ₁ ^ 2 * θc2 = 1) := by rfl
-@[simp, grind =] lemma isSquareOrderThreeTwoStage_iff {θ₁ θc1 θc2 : ℝ} :
+@[grind =] lemma isSquareOrderThreeTwoStage_iff {θ₁ θc1 θc2 : ℝ} :
     IsSquareOrderThreeTwoStage θ₁ θc1 θc2 ↔
       θc1 + θc2 = 1 ∧ 2 * θ₁ * θc2 = 1 ∧ θ₁ ^ 2 * θc2 = 1 := by rfl
 /-- Unique solution `(2, 3 / 4, 1 / 4)` of `IsSquareOrderThreeTwoStage`. -/
@@ -400,6 +398,7 @@ theorem hasGlobalOrderOnHorizon_diagSquareOrder3RKNN_squareTask {a y₀ T_hor : 
   have hK_nn : 0 ≤ K := by positivity
   let C_glob : ℝ := K * (Real.exp (Λ * T_hor) * T_hor)
   have hC_nn : 0 ≤ C_glob := by positivity
+  rw [hasGlobalOrderOnHorizon_iff]
   refine ⟨C_glob, hC_nn, ?_⟩
   filter_upwards [Ioc_mem_nhdsGT (lt_min zero_lt_one (by positivity) :
       0 < min 1 (y₀ / (C_glob + 1)))] with h ⟨hh_pos, hh_min⟩ m hmT

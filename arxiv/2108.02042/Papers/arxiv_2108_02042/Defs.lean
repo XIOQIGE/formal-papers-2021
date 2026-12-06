@@ -62,7 +62,7 @@ function* (`arXiv:2108.02042`):
   `preimagePoly`, `preimagePolyPaperTypo`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2108_02042
 
@@ -75,6 +75,7 @@ section RootBranches
 
 /-- The half-open angle interval $\mathbb{I} := [-\pi, \pi)$ parametrizing principal polar
 angles. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def unitIntervalI : Set ℝ :=
   Ico (-Real.pi) Real.pi
 
@@ -127,6 +128,7 @@ theorem exists_mem_unitIntervalI_exp_eq (θ : ℝ) :
 
 /-- The $k$-th complex branch $\varphi_k(r, t) := r^{1/n} e^{i(t/n + 2k\pi/n)}$ of the $n$-th
 root function in polar coordinates. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def nthRootBranch (n k : ℕ) (r t : ℝ) : ℂ :=
   ((r : ℂ) ^ ((1 : ℂ) / (n : ℂ))) *
     Complex.exp (((t : ℂ) / (n : ℂ) + 2 * (k : ℂ) * Real.pi / (n : ℂ)) * Complex.I)
@@ -138,6 +140,7 @@ theorem nthRootBranch_def (n k : ℕ) (r t : ℝ) :
         Complex.exp (((t : ℂ) / (n : ℂ) + 2 * (k : ℂ) * Real.pi / (n : ℂ)) * Complex.I) := rfl
 
 /-- Real-valued positive-base helper for the $k$-th branch of the $n$-th root function. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def posNthRootBranch (n k : ℕ) (r t : ℝ) : ℂ :=
   ((r ^ ((1 : ℝ) / (n : ℝ)) : ℝ) : ℂ) *
     Complex.exp (((t / (n : ℝ) + 2 * (k : ℝ) * Real.pi / (n : ℝ)) : ℝ) * Complex.I)
@@ -190,6 +193,7 @@ theorem posNthRootBranch_pow_eq {n k : ℕ} (hn : n ≠ 0) {r t : ℝ} (hr : 0 �
 
 /-- One step of Newton's iteration $v \mapsto v - (v^n - w) / (n v^{n-1})$ for solving
 $v^n = w$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def nthRootNewtonStep (n : ℕ) (w v : ℂ) : ℂ :=
   v - (v ^ n - w) / ((n : ℂ) * v ^ (n - 1))
 
@@ -209,6 +213,7 @@ end RootBranches
 section BlaschkeObjects
 
 /-- The elementary Blaschke factor $B_a(z) := (z - a) / (1 - \overline{a} z)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def blaschkeFn (a z : ℂ) : ℂ :=
   Complex.blaschkeFactor a z
 
@@ -231,6 +236,7 @@ theorem blaschkeFn_self (a : ℂ) : blaschkeFn a a = 0 :=
 
 /-- The finite Blaschke product $\mathrm{B}(z) := \epsilon \prod_{a \in A} B_a(z)$ with
 unimodular factor $\epsilon \in S^1$ and zero multiset $A$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def blaschkeProd (u : Circle) (A : Multiset ℂ) (z : ℂ) : ℂ :=
   Complex.blaschkeProduct u A z
 
@@ -259,6 +265,7 @@ theorem blaschkeProd_one_replicate_zero (n : ℕ) (z : ℂ) :
 
 /-- The set $A' := \{b \in \mathbb{C} \mid (\forall a \in A,\; \overline{a} b \ne 1) \wedge
 \mathrm{B}'(b) = 0\}$ of critical points of `blaschkeProd u A` away from its poles. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def criticalPoints (u : Circle) (A : Multiset ℂ) : Set ℂ :=
   {b : ℂ | (∀ a ∈ A, starRingEnd ℂ a * b ≠ 1) ∧ deriv (blaschkeProd u A) b = 0}
 
@@ -275,6 +282,7 @@ theorem mem_criticalPoints_iff {u : Circle} {A : Multiset ℂ} {b : ℂ} :
   Iff.rfl
 
 /-- The set $K := \mathrm{B}(A')$ of critical values of `blaschkeProd u A`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def criticalValues (u : Circle) (A : Multiset ℂ) : Set ℂ :=
   blaschkeProd u A '' criticalPoints u A
 
@@ -290,6 +298,7 @@ theorem mem_criticalValues_iff {u : Circle} {A : Multiset ℂ} {w : ℂ} :
 
 /-- The closed radial line segment $S_t := \{r e^{it} : 0 \le r \le 1\}$ at angle
 $t \in \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def radialSegment (t : ℝ) : Set ℂ :=
   {w : ℂ | ∃ r ∈ Icc (0 : ℝ) 1, w = (r : ℂ) * Complex.exp ((t : ℂ) * Complex.I)}
 
@@ -331,6 +340,7 @@ theorem radialSegment_add_two_pi (t : ℝ) : radialSegment (t + 2 * Real.pi) = r
 
 /-- The set $T_0 := \{t \in \mathbb{R} \mid S_t \cap K \ne \emptyset\}$ of critical angular
 parameters whose radial segments intersect the critical value set. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def criticalParams (u : Circle) (A : Multiset ℂ) : Set ℝ :=
   {t : ℝ | (radialSegment t ∩ criticalValues u A).Nonempty}
 
@@ -352,6 +362,7 @@ section DomainsAndCircles
 
 /-- The pole-free disc $\mathbb{D}_R := \{z \in \mathbb{C} \mid \forall a \in A,\;
 \lVert a \rVert \lVert z \rVert < 1\}$ of radius $R = \min \{1 / \lvert a \rvert : a \in A\}$. -/
+@[expose, nolint defsWithUnderscore]
 def poleFreeDisc (A : Multiset ℂ) : Set ℂ :=
   {z : ℂ | ∀ a ∈ A, ‖a‖ * ‖z‖ < 1}
 
@@ -394,6 +405,7 @@ theorem analyticOnNhd_blaschkeProd_poleFreeDisc (u : Circle) (A : Multiset ℂ) 
 
 /-- The regular domain $\Omega := \mathbb{D}_R \setminus (A \cup A')$ obtained by removing the
 zeros and critical points of $\mathrm{B}$ from the pole-free disc $\mathbb{D}_R$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def regularDomain (u : Circle) (A : Multiset ℂ) : Set ℂ :=
   poleFreeDisc A \ ({a : ℂ | a ∈ A} ∪ criticalPoints u A)
 
@@ -417,6 +429,7 @@ theorem deriv_blaschkeProd_ne_zero_of_mem_regularDomain {u : Circle} {A : Multis
 
 /-- The vector-field ratio $f(z) := \mathrm{B}(z) / \mathrm{B}'(z)$ governing the radial
 inverse-branch differential equation on $\Omega$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def blaschkeRatio (u : Circle) (A : Multiset ℂ) (z : ℂ) : ℂ :=
   blaschkeProd u A z / deriv (blaschkeProd u A) z
 
@@ -425,6 +438,7 @@ theorem blaschkeRatio_def (u : Circle) (A : Multiset ℂ) (z : ℂ) :
     blaschkeRatio u A z = blaschkeProd u A z / deriv (blaschkeProd u A) z := rfl
 
 /-- The nested circle $C_r := \{r e^{it} : t \in \mathbb{I}\}$ of radius $r \in \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def nestedCircle (r : ℝ) : Set ℂ :=
   {w : ℂ | ∃ t ∈ unitIntervalI, w = (r : ℂ) * Complex.exp ((t : ℂ) * Complex.I)}
 
@@ -464,6 +478,7 @@ section NewtonAndPolynomials
 
 /-- The repaired complex Newton step $z \mapsto z - (\mathrm{B}(z) - w) / \mathrm{B}'(z)$ for
 solving $\mathrm{B}(z) = w$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def blaschkeNewtonStep (u : Circle) (A : Multiset ℂ) (w z : ℂ) : ℂ :=
   z - (blaschkeProd u A z - w) / deriv (blaschkeProd u A) z
 
@@ -480,7 +495,9 @@ theorem blaschkeNewtonStep_eq_self_iff {u : Circle} {A : Multiset ℂ} {w z : �
 
 /-- The verbatim Section 3 Newton step formula $z \mapsto (z - z_0) - (\mathrm{B}(z) - w) /
 \mathrm{B}'(z)$ containing the extra $-z_0$ offset. -/
-noncomputable def blaschkeNewtonStepPaperTypo (u : Circle) (A : Multiset ℂ) (w z₀ z : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def blaschkeNewtonStepPaperTypo
+    (u : Circle) (A : Multiset ℂ) (w z₀ z : ℂ) : ℂ :=
   (z - z₀) - (blaschkeProd u A z - w) / deriv (blaschkeProd u A) z
 
 /-- Definitional unfolding of `blaschkeNewtonStepPaperTypo`. -/
@@ -497,6 +514,7 @@ theorem blaschkeNewtonStepPaperTypo_eq_blaschkeNewtonStep_sub
 
 /-- The preimage polynomial $P_{u, A, w}(X) := u \prod_{a \in A} (X - a) - w \prod_{a \in A}
 (1 - \overline{a} X)$ whose roots away from poles are the solutions of $\mathrm{B}(z) = w$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def preimagePoly (u : Circle) (A : Multiset ℂ) (w : ℂ) : Polynomial ℂ :=
   Polynomial.C (u : ℂ) * (A.map fun a ↦ Polynomial.X - Polynomial.C a).prod -
     Polynomial.C w * (A.map fun a ↦ 1 - Polynomial.C (starRingEnd ℂ a) * Polynomial.X).prod
@@ -553,6 +571,7 @@ theorem blaschkeProd_eq_iff_eval_preimagePoly_eq_zero (u : Circle) {A : Multiset
 
 /-- The verbatim Section 3 preimage polynomial $\prod_{a \in A} (X - a) - w \prod_{a \in A}
 (1 - \overline{a} X)$ omitting the unimodular prefactor $\epsilon$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def preimagePolyPaperTypo (A : Multiset ℂ) (w : ℂ) : Polynomial ℂ :=
   (A.map fun a ↦ Polynomial.X - Polynomial.C a).prod -
     Polynomial.C w * (A.map fun a ↦ 1 - Polynomial.C (starRingEnd ℂ a) * Polynomial.X).prod
@@ -571,6 +590,7 @@ theorem preimagePoly_one_eq_paperTypo (A : Multiset ℂ) (w : ℂ) :
 
 /-- Concrete intended-domain degree-$2$ Blaschke zero multiset
 $\{1/2, -1/2\} \subset \mathbb{D}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sampleBlaschkeZeros : Multiset ℂ :=
   {(1 / 2 : ℂ), (-1 / 2 : ℂ)}
 

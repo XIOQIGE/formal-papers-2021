@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aya Bernstine, Yehonatan Mizrahi,
-   "Efficiently Enumerating Scaled Copies of Point Set Patterns", arXiv:2112.14980,
+   "Efficiently Enumerating Scaled Copies of Point Set Patterns", arXiv:2112.14980v1,
    https://arxiv.org/abs/2112.14980. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -59,7 +59,7 @@ theorem PatternSetup.extraAR_eq {d : ℕ} {Q : Finset (Fin d → ℚ)}
 
 theorem PatternSetup.extraAR_length {d : ℕ} {Q : Finset (Fin d → ℚ)} (S : PatternSetup d Q) :
     S.extraAR.length = S.extras.length := by
-  simp [extraAR]
+  rw [extraAR_eq S, List.length_map]
 
 theorem PatternSetup.extraAR_valid {d : ℕ} {Q : Finset (Fin d → ℚ)} (S : PatternSetup d Q) :
     ExtraARValid d S.extraAR := by

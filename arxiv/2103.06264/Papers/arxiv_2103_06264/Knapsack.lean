@@ -58,7 +58,8 @@ This module formalizes Section 5 (`sec:knapsack`, `main.tex:749–904`) of Vijay
   `Papers.arxiv_2103_06264.knapsackDepFixedS_suboptimal_counterexample`: Formalization Notes
   counterexamples for dynamic `S` and suboptimality of single-table `B(a, w)` under `x_a ⇒ x_b`.
 * `Papers.arxiv_2103_06264.isLatticeLinear_knapsackPrecPred`,
-  `Papers.arxiv_2103_06264.knapsackPrecOpt_isGreatest`: exact lattice-linear repair for
+  `Papers.arxiv_2103_06264.knapsackPrecOptVal_isGreatest`,
+  `Papers.arxiv_2103_06264.isLeast_knapsackPrecPred`: exact lattice-linear repair for
   precedence-constrained 0/1 knapsack (`x_a ⇒ x_b`).
 -/
 
@@ -1422,5 +1423,11 @@ theorem isLeast_knapsackPrecPred {n W : ℕ} (w v : Fin n → ℕ) (a b : Fin n)
     exact hgen i.val (Nat.le_of_lt_succ i.isLt) cap hasB
 
 end KnapsackLemma9
+
+attribute [nolint defsWithUnderscore]
+  KnapsackIdx knapsackOpt subsetWeight subsetValue knapsackOptTable knapsackPredOfLe knapsackPred
+  incrKnapsackPred incrKnapsackStep knapsack2Prefix knapsack2 KnapsackAddr incrKnapsackCREWStep
+  incrKnapsackCREWProgram knapsack2CREWProgram knapsackDepFixedSPred addIfPos KnapsackPrecIdx
+  knapsackPrecPred knapsackPrecOpt knapsackPrecOptVal ValidPrecSubset knapsackPrecOptTable
 
 end Papers.arxiv_2103_06264

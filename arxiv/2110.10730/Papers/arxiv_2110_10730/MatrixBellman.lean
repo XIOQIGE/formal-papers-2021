@@ -64,7 +64,7 @@ its sharp constant $4 d^2$ obtained by Kraus, Moucha, and Roth.
 
 ## Source correspondence
 
-- `arXiv:2110.10730v1`, `\label{satz:a}` (Carleson embedding theorem for matrix weights and sharp
+- `arXiv:2110.10730v1`, Theorem A (Carleson embedding theorem for matrix weights and sharp
   constant $C(d) = 4 d^2$) and Section 3 Remark (`p_I` node polynomials of degree $\le 2(d - 1)$):
   all declarations above provide the matrix Bellman supermartingale, adjugate node polynomial, and
   measure-theoretic limit steps required to deduce the matrix Carleson embedding equivalences.
@@ -74,7 +74,7 @@ its sharp constant $4 d^2$ obtained by Kraus, Moucha, and Roth.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -333,7 +333,7 @@ theorem bellmanNodePoly_def {d : ℕ} (A₀ W₀ Wε M₀ : Matrix (Fin d) (Fin 
       let vPoly : Fin d → ℂ[X] :=
         ((CFC.sqrt A₀ * W₀ * S⁻¹).map (fun z ↦ Polynomial.C z) * Pmat) *ᵥ
           fun j ↦ Polynomial.C ((S⁻¹ *ᵥ F₀.ofLp) j)
-      ∑ i : Fin d, vPoly i * (vPoly i).map (starRingEnd ℂ) := rfl
+      ∑ i : Fin d, vPoly i * (vPoly i).map (starRingEnd ℂ) := by rfl
 
 @[simp, grind =]
 theorem bellmanNodePoly_zero_right {d : ℕ} (A₀ W₀ Wε M₀ : Matrix (Fin d) (Fin d) ℂ) :

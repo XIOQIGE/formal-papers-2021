@@ -652,7 +652,8 @@ theorem minSecrecy_def (seq : AhbSequence prob order) (n : ℕ) :
 
 /-- Full-CSI feasibility of every iterate along `seq`. -/
 theorem iterate_feasible (seq : AhbSequence prob order) :
-    ∀ n, IsFullCsiFeasible prob order ⟨seq.pI n, seq.pO n, seq.surface n, seq.beamformer n⟩
+    ∀ n, IsFullCsiFeasible prob order ⟨seq.pI n, seq.pO n, seq.surface n, seq.beamformer n⟩ :=
+  fun
   | 0 => seq.init_feasible
   | n + 1 =>
       (isFullPowerFeasible_iff_isFullCsiFeasible prob (seq.surface (n + 1))

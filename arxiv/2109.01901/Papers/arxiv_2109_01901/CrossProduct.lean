@@ -60,6 +60,7 @@ open scoped Matrix EuclideanSpace RealInnerProductSpace
 section CrossProduct3D
 
 /-- The 3D cross product on `EuclideanSpace ℝ (Fin 3)`, lifting `Matrix.crossProduct`. -/
+@[nolint defsWithUnderscore]
 def cross3 (u v : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 (u.ofLp ⨯₃ v.ofLp)
 
@@ -159,6 +160,7 @@ theorem norm_sq_cross3 (u v : EuclideanSpace ℝ (Fin 3)) :
 
 /-- The linear endomorphism $\mathbf{v} \mapsto \mathbf{b} \times \mathbf{v}$ on
 `EuclideanSpace ℝ (Fin 3)`. -/
+@[nolint defsWithUnderscore]
 def cross3LinearMap (b : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpace ℝ (Fin 3) where
   toFun := cross3 b
@@ -233,11 +235,13 @@ section ParallelPerp
 
 /-- Parallel component $\mathbf{v}_\parallel = (\hat{\mathbf{B}} \cdot \mathbf{v})\hat{\mathbf{B}}$
 of $\mathbf{v}$ along a direction $\hat{\mathbf{B}}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def parComp (b v : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   ⟪b, v⟫ • b
 
 /-- Perpendicular component $\mathbf{v}_\perp = \mathbf{v} - \mathbf{v}_\parallel$ of
 $\mathbf{v}$ orthogonal to $\hat{\mathbf{B}}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def perpComp (b v : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   v - parComp b v
 
@@ -336,6 +340,7 @@ section MatrixExponentialRodrigues
 
 /-- The $3 \times 3$ skew-symmetric cross-product matrix $\mathcal{C}$ associated to
 $\hat{\mathbf{B}} \in \mathbb{R}^3$, reusing `TauCeti.crossProductMatrix`. -/
+@[nolint defsWithUnderscore]
 def crossMat (b : EuclideanSpace ℝ (Fin 3)) : Matrix (Fin 3) (Fin 3) ℝ :=
   TauCeti.crossProductMatrix ℝ b.ofLp
 
@@ -515,6 +520,7 @@ section RotVec
 /-- Axis-angle rotation $R(\hat{\mathbf{B}}, \theta)[\mathbf{v}] = \mathbf{v} +
 \sin\theta(\hat{\mathbf{B}} \times \mathbf{v}) +
 (1 - \cos\theta)\hat{\mathbf{B}} \times (\hat{\mathbf{B}} \times \mathbf{v})$ (Eq. (2.17)). -/
+@[nolint defsWithUnderscore]
 noncomputable def rotVec (b : EuclideanSpace ℝ (Fin 3)) (θ : ℝ) (v : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) :=
   v + Real.sin θ • cross3 b v + (1 - Real.cos θ) • cross3 b (cross3 b v)
@@ -541,6 +547,7 @@ theorem rotVec_smul_vec (b : EuclideanSpace ℝ (Fin 3)) (θ c : ℝ)
   simp only [rotVec_def, cross3_smul_right, smul_add, smul_comm c]
 
 /-- Linear map $\mathbf{v} \mapsto R(\hat{\mathbf{B}}, \theta)[\mathbf{v}]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def rotVecLin (b : EuclideanSpace ℝ (Fin 3)) (θ : ℝ) :
     EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpace ℝ (Fin 3) where
   toFun := rotVec b θ
@@ -624,6 +631,7 @@ theorem norm_rotVec {b : EuclideanSpace ℝ (Fin 3)} (hb : ‖b‖ = 1) (θ : �
     Real.cos_sq_add_sin_sq, one_mul, ← norm_sq_eq_parComp_add_perpComp hb]
 
 /-- Linear isometry equivalence $R(\hat{\mathbf{B}}, \theta) \in \mathrm{O}(3)$ for a unit axis. -/
+@[nolint defsWithUnderscore]
 noncomputable def rotVecIso {b : EuclideanSpace ℝ (Fin 3)} (hb : ‖b‖ = 1) (θ : ℝ) :
     EuclideanSpace ℝ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3) where
   toLinearEquiv :=

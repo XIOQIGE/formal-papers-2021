@@ -53,7 +53,7 @@ $\mathscr{C}(n, k; \alpha)$, and falling-factorial moment identities for block c
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Nat
 open Finset Polynomial
@@ -63,14 +63,14 @@ namespace Papers.arxiv_2111_02731
 /-! ### 1. Partition Frequency Vectors and Block Weights -/
 
 /-- Total number of blocks $\sum_{i=1}^n x_i$ in a partition frequency vector `x : Fin n → ℕ`. -/
-def blockCount {n : ℕ} (x : Fin n → ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def blockCount {n : ℕ} (x : Fin n → ℕ) : ℕ :=
   ∑ i : Fin n, x i
 
 lemma blockCount_def {n : ℕ} (x : Fin n → ℕ) : blockCount x = ∑ i : Fin n, x i := rfl
 
 /-- Total sample size $\sum_{i=1}^n i x_i$ represented by a partition frequency vector
 `x : Fin n → ℕ` (where index `i : Fin n` corresponds to block size `i.val + 1`). -/
-def totalSize {n : ℕ} (x : Fin n → ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def totalSize {n : ℕ} (x : Fin n → ℕ) : ℕ :=
   ∑ i : Fin n, (i.val + 1) * x i
 
 lemma totalSize_def {n : ℕ} (x : Fin n → ℕ) :
@@ -78,17 +78,18 @@ lemma totalSize_def {n : ℕ} (x : Fin n → ℕ) :
 
 /-- Finite set of all partition frequency vectors `x : Fin n → ℕ` satisfying
 $\sum_{i=1}^n i x_i = n$. -/
-def freqVecs (n : ℕ) : Finset (Fin n → ℕ) :=
+@[expose, nolint defsWithUnderscore] def freqVecs (n : ℕ) : Finset (Fin n → ℕ) :=
   (Fintype.piFinset fun _ : Fin n ↦ Finset.range (n + 1)).filter (fun x ↦ totalSize x = n)
 
 /-- Finite set of all partition frequency vectors `x : Fin n → ℕ` with sample size $n$ and
 exactly $k$ blocks ($\sum_{i=1}^n i x_i = n$ and $\sum_{i=1}^n x_i = k$). -/
-def freqVecsWithBlocks (n k : ℕ) : Finset (Fin n → ℕ) :=
+@[expose, nolint defsWithUnderscore] def freqVecsWithBlocks (n k : ℕ) : Finset (Fin n → ℕ) :=
   (freqVecs n).filter (fun x ↦ blockCount x = k)
 
 /-- Unscaled block product weight
 $\prod_{i=1}^n \frac{((1 - \alpha)_{(i-1)} / i!)^{x_i}}{x_i!}$,
 remaining regular at $\alpha = 0$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def epBlockWeightOne (α : ℝ) {n : ℕ} (x : Fin n → ℕ) : ℝ :=
   ∏ i : Fin n,
     ((((ascPochhammer ℝ i.val).eval (1 - α)) / (((i.val + 1)! : ℝ))) ^ (x i)) /
@@ -103,14 +104,21 @@ lemma epBlockWeightOne_def (α : ℝ) {n : ℕ} (x : Fin n → ℕ) :
 /-- Scaled block product weight
 $\prod_{i=1}^n \frac{(\alpha (1 - \alpha)_{(i-1)} / i!)^{x_i}}{x_i!}$
 appearing in the EP-SM and NB-CPSM. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def epBlockWeight (α : ℝ) {n : ℕ} (x : Fin n → ℕ) : ℝ :=
   ∏ i : Fin n,
     ((α * ((ascPochhammer ℝ i.val).eval (1 - α)) / (((i.val + 1)! : ℝ))) ^ (x i)) /
       ((x i)! : ℝ)
 
+lemma epBlockWeight_def (α : ℝ) {n : ℕ} (x : Fin n → ℕ) :
+    epBlockWeight α x =
+      ∏ i : Fin n,
+        ((α * ((ascPochhammer ℝ i.val).eval (1 - α)) / (((i.val + 1)! : ℝ))) ^ (x i)) /
+          ((x i)! : ℝ) := rfl
+
 /-- Unified ascending product $\prod_{j=0}^{k-1} (\theta + j \alpha)$, equal to
 $\alpha^k (\theta / \alpha)_{(k)}$ when $\alpha \ne 0$ and $\theta^k$ when $\alpha = 0$. -/
-def epAscendingProd (α θ : ℝ) (k : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def epAscendingProd (α θ : ℝ) (k : ℕ) : ℝ :=
   ∏ j ∈ Finset.range k, (θ + (j : ℝ) * α)
 
 lemma epAscendingProd_def (α θ : ℝ) (k : ℕ) :

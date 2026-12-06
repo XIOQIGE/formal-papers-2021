@@ -80,21 +80,20 @@ complete proofs of Lemma 2, Lemma 3, and Remarks 1–3 under standard Lean axiom
 
 ## Source correspondence
 
-* Eq. `\label{eq:16}` ($t_{1k} = (1 - \eta_f) Q / \bar{r}_{1k}$ and $\bar{r}_{1k}$):
+* Eq. (21) ($t_{1k} = (1 - \eta_f) Q / \bar{r}_{1k}$ and $\bar{r}_{1k}$):
   `avgBackhaulRate`, `backhaulTransmissionTime`
-* Eq. `\label{eq:17}` ($n_{2k} = n_{1k} + \lceil t_{1k} / \delta_t \rceil$):
+* Eq. (22) ($n_{2k} = n_{1k} + \lceil t_{1k} / \delta_t \rceil$):
   `backhaulCompletionSlot`, `backhaulCompletionSlot_ge_start`,
   `backhaulBits_ge_demand_of_completionSlot`
-* Problem $\mathcal{P}_{1.1}$ `\label{eq:P1.1}` (`\label{eq:P1.1:a}`–`\label{eq:P1.1:c}`):
+* Problem $\mathcal{P}_{1.1}$, Eqs. (23a)–(23c):
   `IsEpigraphThroughputFeasible`, `isEpigraphThroughputFeasible_iff_le_minUserThroughput`,
   `IsP1EpigraphFeasible`
-* Problem $\mathcal{P}_1^{\boldsymbol{\eta}}$ `\label{eq:P1.2}`
-  (`\label{eq:P1.2:a}`–`\label{eq:P1.2:d}`) and $\mathcal{P}_{1.1}^{\boldsymbol{\eta}}$
-  `\label{eq:P1.3}` (`\label{eq:P1.3:a}`–`\label{eq:P1.3:c}`):
+* Problem $\mathcal{P}_1^{\boldsymbol{\eta}}$, Eqs. (24a)–(24e), and
+  $\mathcal{P}_{1.1}^{\boldsymbol{\eta}}$, Eqs. (25a)–(25c):
   `IsAvgBackhaulDelivered`, `IsCacheSubproblemBinaryFeasible`, `IsCacheSubproblemRelaxedFeasible`,
   `IsCacheSubproblemBinaryFeasible.isCacheSubproblemRelaxedFeasible`
-* Problem $\mathcal{P}_{1.2}^{\boldsymbol{\eta}}$ `\label{eq:P1.4}`, Eq. `\label{eq:23}`,
-  Problem $\mathcal{P}_{1.3}^{\boldsymbol{\eta}}$ `\label{eq:P1.5}`, Remarks 1 & 2:
+* Problem $\mathcal{P}_{1.2}^{\boldsymbol{\eta}}$, Eqs. (26a)–(26b), Eq. (27),
+  Problem $\mathcal{P}_{1.3}^{\boldsymbol{\eta}}$, Eqs. (30a)–(30b), Remarks 1 & 2:
   `cachePenalty`, `convexOn_cachePenalty`, `isBinaryCachePlacement_iff_sum_cachePenalty_eq_zero`,
   `cachePenaltyDeriv`, `hasDerivAt_cachePenalty`, `cachePenaltyTaylor`,
   `cachePenaltyTaylor_eq_linear`, `cachePenaltyTaylor_le_mul_cachePenalty`,
@@ -102,24 +101,23 @@ complete proofs of Lemma 2, Lemma 3, and Remarks 1–3 under standard Lean axiom
   `cacheCatalogLinearizedObjective`,
   `IsCacheSubproblemRelaxedFeasible.isCacheSubproblemBinaryFeasible_of_binary`,
   `exists_cacheSubproblemRelaxedFeasible_not_binary`
-* Problem $\mathcal{P}_1^{\mathbf{b}, \mathbf{p}}$ `\label{eq:P1.6}`,
-  Eq. `\label{eq:27}`–`\label{eq:31}`, Lemma 2 `\label{lemma:2}`, Problem
-  $\mathcal{P}_{1.1}^{\mathbf{b}, \mathbf{p}}$ `\label{eq:P1.7}`, Remark 3:
+* Problem $\mathcal{P}_1^{\mathbf{b}, \mathbf{p}}$, Eqs. (31a)–(31g), Eqs. (34)–(38), Lemma 2,
+  Problem $\mathcal{P}_{1.1}^{\mathbf{b}, \mathbf{p}}$, Eqs. (39a)–(39d), Remark 3:
   `phiPower`, `concaveOn_phiPower`, `zetaBarPower`, `bilinear_eq_quarter_sq_sub_sq`,
-  `quarter_sq_add_ge_taylor`, `thetaBilinearSurrogate`, `thetaBilinearSurrogate_le_mul`,
-  `zetaHatPower`, `zetaHatPower_le_zetaBarPower`, `zetaHatPower_le_userThroughput`,
-  `IsPowerSubproblemOriginalFeasible`, `IsPowerSubproblemConvexFeasible`,
+  `quarter_sq_add_ge_taylor`, `thetaBilinearSurrogate`, `concaveOn_thetaBilinearSurrogate`,
+  `thetaBilinearSurrogate_le_mul`, `zetaHatPower`, `zetaHatPower_le_zetaBarPower`,
+  `zetaHatPower_le_userThroughput`, `IsPowerSubproblemOriginalFeasible`,
+  `IsPowerSubproblemConvexFeasible`,
   `IsPowerSubproblemConvexFeasible.isPowerSubproblemOriginalFeasible`
-* Problem $\mathcal{P}_1^{\mathbf{q}}$ `\label{eq:P1.8}`, $\mathcal{P}_{1.1}^{\mathbf{q}}$
-  `\label{eq:P1.9}`, Lemma 3 `\label{lemma:3}`, Eq. `\label{eq:35}`, Problem
-  $\mathcal{P}_{1.2}^{\mathbf{q}}$ `\label{eq:P1.10}`:
+* Problem $\mathcal{P}_1^{\mathbf{q}}$, Eqs. (40a)–(40f), $\mathcal{P}_{1.1}^{\mathbf{q}}$,
+  Eqs. (44a)–(44d), Lemma 3, Eq. (47), Problem $\mathcal{P}_{1.2}^{\mathbf{q}}$, Eqs. (50a)–(50c):
   `psiParam`, `phiTraj`, `phiBarTraj`, `rpow_uavGuSqDist_le_of_le_rpow`, `phiBarTraj_le_phiTraj`,
   `phiBarTrajDeriv`, `hasDerivAt_phiBarTraj`, `convexOn_phiBarTraj`, `phiHatTraj`,
   `phiHatTraj_le_phiBarTraj`, `zetaBarTraj`, `zetaHatTraj`, `zetaBarTrajUnweighted`,
   `zetaHatTrajUnweighted`, `zetaHatTraj_le_zetaBarTraj`,
   `zetaHatTrajUnweighted_le_zetaBarTrajUnweighted`, `zetaHatTraj_le_userThroughput`,
   `IsTrajSubproblemOriginalFeasible`, `IsTrajSubproblemSlackFeasible`,
-  `IsTrajSubproblemConvexFeasible`,
+  `IsTrajSubproblemConvexFeasible`, `convexOn_trajSlackResidual`, `convex_trajSlackSet`,
   `IsTrajSubproblemConvexFeasible.isTrajSubproblemOriginalFeasible`
 -/
 
@@ -836,6 +834,26 @@ theorem thetaBilinearSurrogate_self (b_j φ_j : ℝ) :
   rw [thetaBilinearSurrogate_def]
   ring
 
+/-- Joint concavity of the bilinear surrogate
+$(b, \bar{\Phi}) \mapsto \Theta_{\mathbf{b}, \mathbf{p}}^n(b, \bar{\Phi})$ on $\mathbb{R}^2$. -/
+theorem concaveOn_thetaBilinearSurrogate (b_j φ_j : ℝ) :
+    ConcaveOn ℝ Set.univ (fun x : ℝ × ℝ ↦ thetaBilinearSurrogate b_j φ_j x.1 x.2) := by
+  refine ⟨convex_univ, fun x _ y _ a b ha hb hab ↦ ?_⟩
+  obtain rfl : a = 1 - b := eq_sub_of_add_eq hab
+  have hsq : 0 ≤ (1 - b) * b * (x.1 - x.2 - (y.1 - y.2)) ^ 2 / 4 :=
+    div_nonneg (mul_nonneg (mul_nonneg ha hb) (sq_nonneg _)) (by norm_num)
+  simp only [smul_eq_mul, Prod.fst_add, Prod.smul_fst, Prod.snd_add, Prod.smul_snd,
+    thetaBilinearSurrogate_def]
+  linarith [show
+    ((b_j + φ_j) ^ 2 / 4 +
+        (b_j + φ_j) / 2 * ((1 - b) * x.1 + b * y.1 - b_j + ((1 - b) * x.2 + b * y.2) - φ_j) -
+        ((1 - b) * x.1 + b * y.1 - ((1 - b) * x.2 + b * y.2)) ^ 2 / 4) -
+      ((1 - b) * ((b_j + φ_j) ^ 2 / 4 + (b_j + φ_j) / 2 * (x.1 - b_j + x.2 - φ_j) -
+          (x.1 - x.2) ^ 2 / 4) +
+        b * ((b_j + φ_j) ^ 2 / 4 + (b_j + φ_j) / 2 * (y.1 - b_j + y.2 - φ_j) -
+          (y.1 - y.2) ^ 2 / 4)) =
+      (1 - b) * b * (x.1 - x.2 - (y.1 - y.2)) ^ 2 / 4 by ring]
+
 /-- Convexified cumulative throughput lower bound
 $\widehat{\zeta}_{\mathbf{b}, \mathbf{p}}^n = \delta_t P_{k,f} B_{2k}
 \left[\eta_f \sum_{n=n_{1k}}^N \Theta_{\mathbf{b}, \mathbf{p}}^n +
@@ -1440,5 +1458,32 @@ theorem IsTrajSubproblemConvexFeasible.isTrajSubproblemOriginalFeasible {N K F :
       n_1k n_2k w b p η q χ :=
   (h.isTrajSubproblemSlackFeasible hδ hB hβ hσ hP hb hp hη hνj hν).isTrajSubproblemOriginalFeasible
     hδ hB hβ hH hα hσ hP hb hp hη hν
+
+/-- For $\alpha \ge 2$, the trajectory slack residual
+$(\mathbf{q}_n, \nu) \mapsto H_u^2 + \|\mathbf{q}_n - \mathbf{w}_k\|^2 - \nu^{2/\alpha}$
+is convex on $\mathbb{R}^2 \times [0, \infty)$. -/
+theorem convexOn_trajSlackResidual (H_u : ℝ) {α : ℝ} (w_k : EuclideanPlane) (hα : 2 ≤ α) :
+    ConvexOn ℝ (Set.univ ×ˢ Set.Ici (0 : ℝ))
+      (fun x : EuclideanPlane × ℝ ↦ uavGuSqDist H_u x.1 w_k - x.2 ^ (2 / α)) := by
+  refine ⟨convex_univ.prod (convex_Ici 0), fun x hx y hy a b ha hb hab ↦ ?_⟩
+  have hq := (convexOn_uavGuSqDist H_u w_k).2 (Set.mem_univ x.1) (Set.mem_univ y.1) ha hb hab
+  have hν := (concaveOn_rpow_two_div hα).2 hx.2 hy.2 ha hb hab
+  simp only [smul_eq_mul, Prod.fst_add, Prod.smul_fst, Prod.snd_add, Prod.smul_snd] at hq hν ⊢
+  linarith
+
+/-- For $\alpha \ge 2$, the trajectory slack constraint set
+$\{(\mathbf{q}_n, \nu) \mid \nu \ge 0,\ H_u^2 + \|\mathbf{q}_n - \mathbf{w}_k\|^2 \le
+\nu^{2/\alpha}\}$ is convex. -/
+theorem convex_trajSlackSet (H_u : ℝ) {α : ℝ} (w_k : EuclideanPlane) (hα : 2 ≤ α) :
+    Convex ℝ {x : EuclideanPlane × ℝ | 0 ≤ x.2 ∧ uavGuSqDist H_u x.1 w_k ≤ x.2 ^ (2 / α)} := by
+  intro x hx y hy a b ha hb hab
+  have hres := (convexOn_trajSlackResidual H_u w_k hα).2 ⟨trivial, hx.1⟩ ⟨trivial, hy.1⟩ ha hb hab
+  refine ⟨add_nonneg (mul_nonneg ha hx.1) (mul_nonneg hb hy.1), ?_⟩
+  have h1 : a * (uavGuSqDist H_u x.1 w_k - x.2 ^ (2 / α)) ≤ 0 :=
+    mul_nonpos_of_nonneg_of_nonpos ha (sub_nonpos.mpr hx.2)
+  have h2 : b * (uavGuSqDist H_u y.1 w_k - y.2 ^ (2 / α)) ≤ 0 :=
+    mul_nonpos_of_nonneg_of_nonpos hb (sub_nonpos.mpr hy.2)
+  simp only [smul_eq_mul] at hres ⊢
+  linarith
 
 end Papers.arxiv_2106_05016

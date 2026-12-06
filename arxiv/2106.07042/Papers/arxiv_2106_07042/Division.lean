@@ -60,12 +60,12 @@ single-edge / isolated-edge division bounds) of Cardoso, Del-Vecchio, Portugal, 
 
 ## Source correspondence
 
-`Energia_hipergrafos.tex`, `\label{division}` (lines 495–611):
-- Edge division & `\label{fig:ex3}` (lines 498–549): `MultiHypergraph.IsEdgeDivision`,
+`Energia_hipergrafos.tex`, Section 6 (lines 495–611):
+- Edge division & Example 6.2 (Fig. 2, lines 498–549): `MultiHypergraph.IsEdgeDivision`,
   `MultiHypergraph.divideEdges`, `Hypergraph.IsEdgeSetDivision`, `Hypergraph.divideEdges`,
   `Hypergraph.IsSingleEdgeDivision`, `Hypergraph.divideEdge`, `Hypergraph.figEx3Hypergraph`,
   `Hypergraph.isSingleEdgeDivision_figEx3Hypergraph`.
-- `\label{rem:J}` (lines 552–557): `Matrix.bipartiteOnesBlock`,
+- Remark 6.3 (lines 552–557): `Matrix.bipartiteOnesBlock`,
   `Matrix.charpoly_bipartiteOnesBlock`, `Matrix.roots_charpoly_bipartiteOnesBlock`,
   `Matrix.mem_roots_charpoly_bipartiteOnesBlock_iff_of_ne_zero`,
   `Matrix.nuclearNorm_bipartiteOnesBlock`.
@@ -83,7 +83,7 @@ single-edge / isolated-edge division bounds) of Cardoso, Del-Vecchio, Portugal, 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_07042
 
@@ -101,6 +101,7 @@ variable {V E : Type*}
 
 /-- `(F, p₁, p₂)` is a valid *edge division* of `M` if `F ⊆ M.edges` and each `e ∈ F` is
 partitioned into two nonempty disjoint vertex subsets `p₁ e` and `p₂ e` with union `M.inc e`. -/
+@[expose]
 def IsEdgeDivision (M : MultiHypergraph V E) (F : Finset E) (p₁ p₂ : E → Finset V) : Prop :=
   F ⊆ M.edges ∧ ∀ e ∈ F, (p₁ e).Nonempty ∧ (p₂ e).Nonempty ∧ Disjoint (p₁ e) (p₂ e) ∧
     (p₁ e : Set V) ∪ (p₂ e : Set V) = (M.inc e : Set V)
@@ -126,7 +127,7 @@ theorem IsEdgeDivision.subset_verts_right {M : MultiHypergraph V E} {F : Finset 
 
 /-- The multi-hypergraph `M ◁ (F, p₁, p₂)` on edge-index type `E ⊕ E` obtained from `M` by
 replacing each active hyperedge `e ∈ F` with two active hyperedges `Sum.inl e` and `Sum.inr e`. -/
-noncomputable def divideEdges (M : MultiHypergraph V E) (F : Finset E)
+@[expose] noncomputable def divideEdges (M : MultiHypergraph V E) (F : Finset E)
     (p₁ p₂ : E → Finset V) : MultiHypergraph V (E ⊕ E) where
   verts := M.verts
   edges := (M.edges.map Function.Embedding.inl).disjUnion
@@ -331,6 +332,7 @@ theorem IsEdgeDivision.divideEdges_degree_eq {M : MultiHypergraph V E} {F : Fins
   simp only [isConnected_def, divideEdges_verts, divideEdges_empty_vertReachable_iff]
 
 /-- Single-edge division predicate on `MultiHypergraph V E`. -/
+@[expose]
 def IsSingleEdgeDivision (M : MultiHypergraph V E) (e : E) (s₁ s₂ : Finset V) : Prop :=
   e ∈ M.edges ∧ s₁.Nonempty ∧ s₂.Nonempty ∧ Disjoint s₁ s₂ ∧
     (s₁ : Set V) ∪ (s₂ : Set V) = (M.inc e : Set V)
@@ -349,7 +351,7 @@ theorem isSingleEdgeDivision_iff_isEdgeDivision_singleton {M : MultiHypergraph V
   simp [isSingleEdgeDivision_def, isEdgeDivision_def]
 
 /-- Divide a single hyperedge `e` of `M` into `s₁` and `s₂`. -/
-noncomputable def divideEdge (M : MultiHypergraph V E) (e : E) (s₁ s₂ : Finset V) :
+@[expose] noncomputable def divideEdge (M : MultiHypergraph V E) (e : E) (s₁ s₂ : Finset V) :
     MultiHypergraph V (E ⊕ E) := divideEdges M {e} (fun _ ↦ s₁) (fun _ ↦ s₂)
 lemma divideEdge_def (M : MultiHypergraph V E) (e : E) (s₁ s₂ : Finset V) :
     divideEdge M e s₁ s₂ = divideEdges M {e} (fun _ ↦ s₁) (fun _ ↦ s₂) := rfl
@@ -395,6 +397,7 @@ variable {V : Type*}
 /-- `(F, p₁, p₂)` is a valid *edge-set division* of a hypergraph `H` if `F ⊆ E(H)` and every
 hyperedge `e ∈ F` is partitioned into two nonempty disjoint subsets `p₁ e` and `p₂ e` with
 `p₁ e ∪ p₂ e = e`. -/
+@[expose]
 def IsEdgeSetDivision (H : Hypergraph V) (F : Set (Set V)) (p₁ p₂ : Set V → Set V) : Prop :=
   F ⊆ E(H) ∧ ∀ e ∈ F, (p₁ e).Nonempty ∧ (p₂ e).Nonempty ∧ Disjoint (p₁ e) (p₂ e) ∧ p₁ e ∪ p₂ e = e
 lemma isEdgeSetDivision_def (H : Hypergraph V) (F : Set (Set V)) (p₁ p₂ : Set V → Set V) :
@@ -409,7 +412,7 @@ lemma isEdgeSetDivision_def (H : Hypergraph V) (F : Set (Set V)) (p₁ p₂ : Se
 
 /-- The multi-hypergraph `H ◁ (F, p₁, p₂)` obtained from a finite hypergraph `H`
 (`hV : V(H).Finite`) by dividing each hyperedge `e ∈ F` into `p₁ e` and `p₂ e`. -/
-noncomputable def divideEdges (H : Hypergraph V) (hV : V(H).Finite) (F : Set (Set V))
+@[expose] noncomputable def divideEdges (H : Hypergraph V) (hV : V(H).Finite) (F : Set (Set V))
     (p₁ p₂ : Set V → Set V) : MultiHypergraph V (Set V ⊕ Set V) :=
   MultiHypergraph.divideEdges (toMultiHypergraph H hV)
     (@Finset.filter (Set V) (· ∈ F) (Classical.decPred _) (toMultiHypergraph H hV).edges)
@@ -558,6 +561,7 @@ theorem IsEdgeSetDivision.divideEdges_degree_eq {H : Hypergraph V} (hV : V(H).Fi
     toMultiHypergraph_isConnected_iff H hV]
 
 /-- Single-edge division predicate on `Hypergraph V`. -/
+@[expose]
 def IsSingleEdgeDivision (H : Hypergraph V) (e e' e'' : Set V) : Prop :=
   e ∈ E(H) ∧ e'.Nonempty ∧ e''.Nonempty ∧ Disjoint e' e'' ∧ e' ∪ e'' = e
 lemma isSingleEdgeDivision_def (H : Hypergraph V) (e e' e'' : Set V) :
@@ -575,7 +579,7 @@ theorem isSingleEdgeDivision_iff_isEdgeSetDivision_singleton {H : Hypergraph V}
 
 /-- Divide a single hyperedge `e` of a finite hypergraph `H` (`hV : V(H).Finite`) into `e'` and
 `e''`. -/
-noncomputable def divideEdge (H : Hypergraph V) (hV : V(H).Finite) (e e' e'' : Set V) :
+@[expose] noncomputable def divideEdge (H : Hypergraph V) (hV : V(H).Finite) (e e' e'' : Set V) :
     MultiHypergraph V (Set V ⊕ Set V) := divideEdges H hV {e} (fun _ ↦ e') (fun _ ↦ e'')
 lemma divideEdge_def (H : Hypergraph V) (hV : V(H).Finite) (e e' e'' : Set V) :
     divideEdge H hV e e' e'' = divideEdges H hV {e} (fun _ ↦ e') (fun _ ↦ e'') := rfl
@@ -677,7 +681,7 @@ theorem IsSingleEdgeDivision.divideEdge_comm_energy_eq {H : Hypergraph V} (hV : 
 
 /-- Benchmark hypergraph on `Fin 10`: vertex set `{0, …, 9}` and hyperedges `{0, 1, 2}`,
 `{2, 3, 4, 5, 6, 7}`, and `{7, 8, 9}`. -/
-def figEx3Hypergraph : Hypergraph (Fin 10) where
+@[expose] def figEx3Hypergraph : Hypergraph (Fin 10) where
   vertexSet := Set.univ
   edgeSet := {{0, 1, 2}, {2, 3, 4, 5, 6, 7}, {7, 8, 9}}
   subset_vertexSet_of_mem_edgeSet' _ _ := Set.subset_univ _
@@ -709,7 +713,7 @@ section BipartiteOnesBlock
 
 /-- The `(p + q) × (p + q)` bipartite all-ones block matrix `[[0, J_{p × q}], [J_{q × p}, 0]]` on
 `Fin p ⊕ Fin q`. -/
-def bipartiteOnesBlock (p q : ℕ) : Matrix (Fin p ⊕ Fin q) (Fin p ⊕ Fin q) ℝ :=
+@[expose] def bipartiteOnesBlock (p q : ℕ) : Matrix (Fin p ⊕ Fin q) (Fin p ⊕ Fin q) ℝ :=
   fromBlocks 0 (Matrix.of fun _ _ ↦ 1) (Matrix.of fun _ _ ↦ 1) 0
 lemma bipartiteOnesBlock_def (p q : ℕ) :
     bipartiteOnesBlock p q = fromBlocks 0 (Matrix.of fun _ _ ↦ 1) (Matrix.of fun _ _ ↦ 1) 0 := rfl

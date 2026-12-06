@@ -11,7 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2110_03910.WeakConvergence
+public import Papers.arxiv_2110_03910.Preliminaries
+public import Papers.arxiv_2110_03910.Algorithm
+
+import Papers.arxiv_2110_03910.WeakConvergence
 
 /-!
 # Strong Convergence Theorems for the Inertial Modified S-Iteration
@@ -32,7 +35,7 @@ modified S-iteration process in real Hilbert spaces (`arXiv:2110.03910`, Husain 
 ## Source correspondence
 
 - `ASVAO-Template.tex` (`arXiv:2110.03910`), Section 3:
-  - Theorem 3.3 (`\label{th.3.3}`, lines 434–436): `theorem_3_3_general`, `theorem_3_3`,
+  - Theorem 3.3 (lines 434–436): `theorem_3_3_general`, `theorem_3_3`,
     `theorem_3_3_of_cocoercive`.
   - Theorem 3.4 (lines 480–482): `theorem_3_4_general`, `theorem_3_4`,
     `theorem_3_4_of_cocoercive`.

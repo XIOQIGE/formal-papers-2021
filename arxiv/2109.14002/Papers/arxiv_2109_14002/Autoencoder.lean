@@ -28,14 +28,14 @@ Newman, Chung, Chung, and Ruthotto (`arXiv:2109.14002`):
    sample independence, recovery of `batchKroneckerMatrix` for dense layers, and `p × p` Gram
    quadratic expansion.
 2. **Separable autoencoder objective (`autoencoderObj`)**: unsupervised reconstruction objective
-   `\label{eq:autoencoderObjFctn}`, equal-regularization `PiLp` concatenation (`α_enc = α_dec = α`),
+   (Eq. (4.2)), equal-regularization `PiLp` concatenation (`α_enc = α_dec = α`),
    and reduction to `separableLSObj` when `K` is dense or vectorized via `sampleLinearOpMatrix`.
 3. **Convolutional autoencoder counts and `Fin 2` transposed-convolution witnesses**: exact layer
    and total weight counts (`175,122 + 257`) for Table 2,
    overdetermined batch regime (`257 < 32 * 784`), and positive/negative Gram witnesses on
    `bandedConvTFin2To3` (built as the transpose of `TauCeti.Neuromanifold.convolutionMatrix`).
    Note that Table 2 labels the final separable row `ConvT. + ReLU`, whereas Section 1 and
-   `\label{eq:autoencoderObjFctn}` define the final layer as a linear operator `K(w)` without a
+   Eq. (4.2) define the final layer as a linear operator `K(w)` without a
    nonlinear activation function.
 
 ## Main declarations
@@ -62,13 +62,13 @@ Newman, Chung, Chung, and Ruthotto (`arXiv:2109.14002`):
 ## Source correspondence
 
 Corresponds to `slimTrain_arXiv.tex`:
-- Section 3.3 (`\label{sec:implementation}`, lines 407–410) & Appendix C
-  (`\label{app:autoencoder}`, lines 693–748): `linearOpDesignMatrix`,
+- Section 3.3 (lines 407–410) & Appendix C
+  (lines 693–748): `linearOpDesignMatrix`,
   `linearOpDesignMatrix_col`, `linearOpDesignMatrix_sample_col`, `linearOpDesignMatrix_mulVec`,
   `linearOpDesignMatrix_mulVec_sample`, `linearOpDesignMatrix_vecLinearEquiv_symm`,
   `norm_sq_linearOpDesignMatrix_mulVec_sub`, `convAutoencoderNonlinearWeights_mnist`,
   `convAutoencoderFinalWeights_mnist`, `bandedConvTFin2To3`, `exists_bandedConvTFin2To3_witnesses`.
-- Section 4.3 (`\label{sec:autoencoder}`, lines 549–582):
+- Section 4.3 (lines 549–582):
   `autoencoderObj`, `autoencoderObj_equal_reg_eq`, `sampleLinearOpMatrix`,
   `autoencoderObj_eq_separableLSObj_dense`, `sum_norm_sq_autoencoder_eq_linearOpDesignMatrix`,
   `autoencoderObj_empirical_eq_linearOpDesignMatrix`.

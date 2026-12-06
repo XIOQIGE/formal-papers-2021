@@ -55,7 +55,7 @@ Anchored to `manuscript.tex` (`arXiv:2112.00413v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2112_00413
 
@@ -794,7 +794,7 @@ end EquivalenceTheorems
 section Specializations
 
 /-- Full-trajectory partition `Λ = ⟦1, N⟧` (`i ↦ i.1 + 1`) for `R^{\ll 1, N \rr}`. -/
-def allVarLambda (N : ℕ) : Fin N → ℕ := fun i ↦ i.1 + 1
+@[expose] def allVarLambda (N : ℕ) : Fin N → ℕ := fun i ↦ i.1 + 1
 
 theorem allVarLambda_def (N : ℕ) : allVarLambda N = fun i ↦ i.1 + 1 := rfl
 
@@ -868,7 +868,7 @@ theorem primal_fwd_of_allVar {n m N : ℕ} {Ω : Finset ℕ} {d : ℕ → ℕ} {
   ⟨h.1, h.2.1⟩
 
 /-- Final-state singleton partition `Λ = {N}` for `R^{\{N\}}`. -/
-def finalStateLambda (N : ℕ) : Fin 1 → ℕ := fun _ ↦ N
+@[expose] def finalStateLambda (N : ℕ) : Fin 1 → ℕ := fun _ ↦ N
 
 theorem finalStateLambda_def (N : ℕ) : finalStateLambda N = fun _ ↦ N := rfl
 
@@ -952,7 +952,7 @@ theorem primal_fwd_of_finalState {n m N : ℕ} {Ω : Finset ℕ} {d : ℕ → �
   exact ⟨h.1, h.2.1⟩
 
 /-- Midtime-and-final partition `Λ = {M, 2 * M}` (`N = 2 * M`) for `R^{\{N/2, N\}}`. -/
-def midFinalLambda (M : ℕ) : Fin 2 → ℕ := ![M, 2 * M]
+@[expose] def midFinalLambda (M : ℕ) : Fin 2 → ℕ := ![M, 2 * M]
 
 theorem midFinalLambda_def (M : ℕ) : midFinalLambda M = ![M, 2 * M] := rfl
 
@@ -1029,7 +1029,7 @@ theorem primal_fwd_of_midFinal {n m M : ℕ} {Ω : Finset ℕ} {d : ℕ → ℕ}
 /-- Concrete non-vacuous piecewise-constant `DiscreteControlProblem 1 1 2 {1, 2}` with
 `x_{k+1} = x_k + u_k`, Mayer cost `⌊|x₁|⌋ + ⌊|x₂|⌋`, Lagrange cost `(u_k - 1 / 4) ^ 2`, control
 nonnegativity `-u_k ≤ 0`, and terminal constraint `1 - x₂ ≤ 0`. -/
-noncomputable def nonvacuousPiecewiseConstDiscreteControl :
+@[expose] noncomputable def nonvacuousPiecewiseConstDiscreteControl :
     DiscreteControlProblem 1 1 2 ({1, 2} : Finset ℕ) (fun _ ↦ 1) 1 where
   x₀ := 0
   mayer xAt := (Int.floor |xAt ⟨1, by simp⟩ 0| : ℝ) + (Int.floor |xAt ⟨2, by simp⟩ 0| : ℝ)

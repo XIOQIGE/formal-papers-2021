@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viet Anh Nguyen, Soroosh Shafiee, Damir
-   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v1),
+   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v3),
    https://arxiv.org/abs/2112.09959. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,9 +18,9 @@ import PaperLib.Optimization.IntegerProgramming.Basic
 /-!
 # Polyhedral Gelbrich VaR and CVaR (Theorems 7 and 8)
 
-Formalization of Section 5.1 (`sect:polyhedralVaR`, Theorems 7 and 8, `arxiv.tex:773–810,
-1779–1843`) of Nguyen, Shafiee, Filipović, and Kuhn, *"Mean-Covariance Robust Risk Measurement"*
-(`arXiv:2112.09959v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+Formalization of Section 5.1 (`sect:polyhedralVaR`, Theorems 7 and 8, `arxiv.tex:885–929,
+2117–2219`) of Nguyen, Shafiee, Filipović, and Kuhn, *"Mean-Covariance Robust Risk Measurement"*
+(`arXiv:2112.09959v3`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Main declarations
@@ -32,17 +32,17 @@ Formalization of Section 5.1 (`sect:polyhedralVaR`, Theorems 7 and 8, `arxiv.tex
 
 ## Source correspondence
 
-- `sect:polyhedralVaR` (`arxiv.tex:778`): `polyhedralLoss`.
-- `theorem:poly-var` (`arxiv.tex:784–800, 1779–1831`): `polyhedralGelbrichVaR_eq_sInf_sdp`.
-- `theorem:poly-cvar` (`arxiv.tex:805–810, 1834–1843`): `polyhedralGelbrichCVaR_eq_gelbrichVaR`.
+- `sect:polyhedralVaR` (`arxiv.tex:890`): `polyhedralLoss`.
+- `theorem:poly-var` (`arxiv.tex:903–919, 2117–2207`): `polyhedralGelbrichVaR_eq_sInf_sdp`.
+- `theorem:poly-cvar` (`arxiv.tex:924–929, 2210–2219`): `polyhedralGelbrichCVaR_eq_gelbrichVaR`.
 
 ## Formalization Notes
 
-- **Theorems 7 and 8 (`theorem:poly-var`, `theorem:poly-cvar`, `arxiv.tex:784–810`)**: the paper
+- **Theorems 7 and 8 (`theorem:poly-var`, `theorem:poly-cvar`, `arxiv.tex:903–929`)**: the paper
   states `w ∈ ℝ^k` without `w ≥ 0` (`∀ j, 0 ≤ w j`, required for feasibility of `0 ≤ ζ ≤ w` in
   Theorem 7 and for `sup CVaR = sup VaR` in Theorem 8) and omits `0 < ρ`. Moreover, the proof
-  (`arxiv.tex:1805, 1810, 1819`) prints a stray `+ w` in `v` whereas the theorem statement
-  (`arxiv.tex:794`) gives the correct expression without `+ w`.
+  (`arxiv.tex:2148, 2185`) prints a stray `+ w` in `v` whereas the theorem statement
+  (`arxiv.tex:913`) gives the correct expression without `+ w`.
 -/
 
 public section
@@ -57,8 +57,9 @@ namespace Papers.arxiv_2112_09959
 section PolyhedralVaRAndCVaR
 
 /-- Polyhedral portfolio loss function `ℓ(ξ) = -wᵀ max(A ξ + a, B ξ + b)`
-(`sect:polyhedralVaR`, `arxiv.tex:778`). -/
-@[expose] def polyhedralLoss {k n : ℕ} (A B : Matrix (Fin k) (Fin n) ℝ)
+(`sect:polyhedralVaR`, `arxiv.tex:890`). -/
+@[expose]
+def polyhedralLoss {k n : ℕ} (A B : Matrix (Fin k) (Fin n) ℝ)
     (a b w : Fin k → ℝ) (ξ : EuclideanSpace ℝ (Fin n)) : ℝ :=
   -∑ j : Fin k, w j * max ((A *ᵥ ξ.ofLp) j + a j) ((B *ᵥ ξ.ofLp) j + b j)
 
@@ -616,7 +617,7 @@ private lemma polyTge_nonempty {k n : ℕ} {ρ β : ℝ} (hβ : β ∈ Set.Ioo (
 /-- **Theorem 7 (`theorem:poly-var`, repaired) — Polyhedral Gelbrich VaR**:
 for `ℓ(ξ) = -wᵀ max(A ξ + a, B ξ + b)` with `w ≥ 0`, `β ∈ (0, 1)`, `0 < ρ`, and `SHat ∈ S_+^n`,
 `sup_{Q ∈ G_ρ(μHat, SHat)} Q-VaR_β(ℓ(ξ))` equals the tractable semidefinite program in
-`arxiv.tex:791–797`. -/
+`arxiv.tex:910–917`. -/
 theorem polyhedralGelbrichVaR_eq_sInf_sdp {k n : ℕ} {ρ β : ℝ} (hρ : 0 < ρ)
     (hβ : β ∈ Set.Ioo (0 : ℝ) 1) (μHat : EuclideanSpace ℝ (Fin n))
     {SHat : Matrix (Fin n) (Fin n) ℝ} (hSHat : SHat.PosSemidef)
@@ -661,7 +662,7 @@ theorem polyhedralGelbrichVaR_eq_sInf_sdp {k n : ℕ} {ρ β : ℝ} (hρ : 0 < �
 
 /-- **Theorem 8 (`theorem:poly-cvar`, repaired with `w ≥ 0`, `0 < ρ`) — Polyhedral Gelbrich CVaR**:
 under the assumptions of Theorem 7, the worst-case CVaR and worst-case VaR of the polyhedral loss
-`ℓ(ξ) = -wᵀ max(A ξ + a, B ξ + b)` over `G_ρ(μHat, SHat)` coincide (`arxiv.tex:805–810`). -/
+`ℓ(ξ) = -wᵀ max(A ξ + a, B ξ + b)` over `G_ρ(μHat, SHat)` coincide (`arxiv.tex:924–929`). -/
 theorem polyhedralGelbrichCVaR_eq_gelbrichVaR {k n : ℕ} {ρ β : ℝ} (hρ : 0 < ρ)
     (hβ : β ∈ Set.Ioo (0 : ℝ) 1) (μHat : EuclideanSpace ℝ (Fin n))
     {SHat : Matrix (Fin n) (Fin n) ℝ} (hSHat : SHat.PosSemidef)

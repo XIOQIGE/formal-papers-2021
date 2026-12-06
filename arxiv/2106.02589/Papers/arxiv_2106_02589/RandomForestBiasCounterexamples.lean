@@ -27,7 +27,7 @@ Theorem 3 empty-cell counterexample `theorem3_empty_cell_counterexample`:
   and forces `rfSquaredBias` to violate the Theorem 3 `(S/8)` and `(S/4)` rates eventually.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -35,6 +35,8 @@ open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped BigOperators ENNReal NNReal unitInterval
 
 namespace Papers.arxiv_2106_02589
+
+open scoped Papers.arxiv_2106_02589
 
 /-! ### Section 1: Shared `p = 1` Lower-Bound Helpers -/
 

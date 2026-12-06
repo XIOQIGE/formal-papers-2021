@@ -56,7 +56,7 @@ Anchored to `manuscript.tex` (`arXiv:2112.00413v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2112_00413
 
@@ -67,7 +67,8 @@ section Motivation
 
 /-- Piecewise-constant truncated distance Mayer cost `⌊‖x - xEnd‖⌋` on `EuclideanSpace ℝ (Fin n)`.
 -/
-noncomputable def motivationMayerCost (n : ℕ) (xEnd x : EuclideanSpace ℝ (Fin n)) : ℝ :=
+@[expose] noncomputable def motivationMayerCost (n : ℕ) (xEnd x : EuclideanSpace ℝ (Fin n)) :
+    ℝ :=
   (Int.floor ‖x - xEnd‖ : ℝ)
 
 theorem motivationMayerCost_def (n : ℕ) (xEnd : EuclideanSpace ℝ (Fin n)) :
@@ -83,7 +84,7 @@ theorem motivationMayerCost_nonneg (n : ℕ) (xEnd x : EuclideanSpace ℝ (Fin n
   exact_mod_cast Int.floor_nonneg.mpr (norm_nonneg _)
 
 /-- Motivation continuous-time Bolza problem with Mayer cost `⌊‖x(T) - xEnd‖⌋`. -/
-noncomputable def motivationBolzaProblem {n m dc dT : ℕ} (T : ℝ)
+@[expose] noncomputable def motivationBolzaProblem {n m dc dT : ℕ} (T : ℝ)
     (x₀ xEnd : EuclideanSpace ℝ (Fin n))
     (lagrange : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → ℝ)
     (dynamics : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
@@ -221,13 +222,13 @@ theorem plateaus_motivationMayerCost_eq_empty_of_not_int (n : ℕ) (xEnd : Eucli
   exact hv (Int.floor ‖x - xEnd‖)
 
 /-- Target and initial state `(8, 8)` in the plateau-vs-Lagrange benchmark problem. -/
-noncomputable def fig1Target : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![8, 8]
+@[expose] noncomputable def fig1Target : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![8, 8]
 
 theorem fig1Target_def : fig1Target = WithLp.toLp 2 ![8, 8] := rfl
 
 /-- Running Lagrange cost `1 / 4 + (1 / 2) * (5 / 4 - u 0) ^ 2 + u 1 ^ 2` for the
 plateau-vs-Lagrange benchmark problem. -/
-noncomputable def fig1Lagrange (_ : ℝ) (_ : EuclideanSpace ℝ (Fin 2))
+@[expose] noncomputable def fig1Lagrange (_ : ℝ) (_ : EuclideanSpace ℝ (Fin 2))
     (u : EuclideanSpace ℝ (Fin 2)) : ℝ := 1 / 4 + (1 / 2) * (5 / 4 - u 0) ^ 2 + u 1 ^ 2
 
 theorem fig1Lagrange_def :
@@ -237,7 +238,7 @@ theorem fig1Lagrange_def :
     fig1Lagrange t x u = 1 / 4 + (1 / 2) * (5 / 4 - u 0) ^ 2 + u 1 ^ 2 := rfl
 
 /-- Path inequality constraint `-u 0 ≤ 0` for the plateau-vs-Lagrange benchmark problem. -/
-noncomputable def fig1PathCon (_ : ℝ) (_ : EuclideanSpace ℝ (Fin 2))
+@[expose] noncomputable def fig1PathCon (_ : ℝ) (_ : EuclideanSpace ℝ (Fin 2))
     (u : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![-u 0]
 
 theorem fig1PathCon_def :
@@ -247,7 +248,7 @@ theorem fig1PathCon_def :
     fig1PathCon t x u = WithLp.toLp 2 ![-u 0] := rfl
 
 /-- Constant-velocity trajectory `(8 + c * t, 8)` for the plateau-vs-Lagrange benchmark. -/
-noncomputable def fig1LineTraj (c t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def fig1LineTraj (c t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![8 + c * t, 8]
 
 theorem fig1LineTraj_def (c : ℝ) :
@@ -257,7 +258,8 @@ theorem fig1LineTraj_def (c : ℝ) :
     fig1LineTraj c t = WithLp.toLp 2 ![8 + c * t, 8] := rfl
 
 /-- Constant control `(c, 0)` for the plateau-vs-Lagrange benchmark. -/
-noncomputable def fig1ConstCtrl (c _ : ℝ) : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![c, 0]
+@[expose] noncomputable def fig1ConstCtrl (c _ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+  WithLp.toLp 2 ![c, 0]
 
 theorem fig1ConstCtrl_def (c : ℝ) :
     fig1ConstCtrl c = fun _ ↦ WithLp.toLp 2 ![c, 0] := rfl

@@ -34,7 +34,8 @@ point-source, Hankel-lift, sensing, tangent-projection, and truncated-SVD (`vhlF
 `vhlFihtInitX`, `vhlFihtStepZ`, `vhlFihtStepX`) carriers for three compiled-source discrepancies
 in `main.tex` (`arXiv:2109.11414v3`):
 
-1. **Initialization error metric (`erratum_thm31_rhs_counterexample`)**:
+1. **Initialization error metric (`erratum_thm31_rhs_counterexample`,
+   `erratum_thm31_spectral_init_rhs_counterexample`)**:
    Theorem 3.1 bounds `‖X^t - X^♮‖_F ≤ (1 / 2)^t ‖X^0 - X^♮‖_F`, whereas Section 5 proves
    `‖Z^t - Z^♮‖_F ≤ (1 / 2)^t ‖Z^0 - Z^♮‖_F` in the lifted domain and transfers via
    `‖X^t - X^♮‖_F ≤ ‖Z^t - Z^♮‖_F`. On `s = 1`, `n = 6`, `n₁ = 3`, `n₂ = 4`, `r = 2`, a two-spike
@@ -43,7 +44,11 @@ in `main.tex` (`arXiv:2109.11414v3`):
    rational rank-`2` matrix `Z^0` inside Section 5's local convergence basin Eq. (5.2) for every
    `ε ∈ [4 / 37, 1]` (including `ε = 4 / 37` and `ε = 1 / 6`) satisfy `X^0 = H†(Z^0) = X^♮`
    (`‖X^0 - X^♮‖_F = 0`), yet one VHL-FIHT iteration produces `X^1 ≠ X^♮` with
-   `(1 / 2)^1 ‖X^0 - X^♮‖_F = 0 < ‖X^1 - X^♮‖_F`.
+   `(1 / 2)^1 ‖X^0 - X^♮‖_F = 0 < ‖X^1 - X^♮‖_F` (`erratum_thm31_rhs_counterexample`).
+   Moreover, on `s = 1`, `n = 4`, `n₁ = 2`, `n₂ = 3`, `r = 1` with empirical-isotropic sensing
+   `B`, the actual VHL-FIHT spectral initialization `Z^0 = vhlFihtInitZ ...`,
+   `X^0 = vhlFihtInitX ...` already violates `(1 / 2)^1 ‖X^0 - X^♮‖_F ≥ ‖X^1 - X^♮‖_F` at
+   `t = 1` (`erratum_thm31_spectral_init_rhs_counterexample`).
 2. **Initialization Hankel rank and norm gap (`erratum_lemma52_hankel_proj_rank_gt`,
    `erratum_lemma52_frob_exceeds_op`)**:
    Lemma 5.2 writes `Z_0 = H(X^0)` for `X^0 = H†(T_r(H(A^*(y))))` and states a spectral-norm
@@ -64,6 +69,7 @@ in `main.tex` (`arXiv:2109.11414v3`):
 ## Main declarations
 
 - `Papers.arxiv_2109_11414.erratum_thm31_rhs_counterexample`
+- `Papers.arxiv_2109_11414.erratum_thm31_spectral_init_rhs_counterexample`
 - `Papers.arxiv_2109_11414.erratum_lemma52_hankel_proj_rank_gt`
 - `Papers.arxiv_2109_11414.erratum_lemma52_frob_exceeds_op`
 - `Papers.arxiv_2109_11414.erratum_sec5_contraction_threshold_at_one_sixth`
@@ -73,7 +79,7 @@ in `main.tex` (`arXiv:2109.11414v3`):
 
 - `main.tex` (`arXiv:2109.11414v3`):
   - Section 3, Theorem 3.1 (Eq. (3.1)) and Section 5, Eq. (5.2):
-    `erratum_thm31_rhs_counterexample`.
+    `erratum_thm31_rhs_counterexample`, `erratum_thm31_spectral_init_rhs_counterexample`.
   - Section 5, Lemma 5.2 and the `t = 0` contraction base case:
     `erratum_lemma52_hankel_proj_rank_gt`, `erratum_lemma52_frob_exceeds_op`.
   - Section 5, Eqs. (5.5), (5.7)–(5.8), and bounds on `I_2`, `I_4`:
@@ -84,7 +90,7 @@ in `main.tex` (`arXiv:2109.11414v3`):
 See `README.md#formalization-notes` for full mathematical explanations and sharp repairs.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -106,58 +112,25 @@ private lemma sum_fin_one_three {α : Type*} [AddCommMonoid α] (f : Fin (1 * 3)
 
 private lemma matrix_ext_two_two {A B : Matrix (Fin 2) (Fin 2) ℂ}
     (h00 : A 0 0 = B 0 0) (h01 : A 0 1 = B 0 1)
-    (h10 : A 1 0 = B 1 0) (h11 : A 1 1 = B 1 1) :
-    A = B := by
-  ext i j
-  match i, j with
-  | ⟨0, _⟩, ⟨0, _⟩ => exact h00
-  | ⟨0, _⟩, ⟨1, _⟩ => exact h01
-  | ⟨1, _⟩, ⟨0, _⟩ => exact h10
-  | ⟨1, _⟩, ⟨1, _⟩ => exact h11
+    (h10 : A 1 0 = B 1 0) (h11 : A 1 1 = B 1 1) : A = B := by
+  ext i j; fin_cases i <;> fin_cases j <;> assumption
 
 private lemma matrix_ext_one_two_two {A B : Matrix (Fin (1 * 2)) (Fin (1 * 2)) ℂ}
     (h00 : A 0 0 = B 0 0) (h01 : A 0 1 = B 0 1)
-    (h10 : A 1 0 = B 1 0) (h11 : A 1 1 = B 1 1) :
-    A = B := by
-  ext i j
-  match i, j with
-  | ⟨0, _⟩, ⟨0, _⟩ => exact h00
-  | ⟨0, _⟩, ⟨1, _⟩ => exact h01
-  | ⟨1, _⟩, ⟨0, _⟩ => exact h10
-  | ⟨1, _⟩, ⟨1, _⟩ => exact h11
+    (h10 : A 1 0 = B 1 0) (h11 : A 1 1 = B 1 1) : A = B := by
+  ext i j; fin_cases i <;> fin_cases j <;> assumption
 
 private lemma matrix_ext_two_three {A B : Matrix (Fin (1 * 2)) (Fin 3) ℂ}
     (h00 : A 0 0 = B 0 0) (h01 : A 0 1 = B 0 1) (h02 : A 0 2 = B 0 2)
-    (h10 : A 1 0 = B 1 0) (h11 : A 1 1 = B 1 1) (h12 : A 1 2 = B 1 2) :
-    A = B := by
-  ext i q
-  match i, q with
-  | ⟨0, _⟩, ⟨0, _⟩ => exact h00
-  | ⟨0, _⟩, ⟨1, _⟩ => exact h01
-  | ⟨0, _⟩, ⟨2, _⟩ => exact h02
-  | ⟨1, _⟩, ⟨0, _⟩ => exact h10
-  | ⟨1, _⟩, ⟨1, _⟩ => exact h11
-  | ⟨1, _⟩, ⟨2, _⟩ => exact h12
+    (h10 : A 1 0 = B 1 0) (h11 : A 1 1 = B 1 1) (h12 : A 1 2 = B 1 2) : A = B := by
+  ext i q; fin_cases i <;> fin_cases q <;> assumption
 
 private lemma matrix_ext_three_four {A B : Matrix (Fin (1 * 3)) (Fin 4) ℂ}
     (h00 : A 0 0 = B 0 0) (h01 : A 0 1 = B 0 1) (h02 : A 0 2 = B 0 2) (h03 : A 0 3 = B 0 3)
     (h10 : A 1 0 = B 1 0) (h11 : A 1 1 = B 1 1) (h12 : A 1 2 = B 1 2) (h13 : A 1 3 = B 1 3)
     (h20 : A 2 0 = B 2 0) (h21 : A 2 1 = B 2 1) (h22 : A 2 2 = B 2 2) (h23 : A 2 3 = B 2 3) :
     A = B := by
-  ext i q
-  match i, q with
-  | ⟨0, _⟩, ⟨0, _⟩ => exact h00
-  | ⟨0, _⟩, ⟨1, _⟩ => exact h01
-  | ⟨0, _⟩, ⟨2, _⟩ => exact h02
-  | ⟨0, _⟩, ⟨3, _⟩ => exact h03
-  | ⟨1, _⟩, ⟨0, _⟩ => exact h10
-  | ⟨1, _⟩, ⟨1, _⟩ => exact h11
-  | ⟨1, _⟩, ⟨2, _⟩ => exact h12
-  | ⟨1, _⟩, ⟨3, _⟩ => exact h13
-  | ⟨2, _⟩, ⟨0, _⟩ => exact h20
-  | ⟨2, _⟩, ⟨1, _⟩ => exact h21
-  | ⟨2, _⟩, ⟨2, _⟩ => exact h22
-  | ⟨2, _⟩, ⟨3, _⟩ => exact h23
+  ext i q; fin_cases i <;> fin_cases q <;> assumption
 
 private lemma rank_eq_one_of_outer_prod {m n : ℕ}
     (A : Matrix (Fin m) (Fin n) ℂ) (L : Matrix (Fin m) (Fin 1) ℂ) (R : Matrix (Fin 1) (Fin n) ℂ)
@@ -291,16 +264,8 @@ private lemma mul_vecMulVec_mul {l m n p : Type*} [Fintype m] [Fintype n]
 
 private lemma matrix_ext_one_six {A B : Matrix (Fin 1) (Fin 6) ℂ}
     (h0 : A 0 0 = B 0 0) (h1 : A 0 1 = B 0 1) (h2 : A 0 2 = B 0 2)
-    (h3 : A 0 3 = B 0 3) (h4 : A 0 4 = B 0 4) (h5 : A 0 5 = B 0 5) :
-    A = B := by
-  ext ℓ i
-  match ℓ, i with
-  | ⟨0, _⟩, ⟨0, _⟩ => exact h0
-  | ⟨0, _⟩, ⟨1, _⟩ => exact h1
-  | ⟨0, _⟩, ⟨2, _⟩ => exact h2
-  | ⟨0, _⟩, ⟨3, _⟩ => exact h3
-  | ⟨0, _⟩, ⟨4, _⟩ => exact h4
-  | ⟨0, _⟩, ⟨5, _⟩ => exact h5
+    (h3 : A 0 3 = B 0 3) (h4 : A 0 4 = B 0 4) (h5 : A 0 5 = B 0 5) : A = B := by
+  ext ℓ i; fin_cases ℓ; fin_cases i <;> assumption
 
 private lemma matrixFrobNorm_vecMulVec_sq {m n : Type*} [Fintype m] [Fintype n]
     (u : m → ℂ) (v : n → ℂ) :
@@ -401,34 +366,28 @@ private lemma zTrueSix_eq_sum_vecMulVec :
   rw [zTrueSix_eq]
   apply matrix_ext_three_four <;> simp
 
-private lemma isCompactSVD_zTrueSix :
-    IsCompactSVD zTrueSix 2 uTrueSix vTrueSix sigmaTrueSix := by
-  have h2star : star ((Real.sqrt 2 : ℂ)⁻¹) = (Real.sqrt 2 : ℂ)⁻¹ := by
-    rw [star_inv₀, Complex.star_def, Complex.conj_ofReal]
+private lemma sqrt2_inv_mul_self : (Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹ = 1 / 2 := by
   have h2sq : (Real.sqrt 2 : ℂ) ^ 2 = 2 := by exact_mod_cast Real.sq_sqrt (by norm_num)
   have h2ne : (Real.sqrt 2 : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (by norm_num)).ne'
-  have h2inv : (Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹ = 1 / 2 := by
-    field_simp [h2ne]
-    linear_combination h2sq.symm
+  field_simp [h2ne]; linear_combination h2sq.symm
+
+private lemma isCompactSVD_zTrueSix :
+    IsCompactSVD zTrueSix 2 uTrueSix vTrueSix sigmaTrueSix := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · ext i j
     rw [Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_one]
-    fin_cases i <;> fin_cases j <;>
-      simp [uTrueSix, h2star, h2inv]
+    fin_cases i <;> fin_cases j <;> simp [uTrueSix, sqrt2_inv_mul_self]
     norm_num
   · ext i j
     rw [Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ,
       Fin.sum_univ_one]
-    fin_cases i <;> fin_cases j <;>
-      simp [vTrueSix, h2star, h2inv] <;> norm_num
-  · intro k
-    fin_cases k
+    fin_cases i <;> fin_cases j <;> simp [vTrueSix, sqrt2_inv_mul_self] <;> norm_num
+  · intro k; fin_cases k
     · norm_num [sigmaTrueSix]
     · simp only [sigmaTrueSix, Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_fin_one]
       exact Real.sqrt_pos.mpr (by norm_num)
-  · intro i j hij
-    fin_cases i <;> fin_cases j
+  · intro i j hij; fin_cases i <;> fin_cases j
     · exact le_rfl
     · simp only [sigmaTrueSix, Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero,
         Matrix.cons_val_one, Matrix.cons_val_fin_one]
@@ -444,12 +403,9 @@ private lemma isCompactSVD_zTrueSix :
       simp only [sigmaTrueSix, Matrix.diagonal_apply, Matrix.conjTranspose_apply,
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
       norm_num
-    rw [zTrueSix_eq]
-    ext i q
-    rw [hmul]
-    fin_cases i <;> fin_cases q <;>
-      simp [uTrueSix, vTrueSix, h2star]
-    all_goals linear_combination -2 * h2inv
+    rw [zTrueSix_eq]; ext i q; rw [hmul]
+    fin_cases i <;> fin_cases q <;> simp [uTrueSix, vTrueSix]
+    all_goals linear_combination -2 * sqrt2_inv_mul_self
 
 private lemma isHankelIncoherent_xTrueSix :
     IsHankelIncoherent 1 6 3 4 2 hnSix xTrueSix 3 := by
@@ -484,18 +440,9 @@ private lemma isHankelIncoherent_xTrueSix :
 private lemma colProj_zTrueSix :
     Matrix.colProj zTrueSix =
       Matrix.of ![![(1 / 2 : ℂ), 0, 1 / 2], ![0, 1, 0], ![1 / 2, 0, 1 / 2]] := by
-  have h2star : star ((Real.sqrt 2 : ℂ)⁻¹) = (Real.sqrt 2 : ℂ)⁻¹ := by
-    rw [star_inv₀, Complex.star_def, Complex.conj_ofReal]
-  have h2ne : (Real.sqrt 2 : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (by norm_num)).ne'
-  have h2sq : (Real.sqrt 2 : ℂ) ^ 2 = 2 := by exact_mod_cast Real.sq_sqrt (by norm_num)
-  have h2inv : (Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹ = 1 / 2 := by
-    field_simp [h2ne]; linear_combination h2sq.symm
   rw [colProj_eq_mul_conjTranspose_of_isCompactSVD isCompactSVD_zTrueSix]
-  ext i j
-  rw [Matrix.mul_apply, Fin.sum_univ_two]
-  fin_cases i <;> fin_cases j <;>
-    simp [uTrueSix, h2star, h2inv]
+  ext i j; rw [Matrix.mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp [uTrueSix, sqrt2_inv_mul_self]
 
 private lemma rowProj_zTrueSix :
     Matrix.rowProj zTrueSix =
@@ -504,18 +451,9 @@ private lemma rowProj_zTrueSix :
           ![0, 1 / 2, 0, 1 / 2],
           ![1 / 2, 0, 1 / 2, 0],
           ![0, 1 / 2, 0, 1 / 2]] := by
-  have h2star : star ((Real.sqrt 2 : ℂ)⁻¹) = (Real.sqrt 2 : ℂ)⁻¹ := by
-    rw [star_inv₀, Complex.star_def, Complex.conj_ofReal]
-  have h2ne : (Real.sqrt 2 : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (by norm_num)).ne'
-  have h2sq : (Real.sqrt 2 : ℂ) ^ 2 = 2 := by exact_mod_cast Real.sq_sqrt (by norm_num)
-  have h2inv : (Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹ = 1 / 2 := by
-    field_simp [h2ne]; linear_combination h2sq.symm
   rw [rowProj_eq_mul_conjTranspose_of_isCompactSVD isCompactSVD_zTrueSix]
-  ext i j
-  rw [Matrix.mul_apply, Fin.sum_univ_two]
-  fin_cases i <;> fin_cases j <;>
-    simp [vTrueSix, h2star, h2inv]
+  ext i j; rw [Matrix.mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp [vTrueSix, sqrt2_inv_mul_self]
 
 private lemma sensingAdjoint_sensingOp_bSix (Y : Matrix (Fin 1) (Fin 6) ℂ) :
     sensingAdjoint bSix (sensingOp bSix Y) = Y := by
@@ -955,7 +893,7 @@ on `s = 1`, `n = 6`, `n₁ = 3`, `n₂ = 4`, `r = 2`, the two-spike point-source
 isotropic unit sensing `B` (`μ₀ = 1`), and rank-`2` iterate `Z0` satisfy all deterministic standing
 and local hypotheses of Section 5 — non-zero amplitudes, unit-norm PSFs, distinct frequencies,
 `Z_true.rank = 2`, `IsHankelIncoherent` (`μ₁ = 3`), entrywise sensing bound `≤ 1`, exact Local RIP
-for every `ε > 0`, `Z0.rank = 2`, and Section 5's local basin bound eq. (5.4) for every
+for every `ε > 0`, `Z0.rank = 2`, and Section 5's local basin bound Eq. (5.2) for every
 `ε ∈ [4 / 37, 1]` (including both `ε = 4 / 37` and `ε = 1 / 6`) — together with
 `X0 = hankelPseudoinv 1 6 3 4 hn Z0 = X_true` (`‖X0 - X_true‖_F = 0`), while one VHL-FIHT step
 produces `X1 ≠ X_true` with `(1 / 2) ^ 1 * ‖X0 - X_true‖_F < ‖X1 - X_true‖_F`. -/
@@ -1157,12 +1095,8 @@ private lemma vhlFihtInitZ_bFour_eq :
   rcases mul_eq_zero.mp hplus with hp0 | hp1 <;> rcases mul_eq_zero.mp hminus with hm0 | hm1
   · have hc0 : P 0 0 = 0 := by linear_combination (1 / 2 : ℂ) * hp0 + (1 / 2 : ℂ) * hm0
     have hd0 : P 0 1 = 0 := by linear_combination (1 / 2 : ℂ) * hp0 - (1 / 2 : ℂ) * hm0
-    have hP0 : P = 0 := by
-      apply matrix_ext_one_two_two
-      · exact hc0
-      · exact hd0
-      · rw [← hP01, hd0]; rfl
-      · rw [hP11, hc0]; rfl
+    have hP0 : P = 0 :=
+      matrix_ext_one_two_two hc0 hd0 (by rw [← hP01, hd0]; rfl) (by rw [hP11, hc0]; rfl)
     have hY0 : Y = 0 := by rw [← hPM, hP0, Matrix.zero_mul]
     rw [hY0, zero_sub, Matrix.matrixFrobNorm_neg, Matrix.matrixFrobNorm_sq, sum_fin_one_two,
       Fin.sum_univ_three, Fin.sum_univ_three] at hY_le
@@ -1171,17 +1105,12 @@ private lemma vhlFihtInitZ_bFour_eq :
       linear_combination (1 / 2 : ℂ) * hp0 + (1 / 2 : ℂ) * sub_eq_zero.mp hm1
     have hd : P 0 1 = -1 / 2 := by
       linear_combination (1 / 2 : ℂ) * hp0 - (1 / 2 : ℂ) * sub_eq_zero.mp hm1
-    have hP_neg : P = Matrix.of ![![(1 / 2 : ℂ), -1 / 2], ![-1 / 2, 1 / 2]] := by
-      apply matrix_ext_one_two_two
-      · exact hc
-      · exact hd
-      · rw [← hP01, hd]; rfl
-      · rw [hP11, hc]; rfl
+    have hP_neg : P = Matrix.of ![![(1 / 2 : ℂ), -1 / 2], ![-1 / 2, 1 / 2]] :=
+      matrix_ext_one_two_two hc hd (by rw [← hP01, hd]; rfl) (by rw [hP11, hc]; rfl)
     have hY_neg : Y = Matrix.of ![![(-3 / 5 : ℂ), 0, 3 / 5], ![3 / 5, 0, -3 / 5]] := by
       rw [← hPM, hP_neg]
       apply matrix_ext_two_three <;>
-        (rw [Matrix.mul_apply, sum_fin_one_two];
-         simp [mInitFour]; norm_num)
+        (rw [Matrix.mul_apply, sum_fin_one_two]; simp [mInitFour]; norm_num)
     rw [hY_neg, Matrix.matrixFrobNorm_sq, sum_fin_one_two, Fin.sum_univ_three,
       Fin.sum_univ_three] at hY_le
     norm_num [mInitFour] at hY_le
@@ -1189,37 +1118,65 @@ private lemma vhlFihtInitZ_bFour_eq :
       linear_combination (1 / 2 : ℂ) * sub_eq_zero.mp hp1 + (1 / 2 : ℂ) * hm0
     have hd : P 0 1 = 1 / 2 := by
       linear_combination (1 / 2 : ℂ) * sub_eq_zero.mp hp1 - (1 / 2 : ℂ) * hm0
-    have hP_pos : P = Matrix.of ![![(1 / 2 : ℂ), 1 / 2], ![1 / 2, 1 / 2]] := by
-      apply matrix_ext_one_two_two
-      · exact hc
-      · exact hd
-      · rw [← hP01, hd]; rfl
-      · rw [hP11, hc]; rfl
+    have hP_pos : P = Matrix.of ![![(1 / 2 : ℂ), 1 / 2], ![1 / 2, 1 / 2]] :=
+      matrix_ext_one_two_two hc hd (by rw [← hP01, hd]; rfl) (by rw [hP11, hc]; rfl)
     rw [← hPM, hP_pos]
     apply matrix_ext_two_three <;>
-      (rw [Matrix.mul_apply, sum_fin_one_two];
-       simp [mInitFour, z0InitFour]; norm_num)
+      (rw [Matrix.mul_apply, sum_fin_one_two]; simp [mInitFour, z0InitFour]; norm_num)
   · have hc1 : P 0 0 = 1 := by
       linear_combination (1 / 2 : ℂ) * sub_eq_zero.mp hp1 + (1 / 2 : ℂ) * sub_eq_zero.mp hm1
     have hd0 : P 0 1 = 0 := by
       linear_combination (1 / 2 : ℂ) * sub_eq_zero.mp hp1 - (1 / 2 : ℂ) * sub_eq_zero.mp hm1
-    have hP1 : P = 1 := by
-      apply matrix_ext_one_two_two
-      · exact hc1
-      · exact hd0
-      · rw [← hP01, hd0]; rfl
-      · rw [hP11, hc1]; rfl
+    have hP1 : P = 1 :=
+      matrix_ext_one_two_two hc1 hd0 (by rw [← hP01, hd0]; rfl) (by rw [hP11, hc1]; rfl)
     have hYM : Y = mInitFour := by rw [← hPM, hP1, Matrix.one_mul]
     rw [hYM] at hY_rk
     let S : Matrix (Fin 2) (Fin 2) ℂ := mInitFour.submatrix ![0, 1] ![0, 1]
     have hS_rk : S.rank ≤ 1 := (Matrix.rank_submatrix_le mInitFour ![0, 1] ![0, 1]).trans hY_rk
     have hS_det : S.det ≠ 0 := by
-      rw [Matrix.det_fin_two]
-      simp only [S, Matrix.submatrix_apply, mInitFour]
-      norm_num
+      rw [Matrix.det_fin_two]; simp only [S, Matrix.submatrix_apply, mInitFour]; norm_num
     have hS2 : S.rank = 2 := by
       simpa using Matrix.rank_of_isUnit S ((Matrix.isUnit_iff_isUnit_det S).mpr hS_det.isUnit)
     omega
+
+private lemma bFour_sq_le : ∀ (j : Fin 4) (ℓ : Fin 1), ‖(bFour j).ofLp ℓ‖ ^ 2 ≤ (8 / 5 : ℝ) := by
+  intro j ℓ; fin_cases ℓ; fin_cases j <;>
+    · rw [Complex.sq_norm, Complex.normSq_apply]; norm_num [bFour]
+
+private lemma bFour_avg_sq : (1 / 4 : ℝ) * ∑ j : Fin 4, ‖bFour j‖ ^ 2 = 1 := by
+  have hnorm (j : Fin 4) : ‖bFour j‖ ^ 2 = ‖(bFour j).ofLp 0‖ ^ 2 := by
+    rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_one]
+  rw [Fin.sum_univ_four, hnorm 0, hnorm 1, hnorm 2, hnorm 3]
+  simp only [Complex.sq_norm, Complex.normSq_apply, bFour, Matrix.cons_val_zero,
+    Matrix.cons_val_one]
+  norm_num
+
+private lemma matrix_ext_one_four {A B : Matrix (Fin 1) (Fin 4) ℂ}
+    (h0 : A 0 0 = B 0 0) (h1 : A 0 1 = B 0 1) (h2 : A 0 2 = B 0 2) (h3 : A 0 3 = B 0 3) :
+    A = B := by
+  ext ℓ j; fin_cases ℓ; fin_cases j <;> assumption
+
+private lemma hankelPseudoinv_four_eq (Z : Matrix (Fin (1 * 2)) (Fin 3) ℂ) :
+    hankelPseudoinv 1 4 2 3 hnFour Z =
+      Matrix.of
+        ![![Z 0 0, ((2 : ℂ)⁻¹) * (Z 0 1 + Z 1 0), ((2 : ℂ)⁻¹) * (Z 0 2 + Z 1 1), Z 1 2]] := by
+  have hS0 : (Finset.univ : Finset (Fin 2 × Fin 3)).filter (fun p ↦ p.1.1 + p.2.1 = 0) =
+      {(0, 0)} := by decide
+  have hS1 : (Finset.univ : Finset (Fin 2 × Fin 3)).filter (fun p ↦ p.1.1 + p.2.1 = 1) =
+      {(0, 1), (1, 0)} := by decide
+  have hS2 : (Finset.univ : Finset (Fin 2 × Fin 3)).filter (fun p ↦ p.1.1 + p.2.1 = 2) =
+      {(0, 2), (1, 1)} := by decide
+  have hS3 : (Finset.univ : Finset (Fin 2 × Fin 3)).filter (fun p ↦ p.1.1 + p.2.1 = 3) =
+      {(1, 2)} := by decide
+  apply matrix_ext_one_four
+  · rw [hankelPseudoinv_apply, hankelWeight_def, hankelAdjoint_apply, Fin.val_zero, hS0,
+      Finset.card_singleton, Finset.sum_singleton]; simp; rfl
+  · rw [hankelPseudoinv_apply, hankelWeight_def, hankelAdjoint_apply, Fin.val_one, hS1,
+      Finset.card_pair (by decide), Finset.sum_pair (by decide)]; simp [blockRow_apply]; rfl
+  · rw [hankelPseudoinv_apply, hankelWeight_def, hankelAdjoint_apply, Fin.val_two, hS2,
+      Finset.card_pair (by decide), Finset.sum_pair (by decide)]; simp [blockRow_apply]; rfl
+  · rw [hankelPseudoinv_apply, hankelWeight_def, hankelAdjoint_apply,
+      show (3 : Fin 4).1 = 3 from rfl, hS3, Finset.card_singleton, Finset.sum_singleton]; simp; rfl
 
 /-- **Counterexample showing `H(X^0)` for `X^0 = vhlFihtInitX` need not equal `Z^0 = vhlFihtInitZ`
 or have rank `≤ r`**:
@@ -1243,10 +1200,8 @@ theorem erratum_lemma52_hankel_proj_rank_gt :
       vhlFihtInitX 1 4 2 3 hn B (sensingOp B X_true) 1
     (∀ j ℓ, ‖(B j).ofLp ℓ‖ ^ 2 ≤ (8 / 5 : ℝ)) ∧
       ((1 / 4 : ℝ) * ∑ j : Fin 4, ‖B j‖ ^ 2 = 1) ∧
-      Z0 = Matrix.of ![![(1 : ℂ), 8 / 5, 1], ![1, 8 / 5, 1]] ∧
-      Z0.rank = 1 ∧
-      hankelLift 1 4 2 3 hn X0 ≠ Z0 ∧
-      1 < (hankelLift 1 4 2 3 hn X0).rank := by
+      Z0 = Matrix.of ![![(1 : ℂ), 8 / 5, 1], ![1, 8 / 5, 1]] ∧ Z0.rank = 1 ∧
+      hankelLift 1 4 2 3 hn X0 ≠ Z0 ∧ 1 < (hankelLift 1 4 2 3 hn X0).rank := by
   dsimp only
   change (∀ j ℓ, ‖(bFour j).ofLp ℓ‖ ^ 2 ≤ (8 / 5 : ℝ)) ∧
     ((1 / 4 : ℝ) * ∑ j : Fin 4, ‖bFour j‖ ^ 2 = 1) ∧
@@ -1256,73 +1211,157 @@ theorem erratum_lemma52_hankel_proj_rank_gt :
       vhlFihtInitZ 1 4 2 3 hnFour bFour (sensingOp bFour xTrueFour) 1 ∧
     1 < (hankelLift 1 4 2 3 hnFour
           (vhlFihtInitX 1 4 2 3 hnFour bFour (sensingOp bFour xTrueFour) 1)).rank
-  have hb_le : ∀ (j : Fin 4) (ℓ : Fin 1), ‖(bFour j).ofLp ℓ‖ ^ 2 ≤ (8 / 5 : ℝ) := by
-    intro j ℓ
-    fin_cases ℓ
-    fin_cases j <;>
-      · rw [Complex.sq_norm, Complex.normSq_apply]
-        norm_num [bFour]
-  have hb_avg : (1 / 4 : ℝ) * ∑ j : Fin 4, ‖bFour j‖ ^ 2 = 1 := by
-    have hnorm (j : Fin 4) : ‖bFour j‖ ^ 2 = ‖(bFour j).ofLp 0‖ ^ 2 := by
-      rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_one]
-    rw [Fin.sum_univ_four, hnorm 0, hnorm 1, hnorm 2, hnorm 3]
-    simp only [Complex.sq_norm, Complex.normSq_apply, bFour, Matrix.cons_val_zero,
-      Matrix.cons_val_one]
-    norm_num
   rw [vhlFihtInitX_def, vhlFihtInitZ_bFour_eq]
-  have hS0 : (Finset.univ : Finset (Fin 2 × Fin 3)).filter (fun p ↦ p.1.1 + p.2.1 = 0) =
-      {(0, 0)} := by decide
-  have hS1 : (Finset.univ : Finset (Fin 2 × Fin 3)).filter (fun p ↦ p.1.1 + p.2.1 = 1) =
-      {(0, 1), (1, 0)} := by decide
-  have hS2 : (Finset.univ : Finset (Fin 2 × Fin 3)).filter (fun p ↦ p.1.1 + p.2.1 = 2) =
-      {(0, 2), (1, 1)} := by decide
-  have hS3 : (Finset.univ : Finset (Fin 2 × Fin 3)).filter (fun p ↦ p.1.1 + p.2.1 = 3) =
-      {(1, 2)} := by decide
+  have hX0_eq :
+      hankelPseudoinv 1 4 2 3 hnFour z0InitFour = Matrix.of ![![(1 : ℂ), 13 / 10, 13 / 10, 1]] := by
+    rw [hankelPseudoinv_four_eq]; ext ℓ j; fin_cases ℓ; fin_cases j <;> norm_num [z0InitFour]
   have hHX0 :
       hankelLift 1 4 2 3 hnFour (hankelPseudoinv 1 4 2 3 hnFour z0InitFour) =
         Matrix.of ![![(1 : ℂ), 13 / 10, 13 / 10], ![13 / 10, 13 / 10, 1]] := by
-    have hp0 : hankelPseudoinv 1 4 2 3 hnFour z0InitFour 0 0 = 1 := by
-      rw [hankelPseudoinv_apply, hankelWeight_def, hankelAdjoint_apply, Fin.val_zero, hS0,
-        Finset.card_singleton, Finset.sum_singleton]
-      change ((1 : ℕ) : ℂ)⁻¹ * z0InitFour 0 0 = 1
-      norm_num [z0InitFour]
-    have hp1 : hankelPseudoinv 1 4 2 3 hnFour z0InitFour 0 1 = 13 / 10 := by
-      rw [hankelPseudoinv_apply, hankelWeight_def, hankelAdjoint_apply, Fin.val_one, hS1,
-        Finset.card_pair (by decide), Finset.sum_pair (by decide)]
-      change ((2 : ℕ) : ℂ)⁻¹ * (z0InitFour 0 1 + z0InitFour 1 0) = 13 / 10
-      norm_num [z0InitFour]
-    have hp2 : hankelPseudoinv 1 4 2 3 hnFour z0InitFour 0 2 = 13 / 10 := by
-      rw [hankelPseudoinv_apply, hankelWeight_def, hankelAdjoint_apply, Fin.val_two, hS2,
-        Finset.card_pair (by decide), Finset.sum_pair (by decide)]
-      change ((2 : ℕ) : ℂ)⁻¹ * (z0InitFour 0 2 + z0InitFour 1 1) = 13 / 10
-      norm_num [z0InitFour]
-    have hp3 : hankelPseudoinv 1 4 2 3 hnFour z0InitFour 0 3 = 1 := by
-      rw [hankelPseudoinv_apply, hankelWeight_def, hankelAdjoint_apply,
-        show (3 : Fin 4).1 = 3 from rfl, hS3, Finset.card_singleton, Finset.sum_singleton]
-      change ((1 : ℕ) : ℂ)⁻¹ * z0InitFour 1 2 = 1
-      norm_num [z0InitFour]
-    exact matrix_ext_two_three hp0 hp1 hp2 hp1 hp2 hp3
+    rw [hX0_eq]; apply matrix_ext_two_three <;> rfl
   have hne :
       hankelLift 1 4 2 3 hnFour (hankelPseudoinv 1 4 2 3 hnFour z0InitFour) ≠ z0InitFour := by
     intro heq
     have h01 := congrArg (fun M : Matrix (Fin (1 * 2)) (Fin 3) ℂ ↦ M 0 1) heq
-    rw [hHX0] at h01
-    norm_num [z0InitFour] at h01
+    rw [hHX0] at h01; norm_num [z0InitFour] at h01
   have hrk : 1 < (hankelLift 1 4 2 3 hnFour (hankelPseudoinv 1 4 2 3 hnFour z0InitFour)).rank := by
     let S : Matrix (Fin 2) (Fin 2) ℂ :=
       (hankelLift 1 4 2 3 hnFour (hankelPseudoinv 1 4 2 3 hnFour z0InitFour)).submatrix
         ![0, 1] ![0, 1]
     have hS_det : S.det ≠ 0 := by
-      rw [Matrix.det_fin_two]
-      simp only [S, Matrix.submatrix_apply, hHX0]
-      norm_num
+      rw [Matrix.det_fin_two]; simp only [S, Matrix.submatrix_apply, hHX0]; norm_num
     have hS2 : S.rank = 2 := by
       simpa using Matrix.rank_of_isUnit S ((Matrix.isUnit_iff_isUnit_det S).mpr hS_det.isUnit)
     have hle : S.rank ≤
         (hankelLift 1 4 2 3 hnFour (hankelPseudoinv 1 4 2 3 hnFour z0InitFour)).rank :=
       Matrix.rank_submatrix_le _ ![0, 1] ![0, 1]
     omega
-  exact ⟨hb_le, hb_avg, rfl, rank_z0InitFour, hne, hrk⟩
+  exact ⟨bFour_sq_le, bFour_avg_sq, rfl, rank_z0InitFour, hne, hrk⟩
+
+/-- **Spectral-initialization counterexample to the right-hand side `‖X^0 - X^♮‖_F` in
+Theorem 3.1**:
+on `s = 1`, `n = 4`, `n₁ = 2`, `n₂ = 3`, `r = 1` with unit ground truth `X_true` and
+empirical-isotropic sensing `B` (`(1 / 4) * ∑ j, ‖B j‖ ^ 2 = 1`, entrywise `≤ 8 / 5`), the
+VHL-FIHT sequence initialized via `vhlFihtInitZ` / `vhlFihtInitX` (`Z0.rank = 1`,
+`X0 = vhlFihtIterX ... 0`) already violates Theorem 3.1 Eq. (3.1)'s signal-domain bound at
+`t = 1`: `‖X0 - X_true‖_F^2 = 9 / 50` and `‖X1 - X_true‖_F^2 = 1053 / 20000`, so
+`(1 / 2) ^ 1 * ‖X0 - X_true‖_F < ‖X1 - X_true‖_F` (showing failure on actual spectral
+initialization without Local RIP; contrast `erratum_thm31_rhs_counterexample`, which holds under
+full deterministic Local RIP and Section 5's local basin Eq. (5.2)). -/
+theorem erratum_thm31_spectral_init_rhs_counterexample :
+    let hn : 2 + 3 = 4 + 1 := rfl
+    let X_true : Matrix (Fin 1) (Fin 4) ℂ :=
+      groundTruthSignal 1 4 1 (fun _ ↦ 1) (fun _ ↦ WithLp.toLp 2 (fun _ ↦ (1 : ℂ))) (fun _ ↦ 0)
+    let b0 : EuclideanSpace ℂ (Fin 1) := WithLp.toLp 2 (fun _ ↦ (⟨1 / 5, 3 / 5⟩ : ℂ))
+    let b1 : EuclideanSpace ℂ (Fin 1) := WithLp.toLp 2 (fun _ ↦ (⟨2 / 5, 6 / 5⟩ : ℂ))
+    let B : Fin 4 → EuclideanSpace ℂ (Fin 1) := ![b0, b1, b1, b0]
+    let y : EuclideanSpace ℂ (Fin 4) := sensingOp B X_true
+    let X0 : Matrix (Fin 1) (Fin 4) ℂ := vhlFihtIterX 1 4 2 3 hn B y 1 0
+    let X1 : Matrix (Fin 1) (Fin 4) ℂ := vhlFihtIterX 1 4 2 3 hn B y 1 1
+    (∀ j ℓ, ‖(B j).ofLp ℓ‖ ^ 2 ≤ (8 / 5 : ℝ)) ∧ ((1 / 4 : ℝ) * ∑ j : Fin 4, ‖B j‖ ^ 2 = 1) ∧
+      (vhlFihtIterZ 1 4 2 3 hn B y 1 0).rank = 1 ∧
+      Matrix.matrixFrobNorm (X0 - X_true) ^ 2 = 9 / 50 ∧
+      Matrix.matrixFrobNorm (X1 - X_true) ^ 2 = 1053 / 20000 ∧
+      (1 / 2 : ℝ) ^ 1 * Matrix.matrixFrobNorm (X0 - X_true) <
+        Matrix.matrixFrobNorm (X1 - X_true) := by
+  dsimp only
+  set y := sensingOp bFour xTrueFour
+  change (∀ j ℓ, ‖(bFour j).ofLp ℓ‖ ^ 2 ≤ (8 / 5 : ℝ)) ∧
+    ((1 / 4 : ℝ) * ∑ j : Fin 4, ‖bFour j‖ ^ 2 = 1) ∧
+    (vhlFihtIterZ 1 4 2 3 hnFour bFour y 1 0).rank = 1 ∧
+    Matrix.matrixFrobNorm (vhlFihtIterX 1 4 2 3 hnFour bFour y 1 0 - xTrueFour) ^ 2 = 9 / 50 ∧
+    Matrix.matrixFrobNorm (vhlFihtIterX 1 4 2 3 hnFour bFour y 1 1 - xTrueFour) ^ 2 = 1053 / 20000 ∧
+    (1 / 2 : ℝ) ^ 1 * Matrix.matrixFrobNorm (vhlFihtIterX 1 4 2 3 hnFour bFour y 1 0 - xTrueFour) <
+      Matrix.matrixFrobNorm (vhlFihtIterX 1 4 2 3 hnFour bFour y 1 1 - xTrueFour)
+  have hx (j : Fin 4) : xTrueFour 0 j = 1 := by
+    simp [xTrueFour, groundTruthSignal_apply, steeringVec_apply]
+  have hZ0 : vhlFihtIterZ 1 4 2 3 hnFour bFour y 1 0 = z0InitFour := by
+    rw [vhlFihtIterZ_zero, vhlFihtInitZ_bFour_eq]
+  have hX0p :
+      hankelPseudoinv 1 4 2 3 hnFour z0InitFour = Matrix.of ![![(1 : ℂ), 13 / 10, 13 / 10, 1]] := by
+    rw [hankelPseudoinv_four_eq]; ext ℓ j; fin_cases ℓ; fin_cases j <;> norm_num [z0InitFour]
+  have hX0 :
+      vhlFihtIterX 1 4 2 3 hnFour bFour y 1 0 = Matrix.of ![![(1 : ℂ), 13 / 10, 13 / 10, 1]] := by
+    rw [vhlFihtIterX_zero, vhlFihtInitX_def, vhlFihtInitZ_bFour_eq, hX0p]
+  have hX0_frob :
+      Matrix.matrixFrobNorm (vhlFihtIterX 1 4 2 3 hnFour bFour y 1 0 - xTrueFour) ^ 2 = 9 / 50 := by
+    rw [hX0, Matrix.matrixFrobNorm_sq, Fin.sum_univ_one, Fin.sum_univ_four]
+    simp only [Matrix.sub_apply, Matrix.of_apply, hx]
+    norm_num [Complex.norm_def]
+  have hGrad :
+      hankelLift 1 4 2 3 hnFour
+        (hankelPseudoinv 1 4 2 3 hnFour z0InitFour -
+          sensingAdjoint bFour (sensingOp bFour (hankelPseudoinv 1 4 2 3 hnFour z0InitFour) - y)) =
+        Matrix.of ![![(1 : ℂ), 41 / 50, 41 / 50], ![41 / 50, 41 / 50, 1]] := by
+    have hdiff :
+        hankelPseudoinv 1 4 2 3 hnFour z0InitFour -
+          sensingAdjoint bFour (sensingOp bFour (hankelPseudoinv 1 4 2 3 hnFour z0InitFour) - y) =
+          Matrix.of ![![(1 : ℂ), 41 / 50, 41 / 50, 1]] := by
+      ext ℓ j; fin_cases ℓ; fin_cases j <;>
+        · simp only [y, Matrix.sub_apply, sensingAdjoint_apply, PiLp.sub_apply, sensingOp_apply,
+            Fin.sum_univ_one, hX0p, hx, bFour, Matrix.of_apply]
+          apply Complex.ext <;> norm_num
+    rw [hdiff]; apply matrix_ext_two_three <;> rfl
+  have hP_col :
+      Matrix.colProj z0InitFour = Matrix.of ![![(1 / 2 : ℂ), 1 / 2], ![1 / 2, 1 / 2]] := by
+    refine colProj_eq_of_isHermitian_mul
+      (M := Matrix.of ![![(1 / 2 : ℂ), 1 / 2], ![0, 0], ![0, 0]]) ?_ ?_ ?_
+    · apply matrix_ext_one_two_two <;> norm_num
+    · apply matrix_ext_two_three <;>
+        (rw [Matrix.mul_apply, sum_fin_one_two]; simp [z0InitFour]; norm_num)
+    · apply matrix_ext_one_two_two <;>
+        (rw [Matrix.mul_apply, Fin.sum_univ_three]; simp [z0InitFour])
+  have hQ_row :
+      Matrix.rowProj z0InitFour =
+        (114⁻¹ : ℂ) • Matrix.of ![![25, 40, 25], ![40, 64, 40], ![25, 40, 25]] := by
+    change Matrix.colProj z0InitFourᴴ = _
+    refine colProj_eq_of_isHermitian_mul
+      (M := (114⁻¹ : ℂ) • Matrix.of ![![25, 40, 25], ![0, 0, 0]]) ?_ ?_ ?_
+    · ext i j; fin_cases i <;> fin_cases j <;> simp
+    · ext i q; fin_cases i <;> fin_cases q <;>
+        (rw [Matrix.mul_apply, Fin.sum_univ_three]; simp [z0InitFour]; norm_num)
+    · (ext i j; fin_cases i <;> fin_cases j <;>
+        (rw [Matrix.mul_apply, sum_fin_one_two]; simp [z0InitFour])) <;> norm_num
+  set W : Matrix (Fin (1 * 2)) (Fin 3) ℂ :=
+    Matrix.lowRankTangentProj z0InitFour
+      (hankelLift 1 4 2 3 hnFour
+        (hankelPseudoinv 1 4 2 3 hnFour z0InitFour -
+          sensingAdjoint bFour (sensingOp bFour (hankelPseudoinv 1 4 2 3 hnFour z0InitFour) - y)))
+  have hW_eq :
+      W = Matrix.of ![![(91 / 100 : ℂ), 41 / 50, 91 / 100], ![91 / 100, 41 / 50, 91 / 100]] := by
+    dsimp only [W]; rw [Matrix.lowRankTangentProj_def, hGrad, hP_col, hQ_row]
+    apply matrix_ext_two_three <;>
+      (simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_two,
+        Fin.sum_univ_three, Matrix.smul_apply, Matrix.of_apply]; norm_num)
+  have hW_rk : W.rank ≤ 1 := by
+    have hfac :
+        W = Matrix.of ![![(1 : ℂ)], ![1]] * Matrix.of ![![(91 / 100 : ℂ), 41 / 50, 91 / 100]] := by
+      rw [hW_eq]; apply matrix_ext_two_three <;> simp [Matrix.mul_apply]
+    rw [hfac]
+    calc (Matrix.of ![![(1 : ℂ)], ![1]] * Matrix.of ![![(91 / 100 : ℂ), 41 / 50, 91 / 100]]).rank
+        ≤ (Matrix.of ![![(91 / 100 : ℂ), 41 / 50, 91 / 100]]).rank := Matrix.rank_mul_le_right _ _
+      _ ≤ Fintype.card (Fin 1) := Matrix.rank_le_card_height _
+      _ = 1 := Fintype.card_fin 1
+  have hX1 :
+      vhlFihtIterX 1 4 2 3 hnFour bFour y 1 1 =
+        Matrix.of ![![(91 / 100 : ℂ), 173 / 200, 173 / 200, 91 / 100]] := by
+    rw [vhlFihtIterX_succ, vhlFihtStepX_def, vhlFihtStepZ_def, hZ0]
+    change hankelPseudoinv 1 4 2 3 hnFour (Matrix.bestRankApprox 1 W) = _
+    rw [Matrix.bestRankApprox_eq_self_of_rank_le hW_rk, hW_eq, hankelPseudoinv_four_eq]
+    ext ℓ j; fin_cases ℓ; fin_cases j <;> norm_num
+  have hX1_frob :
+      Matrix.matrixFrobNorm (vhlFihtIterX 1 4 2 3 hnFour bFour y 1 1 - xTrueFour) ^ 2 =
+        1053 / 20000 := by
+    rw [hX1, Matrix.matrixFrobNorm_sq, Fin.sum_univ_one, Fin.sum_univ_four]
+    simp only [Matrix.sub_apply, Matrix.of_apply, hx]; norm_num [Complex.norm_def]
+  have hlt :
+      (1 / 2 : ℝ) ^ 1 *
+          Matrix.matrixFrobNorm (vhlFihtIterX 1 4 2 3 hnFour bFour y 1 0 - xTrueFour) <
+        Matrix.matrixFrobNorm (vhlFihtIterX 1 4 2 3 hnFour bFour y 1 1 - xTrueFour) := by
+    refine (sq_lt_sq₀ (mul_nonneg (by positivity) (Matrix.matrixFrobNorm_nonneg _))
+      (Matrix.matrixFrobNorm_nonneg _)).mp ?_
+    rw [mul_pow, hX0_frob, hX1_frob]; norm_num
+  exact ⟨bFour_sq_le, bFour_avg_sq, by rw [hZ0]; exact rank_z0InitFour, hX0_frob, hX1_frob, hlt⟩
 
 /-- **Separation between spectral norm and Frobenius norm on rank-`1` matrices**:
 for `A = diag(1, 0)` and `B_mat = diag(0, 1)`, both have rank `1`, while

@@ -94,7 +94,7 @@ Formalizes Section 4 of `arXiv:2112.15340v1` (`ApplAnMs.tex`, lines 69--191):
   `Papers.arxiv_2112_15340.strictConvexOn_totalEnergy`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 open scoped Real RealInnerProductSpace
@@ -103,13 +103,16 @@ namespace Papers.arxiv_2112_15340
 
 /-- Index type `Fin (n - 1) × Fin 2` for the $2n - 2$ scalar degrees of freedom of the free
 vertices $P_2, \dots, P_n$. -/
+@[nolint defsWithUnderscore]
 abbrev DispIndex (n : ℕ) : Type := Fin (n - 1) × Fin 2
 
 /-- Index type `Fin n × Fin 2` for the $2n$ rows of the stretching matrix $\Sigma$. -/
+@[nolint defsWithUnderscore]
 abbrev EdgeIndex (n : ℕ) : Type := Fin n × Fin 2
 
 /-- Euclidean displacement space $\mathbb{R}^{2n-2}$ equipped with the standard $L^2$ inner product
 and Euclidean norm. -/
+@[nolint defsWithUnderscore]
 abbrev DispSpace (n : ℕ) : Type := EuclideanSpace ℝ (DispIndex n)
 
 /-- Cardinality of `DispIndex n` is $2n - 2$ for $n \ge 1$. -/
@@ -124,6 +127,7 @@ theorem finrank_dispSpace {n : ℕ} (hn : 1 ≤ n) :
 
 /-- Extract the planar displacement $\vec{u}_i \in \mathbb{R}^2$ at free-vertex index
 `j : Fin (n - 1)` (representing $P_{j+2}$) from `U : DispSpace n`. -/
+@[expose, nolint defsWithUnderscore]
 def toNodalDisp {n : ℕ} (U : DispSpace n) (j : Fin (n - 1)) : PlanarVec :=
   WithLp.toLp 2 (fun c : Fin 2 ↦ U.ofLp (j, c))
 
@@ -137,6 +141,7 @@ theorem toNodalDisp_apply {n : ℕ} (U : DispSpace n) (j : Fin (n - 1)) (c : Fin
 
 /-- Flatten a nodal displacement family `u : Fin (n - 1) → PlanarVec` into a Euclidean vector in
 `DispSpace n`. -/
+@[expose, nolint defsWithUnderscore]
 def ofNodalDisp {n : ℕ} (u : Fin (n - 1) → PlanarVec) : DispSpace n :=
   WithLp.toLp 2 (fun p : DispIndex n ↦ u p.1 p.2)
 
@@ -160,6 +165,7 @@ theorem ofNodalDisp_toNodalDisp {n : ℕ} (U : DispSpace n) :
 
 /-- Full vertex displacement $\vec{u}_i \in \mathbb{R}^2$ for $i \in \mathrm{Fin}\,n$, with
 $\vec{u}_1 = 0$ at index `0` and $\vec{u}_{j+2}$ extracted from `U : DispSpace n`. -/
+@[expose, nolint defsWithUnderscore]
 def fullDispVec {n : ℕ} (U : DispSpace n) (i : Fin n) : PlanarVec :=
   fullDisp (toNodalDisp U) i
 
@@ -182,6 +188,7 @@ theorem fullDispVec_succ {m : ℕ} (U : DispSpace (m + 1)) (j : Fin m) :
 /-- Hookean stretching energy
 $J_s(U) = \frac{k}{4} \sum_{i=1}^n \sum_{j \in \{i-1, i+1\}} |\vec{u}_i - \vec{u}_j|^2$
 (indices modulo $n$, with $\vec{u}_1 = 0$). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stretchingEnergy (n : ℕ) (k : ℝ) (U : DispSpace n) : ℝ :=
   (k / 4) * ∑ i : Fin n,
     (‖fullDispVec U i - fullDispVec U (prevIdx i)‖ ^ 2 +
@@ -198,6 +205,7 @@ theorem stretchingEnergy_def (n : ℕ) (k : ℝ) (U : DispSpace n) :
 row block $i \in \mathrm{Fin}\,n$ computes $\vec{u}_i - \vec{u}_{i+1}$ (with $\vec{u}_1 = 0$), so
 row `0` has $-\mathcal{I}$ in column `0`, interior rows $r$ have $+\mathcal{I}$ in column $r-1$
 and $-\mathcal{I}$ in column $r$, and the last row $n - 1$ has $+\mathcal{I}$ in column $n - 2$. -/
+@[expose, nolint defsWithUnderscore]
 def stretchingMatrix (n : ℕ) : Matrix (EdgeIndex n) (DispIndex n) ℝ :=
   Matrix.of fun (r, c₁) (j, c₂) ↦
     if c₁ = c₂ then
@@ -215,6 +223,7 @@ theorem stretchingMatrix_def (n : ℕ) :
         else 0 := rfl
 
 /-- Gram matrix $\Sigma^T \Sigma$ associated with the stretching energy. -/
+@[expose, nolint defsWithUnderscore]
 def stretchingGram (n : ℕ) : Matrix (DispIndex n) (DispIndex n) ℝ :=
   (stretchingMatrix n)ᵀ * stretchingMatrix n
 
@@ -373,6 +382,7 @@ theorem eigenvalues_stretchingGram_pos {n : ℕ} (hn : 2 ≤ n) (i : DispIndex n
 $\overrightarrow{P_{i-1} P_i} \cdot \vec{u}_{i+1} +
 (\overrightarrow{P_i P_{i+1}} - \overrightarrow{P_{i-1} P_i}) \cdot \vec{u}_i -
 \overrightarrow{P_i P_{i+1}} \cdot \vec{u}_{i-1}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def bendingRowFactor {n : ℕ} (poly : Polygon PlanarVec n) (U : DispSpace n)
     (i : Fin n) : ℝ :=
   inner ℝ (prevEdgeVec poly i) (fullDispVec U (nextIdx i)) +
@@ -388,6 +398,7 @@ theorem bendingRowFactor_def {n : ℕ} (poly : Polygon PlanarVec n) (U : DispSpa
         inner ℝ (edgeVec poly i) (fullDispVec U (prevIdx i)) := rfl
 
 /-- Lift a free-vertex index `r : Fin (n - 1)` to vertex index $P_{r+2}$ in `Fin n`. -/
+@[expose, nolint defsWithUnderscore]
 def freeVertexIdx {n : ℕ} (r : Fin (n - 1)) : Fin n :=
   ⟨r.val + 1, by omega⟩
 
@@ -400,6 +411,7 @@ $J_b(U) = \frac{\kappa C^2}{2} \sum_{i=2}^n
 |\overrightarrow{P_{i-1} P_i} \cdot \vec{u}_{i+1} +
 (\overrightarrow{P_i P_{i+1}} - \overrightarrow{P_{i-1} P_i}) \cdot \vec{u}_i -
 \overrightarrow{P_i P_{i+1}} \cdot \vec{u}_{i-1}|^2$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def bendingEnergy {n : ℕ} (poly : Polygon PlanarVec n)
     (κ C : ℝ) (U : DispSpace n) : ℝ :=
   (κ * C ^ 2 / 2) * ∑ r : Fin (n - 1), (bendingRowFactor poly U (freeVertexIdx r)) ^ 2
@@ -416,6 +428,7 @@ vertex $P_{r+2}$, $2 \le i \le n$) has:
 - diagonal block $(\overrightarrow{P_i P_{i+1}} - \overrightarrow{P_{i-1} P_i})^T$ at column `r`,
 - superdiagonal block $+\overrightarrow{P_{i-1} P_i}^T$ at column `r + 1` (when $r + 1 < n - 1$),
 - subdiagonal block $-\overrightarrow{P_i P_{i+1}}^T$ at column `r - 1` (when $0 < r$). -/
+@[expose, nolint defsWithUnderscore]
 def bendingMatrix {n : ℕ} (poly : Polygon PlanarVec n) :
     Matrix (Fin (n - 1)) (DispIndex n) ℝ :=
   Matrix.of fun r (j, c) ↦
@@ -441,6 +454,7 @@ theorem bendingMatrix_rowCard_ne {n : ℕ} (hn : 1 ≤ n) :
   simp; omega
 
 /-- Gram matrix $\Theta^T \Theta$ associated with the bending energy. -/
+@[expose, nolint defsWithUnderscore]
 def bendingGram {n : ℕ} (poly : Polygon PlanarVec n) :
     Matrix (DispIndex n) (DispIndex n) ℝ :=
   (bendingMatrix poly)ᵀ * bendingMatrix poly
@@ -629,6 +643,7 @@ theorem eigenvalues_bendingGram_nonneg {n : ℕ} (poly : Polygon PlanarVec n)
 /-- The literal $(n - 1) \times (2n - 2)$ matrix $\Theta_{\mathrm{lit}}$ printed in Section 4 of
 `arXiv:2112.15340v1` (`ApplAnMs.tex`, lines 168--176), which carries positive subdiagonal blocks
 $+\overrightarrow{P_i P_{i+1}}^T$ instead of $-\overrightarrow{P_i P_{i+1}}^T$. -/
+@[expose, nolint defsWithUnderscore]
 def printedBendingMatrix {n : ℕ} (poly : Polygon PlanarVec n) :
     Matrix (Fin (n - 1)) (DispIndex n) ℝ :=
   Matrix.of fun r (j, c) ↦
@@ -737,6 +752,7 @@ theorem printedBendingMatrix_discrepancy_counterexample :
 /-! ### Total elastic energy matrix and strict convexity -/
 
 /-- Total stiffness matrix $A = k \Sigma^T \Sigma + \kappa C^2 \Theta^T \Theta$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def totalEnergyMatrix {n : ℕ} (poly : Polygon PlanarVec n)
     (k κ C : ℝ) : Matrix (DispIndex n) (DispIndex n) ℝ :=
   k • stretchingGram n + (κ * C ^ 2) • bendingGram poly
@@ -748,6 +764,7 @@ theorem totalEnergyMatrix_def {n : ℕ} (poly : Polygon PlanarVec n) (k κ C : �
 
 /-- Total elastic energy $J(U) = \frac{1}{2} U^T A U$ associated with the Euclidean displacement
 vector $U \in \mathbb{R}^{2n-2}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def totalEnergy {n : ℕ} (poly : Polygon PlanarVec n)
     (k κ C : ℝ) (U : DispSpace n) : ℝ :=
   (1 / 2) * (U.ofLp ⬝ᵥ (totalEnergyMatrix poly k κ C *ᵥ U.ofLp))

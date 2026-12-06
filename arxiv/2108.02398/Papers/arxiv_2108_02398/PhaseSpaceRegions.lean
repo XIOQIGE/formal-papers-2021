@@ -46,7 +46,7 @@ index-2 saddle ensemble under standard Lean axioms.
 ## Source correspondence
 
 - `manuscript.tex`, Section 3.1 (`subsect:compdetails`),
-  Section 3.3 (`subsect:LD_delaytime`, Eq. `eqn:2dsection_3dof`), and Fig. `fig:2Dpes`.
+  Section 3.4 (`subsect:LD_delaytime`, Eq. `eqn:2dsection_3dof`), and Fig. `fig:2Dpes`.
 -/
 
 namespace Papers.arxiv_2108_02398
@@ -68,17 +68,17 @@ theorem reactantBox_def (p : DptParameters) :
     reactantBox p =
       Set.Icc (-p.deltaXs - 0.1 * p.deltaXs) (-p.deltaXs + 0.1 * p.deltaXs) ×ˢ
         Set.Icc (-0.15) 0.15 := by
-  unfold reactantBox; rfl
+  cases p; unfold reactantBox; rfl
 
 @[simp]
 theorem mem_reactantBox_iff (p : DptParameters) (q : ℝ × ℝ) :
     q ∈ reactantBox p ↔
       (-p.deltaXs - 0.1 * p.deltaXs ≤ q.1 ∧ q.1 ≤ -p.deltaXs + 0.1 * p.deltaXs) ∧
         (-0.15 ≤ q.2 ∧ q.2 ≤ 0.15) := by
-  rw [reactantBox_def, Set.mem_prod, Set.mem_Icc, Set.mem_Icc]
+  rw [reactantBox_def p, Set.mem_prod, Set.mem_Icc, Set.mem_Icc]
 
 theorem isClosed_reactantBox (p : DptParameters) : IsClosed (reactantBox p) := by
-  rw [reactantBox_def]
+  rw [reactantBox_def p]
   exact isClosed_Icc.prod isClosed_Icc
 
 /-- Product configuration box centered at `(ΔX_s, 0)` with half-widths
@@ -90,17 +90,17 @@ theorem productBox_def (p : DptParameters) :
     productBox p =
       Set.Icc (p.deltaXs - 0.1 * p.deltaXs) (p.deltaXs + 0.1 * p.deltaXs) ×ˢ
         Set.Icc (-0.15) 0.15 := by
-  unfold productBox; rfl
+  cases p; unfold productBox; rfl
 
 @[simp]
 theorem mem_productBox_iff (p : DptParameters) (q : ℝ × ℝ) :
     q ∈ productBox p ↔
       (p.deltaXs - 0.1 * p.deltaXs ≤ q.1 ∧ q.1 ≤ p.deltaXs + 0.1 * p.deltaXs) ∧
         (-0.15 ≤ q.2 ∧ q.2 ≤ 0.15) := by
-  rw [productBox_def, Set.mem_prod, Set.mem_Icc, Set.mem_Icc]
+  rw [productBox_def p, Set.mem_prod, Set.mem_Icc, Set.mem_Icc]
 
 theorem isClosed_productBox (p : DptParameters) : IsClosed (productBox p) := by
-  rw [productBox_def]
+  rw [productBox_def p]
   exact isClosed_Icc.prod isClosed_Icc
 
 /-- First intermediate configuration box centered at `(0, ΔX_a)` with half-widths
@@ -112,17 +112,17 @@ theorem intermediateBox1_def (p : DptParameters) :
     intermediateBox1 p =
       Set.Icc (-0.40) 0.40 ×ˢ
         Set.Icc (p.deltaXa - 0.33 * p.deltaXa) (p.deltaXa + 0.33 * p.deltaXa) := by
-  unfold intermediateBox1; rfl
+  cases p; unfold intermediateBox1; rfl
 
 @[simp]
 theorem mem_intermediateBox1_iff (p : DptParameters) (q : ℝ × ℝ) :
     q ∈ intermediateBox1 p ↔
       (-0.40 ≤ q.1 ∧ q.1 ≤ 0.40) ∧
         (p.deltaXa - 0.33 * p.deltaXa ≤ q.2 ∧ q.2 ≤ p.deltaXa + 0.33 * p.deltaXa) := by
-  rw [intermediateBox1_def, Set.mem_prod, Set.mem_Icc, Set.mem_Icc]
+  rw [intermediateBox1_def p, Set.mem_prod, Set.mem_Icc, Set.mem_Icc]
 
 theorem isClosed_intermediateBox1 (p : DptParameters) : IsClosed (intermediateBox1 p) := by
-  rw [intermediateBox1_def]
+  rw [intermediateBox1_def p]
   exact isClosed_Icc.prod isClosed_Icc
 
 /-- Second intermediate configuration box centered at `(0, -ΔX_a)` with half-widths
@@ -134,17 +134,17 @@ theorem intermediateBox2_def (p : DptParameters) :
     intermediateBox2 p =
       Set.Icc (-0.40) 0.40 ×ˢ
         Set.Icc (-p.deltaXa - 0.33 * p.deltaXa) (-p.deltaXa + 0.33 * p.deltaXa) := by
-  unfold intermediateBox2; rfl
+  cases p; unfold intermediateBox2; rfl
 
 @[simp]
 theorem mem_intermediateBox2_iff (p : DptParameters) (q : ℝ × ℝ) :
     q ∈ intermediateBox2 p ↔
       (-0.40 ≤ q.1 ∧ q.1 ≤ 0.40) ∧
         (-p.deltaXa - 0.33 * p.deltaXa ≤ q.2 ∧ q.2 ≤ -p.deltaXa + 0.33 * p.deltaXa) := by
-  rw [intermediateBox2_def, Set.mem_prod, Set.mem_Icc, Set.mem_Icc]
+  rw [intermediateBox2_def p, Set.mem_prod, Set.mem_Icc, Set.mem_Icc]
 
 theorem isClosed_intermediateBox2 (p : DptParameters) : IsClosed (intermediateBox2 p) := by
-  rw [intermediateBox2_def]
+  rw [intermediateBox2_def p]
   exact isClosed_Icc.prod isClosed_Icc
 
 /-- Index-2 saddle configuration box centered at `(0, 0)` with half-widths `(0.05, 0.05)`. -/
@@ -171,7 +171,7 @@ def InReactantRegion (p : DptParameters) (z : PhasePoint) : Prop :=
 @[simp]
 theorem inReactantRegion_iff (p : DptParameters) (z : PhasePoint) :
     InReactantRegion p z ↔ (z.Xs, z.Xa) ∈ reactantBox p := by
-  unfold InReactantRegion; rfl
+  cases p; cases z; unfold InReactantRegion; exact Iff.rfl
 
 /-- Phase-space membership in the product region `P`. -/
 def InProductRegion (p : DptParameters) (z : PhasePoint) : Prop :=
@@ -180,7 +180,7 @@ def InProductRegion (p : DptParameters) (z : PhasePoint) : Prop :=
 @[simp]
 theorem inProductRegion_iff (p : DptParameters) (z : PhasePoint) :
     InProductRegion p z ↔ (z.Xs, z.Xa) ∈ productBox p := by
-  unfold InProductRegion; rfl
+  cases p; cases z; unfold InProductRegion; exact Iff.rfl
 
 /-- Phase-space membership in the union `I_1 ∪ I_2` of the two intermediate regions. -/
 def InIntermediateRegion (p : DptParameters) (z : PhasePoint) : Prop :=
@@ -190,7 +190,7 @@ def InIntermediateRegion (p : DptParameters) (z : PhasePoint) : Prop :=
 theorem inIntermediateRegion_iff (p : DptParameters) (z : PhasePoint) :
     InIntermediateRegion p z ↔
       (z.Xs, z.Xa) ∈ intermediateBox1 p ∨ (z.Xs, z.Xa) ∈ intermediateBox2 p := by
-  unfold InIntermediateRegion; rfl
+  cases p; cases z; unfold InIntermediateRegion; exact Iff.rfl
 
 /-- Phase-space membership in the index-2 saddle region. -/
 def InSaddleRegion (z : PhasePoint) : Prop :=
@@ -199,7 +199,7 @@ def InSaddleRegion (z : PhasePoint) : Prop :=
 @[simp]
 theorem inSaddleRegion_iff (z : PhasePoint) :
     InSaddleRegion z ↔ (z.Xs, z.Xa) ∈ saddleBox := by
-  unfold InSaddleRegion; rfl
+  cases z; unfold InSaddleRegion; exact Iff.rfl
 
 /-! #### Trajectory Coordinate Continuity and Entry-Set Closedness -/
 
@@ -311,7 +311,7 @@ theorem intermediateMin2_inIntermediateRegion {p : DptParameters} (ha : p.IsAdmi
 /-- The index-2 saddle equilibrium `index2Saddle p` lies in `InSaddleRegion`. -/
 theorem index2Saddle_inSaddleRegion (p : DptParameters) :
     InSaddleRegion (index2Saddle p) := by
-  rw [inSaddleRegion_iff, index2Saddle_def]
+  rw [inSaddleRegion_iff, index2Saddle_def p]
   exact saddleCenter_mem_saddleBox
 
 theorem disjoint_reactantBox_productBox {p : DptParameters} (hxs : 0.40 < 0.9 * p.deltaXs) :
@@ -515,16 +515,17 @@ def energyShell (p : DptParameters) (E : ℝ) : Set PhasePoint :=
 
 theorem energyShell_def (p : DptParameters) (E : ℝ) :
     energyShell p E = { z | ham3D p z = E } := by
-  unfold energyShell; rfl
+  cases p; unfold energyShell; rfl
 
 @[simp]
 theorem mem_energyShell_iff (p : DptParameters) (E : ℝ) (z : PhasePoint) :
     z ∈ energyShell p E ↔ ham3D p z = E := by
-  rw [energyShell_def, Set.mem_ofPred_eq]
+  cases z; rw [energyShell_def p, Set.mem_ofPred_eq]
 
-/-- Two-dimensional Poincaré surface of section `Σ_{X_s P_s}^+` on the energy shell `H = E`,
-defined by `X_a = 0`, `Y = 0`, `P_y = 0`, and `Ẋ_a = P_a + (δm / M) P_s > 0`
-(Eq. `eqn:2dsection_3dof`). -/
+/-- Two-dimensional Poincaré surface of section `Σ_{X_s P_s}^+` on the symmetric-mass energy
+shell `H = E`, defined by `X_a = 0`, `Y = 0`, `P_y = 0`, and `Ẋ_a = P_a + (δm / M) P_s > 0`
+(Eq. `eqn:2dsection_3dof` and Eq. (B.1); under the paper's standing assumption `m_1 = m_2`,
+`δm = 0` so `Ẋ_a = P_a > 0`). -/
 def poincareSectionPlus (p : DptParameters) (E : ℝ) : Set PhasePoint :=
   { z | ham3D p z = E ∧ z.Xa = 0 ∧ z.Y = 0 ∧ z.Py = 0 ∧
       0 < z.Pa + (p.massDiff / p.totalMass) * z.Ps }
@@ -533,21 +534,31 @@ theorem poincareSectionPlus_def (p : DptParameters) (E : ℝ) :
     poincareSectionPlus p E =
       { z | ham3D p z = E ∧ z.Xa = 0 ∧ z.Y = 0 ∧ z.Py = 0 ∧
           0 < z.Pa + (p.massDiff / p.totalMass) * z.Ps } := by
-  unfold poincareSectionPlus; rfl
+  cases p; unfold poincareSectionPlus; rfl
 
 @[simp]
 theorem mem_poincareSectionPlus_iff (p : DptParameters) (E : ℝ) (z : PhasePoint) :
     z ∈ poincareSectionPlus p E ↔
       ham3D p z = E ∧ z.Xa = 0 ∧ z.Y = 0 ∧ z.Py = 0 ∧
         0 < z.Pa + (p.massDiff / p.totalMass) * z.Ps := by
-  rw [poincareSectionPlus_def, Set.mem_ofPred_eq]
+  cases z; rw [poincareSectionPlus_def p, Set.mem_ofPred_eq]
+
+/-- Under the paper's standing symmetric-mass condition `m_1 = m_2` (`δm = 0`), membership in
+`poincareSectionPlus p E` simplifies to `ham3D p z = E`, `X_a = 0`, `Y = 0`, `P_y = 0`, and
+`0 < P_a`. -/
+theorem mem_poincareSectionPlus_iff_of_isSymmetricMass {p : DptParameters}
+    (hs : p.IsSymmetricMass) (E : ℝ) (z : PhasePoint) :
+    z ∈ poincareSectionPlus p E ↔
+      ham3D p z = E ∧ z.Xa = 0 ∧ z.Y = 0 ∧ z.Py = 0 ∧ 0 < z.Pa := by
+  rw [mem_poincareSectionPlus_iff p E z, hs.massDiff_eq_zero]
+  simp
 
 /-- The Poincaré section `Σ_{X_s P_s}^+` is contained in the constant-energy shell `H = E`. -/
 theorem poincareSectionPlus_subset_energyShell (p : DptParameters) (E : ℝ) :
     poincareSectionPlus p E ⊆ energyShell p E := by
   intro z hz
-  rw [mem_poincareSectionPlus_iff] at hz
-  rw [mem_energyShell_iff]
+  rw [mem_poincareSectionPlus_iff p E z] at hz
+  rw [mem_energyShell_iff p E z]
   exact hz.1
 
 /-- The potential energy `V(0, 0, 0)` at the index-2 saddle equals `1` for every parameter
@@ -564,7 +575,7 @@ def sectionLift (p : DptParameters) (E Xs Ps : ℝ) : PhasePoint :=
 theorem sectionLift_def (p : DptParameters) (E Xs Ps : ℝ) :
     sectionLift p E Xs Ps =
       ⟨Xs, 0, 0, Ps, Real.sqrt (2 * (E - Ps ^ 2 / 2 - potential3D p Xs 0 0)), 0⟩ := by
-  unfold sectionLift; rfl
+  cases p; unfold sectionLift; rfl
 
 /-- For symmetric proton masses (`δm = 0`), whenever `(X_s, P_s)` lies strictly inside the
 energetically allowed region `P_s^2 / 2 + V(X_s, 0, 0) < E`, its lift `sectionLift p E Xs Ps`
@@ -646,12 +657,12 @@ def vectorField3DVec (p : DptParameters) (v : Fin 6 → ℝ) : Fin 6 → ℝ :=
 
 theorem vectorField3DVec_def (p : DptParameters) (v : Fin 6 → ℝ) :
     vectorField3DVec p v = phasePointEquiv (vectorField3D p (phasePointEquiv.symm v)) := by
-  unfold vectorField3DVec; rfl
+  cases p; unfold vectorField3DVec; rfl
 
 @[simp]
 theorem vectorField3DVec_phasePointEquiv (p : DptParameters) (z : PhasePoint) :
     vectorField3DVec p (phasePointEquiv z) = phasePointEquiv (vectorField3D p z) := by
-  rw [vectorField3DVec_def, phasePointEquiv.symm_apply_apply]
+  rw [vectorField3DVec_def p, phasePointEquiv.symm_apply_apply z]
 
 /-- Characterization of `poincareSectionPlus p E` in terms of `energyShell` and canonical positive
 transversality `Dynamics.IsPosTransverseTo xaCoordCLM.toLinearMap 0 (vectorField3DVec p)`. -/
@@ -697,12 +708,12 @@ def InSaddleEnsemble (p : DptParameters) (E : ℝ) (z : PhasePoint) : Prop :=
 theorem inSaddleEnsemble_iff (p : DptParameters) (E : ℝ) (z : PhasePoint) :
     InSaddleEnsemble p E z ↔
       InSaddleRegion z ∧ z.Y = 0 ∧ z.Py = 0 ∧ 0 < z.Ps ∧ ham3D p z = E := by
-  unfold InSaddleEnsemble; rfl
+  cases p; cases z; unfold InSaddleEnsemble; exact Iff.rfl
 
 theorem InSaddleEnsemble.mem_energyShell {p : DptParameters} {E : ℝ} {z : PhasePoint}
     (hz : InSaddleEnsemble p E z) : z ∈ energyShell p E := by
-  rw [inSaddleEnsemble_iff] at hz
-  rw [mem_energyShell_iff]
+  rw [inSaddleEnsemble_iff p E z] at hz
+  rw [mem_energyShell_iff p E z]
   exact hz.2.2.2.2
 
 /-- For every energy `E > 1` strictly above the index-2 saddle energy `E_s = 1`, the initial

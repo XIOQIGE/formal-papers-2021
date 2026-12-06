@@ -33,34 +33,34 @@ We prove:
    and converge uniformly on compact sets to the identity as $a \to \infty$.
 
 The main admissibility theorem (`Theorem 3.4`) and fixed-point theorems (`Theorems 3.5` and `3.6`)
-are proved in `Papers/arxiv-2112.00349/Admissibility.lean`.
+are proved in `Papers/arxiv_2112_00349/Admissibility.lean`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2112.00349».disjointIndicatorSubmodule`,
-  `Papers.«arxiv-2112.00349».partitionSubspace`: finite-partition simple subspaces in `WithFNorm N`.
-* `Papers.«arxiv-2112.00349».isAdmissibleSubset_span_disjoint_indicators`,
-  `Papers.«arxiv-2112.00349».isAdmissibleSubset_partitionSubspace`: Klee admissibility of
+* `Papers.arxiv_2112_00349.disjointIndicatorSubmodule`,
+  `Papers.arxiv_2112_00349.partitionSubspace`: finite-partition simple subspaces in `WithFNorm N`.
+* `Papers.arxiv_2112_00349.isAdmissibleSubset_span_disjoint_indicators`,
+  `Papers.arxiv_2112_00349.isAdmissibleSubset_partitionSubspace`: Klee admissibility of
   finite-partition simple subspaces (Proposition 3.1).
-* `Papers.«arxiv-2112.00349».truncExhaustion`,
-  `Papers.«arxiv-2112.00349».truncExhaustionWithFNorm`,
-  `Papers.«arxiv-2112.00349».exists_truncExhaustion_sup_sub_lt`: 1-Lipschitz exhaustion
+* `Papers.arxiv_2112_00349.truncExhaustion`,
+  `Papers.arxiv_2112_00349.truncExhaustionWithFNorm`,
+  `Papers.arxiv_2112_00349.exists_truncExhaustion_sup_sub_lt`: 1-Lipschitz exhaustion
   truncations and uniform approximation on compact sets (Lemma 3.2).
-* `Papers.«arxiv-2112.00349».radialTrunc`, `Papers.«arxiv-2112.00349».radialTruncWithFNorm`,
-  `Papers.«arxiv-2112.00349».exists_radialTrunc_sup_sub_lt`: 2-Lipschitz radial cutoffs and
+* `Papers.arxiv_2112_00349.radialTrunc`, `Papers.arxiv_2112_00349.radialTruncWithFNorm`,
+  `Papers.arxiv_2112_00349.exists_radialTrunc_sup_sub_lt`: 2-Lipschitz radial cutoffs and
   uniform approximation on compact sets (Lemma 3.3).
 
 ## Source correspondence
 
-* Section 3, Proposition 3.1 (`\label{fin-dim}`) -> `isAdmissibleSubset_span_disjoint_indicators`,
+* Section 3, Proposition 3.1 (`main.tex:441-511`) -> `isAdmissibleSubset_span_disjoint_indicators`,
   `isAdmissibleSubset_partitionSubspace`
-* Section 3, Lemma 3.2 (`\label{XinP}`) -> `truncExhaustion`, `fNorm_truncExhaustion_sub_le`,
+* Section 3, Lemma 3.2 (`main.tex:515-556`) -> `truncExhaustion`, `fNorm_truncExhaustion_sub_le`,
   `exists_truncExhaustion_sup_sub_lt`
-* Section 3, Lemma 3.3 (`\label{radial}`) -> `radialTrunc`, `fNorm_radialTrunc_sub_le`,
+* Section 3, Lemma 3.3 (`main.tex:571-618`) -> `radialTrunc`, `fNorm_radialTrunc_sub_le`,
   `exists_radialTrunc_sup_sub_lt`
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology ENNReal NNReal
@@ -76,6 +76,7 @@ variable {𝕜 T W : Type*} [RCLike 𝕜] [MeasurableSpace T] {μ : Measure T}
 
 /-- Submodule of `WithFNorm N` spanned by constant indicators over a finite collection `P` of
 measurable sets of finite measure. -/
+@[expose]
 noncomputable def disjointIndicatorSubmodule {X : Submodule 𝕜 (T →ₘ[μ] W)} {N : FNorm 𝕜 X}
     (hX : IsFAdmissible 𝕜 μ W X N) (P : Finset (Set T))
     (hmeas : ∀ A ∈ P, MeasurableSet A) (hlt : ∀ A ∈ P, μ A < ⊤) :
@@ -96,6 +97,7 @@ theorem disjointIndicatorSubmodule_def {X : Submodule 𝕜 (T →ₘ[μ] W)} {N 
 
 /-- Subspace $S_K$ of functions in `WithFNorm N` constant on atoms of a measurable partition
 `K`. -/
+@[expose]
 noncomputable def partitionSubspace {X : Submodule 𝕜 (T →ₘ[μ] W)} {N : FNorm 𝕜 X}
     (hX : IsFAdmissible 𝕜 μ W X N) (K : MeasurablePartition μ) :
     Submodule 𝕜 (WithFNorm N) :=
@@ -620,6 +622,7 @@ variable {𝕜 T W : Type*} [RCLike 𝕜] [MeasurableSpace T] {μ : Measure T}
 
 /-- Truncation `F_n(f) = f · χ_{T_n}` of `f ∈ X` to a measurable set `A`, lying in `X` by
 solidity. -/
+@[expose]
 noncomputable def truncExhaustion {X : Submodule 𝕜 (T →ₘ[μ] W)} {N : FNorm 𝕜 X}
     (hX : IsFAdmissible 𝕜 μ W X N) {A : Set T} (hA : MeasurableSet A) (f : X) : X :=
   ⟨aeRestrictSet μ A hA (f : T →ₘ[μ] W),
@@ -639,6 +642,7 @@ theorem truncExhaustion_coe {X : Submodule 𝕜 (T →ₘ[μ] W)} {N : FNorm �
   rfl
 
 /-- Exhaustion truncation map viewed on `WithFNorm N`. -/
+@[expose]
 noncomputable def truncExhaustionWithFNorm {X : Submodule 𝕜 (T →ₘ[μ] W)} {N : FNorm 𝕜 X}
     (hX : IsFAdmissible 𝕜 μ W X N) {A : Set T} (hA : MeasurableSet A) (x : WithFNorm N) :
     WithFNorm N :=
@@ -795,6 +799,7 @@ end ExhaustionTruncation
 section RadialTruncation
 
 /-- Pointwise radial retraction cutoff $T_a(f)(t) = R_a(f(t))$ on `T →ₘ[μ] W` for `0 ≤ a`. -/
+@[expose]
 noncomputable def radialTruncAE {T : Type*} [MeasurableSpace T] (μ : Measure T) (W : Type*)
     [NormedAddCommGroup W] [NormedSpace ℝ W] (a : ℝ) (ha : 0 ≤ a) (f : T →ₘ[μ] W) :
     T →ₘ[μ] W :=
@@ -821,6 +826,7 @@ theorem radialTruncAE_norm_le_bound_ae (a : ℝ) (ha : 0 ≤ a) (f : T →ₘ[μ
   exact min_le_right _ _
 
 /-- Radial retraction cutoff $T_a(f)$ as a self-map of an $F$-admissible subspace `X`. -/
+@[expose]
 noncomputable def radialTrunc {X : Submodule 𝕜 (T →ₘ[μ] W)} {N : FNorm 𝕜 X}
     (hX : IsFAdmissible 𝕜 μ W X N) (a : ℝ) (ha : 0 ≤ a) (f : X) : X :=
   ⟨radialTruncAE μ W a ha (f : T →ₘ[μ] W),
@@ -840,6 +846,7 @@ theorem radialTrunc_coe {X : Submodule 𝕜 (T →ₘ[μ] W)} {N : FNorm 𝕜 X}
   rfl
 
 /-- Radial retraction cutoff viewed on `WithFNorm N`. -/
+@[expose]
 noncomputable def radialTruncWithFNorm {X : Submodule 𝕜 (T →ₘ[μ] W)} {N : FNorm 𝕜 X}
     (hX : IsFAdmissible 𝕜 μ W X N) (a : ℝ) (ha : 0 ≤ a) (x : WithFNorm N) : WithFNorm N :=
   WithFNorm.ofVal (radialTrunc hX a ha x.val)

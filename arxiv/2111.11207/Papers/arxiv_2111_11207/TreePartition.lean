@@ -27,14 +27,14 @@ Lean axioms.
 ## Main declarations
 
 - `mem_nodes_suppressMultiFathom_of_mem_nodes`, `pathSubtree_eq_suppressMultiFathom`,
-  `mem_nodes_suppressFathom_of_mem_nodes`, `pathSubtree_eq_suppressFathom` (Lemma 3.1 /
-  `\label{lemma:rooted}`): every root-to-node path in the tree built by Algorithm 1 (or
-  Algorithm 2) is a rooted subtree of the tree built by the fathom-suppressed engine
-  $\mathcal{A}'$, regardless of the node-selection policy.
+  `mem_nodes_suppressFathom_of_mem_nodes`, `pathSubtree_eq_suppressFathom` (Lemma 3.1): every
+  root-to-node path in the tree built by Algorithm 1 (or Algorithm 2) is a rooted subtree of
+  the tree built by the fathom-suppressed engine $\mathcal{A}'$, regardless of the node-selection
+  policy.
 - `runMultiTreeSearch_suppressMultiFathom_indep_nodeScore`: the search tree built by
   $\mathcal{A}'$ is completely independent of the node-selection scoring rule.
-- `exists_suppressMultiFathom_box_partition` (Appendix B, Lemma B.1 / `\label{lemma:ma'}`) and
-  `exists_suppressFathom_interval_partition` (Lemma 3.2 / `\label{lemma:a'}`): for depth limit
+- `exists_suppressMultiFathom_box_partition` (Appendix B, Lemma B.1) and
+  `exists_suppressFathom_interval_partition` (Lemma 3.2): for depth limit
   $\Delta \ge 1$, branching factor $\le k$, and action count $\le b$, the action parameter space
   $[0, 1]^d$ (respectively $[0, 1]$) is partitioned into at most
   $k^{d \Delta (\Delta - 1) / 2} b^{d \Delta}$ boxes (respectively
@@ -44,18 +44,18 @@ Lean axioms.
 
 ## Source correspondence
 
-- `arxiv.tex`, Section 3 (`\label{lemma:rooted}`, lines 129–144):
+- `arxiv.tex`, Section 3, Lemma 3.1 (lines 129–144):
   `mem_nodes_suppressFathom_of_mem_nodes`, `pathSubtree_eq_suppressFathom`.
-- `arxiv.tex`, Section 3 & Appendix A (`\label{lemma:a'}`,
-  lines 148–150, 373–377): `exists_suppressFathom_interval_partition`.
-- `arxiv.tex`, Appendix B (`\label{lemma:ma'}`, lines 410–418):
+- `arxiv.tex`, Section 3 & Appendix A, Lemma 3.2 (lines 148–150, 373–377):
+  `exists_suppressFathom_interval_partition`.
+- `arxiv.tex`, Appendix B, Lemma B.1 (lines 410–418):
   `exists_suppressMultiFathom_box_partition`.
 
 ## Formalization Notes
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2111_11207
 
@@ -569,9 +569,9 @@ noncomputable def nodesLe {Q : Type*} (T : PartialTree Q) (j : ℕ) : Finset (Tr
 lemma nodesLe_def {Q : Type*} (T : PartialTree Q) (j : ℕ) :
     nodesLe T j =
       let _ := Classical.propDecidable
-      T.nodes.filter fun u ↦ u.depth ≤ j := rfl
+      T.nodes.filter fun u ↦ u.depth ≤ j := by rw [nodesLe]
 
-@[simp, grind =] theorem mem_nodesLe_iff {Q : Type*} {T : PartialTree Q} {j : ℕ}
+@[grind =] theorem mem_nodesLe_iff {Q : Type*} {T : PartialTree Q} {j : ℕ}
     {u : TreePath Q} : u ∈ nodesLe T j ↔ u ∈ T.nodes ∧ u.depth ≤ j := by
   let _ := Classical.propDecidable
   rw [nodesLe_def, Finset.mem_filter]

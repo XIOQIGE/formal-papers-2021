@@ -181,6 +181,7 @@ section RecoveryObjective
 
 /-- Least-squares data-fidelity objective `f(X) = (1 / 2) * ‖y - 𝒜(X)‖₂²` of the rank-constrained
 vectorized Hankel recovery problem. -/
+@[nolint defsWithUnderscore]
 def recoveryObjective {s n : ℕ} (B : Fin n → EuclideanSpace ℂ (Fin s))
     (y : EuclideanSpace ℂ (Fin n)) (X : Matrix (Fin s) (Fin n) ℂ) : ℝ :=
   (1 / 2 : ℝ) * ‖y - sensingOp B X‖ ^ 2

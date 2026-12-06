@@ -17,63 +17,63 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.MeasureTheory.Integral.Lebesgue.DominatedConvergence
 
 /-!
-# Modular F-Admissibility, Musielak-Orlicz Spaces, and Section 4 Errata
+# Modular F-Admissibility, Musielak-Orlicz Spaces, and Section 4 Discrepancies
 
 This module completes the formalization of Section 4 ("Applications to modular spaces") of Maciej
 Ciesielski and Grzegorz Lewicki, *"Admissibility of Frechet spaces"* (`arXiv:2112.00349v1`), in
 standard Lean axioms.
 
-We prove Theorem 4.7 (`\label{final}`): any family of semimodulars on `T →ₘ[μ] W` (and any
+We prove Theorem 4.7 (`main.tex:871-886`): any family of semimodulars on `T →ₘ[μ] W` (and any
 single semimodular) satisfying the modular admissibility requirements of Definition 3.2 produces
 an `IsFAdmissible 𝕜 μ W` space (`modularSubmodule ρ`) for all generated $F$-norms (`generatedFNorm`,
 `generatedFNormTwo`) and generated $s$-norms (`generatedSNorm`, `generatedSNormTwo`).
 
-We then instantiate Remark 4.8 (`\label{examples}`) on concrete $s$-convex and non-$\Delta_2$
+We then instantiate Remark 4.8 (`main.tex:887-892`) on concrete $s$-convex and non-$\Delta_2$
 Orlicz/Musielak–Orlicz spaces (including power functions `t ↦ t^p` for `0 < p ≤ 1` and the
 non-$\Delta_2$ exponential Orlicz sequence space `φ(t) = exp t - 1` on `(ℕ, Measure.count)`),
 and conclude with explicit counterexamples witnessing the two Section 4 source discrepancies.
 
 ## Main declarations
 
-* `Papers.«arxiv-2112.00349».IsModularAdmissible`: modular admissibility conditions matching
+* `Papers.arxiv_2112_00349.IsModularAdmissible`: modular admissibility conditions matching
   Definition 3.2 for a semimodular `ρ : Semimodular 𝕜 (T →ₘ[μ] W)`.
-* `Papers.«arxiv-2112.00349».tendsto_generatedFNormVal_zero_iff`,
-  `Papers.«arxiv-2112.00349».tendsto_generatedSNormVal_zero_iff`: characterizations of sequential
+* `Papers.arxiv_2112_00349.tendsto_generatedFNormVal_zero_iff`,
+  `Papers.arxiv_2112_00349.tendsto_generatedSNormVal_zero_iff`: characterizations of sequential
   convergence to zero for generated $F$-norms and $s$-norms.
-* `Papers.«arxiv-2112.00349».isFAdmissible_generatedFNorm`,
-  `Papers.«arxiv-2112.00349».isFAdmissible_generatedFNormTwo`,
-  `Papers.«arxiv-2112.00349».isFAdmissible_generatedSNorm`,
-  `Papers.«arxiv-2112.00349».isFAdmissible_generatedSNormTwo`: Theorem 4.7 (`\label{final}`).
-* `Papers.«arxiv-2112.00349».IsOrliczFunction`,
-  `Papers.«arxiv-2112.00349».orliczSemimodular`,
-  `Papers.«arxiv-2112.00349».orliczFiniteSubmodule`,
-  `Papers.«arxiv-2112.00349».isModularAdmissible_orlicz`,
-  `Papers.«arxiv-2112.00349».orliczPow`,
-  `Papers.«arxiv-2112.00349».expOrlicz`,
-  `Papers.«arxiv-2112.00349».isModularAdmissible_orliczPow_seq`,
-  `Papers.«arxiv-2112.00349».isModularAdmissible_expOrlicz_seq`,
-  `Papers.«arxiv-2112.00349».expOrlicz_fails_delta2`: Remark 4.8 concrete instantiations.
-* `Papers.«arxiv-2112.00349».jumpSemimodular_not_tendsto_zero_on_finiteRay`,
-  `Papers.«arxiv-2112.00349».literalReciprocalSConvex_collapses`: explicit counterexamples
+* `Papers.arxiv_2112_00349.isFAdmissible_generatedFNorm`,
+  `Papers.arxiv_2112_00349.isFAdmissible_generatedFNormTwo`,
+  `Papers.arxiv_2112_00349.isFAdmissible_generatedSNorm`,
+  `Papers.arxiv_2112_00349.isFAdmissible_generatedSNormTwo`: Theorem 4.7 (`main.tex:871-886`).
+* `Papers.arxiv_2112_00349.IsOrliczFunction`,
+  `Papers.arxiv_2112_00349.orliczSemimodular`,
+  `Papers.arxiv_2112_00349.orliczFiniteSubmodule`,
+  `Papers.arxiv_2112_00349.isModularAdmissible_orlicz`,
+  `Papers.arxiv_2112_00349.orliczPow`,
+  `Papers.arxiv_2112_00349.expOrlicz`,
+  `Papers.arxiv_2112_00349.isModularAdmissible_orliczPow_seq`,
+  `Papers.arxiv_2112_00349.isModularAdmissible_expOrlicz_seq`,
+  `Papers.arxiv_2112_00349.expOrlicz_fails_delta2`: Remark 4.8 concrete instantiations.
+* `Papers.arxiv_2112_00349.jumpSemimodular_not_tendsto_zero_on_finiteRay`,
+  `Papers.arxiv_2112_00349.literalReciprocalSConvex_collapses`: explicit counterexamples
   witnessing the two Section 4 source discrepancies.
 
 ## Source correspondence
 
-* Section 4, Theorem 4.7 (`\label{final}`, lines 871–886) -> `IsModularAdmissible`,
+* Section 4, Theorem 4.7 (`main.tex:871-886`) -> `IsModularAdmissible`,
   `isFAdmissible_generatedFNorm`, `isFAdmissible_generatedFNormTwo`,
   `isFAdmissible_generatedSNorm`, `isFAdmissible_generatedSNormTwo`
-* Section 4, Remark 4.8 (`\label{examples}`, lines 887–892) -> `IsOrliczFunction`,
+* Section 4, Remark 4.8 (`main.tex:887-892`) -> `IsOrliczFunction`,
   `orliczSemimodular`, `isModularAdmissible_orliczPow_seq`,
   `isModularAdmissible_expOrlicz_seq`, `expOrlicz_fails_delta2`
 
 ## Formalization notes
 
-See `Papers/arxiv-2112.00349/ModularSpaces.lean` and `README.md#formalization-notes` for
-the full descriptions of the two Section 4 errata, witnessed here by
+See `Papers/arxiv_2112_00349/ModularSpaces.lean` and `README.md#formalization-notes` for
+the full descriptions of the two Section 4 discrepancies, witnessed here by
 `jumpSemimodular_not_tendsto_zero_on_finiteRay` and `literalReciprocalSConvex_collapses`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology ENNReal NNReal
@@ -581,6 +581,7 @@ private lemma IsOrliczFunction.aemeasurable_aeFun {T W : Type*} [MeasurableSpace
 
 /-- Orlicz semimodular `ρ_φ(f) = ∫⁻ t, ENNReal.ofReal (φ ‖f t‖) ∂μ` on `T →ₘ[μ] W`
 associated to an $s$-convex Orlicz function `φ`. -/
+@[expose]
 noncomputable def orliczSemimodular (𝕜 : Type*) [RCLike 𝕜] {T : Type*} [MeasurableSpace T]
     (μ : Measure T) (W : Type*) [NormedAddCommGroup W] [NormedSpace 𝕜 W]
     {s : ℝ} (φ : ℝ → ℝ) (hφ : IsOrliczFunction s φ) :
@@ -633,7 +634,7 @@ theorem orliczSemimodular_def (𝕜 : Type*) [RCLike 𝕜] {T : Type*} [Measurab
     (μ : Measure T) (W : Type*) [NormedAddCommGroup W] [NormedSpace 𝕜 W]
     {s : ℝ} (φ : ℝ → ℝ) (hφ : IsOrliczFunction s φ) :
     (orliczSemimodular 𝕜 μ W φ hφ : (T →ₘ[μ] W) → ℝ≥0∞) =
-      fun f ↦ ∫⁻ t, ENNReal.ofReal (φ ‖f t‖) ∂μ :=
+      fun f ↦ ∫⁻ t, ENNReal.ofReal (φ ‖f t‖) ∂μ := by
   rfl
 
 /-- Pointwise evaluation of `orliczSemimodular`. -/
@@ -641,7 +642,7 @@ theorem orliczSemimodular_def (𝕜 : Type*) [RCLike 𝕜] {T : Type*} [Measurab
 theorem orliczSemimodular_apply (𝕜 : Type*) [RCLike 𝕜] {T : Type*} [MeasurableSpace T]
     (μ : Measure T) (W : Type*) [NormedAddCommGroup W] [NormedSpace 𝕜 W]
     {s : ℝ} (φ : ℝ → ℝ) (hφ : IsOrliczFunction s φ) (f : T →ₘ[μ] W) :
-    orliczSemimodular 𝕜 μ W φ hφ f = ∫⁻ t, ENNReal.ofReal (φ ‖f t‖) ∂μ :=
+    orliczSemimodular 𝕜 μ W φ hφ f = ∫⁻ t, ENNReal.ofReal (φ ‖f t‖) ∂μ := by
   rfl
 
 /-- `orliczSemimodular` is $s$-convex whenever `φ` is an $s$-convex Orlicz function. -/
@@ -970,16 +971,17 @@ theorem isModularAdmissible_orlicz_count (𝕜 : Type*) [RCLike 𝕜] (W : Type*
 
 /-- Power Orlicz function `φ(t) = t ^ p` for `0 < p ≤ 1` (covering non-locally-convex
 $\ell_p$ sequence spaces when `p < 1`). -/
+@[expose]
 noncomputable def orliczPow (p : ℝ) (t : ℝ) : ℝ :=
   (max t 0) ^ p
 
 /-- Definitional unfolding of `orliczPow`. -/
-theorem orliczPow_def (p : ℝ) : orliczPow p = fun t : ℝ ↦ (max t 0) ^ p :=
+theorem orliczPow_def (p : ℝ) : orliczPow p = fun t : ℝ ↦ (max t 0) ^ p := by
   rfl
 
 /-- Pointwise evaluation of `orliczPow`. -/
 @[simp, grind =]
-theorem orliczPow_apply (p : ℝ) (t : ℝ) : orliczPow p t = (max t 0) ^ p :=
+theorem orliczPow_apply (p : ℝ) (t : ℝ) : orliczPow p t = (max t 0) ^ p := by
   rfl
 
 /-- The power function `orliczPow p` (`0 < p ≤ 1`) satisfies `IsOrliczFunction p`. -/
@@ -1021,16 +1023,17 @@ theorem isOrliczFunction_orliczPow {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) :
     rwa [Real.mul_rpow ha hu, Real.mul_rpow hb hv] at hle
 
 /-- Exponential Orlicz function `φ(t) = exp t - 1` (fails the global `Δ₂` condition). -/
+@[expose]
 noncomputable def expOrlicz (t : ℝ) : ℝ :=
   Real.exp (max t 0) - 1
 
 /-- Definitional unfolding of `expOrlicz`. -/
-theorem expOrlicz_def : expOrlicz = fun t : ℝ ↦ Real.exp (max t 0) - 1 :=
+theorem expOrlicz_def : expOrlicz = fun t : ℝ ↦ Real.exp (max t 0) - 1 := by
   rfl
 
 /-- Pointwise evaluation of `expOrlicz`. -/
 @[simp, grind =]
-theorem expOrlicz_apply (t : ℝ) : expOrlicz t = Real.exp (max t 0) - 1 :=
+theorem expOrlicz_apply (t : ℝ) : expOrlicz t = Real.exp (max t 0) - 1 := by
   rfl
 
 /-- Compatibility between `expOrlicz` and the canonical Young function `MeasureTheory.expYoung`

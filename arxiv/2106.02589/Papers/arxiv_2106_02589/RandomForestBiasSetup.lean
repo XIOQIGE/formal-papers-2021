@@ -24,7 +24,7 @@ Gaussian `β` quadratic expansions, and asymptotic ratio convergence lemmas supp
 and Appendices A.6--A.8 of `arXiv:2106.02589`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -33,18 +33,22 @@ open scoped BigOperators ENNReal NNReal unitInterval
 
 namespace Papers.arxiv_2106_02589
 
+open scoped Papers.arxiv_2106_02589
+
 /-! ### Section 1: Forest Squared Bias Functionals, Supports, and Joint Measurability -/
 
 section ForestBiasSetup
 
 /-- Cluster coordinate box `∏_{j : Fin p} (a t, b t]` for uniform cluster `t`. -/
+@[nolint defsWithUnderscore]
 def unifClusterBox {K p : ℕ} (a b : Fin K → ℝ) (t : Fin K) : Set (Fin p → ℝ) :=
   Set.univ.pi fun _ : Fin p ↦ Set.Ioc (a t) (b t)
 
 lemma unifClusterBox_def {K p : ℕ} (a b : Fin K → ℝ) (t : Fin K) :
-    unifClusterBox a b t = Set.univ.pi fun _ : Fin p ↦ Set.Ioc (a t) (b t) := rfl
+    unifClusterBox a b t = Set.univ.pi fun _ : Fin p ↦ Set.Ioc (a t) (b t) := by rfl
 
 /-- Generic cell-count indicator weight `1_{P (x i)} / #{k : P (x k)}` (`0` when empty). -/
+@[nolint defsWithUnderscore]
 def rfIndicatorCellWeight {n : ℕ} {α : Type*} (P : α → Prop) (x : Fin n → α)
     (i : Fin n) : ℝ :=
   @ite ℝ (P (x i)) (Classical.propDecidable _)
@@ -58,7 +62,7 @@ lemma rfIndicatorCellWeight_def {n : ℕ} {α : Type*} (P : α → Prop) (x : Fi
       @ite ℝ (P (x i)) (Classical.propDecidable _)
         ((@Finset.filter (Fin n) (fun k : Fin n ↦ P (x k))
           (fun k ↦ Classical.propDecidable (P (x k))) Finset.univ).card : ℝ)⁻¹
-        0 := rfl
+        0 := by rfl
 
 lemma rfIndicatorCellWeight_eq_ite {n : ℕ} {α : Type*} (P : α → Prop) [inst : DecidablePred P]
     (x : Fin n → α) (i : Fin n) :
@@ -74,6 +78,7 @@ lemma rfIndicatorCellWeight_eq_ite {n : ℕ} {α : Type*} (P : α → Prop) [ins
 
 /-- Ensemble weights built from `rfEnsembleWeight` using disjoint cluster boxes `unifClusterBox`
 and within-cluster dyadic cells of width `b t - a t`. -/
+@[nolint defsWithUnderscore]
 def rfUnifEnsembleWeight (K n p L : ℕ) (a b : Fin K → ℝ) (zStar : Fin K × (Fin p → ℝ))
     (D : Fin n → Fin K × (Fin p → ℝ)) (θ : Fin L → Fin p) (i : Fin n) : ℝ :=
   rfEnsembleWeight (fun k ↦ (D k).2) (fun k ↦ (D k).1) (unifClusterBox a b)
@@ -84,10 +89,11 @@ lemma rfUnifEnsembleWeight_def (K n p L : ℕ) (a b : Fin K → ℝ) (zStar : Fi
     rfUnifEnsembleWeight K n p L a b zStar D θ i =
       rfEnsembleWeight (fun k ↦ (D k).2) (fun k ↦ (D k).1) (unifClusterBox a b)
         (fun t ↦ dyadicCell (fun _ ↦ a t) (fun _ ↦ b t - a t) (splitCount θ) zStar.2)
-        zStar.2 i := rfl
+        zStar.2 i := by rfl
 
 /-- Cluster-gated ensemble weights in which only the cluster learner matching the test point's
 cluster `zStar.1` predicts on `(zStar.1, zStar.2)` (supporting overlapping cluster ranges). -/
+@[nolint defsWithUnderscore]
 def rfClusterGatedEnsembleWeight (K n p L : ℕ) (a b : Fin K → ℝ)
     (zStar : Fin K × (Fin p → ℝ)) (D : Fin n → Fin K × (Fin p → ℝ))
     (θ : Fin L → Fin p) (i : Fin n) : ℝ :=
@@ -102,10 +108,11 @@ lemma rfClusterGatedEnsembleWeight_def (K n p L : ℕ) (a b : Fin K → ℝ)
       rfEnsembleWeight (fun k ↦ (D k).2) (fun k ↦ (D k).1)
         (fun t ↦ if t = zStar.1 then unifClusterBox a b t else ∅)
         (fun t ↦ dyadicCell (fun _ ↦ a t) (fun _ ↦ b t - a t) (splitCount θ) zStar.2)
-        zStar.2 i := rfl
+        zStar.2 i := by rfl
 
 /-- Merged weights built from `rfMergedWeight` with within-cluster dyadic cells
 `dyadicCell (fun _ ↦ a zStar.1) (fun _ ↦ b zStar.1 - a zStar.1)`. -/
+@[nolint defsWithUnderscore]
 def rfClusterMergedWeight (K n p L : ℕ) (a b : Fin K → ℝ) (zStar : Fin K × (Fin p → ℝ))
     (D : Fin n → Fin K × (Fin p → ℝ)) (θ : Fin L → Fin p) (i : Fin n) : ℝ :=
   rfMergedWeight (fun k ↦ (D k).2)
@@ -116,10 +123,11 @@ lemma rfClusterMergedWeight_def (K n p L : ℕ) (a b : Fin K → ℝ) (zStar : F
     rfClusterMergedWeight K n p L a b zStar D θ i =
       rfMergedWeight (fun k ↦ (D k).2)
         (dyadicCell (fun _ ↦ a zStar.1) (fun _ ↦ b zStar.1 - a zStar.1)
-          (splitCount θ) zStar.2) i := rfl
+          (splitCount θ) zStar.2) i := by rfl
 
 /-- Merged weights built from `rfMergedWeight` with ambient contiguous span dyadic cells
 `dyadicCell (fun _ ↦ a₀) (fun _ ↦ ω_tot)`. -/
+@[nolint defsWithUnderscore]
 def rfSpanMergedWeight (K n p L : ℕ) (a₀ ω_tot : ℝ) (zStar : Fin K × (Fin p → ℝ))
     (D : Fin n → Fin K × (Fin p → ℝ)) (θ : Fin L → Fin p) (i : Fin n) : ℝ :=
   rfMergedWeight (fun k ↦ (D k).2)
@@ -129,10 +137,11 @@ lemma rfSpanMergedWeight_def (K n p L : ℕ) (a₀ ω_tot : ℝ) (zStar : Fin K 
     (D : Fin n → Fin K × (Fin p → ℝ)) (θ : Fin L → Fin p) (i : Fin n) :
     rfSpanMergedWeight K n p L a₀ ω_tot zStar D θ i =
       rfMergedWeight (fun k ↦ (D k).2)
-        (dyadicCell (fun _ ↦ a₀) (fun _ ↦ ω_tot) (splitCount θ) zStar.2) i := rfl
+        (dyadicCell (fun _ ↦ a₀) (fun _ ↦ ω_tot) (splitCount θ) zStar.2) i := by rfl
 
 /-- Non-empty-cell (leading + diagonal) squared bias
 `E_{z_*, D, β}[(∑_i (f(x_i) - f(x_*)) E_θ[W_i(θ)])^2]`. -/
+@[nolint defsWithUnderscore]
 def rfNonemptySquaredBias (K n p L : ℕ) (a b : Fin K → ℝ) (prob : Fin p → unitInterval)
     (S : Finset (Fin p))
     (W : (Fin K × (Fin p → ℝ)) → (Fin n → Fin K × (Fin p → ℝ)) →
@@ -160,10 +169,11 @@ lemma rfNonemptySquaredBias_def (K n p L : ℕ) (a b : Fin K → ℝ) (prob : Fi
                 ∫ θ : Fin L → Fin p, W zStar D θ i ∂(forestSplitMeasure L prob)) ^ 2
             ∂(betaMeasure S)
           ∂(trainingDataMeasure K n p a b)
-        ∂(clusterPointMeasure K p a b) := rfl
+        ∂(clusterPointMeasure K p a b) := by rfl
 
 /-- Full squared bias `E_{z_*, D, β}[(rfForestPrediction Pθ W f - f(x_*))^2]` including the
 empty-cell term. -/
+@[nolint defsWithUnderscore]
 def rfSquaredBias (K n p L : ℕ) (a b : Fin K → ℝ) (prob : Fin p → unitInterval)
     (S : Finset (Fin p))
     (W : (Fin K × (Fin p → ℝ)) → (Fin n → Fin K × (Fin p → ℝ)) →
@@ -191,7 +201,7 @@ lemma rfSquaredBias_def (K n p L : ℕ) (a b : Fin K → ℝ) (prob : Fin p → 
               linearRegFun S β zStar.2) ^ 2
             ∂(betaMeasure S)
           ∂(trainingDataMeasure K n p a b)
-        ∂(clusterPointMeasure K p a b) := rfl
+        ∂(clusterPointMeasure K p a b) := by rfl
 
 lemma rfUnifEnsembleWeight_eq_gated {K n p L : ℕ} {a b : Fin K → ℝ}
     (hdisj : Pairwise fun s t : Fin K ↦ Disjoint (unifClusterBox (p := p) a b s)

@@ -27,12 +27,14 @@ Section IV-B/C budget monotonicity) from Qihong Wu, Jinchuan Tang, Shuping Dang,
 Both measure-theoretic Markov-kernel (`Kernel X Y`) and finite discrete (`DiscreteChannel X Y`)
 formulations are provided, recalling the general Markov-chain and primal privacy funnel foundations
 from `PaperLib.InformationTheory.InformationBottleneck.PrivacyFunnel` and connecting the dual
-MINE objective in Eq. (14) to `neuralMutualInfoBound` from
-`Papers.arxiv_2112_09651.MutualInformationEstimator`.
+MINE objective in Eq. (14) to `neuralMutualInfoBound` and `neuralMutualInfoBoundBits` from
+`Papers.arxiv_2112_09651.MutualInformationEstimator` (see
+`Papers.arxiv_2112_09651.EmpiricalPrivacyTradeOff` for the finite-sample empirical formulation via
+`mineEstimatorBits`).
 
 ## Main declarations
 
-* **Section II (`\label{Sec.2}`, Fig. 1) — Measure-theoretic Markov chain $S \to X \to Y$**:
+* **Section II (Fig. 1) — Measure-theoretic Markov chain $S \to X \to Y$**:
   `privacyMechanismJointSY`, `privacyMechanismJointXY`,
   `mutualInfo_privacyMechanismJointSY_le_source`, `mutualInfo_privacyMechanismJointSY_le_utility`,
   `mutualInfo_privacyMechanismJointSY_le_utility_of_standardBorel`,
@@ -46,12 +48,19 @@ MINE objective in Eq. (14) to `neuralMutualInfoBound` from
   `primalPrivacyFunnel_nonneg`, `primalPrivacyFunnel_anti`,
   `primalPrivacyFunnel_diag_eq_rateDistortion`, `primalPrivacyFunnel_mix_le`,
   `convexOn_primalPrivacyFunnel`, `exists_primalPrivacyFunnel_pos_and_zero`.
-* **Section III-C, Eq. (14) & Section IV-B/C — Dual MINE & exact trade-offs**:
+* **Section III-C, Eq. (14) & Section IV-B/C — Dual MINE & exact trade-offs (nats and bits)**:
   `minePrivacyFeasibleKernels`, `minePrivacyUtilityTradeOff`, `minePrivacyUtilityTradeOff_mono`,
   `exactPrivacyFeasibleKernels`, `mem_exactPrivacyFeasibleKernels_zero_iff_indep`,
   `exactPrivacyFeasibleKernels_subset_mine`, `minePrivacyUtilityTradeOff_le_iSup_mutualInfo`,
   `measurePrivacyUtilityTradeOff`, `measurePrivacyUtilityTradeOff_mono`,
+  `exactPrivacyFeasibleKernelsBits`, `minePrivacyFeasibleKernelsBits`,
+  `minePrivacyUtilityTradeOffBits`, `minePrivacyUtilityTradeOffBits_mono`,
+  `exactPrivacyFeasibleKernelsBits_subset_mineBits`,
+  `minePrivacyUtilityTradeOffBits_le_iSup_mutualInfoBits`,
+  `measurePrivacyUtilityTradeOffBits`, `measurePrivacyUtilityTradeOffBits_mono`,
   `exists_nontrivial_measurePrivacyUtilityTradeOff`, `exists_nontrivial_minePrivacyUtilityTradeOff`,
+  `exists_nontrivial_measurePrivacyUtilityTradeOffBits`,
+  `exists_nontrivial_minePrivacyUtilityTradeOffBits`,
   `exactDiscretePrivacyFeasibleSet`, `exactPrivacyUtilityTradeOff`,
   `exactPrivacyUtilityTradeOff_nonneg`, `exactPrivacyUtilityTradeOff_le_entropy`,
   `exactPrivacyUtilityTradeOff_mono`, `mem_exactDiscretePrivacyFeasibleSet_zero_iff_indep`,
@@ -61,12 +70,12 @@ MINE objective in Eq. (14) to `neuralMutualInfoBound` from
 ## Source correspondence
 
 * `bare_jrnl.tex` (`arXiv:2112.09651v1`):
-  - Section II (`\label{Sec.2}`, lines 561–573, Fig. 1 `PrivacyMechanism.eps`): Markov chain
+  - Section II (lines 561–573, Fig. 1 `PrivacyMechanism.eps`): Markov chain
     $S \to X \to Y$ induced by sensitive data $S$, correlated data $X$, and privacy mechanism
     $P_{Y \mid X}$.
-  - Section III-C, Eq. (13) (`\label{12}`, lines 723–726) and Eq. (14) (`\label{Eq.13}`,
-    lines 730–734): primal privacy funnel and dual MINE privacy-utility trade-off $T_\epsilon(X;Y)$.
-  - Section IV-B (`\label{Sec4.2}`, lines 815–821) and Section IV-C (lines 836–865): monotonicity
+  - Section III-C, Eq. (13) (lines 723–726) and Eq. (14) (lines 730–734): primal privacy funnel
+    and dual MINE privacy-utility trade-off $T_\epsilon(X;Y)$.
+  - Section IV-B (lines 815–821) and Section IV-C (lines 836–865): monotonicity
     of maximum utility in the privacy budget $\epsilon$.
 
 ## Formalization Notes
@@ -361,6 +370,101 @@ theorem const_mem_exactPrivacyFeasibleKernels (ρ : Measure (S × X)) (ν : Meas
   refine ⟨inferInstance, ?_⟩
   rw [mutualInfo_privacyMechanismJointSY_const]; exact zero_le
 
+/-- Exact base-2 (bits) privacy-feasible Markov kernels
+`{κ | IsMarkovKernel κ ∧ I^(2)(S; Y) ≤ ε}` (Section III-C, Eq. 14). -/
+def exactPrivacyFeasibleKernelsBits (ρ : Measure (S × X)) (ε : ℝ≥0∞) : Set (Kernel X Y) :=
+  {κ : Kernel X Y | IsMarkovKernel κ ∧ mutualInfoBits (privacyMechanismJointSY ρ κ) ≤ ε}
+
+/-- Membership characterization for `exactPrivacyFeasibleKernelsBits`. -/
+theorem mem_exactPrivacyFeasibleKernelsBits_iff {ρ : Measure (S × X)} {ε : ℝ≥0∞}
+    {κ : Kernel X Y} :
+    κ ∈ exactPrivacyFeasibleKernelsBits ρ ε ↔
+      IsMarkovKernel κ ∧ mutualInfoBits (privacyMechanismJointSY ρ κ) ≤ ε := Iff.rfl
+
+/-- Any constant probability mechanism `Kernel.const X ν` lies in
+`exactPrivacyFeasibleKernelsBits`. -/
+theorem const_mem_exactPrivacyFeasibleKernelsBits (ρ : Measure (S × X)) (ν : Measure Y)
+    [IsProbabilityMeasure ρ] [IsProbabilityMeasure ν] (ε : ℝ≥0∞) :
+    Kernel.const X ν ∈ exactPrivacyFeasibleKernelsBits ρ ε := by
+  refine ⟨inferInstance, ?_⟩
+  rw [mutualInfoBits_def, mutualInfo_privacyMechanismJointSY_const, ENNReal.zero_div]
+  exact zero_le
+
+/-- Base-2 (bits) MINE privacy-feasible Markov kernels
+`{κ | IsMarkovKernel κ ∧ I_Θ^(2)(S; Y) ≤ ε}` via `neuralMutualInfoBoundBits` (Eq. 14). -/
+def minePrivacyFeasibleKernelsBits (ρ : Measure (S × X)) (TSY : Θ₁ → S × Y → ℝ)
+    (ε : ℝ≥0∞) : Set (Kernel X Y) :=
+  {κ : Kernel X Y |
+    IsMarkovKernel κ ∧ neuralMutualInfoBoundBits (privacyMechanismJointSY ρ κ) TSY ≤ ε}
+
+/-- Membership characterization for `minePrivacyFeasibleKernelsBits`. -/
+theorem mem_minePrivacyFeasibleKernelsBits_iff {ρ : Measure (S × X)} {TSY : Θ₁ → S × Y → ℝ}
+    {ε : ℝ≥0∞} {κ : Kernel X Y} :
+    κ ∈ minePrivacyFeasibleKernelsBits ρ TSY ε ↔
+      IsMarkovKernel κ ∧ neuralMutualInfoBoundBits (privacyMechanismJointSY ρ κ) TSY ≤ ε :=
+  Iff.rfl
+
+/-- Increasing the privacy budget `ε₁ ≤ ε₂` enlarges `minePrivacyFeasibleKernelsBits`. -/
+theorem minePrivacyFeasibleKernelsBits_mono (ρ : Measure (S × X)) (TSY : Θ₁ → S × Y → ℝ)
+    {ε₁ ε₂ : ℝ≥0∞} (hε : ε₁ ≤ ε₂) :
+    minePrivacyFeasibleKernelsBits ρ TSY ε₁ ⊆ minePrivacyFeasibleKernelsBits ρ TSY ε₂ :=
+  fun _ hκ ↦ ⟨hκ.1, hκ.2.trans hε⟩
+
+/-- **Exact-to-MINE base-2 feasibility relaxation**: every exact base-2 privacy-feasible kernel
+`I^(2)(S; Y) ≤ ε` is base-2 MINE privacy-feasible whenever `TSY` and `2^TSY` are integrable. -/
+theorem exactPrivacyFeasibleKernelsBits_subset_mineBits (ρ : Measure (S × X))
+    [IsProbabilityMeasure ρ] (TSY : Θ₁ → S × Y → ℝ) (ε : ℝ≥0∞)
+    (hInt : ∀ κ ∈ exactPrivacyFeasibleKernelsBits ρ ε,
+      (∀ θ, Integrable (TSY θ) (privacyMechanismJointSY ρ κ)) ∧
+      (∀ θ, Integrable (fun z ↦ (2 : ℝ) ^ (TSY θ z))
+        ((privacyMechanismJointSY ρ κ).fst.prod (privacyMechanismJointSY ρ κ).snd))) :
+    exactPrivacyFeasibleKernelsBits ρ ε ⊆ minePrivacyFeasibleKernelsBits ρ TSY ε := by
+  intro κ hκ
+  have _ : IsMarkovKernel κ := hκ.1
+  obtain ⟨hρ, hprod⟩ := hInt κ hκ
+  exact ⟨hκ.1, (neuralMutualInfoBoundBits_le_mutualInfoBits
+    (privacyMechanismJointSY ρ κ) TSY hρ hprod).trans hκ.2⟩
+
+/-- **Base-2 (bits) Dual MINE Privacy-Utility Trade-Off** $T_\varepsilon^{(2)}(X; Y)$
+(Section III-C, Eq. 14): supremum of `neuralMutualInfoBoundBits (privacyMechanismJointXY ρ κ) TXY`
+over `minePrivacyFeasibleKernelsBits ρ TSY ε`. -/
+def minePrivacyUtilityTradeOffBits (ρ : Measure (S × X)) (TSY : Θ₁ → S × Y → ℝ)
+    (TXY : Θ₂ → X × Y → ℝ) (ε : ℝ≥0∞) : ℝ≥0∞ :=
+  ⨆ κ ∈ minePrivacyFeasibleKernelsBits ρ TSY ε,
+    neuralMutualInfoBoundBits (privacyMechanismJointXY ρ κ) TXY
+
+/-- Definitional unfolding of `minePrivacyUtilityTradeOffBits`. -/
+lemma minePrivacyUtilityTradeOffBits_def (ρ : Measure (S × X)) (TSY : Θ₁ → S × Y → ℝ)
+    (TXY : Θ₂ → X × Y → ℝ) (ε : ℝ≥0∞) :
+    minePrivacyUtilityTradeOffBits ρ TSY TXY ε =
+      ⨆ κ ∈ minePrivacyFeasibleKernelsBits ρ TSY ε,
+        neuralMutualInfoBoundBits (privacyMechanismJointXY ρ κ) TXY := by rfl
+
+/-- **Budget monotonicity of `minePrivacyUtilityTradeOffBits`** (Eq. 14, Section IV-B/C): for
+`ε₁ ≤ ε₂`, `minePrivacyUtilityTradeOffBits` at `ε₁` is at most at `ε₂`. -/
+theorem minePrivacyUtilityTradeOffBits_mono (ρ : Measure (S × X)) (TSY : Θ₁ → S × Y → ℝ)
+    (TXY : Θ₂ → X × Y → ℝ) {ε₁ ε₂ : ℝ≥0∞} (hε : ε₁ ≤ ε₂) :
+    minePrivacyUtilityTradeOffBits ρ TSY TXY ε₁ ≤
+      minePrivacyUtilityTradeOffBits ρ TSY TXY ε₂ :=
+  biSup_mono (minePrivacyFeasibleKernelsBits_mono ρ TSY hε)
+
+/-- **Upper bound of `minePrivacyUtilityTradeOffBits` by exact base-2 mutual information**. -/
+theorem minePrivacyUtilityTradeOffBits_le_iSup_mutualInfoBits (ρ : Measure (S × X))
+    [IsProbabilityMeasure ρ] (TSY : Θ₁ → S × Y → ℝ) (TXY : Θ₂ → X × Y → ℝ) (ε : ℝ≥0∞)
+    (hInt : ∀ κ ∈ minePrivacyFeasibleKernelsBits ρ TSY ε,
+      (∀ θ, Integrable (TXY θ) (privacyMechanismJointXY ρ κ)) ∧
+      (∀ θ, Integrable (fun z ↦ (2 : ℝ) ^ (TXY θ z))
+        ((privacyMechanismJointXY ρ κ).fst.prod (privacyMechanismJointXY ρ κ).snd))) :
+    minePrivacyUtilityTradeOffBits ρ TSY TXY ε ≤
+      ⨆ κ ∈ minePrivacyFeasibleKernelsBits ρ TSY ε,
+        mutualInfoBits (privacyMechanismJointXY ρ κ) := by
+  refine iSup₂_le fun κ hκ ↦ ?_
+  have _ : IsMarkovKernel κ := hκ.1
+  obtain ⟨hρ, hprod⟩ := hInt κ hκ
+  exact (neuralMutualInfoBoundBits_le_mutualInfoBits
+      (privacyMechanismJointXY ρ κ) TXY hρ hprod).trans
+    (le_biSup (fun κ' ↦ mutualInfoBits (privacyMechanismJointXY ρ κ')) hκ)
+
 end MeasurePrivacyTradeOff
 
 section MeasurePrivacyTradeOffExplicitOutput
@@ -387,6 +491,26 @@ theorem measurePrivacyUtilityTradeOff_mono (Y : Type*) [MeasurableSpace Y] (ρ :
     measurePrivacyUtilityTradeOff Y ρ ε₁ ≤ measurePrivacyUtilityTradeOff Y ρ ε₂ := by
   rw [measurePrivacyUtilityTradeOff_def, measurePrivacyUtilityTradeOff_def]
   exact biSup_mono fun _ hκ ↦ ⟨hκ.1, hκ.2.trans hε⟩
+
+/-- **Measure-theoretic Base-2 (bits) Exact Dual Privacy-Utility Trade-Off** (Section III-C,
+Eq. 14): $\sup_{\kappa : \text{Markov},\, I^{(2)}(S; Y) \le \varepsilon} I^{(2)}(X; Y)$. -/
+def measurePrivacyUtilityTradeOffBits (Y : Type*) [MeasurableSpace Y] (ρ : Measure (S × X))
+    (ε : ℝ≥0∞) : ℝ≥0∞ :=
+  ⨆ κ ∈ exactPrivacyFeasibleKernelsBits (Y := Y) ρ ε, mutualInfoBits (privacyMechanismJointXY ρ κ)
+
+/-- Definitional unfolding of `measurePrivacyUtilityTradeOffBits`. -/
+lemma measurePrivacyUtilityTradeOffBits_def (Y : Type*) [MeasurableSpace Y] (ρ : Measure (S × X))
+    (ε : ℝ≥0∞) :
+    measurePrivacyUtilityTradeOffBits Y ρ ε =
+      ⨆ κ ∈ exactPrivacyFeasibleKernelsBits (Y := Y) ρ ε,
+        mutualInfoBits (privacyMechanismJointXY ρ κ) := by rfl
+
+/-- **Budget monotonicity of `measurePrivacyUtilityTradeOffBits`**: for `ε₁ ≤ ε₂`,
+`measurePrivacyUtilityTradeOffBits` at `ε₁` is at most at `ε₂`. -/
+theorem measurePrivacyUtilityTradeOffBits_mono (Y : Type*) [MeasurableSpace Y]
+    (ρ : Measure (S × X)) {ε₁ ε₂ : ℝ≥0∞} (hε : ε₁ ≤ ε₂) :
+    measurePrivacyUtilityTradeOffBits Y ρ ε₁ ≤ measurePrivacyUtilityTradeOffBits Y ρ ε₂ :=
+  biSup_mono fun _ hκ ↦ ⟨hκ.1, hκ.2.trans hε⟩
 
 end MeasurePrivacyTradeOffExplicitOutput
 
@@ -650,6 +774,124 @@ theorem exists_nontrivial_minePrivacyUtilityTradeOff :
             mutualInfo_diagonalBoolMeasure.le
   exact ⟨ρ, TSY, TSY, ε, inferInstance, hIntSY, hIntXY, ⟨Kernel.id, hid_mine⟩, hpos, hle,
     lt_of_le_of_lt hle ENNReal.ofReal_lt_top⟩
+
+private lemma mutualInfoBits_diagonalBoolMeasure :
+    mutualInfoBits diagonalBoolMeasure = 1 := by
+  rw [mutualInfoBits_def, mutualInfo_diagonalBoolMeasure,
+    ENNReal.div_self (ENNReal.ofReal_pos.mpr (Real.log_pos one_lt_two)).ne' ENNReal.ofReal_ne_top]
+
+private lemma neuralMutualInfoBoundBits_diagonalBoolMeasure_pos :
+    0 < neuralMutualInfoBoundBits diagonalBoolMeasure
+      (fun (θ : ℝ) (z : Bool × Bool) ↦ if z.1 = z.2 then θ else 0) := by
+  let T : ℝ → Bool × Bool → ℝ := fun θ z ↦ if z.1 = z.2 then θ else 0
+  have hdiag : ∫ z, T 1 z ∂diagonalBoolMeasure = 1 := by
+    rw [diagonalBoolMeasure_def,
+      integral_map measurable_diagBool.aemeasurable (measurable_of_finite _).aestronglyMeasurable]
+    simp only [T, ↓reduceIte, integral_const, Measure.real_def, measure_univ, ENNReal.toReal_one,
+      smul_eq_mul, mul_one]
+  have hinner : ∀ a : Bool,
+      ∫ b, (2 : ℝ) ^ (T 1 (a, b)) ∂uniformBoolMeasure = (2 + 1) / 2 := fun a ↦ by
+    rw [uniformBoolMeasure_def, integral_add_measure Integrable.of_finite Integrable.of_finite,
+      integral_smul_nnreal_measure, integral_smul_nnreal_measure, integral_dirac, integral_dirac]
+    cases a <;> simp [T, NNReal.smul_def] <;> ring
+  have hprod : ∫ z, (2 : ℝ) ^ (T 1 z)
+      ∂(diagonalBoolMeasure.fst.prod diagonalBoolMeasure.snd) = (2 + 1) / 2 := by
+    rw [fst_diagonalBoolMeasure, snd_diagonalBoolMeasure, integral_prod _ Integrable.of_finite]
+    simp_rw [hinner]
+    simp only [integral_const, Measure.real_def, measure_univ, ENNReal.toReal_one, smul_eq_mul,
+      one_mul]
+  have hdv_pos : 0 < ∫ z, T 1 z ∂diagonalBoolMeasure -
+      Real.logb 2 (∫ z, (2 : ℝ) ^ (T 1 z)
+        ∂(diagonalBoolMeasure.fst.prod diagonalBoolMeasure.snd)) := by
+    rw [hdiag, hprod]
+    have hlt : Real.logb 2 ((2 + 1 : ℝ) / 2) < 1 :=
+      (Real.logb_lt_logb one_lt_two (by norm_num) (by norm_num)).trans_eq
+        (Real.logb_self_eq_one one_lt_two)
+    linarith
+  rw [neuralMutualInfoBoundBits_def]
+  exact lt_of_lt_of_le (ENNReal.ofReal_pos.mpr hdv_pos)
+    (le_iSup (fun θ : ℝ ↦ ENNReal.ofReal (∫ z, T θ z ∂diagonalBoolMeasure -
+      Real.logb 2 (∫ z, (2 : ℝ) ^ (T θ z)
+        ∂(diagonalBoolMeasure.fst.prod diagonalBoolMeasure.snd)))) 1)
+
+/-- **Intended-domain non-vacuity of the measure-theoretic base-2 exact dual trade-off**:
+on `Bool` with `ρ = diagonalBoolMeasure` and `ε = 1` bit, `measurePrivacyUtilityTradeOffBits`
+vanishes at `0` and attains `1 ∈ (0, ∞)` at `ε = 1`. -/
+theorem exists_nontrivial_measurePrivacyUtilityTradeOffBits :
+    ∃ (ρ : Measure (Bool × Bool)) (ε : ℝ≥0∞),
+      IsProbabilityMeasure ρ ∧ measurePrivacyUtilityTradeOffBits Bool ρ 0 = 0 ∧
+      measurePrivacyUtilityTradeOffBits Bool ρ ε = 1 ∧
+      0 < measurePrivacyUtilityTradeOffBits Bool ρ ε ∧
+      measurePrivacyUtilityTradeOffBits Bool ρ ε < ∞ := by
+  let ρ : Measure (Bool × Bool) := diagonalBoolMeasure
+  have hle : ∀ δ : ℝ≥0∞, measurePrivacyUtilityTradeOffBits Bool ρ δ ≤ δ := fun δ ↦
+    iSup₂_le fun κ hκ ↦ by
+      have _ : IsMarkovKernel κ := hκ.1
+      rw [← privacyMechanismJointSY_diagonalBoolMeasure κ]; exact hκ.2
+  have h1 : measurePrivacyUtilityTradeOffBits Bool ρ 1 = 1 := by
+    refine le_antisymm (hle 1) ?_
+    have hid_mem : Kernel.id ∈ exactPrivacyFeasibleKernelsBits (Y := Bool) ρ 1 :=
+      ⟨inferInstance, by
+        rw [privacyMechanismJointSY_diagonalBoolMeasure,
+          privacyMechanismJointXY_diagonalBoolMeasure_id, mutualInfoBits_diagonalBoolMeasure]⟩
+    calc (1 : ℝ≥0∞) = mutualInfoBits (privacyMechanismJointXY ρ Kernel.id) := by
+          rw [privacyMechanismJointXY_diagonalBoolMeasure_id, mutualInfoBits_diagonalBoolMeasure]
+      _ ≤ _ := le_biSup (fun κ ↦ mutualInfoBits (privacyMechanismJointXY ρ κ)) hid_mem
+  exact ⟨ρ, 1, inferInstance, nonpos_iff_eq_zero.mp (hle 0), h1,
+    h1.symm ▸ zero_lt_one, h1.symm ▸ ENNReal.one_lt_top⟩
+
+/-- **Intended-domain non-vacuity of the base-2 Dual MINE Privacy-Utility Trade-Off**: on `Bool`
+with `ρ = diagonalBoolMeasure`, `TSY = TXY = fun θ z ↦ if z.1 = z.2 then θ else 0`, and
+`ε = 1` bit, the integrability hypotheses hold, the feasible set is nonempty, and
+`minePrivacyUtilityTradeOffBits ρ TSY TXY 1 ∈ (0, 1] ⊂ (0, ∞)`. -/
+theorem exists_nontrivial_minePrivacyUtilityTradeOffBits :
+    ∃ (ρ : Measure (Bool × Bool)) (TSY TXY : ℝ → Bool × Bool → ℝ) (ε : ℝ≥0∞),
+      IsProbabilityMeasure ρ ∧
+      (∀ κ ∈ exactPrivacyFeasibleKernelsBits ρ ε,
+        (∀ θ, Integrable (TSY θ) (privacyMechanismJointSY ρ κ)) ∧
+        (∀ θ, Integrable (fun z ↦ (2 : ℝ) ^ (TSY θ z))
+          ((privacyMechanismJointSY ρ κ).fst.prod (privacyMechanismJointSY ρ κ).snd))) ∧
+      (∀ κ ∈ minePrivacyFeasibleKernelsBits ρ TSY ε,
+        (∀ θ, Integrable (TXY θ) (privacyMechanismJointXY ρ κ)) ∧
+        (∀ θ, Integrable (fun z ↦ (2 : ℝ) ^ (TXY θ z))
+          ((privacyMechanismJointXY ρ κ).fst.prod (privacyMechanismJointXY ρ κ).snd))) ∧
+      (minePrivacyFeasibleKernelsBits ρ TSY ε).Nonempty ∧
+      0 < minePrivacyUtilityTradeOffBits ρ TSY TXY ε ∧
+      minePrivacyUtilityTradeOffBits ρ TSY TXY ε ≤ 1 ∧
+      minePrivacyUtilityTradeOffBits ρ TSY TXY ε < ∞ := by
+  let ρ : Measure (Bool × Bool) := diagonalBoolMeasure
+  let TSY : ℝ → Bool × Bool → ℝ := fun θ z ↦ if z.1 = z.2 then θ else 0
+  have hIntSY : ∀ κ ∈ exactPrivacyFeasibleKernelsBits ρ 1,
+      (∀ θ, Integrable (TSY θ) (privacyMechanismJointSY ρ κ)) ∧
+      (∀ θ, Integrable (fun z ↦ (2 : ℝ) ^ (TSY θ z))
+        ((privacyMechanismJointSY ρ κ).fst.prod (privacyMechanismJointSY ρ κ).snd)) :=
+    fun κ hκ ↦ let _ := hκ.1; ⟨fun _ ↦ Integrable.of_finite, fun _ ↦ Integrable.of_finite⟩
+  have hIntXY : ∀ κ ∈ minePrivacyFeasibleKernelsBits ρ TSY 1,
+      (∀ θ, Integrable (TSY θ) (privacyMechanismJointXY ρ κ)) ∧
+      (∀ θ, Integrable (fun z ↦ (2 : ℝ) ^ (TSY θ z))
+        ((privacyMechanismJointXY ρ κ).fst.prod (privacyMechanismJointXY ρ κ).snd)) := by
+    intro κ hκ
+    have _ : IsMarkovKernel κ := hκ.1
+    exact ⟨fun _ ↦ Integrable.of_finite, fun _ ↦ Integrable.of_finite⟩
+  have hid_mine : Kernel.id ∈ minePrivacyFeasibleKernelsBits ρ TSY 1 :=
+    exactPrivacyFeasibleKernelsBits_subset_mineBits ρ TSY 1 hIntSY ⟨inferInstance, by
+      rw [privacyMechanismJointSY_diagonalBoolMeasure,
+        privacyMechanismJointXY_diagonalBoolMeasure_id, mutualInfoBits_diagonalBoolMeasure]⟩
+  have hpos : 0 < minePrivacyUtilityTradeOffBits ρ TSY TSY 1 := by
+    refine lt_of_lt_of_le ?_
+      (le_biSup (fun κ ↦ neuralMutualInfoBoundBits (privacyMechanismJointXY ρ κ) TSY) hid_mine)
+    rw [privacyMechanismJointXY_diagonalBoolMeasure_id]
+    exact neuralMutualInfoBoundBits_diagonalBoolMeasure_pos
+  have hle : minePrivacyUtilityTradeOffBits ρ TSY TSY 1 ≤ 1 := by
+    refine (minePrivacyUtilityTradeOffBits_le_iSup_mutualInfoBits ρ TSY TSY 1 hIntXY).trans ?_
+    refine iSup₂_le fun κ hκ ↦ ?_
+    have _ : IsMarkovKernel κ := hκ.1
+    rw [← privacyMechanismJointSY_diagonalBoolMeasure κ, mutualInfoBits_def]
+    exact ENNReal.div_le_of_le_mul (by
+      simpa using (mutualInfo_privacyMechanismJointSY_le_source ρ κ).trans
+        mutualInfo_diagonalBoolMeasure.le)
+  exact ⟨ρ, TSY, TSY, 1, inferInstance, hIntSY, hIntXY, ⟨Kernel.id, hid_mine⟩, hpos, hle,
+    lt_of_le_of_lt hle ENNReal.one_lt_top⟩
 
 end MeasurePrivacyNonVacuity
 

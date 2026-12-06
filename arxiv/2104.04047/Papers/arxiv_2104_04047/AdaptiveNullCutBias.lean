@@ -18,7 +18,7 @@ public import Papers.arxiv_2104_04047.AdaptiveNullCutBounds
 This module establishes the deterministic bias and perturbation estimates for the odd-cut
 expectation $\mathbb{E}_0[A_{D, D^c}]$, the diagonal excess $W_D^m / m! - \mathbb{E}_0[A_D]$,
 and the plug-in estimator $\widehat{p}_{D, m}$ used in the Type I error analysis of Theorem 3.1
-(``) of Mingao Yuan and Zuofeng Shang, *Heterogeneous Dense Subhypergraph Detection*
+(`main.tex:387–391`) of Mingao Yuan and Zuofeng Shang, *Heterogeneous Dense Subhypergraph Detection*
 (`arXiv:2104.04047v1`).
 
 ## Main declarations
@@ -33,7 +33,7 @@ and the plug-in estimator $\widehat{p}_{D, m}$ used in the Type I error analysis
 ## Source correspondence
 
 - `main.tex`:
-  - Section 3 (``, Proof of Theorem 3.1 ``, lines 450–482):
+  - Section 3 (Proof of Theorem 3.1, `main.tex:450–482`):
     `adaptiveRootDiff_ge_of_ideal_close`, `idealOddCutWeightSum_sub_nullExpectedOddCut_le`,
     `one_add_sum_sq_div_mul_nullExpectedEdges_le`.
 

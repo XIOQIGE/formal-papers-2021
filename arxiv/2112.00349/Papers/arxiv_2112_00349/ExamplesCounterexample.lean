@@ -18,8 +18,8 @@ import TauCeti.MeasureTheory.Function.Lp.DominatedConvergence
 /-!
 # Section 3 Infinite-Measure Counterexample for Examples 3.7 and 3.8
 
-This module formalizes the Section 3 source erratum counterexample for Examples 3.7 and 3.8
-(lines 692–699) of Maciej Ciesielski and Grzegorz Lewicki, *"Admissibility of Frechet spaces"*
+This module formalizes the Section 3 source discrepancy counterexample for Examples 3.7 and 3.8
+(`main.tex:692-699`) of Maciej Ciesielski and Grzegorz Lewicki, *"Admissibility of Frechet spaces"*
 (`arXiv:2112.00349v1`), under standard Lean axioms:
 
 On the $\sigma$-finite infinite counting space $(\mathbb{N}, \mathrm{count})$, the weighted Banach
@@ -32,15 +32,15 @@ space $E(\mathbb{R})$ fails condition (e) of Definition 3.2 (`weightedL1Count_no
 
 ## Main declarations
 
-* `Papers.«arxiv-2112.00349».dyadicWeightMeasure`, `Papers.«arxiv-2112.00349».weightedL1Count`:
+* `Papers.arxiv_2112_00349.dyadicWeightMeasure`, `Papers.arxiv_2112_00349.weightedL1Count`:
   weighted sequence space $\ell^1(\mathbb{N}, 2^{-n})$ over $(\mathbb{N}, \mathrm{count})$.
-* `Papers.«arxiv-2112.00349».instMeasurableBFSWeightedL1Count`,
-  `Papers.«arxiv-2112.00349».weightedL1Count_isOrderContinuousBFS`,
-  `Papers.«arxiv-2112.00349».weightedL1Count_bennettSharpley_P5`,
-  `Papers.«arxiv-2112.00349».weightedL1Count_hasFatou`: verification of all Banach function space,
+* `Papers.arxiv_2112_00349.instMeasurableBFSWeightedL1Count`,
+  `Papers.arxiv_2112_00349.weightedL1Count_isOrderContinuousBFS`,
+  `Papers.arxiv_2112_00349.weightedL1Count_bennettSharpley_P5`,
+  `Papers.arxiv_2112_00349.weightedL1Count_hasFatou`: verification of all Banach function space,
   order-continuity, and Fatou axioms.
-* `Papers.«arxiv-2112.00349».weightedL1Count_counterexample`,
-  `Papers.«arxiv-2112.00349».weightedL1Count_not_isFAdmissible`: refutation of the literal
+* `Papers.arxiv_2112_00349.weightedL1Count_counterexample`,
+  `Papers.arxiv_2112_00349.weightedL1Count_not_isFAdmissible`: refutation of the literal
   infinite-measure claim in Examples 3.7 and 3.8.
 
 ## Source correspondence
@@ -53,7 +53,7 @@ space $E(\mathbb{R})$ fails condition (e) of Definition 3.2 (`weightedL1Count_no
 See `README.md#formalization-notes`, Section 1.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology ENNReal NNReal
@@ -427,7 +427,7 @@ theorem weightedL1Count_hasFatou (xn : ℕ → weightedL1Count)
       rwa [ENNReal.toReal_ofReal (norm_nonneg x), ENNReal.toReal_ofReal hL_nn] at h1
     exact hxL ▸ hL
 
-/-- Counterexample witnessing the Section 3 erratum in Examples 3.7 and 3.8: on
+/-- Counterexample witnessing the Section 3 discrepancy in Examples 3.7 and 3.8: on
 $(\mathbb{N}, \mathrm{count})$, the order-continuous Banach function space `weightedL1Count`
 satisfies $\|\chi_{\{n\}}\| = (1 / 2)^n \to 0$ while $\mathrm{count}(\{n\}) = 1 \not\to 0$. -/
 theorem weightedL1Count_counterexample :
@@ -506,6 +506,7 @@ theorem weightedL1Count_not_isFAdmissible :
         (measurableSet_singleton n) (1 : ℝ) : ℕ → ℝ) k‖) _ : ℕ →ₘ[Measure.count] ℝ) k
     rw [h1, h2, h3]
     by_cases hk : k = n <;> simp [hk]
+  rw [kotheBochnerFNorm_apply]
   exact congrArg norm heq
 
 end Papers.arxiv_2112_00349

@@ -87,6 +87,22 @@ theorem isSpiderLengthTwo_def {W : Type*} [Fintype W] (T : SimpleGraph W) :
             ∀ z : W, T.Adj u z → z = v) := by
   unfold IsSpiderLengthTwo; rfl
 
+/-- Non-vacuity witness: `P_5` is a spider with legs of length `2` centered at `2`. -/
+theorem isSpiderLengthTwo_pathGraph_five : IsSpiderLengthTwo (pathGraph 5) := by
+  refine ⟨isTree_pathGraph.mpr (by omega), by simp, 2, fun v hv ↦ ?_⟩
+  fin_cases v
+  · exact Or.inl ⟨1, by simp [pathGraph_adj], by simp [pathGraph_adj], fun z hz ↦ by
+      rw [pathGraph_adj] at hz; fin_cases z <;> simp_all⟩
+  · exact Or.inr ⟨by simp [pathGraph_adj], 0, by decide, by simp [pathGraph_adj],
+      fun z hz ↦ by rw [pathGraph_adj] at hz; fin_cases z <;> simp_all,
+      fun z hz ↦ by rw [pathGraph_adj] at hz; fin_cases z <;> simp_all⟩
+  · exact absurd rfl hv
+  · exact Or.inr ⟨by simp [pathGraph_adj], 4, by decide, by simp [pathGraph_adj],
+      fun z hz ↦ by rw [pathGraph_adj] at hz; fin_cases z <;> simp_all,
+      fun z hz ↦ by rw [pathGraph_adj] at hz; fin_cases z <;> simp_all⟩
+  · exact Or.inl ⟨3, by simp [pathGraph_adj], by simp [pathGraph_adj], fun z hz ↦ by
+      rw [pathGraph_adj] at hz; fin_cases z <;> simp_all⟩
+
 private lemma isSubtreePinnedReducible_spider_aux {W : Type*} [Fintype W] [DecidableEq W]
     (T : SimpleGraph W) (w : W)
     (hsp : ∀ v : W, v ≠ w →
@@ -689,14 +705,18 @@ private lemma card_copy_mem_lower {W₁ V : Type*} [Fintype W₁] [Fintype V] [D
       _ = Fintype.card V * (Nat.card (H₀.Copy G) * (Fintype.card V₀ - Fintype.card W₁)) := by ring
       _ ≤ Fintype.card V * Nat.card {f : H.Copy G // f u₀ ∈ A} := Nat.mul_le_mul_left _ hlow
 
-/-- Sharp repair of Corollary 2.2 (`main.tex:336-338`): identifying any vertex `u₀` of a
-$t$-Füredi-good graph `H` with a vertex `v₀` of a tree `T` satisfying
-`IsPinnedDegreeTwoReducible T {v₀}` yields a $t$-Füredi-good graph (`t ≥ 2`). -/
-theorem isFurediGood_glueGraph {t : ℕ} (ht : 2 ≤ t)
+/-- General gluing criterion (`main.tex:336-338`): identifying any vertex `u₀` of a
+$t$-Füredi-good graph `H` with a vertex `v₀` of a tree `T` satisfying the `(1 + o(1))` pinned-copy
+upper bound at `{v₀}` yields a $t$-Füredi-good graph (`t ≥ 2`). -/
+theorem isFurediGood_glueGraph_of_eventually_pinnedCopyCount_le {t : ℕ} (ht : 2 ≤ t)
     {W₁ W₂ : Type*} [Finite W₁] [Fintype W₂]
     (H : SimpleGraph W₁) (u₀ : W₁) (hH : IsFurediGood t H)
     (T : SimpleGraph W₂) (v₀ : W₂) (hT : T.IsTree)
-    (hred : IsPinnedDegreeTwoReducible T {v₀}) :
+    (hT_up : ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∀ (G : SimpleGraph (Fin n)),
+      (completeBipartiteGraph (Fin 2) (Fin t)).Free G → ∀ x : W₂ → Fin n,
+        (pinnedCopyCount T {v₀} G x : ℝ) ≤
+          (1 + ε) * (((t : ℝ) - 1) ^ (((Fintype.card W₂ : ℝ) - 1) / 2) *
+            (n : ℝ) ^ (((Fintype.card W₂ : ℝ) - 2 * (#({v₀} : Finset W₂) : ℝ) + 1) / 2))) :
     IsFurediGood t (glueGraph H u₀ T v₀) := by
   classical
   have _ : Fintype W₁ := Fintype.ofFinite W₁
@@ -910,8 +930,7 @@ theorem isFurediGood_glueGraph {t : ℕ} (ht : 2 ≤ t)
       filter_upwards [hpos, (Metric.tendsto_nhds.mp hlim) δ hδ] with n hn hd
       rw [Pi.div_apply, Real.dist_eq, abs_lt] at hd
       exact (div_le_iff₀ (Nat.cast_pos.mpr hn)).mp (by linarith [hd.2])
-    filter_upwards [eventually_ge_atTop 1, hH_up,
-      eventually_pinnedCopyCount_le_of_isPinnedDegreeTwoReducible T hred ht δ hδ, hF_low δ hδ]
+    filter_upwards [eventually_ge_atTop 1, hH_up, hT_up δ hδ, hF_low δ hδ]
       with n hn hHu hTu hFl
     have hne_bot : completeBipartiteGraph (Fin 2) (Fin t) ≠ ⊥ := fun h ↦ by
       have hadj : (completeBipartiteGraph (Fin 2) (Fin t)).Adj (.inl 0) (.inr ⟨0, by omega⟩) := by
@@ -1027,6 +1046,18 @@ theorem isFurediGood_glueGraph {t : ℕ} (ht : 2 ≤ t)
       rw [hzero_copy n (furediGraph n t) (free_completeBipartiteGraph_two_furediGraph n ht),
         Nat.cast_zero]
     rw [h1, h2]
+
+/-- Sharp repair of Corollary 2.2 (`main.tex:336-338`): identifying any vertex `u₀` of a
+$t$-Füredi-good graph `H` with a vertex `v₀` of a tree `T` satisfying
+`IsPinnedDegreeTwoReducible T {v₀}` yields a $t$-Füredi-good graph (`t ≥ 2`). -/
+theorem isFurediGood_glueGraph {t : ℕ} (ht : 2 ≤ t)
+    {W₁ W₂ : Type*} [Finite W₁] [Fintype W₂]
+    (H : SimpleGraph W₁) (u₀ : W₁) (hH : IsFurediGood t H)
+    (T : SimpleGraph W₂) (v₀ : W₂) (hT : T.IsTree)
+    (hred : IsPinnedDegreeTwoReducible T {v₀}) :
+    IsFurediGood t (glueGraph H u₀ T v₀) :=
+  isFurediGood_glueGraph_of_eventually_pinnedCopyCount_le ht H u₀ hH T v₀ hT
+    (eventually_pinnedCopyCount_le_of_isPinnedDegreeTwoReducible T hred ht)
 
 end Gluing
 

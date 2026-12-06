@@ -24,7 +24,7 @@ import Mathlib.Topology.Instances.ENNReal.Lemmas
 # Non-Locally-Convex $L^p$ ($0 < p \le 1$) and Concrete $L^{1/2}([0, 1])$ Admissibility Witness
 
 This module formalizes the non-locally-convex Fréchet function spaces $L^p(T, \mu; W)$ for
-$0 < p \le 1$ cited in Section 1 (`\cite{R2}`) and Section 4 (Remark 4.8) of Maciej Ciesielski
+$0 < p \le 1$ cited in Section 1 (Riedrich 1964) and Section 4 (Remark 4.8) of Maciej Ciesielski
 and Grzegorz Lewicki, *"Admissibility of Frechet spaces"* (`arXiv:2112.00349v1`), together with a
 concrete non-locally-convex Fréchet Klee-admissible witness on $([0, 1], m|_{[0, 1]})$ at
 $p = 1 / 2$, under standard Lean axioms:
@@ -42,26 +42,26 @@ $p = 1 / 2$, under standard Lean axioms:
 
 ## Main declarations
 
-* `Papers.«arxiv-2112.00349».riedrichLpSubmodule`,
-  `Papers.«arxiv-2112.00349».riedrichLpSubmodule_eq_modularSubmodule`,
-  `Papers.«arxiv-2112.00349».riedrichLpSNorm`,
-  `Papers.«arxiv-2112.00349».riedrichLpFNorm`: $p$-homogeneous $s$-norm and $F$-norm on
+* `Papers.arxiv_2112_00349.riedrichLpSubmodule`,
+  `Papers.arxiv_2112_00349.riedrichLpSubmodule_eq_modularSubmodule`,
+  `Papers.arxiv_2112_00349.riedrichLpSNorm`,
+  `Papers.arxiv_2112_00349.riedrichLpFNorm`: $p$-homogeneous $s$-norm and $F$-norm on
   $L^p(T, \mu; W)$ for `0 < p ≤ 1`.
-* `Papers.«arxiv-2112.00349».isFrechetFSpace_riedrichLp`,
-  `Papers.«arxiv-2112.00349».isFAdmissible_riedrichLp`,
-  `Papers.«arxiv-2112.00349».isAdmissibleSpace_riedrichLp`: completeness, $F$-admissibility, and
+* `Papers.arxiv_2112_00349.isFrechetFSpace_riedrichLp`,
+  `Papers.arxiv_2112_00349.isFAdmissible_riedrichLp`,
+  `Papers.arxiv_2112_00349.isAdmissibleSpace_riedrichLp`: completeness, $F$-admissibility, and
   Klee admissibility of $L^p(T, \mu; W)$ (`0 < p ≤ 1`).
-* `Papers.«arxiv-2112.00349».unitIntervalMeasure`,
-  `Papers.«arxiv-2112.00349».riedrichHalfSubmodule`,
-  `Papers.«arxiv-2112.00349».riedrichHalfFNorm`,
-  `Papers.«arxiv-2112.00349».not_convex_closedBall_riedrichHalf`,
-  `Papers.«arxiv-2112.00349».not_locallyConvexSpace_riedrichHalf`,
-  `Papers.«arxiv-2112.00349».riedrichHalf_frechet_admissible_not_locallyConvex`: concrete
+* `Papers.arxiv_2112_00349.unitIntervalMeasure`,
+  `Papers.arxiv_2112_00349.riedrichHalfSubmodule`,
+  `Papers.arxiv_2112_00349.riedrichHalfFNorm`,
+  `Papers.arxiv_2112_00349.not_convex_closedBall_riedrichHalf`,
+  `Papers.arxiv_2112_00349.not_locallyConvexSpace_riedrichHalf`,
+  `Papers.arxiv_2112_00349.riedrichHalf_frechet_admissible_not_locallyConvex`: concrete
   $p = 1/2$ non-locally-convex Fréchet admissible witness on `[0, 1]`.
 
 ## Source correspondence
 
-* Section 1 (`\cite{R2}`, line 78) and Section 4 (Remark 4.8, lines 887–892) ->
+* Section 1 (Riedrich 1964, `main.tex:78`) and Section 4 (Remark 4.8, `main.tex:887-892`) ->
   `riedrichLpSubmodule`, `riedrichLpFNorm`, `isFrechetFSpace_riedrichLp`,
   `isFAdmissible_riedrichLp`, `isAdmissibleSpace_riedrichLp`,
   `riedrichHalf_frechet_admissible_not_locallyConvex`.
@@ -71,7 +71,7 @@ $p = 1 / 2$, under standard Lean axioms:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology ENNReal NNReal
@@ -146,8 +146,8 @@ theorem mem_riedrichLpSubmodule_iff {𝕜 T W : Type*} [RCLike 𝕜] [Measurable
     {μ : Measure T} [NormedAddCommGroup W] [NormedSpace 𝕜 W]
     {p : ℝ} {hp0 : 0 < p} {hp1 : p ≤ 1} {f : T →ₘ[μ] W} :
     f ∈ riedrichLpSubmodule 𝕜 μ W hp0 hp1 ↔
-      ∫⁻ t, ENNReal.ofReal (‖f t‖ ^ p) ∂μ < ⊤ :=
-  Iff.rfl
+      ∫⁻ t, ENNReal.ofReal (‖f t‖ ^ p) ∂μ < ⊤ := by
+  exact Iff.rfl
 
 /-- `riedrichLpSubmodule` coincides with the Musielak modular space of `orliczSemimodular`
 associated to `orliczPow p`. -/
@@ -245,7 +245,7 @@ theorem riedrichLpSNorm_apply {𝕜 T W : Type*} [RCLike 𝕜] [MeasurableSpace 
     {μ : Measure T} [NormedAddCommGroup W] [NormedSpace 𝕜 W]
     {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (f : riedrichLpSubmodule 𝕜 μ W hp0 hp1) :
     riedrichLpSNorm 𝕜 μ W hp0 hp1 f =
-      (∫⁻ t, ENNReal.ofReal (‖(f : T →ₘ[μ] W) t‖ ^ p) ∂μ).toReal :=
+      (∫⁻ t, ENNReal.ofReal (‖(f : T →ₘ[μ] W) t‖ ^ p) ∂μ).toReal := by
   rfl
 
 /-- The $p$-homogeneous $F$-norm `f ↦ (∫⁻ t, ENNReal.ofReal (‖f t‖ ^ p) ∂μ).toReal` on
@@ -261,7 +261,7 @@ theorem riedrichLpFNorm_apply {𝕜 T W : Type*} [RCLike 𝕜] [MeasurableSpace 
     {μ : Measure T} [NormedAddCommGroup W] [NormedSpace 𝕜 W]
     {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (f : riedrichLpSubmodule 𝕜 μ W hp0 hp1) :
     riedrichLpFNorm 𝕜 μ W hp0 hp1 f =
-      (∫⁻ t, ENNReal.ofReal (‖(f : T →ₘ[μ] W) t‖ ^ p) ∂μ).toReal :=
+      (∫⁻ t, ENNReal.ofReal (‖(f : T →ₘ[μ] W) t‖ ^ p) ∂μ).toReal := by
   rfl
 
 /-- Completeness (`IsFrechetFSpace`) of Riedrich $L^p(T, \mu; W)$ for `0 < p ≤ 1` when `W` is a

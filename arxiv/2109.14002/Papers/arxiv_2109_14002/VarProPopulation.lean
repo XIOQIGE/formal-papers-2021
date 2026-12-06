@@ -13,10 +13,10 @@ module
 
 public import Papers.arxiv_2109_14002.SeparableVarPro
 public import Papers.arxiv_2109_14002.StochasticLinearTikhonov
-public import Papers.arxiv_2109_14002.KroneckerLayer
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Probability.IdentDistrib
 
+import Papers.arxiv_2109_14002.KroneckerLayer
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.Calculus.FDeriv.Prod
@@ -50,12 +50,12 @@ the concrete `Fin 2` non-vanishing implicit-term witness.
 ## Source correspondence
 
 Corresponds to `slimTrain_arXiv.tex`, Section 2.2
-(`\label{sub:updatetheta}`, lines 187–242):
-- `\label{eq:Varpro_grad}` & joint `(W, θ)` population regularity:
+(lines 187–242):
+- Eq. (2.11) & joint `(W, θ)` population regularity:
   `hasFDerivAt_separableLSObj_uncurry`.
-- `\label{eq:p_approx}` & `D_θ E = E D_θ`: `separableLSGradThetaCLM`,
+- Eq. (2.14) & `D_θ E = E D_θ`: `separableLSGradThetaCLM`,
   `hasFDerivAt_separableLSObj_theta`, `integral_fderiv_batchLSObj_theta_eq`.
-- `\label{eq:unbiasedVarPro}`, `\label{eq:direction}` & line 214 remark:
+- Eqs. (2.12)–(2.13) & line 214 remark:
   `integral_fderiv_reducedBatchLSObj_eq_of_identDistrib`,
   `integral_inner_varProBatchDirection_eq_of_identDistrib`,
   `exists_nonzero_batch_implicit_varpro_term_fin_two`.

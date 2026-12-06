@@ -33,8 +33,8 @@ genuinely non-uniform and constant electromagnetic field configurations.
 - `constant_field_hypotheses_nonvacuous`
 
 ## Source correspondence
-- `ManyborRevisedFinal.tex`, Section 2 (`\label{om}`, Eq. (2.18) at
-  lines 415–416), Section 4, Section 5, Section 6, and Appendix A.
+- `ManyborRevisedFinal.tex`, Section 2 (Eq. (2.23) at lines 415–416), Section 4, Section 5,
+  Section 6, and Appendix A.
 
 ## Formalization Notes
 - Eq. (2.18) (`ManyborRevisedFinal.tex`, lines 415–416) writes

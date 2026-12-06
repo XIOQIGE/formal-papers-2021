@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2110.04053"
+  description: "Lean 4 formalization of \"The HRT conjecture for two classes of special configurations\" (arXiv:2110.04053)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The HRT conjecture for two classes of special configurations"
+    authors:
+      - "Kasso A. Okoudjou"
+      - "Vignon Oussa"
+    id: "https://arxiv.org/abs/2110.04053"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2110.04053"
+    source_category: "arxiv"
+    arxiv: "2110.04053"
+    arxiv_version: "v4"
+    submitted_date: "2021-10-08"
+    updated_date: "2024-01-12"
+    note: "source_tarball_sha256=3b13b628fceed1e3215fd0225f9a974b785b936cbc708b1ef78e38966ef751aa"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

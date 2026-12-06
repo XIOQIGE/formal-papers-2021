@@ -243,25 +243,25 @@ private lemma real_state_abs_le {x a b t m nv : ℝ}
 /-- Directional differentiability along `s` of the regularized equilibrium map
 `t ↦ regEquilibrium ... (φ + t dφ)` at `t = 0` in `H¹(Ω; ℝ^d)`, with derivative
 `u' = regEquilibriumDeriv ... ∈ U₀`. -/
-theorem hasDerivWithinAt_regEquilibrium (F : FilterKernel d) {p : ℝ} (hp : 1 < p)
+theorem hasDerivWithinAt_regEquilibrium (F : FilterKernel d) {p : ℝ} (hp : 1 ≤ p)
     (C_s C_r : HookeModulus d) (epsStar : L2TensorField D.dom) (f : D.TractionSpace)
     (u₀ : TauCeti.PDE.SobolevH1Vec D.dom) {φ dφ : DensityField D} {s : Set ℝ} (hs0 : 0 ∈ s)
     (hφs : ∀ t ∈ s, ∀ᵐ y ∂(volume.restrict (D.dom : Set (EuclideanSpace ℝ (Fin d)))),
       (φ + t • dφ) y ∈ Icc 0 1)
     {u : ℝ → TauCeti.PDE.SobolevH1Vec D.dom}
     (hu : ∀ (t : ℝ) (ht : t ∈ s),
-      u t = regEquilibrium D F (zero_le_one.trans hp.le) C_s C_r epsStar f u₀ (hφs t ht)) :
+      u t = regEquilibrium D F (zero_le_one.trans hp) C_s C_r epsStar f u₀ (hφs t ht)) :
     let hφ₀ : ∀ᵐ y ∂(volume.restrict (D.dom : Set (EuclideanSpace ℝ (Fin d)))), φ y ∈ Icc 0 1 :=
       (by simpa only [zero_smul, add_zero] using hφs 0 hs0);
     HasDerivWithinAt u
-      (regEquilibriumDeriv D F hp.le C_s C_r epsStar hφ₀
-        (regEquilibrium D F (zero_le_one.trans hp.le) C_s C_r epsStar f u₀ hφ₀) dφ :
+      (regEquilibriumDeriv D F hp C_s C_r epsStar hφ₀
+        (regEquilibrium D F (zero_le_one.trans hp) C_s C_r epsStar f u₀ hφ₀) dφ :
         TauCeti.PDE.SobolevH1Vec D.dom)
       s 0 := by
   intro hφ₀
-  have hp₀ : 0 ≤ p := zero_le_one.trans hp.le
+  have hp₀ : 0 ≤ p := zero_le_one.trans hp
   let u_at0 := regEquilibrium D F hp₀ C_s C_r epsStar f u₀ hφ₀
-  let u' : D.TestSpace := regEquilibriumDeriv D F hp.le C_s C_r epsStar hφ₀ u_at0 dφ
+  let u' : D.TestSpace := regEquilibriumDeriv D F hp C_s C_r epsStar hφ₀ u_at0 dφ
   have hu0 : u 0 = u_at0 :=
     (hu 0 hs0).trans (regEquilibrium_add_zero_smul D F hp₀ C_s C_r epsStar f u₀ hφ₀ (hφs 0 hs0))
   obtain ⟨cK, hcK, hkorn⟩ := D.exists_korn_clamped
@@ -312,7 +312,7 @@ theorem hasDerivWithinAt_regEquilibrium (F : FilterKernel d) {p : ℝ} (hp : 1 <
       (regEquilibrium_spec D F hp₀ C_s C_r epsStar f u₀ hφ₀).2 z_sub
     have h1 := regWeakForm_eq_bilin_sub D F hp₀ C_s C_r epsStar f (hφs t hts) (u t) z
     have h2 := regWeakForm_eq_bilin_sub D F hp₀ C_s C_r epsStar f (hφs t hts) u_at0 z
-    have hlin := regEquilibriumDeriv_spec D F hp.le C_s C_r epsStar hφ₀ u_at0 dφ z_sub
+    have hlin := regEquilibriumDeriv_spec D F hp C_s C_r epsStar hφ₀ u_at0 dφ z_sub
     exact real_state_sens_id hBt_lin h1 h2 hq_t hq_0 hlin
   have hb1 := hδ₁ t ht₁ (fun x _ ↦ filterConv_mem_Icc D F (hφs t hts) x) z
   have hb2 := hδ₂ t ht₂ (hφs t hts) z
@@ -394,7 +394,7 @@ private lemma real_adjoint_step {df a_lu b_ul q_phi : ℝ}
 `responsive.tex:492`): for any Frechet differentiable objective `obj(φ, u₁, u₂)`,
 `(d/dt)|_{t=0} obj(φ + t dφ, u₁(t), u₂(t)) = DF_φ(dφ) + Q_{f,φ}(φ, u₁, λ₁*, S₁)dφ +
 Q_{f,φ}(φ, u₂, λ₂*, S₂)dφ` along `s`. -/
-theorem hasDerivWithinAt_adjointSensitivity (F : FilterKernel d) {p : ℝ} (hp : 1 < p)
+theorem hasDerivWithinAt_adjointSensitivity (F : FilterKernel d) {p : ℝ} (hp : 1 ≤ p)
     (C_s C_r₁ C_r₂ : HookeModulus d) (epsStar₁ epsStar₂ : L2TensorField D.dom)
     (f : D.TractionSpace) (u₀₁ u₀₂ : TauCeti.PDE.SobolevH1Vec D.dom)
     {φ dφ : DensityField D} {s : Set ℝ} (hs0 : 0 ∈ s)
@@ -402,9 +402,9 @@ theorem hasDerivWithinAt_adjointSensitivity (F : FilterKernel d) {p : ℝ} (hp :
       (φ + t • dφ) y ∈ Icc 0 1)
     {u₁ u₂ : ℝ → TauCeti.PDE.SobolevH1Vec D.dom}
     (hu₁ : ∀ (t : ℝ) (ht : t ∈ s),
-      u₁ t = regEquilibrium D F (zero_le_one.trans hp.le) C_s C_r₁ epsStar₁ f u₀₁ (hφs t ht))
+      u₁ t = regEquilibrium D F (zero_le_one.trans hp) C_s C_r₁ epsStar₁ f u₀₁ (hφs t ht))
     (hu₂ : ∀ (t : ℝ) (ht : t ∈ s),
-      u₂ t = regEquilibrium D F (zero_le_one.trans hp.le) C_s C_r₂ epsStar₂ f u₀₂ (hφs t ht))
+      u₂ t = regEquilibrium D F (zero_le_one.trans hp) C_s C_r₂ epsStar₂ f u₀₂ (hφs t ht))
     (obj : DensityField D → TauCeti.PDE.SobolevH1Vec D.dom →
       TauCeti.PDE.SobolevH1Vec D.dom → ℝ)
     (Dobj : StrongDual ℝ
@@ -415,15 +415,15 @@ theorem hasDerivWithinAt_adjointSensitivity (F : FilterKernel d) {p : ℝ} (hp :
       HasFDerivAt (fun q : DensityField D × TauCeti.PDE.SobolevH1Vec D.dom ×
           TauCeti.PDE.SobolevH1Vec D.dom ↦ obj q.1 q.2.1 q.2.2)
         Dobj (φ,
-          regEquilibrium D F (zero_le_one.trans hp.le) C_s C_r₁ epsStar₁ f u₀₁ hφ₀,
-          regEquilibrium D F (zero_le_one.trans hp.le) C_s C_r₂ epsStar₂ f u₀₂ hφ₀)) :
+          regEquilibrium D F (zero_le_one.trans hp) C_s C_r₁ epsStar₁ f u₀₁ hφ₀,
+          regEquilibrium D F (zero_le_one.trans hp) C_s C_r₂ epsStar₂ f u₀₂ hφ₀)) :
     let hφ₀ : ∀ᵐ y ∂(volume.restrict (D.dom : Set (EuclideanSpace ℝ (Fin d)))),
         φ y ∈ Icc 0 1 := (by simpa only [zero_smul, add_zero] using hφs 0 hs0);
     HasDerivWithinAt (fun t ↦ obj (φ + t • dφ) (u₁ t) (u₂ t))
-      (adjointSensitivityDeriv D F (zero_le_one.trans hp.le) C_s C_r₁ C_r₂ epsStar₁ epsStar₂
+      (adjointSensitivityDeriv D F (zero_le_one.trans hp) C_s C_r₁ C_r₂ epsStar₁ epsStar₂
         f u₀₁ u₀₂ hφ₀ Dobj dφ) s 0 := by
   intro hφ₀
-  have hp₀ : 0 ≤ p := zero_le_one.trans hp.le
+  have hp₀ : 0 ≤ p := zero_le_one.trans hp
   rw [adjointSensitivityDeriv_def]
   let u₁₀ := regEquilibrium D F hp₀ C_s C_r₁ epsStar₁ f u₀₁ hφ₀
   let u₂₀ := regEquilibrium D F hp₀ C_s C_r₂ epsStar₂ f u₀₂ hφ₀
@@ -442,8 +442,8 @@ theorem hasDerivWithinAt_adjointSensitivity (F : FilterKernel d) {p : ℝ} (hp :
   have hdφ : HasDerivWithinAt (fun t : ℝ ↦ φ + t • dφ) dφ s 0 := by
     simpa only [id_eq, one_smul] using
       (((hasDerivAt_id (0 : ℝ)).smul_const dφ).const_add φ).hasDerivWithinAt
-  let u₁' := regEquilibriumDeriv D F hp.le C_s C_r₁ epsStar₁ hφ₀ u₁₀ dφ
-  let u₂' := regEquilibriumDeriv D F hp.le C_s C_r₂ epsStar₂ hφ₀ u₂₀ dφ
+  let u₁' := regEquilibriumDeriv D F hp C_s C_r₁ epsStar₁ hφ₀ u₁₀ dφ
+  let u₂' := regEquilibriumDeriv D F hp C_s C_r₂ epsStar₂ hφ₀ u₂₀ dφ
   have hpath : HasDerivWithinAt (fun t : ℝ ↦ (φ + t • dφ, u₁ t, u₂ t))
       (dφ, (u₁' : TauCeti.PDE.SobolevH1Vec D.dom),
         (u₂' : TauCeti.PDE.SobolevH1Vec D.dom)) s 0 :=
@@ -463,7 +463,7 @@ theorem hasDerivWithinAt_adjointSensitivity (F : FilterKernel d) {p : ℝ} (hp :
         (lam₁ : TauCeti.PDE.SobolevH1Vec D.dom) dφ :=
     real_adjoint_step
       (adjointState_spec D F hp₀ C_s C_r₁ hφ₀ DF_u1 u₁')
-      (regEquilibriumDeriv_spec D F hp.le C_s C_r₁ epsStar₁ hφ₀ u₁₀ dφ lam₁)
+      (regEquilibriumDeriv_spec D F hp C_s C_r₁ epsStar₁ hφ₀ u₁₀ dφ lam₁)
       (simpElasticBilin_symm D F hp₀ C_s C_r₁ hφ₀
         (lam₁ : TauCeti.PDE.SobolevH1Vec D.dom) (u₁' : TauCeti.PDE.SobolevH1Vec D.dom))
   have hadj₂ : DF_u2 (u₂' : TauCeti.PDE.SobolevH1Vec D.dom) =
@@ -471,7 +471,7 @@ theorem hasDerivWithinAt_adjointSensitivity (F : FilterKernel d) {p : ℝ} (hp :
         (lam₂ : TauCeti.PDE.SobolevH1Vec D.dom) dφ :=
     real_adjoint_step
       (adjointState_spec D F hp₀ C_s C_r₂ hφ₀ DF_u2 u₂')
-      (regEquilibriumDeriv_spec D F hp.le C_s C_r₂ epsStar₂ hφ₀ u₂₀ dφ lam₂)
+      (regEquilibriumDeriv_spec D F hp C_s C_r₂ epsStar₂ hφ₀ u₂₀ dφ lam₂)
       (simpElasticBilin_symm D F hp₀ C_s C_r₂ hφ₀
         (lam₂ : TauCeti.PDE.SobolevH1Vec D.dom) (u₂' : TauCeti.PDE.SobolevH1Vec D.dom))
   have hD_split : Dobj (dφ, (u₁' : TauCeti.PDE.SobolevH1Vec D.dom),
@@ -489,7 +489,7 @@ theorem hasDerivWithinAt_adjointSensitivity (F : FilterKernel d) {p : ℝ} (hp :
 
 /-- Full `HasDerivAt` specialization of the adjoint sensitivity theorem when `(φ + t dφ)` remains
 in `[0, 1]` a.e. on an open neighborhood of `t = 0`. -/
-theorem hasDerivAt_adjointSensitivity (F : FilterKernel d) {p : ℝ} (hp : 1 < p)
+theorem hasDerivAt_adjointSensitivity (F : FilterKernel d) {p : ℝ} (hp : 1 ≤ p)
     (C_s C_r₁ C_r₂ : HookeModulus d) (epsStar₁ epsStar₂ : L2TensorField D.dom)
     (f : D.TractionSpace) (u₀₁ u₀₂ : TauCeti.PDE.SobolevH1Vec D.dom)
     {φ dφ : DensityField D}
@@ -499,10 +499,10 @@ theorem hasDerivAt_adjointSensitivity (F : FilterKernel d) {p : ℝ} (hp : 1 < p
     {u₁ u₂ : ℝ → TauCeti.PDE.SobolevH1Vec D.dom}
     (hu₁ : ∀ (t : ℝ) (ht : ∀ᵐ y ∂(volume.restrict (D.dom : Set (EuclideanSpace ℝ (Fin d)))),
         (φ + t • dφ) y ∈ Icc 0 1),
-      u₁ t = regEquilibrium D F (zero_le_one.trans hp.le) C_s C_r₁ epsStar₁ f u₀₁ ht)
+      u₁ t = regEquilibrium D F (zero_le_one.trans hp) C_s C_r₁ epsStar₁ f u₀₁ ht)
     (hu₂ : ∀ (t : ℝ) (ht : ∀ᵐ y ∂(volume.restrict (D.dom : Set (EuclideanSpace ℝ (Fin d)))),
         (φ + t • dφ) y ∈ Icc 0 1),
-      u₂ t = regEquilibrium D F (zero_le_one.trans hp.le) C_s C_r₂ epsStar₂ f u₀₂ ht)
+      u₂ t = regEquilibrium D F (zero_le_one.trans hp) C_s C_r₂ epsStar₂ f u₀₂ ht)
     (obj : DensityField D → TauCeti.PDE.SobolevH1Vec D.dom →
       TauCeti.PDE.SobolevH1Vec D.dom → ℝ)
     (Dobj : StrongDual ℝ
@@ -513,12 +513,12 @@ theorem hasDerivAt_adjointSensitivity (F : FilterKernel d) {p : ℝ} (hp : 1 < p
       HasFDerivAt (fun q : DensityField D × TauCeti.PDE.SobolevH1Vec D.dom ×
           TauCeti.PDE.SobolevH1Vec D.dom ↦ obj q.1 q.2.1 q.2.2)
         Dobj (φ,
-          regEquilibrium D F (zero_le_one.trans hp.le) C_s C_r₁ epsStar₁ f u₀₁ hφ₀,
-          regEquilibrium D F (zero_le_one.trans hp.le) C_s C_r₂ epsStar₂ f u₀₂ hφ₀)) :
+          regEquilibrium D F (zero_le_one.trans hp) C_s C_r₁ epsStar₁ f u₀₁ hφ₀,
+          regEquilibrium D F (zero_le_one.trans hp) C_s C_r₂ epsStar₂ f u₀₂ hφ₀)) :
     let hφ₀ : ∀ᵐ y ∂(volume.restrict (D.dom : Set (EuclideanSpace ℝ (Fin d)))),
         φ y ∈ Icc 0 1 := (by simpa only [zero_smul, add_zero] using hφ_nhd.self_of_nhds);
     HasDerivAt (fun t ↦ obj (φ + t • dφ) (u₁ t) (u₂ t))
-      (adjointSensitivityDeriv D F (zero_le_one.trans hp.le) C_s C_r₁ C_r₂ epsStar₁ epsStar₂
+      (adjointSensitivityDeriv D F (zero_le_one.trans hp) C_s C_r₁ C_r₂ epsStar₁ epsStar₂
         f u₀₁ u₀₂ hφ₀ Dobj dφ) 0 := by
   let s : Set ℝ := {t : ℝ |
     ∀ᵐ y ∂(volume.restrict (D.dom : Set (EuclideanSpace ℝ (Fin d)))), (φ + t • dφ) y ∈ Icc 0 1}
@@ -558,7 +558,7 @@ theorem eventually_mem_Icc_of_interior {a b M : ℝ} (ha : 0 < a) (hb : b < 1)
 
 /-- `HasDerivAt` specialization of adjoint sensitivity for strictly interior densities
 `0 < a ≤ φ ≤ b < 1` a.e. and essentially bounded perturbations `|dφ| ≤ M` a.e. -/
-theorem hasDerivAt_adjointSensitivity_of_interior (F : FilterKernel d) {p : ℝ} (hp : 1 < p)
+theorem hasDerivAt_adjointSensitivity_of_interior (F : FilterKernel d) {p : ℝ} (hp : 1 ≤ p)
     (C_s C_r₁ C_r₂ : HookeModulus d) (epsStar₁ epsStar₂ : L2TensorField D.dom)
     (f : D.TractionSpace) (u₀₁ u₀₂ : TauCeti.PDE.SobolevH1Vec D.dom)
     {a b M : ℝ} (ha : 0 < a) (hb : b < 1) {φ dφ : DensityField D}
@@ -567,10 +567,10 @@ theorem hasDerivAt_adjointSensitivity_of_interior (F : FilterKernel d) {p : ℝ}
     {u₁ u₂ : ℝ → TauCeti.PDE.SobolevH1Vec D.dom}
     (hu₁ : ∀ (t : ℝ) (ht : ∀ᵐ y ∂(volume.restrict (D.dom : Set (EuclideanSpace ℝ (Fin d)))),
         (φ + t • dφ) y ∈ Icc 0 1),
-      u₁ t = regEquilibrium D F (zero_le_one.trans hp.le) C_s C_r₁ epsStar₁ f u₀₁ ht)
+      u₁ t = regEquilibrium D F (zero_le_one.trans hp) C_s C_r₁ epsStar₁ f u₀₁ ht)
     (hu₂ : ∀ (t : ℝ) (ht : ∀ᵐ y ∂(volume.restrict (D.dom : Set (EuclideanSpace ℝ (Fin d)))),
         (φ + t • dφ) y ∈ Icc 0 1),
-      u₂ t = regEquilibrium D F (zero_le_one.trans hp.le) C_s C_r₂ epsStar₂ f u₀₂ ht)
+      u₂ t = regEquilibrium D F (zero_le_one.trans hp) C_s C_r₂ epsStar₂ f u₀₂ ht)
     (obj : DensityField D → TauCeti.PDE.SobolevH1Vec D.dom →
       TauCeti.PDE.SobolevH1Vec D.dom → ℝ)
     (Dobj : StrongDual ℝ
@@ -581,12 +581,12 @@ theorem hasDerivAt_adjointSensitivity_of_interior (F : FilterKernel d) {p : ℝ}
       HasFDerivAt (fun q : DensityField D × TauCeti.PDE.SobolevH1Vec D.dom ×
           TauCeti.PDE.SobolevH1Vec D.dom ↦ obj q.1 q.2.1 q.2.2)
         Dobj (φ,
-          regEquilibrium D F (zero_le_one.trans hp.le) C_s C_r₁ epsStar₁ f u₀₁ hφ₀,
-          regEquilibrium D F (zero_le_one.trans hp.le) C_s C_r₂ epsStar₂ f u₀₂ hφ₀)) :
+          regEquilibrium D F (zero_le_one.trans hp) C_s C_r₁ epsStar₁ f u₀₁ hφ₀,
+          regEquilibrium D F (zero_le_one.trans hp) C_s C_r₂ epsStar₂ f u₀₂ hφ₀)) :
     let hφ₀ : ∀ᵐ y ∂(volume.restrict (D.dom : Set (EuclideanSpace ℝ (Fin d)))),
         φ y ∈ Icc 0 1 := (hφ.mono fun _ hy ↦ ⟨ha.le.trans hy.1, hy.2.trans hb.le⟩);
     HasDerivAt (fun t ↦ obj (φ + t • dφ) (u₁ t) (u₂ t))
-      (adjointSensitivityDeriv D F (zero_le_one.trans hp.le) C_s C_r₁ C_r₂ epsStar₁ epsStar₂
+      (adjointSensitivityDeriv D F (zero_le_one.trans hp) C_s C_r₁ C_r₂ epsStar₁ epsStar₂
         f u₀₁ u₀₂ hφ₀ Dobj dφ) 0 :=
   hasDerivAt_adjointSensitivity D F hp C_s C_r₁ C_r₂ epsStar₁ epsStar₂ f u₀₁ u₀₂
     (eventually_mem_Icc_of_interior D ha hb hφ hdφ) hu₁ hu₂ obj Dobj hobj
@@ -623,21 +623,21 @@ theorem eventually_pos_filterConv_of_pos_closure (F : FilterKernel d) (φ dφ : 
 
 /-- Compliance directional sensitivity corollary when `u₀ = 0` and `ε* = 0`:
 `(d/dt)|_{t=0} 𝒞(φ + t dφ) = -Q_{f,φ}(φ, u, u, 0)dφ`. -/
-theorem hasDerivWithinAt_regCompliance (F : FilterKernel d) {p : ℝ} (hp : 1 < p)
+theorem hasDerivWithinAt_regCompliance (F : FilterKernel d) {p : ℝ} (hp : 1 ≤ p)
     (C_s C_r : HookeModulus d) (f : D.TractionSpace) {φ dφ : DensityField D} {s : Set ℝ}
     (hs0 : 0 ∈ s)
     (hφs : ∀ t ∈ s, ∀ᵐ y ∂(volume.restrict (D.dom : Set (EuclideanSpace ℝ (Fin d)))),
       (φ + t • dφ) y ∈ Icc 0 1)
     {c : ℝ → ℝ}
     (hc : ∀ (t : ℝ) (ht : t ∈ s),
-      c t = regCompliance D F (zero_le_one.trans hp.le) C_s C_r 0 f 0 (hφs t ht)) :
+      c t = regCompliance D F (zero_le_one.trans hp) C_s C_r 0 f 0 (hφs t ht)) :
     let hφ₀ : ∀ᵐ y ∂(volume.restrict (D.dom : Set (EuclideanSpace ℝ (Fin d)))),
         φ y ∈ Icc 0 1 := (by simpa only [zero_smul, add_zero] using hφs 0 hs0);
-    let u := regEquilibrium D F (zero_le_one.trans hp.le) C_s C_r 0 f 0 hφ₀;
+    let u := regEquilibrium D F (zero_le_one.trans hp) C_s C_r 0 f 0 hφ₀;
     HasDerivWithinAt c (-regWeakFormDerivPhi D F p C_s C_r 0 φ u u dφ) s 0 := by
   intro hφ₀ u
   classical
-  have hp₀ : 0 ≤ p := zero_le_one.trans hp.le
+  have hp₀ : 0 ≤ p := zero_le_one.trans hp
   let u₁ : ℝ → TauCeti.PDE.SobolevH1Vec D.dom :=
     fun t ↦ if ht : t ∈ s then regEquilibrium D F hp₀ C_s C_r 0 f 0 (hφs t ht) else 0
   let obj : DensityField D → TauCeti.PDE.SobolevH1Vec D.dom →
@@ -674,10 +674,10 @@ theorem hasDerivWithinAt_regCompliance (F : FilterKernel d) {p : ℝ} (hp : 1 < 
     simpa only [zero_smul, neg_zero] using coe_adjointState_compliance_eq D F hp₀ C_s C_r f hφ₀ 0
   have hq1 : regWeakFormDerivPhi D F p C_s C_r 0 φ u (-u) dφ =
       -regWeakFormDerivPhi D F p C_s C_r 0 φ u u dφ := by
-    rw [← regWeakFormDerivPhiDual_apply D F hp.le C_s C_r 0 φ u (-u) dφ,
-      ← regWeakFormDerivPhiDual_apply D F hp.le C_s C_r 0 φ u u dφ, map_neg]
+    rw [← regWeakFormDerivPhiDual_apply D F hp C_s C_r 0 φ u (-u) dφ,
+      ← regWeakFormDerivPhiDual_apply D F hp C_s C_r 0 φ u u dφ, map_neg]
   have hq2 : regWeakFormDerivPhi D F p C_s C_r 0 φ u 0 dφ = 0 := by
-    rw [← regWeakFormDerivPhiDual_apply D F hp.le C_s C_r 0 φ u 0 dφ, map_zero]
+    rw [← regWeakFormDerivPhiDual_apply D F hp C_s C_r 0 φ u 0 dφ, map_zero]
   have hD0 : Dobj (dφ, 0, 0) = 0 := by
     change D.tractionFunctional f 0 = 0
     exact map_zero _

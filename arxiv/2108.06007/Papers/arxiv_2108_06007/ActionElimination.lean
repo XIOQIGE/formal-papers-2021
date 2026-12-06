@@ -44,7 +44,7 @@ Lemma 2, and Eqs. (18)–(22)):
   `dpVal3Ext`, `qVal3Ext`, `dpPolicy3Ext`, `optDiscVal3Ext_bellman`, `optDiscPolicy_eq_toAction`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2108_06007
 
@@ -53,6 +53,7 @@ open MeasureTheory ProbabilityTheory
 /-! ### Three-Action Dynamic Programming Operators (Eqs. (19)–(22)) -/
 
 /-- One-step 3-action Q-value on `ℕ × ℕ` (Eqs. (20)–(22)). -/
+@[expose]
 def qVal3Ext (params : StatusUpdateParams) (α : ℝ) (V : ℕ → ℕ → ℝ) (i j : ℕ) :
     ReducedAction → ℝ
   | .sleep => (j : ℝ) + α * V (i + 1) (j + 1)
@@ -79,9 +80,15 @@ theorem qVal3Ext_senseTransmit (params : StatusUpdateParams) (α : ℝ) (V : ℕ
 theorem qVal4Ext_toAction (params : StatusUpdateParams) (α : ℝ) (V : ℕ → ℕ → ℝ) (i j : ℕ)
     (u : ReducedAction) :
     qVal4Ext params α V i j u.toAction = qVal3Ext params α V i j u := by
-  cases u <;> rfl
+  cases u with
+  | sleep => rw [ReducedAction.toAction_sleep, qVal4Ext_sleep params, qVal3Ext_sleep]
+  | retransmit =>
+    rw [ReducedAction.toAction_retransmit, qVal4Ext_retransmit params, qVal3Ext_retransmit]
+  | senseTransmit =>
+    rw [ReducedAction.toAction_senseTransmit, qVal4Ext_senseTransmit params, qVal3Ext_senseTransmit]
 
 /-- Finite-horizon 3-action DP value function `J_n(i, j)` on `ℕ × ℕ` (Eq. (19)). -/
+@[expose]
 noncomputable def dpVal3Ext (params : StatusUpdateParams) (α : ℝ) : ℕ → ℕ → ℕ → ℝ
   | 0, _, _ => 0
   | n + 1, i, j =>
@@ -93,6 +100,7 @@ theorem dpVal3Ext_zero (params : StatusUpdateParams) (α : ℝ) (i j : ℕ) :
     dpVal3Ext params α 0 i j = 0 := rfl
 
 /-- Finite-horizon 3-action greedy policy `μ_n(i, j)` (Eq. (23)). -/
+@[expose]
 noncomputable def dpPolicy3Ext (params : StatusUpdateParams) (α : ℝ) (n i j : ℕ) :
     ReducedAction :=
   argMin3 (qVal3Ext params α (dpVal3Ext params α n) i j)
@@ -123,6 +131,7 @@ noncomputable def dpPolicy3 (params : StatusUpdateParams) (α : ℝ) (n : ℕ) (
   dpPolicy3Ext params α n x.aoiT x.aoiR
 
 /-- Infinite-horizon 3-action optimal value function on `ℕ × ℕ`. -/
+@[expose]
 noncomputable def optDiscVal3Ext (params : StatusUpdateParams) (α : ℝ) (i j : ℕ) : ℝ :=
   Filter.limUnder Filter.atTop (fun n ↦ dpVal3Ext params α n i j)
 
@@ -131,6 +140,7 @@ theorem optDiscVal3Ext_def (params : StatusUpdateParams) (α : ℝ) (i j : ℕ) 
       Filter.limUnder Filter.atTop (fun n ↦ dpVal3Ext params α n i j) := rfl
 
 /-- Infinite-horizon 3-action optimal value function on `AoIState`. -/
+@[expose]
 noncomputable def optDiscVal3 (params : StatusUpdateParams) (α : ℝ) (x : AoIState) : ℝ :=
   optDiscVal3Ext params α x.aoiT x.aoiR
 
@@ -138,6 +148,7 @@ theorem optDiscVal3_def (params : StatusUpdateParams) (α : ℝ) (x : AoIState) 
     optDiscVal3 params α x = optDiscVal3Ext params α x.aoiT x.aoiR := rfl
 
 /-- Infinite-horizon 3-action optimal stationary deterministic policy `μ_α(i, j)`. -/
+@[expose]
 noncomputable def optDiscPolicy3Ext (params : StatusUpdateParams) (α : ℝ) (i j : ℕ) :
     ReducedAction :=
   argMin3 (qVal3Ext params α (optDiscVal3Ext params α) i j)
@@ -147,6 +158,7 @@ theorem optDiscPolicy3Ext_def (params : StatusUpdateParams) (α : ℝ) (i j : �
       argMin3 (qVal3Ext params α (optDiscVal3Ext params α) i j) := rfl
 
 /-- Infinite-horizon 3-action optimal stationary deterministic policy on `AoIState`. -/
+@[expose]
 noncomputable def optDiscPolicy3 (params : StatusUpdateParams) (α : ℝ) (x : AoIState) :
     ReducedAction :=
   optDiscPolicy3Ext params α x.aoiT x.aoiR

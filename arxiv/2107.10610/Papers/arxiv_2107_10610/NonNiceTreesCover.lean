@@ -368,6 +368,317 @@ theorem pinnedCopyCount_le_of_hasTwoCover {W V : Type*} [Fintype W] [Nonempty W]
           exact mul_le_mul (mul_le_mul_of_nonneg_left hcoeff_le (by positivity))
             hrpow_le (by positivity) (by positivity)
 
+/-- Any `2`-cover of `(T, S)` of cost `cost` minimizing `2 * #X + 3 * #E` has `S`, `X`, and all
+edge endpoint pairs `{e.1, e.2}` (`e ∈ E`) pairwise disjoint. -/
+theorem exists_minimal_twoCover_disjoint {W : Type*} [Fintype W] [DecidableEq W]
+    (T : SimpleGraph W) (S : Finset W) {cost : ℕ} (hcov : HasTwoCover T S cost) :
+    ∃ (X : Finset W) (E : Finset (W × W)),
+      (∀ e ∈ E, T.Adj e.1 e.2) ∧
+      twoClosure T (S ∪ X ∪ E.biUnion fun e ↦ {e.1, e.2}) = Finset.univ ∧
+      2 * #X + 3 * #E ≤ cost ∧
+      #(S ∪ X ∪ E.biUnion fun e ↦ {e.1, e.2}) = #S + #X + 2 * #E := by
+  classical
+  let P : ℕ → Prop := fun m ↦ ∃ (X : Finset W) (E : Finset (W × W)),
+    (∀ e ∈ E, T.Adj e.1 e.2) ∧
+    twoClosure T (S ∪ X ∪ E.biUnion fun e ↦ {e.1, e.2}) = Finset.univ ∧
+    2 * #X + 3 * #E = m
+  have hex : ∃ m, P m := by
+    rw [hasTwoCover_iff] at hcov
+    rcases hcov with ⟨X, E, hE, hcl, _⟩
+    exact ⟨2 * #X + 3 * #E, X, E, hE, hcl, rfl⟩
+  let m₀ := Nat.find hex
+  have hm₀_le : m₀ ≤ cost := by
+    rw [hasTwoCover_iff] at hcov
+    rcases hcov with ⟨X, E, hE, hcl, hcost⟩
+    exact (Nat.find_min' hex ⟨X, E, hE, hcl, rfl⟩).trans hcost
+  obtain ⟨X, E, hE, hcl, hcost⟩ := Nat.find_spec hex
+  have hmin : ∀ (X' : Finset W) (E' : Finset (W × W)),
+      (∀ e ∈ E', T.Adj e.1 e.2) →
+      twoClosure T (S ∪ X' ∪ E'.biUnion fun e ↦ {e.1, e.2}) = Finset.univ →
+      2 * #X + 3 * #E ≤ 2 * #X' + 3 * #E' := by
+    intro X' E' hE' hcl'
+    rw [hcost]
+    exact Nat.find_min' hex ⟨X', E', hE', hcl', rfl⟩
+  have hSX : Disjoint S X := by
+    rw [Finset.disjoint_left]
+    intro v hvS hvX
+    have hcl' : twoClosure T (S ∪ X.erase v ∪ E.biUnion fun e ↦ {e.1, e.2}) = Finset.univ := by
+      convert hcl using 2
+      ext w
+      simp only [Finset.mem_union, Finset.mem_erase]
+      constructor
+      · rintro ((hw | ⟨_, hw⟩) | hw) <;> tauto
+      · rintro ((hw | hw) | hw)
+        · exact Or.inl (Or.inl hw)
+        · by_cases hwv : w = v
+          · subst hwv; exact Or.inl (Or.inl hvS)
+          · exact Or.inl (Or.inr ⟨hwv, hw⟩)
+        · exact Or.inr hw
+    have hle := hmin (X.erase v) E hE hcl'
+    have hcard : #(X.erase v) + 1 = #X := Finset.card_erase_add_one hvX
+    omega
+  have hVE_disj : ∀ e ∈ E, e.1 ∉ S ∪ X ∧ e.2 ∉ S ∪ X := by
+    intro e he
+    have hstep : ∀ {a b : W}, (a = e.1 ∧ b = e.2) ∨ (a = e.2 ∧ b = e.1) → a ∉ S ∪ X := by
+      rintro a b hab ha
+      have hcl' : twoClosure T (S ∪ insert b X ∪ (E.erase e).biUnion fun e' ↦ {e'.1, e'.2}) =
+          Finset.univ := by
+        have hsub : S ∪ X ∪ E.biUnion (fun e' ↦ {e'.1, e'.2}) ⊆
+            S ∪ insert b X ∪ (E.erase e).biUnion fun e' ↦ {e'.1, e'.2} := by
+          intro w hw
+          simp only [Finset.mem_union, Finset.mem_biUnion, Finset.mem_insert,
+            Finset.mem_singleton, Finset.mem_erase] at hw ⊢
+          rcases hw with (hw | hw) | ⟨e', he', hw⟩
+          · exact Or.inl (Or.inl hw)
+          · exact Or.inl (Or.inr (Or.inr hw))
+          · by_cases hee : e' = e
+            · subst hee
+              rcases hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+              · rcases hw with rfl | rfl
+                · rcases Finset.mem_union.mp ha with haS | haX
+                  · exact Or.inl (Or.inl haS)
+                  · exact Or.inl (Or.inr (Or.inr haX))
+                · exact Or.inl (Or.inr (Or.inl rfl))
+              · rcases hw with rfl | rfl
+                · exact Or.inl (Or.inr (Or.inl rfl))
+                · rcases Finset.mem_union.mp ha with haS | haX
+                  · exact Or.inl (Or.inl haS)
+                  · exact Or.inl (Or.inr (Or.inr haX))
+            · exact Or.inr ⟨e', ⟨hee, he'⟩, hw⟩
+        exact Finset.univ_subset_iff.mp (hcl ▸ twoClosure_mono T hsub)
+      have hle := hmin (insert b X) (E.erase e) (fun e' he' ↦ hE e' (Finset.mem_of_mem_erase he'))
+        hcl'
+      have hc1 : #(insert b X) ≤ #X + 1 := Finset.card_insert_le b X
+      have hc2 : #(E.erase e) + 1 = #E := Finset.card_erase_add_one he
+      omega
+    exact ⟨hstep (Or.inl ⟨rfl, rfl⟩), hstep (Or.inr ⟨rfl, rfl⟩)⟩
+  have hE_disj : (E : Set (W × W)).PairwiseDisjoint fun e ↦ ({e.1, e.2} : Finset W) := by
+    intro e₁ he₁ e₂ he₂ hne
+    dsimp only [Function.onFun]
+    rw [Finset.disjoint_left]
+    intro v hv₁ hv₂
+    by_cases hset : ({e₁.1, e₁.2} : Finset W) = {e₂.1, e₂.2}
+    · have hcl' : twoClosure T (S ∪ X ∪ (E.erase e₂).biUnion fun e ↦ {e.1, e.2}) =
+          Finset.univ := by
+        have hsub : S ∪ X ∪ E.biUnion (fun e ↦ {e.1, e.2}) ⊆
+            S ∪ X ∪ (E.erase e₂).biUnion fun e ↦ {e.1, e.2} := by
+          intro w hw
+          simp only [Finset.mem_union, Finset.mem_biUnion, Finset.mem_erase] at hw ⊢
+          rcases hw with (hw | hw) | ⟨e', he', hw⟩
+          · exact Or.inl (Or.inl hw)
+          · exact Or.inl (Or.inr hw)
+          · by_cases he2 : e' = e₂
+            · subst he2
+              refine Or.inr ⟨e₁, ⟨hne, he₁⟩, ?_⟩
+              rwa [hset]
+            · exact Or.inr ⟨e', ⟨he2, he'⟩, hw⟩
+        exact Finset.univ_subset_iff.mp (hcl ▸ twoClosure_mono T hsub)
+      have hle := hmin X (E.erase e₂) (fun e' he' ↦ hE e' (Finset.mem_of_mem_erase he')) hcl'
+      have hc2 : #(E.erase e₂) + 1 = #E := Finset.card_erase_add_one he₂
+      omega
+    · have hadj1 := hE e₁ he₁
+      have hadj2 := hE e₂ he₂
+      have hne1 : e₁.1 ≠ e₁.2 := T.ne_of_adj hadj1
+      have hne2 : e₂.1 ≠ e₂.2 := T.ne_of_adj hadj2
+      obtain ⟨u₁, hu₁_mem, hu₁_ne, hadj_u1⟩ : ∃ u₁ ∈ ({e₁.1, e₁.2} : Finset W),
+          u₁ ≠ v ∧ T.Adj v u₁ := by
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hv₁
+        rcases hv₁ with rfl | rfl
+        · exact ⟨e₁.2, by simp, hne1.symm, hadj1⟩
+        · exact ⟨e₁.1, by simp, hne1, hadj1.symm⟩
+      obtain ⟨u₂, hu₂_mem, hu₂_ne, hadj_u2⟩ : ∃ u₂ ∈ ({e₂.1, e₂.2} : Finset W),
+          u₂ ≠ v ∧ T.Adj v u₂ := by
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hv₂
+        rcases hv₂ with rfl | rfl
+        · exact ⟨e₂.2, by simp, hne2.symm, hadj2⟩
+        · exact ⟨e₂.1, by simp, hne2, hadj2.symm⟩
+      have hu12 : u₁ ≠ u₂ := by
+        intro heq; subst heq; apply hset
+        have he1_eq : ({e₁.1, e₁.2} : Finset W) = {v, u₁} := by
+          ext w
+          simp only [Finset.mem_insert, Finset.mem_singleton] at hv₁ hu₁_mem ⊢
+          rcases hv₁ with rfl | rfl <;> rcases hu₁_mem with h1 | h1
+          · exact absurd h1 hu₁_ne
+          · rw [h1]
+          · rw [h1]; tauto
+          · exact absurd h1 hu₁_ne
+        have he2_eq : ({e₂.1, e₂.2} : Finset W) = {v, u₁} := by
+          ext w
+          simp only [Finset.mem_insert, Finset.mem_singleton] at hv₂ hu₂_mem ⊢
+          rcases hv₂ with rfl | rfl <;> rcases hu₂_mem with h2 | h2
+          · exact absurd h2 hu₂_ne
+          · rw [h2]
+          · rw [h2]; tauto
+          · exact absurd h2 hu₂_ne
+        exact he1_eq.trans he2_eq.symm
+      let X' := insert u₁ (insert u₂ X)
+      let E' := (E.erase e₁).erase e₂
+      have hv_cl : v ∈ twoClosure T (S ∪ X' ∪ E'.biUnion fun e ↦ {e.1, e.2}) := by
+        by_contra hv_not
+        have h2c := (isTwoClosed_def T _).mp (isTwoClosed_twoClosure T
+          (S ∪ X' ∪ E'.biUnion fun e ↦ {e.1, e.2}))
+        have hu1_cl : u₁ ∈ twoClosure T (S ∪ X' ∪ E'.biUnion fun e ↦ {e.1, e.2}) :=
+          subset_twoClosure T _ (Finset.mem_union_left _ (Finset.mem_union_right _
+            (Finset.mem_insert_self u₁ _)))
+        have hu2_cl : u₂ ∈ twoClosure T (S ∪ X' ∪ E'.biUnion fun e ↦ {e.1, e.2}) :=
+          subset_twoClosure T _ (Finset.mem_union_left _ (Finset.mem_union_right _
+            (Finset.mem_insert_of_mem (Finset.mem_insert_self u₂ _))))
+        exact hu12 (h2c v hv_not u₁ hu1_cl u₂ hu2_cl hadj_u1 hadj_u2)
+      have hsub_cl : S ∪ X ∪ E.biUnion (fun e ↦ {e.1, e.2}) ⊆
+          twoClosure T (S ∪ X' ∪ E'.biUnion fun e ↦ {e.1, e.2}) := by
+        intro w hw
+        simp only [Finset.mem_union, Finset.mem_biUnion] at hw
+        rcases hw with (hwS | hwX) | ⟨e', he', hwe⟩
+        · exact subset_twoClosure T _ (Finset.mem_union_left _ (Finset.mem_union_left _ hwS))
+        · exact subset_twoClosure T _ (Finset.mem_union_left _ (Finset.mem_union_right _
+            (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hwX))))
+        · by_cases he2 : e' = e₂
+          · subst he2
+            simp only [Finset.mem_insert, Finset.mem_singleton] at hwe hv₂ hu₂_mem
+            rcases hwe with rfl | rfl
+            · rcases hv₂ with h | h <;> rcases hu₂_mem with h' | h'
+              · exact absurd (h'.trans h.symm) hu₂_ne
+              · exact h ▸ hv_cl
+              · exact h' ▸ subset_twoClosure T _ (Finset.mem_union_left _
+                  (Finset.mem_union_right _
+                    (Finset.mem_insert_of_mem (Finset.mem_insert_self u₂ _))))
+              · exact absurd (h'.trans h.symm) hu₂_ne
+            · rcases hv₂ with h | h <;> rcases hu₂_mem with h' | h'
+              · exact absurd (h'.trans h.symm) hu₂_ne
+              · exact h' ▸ subset_twoClosure T _ (Finset.mem_union_left _
+                  (Finset.mem_union_right _
+                    (Finset.mem_insert_of_mem (Finset.mem_insert_self u₂ _))))
+              · exact h ▸ hv_cl
+              · exact absurd (h'.trans h.symm) hu₂_ne
+          · by_cases he1 : e' = e₁
+            · subst he1
+              simp only [Finset.mem_insert, Finset.mem_singleton] at hwe hv₁ hu₁_mem
+              rcases hwe with rfl | rfl
+              · rcases hv₁ with h | h <;> rcases hu₁_mem with h' | h'
+                · exact absurd (h'.trans h.symm) hu₁_ne
+                · exact h ▸ hv_cl
+                · exact h' ▸ subset_twoClosure T _ (Finset.mem_union_left _
+                    (Finset.mem_union_right _ (Finset.mem_insert_self u₁ _)))
+                · exact absurd (h'.trans h.symm) hu₁_ne
+              · rcases hv₁ with h | h <;> rcases hu₁_mem with h' | h'
+                · exact absurd (h'.trans h.symm) hu₁_ne
+                · exact h' ▸ subset_twoClosure T _ (Finset.mem_union_left _
+                    (Finset.mem_union_right _ (Finset.mem_insert_self u₁ _)))
+                · exact h ▸ hv_cl
+                · exact absurd (h'.trans h.symm) hu₁_ne
+            · exact subset_twoClosure T _ (Finset.mem_union_right _
+                (Finset.mem_biUnion.mpr ⟨e', Finset.mem_erase.mpr
+                  ⟨he2, Finset.mem_erase.mpr ⟨he1, he'⟩⟩, hwe⟩))
+      have hcl' : twoClosure T (S ∪ X' ∪ E'.biUnion fun e ↦ {e.1, e.2}) = Finset.univ :=
+        Finset.univ_subset_iff.mp
+          (hcl ▸ twoClosure_subset_of_isTwoClosed T hsub_cl (isTwoClosed_twoClosure T _))
+      have hle := hmin X' E'
+        (fun e' he' ↦ hE e' (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase he'))) hcl'
+      have hcX : #X' ≤ #X + 2 :=
+        (Finset.card_insert_le _ _).trans (Nat.add_le_add_right (Finset.card_insert_le _ _) 1)
+      have hcE1 : #(E.erase e₁) + 1 = #E := Finset.card_erase_add_one he₁
+      have hcE2 : #E' + 1 = #(E.erase e₁) :=
+        Finset.card_erase_add_one (Finset.mem_erase.mpr ⟨hne.symm, he₂⟩)
+      omega
+  refine ⟨X, E, hE, hcl, hcost ▸ hm₀_le, ?_⟩
+  have hdisj_SX_VE : Disjoint (S ∪ X) (E.biUnion fun e ↦ {e.1, e.2}) := by
+    rw [Finset.disjoint_right]
+    intro w hw
+    rcases Finset.mem_biUnion.mp hw with ⟨e, he, hwe⟩
+    rcases Finset.mem_insert.mp hwe with rfl | hwe2
+    · exact (hVE_disj e he).1
+    · rw [Finset.mem_singleton.mp hwe2]; exact (hVE_disj e he).2
+  have hcard_VE : #(E.biUnion fun e ↦ {e.1, e.2}) = 2 * #E := by
+    rw [Finset.card_biUnion hE_disj]
+    have htwo : ∀ e ∈ E, #({e.1, e.2} : Finset W) = 2 := fun e he ↦
+      Finset.card_pair (T.ne_of_adj (hE e he))
+    rw [Finset.sum_congr rfl htwo, Finset.sum_const, smul_eq_mul, mul_comm]
+  rw [Finset.card_union_of_disjoint hdisj_SX_VE, Finset.card_union_of_disjoint hSX, hcard_VE]
+
+/-- Exact non-asymptotic pinned-copy bound for a disjoint `2`-cover `(X, E)` of `(T, S)` with
+`twoClosure T (S ∪ X ∪ V(E)) = Finset.univ`. -/
+theorem pinnedCopyCount_le_of_hasTwoCover_exact {W V : Type*} [Fintype W] [Fintype V]
+    [DecidableEq W] (T : SimpleGraph W) {S X : Finset W} {E : Finset (W × W)}
+    (hE : ∀ e ∈ E, T.Adj e.1 e.2)
+    (hcl : twoClosure T (S ∪ X ∪ E.biUnion fun e ↦ {e.1, e.2}) = Finset.univ)
+    (hcard : #(S ∪ X ∪ E.biUnion fun e ↦ {e.1, e.2}) = #S + #X + 2 * #E)
+    (G : SimpleGraph V) {t : ℕ} (ht : 2 ≤ t)
+    (hfree : (completeBipartiteGraph (Fin 2) (Fin t)).Free G) (x : W → V) :
+    (pinnedCopyCount T S G x : ℝ) ≤
+      (Fintype.card V : ℝ) ^ #X *
+        (Real.sqrt ((t : ℝ) - 1) * (Fintype.card V : ℝ) * Real.sqrt (Fintype.card V : ℝ) +
+          (Fintype.card V : ℝ)) ^ #E *
+        ((t : ℝ) - 1) ^ (Fintype.card W - (#S + #X + 2 * #E)) := by
+  classical
+  by_cases hV0 : Fintype.card V = 0
+  · have : IsEmpty V := Fintype.card_eq_zero_iff.mp hV0
+    by_cases hW0 : IsEmpty W
+    · have hx : #S + #X + 2 * #E = 0 := by
+        have := hcard ▸ (Finset.card_le_univ (S ∪ X ∪ E.biUnion fun e ↦ {e.1, e.2}))
+        rw [Fintype.card_eq_zero] at this; omega
+      have hX0 : #X = 0 := by omega
+      have hE0 : #E = 0 := by omega
+      rw [hX0, hE0, pow_zero, pow_zero, mul_one, Fintype.card_eq_zero, Nat.zero_sub, pow_zero,
+        mul_one]
+      exact_mod_cast (pinnedCopyCount_mono_left T (Finset.empty_subset S) G x).trans
+        (by
+          have hsub : Subsingleton (T.Copy G) := ⟨fun f g ↦ Copy.ext fun w ↦ isEmptyElim w⟩
+          rw [pinnedCopyCount_empty, labelledCopyCount, Fintype.card_eq_nat_card]
+          exact (Nat.card_le_card_of_injective (fun _ ↦ (0 : Fin 1))
+            fun _ _ _ ↦ Subsingleton.elim _ _).trans (by simp))
+    · rw [not_isEmpty_iff] at hW0
+      have : IsEmpty {f : T.Copy G // ∀ w ∈ S, f w = x w} :=
+        ⟨fun ⟨f, _⟩ ↦ isEmptyElim (f (Classical.arbitrary W))⟩
+      rw [pinnedCopyCount_def, Nat.card_of_isEmpty, Nat.cast_zero]
+      have ht1 : (0 : ℝ) ≤ (t : ℝ) - 1 := by
+        linarith [show (2 : ℝ) ≤ t from Nat.cast_le.mpr ht]
+      positivity
+  · have hV1 : 1 ≤ Fintype.card V := Nat.pos_of_ne_zero hV0
+    let S₀ := S ∪ X ∪ E.biUnion fun e ↦ {e.1, e.2}
+    have hcl_card : #(twoClosure T S₀ \ S₀) = Fintype.card W - (#S + #X + 2 * #E) := by
+      rw [hcl, Finset.sdiff_eq_inter_compl, Finset.univ_inter, Finset.card_compl, hcard]
+    have hnat : pinnedCopyCount T S G x ≤
+        (Fintype.card V) ^ #X *
+          ((2 * #G.edgeFinset) ^ #E * (t - 1) ^ (Fintype.card W - (#S + #X + 2 * #E))) := by
+      refine pinnedCopyCount_le_of_union_verts T G hV1 X S _ (fun y ↦ ?_) x
+      refine pinnedCopyCount_le_of_biUnion_edges T G E hE (S ∪ X) _ (fun z ↦ ?_) y
+      have haux := pinnedCopyCount_le_of_twoClosure_aux T (by omega) hfree
+        (Fintype.card W - (#S + #X + 2 * #E)) S₀ 1 hcl_card
+        (fun w ↦ hcl ▸ pinnedCopyCount_univ_le_one T G w) z
+      rw [mul_one] at haux
+      exact haux
+    have hsum := sum_degree_le_of_free_k2t (by omega : 1 ≤ t) hfree
+    have h2e : ∑ v : V, (G.degree v : ℝ) = 2 * (#G.edgeFinset : ℝ) := by
+      exact_mod_cast G.sum_degrees_eq_twice_card_edges
+    rw [h2e] at hsum
+    have hcast : (pinnedCopyCount T S G x : ℝ) ≤
+        (Fintype.card V : ℝ) ^ #X *
+          ((2 * (#G.edgeFinset : ℝ)) ^ #E *
+            ((t : ℝ) - 1) ^ (Fintype.card W - (#S + #X + 2 * #E))) := by
+      have hnat_r : (pinnedCopyCount T S G x : ℝ) ≤
+          ((Fintype.card V : ℝ) ^ #X *
+            ((2 * (#G.edgeFinset : ℝ)) ^ #E *
+              ((t - 1 : ℕ) : ℝ) ^ (Fintype.card W - (#S + #X + 2 * #E)))) := by
+        exact_mod_cast hnat
+      rwa [Nat.cast_sub (by omega : 1 ≤ t), Nat.cast_one] at hnat_r
+    have ht1 : (0 : ℝ) ≤ (t : ℝ) - 1 := by
+      linarith [show (2 : ℝ) ≤ t from Nat.cast_le.mpr ht]
+    have hpow : (2 * (#G.edgeFinset : ℝ)) ^ #E ≤
+        (Real.sqrt ((t : ℝ) - 1) * (Fintype.card V : ℝ) * Real.sqrt (Fintype.card V : ℝ) +
+          (Fintype.card V : ℝ)) ^ #E :=
+      pow_le_pow_left₀ (by positivity) hsum #E
+    calc (pinnedCopyCount T S G x : ℝ)
+        ≤ (Fintype.card V : ℝ) ^ #X *
+            ((2 * (#G.edgeFinset : ℝ)) ^ #E *
+              ((t : ℝ) - 1) ^ (Fintype.card W - (#S + #X + 2 * #E))) := hcast
+      _ ≤ (Fintype.card V : ℝ) ^ #X *
+            ((Real.sqrt ((t : ℝ) - 1) * (Fintype.card V : ℝ) * Real.sqrt (Fintype.card V : ℝ) +
+              (Fintype.card V : ℝ)) ^ #E *
+              ((t : ℝ) - 1) ^ (Fintype.card W - (#S + #X + 2 * #E))) := by
+          exact mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_right hpow (by positivity)) (by positivity)
+      _ = _ := by ring
+
 end TwoCover
 
 /-! ### 2. Parent-Augmented Graphs and Free-Vertex Formula for `score2` -/

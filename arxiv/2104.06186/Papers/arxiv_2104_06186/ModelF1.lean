@@ -17,7 +17,7 @@ public import Papers.arxiv_2104_06186.GraphMatching
 /-!
 # Integer Linear Programming Formulation F1 for Graph Edit Distance
 
-Formalization of Section 4 (``, `\eqref{eq:objective}`–`\eqref{eq:topology_2}`)
+Formalization of Section 4 (Model `F1`, Eqs. `(4)`–`(8)`)
 of `arXiv:2104.06186v1`, establishing the binary integer linear programming formulation `F1` for
 the Graph Edit Distance (GED) problem and proving its exact equivalence (solution-set bijection and
 objective preservation) with complete graph edit paths.
@@ -49,16 +49,16 @@ All declarations live under `Papers.arxiv_2104_06186.AttributedGraph`:
 ## Source correspondence
 
 - `elsarticle-template-1-num.tex` (Section 4):
-  - ``, `\eqref{eq:sumx1}`–`\eqref{eq:topology_2}`: `IsF1Feasible`,
+  - Eqs. `(5a)`–`(8)`: `IsF1Feasible`,
     `finite_isF1Feasible`, `editPathEquivF1`.
-  - `\eqref{eq:objective}`: `f1Cost`, `IsF1Optimal`, `minF1Cost`, `minF1Cost_eq_graphEditDistance`.
+  - Eq. `(4)`: `f1Cost`, `IsF1Optimal`, `minF1Cost`, `minF1Cost_eq_graphEditDistance`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_06186
 
@@ -76,7 +76,7 @@ variable {G₁ : AttributedGraph V₁ L_V L_E} {G₂ : AttributedGraph V₂ L_V 
 /-- Feasibility predicate for Model F1 on an assignment bundle `(y, z, a, b, g, h)`: binary
 domains on all six variable families, vertex and edge partition equalities, and topological
 head/tail endpoint inequalities. -/
-def IsF1Feasible [Fintype V₁] [Fintype V₂] (x : F1Assignment G₁ G₂) : Prop :=
+@[expose] def IsF1Feasible [Fintype V₁] [Fintype V₂] (x : F1Assignment G₁ G₂) : Prop :=
   UnitCommitment.IsBinaryMatrix x.y ∧
     (∀ e₁ e₂, x.z e₁ e₂ = 0 ∨ x.z e₁ e₂ = 1) ∧
     UnitCommitment.IsBinaryVec x.a ∧
@@ -108,7 +108,7 @@ lemma isF1Feasible_def [Fintype V₁] [Fintype V₂] (x : F1Assignment G₁ G₂
   rfl
 
 /-- Equivalence characterization of `IsF1Feasible`. -/
-@[simp, grind =]
+@[grind =]
 theorem isF1Feasible_iff [Fintype V₁] [Fintype V₂] (x : F1Assignment G₁ G₂) :
     IsF1Feasible x ↔
       UnitCommitment.IsBinaryMatrix x.y ∧
@@ -122,8 +122,8 @@ theorem isF1Feasible_iff [Fintype V₁] [Fintype V₂] (x : F1Assignment G₁ G�
         (∀ e₁ : G₁.digraph.arcSet, x.b e₁ + ∑ e₂ ∈ G₂.arcFinset, x.z e₁ e₂ = 1) ∧
         (∀ e₂ : G₂.digraph.arcSet, x.h e₂ + ∑ e₁ ∈ G₁.arcFinset, x.z e₁ e₂ = 1) ∧
         (∀ e₁ : G₁.digraph.arcSet, ∀ e₂ : G₂.digraph.arcSet, x.z e₁ e₂ ≤ x.y e₁.1.1 e₂.1.1) ∧
-        (∀ e₁ : G₁.digraph.arcSet, ∀ e₂ : G₂.digraph.arcSet, x.z e₁ e₂ ≤ x.y e₁.1.2 e₂.1.2) :=
-  .rfl
+        (∀ e₁ : G₁.digraph.arcSet, ∀ e₂ : G₂.digraph.arcSet, x.z e₁ e₂ ≤ x.y e₁.1.2 e₂.1.2) := by
+  rw [isF1Feasible_def x]
 
 namespace IsF1Feasible
 
@@ -251,7 +251,7 @@ theorem finite_isF1Feasible [Fintype V₁] [Fintype V₂]
   exact ⟨hx.1, hx.2.1, hx.2.2.1, hx.2.2.2.1, hx.2.2.2.2.1, hx.2.2.2.2.2.1⟩
 
 /-- Objective function `C(y, z, a, b, g, h)` of Model F1 under edit cost `c`. -/
-noncomputable def f1Cost [Fintype V₁] [Fintype V₂]
+@[expose] noncomputable def f1Cost [Fintype V₁] [Fintype V₂]
     (c : EditCost G₁ G₂) (x : F1Assignment G₁ G₂) : ℝ :=
   (∑ i : V₁, ∑ k : V₂, c.vertexSubst i k * x.y i k) +
     (∑ e₁ ∈ G₁.arcFinset, ∑ e₂ ∈ G₂.arcFinset, c.edgeSubst e₁ e₂ * x.z e₁ e₂) +
@@ -271,6 +271,7 @@ lemma f1Cost_def [Fintype V₁] [Fintype V₂] (c : EditCost G₁ G₂) (x : F1A
         (∑ e₂ ∈ G₂.arcFinset, c.edgeIns e₂ * x.h e₂) := rfl
 
 /-- Predicate stating that `xStar` is an optimal solution to Model F1 under edit cost `c`. -/
+@[expose]
 def IsF1Optimal [Fintype V₁] [Fintype V₂] (c : EditCost G₁ G₂) (xStar : F1Assignment G₁ G₂) :
     Prop :=
   IsF1Feasible xStar ∧ ∀ x, IsF1Feasible x → f1Cost c xStar ≤ f1Cost c x
@@ -282,15 +283,16 @@ lemma isF1Optimal_def [Fintype V₁] [Fintype V₂]
       (IsF1Feasible xStar ∧ ∀ x, IsF1Feasible x → f1Cost c xStar ≤ f1Cost c x) := rfl
 
 /-- Equivalence characterization of `IsF1Optimal`. -/
-@[simp, grind =]
+@[grind =]
 theorem isF1Optimal_iff [Fintype V₁] [Fintype V₂]
     (c : EditCost G₁ G₂) (xStar : F1Assignment G₁ G₂) :
     IsF1Optimal c xStar ↔
-      IsF1Feasible xStar ∧ ∀ x, IsF1Feasible x → f1Cost c xStar ≤ f1Cost c x := .rfl
+      IsF1Feasible xStar ∧ ∀ x, IsF1Feasible x → f1Cost c xStar ≤ f1Cost c x := by
+  rw [isF1Optimal_def c xStar]
 
 /-- Minimum achievable objective value of Model F1 over all F1-feasible assignments on finite
 graphs `G₁` and `G₂`. -/
-noncomputable def minF1Cost [Fintype V₁] [Fintype V₂] (c : EditCost G₁ G₂) : ℝ :=
+@[expose] noncomputable def minF1Cost [Fintype V₁] [Fintype V₂] (c : EditCost G₁ G₂) : ℝ :=
   sInf (f1Cost c '' {x | IsF1Feasible x})
 
 /-- Definitional unfolding of `minF1Cost`. -/
@@ -521,7 +523,7 @@ theorem isEditPath_of_isF1Feasible [Fintype V₁] [Fintype V₂]
 
 /-- Canonical bijection between complete edit paths `IsEditPath G₁ G₂` and feasible assignments of
 Model F1 (`IsF1Feasible`). -/
-noncomputable def editPathEquivF1 (G₁ : AttributedGraph V₁ L_V L_E)
+@[expose] noncomputable def editPathEquivF1 (G₁ : AttributedGraph V₁ L_V L_E)
     (G₂ : AttributedGraph V₂ L_V L_E) [Fintype V₁] [Fintype V₂] :
     {lam : Finset (EditOp G₁ G₂) // IsEditPath G₁ G₂ lam} ≃
       {x : F1Assignment G₁ G₂ // IsF1Feasible x} where

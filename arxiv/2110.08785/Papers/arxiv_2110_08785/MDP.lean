@@ -318,27 +318,27 @@ variable {S : Type*} [Fintype S]
 def IsDTMC (M : MDP S) : Prop :=
   ∀ s, (M.trans s).card = 1
 
-theorem isDTMC_iff (M : MDP S) : M.IsDTMC ↔ ∀ s, (M.trans s).card = 1 := (Iff.rfl)
+theorem isDTMC_iff (M : MDP S) : M.IsDTMC ↔ ∀ s, (M.trans s).card = 1 := by rfl
 
 /-- Total number of transitions `∑ s, |T(s)|`. -/
 def transitionCount (M : MDP S) : ℕ :=
   ∑ s, (M.trans s).card
 
-theorem transitionCount_eq_sum (M : MDP S) : M.transitionCount = ∑ s, (M.trans s).card := (rfl)
+theorem transitionCount_eq_sum (M : MDP S) : M.transitionCount = ∑ s, (M.trans s).card := by rfl
 
 /-- Total number of branches `∑ s, ∑ μ ∈ T(s), |spt(μ)|` (`main.tex:257, 308`). -/
 def branchCount (M : MDP S) : ℕ :=
   ∑ s, ∑ μ ∈ M.trans s, μ.support.card
 
 theorem branchCount_eq_sum (M : MDP S) :
-    M.branchCount = ∑ s, ∑ μ ∈ M.trans s, μ.support.card := (rfl)
+    M.branchCount = ∑ s, ∑ μ ∈ M.trans s, μ.support.card := by rfl
 
 /-- A state `s` is absorbing if its sole transition is the self-loop `δ_s` (`main.tex:350`). -/
 def IsAbsorbing [DecidableEq S] (M : MDP S) (s : S) : Prop :=
   M.trans s = {RatDist.dirac s}
 
 theorem isAbsorbing_iff [DecidableEq S] (M : MDP S) (s : S) :
-    M.IsAbsorbing s ↔ M.trans s = {RatDist.dirac s} := (Iff.rfl)
+    M.IsAbsorbing s ↔ M.trans s = {RatDist.dirac s} := by rfl
 
 /-- All states in a goal set `G` are absorbing (`main.tex:350`). -/
 def AllAbsorbing [DecidableEq S] (M : MDP S) (G : Finset S) : Prop :=
@@ -454,7 +454,8 @@ def inducedDTMC (M : MDP S) (σ : M.Scheduler) : MDP S where
   trans_nonempty s := Finset.singleton_nonempty (σ s)
 
 theorem inducedDTMC_isDTMC (M : MDP S) (σ : M.Scheduler) : (M.inducedDTMC σ).IsDTMC :=
-  fun _ => Finset.card_singleton _
+  fun s => by
+    rw [show (M.inducedDTMC σ).trans s = {σ s} from rfl, Finset.card_singleton]
 
 /-- Discrete-time Markov chain (`Cslib.Probability.MarkovChain`) induced by a scheduler `σ`. -/
 noncomputable def inducedMarkovChain (M : MDP S) (σ : M.Scheduler) :
@@ -463,7 +464,7 @@ noncomputable def inducedMarkovChain (M : MDP S) (σ : M.Scheduler) :
 
 @[simp]
 theorem inducedMarkovChain_apply (M : MDP S) (σ : M.Scheduler) (s : S) :
-    M.inducedMarkovChain σ s = (σ s).toPMF := (rfl)
+    M.inducedMarkovChain σ s = (σ s).toPMF := by rfl
 
 /-- Transition kernel induced by a scheduler `σ` on a discrete measurable state space. -/
 noncomputable def schedKernel [MeasurableSpace S] [DiscreteMeasurableSpace S]
@@ -473,7 +474,7 @@ noncomputable def schedKernel [MeasurableSpace S] [DiscreteMeasurableSpace S]
 theorem schedKernel_apply_singleton [MeasurableSpace S] [DiscreteMeasurableSpace S]
     (M : MDP S) (σ : M.Scheduler) (s s' : S) :
     M.schedKernel σ s {s'} = (σ s).toPMF s' := by
-  unfold schedKernel
+  rw [show M.schedKernel σ = ProbabilityTheory.Kernel.ofPMF (fun u => (σ u).toPMF) from rfl]
   exact ProbabilityTheory.Kernel.ofPMF_apply_singleton _ s s'
 
 instance [MeasurableSpace S] [DiscreteMeasurableSpace S] (M : MDP S) (σ : M.Scheduler) :
@@ -490,7 +491,8 @@ noncomputable def pathMeasure [MeasurableSpace S] [DiscreteMeasurableSpace S]
 theorem pathMeasure_eq_markovChainLaw [MeasurableSpace S] [DiscreteMeasurableSpace S]
     (M : MDP S) (σ : M.Scheduler) (s : S) :
     M.pathMeasure σ s =
-      TauCeti.Probability.markovChainLaw (MeasureTheory.Measure.dirac s) (M.schedKernel σ) := (rfl)
+      TauCeti.Probability.markovChainLaw (MeasureTheory.Measure.dirac s) (M.schedKernel σ) :=
+  by rfl
 
 instance [MeasurableSpace S] [DiscreteMeasurableSpace S] (M : MDP S) (σ : M.Scheduler) (s : S) :
     MeasureTheory.IsProbabilityMeasure (M.pathMeasure σ s) := by
@@ -554,12 +556,14 @@ noncomputable def schedReachProb (M : MDP S) (σ : M.Scheduler) (G : Finset S) (
   (M.schedReachProbENN σ G s).toReal
 
 theorem schedReachProb_eq_toReal (M : MDP S) (σ : M.Scheduler) (G : Finset S) (s : S) :
-    M.schedReachProb σ G s = (M.schedReachProbENN σ G s).toReal := (rfl)
+    M.schedReachProb σ G s = (M.schedReachProbENN σ G s).toReal := by rfl
 
 theorem schedReachProbENN_eq_pathMeasure [mS : MeasurableSpace S] [DiscreteMeasurableSpace S]
     (M : MDP S) (σ : M.Scheduler) (G : Finset S) (s : S) :
     M.schedReachProbENN σ G s = M.pathMeasure σ s (reachEvent (G : Set S)) := by
-  unfold schedReachProbENN
+  change (let _ : MeasurableSpace S := ⊤
+    have _ : DiscreteMeasurableSpace S := ⟨fun _ => trivial⟩
+    M.pathMeasure σ s (reachEvent (G : Set S))) = _
   have hm : mS = ⊤ := by
     ext A
     simp [MeasurableSet.of_discrete]
@@ -578,7 +582,7 @@ theorem schedReachProbENN_ne_top (M : MDP S) (σ : M.Scheduler) (G : Finset S) (
 
 theorem schedReachProb_nonneg (M : MDP S) (σ : M.Scheduler) (G : Finset S) (s : S) :
     0 ≤ M.schedReachProb σ G s :=
-  ENNReal.toReal_nonneg
+  @ENNReal.toReal_nonneg (M.schedReachProbENN σ G s)
 
 theorem schedReachProb_le_one (M : MDP S) (σ : M.Scheduler) (G : Finset S) (s : S) :
     M.schedReachProb σ G s ≤ 1 := by
@@ -594,7 +598,7 @@ theorem ofReal_schedReachProb (M : MDP S) (σ : M.Scheduler) (G : Finset S) (s :
 theorem schedReachProb_eq_pathMeasure [mS : MeasurableSpace S] [DiscreteMeasurableSpace S]
     (M : MDP S) (σ : M.Scheduler) (G : Finset S) (s : S) :
     ENNReal.ofReal (M.schedReachProb σ G s) = M.pathMeasure σ s (reachEvent (G : Set S)) := by
-  rw [ofReal_schedReachProb]
+  rw [M.ofReal_schedReachProb σ G s]
   unfold schedReachProbENN
   have hm : mS = ⊤ := by
     ext A
@@ -620,11 +624,11 @@ noncomputable def optReachProb (M : MDP S) (G : Finset S) (opt : OptDir) (s : S)
 
 @[simp]
 theorem optReachProb_max (M : MDP S) (G : Finset S) (s : S) :
-    M.optReachProb G .max s = M.maxReachProb G s := (rfl)
+    M.optReachProb G .max s = M.maxReachProb G s := by rfl
 
 @[simp]
 theorem optReachProb_min (M : MDP S) (G : Finset S) (s : S) :
-    M.optReachProb G .min s = M.minReachProb G s := (rfl)
+    M.optReachProb G .min s = M.minReachProb G s := by rfl
 
 theorem optReachProb_max_eq (M : MDP S) (G : Finset S) :
     M.optReachProb G .max = M.maxReachProb G :=
@@ -795,7 +799,7 @@ def IsMEC (M : MDP S) (E : M.EndComponent) : Prop :=
   ∀ E' : M.EndComponent, E ≤ E' → E' ≤ E
 
 theorem isMEC_iff (M : MDP S) (E : M.EndComponent) :
-    M.IsMEC E ↔ ∀ E' : M.EndComponent, E ≤ E' → E' ≤ E := (Iff.rfl)
+    M.IsMEC E ↔ ∀ E' : M.EndComponent, E ≤ E' → E' ≤ E := by rfl
 
 end MDP
 

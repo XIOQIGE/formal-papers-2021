@@ -88,6 +88,7 @@ namespace Papers.arxiv_2110_09244
 
 /-- A $k \times k$ binary matrix $A$ has non-increasing row Hamming weights if
 $w(a_i) \ge w(a_j)$ whenever $i \le j$. -/
+@[nolint defsWithUnderscore]
 def HasDecreasingRowWeights {k : ℕ} (A : Matrix (Fin k) (Fin k) (ZMod 2)) : Prop :=
   ∀ i j : Fin k, i ≤ j → hammingNorm (A.row j) ≤ hammingNorm (A.row i)
 
@@ -104,6 +105,7 @@ theorem hasDecreasingRowWeights_iff {k : ℕ} (A : Matrix (Fin k) (Fin k) (ZMod 
 
 /-- A $k \times k$ binary matrix $A$ has its $1$-entries in the first row consecutive on the left
 and its $0$-entries consecutive on the right, with $1 \le t \le k$ leading ones. -/
+@[nolint defsWithUnderscore]
 def HasLeadingOnesFirstRow {k : ℕ} (A : Matrix (Fin k) (Fin k) (ZMod 2)) : Prop :=
   ∃ t : ℕ, 1 ≤ t ∧ t ≤ k ∧
     ∀ i : Fin k, i.val = 0 → ∀ j : Fin k, A i j = if j.val < t then 1 else 0
@@ -123,6 +125,7 @@ theorem hasLeadingOnesFirstRow_iff {k : ℕ} (A : Matrix (Fin k) (Fin k) (ZMod 2
 
 /-- Combined row-weight ordering and first-row prefix condition on a $k \times k$ binary matrix
 $A \in \mathcal{M}_{k \times k}(\mathbb{F}_2)$. -/
+@[nolint defsWithUnderscore]
 def IsOrderedPrefixMatrix {k : ℕ} (A : Matrix (Fin k) (Fin k) (ZMod 2)) : Prop :=
   HasDecreasingRowWeights A ∧ HasLeadingOnesFirstRow A
 
@@ -137,6 +140,7 @@ theorem isOrderedPrefixMatrix_iff {k : ℕ} (A : Matrix (Fin k) (Fin k) (ZMod 2)
 
 /-- The $1$-child of a column-index subset $S \subseteq \{0, \ldots, k - 1\}$ at row $r$ of $A$,
 consisting of all positions $j \in S$ where $A_{r, j} = 1$. -/
+@[nolint defsWithUnderscore]
 def oneChild {k : ℕ} (A : Matrix (Fin k) (Fin k) (ZMod 2)) (r : Fin k)
     (S : Finset (Fin k)) : Finset (Fin k) :=
   S.filter fun j ↦ A r j = 1
@@ -154,6 +158,7 @@ theorem mem_oneChild {k : ℕ} (A : Matrix (Fin k) (Fin k) (ZMod 2)) (r : Fin k)
 
 /-- The $0$-child of a column-index subset $S \subseteq \{0, \ldots, k - 1\}$ at row $r$ of $A$,
 consisting of all positions $j \in S$ where $A_{r, j} = 0$. -/
+@[nolint defsWithUnderscore]
 def zeroChild {k : ℕ} (A : Matrix (Fin k) (Fin k) (ZMod 2)) (r : Fin k)
     (S : Finset (Fin k)) : Finset (Fin k) :=
   S.filter fun j ↦ A r j = 0
@@ -229,6 +234,7 @@ theorem zeroChild_univ_of_leadingOnes {k t : ℕ} (A : Matrix (Fin k) (Fin k) (Z
 $k \times k$ binary matrix $A$. Level $0$ consists of the root `Finset.univ` (when nonempty), and
 each subsequent level $\ell + 1$ with $\ell < k$ splits every node $S$ at level $\ell$ into its
 nonempty $1$-child and $0$-child with respect to row $\ell$. -/
+@[nolint defsWithUnderscore]
 def treeLevelNodes {k : ℕ} (A : Matrix (Fin k) (Fin k) (ZMod 2)) :
     ℕ → Finset (Finset (Fin k))
   | 0 => ({Finset.univ} : Finset (Finset (Fin k))).filter Finset.Nonempty
@@ -265,6 +271,7 @@ theorem treeLevelNodes_succ_of_ge {k : ℕ} (A : Matrix (Fin k) (Fin k) (ZMod 2)
   simp [treeLevelNodes, hnot]
 
 /-- The leaf nodes of the tree graph $\Gamma(A)$, i.e., the nodes at level $k$. -/
+@[nolint defsWithUnderscore]
 def treeLeafNodes {k : ℕ} (A : Matrix (Fin k) (Fin k) (ZMod 2)) : Finset (Finset (Fin k)) :=
   treeLevelNodes A k
 
@@ -382,11 +389,13 @@ theorem card_treeLeafNodes_le {k : ℕ} (A : Matrix (Fin k) (Fin k) (ZMod 2)) :
 
 /-- A vertex of the generator matrix tree graph $\Gamma(A)$ consists of a level index
 $\ell \in \{0, \ldots, k\}$ together with a subset node $S \in \mathrm{treeLevelNodes}\ A\ \ell$. -/
+@[nolint defsWithUnderscore]
 abbrev GeneratorTreeVertex {k : ℕ} (A : Matrix (Fin k) (Fin k) (ZMod 2)) : Type :=
   { p : Fin (k + 1) × Finset (Fin k) // p.2 ∈ treeLevelNodes A p.1.val }
 
 /-- Directed parent-to-child step relation between level $\ell$ and level $\ell + 1$ in
 $\Gamma(A)$. -/
+@[nolint defsWithUnderscore]
 def GeneratorTreeStep {k : ℕ} (A : Matrix (Fin k) (Fin k) (ZMod 2))
     (u v : GeneratorTreeVertex A) : Prop :=
   ∃ h : u.val.1.val < k,
@@ -396,6 +405,7 @@ def GeneratorTreeStep {k : ℕ} (A : Matrix (Fin k) (Fin k) (ZMod 2))
 
 /-- The undirected simple graph $\Gamma(A)$ on `GeneratorTreeVertex A` whose edges connect each
 node at level $\ell < k$ to its nonempty $1$-child and $0$-child at level $\ell + 1$. -/
+@[nolint defsWithUnderscore]
 def generatorTreeGraph {k : ℕ} (A : Matrix (Fin k) (Fin k) (ZMod 2)) :
     SimpleGraph (GeneratorTreeVertex A) where
   Adj u v := GeneratorTreeStep A u v ∨ GeneratorTreeStep A v u
@@ -404,6 +414,7 @@ def generatorTreeGraph {k : ℕ} (A : Matrix (Fin k) (Fin k) (ZMod 2)) :
     rcases h with ⟨_, hstep, _⟩ | ⟨_, hstep, _⟩ <;> omega⟩
 
 /-- The root vertex `Finset.univ` at level $0$ of $\Gamma(A)$ when $k \ge 1$. -/
+@[nolint defsWithUnderscore]
 def generatorTreeRoot {k : ℕ} (A : Matrix (Fin k) (Fin k) (ZMod 2)) (hk : 1 ≤ k) :
     GeneratorTreeVertex A :=
   ⟨(0, Finset.univ), by
@@ -452,6 +463,7 @@ theorem connected_generatorTreeGraph {k : ℕ} (A : Matrix (Fin k) (Fin k) (ZMod
 
 /-- The $6 \times 6$ binary matrix $A$ from Section 2.2 whose associated tree graph $\Gamma(A)$ is
 depicted in `graph.jpg`. -/
+@[nolint defsWithUnderscore]
 def example1Matrix : Matrix (Fin 6) (Fin 6) (ZMod 2) :=
   Matrix.of ![![1, 1, 1, 1, 1, 0],
               ![1, 1, 1, 0, 0, 1],
@@ -527,11 +539,13 @@ theorem zeroChild_example1Matrix_five_singleton_five :
 
 /-- A vertex of a level-branch graph on `Fin k` with `numLevels` levels consists of a level
 index `ℓ : Fin numLevels` together with a subset node `S ∈ L ℓ.val`. -/
+@[nolint defsWithUnderscore]
 abbrev LevelBranchVertex (k numLevels : ℕ) (L : ℕ → Finset (Finset (Fin k))) : Type :=
   { p : Fin numLevels × Finset (Fin k) // p.2 ∈ L p.1.val }
 
 /-- The undirected simple graph on `LevelBranchVertex k numLevels L` whose edges connect each
 node `(ℓ, S)` to `(ℓ + 1, T)` whenever `T = c₁ ℓ.val S` or `T = c₀ ℓ.val S`. -/
+@[nolint defsWithUnderscore]
 def levelBranchGraph {k : ℕ} (numLevels : ℕ) (L : ℕ → Finset (Finset (Fin k)))
     (c₁ c₀ : ℕ → Finset (Fin k) → Finset (Fin k)) :
     SimpleGraph (LevelBranchVertex k numLevels L) where
@@ -559,6 +573,7 @@ theorem levelBranchGraph_adj {k : ℕ} (numLevels : ℕ) (L : ℕ → Finset (Fi
 every node is nonempty, nodes at each level are pairwise disjoint, `Finset.univ ∈ L 0` whenever
 `Fin k` is nonempty, and for `ℓ + 1 < numLevels` every `S ∈ L ℓ` produces disjoint subsets
 `c₁ ℓ S, c₀ ℓ S ⊆ S` that lie in `L (ℓ + 1)` whenever nonempty. -/
+@[nolint defsWithUnderscore]
 def IsBinarySubsetLevelData {k : ℕ} (numLevels : ℕ) (L : ℕ → Finset (Finset (Fin k)))
     (c₁ c₀ : ℕ → Finset (Fin k) → Finset (Fin k)) : Prop :=
   (∀ ℓ : ℕ, ∀ S ∈ L ℓ, S.Nonempty) ∧
@@ -593,6 +608,7 @@ theorem isBinarySubsetLevelData_iff {k : ℕ} (numLevels : ℕ)
 /-- A $k \times k$ binary matrix $A$ realizes `(numLevels, L, c₁, c₀)` when `numLevels = k + 1`,
 `L ℓ = treeLevelNodes A ℓ` for `ℓ ≤ k`, and for every `r : Fin k` and `S ∈ L r.val`,
 `oneChild A r S = c₁ r.val S` and `zeroChild A r S = c₀ r.val S`. -/
+@[nolint defsWithUnderscore]
 def RealizesLevelBranchTree {k : ℕ} (numLevels : ℕ) (L : ℕ → Finset (Finset (Fin k)))
     (c₁ c₀ : ℕ → Finset (Fin k) → Finset (Fin k))
     (A : Matrix (Fin k) (Fin k) (ZMod 2)) : Prop :=

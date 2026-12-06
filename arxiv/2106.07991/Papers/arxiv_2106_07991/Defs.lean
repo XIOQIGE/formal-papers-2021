@@ -72,6 +72,7 @@ variable {m n : ℕ}
 
 /-- The lower-level optimal solution set $\mathcal{S}(x) = \arg\min_{y \in \mathbb{R}^n} f(x, y)$
 for upper-level parameter $x \in \mathbb{R}^m$. -/
+@[nolint defsWithUnderscore]
 def llSolSet (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) : Set (EuclideanSpace ℝ (Fin n)) :=
   {y | IsMinOn (fun y' ↦ f (x, y')) Set.univ y}
@@ -88,6 +89,7 @@ lemma mem_llSolSet_iff {f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fi
   simp [llSolSet, IsMinOn, IsMinFilter]
 
 /-- The real-valued lower-level value function $f^*(x) = \inf_{y \in \mathbb{R}^n} f(x, y)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def llValue (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) : ℝ :=
   ⨅ y : EuclideanSpace ℝ (Fin n), f (x, y)
@@ -98,6 +100,7 @@ lemma llValue_def (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) 
   unfold llValue; rfl
 
 /-- The extended-real-valued lower-level value function $f^*(x)$ in $\overline{\mathbb{R}}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def llValueEReal (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) : EReal :=
   ⨅ y : EuclideanSpace ℝ (Fin n), (f (x, y) : EReal)
@@ -163,6 +166,7 @@ lemma llValueEReal_eq_coe
 
 /-- The optimistic bi-level value function $\varphi(x) = \inf_{y \in \mathcal{S}(x)} F(x, y)$
 in $\overline{\mathbb{R}}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bilevelValue (F f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) : EReal :=
   ⨅ y ∈ llSolSet f x, (F (x, y) : EReal)
@@ -180,6 +184,7 @@ lemma bilevelValue_le_of_mem_llSolSet
 
 /-- The quadratically regularized lower-level objective
 $f(x, y) + \frac{\mu_1}{2} \|y\|^2 + \mu_2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def regLLObj (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (μ : ℝ × ℝ) (x : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) : ℝ :=
   f (x, y) + (μ.1 / 2) * ‖y‖ ^ 2 + μ.2
@@ -191,6 +196,7 @@ lemma regLLObj_def (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)
 
 /-- The regularized lower-level value function
 $f^*_\mu(x) = \inf_{y \in \mathbb{R}^n} \left(f(x, y) + \frac{\mu_1}{2} \|y\|^2 + \mu_2\right)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def regLLValue (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (μ : ℝ × ℝ) (x : EuclideanSpace ℝ (Fin m)) : ℝ :=
   ⨅ y : EuclideanSpace ℝ (Fin n), regLLObj f μ x y
@@ -202,6 +208,7 @@ lemma regLLValue_def (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin 
 
 /-- The extended-real-valued regularized lower-level value function $f^*_\mu(x)$
 in $\overline{\mathbb{R}}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def regLLValueEReal (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (μ : ℝ × ℝ) (x : EuclideanSpace ℝ (Fin m)) : EReal :=
   ⨅ y : EuclideanSpace ℝ (Fin n), (regLLObj f μ x y : EReal)
@@ -280,6 +287,7 @@ lemma sub_regLLValue_pos_of_mem_llSolSet
 /-- The log-barrier penalized objective
 $F(x, y) + \frac{\theta}{2} \|y\|^2 - \tau \ln(f^*_\mu(x) - f(x, y))$ on the strict interior
 domain $f(x, y) < f^*_\mu(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def barrierObj (F f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (μ : ℝ × ℝ) (θ τ : ℝ) (x : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) : ℝ :=
   F (x, y) + (θ / 2) * ‖y‖ ^ 2 - τ * Real.log (regLLValue f μ x - f (x, y))
@@ -294,6 +302,7 @@ lemma barrierObj_def (F f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fi
 $\varphi_{\mu,\theta,\tau}(x) = \inf_{y : f(x, y) < f^*_\mu(x)}
 \left(F(x, y) + \frac{\theta}{2} \|y\|^2 - \tau \ln(f^*_\mu(x) - f(x, y))\right)$
 in $\overline{\mathbb{R}}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def barrierValue (F f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (μ : ℝ × ℝ) (θ τ : ℝ) (x : EuclideanSpace ℝ (Fin m)) : EReal :=
   ⨅ (y : EuclideanSpace ℝ (Fin n)) (_ : f (x, y) < regLLValue f μ x),
@@ -314,6 +323,7 @@ lemma barrierValue_le {F f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (F
 
 /-- The slack-restricted log-barrier value function enforcing
 $-1 \le f(x, y) - f^*_\mu(x) < 0$, used in the sharp repair of Proposition 2 and Theorem 1. -/
+@[nolint defsWithUnderscore]
 noncomputable def constrainedBarrierValue
     (F f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (μ : ℝ × ℝ) (θ τ : ℝ) (x : EuclideanSpace ℝ (Fin m)) : EReal :=
@@ -333,6 +343,7 @@ lemma constrainedBarrierValue_def
 /-- The relaxed value function
 $\psi_\mu(x) = \inf \{ F(x, y) \mid -1 \le f(x, y) - f^*_\mu(x) \le 0 \}$ in
 $\overline{\mathbb{R}}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def relaxedValue (F f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (μ : ℝ × ℝ) (x : EuclideanSpace ℝ (Fin m)) : EReal :=
   ⨅ (y : EuclideanSpace ℝ (Fin n))
@@ -353,6 +364,7 @@ section EpiconvergenceAndAssumptions
 
 /-- Extended-real-valued indicator function $\delta_{\mathcal{X}}(x)$ equal to $0$ on $\mathcal{X}$
 and $+\infty$ outside $\mathcal{X}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def indicatorEReal {α : Type*} (X : Set α) (x : α) : EReal := by
   classical exact if x ∈ X then 0 else ⊤
 
@@ -368,6 +380,7 @@ lemma indicatorEReal_of_notMem {α : Type*} {X : Set α} {x : α} (hx : x ∉ X)
 
 /-- Convex-analytic sum $\varphi(x) + \delta_{\mathcal{X}}(x)$ equal to $\varphi(x)$ for
 $x \in \mathcal{X}$ and $+\infty$ outside $\mathcal{X}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def addIndicatorEReal {α : Type*} (X : Set α) (φ : α → EReal) (x : α) : EReal := by
   classical exact if x ∈ X then φ x else ⊤
 
@@ -382,7 +395,8 @@ lemma addIndicatorEReal_of_notMem {α : Type*} {X : Set α} {φ : α → EReal} 
   classical simp [addIndicatorEReal, hx]
 
 /-- Sequential epiconvergence $\varphi_k \xrightarrow{e} \varphi$ of extended-real-valued
-functions (`\label{def_epic}`, Bonnans–Shapiro p. 41). -/
+functions (Definition 1, `BIM0611.tex:358–374`; Bonnans–Shapiro p. 41). -/
+@[nolint defsWithUnderscore]
 def Epiconverges {α : Type*} [TopologicalSpace α] (φSeq : ℕ → α → EReal) (φ : α → EReal) : Prop :=
   ∀ x : α,
     (∀ xSeq : ℕ → α, Tendsto xSeq atTop (𝓝 x) →
@@ -404,6 +418,7 @@ variable {m n : ℕ}
 for every $c \in \mathbb{R}$, there exist $\delta > 0$ and a bounded set $B \subseteq \mathbb{R}^n$
 such that $\{y \mid g(x, y) \le c\} \subseteq B$ for all $x \in B_\delta(\bar{x}) \cap
 \mathcal{X}$. -/
+@[nolint defsWithUnderscore]
 def IsLevelBoundedLocallyUniformlyAt
     (g : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (X : Set (EuclideanSpace ℝ (Fin m))) (xBar : EuclideanSpace ℝ (Fin m)) : Prop :=
@@ -421,6 +436,7 @@ lemma isLevelBoundedLocallyUniformlyAt_def
   Iff.rfl
 
 /-- Local uniform level-boundedness of $g(x, y)$ in $y$ across all $\bar{x} \in \mathcal{X}$. -/
+@[nolint defsWithUnderscore]
 def IsLevelBoundedLocallyUniformlyOn
     (g : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (X : Set (EuclideanSpace ℝ (Fin m))) : Prop :=
@@ -436,6 +452,7 @@ lemma isLevelBoundedLocallyUniformlyOn_def
 /-- Local uniform lower boundedness of $g(x, y)$ in $y$ near every $\bar{x} \in \mathcal{X}$:
 for every $\bar{x} \in \mathcal{X}$, there exist $\delta > 0$ and $M \in \mathbb{R}$ such that
 $M \le g(x, y)$ for all $x \in B_\delta(\bar{x}) \cap \mathcal{X}$ and $y \in \mathbb{R}^n$. -/
+@[nolint defsWithUnderscore]
 def IsLocallyUniformlyBoundedBelowOn
     (g : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (X : Set (EuclideanSpace ℝ (Fin m))) : Prop :=
@@ -521,7 +538,11 @@ structure BVFIParameterSeq where
   /-- Asymptotic barrier-offset condition $\tau_k \ln \mu_{k,2} \to 0$ as $k \to \infty$. -/
   tendsto_τ_mul_log_μ₂ : Tendsto (fun k ↦ τ k * Real.log (μ₂ k)) atTop (𝓝 0)
 
+attribute [nolint defsWithUnderscore] BVFIParameterSeq.μ₁ BVFIParameterSeq.μ₂
+  BVFIParameterSeq.θ BVFIParameterSeq.τ
+
 /-- Pair $\mu_k = (\mu_{k,1}, \mu_{k,2})$ of lower-level regularization parameters at index $k$. -/
+@[nolint defsWithUnderscore]
 def BVFIParameterSeq.μ (p : BVFIParameterSeq) (k : ℕ) : ℝ × ℝ := (p.μ₁ k, p.μ₂ k)
 
 lemma BVFIParameterSeq.μ_def (p : BVFIParameterSeq) (k : ℕ) :
@@ -546,6 +567,7 @@ variable {m n : ℕ}
 
 /-- Explicit gradient-based method (EGBM) lower-level trajectory $y_{t+1}(x) = \Phi_t(x, y_t(x))$
 starting from initialization $y_0(x)$. -/
+@[nolint defsWithUnderscore]
 def egbmIterate
     (Φ : ℕ → EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (y₀ : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n)) :
@@ -571,6 +593,7 @@ lemma egbmIterate_succ
 
 /-- One gradient descent step on the regularized lower-level problem:
 $z^t = z^{t-1} - s_1 (\nabla_y f(x, z^{t-1}) + \mu_1 z^{t-1})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bvfiZStep
     (gradYf : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (μ₁ s₁ : ℝ) (x : EuclideanSpace ℝ (Fin m)) (z : EuclideanSpace ℝ (Fin n)) :
@@ -586,6 +609,7 @@ lemma bvfiZStep_def
 /-- One gradient descent step on the log-barrier subproblem:
 $y^t = y^{t-1} - s_2 \left(\nabla_y F(x, y^{t-1}) + \theta y^{t-1} +
 \frac{\tau \nabla_y f(x, y^{t-1})}{f_{\mathrm{est}} - f(x, y^{t-1})}\right)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bvfiYStep
     (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (gradYF gradYf : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
@@ -602,6 +626,7 @@ lemma bvfiYStep_def
   unfold bvfiYStep; rfl
 
 /-- Approximate hypergradient direction $g_l$ computed by BVFIM. -/
+@[nolint defsWithUnderscore]
 noncomputable def bvfiGradApprox
     (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (gradXF gradXf : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
@@ -622,6 +647,7 @@ lemma bvfiGradApprox_def
 /-- One outer gradient-descent iteration of Algorithm 1:
 runs $T_z$ inner steps on $z$, $T_y$ inner steps on $y$, forms $g_l$, and updates
 $x_{l+1} = x_l - \alpha g_l$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bvfiOuterStep
     (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (gradXF gradXf : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
@@ -650,6 +676,7 @@ lemma bvfiOuterStep_def
   unfold bvfiOuterStep; rfl
 
 /-- $L$-step outer trajectory of Algorithm 1. -/
+@[nolint defsWithUnderscore]
 noncomputable def bvfiOuterIterate
     (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (gradXF gradXf : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))

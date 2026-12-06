@@ -12,10 +12,6 @@ Lean 4 (`v4.36.0`) formalization of the mathematical theory, quantum circuits, a
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Axioms
-
-- Conjecture axioms: None.
-
 ## Scope & Upstream Libraries
 
 The formalization covers all analytical definitions, circuit identities, error bounds, resource scaling laws, and appendices in `main.tex` (Sections 2.1–2.3, Section 3.1, and Appendices A–E; numerical plots and simulation curves in Sections 3.2–3.3 and Figs. 4–9 are outside symbolic proof scope, while the underlying 1D potentials, parity symmetry, and discretized operators in Appendices C–E are formalized in full).
@@ -29,7 +25,7 @@ The modules build directly on canonical carriers from `Mathlib`, `TauCeti`, and 
 
 ## Module Structure & Paper Correspondence
 
-Root entrypoint: [`Papers/arxiv_2111_12471.lean`](Papers/arxiv_2111_12471/) (`namespace Papers.arxiv_2111_12471`).
+Modules directory: [`Papers/arxiv_2111_12471/`](Papers/arxiv_2111_12471/) (`namespace Papers.arxiv_2111_12471`).
 
 | Paper Location (`main.tex`) | Mathematical Content | Lean Module & Key Declarations |
 | --- | --- | --- |
@@ -41,9 +37,9 @@ Root entrypoint: [`Papers/arxiv_2111_12471.lean`](Papers/arxiv_2111_12471/) (`na
 | Sec. 2.2.2 | 3D interacting FQE qubit/memory scaling, pairwise gate factorization, cost bounds | [`FirstQuantized.lean`](Papers/arxiv_2111_12471/FirstQuantized.lean): `fqeClassicalDim_eq_two_pow_qubits`, `card_electronPairs`, `exp_pairwiseIntOp_eq_prod`, `pite1D_cost_isBigO`, `fqe3D_int_dominates_kin` |
 | App. C | Real-space kinetic propagator `J(ℓ; λ)`, symmetry, amplitude sum, norm sum, `⟨k\|T̂\|k'⟩` | [`FirstQuantized.lean`](Papers/arxiv_2111_12471/FirstQuantized.lean): `kineticEvolution_apply_ket`, `kineticPropagator_neg`, `sum_kineticPropagator`, `sum_norm_sq_kineticPropagator`, `kineticOp_apply` |
 | App. D & App. E | Asymmetric double-well continuity/extrema/nonnegativity; harmonic odd-parity invariance | [`FirstQuantized.lean`](Papers/arxiv_2111_12471/FirstQuantized.lean): `doubleWellPotential_continuous`, `doubleWellPotential_nonneg`, `discreteReflection_commute_kineticOp`, `parabolic_preserves_oddParity` |
-| Sec. 2.3, Eqs. (8)–(9), Fig. 3 | Partition function `Z(β)`, free energy `F(β)`, `U_ME`, `C_Gibbs`, `ρ`, `P₀ = m₀² Z(β)/2^n`, Gibbs state bridge | [`GibbsPITE.lean`](Papers/arxiv_2111_12471/GibbsPITE.lean): `isDensityMatrix_gibbsDensity`, `gibbsState_eq_trace_gibbsDensity`, `gateUME_apply_zero`, `gibbsReducedDensity_eq`, `gibbs_successProb_eq`, `gibbs_postMeasure_eq`, `gibbs_partitionFunction_and_prob_bounds` |
-| Sec. 3.1.1–3.1.2, Eqs. (11)–(13) | Two-level exact/approx `R_z` decomposition, monotonicity, saturation, cumulative `P_k`, small-`Δτ` asymptotics | [`TwoLevel.lean`](Papers/arxiv_2111_12471/TwoLevel.lean): `twoLevel_exp_thetaOp_eq_rz`, `twoLevel_exact_successProb`, `twoLevel_exact_nextState`, `twoLevel_exact_prob_strictMono`, `twoLevel_exact_prob_tendsto`, `twoLevel_exact_cumulativeProb`, `twoLevel_rteOp_eq_rz`, `twoLevel_approx_successProb`, `twoLevel_approx_nSteps_tendsto` |
-| App. B, Fig. 10 | Two-ancilla non-Hermitian circuit `C_L`, `(1/2)(M + m₀ U) = m₀ e^{L Δt} + O(Δt²)`, dominant-eigenvalue convergence | [`NonHermitian.lean`](Papers/arxiv_2111_12471/NonHermitian.lean): `nonHermitianCircuit_mem_unitaryGroup`, `nonHermitianCircuit_apply_zero_zero`, `nonHermitian_half_sum_isBigO_sq`, `nonHermitian_half_sum_vs_exp_isBigO_sq`, `nonHermitian_largest_realPart_convergence`, `nonHermitianCircuit_nonvacuous_witness` |
+| Sec. 2.3, Eqs. (8)–(10), Fig. 3 | Partition function `Z(β)`, free energy `F(β)`, `U_ME`, `C_Gibbs`, `ρ`, `P₀ = m₀² Z(β)/2^n`, Gibbs state bridge | [`GibbsPITE.lean`](Papers/arxiv_2111_12471/GibbsPITE.lean): `isDensityMatrix_gibbsDensity`, `gibbsState_eq_trace_gibbsDensity`, `gateUME_apply_zero`, `gibbsReducedDensity_eq`, `gibbs_successProb_eq`, `gibbs_postMeasure_eq`, `gibbs_partitionFunction_and_prob_bounds` |
+| Sec. 3.1.1–3.1.2, Eqs. (11)–(17) | Two-level exact/approx `R_z` decomposition, monotonicity, saturation, cumulative `P_k`, small-`Δτ` asymptotics | [`TwoLevel.lean`](Papers/arxiv_2111_12471/TwoLevel.lean): `twoLevel_exp_thetaOp_eq_rz`, `twoLevel_exact_successProb`, `twoLevel_exact_nextState`, `twoLevel_exact_prob_strictMono`, `twoLevel_exact_prob_tendsto`, `twoLevel_exact_cumulativeProb`, `twoLevel_rteOp_eq_rz`, `twoLevel_approx_successProb`, `twoLevel_approx_nSteps_tendsto` |
+| App. B, Fig. 10 | Two-ancilla non-Hermitian circuit `C_L`, `(1/2)(M + m₀ U) = m₀ e^{L Δt} + O(Δt²)`, general Jordan-block dominant convergence | [`NonHermitian.lean`](Papers/arxiv_2111_12471/NonHermitian.lean): `nonHermitianCircuit_mem_unitaryGroup`, `nonHermitianCircuit_apply_zero_zero`, `nonHermitian_half_sum_isBigO_sq`, `nonHermitian_half_sum_vs_exp_isBigO_sq`, `nonHermitian_jordan_largest_realPart_convergence`, `nonHermitian_jordan_neg_lowest_realPart_convergence`, `nonHermitian_jordan_convergence_of_ne_zero`, `nonHermitian_jordan_witness`, `nonHermitianCircuit_nonvacuous_witness` |
 
 ## Formalization Notes
 
@@ -65,6 +61,6 @@ During formalization of `arXiv:2111.12471`, four subtle sign or algebraic discre
    - Sharp repairs: `Papers.arxiv_2111_12471.hasDerivAt_log_twoLevelDecayApprox` and `Papers.arxiv_2111_12471.twoLevel_approx_nSteps_tendsto`.
 
 4. **Eigenvalue real-part direction for non-Hermitian evolution (`main.tex:1683–1685`, `arXiv:2111.12471`)**:
-   Appendix B considers `d|ψ(t)⟩/dt = L|ψ(t)⟩` with formal step `|ψ(t + Δt)⟩ = e^{+L Δt}|ψ(t)⟩` (`Δt > 0`) and states that repeated steps converge to the Jordan block with the *lowest* real part of eigenvalue. Under `+L Δt` (`Δt > 0`), `|e^{λ k Δt}| = e^{(Re λ) k Δt}`, so the normalized state concentrates onto the subspace with the *largest* real part of eigenvalue (and onto the lowest real part under `-L Δt`).
+   Appendix B considers `d|ψ(t)⟩/dt = L|ψ(t)⟩` with formal step `|ψ(t + Δt)⟩ = e^{+L Δt}|ψ(t)⟩` (`Δt > 0`) and states that repeated steps converge to the Jordan block with the *lowest* real part of eigenvalue. Under `+L Δt` (`Δt > 0`), `|e^{λ k Δt}| = e^{(Re λ) k Δt}`, and the normalized state concentrates onto the eigenspace inside the Jordan blocks with the *largest* real part of eigenvalue (and onto the lowest real part under `-L Δt`).
    - Counterexample: `Papers.arxiv_2111_12471.nonHermitian_lowest_realPart_counterexample` (`L = diag(1, 2)`, `|ψ₀⟩ = (|0⟩ + |1⟩)/√2`, `Δt > 0`: normalized weight on `|0⟩` tends to `0` while weight on `|1⟩` tends to `1`).
-   - Sharp repairs: `Papers.arxiv_2111_12471.nonHermitian_largest_realPart_convergence` and `Papers.arxiv_2111_12471.nonHermitian_neg_lowest_realPart_convergence`.
+   - Sharp repairs (arbitrary square matrices / general Jordan blocks): `Papers.arxiv_2111_12471.exists_jordan_dominant_decomposition`, `Papers.arxiv_2111_12471.exists_jordan_lowest_decomposition`, `Papers.arxiv_2111_12471.nonHermitian_jordan_largest_realPart_convergence`, `Papers.arxiv_2111_12471.nonHermitian_jordan_neg_lowest_realPart_convergence`, and `Papers.arxiv_2111_12471.nonHermitian_jordan_convergence_of_ne_zero` (exercised on a non-diagonalizable `3 × 3` Jordan block in `Papers.arxiv_2111_12471.nonHermitian_jordan_witness`), together with the diagonal specializations `Papers.arxiv_2111_12471.nonHermitian_largest_realPart_convergence` and `Papers.arxiv_2111_12471.nonHermitian_neg_lowest_realPart_convergence`.

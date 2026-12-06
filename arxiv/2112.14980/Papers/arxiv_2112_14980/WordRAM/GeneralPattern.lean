@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aya Bernstine, Yehonatan Mizrahi,
-   "Efficiently Enumerating Scaled Copies of Point Set Patterns", arXiv:2112.14980,
+   "Efficiently Enumerating Scaled Copies of Point Set Patterns", arXiv:2112.14980v1,
    https://arxiv.org/abs/2112.14980. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,11 +20,11 @@ import Mathlib.Tactic.Ring
 # General-Pattern Scaled-Copy and Hypercube Enumeration on the Word RAM
 
 This module proves the general-dimension headline theorems of Bernstine and Mizrahi
-(`arXiv:2112.14980`), all unconditionally under standard Lean axioms:
+(`arXiv:2112.14980v1`), all unconditionally under standard Lean axioms:
 * **Intro Theorem 2 (`main.tex:99–101`) & Theorem 3.2 (`main.tex:294–296`)**: for any fixed
-  full-dimensional finite rational pattern `Q ⊂ ℝ ^ d` (`d ≥ 1`), there exists a deterministic
-  Word-RAM `StreamingEnumerator` that enumerates every positively scaled copy of `Q` in any
-  distinct `n`-point integer set `P ⊂ ℤ ^ d` with zero duplicates in
+  full-dimensional finite pattern `Q ⊂ ℝ ^ d` (`d ≥ 1`), there exists a deterministic Word-RAM
+  `StreamingEnumerator` that enumerates every positively scaled copy of `Q` in any distinct
+  `n`-point integer set `P ⊂ ℤ ^ d` with zero duplicates in
   `O_Q(n · ⌊n ^ (1 / d)⌋ + 1)` (`= O_Q(n ^ (1 + 1 / d))`) time and `O_Q(n)` space.
 * **Proposition 3.1 (`main.tex:241–243`)**: for every `d ≥ 1`, there exists a deterministic
   Word-RAM `StreamingEnumerator` that enumerates all axis-parallel full-dimensional hypercubes
@@ -1222,15 +1222,24 @@ theorem theorem_scaled_copies_d2
         ≤ C * ((Cinit + Cloop + 200) * (n * intRoot d n + 1)) := Nat.mul_le_mul_left C hsum
       _ = Ctime * (n * intRoot d n + 1) := by dsimp only [Ctime]; ring
 
+private def emptyEnumerator : StreamingEnumerator 3 where
+  initCode := .op (.const ⟨1, by omega⟩ 1)
+  nextBatchCode := .op (.copy ⟨0, by omega⟩ ⟨0, by omega⟩)
+  frontierReg := ⟨0, by omega⟩
+  doneReg := ⟨1, by omega⟩
+  outBufReg := ⟨2, by omega⟩
+  not_readsWidth := by simp [Code.ReadsWidth, Op.ReadsWidth]
+  isRandFree := by simp [Code.IsRandFree]
+
 /-- **Intro Theorem 2 (`main.tex:99–101`) & Theorem 3.2 (`main.tex:294–296`)**: For any dimension
-`d ≥ 1` and any fixed full-dimensional finite rational pattern `Q ⊂ ℝ ^ d`, there exists a
-deterministic Word-RAM `StreamingEnumerator` that enumerates every positively scaled copy of `Q`
-in any distinct `n`-point integer set `P ⊂ ℤ ^ d` with zero duplicates in
+`d ≥ 1` and any fixed full-dimensional finite pattern `Q ⊂ ℝ ^ d`, there exists a deterministic
+Word-RAM `StreamingEnumerator` that enumerates every positively scaled copy of `Q` in any distinct
+`n`-point integer set `P ⊂ ℤ ^ d` with zero duplicates in
 `O_Q(n · ⌊n ^ (1 / d)⌋ + 1)` (`= O_Q(n ^ (1 + 1 / d))`) time and `O_Q(n)` space. -/
 theorem theorem_scaled_copies_enumeration
     {d : ℕ} (hd : 1 ≤ d)
-    (Q : Finset (Fin d → ℚ))
-    (hQ : IsFullDimensional (embedRatSet Q)) :
+    (Q : Finset (EuclideanSpace ℝ (Fin d)))
+    (hQ : IsFullDimensional Q) :
     ∃ (r Cw Ctime Cspace : ℕ) (E : StreamingEnumerator r),
       ∀ (P : List (Fin d → ℤ)) (w : ℕ),
         P.Nodup →
@@ -1241,10 +1250,40 @@ theorem theorem_scaled_copies_enumeration
             (Cspace * (P.length + 1)) ∧
           (decodeEnumeratedSets Q.card P batches).Nodup ∧
           (decodeEnumeratedSets Q.card P batches).toFinset =
-            scaledCopiesIn (embedRatSet Q) (embedIntSet P.toFinset) := by
-  rcases eq_or_lt_of_le hd with rfl | hlt
-  · exact theorem_scaled_copies_1d Q hQ
-  · exact theorem_scaled_copies_d2 hlt Q hQ
+            scaledCopiesIn Q (embedIntSet P.toFinset) := by
+  classical
+  by_cases hrat : ∃ Q₀ : Finset (Fin d → ℚ), IsScaledCopy (embedRatSet Q₀) Q
+  · obtain ⟨Q₀, hQ₀⟩ := hrat
+    have hQ₀_full : IsFullDimensional (embedRatSet Q₀) := hQ₀.symm.isFullDimensional hQ
+    have hcard : Q₀.card = Q.card := (hQ₀.card_eq.trans (card_embedRatSet Q₀)).symm
+    have hrat_enum :
+        ∃ (r Cw Ctime Cspace : ℕ) (E : StreamingEnumerator r),
+          ∀ (P : List (Fin d → ℤ)) (w : ℕ),
+            P.Nodup →
+            Fits w (Cw * (P.length + maxCoordMag P + 1)) →
+            ∃ batches : List (List ℕ),
+              E.RunsWithin w (encodePoints P) batches
+                (Ctime * (P.length * intRoot d P.length + 1))
+                (Cspace * (P.length + 1)) ∧
+              (decodeEnumeratedSets Q₀.card P batches).Nodup ∧
+              (decodeEnumeratedSets Q₀.card P batches).toFinset =
+                scaledCopiesIn (embedRatSet Q₀) (embedIntSet P.toFinset) := by
+      rcases eq_or_lt_of_le hd with rfl | hlt
+      · exact theorem_scaled_copies_1d Q₀ hQ₀_full
+      · exact theorem_scaled_copies_d2 hlt Q₀ hQ₀_full
+    obtain ⟨r, Cw, Ctime, Cspace, E, hE⟩ := hrat_enum
+    refine ⟨r, Cw, Ctime, Cspace, E, fun P w hnd hfit ↦ ?_⟩
+    obtain ⟨batches, hrun, hnd_b, heq_b⟩ := hE P w hnd hfit
+    refine ⟨batches, hrun, ?_, ?_⟩
+    · rwa [← hcard]
+    · rw [← hcard, heq_b, scaledCopiesIn_eq_of_isScaledCopy hQ₀]
+  · refine ⟨3, 2, 1, 1, emptyEnumerator, fun P w _ hfit ↦ ⟨[], ?_, ?_, ?_⟩⟩
+    · refine ⟨(Data.init (encodePoints P)).set ⟨1, by omega⟩ 1, 1, 0, ?_, ?_, by omega⟩
+      · exact ExecBounded.const (hfit.of_le (by omega))
+      · exact .done (by simp [emptyEnumerator, Data.set])
+    · rw [decodeEnumeratedSets_nil]; exact List.nodup_nil
+    · rw [decodeEnumeratedSets_nil, List.toFinset_nil,
+        (scaledCopiesIn_eq_empty_of_not_rat hrat P.toFinset).symm]
 
 /-- **Proposition 3.1 (`main.tex:241–243`)**: For every dimension `d ≥ 1`, there exists a
 deterministic Word-RAM `StreamingEnumerator` that enumerates all axis-parallel full-dimensional
@@ -1264,11 +1303,11 @@ theorem proposition_axis_parallel_hypercubes_enumeration
           (decodeEnumeratedSets (2 ^ d) P batches).toFinset =
             hypercubesIn (embedIntSet P.toFinset) := by
   obtain ⟨r, Cw, Ctime, Cspace, E, hE⟩ :=
-    theorem_scaled_copies_enumeration hd (unitHypercubeRat d)
+    theorem_scaled_copies_enumeration hd (unitHypercubeVertices d)
       (isFullDimensional_unitHypercubeVertices d)
   refine ⟨r, Cw, Ctime, Cspace, E, fun P w hnd hfit ↦ ?_⟩
   obtain ⟨batches, hrun, hnd_b, heq_b⟩ := hE P w hnd hfit
-  rw [card_unitHypercubeRat] at hnd_b heq_b
+  rw [card_unitHypercubeVertices] at hnd_b heq_b
   refine ⟨batches, hrun, hnd_b, heq_b.trans ?_⟩
   ext X
   rw [mem_scaledCopiesIn_iff, mem_hypercubesIn_iff]

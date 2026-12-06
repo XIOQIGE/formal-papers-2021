@@ -19,7 +19,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Mid-Plate Cut Restriction and Correctness (`arXiv:2111.06348`, Sections 4.2–4.3)
 
-Formalization of Sections 4.2 (``, *The revised variable enumeration*) and 4.3
+Formalization of Sections 4.2 (*The revised variable enumeration*) and 4.3
 (*The proof of correctness*, Theorem `the:enhanced_correctness`) of Henrique Becker, Olinto Araujo,
 and Luciana S. Buriol, *Enhanced Formulation for Guillotine 2D Cutting Problems*
 (`arXiv:2111.06348`):
@@ -35,9 +35,8 @@ and Luciana S. Buriol, *Enhanced Formulation for Guillotine 2D Cutting Problems*
    (`isExtractionPair_toPlate`, `revised_PPG2KP.tex:523`).
 3. **Enhanced guillotine trees and 5-case decomposition (`GuillotineTree.IsEnhancedTree`,
    `AfterMidCutCase`, `afterMidCut_five_cases`)**: exhaustive partition of all normal cuts after
-   the middle of a plate into Cases 1–5 (``,
-   ``, ``, ``,
-   ``, `revised_PPG2KP.tex:536-551`).
+   the middle of a plate into Cases 1–5 (`perfectlySymmetric`, `usableSecondChild`, `noPieces`,
+   `onePiece`, `manyPieces`, `revised_PPG2KP.tex:536-551`).
 4. **Theorem `the:enhanced_correctness` (`theorem_enhanced_correctness`)**: every normal-cut
    demand-valid guillotine tree on `j` transforms into an enhanced tree on `j` (using only cuts
    at or before the middle of each plate and extractions in `E`) extracting the exact same piece
@@ -58,11 +57,11 @@ and Luciana S. Buriol, *Enhanced Formulation for Guillotine 2D Cutting Problems*
 
 Corresponds to `revised_PPG2KP.tex` Sections 4.2–4.3:
 
-- Section 4.2 (``, lines 494–502): `IsMidOrBeforeCut`,
+- Section 4.2 (*The revised variable enumeration*, lines 494–502): `IsMidOrBeforeCut`,
   `midOrBeforeNormalCuts`, `CanFitExtraPiece`, `IsExtractionPair`,
   `extractionPiecesForPlate`, `extractionPlatesForPiece`.
 - Lines 514–524: `isExtractionPair_toPlate`, `canFitExtraPiece_iff_exists_twoPiece_tree`.
-- `` & 5-case proof (lines 526–581):
+- Theorem `the:enhanced_correctness` & 5-case proof (lines 526–581):
   `IsEnhancedTree`, `AfterMidCutCase`, `afterMidCut_five_cases`,
   `exists_enhancedTree_singleton`, `theorem_enhanced_correctness`.
 
@@ -451,7 +450,7 @@ theorem afterMidCut_five_cases {ι : Type*} [Fintype ι] (inst : GuillotineProbl
 
 /-! ### 4. Theorem `the:enhanced_correctness` (`revised_PPG2KP.tex:526-581`) -/
 
-/-- **Single-Piece Extraction Reduction (``, `revised_PPG2KP.tex:567-573`)**:
+/-- **Single-Piece Extraction Reduction (`case:one_piece`, `revised_PPG2KP.tex:567-573`)**:
 If piece `i` fits plate `j`, then `j` can be partitioned using only mid-or-before normal cuts and
 extractions in `E` (`IsEnhancedTree`) to extract `{i}`. -/
 theorem exists_enhancedTree_singleton {ι : Type*} [Fintype ι] (inst : GuillotineProblem ι)

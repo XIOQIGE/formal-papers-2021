@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peng Xu, Melis Bolat, Elif Kaya, Serkan
    Onar, Bayram Ali Ersoy, Kostaq Hila, "$r$-Hyperideals and Generalizations of $r$-Hyperideals
-   in Krasner Hyperrings", arXiv:2110.10264 (v1), https://arxiv.org/abs/2110.10264. Public
+   in Krasner Hyperrings", arXiv:2110.10264 (v2), https://arxiv.org/abs/2110.10264. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -15,13 +15,12 @@ public import Papers.arxiv_2110_10264.Defs
 public import Mathlib.Algebra.Ring.MinimalAxioms
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.RingTheory.Ideal.Span
-import all Papers.arxiv_2110_10264.Defs
 
 /-!
 # Properties and Characterizations of $r$-Hyperideals in Krasner Hyperrings
 
 This module formalizes Section 3 (`$r$-Hyperideals`) of Xu, Bolat, Kaya, Onar, Ersoy, and Hila
-(`arXiv:2110.10264v1`), together with counterexamples documenting subtle edge cases in the
+(`arXiv:2110.10264v2`), together with counterexamples documenting subtle edge cases in the
 source statements (Theorem 1(c), Corollary 1(j)/2(b), Corollary 3(d), Theorems 3–4, and
 Theorems 7–8).
 
@@ -199,7 +198,7 @@ end Helpers
 section Theorem1
 variable {R : Type*} [CommKrasnerHyperring R]
 
-/-- **Theorem 1** (`arXiv:2110.10264v1`, Section 3): Four-way characterization of
+/-- **Theorem 1** (`arXiv:2110.10264v2`, Section 3): Four-way characterization of
 $r$-hyperideals in a commutative Krasner hyperring `R` for a proper hyperideal `N ≠ ⊤`. -/
 theorem theorem_1 {N : Hyperideal R} (hN : N ≠ ⊤) :
     List.TFAE
@@ -239,7 +238,7 @@ theorem theorem_1 {N : Hyperideal R} (hN : N ≠ ⊤) :
     rwa [hsimp] at hmul
   tfae_finish
 
-/-- **Erratum 2** (`arXiv:2110.10264v1`, Theorem 1(c)): Over `DiscreteHyper ℤ`, the even
+/-- **Erratum 2** (`arXiv:2110.10264v2`, Theorem 1(c)): Over `DiscreteHyper ℤ`, the even
 hyperideal `N = 2ℤ` satisfies `(N : a) = N` for all `a ∈ r(ℤ) \ N` (the odd integers), yet
 `N` is not an $r$-hyperideal since `2 * 1 ∈ 2ℤ` with `ann(2) = 0` and `1 ∉ 2ℤ`. -/
 theorem theorem_1_c_counterexample :
@@ -264,7 +263,7 @@ end Theorem1
 section Corollary1
 variable {R : Type*} [CommKrasnerHyperring R]
 
-/-- **Corollary 1(a)** (`arXiv:2110.10264v1`, Section 3): In a nontrivial commutative Krasner
+/-- **Corollary 1(a)** (`arXiv:2110.10264v2`, Section 3): In a nontrivial commutative Krasner
 hyperring `R`, the zero hyperideal `⊥` is an $r$-hyperideal. -/
 theorem corollary_1_a [Nontrivial R] : IsRHyperideal (⊥ : Hyperideal R) := by
   refine ⟨fun hbot ↦ (one_ne_zero : (1 : R) ≠ 0) (Hyperideal.mem_bot.mp (hbot ▸ trivial)),
@@ -272,7 +271,7 @@ theorem corollary_1_a [Nontrivial R] : IsRHyperideal (⊥ : Hyperideal R) := by
   rw [Hyperideal.mem_bot] at hab ⊢; rw [mul_comm] at hab
   exact (ann_eq_bot_iff.mp ha) b hab
 
-/-- **Corollary 1(b)** (`arXiv:2110.10264v1`, Section 3): Any nonempty intersection of
+/-- **Corollary 1(b)** (`arXiv:2110.10264v2`, Section 3): Any nonempty intersection of
 $r$-hyperideals is an $r$-hyperideal. -/
 theorem corollary_1_b {ι : Sort*} (N : ι → Hyperideal R) [Nonempty ι]
     (h : ∀ i, IsRHyperideal (N i)) : IsRHyperideal (⨅ i, N i) := by
@@ -280,25 +279,25 @@ theorem corollary_1_b {ι : Sort*} (N : ι → Hyperideal R) [Nonempty ι]
   refine ⟨fun htop ↦ (h i₀).ne_top (top_unique (htop ▸ iInf_le N i₀)), fun a b hab ha ↦ ?_⟩
   rw [Hyperideal.mem_iInf] at hab ⊢; exact fun i ↦ (h i).mem_of_mul_mem (hab i) ha
 
-/-- **Corollary 1(c)** (`arXiv:2110.10264v1`, Section 3): Every $r$-hyperideal consists
+/-- **Corollary 1(c)** (`arXiv:2110.10264v2`, Section 3): Every $r$-hyperideal consists
 entirely of zero divisors (`N ⊆ zd(R)`). -/
 theorem corollary_1_c {N : Hyperideal R} (hN : IsRHyperideal N) :
     (N : Set R) ⊆ zeroDivisorSet R := fun a haN hann ↦
   hN.ne_top (Hyperideal.eq_top_iff_one_mem.mpr (hN.mem_of_mul_mem (by simpa using haN) hann))
 
-/-- **Corollary 1(d)** (`arXiv:2110.10264v1`, Section 3): Every $r$-hyperideal is a
+/-- **Corollary 1(d)** (`arXiv:2110.10264v2`, Section 3): Every $r$-hyperideal is a
 $pr$-hyperideal. -/
 theorem corollary_1_d {N : Hyperideal R} (hN : IsRHyperideal N) : IsPRHyperideal N :=
   ⟨hN.ne_top, fun _ _ hab ha ↦ Hyperideal.le_radical (hN.mem_of_mul_mem hab ha)⟩
 
-/-- **Corollary 1(e), Part 1** (`arXiv:2110.10264v1`, Section 3): A prime hyperideal is an
+/-- **Corollary 1(e), Part 1** (`arXiv:2110.10264v2`, Section 3): A prime hyperideal is an
 $r$-hyperideal if and only if it consists entirely of zero divisors. -/
 theorem corollary_1_e_iff {P : Hyperideal R} (hP : P.IsPrime) :
     IsRHyperideal P ↔ (P : Set R) ⊆ zeroDivisorSet R :=
   ⟨corollary_1_c, fun hsub ↦ ⟨hP.ne_top, fun a b hab ha ↦
     ((Hyperideal.isPrime_iff_mem_mul.mp hP).2 a b hab).resolve_left fun ha' ↦ hsub ha' ha⟩⟩
 
-/-- **Corollary 1(e), Part 2** (`arXiv:2110.10264v1`, Section 3): Every minimal prime
+/-- **Corollary 1(e), Part 2** (`arXiv:2110.10264v2`, Section 3): Every minimal prime
 hyperideal of `R` is an $r$-hyperideal. -/
 theorem corollary_1_e_minimal {P : Hyperideal R} (hP : P ∈ MinPrimeOver (⊥ : Hyperideal R)) :
     IsRHyperideal P := by
@@ -312,7 +311,7 @@ theorem corollary_1_e_minimal {P : Hyperideal R} (hP : P ∈ MinPrimeOver (⊥ :
   obtain ⟨Q, hQprime, _, hQP, hxQ⟩ := exists_prime_le_disjoint hP.1.1 hreg
   exact hxQ ((hP.2 hQprime bot_le hQP) hxP)
 
-/-- **Corollary 1(f), general case** (`arXiv:2110.10264v1`, Section 3): If `N` is an
+/-- **Corollary 1(f), general case** (`arXiv:2110.10264v2`, Section 3): If `N` is an
 $r$-hyperideal and `S ⊈ N`, then `(N : S)` is an $r$-hyperideal. -/
 theorem corollary_1_f {N : Hyperideal R} (hN : IsRHyperideal N) {S : Set R}
     (hSN : ¬ (S ⊆ (N : Set R))) : IsRHyperideal (colonSet N S) := by
@@ -321,7 +320,7 @@ theorem corollary_1_f {N : Hyperideal R} (hN : IsRHyperideal N) {S : Set R}
   · rw [mem_colonSet] at hab ⊢
     exact fun s hs ↦ hN.mem_of_mul_mem (by rw [← mul_assoc]; exact hab s hs) ha
 
-/-- **Corollary 1(f), element annihilator** (`arXiv:2110.10264v1`, Section 3): For any
+/-- **Corollary 1(f), element annihilator** (`arXiv:2110.10264v2`, Section 3): For any
 nonzero element `x`, `ann(x)` is an $r$-hyperideal. -/
 theorem corollary_1_f_ann_elem {x : R} (hx : x ≠ 0) : IsRHyperideal (ann x) := by
   have : Nontrivial R := nontrivial_of_ne_zero hx
@@ -329,7 +328,7 @@ theorem corollary_1_f_ann_elem {x : R} (hx : x ≠ 0) : IsRHyperideal (ann x) :=
   exact corollary_1_f corollary_1_a fun hsub ↦
     hx (Hyperideal.mem_bot.mp (hsub (Set.mem_singleton x)))
 
-/-- **Corollary 1(f), subset annihilator** (`arXiv:2110.10264v1`, Section 3): For any subset
+/-- **Corollary 1(f), subset annihilator** (`arXiv:2110.10264v2`, Section 3): For any subset
 `S` not contained in `{0}`, `ann(S)` is an $r$-hyperideal. -/
 theorem corollary_1_f_ann_set {S : Set R} (hS : ¬ (S ⊆ ({0} : Set R))) :
     IsRHyperideal (annSet S) := by
@@ -365,7 +364,7 @@ private lemma exists_idempotent_span_of_isAtom (hred : IsReducedHyperring R)
   exact (Hyperideal.span ({e} : Set R)).mul_left_mem x
     (Hyperideal.mem_span_singleton.mpr ⟨x, by rw [mul_comm, hex]⟩)
 
-/-- **Corollary 1(g)** (`arXiv:2110.10264v1`, Section 3): Every minimal nonzero hyperideal of
+/-- **Corollary 1(g)** (`arXiv:2110.10264v2`, Section 3): Every minimal nonzero hyperideal of
 a reduced commutative Krasner hyperring is an $r$-hyperideal. -/
 theorem corollary_1_g (hred : IsReducedHyperring R)
     {I : Hyperideal R} (hI : IsAtom I) (hItop : I ≠ ⊤) : IsRHyperideal I := by
@@ -380,7 +379,7 @@ theorem corollary_1_g (hred : IsReducedHyperring R)
   rw [← eq_of_mul_eq_of_ann_eq_bot ha hmul]
   exact Hyperideal.mem_span_singleton.mpr ⟨b, rfl⟩
 
-/-- **Corollary 1(h), Part 1** (`arXiv:2110.10264v1`, Section 3): Every pure hyperideal is an
+/-- **Corollary 1(h), Part 1** (`arXiv:2110.10264v2`, Section 3): Every pure hyperideal is an
 $r$-hyperideal. -/
 theorem corollary_1_h_pure {N : Hyperideal R} (hN : IsPureHyperideal N) : IsRHyperideal N := by
   refine ⟨hN.1, fun a b hab ha ↦ ?_⟩
@@ -389,7 +388,7 @@ theorem corollary_1_h_pure {N : Hyperideal R} (hN : IsPureHyperideal N) : IsRHyp
   rw [eq_of_mul_eq_of_ann_eq_bot ha habc]
   exact N.mul_left_mem b hcN
 
-/-- **Corollary 1(h), Part 2** (`arXiv:2110.10264v1`, Section 3): Every von Neumann regular
+/-- **Corollary 1(h), Part 2** (`arXiv:2110.10264v2`, Section 3): Every von Neumann regular
 hyperideal is an $r$-hyperideal. -/
 theorem corollary_1_h_vnr {N : Hyperideal R} (hN : IsVNRegularHyperideal N) :
     IsRHyperideal N := by
@@ -397,7 +396,7 @@ theorem corollary_1_h_vnr {N : Hyperideal R} (hN : IsVNRegularHyperideal N) :
   obtain ⟨x, haxa⟩ := hN.2 a haN
   exact ⟨x * a, N.mul_left_mem x haN, by rw [← mul_assoc]; exact haxa⟩
 
-/-- **Corollary 1(i)** (`arXiv:2110.10264v1`, Section 3): When `R` satisfies the strong
+/-- **Corollary 1(i)** (`arXiv:2110.10264v2`, Section 3): When `R` satisfies the strong
 annihilator condition (`s.a.c.`), a proper hyperideal `N` is an $r$-hyperideal iff
 `J * K ≤ N` and `ann(J) = ⊥` with `J` finitely generated imply `K ≤ N`. -/
 theorem corollary_1_i (hsac : SatisfiesSAC R) {N : Hyperideal R} (hN : N ≠ ⊤) :
@@ -419,7 +418,7 @@ theorem corollary_1_i (hsac : SatisfiesSAC R) {N : Hyperideal R} (hN : N ≠ ⊤
     exact hcond J K ⟨{a}, by simp [J]⟩ hJK (by simp [J, ha])
       (Hyperideal.subset_span (Set.mem_singleton b))
 
-/-- **Corollary 1(j)** (`arXiv:2110.10264v1`, Section 3): In `DiscreteHyper (ZMod 6)`, the
+/-- **Corollary 1(j)** (`arXiv:2110.10264v2`, Section 3): In `DiscreteHyper (ZMod 6)`, the
 principal hyperideals generated by `2` and `3` are $r$-hyperideals whose join is `⊤`, hence
 not an $r$-hyperideal. -/
 theorem corollary_1_j_counterexample :
@@ -451,7 +450,7 @@ private lemma comap_mul_le_mul_comap (φ : KrasnerHom R (quotientHyperring R))
   rw [φ.map_mul]
   exact mul_mem_hyperideal_mul (hl p hp).1 (hl p hp).2
 
-/-- **Remark 1(a)** (`arXiv:2110.10264v1`, Section 3): For contracted hyperideals `N = K^c`
+/-- **Remark 1(a)** (`arXiv:2110.10264v2`, Section 3): For contracted hyperideals `N = K^c`
 and `M = L^c` from `Q(R)` with `N * M ≠ ⊤`, `N * M` is an $r$-hyperideal iff
 `(K * L)^c = N * M`. -/
 theorem remark_1_a (K L : Hyperideal (quotientHyperring R))
@@ -496,7 +495,7 @@ theorem remark_1_a (K L : Hyperideal (quotientHyperring R))
     rw [hqeq]; exact Q.mul_right_mem _ hr12
   exact hKLQ hxKL
 
-/-- **Remark 1(b)** (`arXiv:2110.10264v1`, Section 3): For contracted hyperideals `N = K^c`
+/-- **Remark 1(b)** (`arXiv:2110.10264v2`, Section 3): For contracted hyperideals `N = K^c`
 and `M = L^c` from `Q(R)` with `N ⊔ M ≠ ⊤`, `N ⊔ M` is an $r$-hyperideal iff
 `(K ⊔ L)^c = N ⊔ M`. -/
 theorem remark_1_b (K L : Hyperideal (quotientHyperring R))
@@ -542,7 +541,7 @@ theorem remark_1_b (K L : Hyperideal (quotientHyperring R))
     rw [hzeq]; exact Q.mul_right_mem _ hzNM
   exact hKLQ hxKL
 
-/-- **Lemma 2(a)** (`arXiv:2110.10264v1`, Section 3): A proper hyperideal `N` is an
+/-- **Lemma 2(a)** (`arXiv:2110.10264v2`, Section 3): A proper hyperideal `N` is an
 $r$-hyperideal iff `J * K ≤ N` with `J ∩ r(R) ≠ ∅` implies `K ≤ N`. -/
 theorem lemma_2_a {N : Hyperideal R} (hN : N ≠ ⊤) :
     IsRHyperideal N ↔
@@ -563,7 +562,7 @@ theorem lemma_2_a {N : Hyperideal R} (hN : N ≠ ⊤) :
   exact hcond J K ⟨a, Hyperideal.subset_span (Set.mem_singleton a), ha⟩ hJK
     (Hyperideal.subset_span (Set.mem_singleton b))
 
-/-- **Lemma 2(b)** (`arXiv:2110.10264v1`, Section 3): If `N ⊆ zd(R)` is not an
+/-- **Lemma 2(b)** (`arXiv:2110.10264v2`, Section 3): If `N ⊆ zd(R)` is not an
 $r$-hyperideal, then there exist hyperideals `J` and `K` strictly containing `N` such that
 `J ∩ r(R) ≠ ∅` and `J * K ≤ N`. -/
 theorem lemma_2_b {N : Hyperideal R} (hzd : (N : Set R) ⊆ zeroDivisorSet R)
@@ -585,7 +584,7 @@ theorem lemma_2_b {N : Hyperideal R} (hzd : (N : Set R) ⊆ zeroDivisorSet R)
   rcases List.mem_map.mp hw with ⟨p, hp, rfl⟩
   rw [mul_comm]; exact (hl p hp).2 p.1 (hl p hp).1
 
-/-- **Proposition 1(a)** (`arXiv:2110.10264v1`, Section 3): Cancellation law for $r$-hyperideals
+/-- **Proposition 1(a)** (`arXiv:2110.10264v2`, Section 3): Cancellation law for $r$-hyperideals
 under multiplication or intersection with a hyperideal meeting `r(R)`. -/
 theorem proposition_1_a {N J K : Hyperideal R}
     (hN : ((N : Set R) ∩ regularSet R).Nonempty)
@@ -599,7 +598,7 @@ theorem proposition_1_a {N J K : Hyperideal R}
       ((lemma_2_a hK.ne_top).mp hK N J hN (Hyperideal.mul_le_inf.trans (hinf ▸ inf_le_right)))
       ((lemma_2_a hJ.ne_top).mp hJ N K hN (Hyperideal.mul_le_inf.trans (hinf.symm ▸ inf_le_right)))
 
-/-- **Proposition 1(b)** (`arXiv:2110.10264v1`, Section 3): If `M` meets `r(R)` and `N * M`
+/-- **Proposition 1(b)** (`arXiv:2110.10264v2`, Section 3): If `M` meets `r(R)` and `N * M`
 is an $r$-hyperideal, then `N = N * M` and `N` is an $r$-hyperideal. -/
 theorem proposition_1_b {N M : Hyperideal R}
     (hM : ((M : Set R) ∩ regularSet R).Nonempty)
@@ -608,7 +607,7 @@ theorem proposition_1_b {N M : Hyperideal R}
     ((lemma_2_a hNM.ne_top).mp hNM M N hM (by rw [hyperideal_mul_comm])) Hyperideal.mul_le_left
   exact ⟨heq, heq ▸ hNM⟩
 
-/-- **Theorem 2** (`arXiv:2110.10264v1`, Section 3): If a finite intersection of mutually
+/-- **Theorem 2** (`arXiv:2110.10264v2`, Section 3): If a finite intersection of mutually
 incomparable prime hyperideals `I i` is an $r$-hyperideal, then each `I i` is an
 $r$-hyperideal. -/
 theorem theorem_2 {ι : Type*} [Finite ι] (I : ι → Hyperideal R)
@@ -662,7 +661,7 @@ end Remark1AndIdealOps
 section HomAndDomain
 variable {R S : Type*} [CommKrasnerHyperring R] [CommKrasnerHyperring S]
 
-/-- **Theorem 3** (`arXiv:2110.10264v1`, Section 3, repaired with regularity reflection):
+/-- **Theorem 3** (`arXiv:2110.10264v2`, Section 3, repaired with regularity reflection):
 Under a surjective Krasner homomorphism `φ : R → S` reflecting regular elements (`ann(φ(a)) = ⊥`
 implies `ann(a) = ⊥`) with `ker(φ) ≤ N`, the image `φ(N)` of an $r$-hyperideal `N` is an
 $r$-hyperideal. -/
@@ -772,7 +771,7 @@ theorem theorem_3_counterexample :
   change x.fst ∈ Ideal.span ({(2 : ℤ)} : Set ℤ) at hxN
   rw [hxfst, Ideal.mem_span_singleton] at hxN; omega
 
-/-- **Theorem 4** (`arXiv:2110.10264v1`, Section 3, repaired with regularity preservation):
+/-- **Theorem 4** (`arXiv:2110.10264v2`, Section 3, repaired with regularity preservation):
 Under a unital Krasner homomorphism `φ : R → S` preserving regular elements (`ann(r) = ⊥`
 implies `ann(φ(r)) = ⊥`), the contraction `φ⁻¹(M)` of an $r$-hyperideal `M` is an
 $r$-hyperideal. -/
@@ -807,7 +806,7 @@ theorem theorem_4_counterexample :
     refine ⟨fun htop ↦ ?_, fun ⟨⟨u, v⟩⟩ ⟨⟨x, y⟩⟩ huv hu ↦ ?_⟩
     · have h1 : (1 : DiscreteHyper (ℤ × ZMod 2)) ∈ M := htop ▸ trivial
       exact absurd (DiscreteHyper.mk.inj h1) (by decide)
-    · have hv1 : v = 1 := by
+    · have hv2 : v = 1 := by
         fin_cases v
         · exfalso
           have h01 : (⟨(0, 1)⟩ : DiscreteHyper (ℤ × ZMod 2)) * ⟨(u, 0)⟩ = 0 := by
@@ -816,7 +815,7 @@ theorem theorem_4_counterexample :
           exact absurd (congrArg (fun z : DiscreteHyper (ℤ × ZMod 2) ↦ z.val.2) heq) (by decide)
         · rfl
       have hvy : v * y = 0 := DiscreteHyper.mk.inj huv
-      rw [hv1, one_mul] at hvy; exact DiscreteHyper.ext hvy
+      rw [hv2, one_mul] at hvy; exact DiscreteHyper.ext hvy
   refine ⟨diagHom.toUnitalKrasnerHom, M, hinj, hM, fun hcomap ↦ ?_⟩
   have h2mem : (⟨2⟩ : DiscreteHyper ℤ) * ⟨1⟩ ∈
       Hyperideal.comap diagHom.toUnitalKrasnerHom.toKrasnerHom M := by
@@ -825,7 +824,7 @@ theorem theorem_4_counterexample :
     (discrete_ann_eq_bot_iff (2 : ℤ)).mpr fun r hr ↦ by omega
   exact absurd (DiscreteHyper.mk.inj (hcomap.mem_of_mul_mem h2mem hann2)) (by decide)
 
-/-- **Theorem 5** (`arXiv:2110.10264v1`, Section 3): For a nontrivial commutative Krasner
+/-- **Theorem 5** (`arXiv:2110.10264v2`, Section 3): For a nontrivial commutative Krasner
 hyperring `R`, equivalence of: (a) `R` is a Krasner domain, (b) `⊥` is the unique
 $r$-hyperideal of `R`, and (c) `ann(x * y) = ann(x) ∪ ann(y)` for all `x, y : R`. -/
 theorem theorem_5 [Nontrivial R] :
@@ -926,7 +925,7 @@ private lemma mem_iSup_span_of_mul_mem_haddList {ι : Sort*} {e : ι → R}
           (Hyperideal.mem_span_singleton.mpr ⟨x, rfl⟩)
       exact N.hadd_subset hxtN hxeN hxte
 
-/-- **Proposition 2** (`arXiv:2110.10264v1`, Section 3): Any proper sum of principal
+/-- **Proposition 2** (`arXiv:2110.10264v2`, Section 3): Any proper sum of principal
 hyperideals generated by idempotents is an $r$-hyperideal. -/
 theorem proposition_2 {ι : Sort*} (e : ι → R) (he : ∀ i, e i * e i = e i)
     (hN : (⨆ i, Hyperideal.span ({e i} : Set R)) ≠ ⊤) :
@@ -935,7 +934,7 @@ theorem proposition_2 {ι : Sort*} (e : ι → R) (he : ∀ i, e i * e i = e i)
   rcases Hyperideal.mem_iSup_iff.mp hrx with ⟨l, hl, hrl⟩
   exact mem_iSup_span_of_mul_mem_haddList he hr l hl hrl
 
-/-- **Proposition 3(a)** (`arXiv:2110.10264v1`, Section 3): If `1 ∈ x + y` and
+/-- **Proposition 3(a)** (`arXiv:2110.10264v2`, Section 3): If `1 ∈ x + y` and
 `ann(x) ⊔ ann(y) ≠ ⊤`, then `ann(x) ⊔ ann(y)` is an $r$-hyperideal. -/
 theorem proposition_3_a {x y : R} (h1 : (1 : R) ∈ HyperAdd.hadd x y)
     (hN : ann x ⊔ ann y ≠ ⊤) : IsRHyperideal (ann x ⊔ ann y) := by
@@ -977,7 +976,7 @@ private lemma exists_not_mem_ann_of_mem_minPrime_reduced (hred : IsReducedHyperr
   obtain ⟨Q, hQprime, _, hQI, haQ⟩ := exists_prime_le_disjoint hI.1.1 hreg
   exact haQ ((hI.2 hQprime bot_le hQI) ha)
 
-/-- **Proposition 3(b)** (`arXiv:2110.10264v1`, Section 3): If `R` is reduced, `I ∈ Min(R)`,
+/-- **Proposition 3(b)** (`arXiv:2110.10264v2`, Section 3): If `R` is reduced, `I ∈ Min(R)`,
 and `e` is idempotent with `I ⊔ ann(e) ≠ ⊤`, then `I ⊔ ann(e)` is an $r$-hyperideal. -/
 theorem proposition_3_b (hred : IsReducedHyperring R)
     {I : Hyperideal R} (hI : I ∈ MinPrimeOver (⊥ : Hyperideal R))
@@ -1010,7 +1009,7 @@ theorem proposition_3_b (hred : IsReducedHyperring R)
     ((le_sup_left : ann e ≤ ann e ⊔ I) hxt_ann)
     ((le_sup_right : I ≤ ann e ⊔ I) hexI) hxte
 
-/-- **Corollary 2(a)** (`arXiv:2110.10264v1`, Section 3): If `ann(N) ⊔ ann(M) = ann(K)` for
+/-- **Corollary 2(a)** (`arXiv:2110.10264v2`, Section 3): If `ann(N) ⊔ ann(M) = ann(K)` for
 some nonzero hyperideal `K`, then `ann(N) ⊔ ann(M)` is an $r$-hyperideal. -/
 theorem corollary_2_a {N M : Hyperideal R}
     (hex : ∃ K : Hyperideal R,
@@ -1021,7 +1020,7 @@ theorem corollary_2_a {N M : Hyperideal R}
   refine corollary_1_f_ann_set fun hsub ↦ hKbot (le_antisymm (fun z hz ↦ ?_) bot_le)
   exact Hyperideal.mem_bot.mpr (Set.mem_singleton_iff.mp (hsub hz))
 
-/-- **Corollary 2(b), counterexample** (`arXiv:2110.10264v1`, Section 3): In
+/-- **Corollary 2(b), counterexample** (`arXiv:2110.10264v2`, Section 3): In
 `DiscreteHyper (ZMod 6)`, the principal hyperideals `(2)` and `(3)` are $r$-hyperideals with
 `M ⊓ K = ⊥`, yet `M ⊔ K = ⊤` is not an $r$-hyperideal. -/
 theorem corollary_2_b_counterexample :
@@ -1042,7 +1041,7 @@ theorem corollary_2_b_counterexample :
   exact ⟨M, K, discrete_zmod6_span2_isRHyperideal, discrete_zmod6_span3_isRHyperideal,
     hinf, discrete_zmod6_span2_sup_span3_not_isRHyperideal⟩
 
-/-- **Corollary 2(b), direct summands** (`arXiv:2110.10264v1`, Section 3): If `M ⊓ K = ⊥` and
+/-- **Corollary 2(b), direct summands** (`arXiv:2110.10264v2`, Section 3): If `M ⊓ K = ⊥` and
 `M ⊔ K` is an $r$-hyperideal, then both `M` and `K` are $r$-hyperideals. -/
 theorem corollary_2_b_summands {M K : Hyperideal R} (hinf : M ⊓ K = ⊥)
     (hsup : IsRHyperideal (M ⊔ K)) : IsRHyperideal M ∧ IsRHyperideal K := by
@@ -1062,7 +1061,7 @@ theorem corollary_2_b_summands {M K : Hyperideal R} (hinf : M ⊓ K = ⊥)
   exact ⟨hone M K hinf hsup,
     hone K M (by rw [inf_comm]; exact hinf) (by rw [sup_comm]; exact hsup)⟩
 
-/-- **Corollary 2(c)** (`arXiv:2110.10264v1`, Section 3): For a reduced commutative
+/-- **Corollary 2(c)** (`arXiv:2110.10264v2`, Section 3): For a reduced commutative
 Krasner hyperring `R` with `soc(R) ≠ ⊤`, `soc(R)` is an $r$-hyperideal and equals the
 contraction of some hyperideal of `Q(R)`. -/
 theorem corollary_2_c (hred : IsReducedHyperring R) (hsoc : socle R ≠ ⊤) :
@@ -1092,7 +1091,7 @@ end IdempotentsAndSocle
 section PRHyperideals
 variable {R : Type*} [CommKrasnerHyperring R]
 
-/-- **Proposition 4** (`arXiv:2110.10264v1`, Section 3): A hyperideal `N` is a
+/-- **Proposition 4** (`arXiv:2110.10264v2`, Section 3): A hyperideal `N` is a
 $pr$-hyperideal if and only if its radical `√N` is an $r$-hyperideal. -/
 theorem proposition_4 {N : Hyperideal R} : IsPRHyperideal N ↔ IsRHyperideal N.radical := by
   refine ⟨fun hN ↦ ⟨fun htop ↦ hN.ne_top (Hyperideal.radical_eq_top_iff.mp htop),
@@ -1107,12 +1106,12 @@ theorem proposition_4 {N : Hyperideal R} : IsPRHyperideal N ↔ IsRHyperideal N.
       (hN.mem_radical_of_mul_mem hn (ann_pow_eq_bot hx hn0))
     rw [← pow_mul] at hm; exact Hyperideal.mem_radical_iff.mpr ⟨n * m, hm⟩
 
-/-- **Proposition 5** (`arXiv:2110.10264v1`, Section 3): In a nontrivial commutative Krasner
+/-- **Proposition 5** (`arXiv:2110.10264v2`, Section 3): In a nontrivial commutative Krasner
 hyperring `R`, the nilradical `nil(R)` is an $r$-hyperideal. -/
 theorem proposition_5 [Nontrivial R] : IsRHyperideal (Hyperideal.nilradical R) := by
   rw [Hyperideal.nilradical_def]; exact proposition_4.mp (corollary_1_d corollary_1_a)
 
-/-- **Corollary 3(a)–(c)** (`arXiv:2110.10264v1`, Section 3, repaired): For `N ≠ ⊤`,
+/-- **Corollary 3(a)–(c)** (`arXiv:2110.10264v2`, Section 3, repaired): For `N ≠ ⊤`,
 equivalence of (a) `N` is a $pr$-hyperideal, (b) `(r · R) ∩ √N = r · √N` for all
 `r ∈ r(R)`, and (c) `√N = √(N : r)` for all `r ∈ r(R)`. -/
 theorem corollary_3_abc {N : Hyperideal R} (hN : N ≠ ⊤) :
@@ -1154,7 +1153,7 @@ theorem corollary_3_abc {N : Hyperideal R} (hN : N ≠ ⊤) :
       exact @Hyperideal.radical_idem R _ N ▸ Hyperideal.mem_radical_iff.mpr ⟨n, hxn⟩
   tfae_finish
 
-/-- **Corollary 3(d), counterexample 1** (`arXiv:2110.10264v1`, Section 3): In
+/-- **Corollary 3(d), counterexample 1** (`arXiv:2110.10264v2`, Section 3): In
 `DiscreteHyper (ZMod 6)`, `⊥` is a $pr$-hyperideal, yet `⊥` is not the contraction of any
 primary hyperideal of `Q(DiscreteHyper (ZMod 6))`. -/
 theorem corollary_3_d_counterexample_zmod6 :
@@ -1225,7 +1224,7 @@ instance : CommRing DualInt :=
       · change a.re * (b.im + c.im) + a.im * (b.re + c.re) =
           (a.re * b.im + a.im * b.re) + (a.re * c.im + a.im * c.re); ring)
 
-/-- **Corollary 3(d), counterexample 2** (`arXiv:2110.10264v1`, Section 3): Over
+/-- **Corollary 3(d), counterexample 2** (`arXiv:2110.10264v2`, Section 3): Over
 `DiscreteHyper DualInt`, `N = span {⟨0, 2⟩}` is a $pr$-hyperideal (`√N = span {⟨0, 1⟩}` is
 prime and consists of zero divisors), yet `N ≠ comap (quotientHyperringHom _) M` for every
 hyperideal `M` of `Q(DiscreteHyper DualInt)`. -/
@@ -1320,7 +1319,7 @@ end PRHyperideals
 section PrimeMaximalZZero
 variable {R : Type*} [CommKrasnerHyperring R]
 
-/-- **Theorem 6** (`arXiv:2110.10264v1`, Section 3): Every $z^0$-hyperideal is an
+/-- **Theorem 6** (`arXiv:2110.10264v2`, Section 3): Every $z^0$-hyperideal is an
 $r$-hyperideal. -/
 theorem theorem_6 {N : Hyperideal R} (hN : IsZZeroHyperideal N) : IsRHyperideal N := by
   refine ⟨hN.1, fun x y hxy hx ↦ hN.2 (x * y) y hxy ?_⟩
@@ -1328,7 +1327,7 @@ theorem theorem_6 {N : Hyperideal R} (hN : IsZZeroHyperideal N) : IsRHyperideal 
   refine ⟨fun hrxy ↦ (ann_eq_bot_iff.mp hx) (r * y) (by rw [mul_assoc, mul_comm y x, hrxy]),
     fun hry ↦ by rw [← mul_assoc, mul_comm r x, mul_assoc, hry, mul_zero]⟩
 
-/-- **Theorem 7** (`arXiv:2110.10264v1`, Section 3, repaired): Every hyperideal `N`
+/-- **Theorem 7** (`arXiv:2110.10264v2`, Section 3, repaired): Every hyperideal `N`
 consisting entirely of zero divisors (`N ⊆ zd(R)`) is contained in a prime $r$-hyperideal `P`. -/
 theorem theorem_7 {N : Hyperideal R} (hzd : (N : Set R) ⊆ zeroDivisorSet R) :
     ∃ P : Hyperideal R, P.IsPrime ∧ IsRHyperideal P ∧ N ≤ P := by
@@ -1345,7 +1344,7 @@ theorem theorem_7 {N : Hyperideal R} (hzd : (N : Set R) ⊆ zeroDivisorSet R) :
     Set.disjoint_left.mp hPdisj hxP hann, fun x hxN ↦
     hNM (KrasnerLocalization.mk_mem_mapIdeal hxN 1)⟩
 
-/-- **Theorem 7 counterexample** (`arXiv:2110.10264v1`, Section 3): Over `DiscreteHyper ℤ`,
+/-- **Theorem 7 counterexample** (`arXiv:2110.10264v2`, Section 3): Over `DiscreteHyper ℤ`,
 `N = 2ℤ` meets `zd(ℤ)` (at `0`), yet `N` is not contained in any prime $r$-hyperideal
 (every prime $r$-hyperideal of `ℤ` is `⊥`). -/
 theorem theorem_7_counterexample :
@@ -1361,7 +1360,7 @@ theorem theorem_7_counterexample :
     exact Ideal.mem_span_singleton.mpr ⟨1, by ring⟩)
   exact corollary_1_c hPr h2P ((discrete_ann_eq_bot_iff (2 : ℤ)).mpr fun r hr ↦ by omega)
 
-/-- **Theorem 8** (`arXiv:2110.10264v1`, Section 3, repaired): If `N` is an $r$-hyperideal
+/-- **Theorem 8** (`arXiv:2110.10264v2`, Section 3, repaired): If `N` is an $r$-hyperideal
 and `I ∈ Min(N)`, then `I` is an $r$-hyperideal. -/
 theorem theorem_8 {N I : Hyperideal R} (hN : IsRHyperideal N) (hI : I ∈ MinPrimeOver N) :
     IsRHyperideal I := by
@@ -1389,7 +1388,7 @@ theorem theorem_8 {N I : Hyperideal R} (hN : IsRHyperideal N) (hI : I ∈ MinPri
       · rw [pow_succ] at hynI
         exact ((Hyperideal.isPrime_iff_mem_mul.mp hI.1.1).2 (y ^ k) y hynI).elim (ih hk0) id
 
-/-- **Erratum 5** (`arXiv:2110.10264v1`, Theorem 8): Over `DiscreteHyper ℤ`, `N = 2ℤ` is
+/-- **Erratum 5** (`arXiv:2110.10264v2`, Theorem 8): Over `DiscreteHyper ℤ`, `N = 2ℤ` is
 prime so `N ∈ Min(N)`, yet `N` is not an $r$-hyperideal. -/
 theorem theorem_8_counterexample :
     let N : Hyperideal (DiscreteHyper ℤ) :=
@@ -1407,7 +1406,7 @@ theorem theorem_8_counterexample :
   exact ⟨mem_minPrimeOver_iff.mpr ⟨⟨hNprime, le_rfl⟩, fun _ _ hNP _ ↦ hNP⟩,
     discrete_int_span2_not_isRHyperideal⟩
 
-/-- **Proposition 6** (`arXiv:2110.10264v1`, Section 3): If `N` is an $r$-hyperideal of `R`,
+/-- **Proposition 6** (`arXiv:2110.10264v2`, Section 3): If `N` is an $r$-hyperideal of `R`,
 `N ≤ M`, and `M / N` is an $r$-hyperideal of `R ⧸ N`, then `M` is an $r$-hyperideal of `R`. -/
 theorem proposition_6 {N M : Hyperideal R} (hN : IsRHyperideal N) (hNM : N ≤ M)
     (hMN : IsRHyperideal (Hyperideal.map (Hyperideal.mkQ N) M)) : IsRHyperideal M := by
@@ -1428,7 +1427,7 @@ theorem proposition_6 {N M : Hyperideal R} (hN : IsRHyperideal N) (hNM : N ≤ M
     rw [Hyperideal.mkQ_eq_zero_iff]; exact hN.mem_of_mul_mem hy ha
   have hqb := hMN.mem_of_mul_mem hq_ab hann_qa; rwa [← hcomap]
 
-/-- **Proposition 7** (`arXiv:2110.10264v1`, Section 3): Every maximal $r$-hyperideal of `R`
+/-- **Proposition 7** (`arXiv:2110.10264v2`, Section 3): Every maximal $r$-hyperideal of `R`
 is a prime hyperideal. -/
 theorem proposition_7 {M : Hyperideal R} (hM : Maximal IsRHyperideal M) : M.IsPrime := by
   refine Hyperideal.isPrime_iff_mem_mul.mpr ⟨hM.1.ne_top, fun a b hab ↦ ?_⟩
@@ -1438,13 +1437,13 @@ theorem proposition_7 {M : Hyperideal R} (hM : Maximal IsRHyperideal M) : M.IsPr
     exact corollary_1_f hM.1 fun hsub ↦ hnot.1 (hsub (Set.mem_singleton a))
   exact hnot.2 ((hM.2 hcol_r (le_colonElem M a)) (by rw [mem_colonElem, mul_comm]; exact hab))
 
-/-- **Proposition 8** (`arXiv:2110.10264v1`, Section 3): If every prime hyperideal of `R` is
+/-- **Proposition 8** (`arXiv:2110.10264v2`, Section 3): If every prime hyperideal of `R` is
 an $r$-hyperideal, then every maximal hyperideal of `R` is an $r$-hyperideal. -/
 theorem proposition_8 (hprime : ∀ P : Hyperideal R, P.IsPrime → IsRHyperideal P)
     (M : Hyperideal R) (hM : M.IsMaximal) : IsRHyperideal M :=
   hprime M hM.isPrime
 
-/-- **Proposition 9** (`arXiv:2110.10264v1`, Section 3, generalized without reducedness): If `R`
+/-- **Proposition 9** (`arXiv:2110.10264v2`, Section 3, generalized without reducedness): If `R`
 is a commutative Krasner hyperring satisfying Property A, then every maximal $r$-hyperideal of
 `R` is a $z^0$-hyperideal. -/
 theorem proposition_9 (hA : SatisfiesPropertyA R)

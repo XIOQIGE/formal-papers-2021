@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2108.04407"
+  description: "Lean 4 formalization of \"Reynolds $n$-Lie algebras and NS-$n$-Lie algebras\" (arXiv:2108.04407)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Reynolds $n$-Lie algebras and NS-$n$-Lie algebras"
+    authors:
+      - "Shuai Hou"
+      - "Yunhe Sheng"
+    id: "https://arxiv.org/abs/2108.04407"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2108.04407"
+    source_category: "arxiv"
+    arxiv: "2108.04407"
+    arxiv_version: "v1"
+    submitted_date: "2021-08-09"
+    updated_date: "2021-09-13"
+    doi: "10.1080/00927872.2022.2113403"
+    venue: "Comm Algebra 51 (2) (2023), 779-798"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "math.MP"
+    - "math.RA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -95,6 +95,17 @@ theorem unsquared_diagRowOperator_counterexample
   simp at him
 ```
 
+### Proposition 2.1: Codomain of $R$
+
+- **Location**: Section 2.2, Proposition 2.1 (`main.tex`, lines 249–257).
+- **Note**: Proposition 2.1 introduces three Hilbert spaces $\mathcal{H}_1, \mathcal{H}_2, \mathcal{H}_3$
+  and writes $R \in B(\mathcal{H}_2)$, $S \in S_p(\mathcal{H}_1, \mathcal{H}_2)$, $T \in
+  B(\mathcal{H}_1)$, leaving $\mathcal{H}_3$ unused if $R$'s codomain is literally $\mathcal{H}_2$.
+- **Resolution**: `schatten_norm_comp_comp_le` (`Papers/arxiv_2108_13946/UltrafilterFunctionals.lean`)
+  formalizes the intended general statement with $R \in B(\mathcal{H}_2, \mathcal{H}_3)$, proving
+  both $R S T \in S_p(\mathcal{H}_1, \mathcal{H}_3)$ (`gauge ... ≠ ∞`) and
+  $\|R S T\|_p \le \|R\|\|S\|_p\|T\|$ (which specializes to $\mathcal{H}_3 = \mathcal{H}_2$).
+
 ## Source & Attribution
 
 - **Title**: *On strong Arens irregularity of projective tensor product of Hilbert-Schmidt space*
@@ -130,8 +141,8 @@ axioms:
     (Remark 3.10).
 - **Schatten & Ultrafilter Functionals (`Papers/arxiv_2108_13946/UltrafilterFunctionals.lean`)**:
   - `schatten_norm_comp_comp_le`, `schatten_gauge_eq_tsum_singularValue`: two-sided Schatten ideal
-    bound $\|R S T\|_p \le \|R\| \|S\|_p \|T\|$ (Proposition 2.1) and singular-value norm formula
-    (Remark 2.2).
+    membership ($R S T \in S_p(H_1, H_3)$) and bound $\|R S T\|_p \le \|R\| \|S\|_p \|T\|$
+    (Proposition 2.1) and singular-value norm formula (Remark 2.2).
   - `nonprincipal_ultrafilter_le_cofinite`, `ultrafilter_tendsto_unique`,
     `ultrafilter_exists_unique_tendsto_of_compact`: filter and compact Hausdorff ultrafilter limit
     lemmas (Lemma 2.3).
@@ -167,6 +178,16 @@ axioms:
   - `ZeroRightDirectSum`, `ZeroRightDirectSum.not_isArensRegular_of_not_isArensRegular_left`,
     `ZeroRightDirectSum.not_isStronglyArensIrregular_of_not_reflexive_right` (Remark 3.11(2)):
     $\ell^1$-direct sum $E_1 \oplus_1 E_2$ with multiplication $(a, y) \cdot (b, z) = (a \cdot b, 0)$.
+- **Concrete Tensor-Diagonal Instantiation (`Papers/arxiv_2108_13946/TensorDiagonalRemark.lean`)**:
+  - `tensorDiagonalProj`, `tensorDiagonalIncl`, `TensorDiagonalComplement`,
+    `TensorDiagonalMulAlgebra`, `tensorDiagonalEquiv`,
+    `not_isArensRegular_and_not_isStronglyArensIrregular_tensorDiagonalMulAlgebra`,
+    `not_isArensRegular_and_not_isStronglyArensIrregular_l2TensorDiagonal`,
+    `tensorDiagonalMulAlgebraEquivTraceClass` (Remark 3.11(2)):
+    concrete decomposition $\mathcal{H} \otimes^\gamma \mathcal{H} = \ell^1(\mathbb{N}) \oplus Y$
+    (including $\ell^2(\mathbb{N}) \otimes^\gamma \ell^2(\mathbb{N}) \cong S_1(\ell^2)$) with
+    commutative product $(a + y) \bullet (b + z) = a \star b$, proving it is neither Arens
+    regular nor strongly Arens irregular.
 
 ## Reusable Library Extensions
 

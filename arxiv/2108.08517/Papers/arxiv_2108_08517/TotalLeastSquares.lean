@@ -16,7 +16,7 @@ public import Papers.arxiv_2108_08517.TrustRegionBounds
 /-!
 # Two-Sided Regularized Total Least Squares `(TRTLS)` and Charnes--Cooper Duality
 
-Formalizes Example 4.2 (`\label{eq:TRTLS}`, lines 873–915) of Mengmeng Song and Yong Xia,
+Formalizes Example 2 (`SOC3.tex`, lines 873–915) of Mengmeng Song and Yong Xia,
 *"Polyak's convexity theorem, Yuan's lemma and S-lemma: extensions and applications"*
 (`arXiv:2108.08517v1`):
 
@@ -45,8 +45,9 @@ Formalizes Example 4.2 (`\label{eq:TRTLS}`, lines 873–915) of Mengmeng Song an
   `trtlsHomogObj_eq_expanded`, `IsTrtlsHomogGlobalMin`, `isTrtlsHomogGlobalMin_def`,
   `isTrtlsHomogGlobalMin_iff`, `trtlsMat₀`, `trtlsMat₀_def`, `trtlsSphereMat`,
   `trtlsSphereMat_def`: `(TRTLS)` and Charnes--Cooper homogenized definitions.
-- `trtls_cone_bounds_iff_z_sq_bounds`, `trtls_satisfies_hqpb_assumptions_and_bddBelow`:
-  Charnes--Cooper bound equivalence and unconditional `(HQPB)` regularity verification.
+- `trtls_cone_bounds_iff_z_sq_bounds`, `exists_trtls_cone_bounds_ne_z_sq_bounds_of_lt_neg_one`,
+  `trtls_satisfies_hqpb_assumptions_and_bddBelow`: Charnes--Cooper bound equivalence, necessity of
+  excluding `m ≤ -1`, and unconditional `(HQPB)` regularity verification.
 - `image_trtlsHomogObj_eq_image_trtlsObj`, `sInf_trtlsHomog_eq_sInf_trtls`,
   `isTrtlsHomogGlobalMin_iff_charnesCooper`, `isTrtlsGlobalMin_iff_charnesCooper`,
   `trtls_strong_duality_real`: global minimizer correspondence and finite `ℝ`-valued strong
@@ -55,18 +56,26 @@ Formalizes Example 4.2 (`\label{eq:TRTLS}`, lines 873–915) of Mengmeng Song an
 ## Source correspondence
 
 Section 4 of `SOC3.tex` (lines 873–915):
-- Example 4.2: `trtlsFeasibleSet`, `trtlsObj`, `IsTrtlsGlobalMin`,
+- Example 2 (`(TRTLS)`): `trtlsFeasibleSet`, `trtlsObj`, `IsTrtlsGlobalMin`,
   `trtlsHomogFeasibleSet`, `trtlsHomogObj`, `IsTrtlsHomogGlobalMin`,
-  `trtls_cone_bounds_iff_z_sq_bounds`, `trtls_satisfies_hqpb_assumptions_and_bddBelow`,
-  `sInf_trtlsHomog_eq_sInf_trtls`, `isTrtlsHomogGlobalMin_iff_charnesCooper`,
-  `isTrtlsGlobalMin_iff_charnesCooper`, `trtls_strong_duality_real`.
+  `trtls_cone_bounds_iff_z_sq_bounds`, `exists_trtls_cone_bounds_ne_z_sq_bounds_of_lt_neg_one`,
+  `trtls_satisfies_hqpb_assumptions_and_bddBelow`, `sInf_trtlsHomog_eq_sInf_trtls`,
+  `isTrtlsHomogGlobalMin_iff_charnesCooper`, `isTrtlsGlobalMin_iff_charnesCooper`,
+  `trtls_strong_duality_real`.
 
 ## Formalization Notes
 
-None.
+- `SOC3.tex` Example 2 writes `m < M` for the constraint `m ≤ ‖x‖^2 ≤ M` while using the
+  Charnes--Cooper reformulation `m z^2 ≤ y^T y ≤ M z^2 ↔ 1/(M+1) ≤ z^2 ≤ 1/(m+1)` (lines
+  901–902) and `(HQPB)` Slater regularity. If `m ≤ -1` then `1/(m+1)` is undefined or negative
+  (witnessed by `exists_trtls_cone_bounds_ne_z_sq_bounds_of_lt_neg_one`), and if `M ≤ 0` then
+  `1/(M+1) ≥ 1` violates Slater feasibility on `y^T y + z^2 < 1`. Following the standard `(TRTLS)`
+  formulation, we make the implicit nonnegativity bound `0 ≤ m` explicit.
+- The matrix `A` is generalized from symmetric `S^n` in `SOC3.tex` line 879 to an arbitrary
+  `A : Matrix n n ℝ`, since `Aᵀ * A` is symmetric for any real square matrix `A`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2108_08517
 
@@ -78,30 +87,33 @@ open scoped Matrix Pointwise
 section TRTLS
 
 /-- Feasible annulus `{x : n → ℝ | m ≤ x ⬝ᵥ x ∧ x ⬝ᵥ x ≤ M}` of `(TRTLS)`. -/
+@[nolint defsWithUnderscore]
 def trtlsFeasibleSet (n : Type*) [Fintype n] (m M : ℝ) : Set (n → ℝ) :=
   {x : n → ℝ | m ≤ x ⬝ᵥ x ∧ x ⬝ᵥ x ≤ M}
 
 lemma trtlsFeasibleSet_def (n : Type*) [Fintype n] (m M : ℝ) :
-    trtlsFeasibleSet n m M = {x : n → ℝ | m ≤ x ⬝ᵥ x ∧ x ⬝ᵥ x ≤ M} := rfl
+    trtlsFeasibleSet n m M = {x : n → ℝ | m ≤ x ⬝ᵥ x ∧ x ⬝ᵥ x ≤ M} := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_trtlsFeasibleSet_iff {n : Type*} [Fintype n] {m M : ℝ} {x : n → ℝ} :
     x ∈ trtlsFeasibleSet n m M ↔ m ≤ x ⬝ᵥ x ∧ x ⬝ᵥ x ≤ M := Iff.rfl
 
 /-- Objective `((A *ᵥ x - b) ⬝ᵥ (A *ᵥ x - b)) / (x ⬝ᵥ x + 1)` of `(TRTLS)`. Note that
 `0 < x ⬝ᵥ x + 1` holds unconditionally for all `x : n → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def trtlsObj {n : Type*} [Fintype n] (A : Matrix n n ℝ) (b : n → ℝ)
     (x : n → ℝ) : ℝ :=
   ((A *ᵥ x - b) ⬝ᵥ (A *ᵥ x - b)) / (x ⬝ᵥ x + 1)
 
 lemma trtlsObj_def {n : Type*} [Fintype n] (A : Matrix n n ℝ) (b : n → ℝ) :
-    trtlsObj A b = fun x ↦ ((A *ᵥ x - b) ⬝ᵥ (A *ᵥ x - b)) / (x ⬝ᵥ x + 1) := rfl
+    trtlsObj A b = fun x ↦ ((A *ᵥ x - b) ⬝ᵥ (A *ᵥ x - b)) / (x ⬝ᵥ x + 1) := by rfl
 
 @[simp, grind =]
 lemma trtlsObj_apply {n : Type*} [Fintype n] (A : Matrix n n ℝ) (b : n → ℝ) (x : n → ℝ) :
-    trtlsObj A b x = ((A *ᵥ x - b) ⬝ᵥ (A *ᵥ x - b)) / (x ⬝ᵥ x + 1) := rfl
+    trtlsObj A b x = ((A *ᵥ x - b) ⬝ᵥ (A *ᵥ x - b)) / (x ⬝ᵥ x + 1) := by rfl
 
 /-- Global minimizer predicate for `(TRTLS)`. -/
+@[nolint defsWithUnderscore]
 def IsTrtlsGlobalMin {n : Type*} [Fintype n] (A : Matrix n n ℝ) (b : n → ℝ) (m M : ℝ)
     (xStar : n → ℝ) : Prop :=
   xStar ∈ trtlsFeasibleSet n m M ∧
@@ -111,9 +123,9 @@ lemma isTrtlsGlobalMin_def {n : Type*} [Fintype n] (A : Matrix n n ℝ) (b : n �
     (xStar : n → ℝ) :
     IsTrtlsGlobalMin A b m M xStar =
       (xStar ∈ trtlsFeasibleSet n m M ∧
-        ∀ x ∈ trtlsFeasibleSet n m M, trtlsObj A b xStar ≤ trtlsObj A b x) := rfl
+        ∀ x ∈ trtlsFeasibleSet n m M, trtlsObj A b xStar ≤ trtlsObj A b x) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isTrtlsGlobalMin_iff {n : Type*} [Fintype n] {A : Matrix n n ℝ} {b : n → ℝ} {m M : ℝ}
     {xStar : n → ℝ} :
     IsTrtlsGlobalMin A b m M xStar ↔
@@ -122,6 +134,7 @@ lemma isTrtlsGlobalMin_iff {n : Type*} [Fintype n] {A : Matrix n n ℝ} {b : n �
 
 /-- Charnes--Cooper homogenized feasible set
 `{(y, z) | m * z ^ 2 ≤ y ⬝ᵥ y ∧ y ⬝ᵥ y ≤ M * z ^ 2 ∧ y ⬝ᵥ y + z ^ 2 = 1}` of `(TRTLS)`. -/
+@[nolint defsWithUnderscore]
 def trtlsHomogFeasibleSet (n : Type*) [Fintype n] (m M : ℝ) : Set ((n → ℝ) × ℝ) :=
   {p : (n → ℝ) × ℝ |
     m * p.2 ^ 2 ≤ p.1 ⬝ᵥ p.1 ∧ p.1 ⬝ᵥ p.1 ≤ M * p.2 ^ 2 ∧ p.1 ⬝ᵥ p.1 + p.2 ^ 2 = 1}
@@ -129,26 +142,27 @@ def trtlsHomogFeasibleSet (n : Type*) [Fintype n] (m M : ℝ) : Set ((n → ℝ)
 lemma trtlsHomogFeasibleSet_def (n : Type*) [Fintype n] (m M : ℝ) :
     trtlsHomogFeasibleSet n m M =
       {p : (n → ℝ) × ℝ |
-        m * p.2 ^ 2 ≤ p.1 ⬝ᵥ p.1 ∧ p.1 ⬝ᵥ p.1 ≤ M * p.2 ^ 2 ∧ p.1 ⬝ᵥ p.1 + p.2 ^ 2 = 1} := rfl
+        m * p.2 ^ 2 ≤ p.1 ⬝ᵥ p.1 ∧ p.1 ⬝ᵥ p.1 ≤ M * p.2 ^ 2 ∧ p.1 ⬝ᵥ p.1 + p.2 ^ 2 = 1} := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_trtlsHomogFeasibleSet_iff {n : Type*} [Fintype n] {m M : ℝ} {p : (n → ℝ) × ℝ} :
     p ∈ trtlsHomogFeasibleSet n m M ↔
       m * p.2 ^ 2 ≤ p.1 ⬝ᵥ p.1 ∧ p.1 ⬝ᵥ p.1 ≤ M * p.2 ^ 2 ∧ p.1 ⬝ᵥ p.1 + p.2 ^ 2 = 1 := Iff.rfl
 
 /-- Charnes--Cooper homogenized objective `(A *ᵥ y - z • b) ⬝ᵥ (A *ᵥ y - z • b)` of `(TRTLS)`. -/
+@[nolint defsWithUnderscore]
 def trtlsHomogObj {n : Type*} [Fintype n] (A : Matrix n n ℝ) (b : n → ℝ)
     (p : (n → ℝ) × ℝ) : ℝ :=
   (A *ᵥ p.1 - p.2 • b) ⬝ᵥ (A *ᵥ p.1 - p.2 • b)
 
 lemma trtlsHomogObj_def {n : Type*} [Fintype n] (A : Matrix n n ℝ) (b : n → ℝ) :
     trtlsHomogObj A b =
-      fun p : (n → ℝ) × ℝ ↦ (A *ᵥ p.1 - p.2 • b) ⬝ᵥ (A *ᵥ p.1 - p.2 • b) := rfl
+      fun p : (n → ℝ) × ℝ ↦ (A *ᵥ p.1 - p.2 • b) ⬝ᵥ (A *ᵥ p.1 - p.2 • b) := by rfl
 
 @[simp, grind =]
 lemma trtlsHomogObj_apply {n : Type*} [Fintype n] (A : Matrix n n ℝ) (b : n → ℝ)
     (p : (n → ℝ) × ℝ) :
-    trtlsHomogObj A b p = (A *ᵥ p.1 - p.2 • b) ⬝ᵥ (A *ᵥ p.1 - p.2 • b) := rfl
+    trtlsHomogObj A b p = (A *ᵥ p.1 - p.2 • b) ⬝ᵥ (A *ᵥ p.1 - p.2 • b) := by rfl
 
 /-- Expanded quadratic form identity `y ⬝ᵥ (Aᵀ * A) *ᵥ y - 2 * ((Aᵀ *ᵥ b) ⬝ᵥ y) * z + (b ⬝ᵥ b) * z²`
 for `trtlsHomogObj`. -/
@@ -168,6 +182,7 @@ theorem trtlsHomogObj_eq_expanded {n : Type*} [Fintype n] (A : Matrix n n ℝ) (
   ring
 
 /-- Global minimizer predicate for Charnes--Cooper homogenized `(TRTLS)`. -/
+@[nolint defsWithUnderscore]
 def IsTrtlsHomogGlobalMin {n : Type*} [Fintype n] (A : Matrix n n ℝ) (b : n → ℝ) (m M : ℝ)
     (yStar : n → ℝ) (zStar : ℝ) : Prop :=
   (yStar, zStar) ∈ trtlsHomogFeasibleSet n m M ∧
@@ -178,9 +193,9 @@ lemma isTrtlsHomogGlobalMin_def {n : Type*} [Fintype n] (A : Matrix n n ℝ) (b 
     IsTrtlsHomogGlobalMin A b m M yStar zStar =
       ((yStar, zStar) ∈ trtlsHomogFeasibleSet n m M ∧
         ∀ p ∈ trtlsHomogFeasibleSet n m M,
-          trtlsHomogObj A b (yStar, zStar) ≤ trtlsHomogObj A b p) := rfl
+          trtlsHomogObj A b (yStar, zStar) ≤ trtlsHomogObj A b p) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isTrtlsHomogGlobalMin_iff {n : Type*} [Fintype n] {A : Matrix n n ℝ} {b : n → ℝ}
     {m M : ℝ} {yStar : n → ℝ} {zStar : ℝ} :
     IsTrtlsHomogGlobalMin A b m M yStar zStar ↔
@@ -190,20 +205,22 @@ lemma isTrtlsHomogGlobalMin_iff {n : Type*} [Fintype n] {A : Matrix n n ℝ} {b 
 
 /-- Homogenized `(n ⊕ Unit)` objective matrix
 `Matrix.homogQuadMatrix (Aᵀ * A) (-(Aᵀ *ᵥ b)) (b ⬝ᵥ b)` for `(TRTLS)`. -/
+@[nolint defsWithUnderscore]
 def trtlsMat₀ {n : Type*} [Fintype n] (A : Matrix n n ℝ) (b : n → ℝ) :
     Matrix (n ⊕ Unit) (n ⊕ Unit) ℝ :=
   Matrix.homogQuadMatrix (Aᵀ * A) (-(Aᵀ *ᵥ b)) (b ⬝ᵥ b)
 
 lemma trtlsMat₀_def {n : Type*} [Fintype n] (A : Matrix n n ℝ) (b : n → ℝ) :
-    trtlsMat₀ A b = Matrix.homogQuadMatrix (Aᵀ * A) (-(Aᵀ *ᵥ b)) (b ⬝ᵥ b) := rfl
+    trtlsMat₀ A b = Matrix.homogQuadMatrix (Aᵀ * A) (-(Aᵀ *ᵥ b)) (b ⬝ᵥ b) := by rfl
 
 /-- Unit-sphere `(n ⊕ Unit)` identity matrix representing `y ⬝ᵥ y + z ^ 2` without requiring a
 `[DecidableEq n]` binder. -/
+@[nolint defsWithUnderscore]
 noncomputable def trtlsSphereMat (n : Type*) : Matrix (n ⊕ Unit) (n ⊕ Unit) ℝ :=
   Matrix.of fun p q ↦ by classical exact if p = q then 1 else 0
 
 lemma trtlsSphereMat_def (n : Type*) :
-    trtlsSphereMat n = Matrix.of fun p q ↦ by classical exact if p = q then 1 else 0 := rfl
+    trtlsSphereMat n = Matrix.of fun p q ↦ by classical exact if p = q then 1 else 0 := by rfl
 
 private lemma dotProduct_self_nonneg {n : Type*} [Fintype n] (x : n → ℝ) : 0 ≤ x ⬝ᵥ x :=
   Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _
@@ -252,6 +269,18 @@ theorem trtls_cone_bounds_iff_z_sq_bounds {n : Type*} [Fintype n] {m M : ℝ}
   · rintro ⟨h1, h2⟩; exact ⟨by linarith, by linarith⟩
   · rintro ⟨h1, h2⟩; exact ⟨by linarith, by linarith⟩
 
+/-- **Necessity of excluding `m ≤ -1` in the Charnes--Cooper bound equivalence**: for `m = -2` and
+`M = 1`, the unit-sphere pair `(y, z) = (0, 1)` satisfies `m * z ^ 2 ≤ y ⬝ᵥ y ≤ M * z ^ 2`
+while `z ^ 2 ≤ 1 / (m + 1)` fails (`1 ≤ -1` is false). -/
+theorem exists_trtls_cone_bounds_ne_z_sq_bounds_of_lt_neg_one :
+    ∃ (y : Fin 1 → ℝ) (z m M : ℝ),
+      m < M ∧ y ⬝ᵥ y + z ^ 2 = 1 ∧
+      (m * z ^ 2 ≤ y ⬝ᵥ y ∧ y ⬝ᵥ y ≤ M * z ^ 2) ∧
+      ¬ (1 / (M + 1) ≤ z ^ 2 ∧ z ^ 2 ≤ 1 / (m + 1)) := by
+  refine ⟨0, 1, -2, 1, by norm_num, by simp, ⟨by simp, by simp⟩, ?_⟩
+  rintro ⟨_, hz⟩
+  norm_num at hz
+
 /-- **Unconditional `(HQPB)` regularity and boundedness below for `(TRTLS)`**: for
 `2 ≤ Fintype.card n`, `0 ≤ m`, and `m < M`, the Charnes--Cooper `(HQPB)` reformulation
 `(trtlsMat₀ A b, hbgtrsUnitMat n, trtlsSphereMat n)` with bounds
@@ -297,7 +326,8 @@ theorem trtls_satisfies_hqpb_assumptions_and_bddBelow {n : Type*} [Fintype n]
     simp [y', dotProduct, Pi.single_apply]; norm_num
   let wBar : n ⊕ Unit → ℝ := Sum.elim 0 (fun _ : Unit ↦ z₀)
   let wBar' : n ⊕ Unit → ℝ := Sum.elim y' (fun _ : Unit ↦ z₀)
-  refine ⟨hcard, hAtA_symm.homogQuadMatrix _ _, Matrix.isSymm_zero.homogQuadMatrix 0 1,
+  refine ⟨hcard, hAtA_symm.homogQuadMatrix _ _,
+    by rw [hbgtrsUnitMat_def]; exact Matrix.isSymm_zero.homogQuadMatrix 0 1,
     by rw [hsphere_eq_one]; exact Matrix.isSymm_one,
     ⟨0, 0, 1, by simpa [hsphere_eq_one] using Matrix.PosDef.one⟩,
     hlt_inv, ⟨wBar, wBar', ?_, ?_, ?_, ?_, ?_, ?_⟩, ⟨0, ?_⟩⟩
@@ -371,7 +401,9 @@ theorem image_trtlsHomogObj_eq_image_trtlsObj {n : Type*} [Fintype n]
       · rw [hy_dot]; nlinarith [sq_nonneg z]
       · rw [trtlsHomogObj_eq_trtlsObj_of_sphere A b hz_ne hsph, hz_inv_y]
   · ext v; constructor
-    · rintro ⟨w, ⟨hz1, hz2, hs1, hs2⟩, rfl⟩
+    · rintro ⟨w, hw, rfl⟩
+      rw [mem_hqpbFeasibleSet_iff] at hw
+      rcases hw with ⟨hz1, hz2, hs1, hs2⟩
       rw [dotProduct_hbgtrsUnitMat_mulVec] at hz1 hz2
       rw [dotProduct_trtlsSphereMat_mulVec] at hs1 hs2
       have hsph : (w ∘ Sum.inl) ⬝ᵥ (w ∘ Sum.inl) + (w (Sum.inr ())) ^ 2 = 1 :=
@@ -384,7 +416,7 @@ theorem image_trtlsHomogObj_eq_image_trtlsObj {n : Type*} [Fintype n]
       let w : n ⊕ Unit → ℝ := Sum.elim y (fun _ : Unit ↦ z)
       have hwy : w ∘ Sum.inl = y := rfl
       have hwz : w (Sum.inr ()) = z := rfl
-      refine ⟨w, ⟨?_, ?_, ?_, ?_⟩, ?_⟩
+      refine ⟨w, mem_hqpbFeasibleSet_iff.mpr ⟨?_, ?_, ?_, ?_⟩, ?_⟩
       · rw [dotProduct_hbgtrsUnitMat_mulVec, hwz]; exact hbounds.1
       · rw [dotProduct_hbgtrsUnitMat_mulVec, hwz]; exact hbounds.2
       · rw [dotProduct_trtlsSphereMat_mulVec, hwy, hwz, hsph]

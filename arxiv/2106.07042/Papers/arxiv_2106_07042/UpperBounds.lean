@@ -44,7 +44,7 @@ bounds for the largest adjacency eigenvalue, and the corollary for regular unifo
   `Hypergraph.energy_le_sqrt_order_mul_size_mul_maxRank_sq_sub_mul_maxDegree`,
   `Hypergraph.energy_eq_sqrt_order_mul_maxRank_sub_one_mul_zagrebIndex_iff`,
   `Hypergraph.energy_eq_sqrt_order_mul_size_mul_maxRank_sq_sub_mul_maxDegree_iff`.
-- **Koolen–Moulton upper bound, errata disproof & repaired equality characterization**:
+- **Koolen–Moulton upper bound, disproof & repaired equality characterization**:
   `Hypergraph.maxEigenvalue_sq_le_maxRank_sub_one_mul_zagrebIndex`,
   `Hypergraph.energy_le_maxEigenvalue_add_sqrt`, `Hypergraph.completeUniform_self_maxEigenvalue`,
   `Hypergraph.completeUniform_self_zagrebIndex`, `Hypergraph.energy_eq_maxEigenvalue_add_sqrt_iff`,
@@ -62,21 +62,22 @@ bounds for the largest adjacency eigenvalue, and the corollary for regular unifo
 
 ## Source correspondence
 
-`Energia_hipergrafos.tex`, `\label{bounds}` (lines 718–795):
-- Definition (lines 721–723): `Hypergraph.zagrebIndex` (defined in
+`Energia_hipergrafos.tex`, Section 7 (lines 718–795):
+- Definition 7.1 (lines 721–723): `Hypergraph.zagrebIndex` (defined in
   `Papers.arxiv_2106_07042.Defs`).
-- `\label{cota-sup1}` (lines 727–750): second-moment Zagreb bound, McClelland–Zagreb bounds, and
+- Theorem 21 (lines 727–750): second-moment Zagreb bound, McClelland–Zagreb bounds, and
   sharp equality characterizations (`sum_adjEigenvalues_sq_le_maxRank_sub_one_mul_zagrebIndex`
   through `energy_eq_sqrt_order_mul_size_mul_maxRank_sq_sub_mul_maxDegree_iff`).
-- `\label{cota-sup2}` (lines 753–770): Koolen–Moulton bound, errata disproof, and repaired equality
+- Theorem 22 (lines 753–770): Koolen–Moulton bound, disproof, and repaired equality
   (`maxEigenvalue_sq_le_maxRank_sub_one_mul_zagrebIndex` through
   `not_forall_energy_eq_maxEigenvalue_add_sqrt_iff`).
-- Lemma (lines 774–786) & Corollary (lines 789–792): `coRank_sub_one_mul_minDegree_le_maxEigenvalue`
-  through `IsUniform.energy_le_of_isRegularOfDegree`.
+- Lemma 23 (lines 774–786) & Corollary 24 (lines 789–792):
+  `coRank_sub_one_mul_minDegree_le_maxEigenvalue` through
+  `IsUniform.energy_le_of_isRegularOfDegree`.
 
 ## Formalization Notes
 
-- **`\label{cota-sup2}` equality characterization (lines 756 & 769)**: The paper claims equality in
+- **Theorem 22 equality characterization (lines 756 & 769)**: The paper claims equality in
   `E(H) ≤ λ_1 + √((n - 1)[(r - 1) Z(H) - λ_1^2])` holds if and only if `H` is a `2`-graph with
   isolated edges and no isolated vertices or `H` is edgeless. In line 769, the proof overlooks
   single spanning `r`-edges `E(H) = {V(H)}` (`r ≥ 3`, i.e. `K_r^[r]`), whose adjacency eigenvalues
@@ -87,7 +88,7 @@ bounds for the largest adjacency eigenvalue, and the corollary for regular unifo
   characterization adding `E(H) = {V(H)}` in `Hypergraph.energy_eq_maxEigenvalue_add_sqrt_iff`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_07042
 

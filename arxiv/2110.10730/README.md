@@ -17,8 +17,8 @@ Formalization in Lean 4 (`v4.36.0`, `module` system) under standard Lean axioms 
 
 ### 2. Standard Conventions in Theorem A
 
-- **Compiled location**: `main.tex`, Theorem A, lines 341–346.
-- **Note**: In `HasMatrixCarlesonEmbedII`, the right-hand side is formalized as the weighted norm $A \int \|W(x)^{1/2} f(x)\|^2\,dx = A \|f\|_{L^2(W)}^2$ (clarifying the `main.tex:344` display where `(W)` is omitted on $L^2$). In `HasMatrixCarlesonTesting`, dyadic containment is non-strict ($I \subseteq I_0$, matching the paper's Bellman-function proof), and $W$ is formalized as a locally integrable positive semidefinite matrix-valued density with respect to Lebesgue measure.
+- **Compiled location**: `main.tex`, Theorem A, lines 337–348.
+- **Note**: `main.tex:338` refers to $W$ as a "$d \times d$ matrix--valued measure" while titling Theorem A "for matrix weights" and writing $\langle W^{1/2} f \rangle_I$ with Lebesgue measure $|I|$; matching Culiuc–Treil, $W$ is formalized in `Papers/arxiv_2110_10730/CarlesonEmbedding.lean` (`MeasureTheory.carleson_embedding_matrix_weights`) as a measurable, pointwise positive semidefinite, dyadically locally integrable matrix-valued density $W : \mathbb{R}^\kappa \to M_d(\mathbb{C})$ with respect to Lebesgue measure. In `HasMatrixCarlesonEmbedI`, the extraneous typographical parenthesis in `\langle( W^{1/2} f \rangle_I` (`main.tex:343`) is read as $\langle W^{1/2} g \rangle_I$. In `HasMatrixCarlesonEmbedII`, the right-hand side is formalized as the weighted norm $A \int \|W(x)^{1/2} f(x)\|^2\,dx = A \|f\|_{L^2(W)}^2$ (clarifying the `main.tex:344` display where `(W)` is omitted on $L^2$). In `HasMatrixCarlesonTesting`, $I \subset I_0$ (`main.tex:345`) is formalized in standard harmonic-analysis convention as non-strict dyadic containment $I \subseteq I_0$ (matching the paper's Bellman-function proof).
 
 ## Source & Attribution
 
@@ -33,7 +33,7 @@ Formalization in Lean 4 (`v4.36.0`, `module` system) under standard Lean axioms 
 ## Scope
 
 - Every compiled definition, lemma, theorem, remark, and proof argument in `main.tex` (`arXiv:2110.10730v1`) is formalized and proved with zero `sorry`s and zero extra axioms beyond standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
-- All declarations are isolated inside `namespace Papers.arxiv_2110_10730` and exported via `Papers/arxiv_2110_10730.lean`.
+- All declarations are isolated inside `namespace Papers.arxiv_2110_10730` across the five leaf modules in `Papers/arxiv_2110_10730/`.
 
 ## Module Overview
 
@@ -48,8 +48,8 @@ Formalization in Lean 4 (`v4.36.0`, `module` system) under standard Lean axioms 
 | Paper Result (`main.tex`) | Lean Declaration(s) (`Papers.arxiv_2110_10730.*`) |
 |:--- |:--- |
 | Lemma 1.1, Eqs. (1.1)–(1.2) | `Polynomial.norm_eval_zero_le_sq_of_nonneg_of_bound`, `Polynomial.re_eval_zero_le_sq_of_nonneg_of_bound`, `Polynomial.abs_eval_zero_le_sq_of_nonneg_of_bound`, `Polynomial.sharp_bernstein_posRay_lemma` |
-| Extremal polynomial, Eq. (1.4) | `Polynomial.chebyshevPosRayPoly`, `Polynomial.eval_chebyshevPosRayPoly_pos_real_arccos`, `Polynomial.eval_zero_chebyshevPosRayPoly` |
-| Culiuc–Treil growth bound, Eq. (1.3) | `Polynomial.norm_eval_zero_le_exp_sq_mul_sq_of_bound` |
+| Extremal polynomial, Eq. (1.3) | `Polynomial.chebyshevPosRayPoly`, `Polynomial.eval_chebyshevPosRayPoly_pos_real_arccos`, `Polynomial.eval_zero_chebyshevPosRayPoly` |
+| Culiuc–Treil growth bound, Eq. (1.4) | `Polynomial.norm_eval_zero_le_exp_sq_mul_sq_of_bound` |
 | Theorem A & sharp $C(d) = 4d^2$ | `MeasureTheory.HasMatrixCarlesonEmbedI`, `MeasureTheory.HasMatrixCarlesonEmbedII`, `MeasureTheory.HasMatrixCarlesonTesting`, `MeasureTheory.carleson_embedding_matrix_weights` |
 | Scalar case $d = 1$, $A \le 4B$ (line 355) | `MeasureTheory.carleson_embedding_scalar_weight` |
 | Remark 1 & Eq. (1.5) | `Polynomial.norm_eval_zero_le_two_mul_sq_sub_of_bound`, `Polynomial.abs_eval_zero_le_two_mul_sq_sub_of_bound`, `Polynomial.exists_poly_bound_gt_sq_without_nonneg` |

@@ -40,22 +40,22 @@ Formalization under standard Lean axioms of Example 3.7 from Section 3 of Shaile
 
 ## Main declarations
 
-* `Papers.«arxiv-2109.10846».ex37Weight`, `Papers.«arxiv-2109.10846».ex37DualWeight`,
-  `Papers.«arxiv-2109.10846».ex37Alpha`, `Papers.«arxiv-2109.10846».ex37Op`
-* `Papers.«arxiv-2109.10846».isLeftInvertible_ex37Op`,
-  `Papers.«arxiv-2109.10846».isAnalyticOperator_cauchyDual_ex37Op`,
-  `Papers.«arxiv-2109.10846».hasWanderingSubspaceProperty_ex37Op`,
-  `Papers.«arxiv-2109.10846».ker_adjoint_ex37Op_eq_span`
-* `Papers.«arxiv-2109.10846».prod_ex37DualWeight_eq`,
-  `Papers.«arxiv-2109.10846».prod_ex37DualWeight_two_pow_one_ne`,
-  `Papers.«arxiv-2109.10846».ex37_exponent_bound`,
-  `Papers.«arxiv-2109.10846».localSpectralRadius_cauchyDual_ex37Op_le`,
-  `Papers.«arxiv-2109.10846».spectralRadius_cauchyDual_ex37Op`,
-  `Papers.«arxiv-2109.10846».eball_inv_spectralRadius_ex37Op_ssubset`
+* `Papers.arxiv_2109_10846.ex37Weight`, `Papers.arxiv_2109_10846.ex37DualWeight`,
+  `Papers.arxiv_2109_10846.ex37Alpha`, `Papers.arxiv_2109_10846.ex37Op`
+* `Papers.arxiv_2109_10846.isLeftInvertible_ex37Op`,
+  `Papers.arxiv_2109_10846.isAnalyticOperator_cauchyDual_ex37Op`,
+  `Papers.arxiv_2109_10846.hasWanderingSubspaceProperty_ex37Op`,
+  `Papers.arxiv_2109_10846.ker_adjoint_ex37Op_eq_span`
+* `Papers.arxiv_2109_10846.prod_ex37DualWeight_eq`,
+  `Papers.arxiv_2109_10846.prod_ex37DualWeight_two_pow_one_ne`,
+  `Papers.arxiv_2109_10846.ex37_exponent_bound`,
+  `Papers.arxiv_2109_10846.localSpectralRadius_cauchyDual_ex37Op_le`,
+  `Papers.arxiv_2109_10846.spectralRadius_cauchyDual_ex37Op`,
+  `Papers.arxiv_2109_10846.eball_inv_spectralRadius_ex37Op_ssubset`
 
 ## Source correspondence
 
-* Section 3, Example 3.7 (`\label{prod-eq-ex}`, `\label{2by3}`, `arXiv:2109.10846v1`, `main.tex`,
+* Section 3, Example 3.7 (eqs. (3.3)–(3.4), `arXiv:2109.10846v1`, `main.tex`,
   lines 801–897): `ex37Weight`, `ex37DualWeight`, `ex37Alpha`, `ex37Op`,
   `isLeftInvertible_ex37Op`, `isAnalyticOperator_cauchyDual_ex37Op`,
   `hasWanderingSubspaceProperty_ex37Op`, `ker_adjoint_ex37Op_eq_span`, `prod_ex37DualWeight_eq`,
@@ -64,7 +64,7 @@ Formalization under standard Lean axioms of Example 3.7 from Section 3 of Shaile
 
 ## Formalization Notes
 
-* In Example 3.7 (`\label{prod-eq-ex}`, `main.tex`, lines 862–866), the product identity
+* In Example 3.7 (eq. (3.3), `main.tex`, lines 862–866), the product identity
   $\lambda'_1 \cdots \lambda'_n = 2^{2^{m_n - 1} + \alpha_{k_n}} / 8$ holds for $m_n \ge 2$
   ($n \ge 4$, `prod_ex37DualWeight_eq`), whereas at $m = 1$ ($n = 2$),
   $\lambda'_1 \lambda'_2 = 1/2 \ne 1/4$ (`prod_ex37DualWeight_two_pow_one_ne`); this finite-index
@@ -206,7 +206,7 @@ theorem prod_ex37DualWeight_two_pow_one_ne :
 /-- The block offset exponent $\alpha_{k_n} = \min(k_n, 2^{m_n - 1})$ of Example 3.7. -/
 def ex37Alpha (m k : ℕ) : ℕ := min k (2 ^ (m - 1))
 
-/-- Product identity (`\eqref{prod-eq-ex}`): for $n = 2^m + k$ with $m \ge 2$ and $0 \le k < 2^m$,
+/-- Product identity (eq. (3.3)): for $n = 2^m + k$ with $m \ge 2$ and $0 \le k < 2^m$,
 $\prod_{j=1}^n \lambda'_j = 2^{2^{m-1} + \alpha_k} / 8$. -/
 theorem prod_ex37DualWeight_eq {m k : ℕ} (hm : 2 ≤ m) (hk : k < 2 ^ m) :
     ∏ j ∈ Finset.Icc 1 (2 ^ m + k), ex37DualWeight j =
@@ -235,7 +235,7 @@ theorem prod_ex37DualWeight_eq {m k : ℕ} (hm : 2 ≤ m) (hk : k < 2 ^ m) :
     rw [hmid, hhi, mul_one, show ex37Alpha m k = 2 ^ (m - 1) from min_eq_right hle.le,
       div_mul_eq_mul_div, ← pow_add]
 
-/-- Exponent bound (`\eqref{2by3}`): for all $m \ge 1$ and $0 \le k < 2^m$,
+/-- Exponent bound (eq. (3.4)): for all $m \ge 1$ and $0 \le k < 2^m$,
 $(2^{m-1} + \alpha_k) / (2^m + k) \le 2/3$. -/
 theorem ex37_exponent_bound {m k : ℕ} (hm : 1 ≤ m) (hk : k < 2 ^ m) :
     ((2 ^ (m - 1) + ex37Alpha m k : ℕ) : ℝ) / ((2 ^ m + k : ℕ) : ℝ) ≤ 2 / 3 := by

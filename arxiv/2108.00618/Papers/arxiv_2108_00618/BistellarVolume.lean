@@ -14,17 +14,17 @@ public import Papers.arxiv_2108_00618.ExtremalVolume
 /-!
 # Bistellar Operations and Extremal Volume of Bier Spheres
 
-Formalization of Section 2, Part 2 (`` and ``, lines
+Formalization of Section 2, Part 2 (Proposition 4 and Proposition 5, lines
 326–380) of `arXiv:2108.00618v1` (`bier_fans-3.tex`) under
 standard Lean axioms:
 
-- **Bistellar face insertion & volume / inclusion** (``):
+- **Bistellar face insertion & volume / inclusion** (Proposition 4):
   `insertMinimalNonFace`, `boundaryCount_insertMinimalNonFace_of_mem`,
   `boundaryCount_insertMinimalNonFace_of_notMem`, `bierFacetCount_insertMinimalNonFace_sub`,
   `volumeReal_starBody_insertMinimalNonFace_sub`, `starBody_subset_insertMinimalNonFace_iff`,
   `starBody_insertMinimalNonFace_subset_iff`, `starBody_ssubset_insertMinimalNonFace_iff`,
   `starBody_eq_insertMinimalNonFace_iff`, `starBody_insertMinimalNonFace_ssubset_iff`.
-- **Maximal and minimal facet count & volume** (``):
+- **Maximal and minimal facet count & volume** (Proposition 5):
   `bierFacetCount_le_skeletonComplex_odd`, `bierFacetCount_eq_skeletonComplex_odd_iff`,
   `volumeReal_starBody_le_of_odd`, `volumeReal_starBody_eq_of_odd_iff`,
   `bierFacetCount_le_skeletonComplex_even`, `bierFacetCount_eq_skeletonComplex_even_iff`,
@@ -36,20 +36,20 @@ standard Lean axioms:
 ## Source correspondence
 
 Source file: `bier_fans-3.tex` (`arXiv:2108.00618v1`).
-- `` (`bier_fans-3.tex:329-362`): `insertMinimalNonFace` through
+- Proposition 4 (`bier_fans-3.tex:329-362`): `insertMinimalNonFace` through
   `starBody_insertMinimalNonFace_ssubset_iff`.
-- `` (`bier_fans-3.tex:364-380`, ``, ``):
+- Proposition 5 (`bier_fans-3.tex:364-380`, Eq. (15), Eq. (16)):
   `bierFacetCount_le_skeletonComplex_odd` through `exists_minimal_volumeReal_starBody_ne_two`.
 
 ## Formalization Notes
 
-- In Proposition 4 (``, `bier_fans-3.tex:334`), the volume change is
+- In Proposition 4 (`bier_fans-3.tex:334`), the volume change is
   written as `(|B| - |C|) Vol₀`, which reverses the sign relative to `bier_fans-3.tex:338-340`;
   the correct change is `(|C| - |B|) Vol₀` (`volumeReal_starBody_insertMinimalNonFace_sub`).
 - In `bier_fans-3.tex:359`, the strict inclusion `Star(K) ⊂neq Star(K')` is stated for `|B| > |C|`;
   the correct condition is `|B| < |C|` (`starBody_ssubset_insertMinimalNonFace_iff`), while
   `|C| < |B|` gives `Star(K') ⊂neq Star(K)` (`starBody_insertMinimalNonFace_ssubset_iff`).
-- In Proposition 5 (``, `bier_fans-3.tex:375`), the minimal-volume uniqueness
+- In Proposition 5 (`bier_fans-3.tex:375`), the minimal-volume uniqueness
   claim fails at `n = 2` (`exists_minimal_bierFacetCount_ne_two`,
   `exists_minimal_volumeReal_starBody_ne_two`) and holds sharply for `3 ≤ n`
   (`bierFacetCount_eq_iff_of_three_le`, `volumeReal_starBody_eq_mul_iff_of_three_le`).
@@ -62,12 +62,12 @@ namespace Papers.arxiv_2108_00618
 open Finset Function MeasureTheory Set
 open scoped BigOperators Nat Pointwise
 
-/-! ### 1. Proposition 4 (``): Bistellar face insertion -/
+/-! ### 1. Proposition 4 (`bier_fans-3.tex:329-362`): Bistellar face insertion -/
 
 section BistellarFlip
 
 /-- Adding a minimal non-face `B` (`∀ i ∈ B, B.erase i ∈ K.faceIdeal`) to a simplicial complex
-`K` produces `K' = K ∪ {B}` (``). -/
+`K` produces `K' = K ∪ {B}` (`bier_fans-3.tex:331`). -/
 def insertMinimalNonFace {n : ℕ} (K : PreAbstractSimplicialComplex (Fin n))
     (B : Finset (Fin n)) (hBne : B.Nonempty)
     (hBmin : ∀ i ∈ B, ((B.erase i : Finset (Fin n)) : Set (Fin n)) ∈ K.faceIdeal) :
@@ -209,7 +209,7 @@ theorem bierFacetCount_insertMinimalNonFace_sub {n : ℕ} (hn : 2 ≤ n)
       dsimp only [K']; omega]
   rw [hBsum, hCsum]; ring
 
-/-- Repaired volume difference formula for Proposition 4 (``, correcting
+/-- Repaired volume difference formula for Proposition 4 (`bier_fans-3.tex:334`, correcting
 the sign reversal in `bier_fans-3.tex:334`):
 `Vol(Star_b(K ∪ {B})) - Vol(Star_b(K)) = (|Bᶜ| - |B|) Vol₀(b)`. -/
 theorem volumeReal_starBody_insertMinimalNonFace_sub {E : Type*} [NormedAddCommGroup E]
@@ -397,7 +397,7 @@ private lemma starBody_alexanderDual {E : Type*} [AddCommGroup E] [Module ℝ E]
         ⟨swap_mem hτne, hR.imp id id, (hKK.symm ▸ hL).imp id id, hdisj.symm⟩, ?_⟩
     rw [toLeft_disjSum, toRight_disjSum]; exact (neg_mem_cone_bierSimplex_iff hdisj).mp hx
 
-/-- Set-inclusion characterization for Proposition 4 (``):
+/-- Set-inclusion characterization for Proposition 4 (`bier_fans-3.tex:358-359`):
 `Star_b(K) ⊆ Star_b(K ∪ {B}) ↔ |B| ≤ |[n] \ B|`. -/
 theorem starBody_subset_insertMinimalNonFace_iff {E : Type*} [AddCommGroup E] [Module ℝ E]
     {n : ℕ} (hn : 2 ≤ n) {b : Fin n → E} (hb : IsCircuit b)
@@ -557,7 +557,7 @@ theorem starBody_subset_insertMinimalNonFace_iff {E : Type*} [AddCommGroup E] [M
         (PreAbstractSimplicialComplex.coe_mem_faceIdeal_iff.mp hSL').imp id id,
         (PreAbstractSimplicialComplex.coe_mem_faceIdeal_iff.mp hTR').imp id id, hdisj⟩, hxσ⟩)
 
-/-- Dual set-inclusion characterization for Proposition 4 (``):
+/-- Dual set-inclusion characterization for Proposition 4 (`bier_fans-3.tex:358-359`):
 `Star_b(K ∪ {B}) ⊆ Star_b(K) ↔ |[n] \ B| ≤ |B|`. -/
 theorem starBody_insertMinimalNonFace_subset_iff {E : Type*} [AddCommGroup E] [Module ℝ E]
     {n : ℕ} (hn : 2 ≤ n) {b : Fin n → E} (hb : IsCircuit b)
@@ -649,7 +649,7 @@ theorem starBody_insertMinimalNonFace_ssubset_iff {E : Type*} [AddCommGroup E] [
 
 end BistellarFlip
 
-/-! ### 2. Proposition 5 (``): Extremal facet count and volume -/
+/-! ### 2. Proposition 5 (`bier_fans-3.tex:364-376`): Extremal facet count and volume -/
 
 section ExtremalVolumeAndFacetCount
 
@@ -880,7 +880,7 @@ private lemma eq_skeletonComplex_one_zero {K : PreAbstractSimplicialComplex (Fin
   · intro hS; obtain ⟨hSne, hSle⟩ := mem_skeletonComplex_iff.mp hS
     have := Finset.card_pos.mpr hSne; omega
 
-/-- Maximal facet count in the odd case `n = 2 * m + 1` (``). -/
+/-- Maximal facet count in the odd case `n = 2 * m + 1` (`bier_fans-3.tex:365-369`, Eq. (14)). -/
 theorem bierFacetCount_le_skeletonComplex_odd (m : ℕ)
     {K : PreAbstractSimplicialComplex (Fin (2 * m + 1))} (hK : IsProperComplex K) :
     bierFacetCount K ≤ bierFacetCount (skeletonComplex (2 * m + 1) m) := by
@@ -895,7 +895,7 @@ theorem bierFacetCount_le_skeletonComplex_odd (m : ℕ)
     · exact (hlt' fun ⟨ha, hb⟩ ↦ hKeq (le_antisymm hb ha)).le
 
 /-- Uniqueness of the odd-dimension maximizer `skeletonComplex (2 * m + 1) m`
-(``). -/
+(`bier_fans-3.tex:365-369`, Eq. (14)). -/
 theorem bierFacetCount_eq_skeletonComplex_odd_iff (m : ℕ)
     {K : PreAbstractSimplicialComplex (Fin (2 * m + 1))} (hK : IsProperComplex K) :
     bierFacetCount K = bierFacetCount (skeletonComplex (2 * m + 1) m) ↔
@@ -935,7 +935,8 @@ theorem volumeReal_starBody_eq_of_odd_iff {E : Type*} [NormedAddCommGroup E]
     mul_right_inj' (simplexBaseVol_pos (by omega) hb).ne', Nat.cast_inj,
     bierFacetCount_eq_skeletonComplex_odd_iff m hK]
 
-/-- Maximal facet count in the even case `n = 2 * m` (`1 ≤ m`, ``). -/
+/-- Maximal facet count in the even case `n = 2 * m` (`1 ≤ m`, `bier_fans-3.tex:370-374`,
+Eq. (15)). -/
 theorem bierFacetCount_le_skeletonComplex_even {m : ℕ} (hm : 1 ≤ m)
     {K : PreAbstractSimplicialComplex (Fin (2 * m))} (hK : IsProperComplex K) :
     bierFacetCount K ≤ bierFacetCount (skeletonComplex (2 * m) m) := by
@@ -948,7 +949,8 @@ theorem bierFacetCount_le_skeletonComplex_even {m : ℕ} (hm : 1 ≤ m)
   · exact (heq' hbal).2.le
   · exact (hlt' hbal).le
 
-/-- Characterization of even-dimension maximizers: balanced complexes ``. -/
+/-- Characterization of even-dimension maximizers: balanced complexes
+(`bier_fans-3.tex:370-374`, Eq. (15)). -/
 theorem bierFacetCount_eq_skeletonComplex_even_iff {m : ℕ} (hm : 1 ≤ m)
     {K : PreAbstractSimplicialComplex (Fin (2 * m))} (hK : IsProperComplex K) :
     bierFacetCount K = bierFacetCount (skeletonComplex (2 * m) m) ↔
@@ -1217,7 +1219,7 @@ private lemma factorial_mul_factorial_eq_iff {m k : ℕ} (hm : 2 ≤ m) (hk : k 
     omega
   · rintro (rfl | rfl) <;> simp
 
-/-- Lower bound on Bier sphere facet count (``): `n ≤ f_{n-1}(Bier(K))`
+/-- Lower bound on Bier sphere facet count (`bier_fans-3.tex:375`): `n ≤ f_{n-1}(Bier(K))`
 for any proper complex `K` on `Fin n` (`2 ≤ n`). -/
 theorem n_le_bierFacetCount {n : ℕ} (hn : 2 ≤ n) {K : PreAbstractSimplicialComplex (Fin n)}
     (hK : IsProperComplex K) :
@@ -1271,7 +1273,7 @@ private lemma bierFacetCount_simplexBoundary_univ {n : ℕ} (hn : 2 ≤ n) :
     rw [heq, Finset.card_singleton]
   simp [h1]
 
-/-- Sharp characterization of minimal facet count for `3 ≤ n` (``):
+/-- Sharp characterization of minimal facet count for `3 ≤ n` (`bier_fans-3.tex:375`):
 `f_{n-1}(Bier(K)) = n ↔ K = ⊥ ∨ K = ∂Δ_{[n]}`. -/
 theorem bierFacetCount_eq_iff_of_three_le {n : ℕ} (hn : 3 ≤ n)
     {K : PreAbstractSimplicialComplex (Fin n)} (hK : IsProperComplex K) :
@@ -1348,7 +1350,7 @@ theorem bierFacetCount_eq_iff_of_three_le {n : ℕ} (hn : 3 ≤ n)
     exacts [bierFacetCount_bot (by omega), bierFacetCount_simplexBoundary_univ (by omega)]
 
 /-- Counterexample showing the minimal-facet-count uniqueness claim in Proposition 5
-(``, `bier_fans-3.tex:375`) fails at `n = 2`: `K = {{0}}` is proper with
+(`bier_fans-3.tex:375`) fails at `n = 2`: `K = {{0}}` is proper with
 `bierFacetCount K = 2`, yet `K ≠ ⊥` and `K ≠ ∂Δ_{[2]}`. -/
 theorem exists_minimal_bierFacetCount_ne_two :
     ∃ (K : PreAbstractSimplicialComplex (Fin 2)) (_ : IsProperComplex K),
@@ -1385,7 +1387,7 @@ theorem exists_minimal_bierFacetCount_ne_two :
     rw [← h] at hm; exact absurd (Set.mem_singleton_iff.mp hm) (by decide)
   exact ⟨K, hK, hfc, hbot, hbd⟩
 
-/-- Minimal starshaped body volume (``): `n * Vol₀(b) ≤ Vol(Star_b(K))`. -/
+/-- Minimal starshaped body volume (`bier_fans-3.tex:375`): `n * Vol₀(b) ≤ Vol(Star_b(K))`. -/
 theorem volumeReal_starBody_ge_mul_simplexBaseVol {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     {n : ℕ} (hn : 2 ≤ n) {b : Fin n → E} (hb : IsCircuit b)
@@ -1396,7 +1398,7 @@ theorem volumeReal_starBody_ge_mul_simplexBaseVol {E : Type*} [NormedAddCommGrou
     (simplexBaseVol_pos (by omega) hb).le
 
 /-- Uniqueness of the minimal-volume complexes `⊥` and `∂Δ_{[n]}` for `3 ≤ n`
-(``). -/
+(`bier_fans-3.tex:375`). -/
 theorem volumeReal_starBody_eq_mul_iff_of_three_le {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     {n : ℕ} (hn : 3 ≤ n) {b : Fin n → E} (hb : IsCircuit b)

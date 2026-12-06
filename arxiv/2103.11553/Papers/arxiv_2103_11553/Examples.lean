@@ -29,38 +29,36 @@ appendix calculation in Yue Wang, *Two Metrics on Rooted Unordered Trees with La
   total order `Z < Y < X < N`.
 - `Papers.arxiv_2103_11553.figEqui₁` .. `figEqui₄`,
   `Papers.arxiv_2103_11553.figEqui_equivClass`, `Papers.arxiv_2103_11553.figEqui_nodup`:
-  exact four-element equivalence class of Fig. 5 (`\ref{equi}`).
-- `Papers.arxiv_2103_11553.treeT1` .. `treeT11`: trees from Figs. 6–8 (`\ref{bu1}`–`\ref{bu3}`)
-  and verified `\mathrm{D_{BM}}` and `\mathrm{D_{LR}}` distances for all 16 pairs in Table 1
-  (`\ref{t1}`).
+  exact four-element equivalence class of Fig. 5.
+- `Papers.arxiv_2103_11553.treeT1` .. `treeT11`: trees from Figs. 6–8
+  and verified `\mathrm{D_{BM}}` and `\mathrm{D_{LR}}` distances for all 16 pairs in Table 1.
 - `Papers.arxiv_2103_11553.treeT12`, `Papers.arxiv_2103_11553.treeT13`: completions and
-  `\mathrm{D_{OT}}`, `\mathrm{D_{BM}}`, `\mathrm{D_{LR}}` calculations from Figs. 9–11
-  (`\ref{com}`, `\ref{com2}`, `\ref{lreg}`), plus `dLR_depends_on_linearOrder`.
+  `\mathrm{D_{OT}}`, `\mathrm{D_{BM}}`, `\mathrm{D_{LR}}` calculations from Figs. 9–11, plus
+  `dLR_depends_on_linearOrder`.
 - `Papers.arxiv_2103_11553.treeT14Star`, `treeT15Star`, `treeT16Star`: locked trees of Fig. 12
-  (`\ref{se}`) witnessing non-transitivity of `\approx`, `\mathrm{D_{BM}^*}(T_{14}^*, T_{15}^*)
-  = \mathrm{D_{BM}^*}(T_{14}^*, T_{16}^*) = 0`, `\mathrm{D_{BM}^*}(T_{15}^*, T_{16}^*) = 6`,
-  and failure of the triangle inequality.
+  witnessing non-transitivity of `\approx`, `\mathrm{D_{BM}^*}(T_{14}^*, T_{15}^*) =
+  \mathrm{D_{BM}^*}(T_{14}^*, T_{16}^*) = 0`, `\mathrm{D_{BM}^*}(T_{15}^*, T_{16}^*) = 6`, and
+  failure of the triangle inequality.
 - `Papers.arxiv_2103_11553.DevLabel`, `treeTA`, `treeTS`: developmental trees of
-  *Arabidopsis thaliana* (Fig. 2, `\ref{atd}`) and sea urchin (Fig. 4, `\ref{sud}`), their
-  label strings, intermediate `\mathrm{D_{BM}}` steps, left-regularized forms (Fig. 13,
-  `\ref{dt}`), and `\mathrm{D_{BM}}(T_{\mathrm{A}}, T_{\mathrm{S}}) =
-  \mathrm{D_{LR}}(T_{\mathrm{A}}, T_{\mathrm{S}}) = 8` (Appendix).
+  *Arabidopsis thaliana* (Fig. 2) and sea urchin (Fig. 4), their label strings, intermediate
+  `\mathrm{D_{BM}}` steps, left-regularized forms (Fig. 13), and `\mathrm{D_{BM}}(T_{\mathrm{A}},
+  T_{\mathrm{S}}) = \mathrm{D_{LR}}(T_{\mathrm{A}}, T_{\mathrm{S}}) = 8` (Appendix).
 
 ## Source correspondence
 
 - `Two_metrics_on_trees.tex`:
-  - Fig. `\ref{equi}` (lines 177–190): `figEqui₁`..`figEqui₄`, `figEqui_equivClass`.
-  - Figs. `\ref{bu1}`–`\ref{bu3}` & Table `\ref{t1}` (lines 213–301): `treeT1`..`treeT11`,
+  - Fig. 5 (lines 177–190): `figEqui₁`..`figEqui₄`, `figEqui_equivClass`.
+  - Figs. 6–8 & Table 1 (lines 213–301): `treeT1`..`treeT11`,
     `table1_T1_T2`..`table1_T10_T11`.
-  - Figs. `\ref{com}`, `\ref{com2}`, `\ref{lreg}` (lines 314–344, 372, 379, 456–471, 482, 532):
+  - Figs. 9–11 (lines 314–344, 372, 379, 456–471, 482, 532):
     `treeT12`, `treeT13`, `dOT_T12_T13_level2`, `dOT_T12_T13_level3`, `dBM_T12_T13`,
     `labelString_T12_level2`, `isLeftRegular_T13_level2`, `dLR_T12_T13`,
     `dLR_depends_on_linearOrder`.
-  - Fig. `\ref{se}` (lines 546–578): `treeT14Star`, `treeT15Star`, `treeT16Star`,
+  - Fig. 12 (lines 546–578): `treeT14Star`, `treeT15Star`, `treeT16Star`,
     `semiEquiv_T14_T15`, `semiEquiv_T14_T16`, `not_semiEquiv_T15_T16`,
     `not_lockedEquiv_T14_T15`, `dBMStar_T14_T15`, `dBMStar_T14_T16`, `dBMStar_T15_T16`,
     `dBMStar_triangle_counterexample`.
-  - Appendix & Figs. `\ref{atd}`, `\ref{sud}`, `\ref{dt}` (lines 96–107, 162–173, 656–818):
+  - Appendix & Figs. 2, 4, 13 (lines 96–107, 162–173, 656–818):
     `DevLabel`, `treeTA`, `treeTS`, `labelString_treeTA`, `labelString_treeTS`,
     `appendix_step2_1`..`appendix_step2_4`, `dBM_treeTA_treeTS`,
     `labelString_leftRegularize_treeTA`, `labelString_leftRegularize_treeTS`,
@@ -71,7 +69,7 @@ appendix calculation in Yue Wang, *Two Metrics on Rooted Unordered Trees with La
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_11553
 
@@ -80,7 +78,7 @@ namespace Papers.arxiv_2103_11553
 section DiscreteEvaluators
 
 /-- Discrete metric on any type with decidable equality: distinct labels have distance `1`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def discreteMetricSpace (β : Type*) [DecidableEq β] : MetricSpace β where
   dist x y := if x = y then 0 else 1
   dist_self x := by simp
@@ -92,7 +90,7 @@ def discreteMetricSpace (β : Type*) [DecidableEq β] : MetricSpace β where
     simp [hne] at h
 
 /-- Computable `LinearOrder` induced by an injective rank function `f : β → ℕ`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def linearOrderOfRank {β : Type*} [DecidableEq β] (f : β → ℕ)
     (hf : Function.Injective f) : LinearOrder β where
   le x y := f x ≤ f y
@@ -107,14 +105,14 @@ def linearOrderOfRank {β : Type*} [DecidableEq β] (f : β → ℕ)
   toDecidableEq := inferInstance
 
 /-- Natural-number evaluator for `\mathrm{D_{OT}}` with unit weights and the discrete metric. -/
-def natOrderedDist {β : Type*} [DecidableEq β] :
+@[expose] def natOrderedDist {β : Type*} [DecidableEq β] :
     ∀ {m : ℕ}, CompleteBinaryTree β m → CompleteBinaryTree β m → ℕ
   | 0, .leaf x, .leaf y => if x = y then 0 else 1
   | _ + 1, .node x l₁ r₁, .node y l₂ r₂ =>
       (if x = y then 0 else 1) + natOrderedDist l₁ l₂ + natOrderedDist r₁ r₂
 
 /-- Natural-number evaluator for `\mathrm{D_{BM}}` with unit weights and the discrete metric. -/
-def natBmDP {β : Type*} [DecidableEq β] :
+@[expose] def natBmDP {β : Type*} [DecidableEq β] :
     ∀ {m : ℕ}, CompleteBinaryTree β m → CompleteBinaryTree β m → ℕ
   | 0, .leaf x, .leaf y => if x = y then 0 else 1
   | _ + 1, .node x l₁ r₁, .node y l₂ r₂ =>
@@ -122,7 +120,7 @@ def natBmDP {β : Type*} [DecidableEq β] :
         min (natBmDP l₁ l₂ + natBmDP r₁ r₂) (natBmDP l₁ r₂ + natBmDP r₁ l₂)
 
 /-- Natural-number evaluator for `\mathrm{D_{BM}^*}` with unit weights and the discrete metric. -/
-def natBsmDP {β : Type*} [DecidableEq β] :
+@[expose] def natBsmDP {β : Type*} [DecidableEq β] :
     ∀ {m : ℕ}, LockedCompleteTree β m → LockedCompleteTree β m → ℕ
   | 0, .leaf x, .leaf y => if x = y then 0 else 1
   | _ + 1, .node x lck₁ l₁ r₁, .node y lck₂ l₂ r₂ =>
@@ -186,7 +184,7 @@ inductive Label3 : Type where
   deriving DecidableEq, Repr
 
 /-- Rank implementing the total order `Z < Y < X < N` (`N = none`) on `\bar{\mathcal{L}}`. -/
-def optionLabel3Rank : Option Label3 → ℕ
+@[expose] def optionLabel3Rank : Option Label3 → ℕ
   | some .Z => 0
   | some .Y => 1
   | some .X => 2
@@ -203,12 +201,12 @@ theorem optionLabel3Rank_injective : Function.Injective optionLabel3Rank := by
     | some b => cases a <;> cases b <;> first | rfl | cases h
 
 /-- Total order `Z < Y < X < N` on `\bar{\mathcal{L}} = \{X, Y, Z, N\}`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def optionLabel3LinearOrder : LinearOrder (Option Label3) :=
   linearOrderOfRank optionLabel3Rank optionLabel3Rank_injective
 
 /-- Alternative rank `Y < Z < X < N` used to witness order-dependence of `\mathrm{D_{LR}}`. -/
-def optionLabel3AltRank : Option Label3 → ℕ
+@[expose] def optionLabel3AltRank : Option Label3 → ℕ
   | some .Y => 0
   | some .Z => 1
   | some .X => 2
@@ -225,12 +223,12 @@ theorem optionLabel3AltRank_injective : Function.Injective optionLabel3AltRank :
     | some b => cases a <;> cases b <;> first | rfl | cases h
 
 /-- Alternative total order `Y < Z < X < N` on `\bar{\mathcal{L}}`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def optionLabel3AltLinearOrder : LinearOrder (Option Label3) :=
   linearOrderOfRank optionLabel3AltRank optionLabel3AltRank_injective
 
 /-- Discrete `MetricSpace` on `\bar{\mathcal{L}} = Option Label3`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def optionLabel3MetricSpace : MetricSpace (Option Label3) :=
   discreteMetricSpace (Option Label3)
 
@@ -240,25 +238,25 @@ private lemma optionLabel3_dist_eq (x y : Option Label3) :
 /-! #### Four-Element Equivalence Class -/
 
 /-- Completed level-2 ordered tree `X(Y(N, N), Z(X, Y))`. -/
-def figEqui₁ : CompleteBinaryTree (Option Label3) 2 :=
+@[expose] def figEqui₁ : CompleteBinaryTree (Option Label3) 2 :=
   .node (some .X)
     (.node (some .Y) (.leaf none) (.leaf none))
     (.node (some .Z) (.leaf (some .X)) (.leaf (some .Y)))
 
 /-- Completed level-2 ordered tree `X(Y(N, N), Z(Y, X))`. -/
-def figEqui₂ : CompleteBinaryTree (Option Label3) 2 :=
+@[expose] def figEqui₂ : CompleteBinaryTree (Option Label3) 2 :=
   .node (some .X)
     (.node (some .Y) (.leaf none) (.leaf none))
     (.node (some .Z) (.leaf (some .Y)) (.leaf (some .X)))
 
 /-- Completed level-2 ordered tree `X(Z(X, Y), Y(N, N))`. -/
-def figEqui₃ : CompleteBinaryTree (Option Label3) 2 :=
+@[expose] def figEqui₃ : CompleteBinaryTree (Option Label3) 2 :=
   .node (some .X)
     (.node (some .Z) (.leaf (some .X)) (.leaf (some .Y)))
     (.node (some .Y) (.leaf none) (.leaf none))
 
 /-- Completed level-2 ordered tree `X(Z(Y, X), Y(N, N))`. -/
-def figEqui₄ : CompleteBinaryTree (Option Label3) 2 :=
+@[expose] def figEqui₄ : CompleteBinaryTree (Option Label3) 2 :=
   .node (some .X)
     (.node (some .Z) (.leaf (some .Y)) (.leaf (some .X)))
     (.node (some .Y) (.leaf none) (.leaf none))
@@ -283,11 +281,11 @@ theorem figEqui_nodup : [figEqui₁, figEqui₂, figEqui₃, figEqui₄].Nodup :
 /-! #### Completion, Best-Match, and Left-Regular Calculations on `T_12` and `T_13` -/
 
 /-- Binary tree `T_{12} = X(Y, Z(Y, Z))`. -/
-def treeT12 : BinaryTree Label3 :=
+@[expose] def treeT12 : BinaryTree Label3 :=
   .node .X (.node .Y .nil .nil) (.node .Z (.node .Y .nil .nil) (.node .Z .nil .nil))
 
 /-- Binary tree `T_{13} = Y(Y)`. -/
-def treeT13 : BinaryTree Label3 :=
+@[expose] def treeT13 : BinaryTree Label3 :=
   .node .Y (.node .Y .nil .nil) .nil
 
 theorem edgeDepth_treeT12 : edgeDepth treeT12 = 2 := rfl
@@ -378,55 +376,55 @@ theorem dLR_depends_on_linearOrder :
 /-! #### Benchmark Trees `T_1`–`T_11` and All 16 Distance Pairs -/
 
 /-- Benchmark tree `T_1 = X(X(X, Y), X(X, Y))`. -/
-def treeT1 : BinaryTree Label3 :=
+@[expose] def treeT1 : BinaryTree Label3 :=
   .node .X (.node .X (.node .X .nil .nil) (.node .Y .nil .nil))
     (.node .X (.node .X .nil .nil) (.node .Y .nil .nil))
 
 /-- Benchmark tree `T_2 = Y(Y(X, Y), Y(X, Y))`. -/
-def treeT2 : BinaryTree Label3 :=
+@[expose] def treeT2 : BinaryTree Label3 :=
   .node .Y (.node .Y (.node .X .nil .nil) (.node .Y .nil .nil))
     (.node .Y (.node .X .nil .nil) (.node .Y .nil .nil))
 
 /-- Benchmark tree `T_3 = Z(Z(X, X), Z(Y, Y))`. -/
-def treeT3 : BinaryTree Label3 :=
+@[expose] def treeT3 : BinaryTree Label3 :=
   .node .Z (.node .Z (.node .X .nil .nil) (.node .X .nil .nil))
     (.node .Z (.node .Y .nil .nil) (.node .Y .nil .nil))
 
 /-- Benchmark tree `T_4 = X(X(X))`. -/
-def treeT4 : BinaryTree Label3 :=
+@[expose] def treeT4 : BinaryTree Label3 :=
   .node .X (.node .X (.node .X .nil .nil) .nil) .nil
 
 /-- Benchmark tree `T_5 = X(Y(Y))`. -/
-def treeT5 : BinaryTree Label3 :=
+@[expose] def treeT5 : BinaryTree Label3 :=
   .node .X (.node .Y (.node .Y .nil .nil) .nil) .nil
 
 /-- Benchmark tree `T_6 = X(Z(Z, Z), Z(Z, Z))`. -/
-def treeT6 : BinaryTree Label3 :=
+@[expose] def treeT6 : BinaryTree Label3 :=
   .node .X (.node .Z (.node .Z .nil .nil) (.node .Z .nil .nil))
     (.node .Z (.node .Z .nil .nil) (.node .Z .nil .nil))
 
 /-- Benchmark tree `T_7 = Z(X, Y(Z(X, Y)))`. -/
-def treeT7 : BinaryTree Label3 :=
+@[expose] def treeT7 : BinaryTree Label3 :=
   .node .Z (.node .X .nil .nil)
     (.node .Y (.node .Z (.node .X .nil .nil) (.node .Y .nil .nil)) .nil)
 
 /-- Benchmark tree `T_8 = Z(X, Y(Z(X, Z)))`. -/
-def treeT8 : BinaryTree Label3 :=
+@[expose] def treeT8 : BinaryTree Label3 :=
   .node .Z (.node .X .nil .nil)
     (.node .Y (.node .Z (.node .X .nil .nil) (.node .Z .nil .nil)) .nil)
 
 /-- Benchmark tree `T_9 = X(Y, Z(X(X, X)))`. -/
-def treeT9 : BinaryTree Label3 :=
+@[expose] def treeT9 : BinaryTree Label3 :=
   .node .X (.node .Y .nil .nil)
     (.node .Z (.node .X (.node .X .nil .nil) (.node .X .nil .nil)) .nil)
 
 /-- Benchmark tree `T_{10} = Z(Z, Y(Z(X, Y)))`. -/
-def treeT10 : BinaryTree Label3 :=
+@[expose] def treeT10 : BinaryTree Label3 :=
   .node .Z (.node .Z .nil .nil)
     (.node .Y (.node .Z (.node .X .nil .nil) (.node .Y .nil .nil)) .nil)
 
 /-- Benchmark tree `T_{11} = X(T_7)`. -/
-def treeT11 : BinaryTree Label3 :=
+@[expose] def treeT11 : BinaryTree Label3 :=
   .node .X treeT7 .nil
 
 private theorem table1_eval (m : ℕ) (t₁ t₂ : BinaryTree Label3) (kBM kLR : ℕ)
@@ -559,19 +557,19 @@ theorem table1_T10_T11 :
 /-! #### Partially Ordered Trees `T_14^*`, `T_15^*`, `T_16^*` -/
 
 /-- Partially ordered tree `T_{14}^*` with no lock marks: `X(Y(N, N), Z(X, Y))`. -/
-def treeT14Star : LockedCompleteTree (Option Label3) 2 :=
+@[expose] def treeT14Star : LockedCompleteTree (Option Label3) 2 :=
   .node (some .X) false
     (.node (some .Y) false (.leaf none) (.leaf none))
     (.node (some .Z) false (.leaf (some .X)) (.leaf (some .Y)))
 
 /-- Partially ordered tree `T_{15}^*` with locked `X` and `Z`, and children `(Y, X)` under `Z`. -/
-def treeT15Star : LockedCompleteTree (Option Label3) 2 :=
+@[expose] def treeT15Star : LockedCompleteTree (Option Label3) 2 :=
   .node (some .X) true
     (.node (some .Y) false (.leaf none) (.leaf none))
     (.node (some .Z) true (.leaf (some .Y)) (.leaf (some .X)))
 
 /-- Partially ordered tree `T_{16}^*` with locked `X` and `Z`, placing `Z(X, Y)` on the left. -/
-def treeT16Star : LockedCompleteTree (Option Label3) 2 :=
+@[expose] def treeT16Star : LockedCompleteTree (Option Label3) 2 :=
   .node (some .X) true
     (.node (some .Z) true (.leaf (some .X)) (.leaf (some .Y)))
     (.node (some .Y) false (.leaf none) (.leaf none))
@@ -650,7 +648,7 @@ inductive DevLabel : Type where
   deriving DecidableEq, Repr
 
 /-- Rank implementing `Z < X < W < S`. -/
-def devLabelRank : DevLabel → ℕ
+@[expose] def devLabelRank : DevLabel → ℕ
   | .Z => 0
   | .X => 1
   | .W => 2
@@ -670,36 +668,36 @@ private lemma devLabel_dist_eq (x y : DevLabel) :
     dist x y = if x = y then 0 else 1 := rfl
 
 /-- Left level-1 subtree of `T_{\mathrm{A}}`: `XWWWWWW`. -/
-def treeTA_L : CompleteBinaryTree DevLabel 2 :=
+@[expose] def treeTALeft : CompleteBinaryTree DevLabel 2 :=
   .node .X
     (.node .W (.leaf .W) (.leaf .W))
     (.node .W (.leaf .W) (.leaf .W))
 
 /-- Right level-1 subtree of `T_{\mathrm{A}}`: `ZZZSSZZ`. -/
-def treeTA_R : CompleteBinaryTree DevLabel 2 :=
+@[expose] def treeTARight : CompleteBinaryTree DevLabel 2 :=
   .node .Z
     (.node .Z (.leaf .S) (.leaf .S))
     (.node .Z (.leaf .Z) (.leaf .Z))
 
 /-- Developmental tree `T_{\mathrm{A}}` of *Arabidopsis thaliana*. -/
-def treeTA : CompleteBinaryTree DevLabel 3 :=
-  .node .W treeTA_L treeTA_R
+@[expose] def treeTA : CompleteBinaryTree DevLabel 3 :=
+  .node .W treeTALeft treeTARight
 
 /-- Left level-1 subtree of `T_{\mathrm{S}}`: `XWWXXXX`. -/
-def treeTS_L : CompleteBinaryTree DevLabel 2 :=
+@[expose] def treeTSLeft : CompleteBinaryTree DevLabel 2 :=
   .node .X
     (.node .W (.leaf .X) (.leaf .X))
     (.node .W (.leaf .X) (.leaf .X))
 
 /-- Right level-1 subtree of `T_{\mathrm{S}}`: `XWWWWWW`. -/
-def treeTS_R : CompleteBinaryTree DevLabel 2 :=
+@[expose] def treeTSRight : CompleteBinaryTree DevLabel 2 :=
   .node .X
     (.node .W (.leaf .W) (.leaf .W))
     (.node .W (.leaf .W) (.leaf .W))
 
 /-- Developmental tree `T_{\mathrm{S}}` of sea urchin. -/
-def treeTS : CompleteBinaryTree DevLabel 3 :=
-  .node .X treeTS_L treeTS_R
+@[expose] def treeTS : CompleteBinaryTree DevLabel 3 :=
+  .node .X treeTSLeft treeTSRight
 
 /-- The breadth-first label string of `T_{\mathrm{A}}` is `WXZWWZZWWWWSSZZ`. -/
 theorem labelString_treeTA :
@@ -713,30 +711,30 @@ theorem labelString_treeTS :
 
 /-- Best-match distance between left level-1 subtrees:
 `\mathrm{D_{BM}}(XWWWWWW, XWWXXXX) = 4`. -/
-theorem appendix_step2_1 : dBM unitWeight treeTA_L treeTS_L = 4 := by
+theorem appendix_step2_1 : dBM unitWeight treeTALeft treeTSLeft = 4 := by
   rw [dBM_eq_bmDP, bmDP_unitWeight_eq_natBmDP devLabel_dist_eq]
-  have h : natBmDP treeTA_L treeTS_L = 4 := by decide
+  have h : natBmDP treeTALeft treeTSLeft = 4 := by decide
   rw [h]; norm_num
 
 /-- Best-match distance between right level-1 subtrees:
 `\mathrm{D_{BM}}(ZZZSSZZ, XWWWWWW) = 7`. -/
-theorem appendix_step2_2 : dBM unitWeight treeTA_R treeTS_R = 7 := by
+theorem appendix_step2_2 : dBM unitWeight treeTARight treeTSRight = 7 := by
   rw [dBM_eq_bmDP, bmDP_unitWeight_eq_natBmDP devLabel_dist_eq]
-  have h : natBmDP treeTA_R treeTS_R = 7 := by decide
+  have h : natBmDP treeTARight treeTSRight = 7 := by decide
   rw [h]; norm_num
 
-/-- Best-match distance between `treeTA_L` and `treeTS_R`:
+/-- Best-match distance between `treeTALeft` and `treeTSRight`:
 `\mathrm{D_{BM}}(XWWWWWW, XWWWWWW) = 0`. -/
-theorem appendix_step2_3 : dBM unitWeight treeTA_L treeTS_R = 0 := by
+theorem appendix_step2_3 : dBM unitWeight treeTALeft treeTSRight = 0 := by
   rw [dBM_eq_bmDP, bmDP_unitWeight_eq_natBmDP devLabel_dist_eq]
-  have h : natBmDP treeTA_L treeTS_R = 0 := by decide
+  have h : natBmDP treeTALeft treeTSRight = 0 := by decide
   rw [h]; norm_num
 
-/-- Best-match distance between `treeTA_R` and `treeTS_L`:
+/-- Best-match distance between `treeTARight` and `treeTSLeft`:
 `\mathrm{D_{BM}}(ZZZSSZZ, XWWXXXX) = 7`. -/
-theorem appendix_step2_4 : dBM unitWeight treeTA_R treeTS_L = 7 := by
+theorem appendix_step2_4 : dBM unitWeight treeTARight treeTSLeft = 7 := by
   rw [dBM_eq_bmDP, bmDP_unitWeight_eq_natBmDP devLabel_dist_eq]
-  have h : natBmDP treeTA_R treeTS_L = 7 := by decide
+  have h : natBmDP treeTARight treeTSLeft = 7 := by decide
   rw [h]; norm_num
 
 /-- Best-match distance between the developmental trees:
@@ -768,5 +766,52 @@ theorem dLR_treeTA_treeTS : dLR unitWeight treeTA treeTS = 8 := by
   rw [h]; norm_num
 
 end DevelopmentalTrees
+
+attribute [nolint defsWithUnderscore]
+  devLabelRank
+  discreteMetricSpace
+  figEqui₁
+  figEqui₂
+  figEqui₃
+  figEqui₄
+  instDecidableEqDevLabel
+  instDecidableEqLabel3
+  instLinearOrderDevLabel
+  instMetricSpaceDevLabel
+  instReprDevLabel
+  instReprDevLabel.repr
+  instReprLabel3
+  instReprLabel3.repr
+  linearOrderOfRank
+  natBmDP
+  natBsmDP
+  natOrderedDist
+  optionLabel3AltLinearOrder
+  optionLabel3AltRank
+  optionLabel3LinearOrder
+  optionLabel3MetricSpace
+  optionLabel3Rank
+  treeT1
+  treeT10
+  treeT11
+  treeT12
+  treeT13
+  treeT14Star
+  treeT15Star
+  treeT16Star
+  treeT2
+  treeT3
+  treeT4
+  treeT5
+  treeT6
+  treeT7
+  treeT8
+  treeT9
+  treeTA
+  treeTALeft
+  treeTARight
+  treeTS
+  treeTSLeft
+  treeTSRight
 
 end Papers.arxiv_2103_11553

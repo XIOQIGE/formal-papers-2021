@@ -12,13 +12,12 @@ module
 
 public import PaperLib.Probability.EmpiricalProcess.ConvexPartition
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.List.Infix
-public import Mathlib.Data.List.Lex
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Card
+import Mathlib.Data.List.Lex
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 
@@ -70,7 +69,7 @@ Prasad, Sandholm, and Vitercik, *Improved Sample Complexity Bounds for Branch-an
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2111_11207
 
@@ -90,28 +89,30 @@ section Basic
 variable {Q : Type*}
 
 /-- The trivial path consisting solely of the root state `q`. -/
-def rootOnly (q : Q) : TreePath Q := ⟨q, []⟩
-lemma rootOnly_def (q : Q) : rootOnly q = ⟨q, []⟩ := rfl
-@[simp, grind =] theorem rootOnly_root (q : Q) : (rootOnly q).root = q := rfl
-@[simp, grind =] theorem rootOnly_steps (q : Q) : (rootOnly q).steps = [] := rfl
+@[expose] def rootOnly (q : Q) : TreePath Q := ⟨q, []⟩
+lemma rootOnly_def (q : Q) : rootOnly q = ⟨q, []⟩ := by rw [rootOnly]
+@[simp, grind =] theorem rootOnly_root (q : Q) : (rootOnly q).root = q := by rw [rootOnly_def]
+@[simp, grind =] theorem rootOnly_steps (q : Q) : (rootOnly q).steps = [] := by rw [rootOnly_def]
 /-- The depth (number of edges from the root) of a rooted path. -/
-def depth (u : TreePath Q) : ℕ := u.steps.length
+@[expose] def depth (u : TreePath Q) : ℕ := u.steps.length
 lemma depth_def (u : TreePath Q) : u.depth = u.steps.length := rfl
-@[simp, grind =] theorem depth_rootOnly (q : Q) : (rootOnly q).depth = 0 := rfl
+@[simp, grind =] theorem depth_rootOnly (q : Q) : (rootOnly q).depth = 0 := by
+  rw [depth_def, rootOnly_steps]; rfl
 /-- The full node sequence `u.root :: u.steps` of a rooted path. -/
-def toList (u : TreePath Q) : List Q := u.root :: u.steps
+@[expose] def toList (u : TreePath Q) : List Q := u.root :: u.steps
 lemma toList_def (u : TreePath Q) : u.toList = u.root :: u.steps := rfl
 theorem toList_injective : Function.Injective (toList (Q := Q)) := by
   intro u v h; simp only [toList_def, List.cons.injEq] at h; exact TreePath.ext h.1 h.2
 /-- Appends one child state `q` to the end of a rooted path `u`. -/
-def snoc (u : TreePath Q) (q : Q) : TreePath Q := ⟨u.root, u.steps ++ [q]⟩
+@[expose] def snoc (u : TreePath Q) (q : Q) : TreePath Q := ⟨u.root, u.steps ++ [q]⟩
 lemma snoc_def (u : TreePath Q) (q : Q) : u.snoc q = ⟨u.root, u.steps ++ [q]⟩ := rfl
-@[simp, grind =] theorem snoc_root (u : TreePath Q) (q : Q) : (u.snoc q).root = u.root := rfl
+@[simp, grind =] theorem snoc_root (u : TreePath Q) (q : Q) : (u.snoc q).root = u.root := by
+  rw [snoc_def]
 @[simp, grind =] theorem snoc_steps (u : TreePath Q) (q : Q) :
-    (u.snoc q).steps = u.steps ++ [q] := rfl
+    (u.snoc q).steps = u.steps ++ [q] := by rw [snoc_def]
 @[simp, grind =] theorem depth_snoc (u : TreePath Q) (q : Q) : (u.snoc q).depth = u.depth + 1 := by
   simp [depth_def, snoc_def]
-@[simp, grind =] theorem snoc_inj_iff {u₁ u₂ : TreePath Q} {q₁ q₂ : Q} :
+@[grind =] theorem snoc_inj_iff {u₁ u₂ : TreePath Q} {q₁ q₂ : Q} :
     u₁.snoc q₁ = u₂.snoc q₂ ↔ u₁ = u₂ ∧ q₁ = q₂ := by
   constructor
   · intro h; obtain ⟨hr, hs⟩ := TreePath.mk.inj h
@@ -121,9 +122,9 @@ lemma snoc_def (u : TreePath Q) (q : Q) : u.snoc q = ⟨u.root, u.steps ++ [q]�
     exact ⟨TreePath.ext hr hs', List.singleton_inj.mp hq⟩
   · rintro ⟨rfl, rfl⟩; rfl
 theorem snoc_ne_self (u : TreePath Q) (q : Q) : u.snoc q ≠ u := by
-  intro h; have hd := congr_arg depth h; simp at hd
+  intro h; have hd : (u.snoc q).depth = u.depth := congr_arg depth h; simp at hd
 /-- `u.IsPrefix v` holds when `u` is a rooted prefix of `v`. -/
-def IsPrefix (u v : TreePath Q) : Prop := u.root = v.root ∧ u.steps <+: v.steps
+@[expose] def IsPrefix (u v : TreePath Q) : Prop := u.root = v.root ∧ u.steps <+: v.steps
 lemma isPrefix_def (u v : TreePath Q) :
     u.IsPrefix v ↔ u.root = v.root ∧ u.steps <+: v.steps := Iff.rfl
 @[simp, grind =] theorem rootOnly_isPrefix_iff (q : Q) (v : TreePath Q) :
@@ -168,7 +169,8 @@ theorem eq_snoc_of_depth_pos {v : TreePath Q} (hv : 0 < v.depth) :
 noncomputable def prefixes (u : TreePath Q) : Finset (TreePath Q) :=
   let _ := Classical.decEq (TreePath Q); (u.steps.inits.map fun s ↦ ⟨u.root, s⟩).toFinset
 lemma prefixes_def (u : TreePath Q) : u.prefixes =
-    let _ := Classical.decEq (TreePath Q); (u.steps.inits.map fun s ↦ ⟨u.root, s⟩).toFinset := rfl
+    let _ := Classical.decEq (TreePath Q); (u.steps.inits.map fun s ↦ ⟨u.root, s⟩).toFinset := by
+  rw [prefixes]
 @[simp, grind =] theorem mem_prefixes_iff {u v : TreePath Q} : v ∈ u.prefixes ↔ v.IsPrefix u := by
   let _ := Classical.decEq (TreePath Q); rw [prefixes_def, List.mem_toFinset, List.mem_map]
   constructor
@@ -177,7 +179,7 @@ lemma prefixes_def (u : TreePath Q) : u.prefixes =
 theorem self_mem_prefixes (u : TreePath Q) : u ∈ u.prefixes :=
   mem_prefixes_iff.mpr (isPrefix_refl u)
 theorem rootOnly_mem_prefixes (u : TreePath Q) : rootOnly u.root ∈ u.prefixes :=
-  mem_prefixes_iff.mpr (by simp)
+  mem_prefixes_iff.mpr ((rootOnly_isPrefix_iff u.root u).mpr rfl)
 
 end Basic
 
@@ -217,34 +219,36 @@ def singleton (q : Q) : PartialTree Q where
     exact Finset.mem_singleton.mpr
       (TreePath.isPrefix_antisymm huv ((TreePath.rootOnly_isPrefix_iff q u).mpr huv.1.symm))
   fathomed_subset := Finset.empty_subset _
-lemma singleton_def (q : Q) :
-    singleton q = ⟨q, {TreePath.rootOnly q}, ∅, Finset.mem_singleton_self _,
-      (singleton q).prefix_closed, Finset.empty_subset _⟩ := rfl
-@[simp, grind =] theorem singleton_root (q : Q) : (singleton q).root = q := rfl
+@[simp, grind =] theorem singleton_root (q : Q) : (singleton q).root = q := by rw [singleton]
 @[simp, grind =] theorem singleton_nodes (q : Q) :
-    (singleton q).nodes = {TreePath.rootOnly q} := rfl
-@[simp, grind =] theorem singleton_fathomed (q : Q) : (singleton q).fathomed = ∅ := rfl
+    (singleton q).nodes = {TreePath.rootOnly q} := by rw [singleton]
+@[simp, grind =] theorem singleton_fathomed (q : Q) : (singleton q).fathomed = ∅ := by
+  rw [singleton]
 
 /-- The immediate children of `u` present in the partial tree `T`. -/
 noncomputable def childrenOf (T : PartialTree Q) (u : TreePath Q) : Finset (TreePath Q) :=
   let _ := Classical.propDecidable; T.nodes.filter fun v ↦ ∃ q, v = u.snoc q
 lemma childrenOf_def (T : PartialTree Q) (u : TreePath Q) : T.childrenOf u =
-    let _ := Classical.propDecidable; T.nodes.filter fun v ↦ ∃ q, v = u.snoc q := rfl
-@[simp, grind =] theorem mem_childrenOf_iff {T : PartialTree Q} {u v : TreePath Q} :
+    let _ := Classical.propDecidable; T.nodes.filter fun v ↦ ∃ q, v = u.snoc q := by
+  rw [childrenOf]
+@[grind =] theorem mem_childrenOf_iff {T : PartialTree Q} {u v : TreePath Q} :
     v ∈ T.childrenOf u ↔ v ∈ T.nodes ∧ ∃ q, v = u.snoc q := by
   let _ := Classical.propDecidable; rw [childrenOf_def, Finset.mem_filter]
 theorem snoc_mem_childrenOf_iff {T : PartialTree Q} {u : TreePath Q} {q : Q} :
     u.snoc q ∈ T.childrenOf u ↔ u.snoc q ∈ T.nodes := by simp [mem_childrenOf_iff]
 
 /-- `T.isLeaf u` holds when `u ∈ T.nodes` and `u` has no children in `T`. -/
-def isLeaf (T : PartialTree Q) (u : TreePath Q) : Prop := u ∈ T.nodes ∧ T.childrenOf u = ∅
+@[expose] def isLeaf (T : PartialTree Q) (u : TreePath Q) : Prop :=
+  u ∈ T.nodes ∧ T.childrenOf u = ∅
 lemma isLeaf_def (T : PartialTree Q) (u : TreePath Q) :
-    T.isLeaf u ↔ u ∈ T.nodes ∧ T.childrenOf u = ∅ := Iff.rfl
+    T.isLeaf u ↔ u ∈ T.nodes ∧ T.childrenOf u = ∅ :=
+  ⟨fun h ↦ ⟨h.1, h.2⟩, fun h ↦ ⟨h.1, h.2⟩⟩
 
 theorem isLeaf_iff_forall_not_snoc_mem {T : PartialTree Q} {u : TreePath Q} :
     T.isLeaf u ↔ u ∈ T.nodes ∧ ∀ q : Q, u.snoc q ∉ T.nodes := by
   rw [isLeaf_def, Finset.eq_empty_iff_forall_notMem]
-  refine and_congr_right fun _ ↦ ⟨fun h q hmem ↦ h (u.snoc q) (by simp [hmem]), ?_⟩
+  refine and_congr_right fun _ ↦
+    ⟨fun h q hmem ↦ h (u.snoc q) (by simp [mem_childrenOf_iff, hmem]), ?_⟩
   intro h v hv; rw [mem_childrenOf_iff] at hv; rcases hv with ⟨hvT, q, rfl⟩; exact h q hvT
 
 theorem eq_of_isLeaf_of_isPrefix {T : PartialTree Q} {u v : TreePath Q}
@@ -258,19 +262,19 @@ theorem eq_of_isLeaf_of_isPrefix {T : PartialTree Q} {u v : TreePath Q}
 noncomputable def leaves (T : PartialTree Q) : Finset (TreePath Q) :=
   let _ := Classical.propDecidable; T.nodes.filter fun u ↦ T.childrenOf u = ∅
 lemma leaves_def (T : PartialTree Q) : T.leaves =
-    let _ := Classical.propDecidable; T.nodes.filter fun u ↦ T.childrenOf u = ∅ := rfl
+    let _ := Classical.propDecidable; T.nodes.filter fun u ↦ T.childrenOf u = ∅ := by rw [leaves]
 @[simp, grind =] theorem mem_leaves_iff {T : PartialTree Q} {u : TreePath Q} :
     u ∈ T.leaves ↔ T.isLeaf u := by
   let _ := Classical.propDecidable; rw [leaves_def, Finset.mem_filter, isLeaf_def]
 theorem leaves_subset (T : PartialTree Q) : T.leaves ⊆ T.nodes :=
-  fun _ hu ↦ (mem_leaves_iff.mp hu).1
+  fun _ hu ↦ ((mem_leaves_iff (T := T)).mp hu).1
 
 /-- The finite set of unfathomed leaves in `T`. -/
 noncomputable def unfathomedLeaves (T : PartialTree Q) : Finset (TreePath Q) :=
   let _ := Classical.decEq (TreePath Q); T.leaves \ T.fathomed
 lemma unfathomedLeaves_def (T : PartialTree Q) : T.unfathomedLeaves =
-    let _ := Classical.decEq (TreePath Q); T.leaves \ T.fathomed := rfl
-@[simp, grind =] theorem mem_unfathomedLeaves_iff {T : PartialTree Q} {u : TreePath Q} :
+    let _ := Classical.decEq (TreePath Q); T.leaves \ T.fathomed := by rw [unfathomedLeaves]
+@[grind =] theorem mem_unfathomedLeaves_iff {T : PartialTree Q} {u : TreePath Q} :
     u ∈ T.unfathomedLeaves ↔ u ∈ T.leaves ∧ u ∉ T.fathomed := by
   let _ := Classical.decEq (TreePath Q); rw [unfathomedLeaves_def, Finset.mem_sdiff]
 theorem unfathomedLeaves_subset_leaves (T : PartialTree Q) : T.unfathomedLeaves ⊆ T.leaves :=
@@ -300,7 +304,7 @@ noncomputable def toPartialTree {Q : Type*} (u : TreePath Q) : PartialTree Q :=
     prefix_closed := fun hv huv ↦
       TreePath.mem_prefixes_iff.mpr (TreePath.isPrefix_trans huv (TreePath.mem_prefixes_iff.mp hv))
     fathomed_subset := Finset.erase_subset u u.prefixes }
-lemma toPartialTree_def {Q : Type*} (u : TreePath Q) :
+private lemma toPartialTree_def {Q : Type*} (u : TreePath Q) :
     u.toPartialTree =
       let _ := Classical.decEq (TreePath Q)
       { root := u.root, nodes := u.prefixes, fathomed := u.prefixes.erase u
@@ -309,10 +313,10 @@ lemma toPartialTree_def {Q : Type*} (u : TreePath Q) :
           (TreePath.isPrefix_trans huv (TreePath.mem_prefixes_iff.mp hv))
         fathomed_subset := Finset.erase_subset u u.prefixes } := rfl
 @[simp, grind =] theorem toPartialTree_root {Q : Type*} (u : TreePath Q) :
-    u.toPartialTree.root = u.root := rfl
+    u.toPartialTree.root = u.root := by rw [toPartialTree_def]
 @[simp, grind =] theorem toPartialTree_nodes {Q : Type*} (u : TreePath Q) :
-    u.toPartialTree.nodes = u.prefixes := rfl
-@[simp, grind =]
+    u.toPartialTree.nodes = u.prefixes := by rw [toPartialTree_def]
+@[grind =]
 theorem mem_toPartialTree_fathomed_iff {Q : Type*} {u v : TreePath Q} :
     v ∈ u.toPartialTree.fathomed ↔ v.IsPrefix u ∧ v ≠ u := by
   let _ := Classical.decEq (TreePath Q); rw [TreePath.toPartialTree_def]
@@ -345,7 +349,7 @@ noncomputable def pathSubtree (T : PartialTree Q) (u : TreePath Q) : PartialTree
 lemma pathSubtree_def (T : PartialTree Q) (u : TreePath Q) :
     T.pathSubtree u =
       let _ := Classical.propDecidable
-      if u ∈ T.nodes then u.toPartialTree else singleton T.root := rfl
+      if u ∈ T.nodes then u.toPartialTree else singleton T.root := by rw [pathSubtree]
 @[simp, grind =] theorem pathSubtree_eq_toPartialTree {T : PartialTree Q} {u : TreePath Q}
     (hu : u ∈ T.nodes) : T.pathSubtree u = u.toPartialTree := by
   let _ := Classical.propDecidable; simp [pathSubtree_def, hu]
@@ -364,7 +368,7 @@ noncomputable def fathomNode (T : PartialTree Q) (u : TreePath Q) : PartialTree 
       split_ifs with hu
       · exact Finset.insert_subset hu T.fathomed_subset
       · exact T.fathomed_subset }
-lemma fathomNode_def (T : PartialTree Q) (u : TreePath Q) :
+private lemma fathomNode_def (T : PartialTree Q) (u : TreePath Q) :
     T.fathomNode u =
       let _ := Classical.decEq (TreePath Q); let _ := Classical.propDecidable
       { root := T.root, nodes := T.nodes
@@ -372,10 +376,10 @@ lemma fathomNode_def (T : PartialTree Q) (u : TreePath Q) :
         root_mem := T.root_mem, prefix_closed := T.prefix_closed
         fathomed_subset := (T.fathomNode u).fathomed_subset } := rfl
 @[simp, grind =] theorem root_fathomNode (T : PartialTree Q) (u : TreePath Q) :
-    (T.fathomNode u).root = T.root := rfl
+    (T.fathomNode u).root = T.root := by rw [fathomNode_def]
 @[simp, grind =] theorem nodes_fathomNode (T : PartialTree Q) (u : TreePath Q) :
-    (T.fathomNode u).nodes = T.nodes := rfl
-@[simp, grind =] theorem mem_fathomed_fathomNode_iff {T : PartialTree Q} {u v : TreePath Q} :
+    (T.fathomNode u).nodes = T.nodes := by rw [fathomNode_def]
+@[grind =] theorem mem_fathomed_fathomNode_iff {T : PartialTree Q} {u v : TreePath Q} :
     v ∈ (T.fathomNode u).fathomed ↔ (u ∈ T.nodes ∧ v = u) ∨ v ∈ T.fathomed := by
   let _ := Classical.decEq (TreePath Q); let _ := Classical.propDecidable
   rw [fathomNode_def]; dsimp only; split_ifs with hu <;> simp [hu]
@@ -423,23 +427,15 @@ noncomputable def expandNode (T : PartialTree Q) (u : TreePath Q) (cs : List Q) 
       split_ifs
       · exact T.fathomed_subset.trans Finset.subset_union_left
       · exact T.fathomed_subset }
-lemma expandNode_def (T : PartialTree Q) (u : TreePath Q) (cs : List Q) :
-    T.expandNode u cs =
-      let _ := Classical.decEq (TreePath Q); let _ := Classical.propDecidable
-      { root := T.root, fathomed := T.fathomed
-        nodes := if u ∈ T.nodes then T.nodes ∪ (cs.map u.snoc).toFinset else T.nodes
-        root_mem := (T.expandNode u cs).root_mem
-        prefix_closed := (T.expandNode u cs).prefix_closed
-        fathomed_subset := (T.expandNode u cs).fathomed_subset } := rfl
 @[simp, grind =] theorem root_expandNode (T : PartialTree Q) (u : TreePath Q) (cs : List Q) :
-    (T.expandNode u cs).root = T.root := rfl
+    (T.expandNode u cs).root = T.root := by rw [expandNode]
 @[simp, grind =] theorem fathomed_expandNode (T : PartialTree Q) (u : TreePath Q) (cs : List Q) :
-    (T.expandNode u cs).fathomed = T.fathomed := rfl
+    (T.expandNode u cs).fathomed = T.fathomed := by rw [expandNode]
 theorem nodes_expandNode (T : PartialTree Q) (u : TreePath Q) (cs : List Q) :
     (T.expandNode u cs).nodes =
       let _ := Classical.decEq (TreePath Q); let _ := Classical.propDecidable
-      if u ∈ T.nodes then T.nodes ∪ (cs.map u.snoc).toFinset else T.nodes := rfl
-@[simp, grind =] theorem mem_nodes_expandNode_iff {T : PartialTree Q} {u : TreePath Q}
+      if u ∈ T.nodes then T.nodes ∪ (cs.map u.snoc).toFinset else T.nodes := by rw [expandNode]
+@[grind =] theorem mem_nodes_expandNode_iff {T : PartialTree Q} {u : TreePath Q}
     {cs : List Q} {v : TreePath Q} : v ∈ (T.expandNode u cs).nodes ↔
       v ∈ T.nodes ∨ (u ∈ T.nodes ∧ ∃ c ∈ cs, v = u.snoc c) := by
   let _ := Classical.decEq (TreePath Q); let _ := Classical.propDecidable
@@ -449,7 +445,8 @@ theorem nodes_expandNode (T : PartialTree Q) (u : TreePath Q) (cs : List Q) :
       fun h ↦ h.elim Or.inl fun ⟨_, c, hc, hq⟩ ↦ Or.inr ⟨c, hc, hq.symm⟩⟩
   · exact ⟨Or.inl, fun h ↦ h.elim id fun h' ↦ False.elim (hu h'.1)⟩
 theorem nodes_subset_expandNode (T : PartialTree Q) (u : TreePath Q) (cs : List Q) :
-    T.nodes ⊆ (T.expandNode u cs).nodes := fun _ hv ↦ mem_nodes_expandNode_iff.mpr (Or.inl hv)
+    T.nodes ⊆ (T.expandNode u cs).nodes :=
+  fun _ hv ↦ (mem_nodes_expandNode_iff (T := T) (u := u)).mpr (Or.inl hv)
 theorem depth_le_of_expandNode {T : PartialTree Q} {u : TreePath Q} {cs : List Q} {Δ : ℕ}
     (hT : ∀ v ∈ T.nodes, v.depth ≤ Δ) (hu : u.depth + 1 ≤ Δ) :
     ∀ v ∈ (T.expandNode u cs).nodes, v.depth ≤ Δ := by
@@ -488,7 +485,7 @@ noncomputable def truncate (T : PartialTree Q) (d : ℕ) : PartialTree Q :=
       ⟨T.prefix_closed (Finset.mem_filter.mp hv).1 huv,
         (TreePath.depth_le_of_isPrefix huv).trans (Finset.mem_filter.mp hv).2⟩
     fathomed_subset := Finset.filter_subset_filter _ T.fathomed_subset }
-lemma truncate_def (T : PartialTree Q) (d : ℕ) :
+private lemma truncate_def (T : PartialTree Q) (d : ℕ) :
     T.truncate d =
       let _ := Classical.propDecidable
       { root := T.root, nodes := T.nodes.filter fun u ↦ u.depth ≤ d
@@ -497,11 +494,11 @@ lemma truncate_def (T : PartialTree Q) (d : ℕ) :
         prefix_closed := (T.truncate d).prefix_closed
         fathomed_subset := (T.truncate d).fathomed_subset } := rfl
 @[simp, grind =] theorem root_truncate (T : PartialTree Q) (d : ℕ) :
-    (T.truncate d).root = T.root := rfl
-@[simp, grind =] theorem mem_nodes_truncate_iff {T : PartialTree Q} {d : ℕ} {u : TreePath Q} :
+    (T.truncate d).root = T.root := by rw [truncate_def]
+@[grind =] theorem mem_nodes_truncate_iff {T : PartialTree Q} {d : ℕ} {u : TreePath Q} :
     u ∈ (T.truncate d).nodes ↔ u ∈ T.nodes ∧ u.depth ≤ d := by
   let _ := Classical.propDecidable; rw [truncate_def]; exact Finset.mem_filter
-@[simp, grind =] theorem mem_fathomed_truncate_iff {T : PartialTree Q} {d : ℕ} {u : TreePath Q} :
+@[grind =] theorem mem_fathomed_truncate_iff {T : PartialTree Q} {d : ℕ} {u : TreePath Q} :
     u ∈ (T.truncate d).fathomed ↔ u ∈ T.fathomed ∧ u.depth ≤ d := by
   let _ := Classical.propDecidable; rw [truncate_def]; exact Finset.mem_filter
 
@@ -511,17 +508,18 @@ end PartialTree
 
 /-- A function on tree-path pairs is path-wise if its value at any leaf `u` of `T` depends
 only on the path subtree `T.pathSubtree u`. -/
-def IsPathWiseLeafFn {Q α : Type*} (f : PartialTree Q → TreePath Q → α) : Prop :=
+@[expose] def IsPathWiseLeafFn {Q α : Type*} (f : PartialTree Q → TreePath Q → α) : Prop :=
   ∀ T u, u ∈ T.leaves → f T u = f (T.pathSubtree u) u
 lemma isPathWiseLeafFn_def {Q α : Type*} (f : PartialTree Q → TreePath Q → α) :
     IsPathWiseLeafFn f ↔ ∀ T u, u ∈ T.leaves → f T u = f (T.pathSubtree u) u := Iff.rfl
 
 /-- A function on tree-path-action triples is path-wise if for every action `a`, its value at
 any leaf `u` of `T` depends only on `T.pathSubtree u`. -/
-def IsPathWiseActionFn {Q A α : Type*} (g : PartialTree Q → TreePath Q → A → α) : Prop :=
+@[expose] def IsPathWiseActionFn {Q A α : Type*} (g : PartialTree Q → TreePath Q → A → α) : Prop :=
   ∀ T u a, u ∈ T.leaves → g T u a = g (T.pathSubtree u) u a
 lemma isPathWiseActionFn_def {Q A α : Type*} (g : PartialTree Q → TreePath Q → A → α) :
-    IsPathWiseActionFn g ↔ ∀ T u a, u ∈ T.leaves → g T u a = g (T.pathSubtree u) u a := Iff.rfl
+    IsPathWiseActionFn g ↔ ∀ T u a, u ∈ T.leaves → g T u a = g (T.pathSubtree u) u a :=
+  ⟨fun h T u a hu ↦ h T u a hu, fun h T u a hu ↦ h T u a hu⟩
 
 theorem IsPathWiseLeafFn.eq_of_mem_leaves {Q α : Type*} {f : PartialTree Q → TreePath Q → α}
     (hf : IsPathWiseLeafFn f) {T : PartialTree Q} {u : TreePath Q} (hu : u ∈ T.leaves) :
@@ -550,31 +548,35 @@ fathoming checks. -/
   /-- Fathoming check. -/ fathom : PartialTree Q → TreePath Q → Option A → Bool
 
 /-- A tree search engine is path-wise when both `actions` and `children` are path-wise. -/
-def IsPathWiseEngine {Q A : Type*} (engine : TreeSearchEngine Q A) : Prop :=
+@[expose] def IsPathWiseEngine {Q A : Type*} (engine : TreeSearchEngine Q A) : Prop :=
   IsPathWiseLeafFn engine.actions ∧ IsPathWiseActionFn engine.children
 lemma isPathWiseEngine_def {Q A : Type*} (engine : TreeSearchEngine Q A) :
     IsPathWiseEngine engine ↔
-      IsPathWiseLeafFn engine.actions ∧ IsPathWiseActionFn engine.children := Iff.rfl
+      IsPathWiseLeafFn engine.actions ∧ IsPathWiseActionFn engine.children :=
+  ⟨fun h ↦ ⟨h.1, h.2⟩, fun h ↦ ⟨h.1, h.2⟩⟩
 
 /-- Convex-combination node-selection score `λ * n₁(T, u) + (1 - λ) * n₂(T, u)`. -/
 def combNodeScore {Q : Type*} (n₁ n₂ : PartialTree Q → TreePath Q → ℝ)
     (lam : ℝ) (T : PartialTree Q) (u : TreePath Q) : ℝ := lam * n₁ T u + (1 - lam) * n₂ T u
 lemma combNodeScore_def {Q : Type*} (n₁ n₂ : PartialTree Q → TreePath Q → ℝ)
     (lam : ℝ) (T : PartialTree Q) (u : TreePath Q) :
-    combNodeScore n₁ n₂ lam T u = lam * n₁ T u + (1 - lam) * n₂ T u := rfl
+    combNodeScore n₁ n₂ lam T u = lam * n₁ T u + (1 - lam) * n₂ T u := by
+  cases T; cases u; rw [combNodeScore]
 @[simp, grind =] theorem combNodeScore_apply {Q : Type*} (n₁ n₂ : PartialTree Q → TreePath Q → ℝ)
     (lam : ℝ) (T : PartialTree Q) (u : TreePath Q) :
-    combNodeScore n₁ n₂ lam T u = lam * n₁ T u + (1 - lam) * n₂ T u := rfl
+    combNodeScore n₁ n₂ lam T u = lam * n₁ T u + (1 - lam) * n₂ T u := by rw [combNodeScore_def]
 
 /-- Convex-combination action-selection score `μ * a₁(T, u, act) + (1 - μ) * a₂(T, u, act)`. -/
 def combActionScore {Q A : Type*} (a₁ a₂ : PartialTree Q → TreePath Q → A → ℝ) (mu : ℝ)
     (T : PartialTree Q) (u : TreePath Q) (act : A) : ℝ := mu * a₁ T u act + (1 - mu) * a₂ T u act
 lemma combActionScore_def {Q A : Type*} (a₁ a₂ : PartialTree Q → TreePath Q → A → ℝ) (mu : ℝ)
     (T : PartialTree Q) (u : TreePath Q) (act : A) :
-    combActionScore a₁ a₂ mu T u act = mu * a₁ T u act + (1 - mu) * a₂ T u act := rfl
+    combActionScore a₁ a₂ mu T u act = mu * a₁ T u act + (1 - mu) * a₂ T u act := by
+  cases T; cases u; rw [combActionScore]
 @[simp, grind =] theorem combActionScore_apply {Q A : Type*}
     (a₁ a₂ : PartialTree Q → TreePath Q → A → ℝ) (mu : ℝ) (T : PartialTree Q) (u : TreePath Q)
-    (act : A) : combActionScore a₁ a₂ mu T u act = mu * a₁ T u act + (1 - mu) * a₂ T u act := rfl
+    (act : A) : combActionScore a₁ a₂ mu T u act = mu * a₁ T u act + (1 - mu) * a₂ T u act := by
+  rw [combActionScore_def]
 
 theorem IsPathWiseLeafFn.combNodeScore {Q : Type*} {n₁ n₂ : PartialTree Q → TreePath Q → ℝ}
     (hn₁ : IsPathWiseLeafFn n₁) (hn₂ : IsPathWiseLeafFn n₂) (lam : ℝ) :
@@ -587,16 +589,17 @@ theorem IsPathWiseActionFn.combActionScore {Q A : Type*}
   simp only [combActionScore_apply, ha₁ T u act hu, ha₂ T u act hu]
 
 /-- Auxiliary search engine obtained by suppressing all external `fathom` checks. -/
-def suppressFathom {Q A : Type*} (engine : TreeSearchEngine Q A) : TreeSearchEngine Q A where
+@[expose] def suppressFathom {Q A : Type*} (engine : TreeSearchEngine Q A) :
+    TreeSearchEngine Q A where
   actions := engine.actions; children := engine.children; fathom := fun _ _ _ ↦ false
 lemma suppressFathom_def {Q A : Type*} (engine : TreeSearchEngine Q A) :
     suppressFathom engine = ⟨engine.actions, engine.children, fun _ _ _ ↦ false⟩ := rfl
 @[simp, grind =] theorem suppressFathom_actions {Q A : Type*} (engine : TreeSearchEngine Q A) :
-    (suppressFathom engine).actions = engine.actions := rfl
+    (suppressFathom engine).actions = engine.actions := by rw [suppressFathom_def]
 @[simp, grind =] theorem suppressFathom_children {Q A : Type*} (engine : TreeSearchEngine Q A) :
-    (suppressFathom engine).children = engine.children := rfl
+    (suppressFathom engine).children = engine.children := by rw [suppressFathom_def]
 @[simp, grind =] theorem suppressFathom_fathom {Q A : Type*} (engine : TreeSearchEngine Q A) :
-    (suppressFathom engine).fathom = fun _ _ _ ↦ false := rfl
+    (suppressFathom engine).fathom = fun _ _ _ ↦ false := by rw [suppressFathom_def]
 theorem isPathWiseEngine_suppressFathom {Q A : Type*} {engine : TreeSearchEngine Q A}
     (h : IsPathWiseEngine engine) : IsPathWiseEngine (suppressFathom engine) := h
 
@@ -609,16 +612,17 @@ theorem isPathWiseEngine_suppressFathom {Q A : Type*} {engine : TreeSearchEngine
   /-- Fathoming check. -/ fathom : PartialTree Q → TreePath Q → Option (Fin d → A) → Bool
 
 /-- A multi-action engine is path-wise when every `actions i` and `children` are path-wise. -/
-def IsPathWiseMultiEngine {Q A : Type*} {d : ℕ}
+@[expose] def IsPathWiseMultiEngine {Q A : Type*} {d : ℕ}
     (engine : MultiActionSearchEngine Q A d) : Prop :=
   (∀ i : Fin d, IsPathWiseLeafFn (engine.actions i)) ∧ IsPathWiseActionFn engine.children
 lemma isPathWiseMultiEngine_def {Q A : Type*} {d : ℕ}
     (engine : MultiActionSearchEngine Q A d) : IsPathWiseMultiEngine engine ↔
       (∀ i : Fin d, IsPathWiseLeafFn (engine.actions i)) ∧
-        IsPathWiseActionFn engine.children := Iff.rfl
+        IsPathWiseActionFn engine.children :=
+  ⟨fun h ↦ ⟨h.1, h.2⟩, fun h ↦ ⟨h.1, h.2⟩⟩
 
 /-- Suppresses all external `fathom` checks on a multi-action tree search engine. -/
-def suppressMultiFathom {Q A : Type*} {d : ℕ}
+@[expose] def suppressMultiFathom {Q A : Type*} {d : ℕ}
     (engine : MultiActionSearchEngine Q A d) : MultiActionSearchEngine Q A d where
   actions := engine.actions; children := engine.children; fathom := fun _ _ _ ↦ false
 lemma suppressMultiFathom_def {Q A : Type*} {d : ℕ}
@@ -626,19 +630,19 @@ lemma suppressMultiFathom_def {Q A : Type*} {d : ℕ}
     suppressMultiFathom engine = ⟨engine.actions, engine.children, fun _ _ _ ↦ false⟩ := rfl
 @[simp, grind =] theorem suppressMultiFathom_actions {Q A : Type*} {d : ℕ}
     (engine : MultiActionSearchEngine Q A d) :
-    (suppressMultiFathom engine).actions = engine.actions := rfl
+    (suppressMultiFathom engine).actions = engine.actions := by rw [suppressMultiFathom_def]
 @[simp, grind =] theorem suppressMultiFathom_children {Q A : Type*} {d : ℕ}
     (engine : MultiActionSearchEngine Q A d) :
-    (suppressMultiFathom engine).children = engine.children := rfl
+    (suppressMultiFathom engine).children = engine.children := by rw [suppressMultiFathom_def]
 @[simp, grind =] theorem suppressMultiFathom_fathom {Q A : Type*} {d : ℕ}
     (engine : MultiActionSearchEngine Q A d) :
-    (suppressMultiFathom engine).fathom = fun _ _ _ ↦ false := rfl
+    (suppressMultiFathom engine).fathom = fun _ _ _ ↦ false := by rw [suppressMultiFathom_def]
 theorem isPathWiseMultiEngine_suppressMultiFathom {Q A : Type*} {d : ℕ}
     {engine : MultiActionSearchEngine Q A d} (h : IsPathWiseMultiEngine engine) :
     IsPathWiseMultiEngine (suppressMultiFathom engine) := h
 
 /-- Embeds a single-action `TreeSearchEngine` as a `d = 1` `MultiActionSearchEngine`. -/
-def toMultiAction {Q A : Type*} (engine : TreeSearchEngine Q A) :
+@[expose] def toMultiAction {Q A : Type*} (engine : TreeSearchEngine Q A) :
     MultiActionSearchEngine Q A 1 where
   actions := fun _ ↦ engine.actions; children := fun T u a ↦ engine.children T u (a 0)
   fathom := fun T u oa ↦ engine.fathom T u (oa.map fun a ↦ a 0)
@@ -647,16 +651,17 @@ lemma toMultiAction_def {Q A : Type*} (engine : TreeSearchEngine Q A) :
       ⟨fun _ ↦ engine.actions, fun T u a ↦ engine.children T u (a 0),
         fun T u oa ↦ engine.fathom T u (oa.map fun a ↦ a 0)⟩ := rfl
 @[simp, grind =] theorem toMultiAction_actions {Q A : Type*} (engine : TreeSearchEngine Q A)
-    (i : Fin 1) : (toMultiAction engine).actions i = engine.actions := rfl
+    (i : Fin 1) : (toMultiAction engine).actions i = engine.actions := by rw [toMultiAction_def]
 @[simp, grind =] theorem toMultiAction_children {Q A : Type*} (engine : TreeSearchEngine Q A)
     (T : PartialTree Q) (u : TreePath Q) (a : Fin 1 → A) :
-    (toMultiAction engine).children T u a = engine.children T u (a 0) := rfl
+    (toMultiAction engine).children T u a = engine.children T u (a 0) := by rw [toMultiAction_def]
 @[simp, grind =] theorem toMultiAction_fathom {Q A : Type*} (engine : TreeSearchEngine Q A)
     (T : PartialTree Q) (u : TreePath Q) (oa : Option (Fin 1 → A)) :
-    (toMultiAction engine).fathom T u oa = engine.fathom T u (oa.map fun a ↦ a 0) := rfl
+    (toMultiAction engine).fathom T u oa = engine.fathom T u (oa.map fun a ↦ a 0) := by
+  rw [toMultiAction_def]
 theorem suppressMultiFathom_toMultiAction {Q A : Type*} (engine : TreeSearchEngine Q A) :
     suppressMultiFathom (toMultiAction engine) = toMultiAction (suppressFathom engine) := by
-  ext <;> rfl
+  ext <;> simp [suppressMultiFathom_def, toMultiAction_def engine, suppressFathom_def engine]
 theorem isPathWiseMultiEngine_toMultiAction_iff {Q A : Type*} {engine : TreeSearchEngine Q A} :
     IsPathWiseMultiEngine (toMultiAction engine) ↔ IsPathWiseEngine engine := by
   rw [isPathWiseMultiEngine_def, isPathWiseEngine_def]
@@ -695,7 +700,7 @@ lemma multiTreeSearchStep_def (Δ : ℕ) (T : PartialTree Q) :
           if engine.fathom T u (some a) || (engine.children T u a).isEmpty then T.fathomNode u
           else T.expandNode u (engine.children T u a)
         else T.fathomNode u
-      else T := rfl
+      else T := by rw [multiTreeSearchStep]
 
 @[simp, grind =] theorem multiTreeSearchStep_of_unfathomedLeaves_eq_empty (Δ : ℕ)
     {T : PartialTree Q} (hT : T.unfathomedLeaves = ∅) :
@@ -958,7 +963,7 @@ lemma runMultiTreeSearch_def (root : Q) (Δ : ℕ) :
           (PartialTree.singleton root)).unfathomedLeaves = ∅
       (multiTreeSearchStep engine n₁ n₂ a₁ a₂ lam mu Δ)^[Nat.find
         (exists_unfathomedLeaves_eq_empty_multi engine n₁ n₂ a₁ a₂ lam mu root Δ)]
-        (PartialTree.singleton root) := rfl
+        (PartialTree.singleton root) := by rw [runMultiTreeSearch]
 
 private lemma iterate_eq_of_unfathomedLeaves_eq_empty (Δ : ℕ) {T₀ : PartialTree Q} {m n : ℕ}
     (hm : ((multiTreeSearchStep engine n₁ n₂ a₁ a₂ lam mu Δ)^[m] T₀).unfathomedLeaves = ∅)
@@ -1108,12 +1113,10 @@ theorem card_nodes_runMultiTreeSearch_le (root : Q) (Δ k : ℕ)
     (runMultiTreeSearch engine n₁ n₂ a₁ a₂ lam mu root Δ).nodes.card ≤
       ∑ j ∈ Finset.range (Δ + 1), k ^ j := by
   let _ := Classical.propDecidable
-  obtain ⟨n, hn⟩ := exists_iterate_eq_runMultiTreeSearch engine n₁ n₂ a₁ a₂ lam mu root Δ
-  rw [← hn]
+  obtain ⟨n, hn⟩ := exists_iterate_eq_runMultiTreeSearch engine n₁ n₂ a₁ a₂ lam mu root Δ; rw [← hn]
   set T := (multiTreeSearchStep engine n₁ n₂ a₁ a₂ lam mu Δ)^[n] (PartialTree.singleton root)
-  have hmaps : ∀ u ∈ T.nodes, u.depth ∈ Finset.range (Δ + 1) := fun u hu ↦
-    Finset.mem_range.mpr (Nat.lt_succ_of_le
-      (depth_le_iterate_multi engine n₁ n₂ a₁ a₂ lam mu root Δ n u hu))
+  have hmaps : ∀ u ∈ T.nodes, u.depth ∈ Finset.range (Δ + 1) := fun u hu ↦ Finset.mem_range.mpr
+    (Nat.lt_succ_of_le (depth_le_iterate_multi engine n₁ n₂ a₁ a₂ lam mu root Δ n u hu))
   have hbi : T.nodes =
       (Finset.range (Δ + 1)).biUnion (fun j ↦ T.nodes.filter fun u ↦ u.depth = j) := by
     ext u; simp only [Finset.mem_biUnion, Finset.mem_filter]
@@ -1160,7 +1163,7 @@ lemma treeSearchStep_def (Δ : ℕ) (T : PartialTree Q) :
           if engine.fathom T u (some a) || (engine.children T u a).isEmpty then T.fathomNode u
           else T.expandNode u (engine.children T u a)
         else T.fathomNode u
-      else T := rfl
+      else T := by rw [treeSearchStep]
 
 @[simp, grind =] theorem treeSearchStep_of_unfathomedLeaves_eq_empty (Δ : ℕ) {T : PartialTree Q}
     (hT : T.unfathomedLeaves = ∅) : treeSearchStep engine n₁ n₂ a₁ a₂ lam mu Δ T = T := by
@@ -1201,7 +1204,8 @@ theorem iterate_treeSearchStep_eq_multiTreeSearchStep (Δ n : ℕ) (T : PartialT
   | zero => rfl
   | succ n ih =>
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih,
-      treeSearchStep_eq_multiTreeSearchStep]
+      treeSearchStep_eq_multiTreeSearchStep (T := (multiTreeSearchStep (toMultiAction engine) n₁ n₂
+        (fun _ ↦ a₁) (fun _ ↦ a₂) lam (fun _ ↦ mu) Δ)^[n] T)]
 
 theorem treeSearchStep_cases (Δ : ℕ) (T : PartialTree Q) :
     (T.unfathomedLeaves = ∅ ∧ treeSearchStep engine n₁ n₂ a₁ a₂ lam mu Δ T = T) ∨
@@ -1228,11 +1232,11 @@ noncomputable def runTreeSearch (root : Q) (Δ : ℕ) : PartialTree Q :=
 lemma runTreeSearch_def (root : Q) (Δ : ℕ) :
     runTreeSearch engine n₁ n₂ a₁ a₂ lam mu root Δ =
       runMultiTreeSearch (toMultiAction engine) n₁ n₂
-        (fun _ ↦ a₁) (fun _ ↦ a₂) lam (fun _ ↦ mu) root Δ := rfl
+        (fun _ ↦ a₁) (fun _ ↦ a₂) lam (fun _ ↦ mu) root Δ := by rw [runTreeSearch]
 theorem runTreeSearch_eq_runMultiTreeSearch (root : Q) (Δ : ℕ) :
     runTreeSearch engine n₁ n₂ a₁ a₂ lam mu root Δ =
-      runMultiTreeSearch (toMultiAction engine) n₁ n₂
-        (fun _ ↦ a₁) (fun _ ↦ a₂) lam (fun _ ↦ mu) root Δ := rfl
+      runMultiTreeSearch (toMultiAction engine) n₁ n₂ (fun _ ↦ a₁) (fun _ ↦ a₂) lam (fun _ ↦ mu)
+        root Δ := by rw [runTreeSearch_def]
 
 theorem runTreeSearch_eq_iterate_of_unfathomedLeaves_eq_empty (root : Q) (Δ n : ℕ)
     (hn : ((treeSearchStep engine n₁ n₂ a₁ a₂ lam mu Δ)^[n]
@@ -1241,54 +1245,52 @@ theorem runTreeSearch_eq_iterate_of_unfathomedLeaves_eq_empty (root : Q) (Δ n :
       (treeSearchStep engine n₁ n₂ a₁ a₂ lam mu Δ)^[n] (PartialTree.singleton root) := by
   rw [runTreeSearch_def, iterate_treeSearchStep_eq_multiTreeSearchStep]
   rw [iterate_treeSearchStep_eq_multiTreeSearchStep] at hn
-  exact runMultiTreeSearch_eq_iterate_of_unfathomedLeaves_eq_empty
-    (toMultiAction engine) n₁ n₂ (fun _ ↦ a₁) (fun _ ↦ a₂) lam (fun _ ↦ mu) root Δ n hn
+  exact runMultiTreeSearch_eq_iterate_of_unfathomedLeaves_eq_empty (toMultiAction engine)
+    n₁ n₂ (fun _ ↦ a₁) (fun _ ↦ a₂) lam (fun _ ↦ mu) root Δ n hn
 
 theorem exists_iterate_eq_runTreeSearch (root : Q) (Δ : ℕ) :
     ∃ n : ℕ, (treeSearchStep engine n₁ n₂ a₁ a₂ lam mu Δ)^[n]
       (PartialTree.singleton root) = runTreeSearch engine n₁ n₂ a₁ a₂ lam mu root Δ := by
-  obtain ⟨n, hn⟩ := exists_iterate_eq_runMultiTreeSearch
-    (toMultiAction engine) n₁ n₂ (fun _ ↦ a₁) (fun _ ↦ a₂) lam (fun _ ↦ mu) root Δ
-  exact ⟨n, (iterate_treeSearchStep_eq_multiTreeSearchStep
-    engine n₁ n₂ a₁ a₂ lam mu Δ n _).trans hn⟩
+  obtain ⟨n, hn⟩ := exists_iterate_eq_runMultiTreeSearch (toMultiAction engine)
+    n₁ n₂ (fun _ ↦ a₁) (fun _ ↦ a₂) lam (fun _ ↦ mu) root Δ
+  exact ⟨n, (iterate_treeSearchStep_eq_multiTreeSearchStep engine n₁ n₂ a₁ a₂ lam mu Δ n _).trans
+    hn⟩
 
 @[simp, grind =] theorem unfathomedLeaves_runTreeSearch_eq_empty (root : Q) (Δ : ℕ) :
     (runTreeSearch engine n₁ n₂ a₁ a₂ lam mu root Δ).unfathomedLeaves = ∅ :=
-  unfathomedLeaves_runMultiTreeSearch_eq_empty
-    (toMultiAction engine) n₁ n₂ (fun _ ↦ a₁) (fun _ ↦ a₂) lam (fun _ ↦ mu) root Δ
+  unfathomedLeaves_runMultiTreeSearch_eq_empty (toMultiAction engine)
+    n₁ n₂ (fun _ ↦ a₁) (fun _ ↦ a₂) lam (fun _ ↦ mu) root Δ
 
 /-- Fixed-point characterization of `runTreeSearch`: once terminated, `treeSearchStep` leaves
 the partial tree unchanged. -/
 theorem treeSearchStep_runTreeSearch_eq (root : Q) (Δ : ℕ) :
-    treeSearchStep engine n₁ n₂ a₁ a₂ lam mu Δ
-      (runTreeSearch engine n₁ n₂ a₁ a₂ lam mu root Δ) =
+    treeSearchStep engine n₁ n₂ a₁ a₂ lam mu Δ (runTreeSearch engine n₁ n₂ a₁ a₂ lam mu root Δ) =
       runTreeSearch engine n₁ n₂ a₁ a₂ lam mu root Δ :=
   treeSearchStep_of_unfathomedLeaves_eq_empty engine n₁ n₂ a₁ a₂ lam mu Δ
     (unfathomedLeaves_runTreeSearch_eq_empty engine n₁ n₂ a₁ a₂ lam mu root Δ)
 
 @[simp, grind =] theorem root_runTreeSearch (root : Q) (Δ : ℕ) :
     (runTreeSearch engine n₁ n₂ a₁ a₂ lam mu root Δ).root = root :=
-  root_runMultiTreeSearch
-    (toMultiAction engine) n₁ n₂ (fun _ ↦ a₁) (fun _ ↦ a₂) lam (fun _ ↦ mu) root Δ
+  root_runMultiTreeSearch (toMultiAction engine)
+    n₁ n₂ (fun _ ↦ a₁) (fun _ ↦ a₂) lam (fun _ ↦ mu) root Δ
 
 theorem eq_root_of_mem_runTreeSearch (root : Q) (Δ : ℕ) {u : TreePath Q}
     (hu : u ∈ (runTreeSearch engine n₁ n₂ a₁ a₂ lam mu root Δ).nodes) : u.root = root :=
-  eq_root_of_mem_runMultiTreeSearch
-    (toMultiAction engine) n₁ n₂ (fun _ ↦ a₁) (fun _ ↦ a₂) lam (fun _ ↦ mu) root Δ hu
+  eq_root_of_mem_runMultiTreeSearch (toMultiAction engine)
+    n₁ n₂ (fun _ ↦ a₁) (fun _ ↦ a₂) lam (fun _ ↦ mu) root Δ hu
 
 theorem iterate_nodes_subset_runTreeSearch (root : Q) (Δ n : ℕ) :
-    ((treeSearchStep engine n₁ n₂ a₁ a₂ lam mu Δ)^[n]
-      (PartialTree.singleton root)).nodes ⊆
+    ((treeSearchStep engine n₁ n₂ a₁ a₂ lam mu Δ)^[n] (PartialTree.singleton root)).nodes ⊆
       (runTreeSearch engine n₁ n₂ a₁ a₂ lam mu root Δ).nodes := by
   rw [iterate_treeSearchStep_eq_multiTreeSearchStep, runTreeSearch_def]
-  exact iterate_nodes_subset_runMultiTreeSearch
-    (toMultiAction engine) n₁ n₂ (fun _ ↦ a₁) (fun _ ↦ a₂) lam (fun _ ↦ mu) root Δ n
+  exact iterate_nodes_subset_runMultiTreeSearch (toMultiAction engine)
+    n₁ n₂ (fun _ ↦ a₁) (fun _ ↦ a₂) lam (fun _ ↦ mu) root Δ n
 
 /-- Depth bound: every node in `runTreeSearch ...` has depth at most `Δ`. -/
 theorem depth_le_of_mem_runTreeSearch (root : Q) (Δ : ℕ) :
     ∀ u ∈ (runTreeSearch engine n₁ n₂ a₁ a₂ lam mu root Δ).nodes, u.depth ≤ Δ :=
-  depth_le_of_mem_runMultiTreeSearch
-    (toMultiAction engine) n₁ n₂ (fun _ ↦ a₁) (fun _ ↦ a₂) lam (fun _ ↦ mu) root Δ
+  depth_le_of_mem_runMultiTreeSearch (toMultiAction engine)
+    n₁ n₂ (fun _ ↦ a₁) (fun _ ↦ a₂) lam (fun _ ↦ mu) root Δ
 
 /-- Node-count bound: if every node expansion adds at most `k` children, then the final tree
 contains at most `∑ j ∈ Finset.range (Δ + 1), k ^ j` nodes. -/
@@ -1296,9 +1298,8 @@ theorem card_nodes_runTreeSearch_le (root : Q) (Δ k : ℕ)
     (hk : ∀ T u a, u ∈ T.unfathomedLeaves → (engine.children T u a).length ≤ k) :
     (runTreeSearch engine n₁ n₂ a₁ a₂ lam mu root Δ).nodes.card ≤
       ∑ j ∈ Finset.range (Δ + 1), k ^ j :=
-  card_nodes_runMultiTreeSearch_le
-    (toMultiAction engine) n₁ n₂ (fun _ ↦ a₁) (fun _ ↦ a₂) lam (fun _ ↦ mu) root Δ k
-    (fun T u a hu ↦ hk T u (a 0) hu)
+  card_nodes_runMultiTreeSearch_le (toMultiAction engine)
+    n₁ n₂ (fun _ ↦ a₁) (fun _ ↦ a₂) lam (fun _ ↦ mu) root Δ k (fun T u a hu ↦ hk T u (a 0) hu)
 
 theorem exists_fathom_step_of_mem_fathomed_runTreeSearch (root : Q) (Δ : ℕ) {u : TreePath Q}
     (hu : u ∈ (runTreeSearch engine n₁ n₂ a₁ a₂ lam mu root Δ).fathomed) :
@@ -1437,8 +1438,7 @@ theorem exists_nontrivial_treeSearch_witness :
     fun _ _ _ ↦ rfl, fun _ _ _ ↦ rfl, fun _ _ _ _ ↦ rfl, fun _ _ _ _ ↦ rfl,
     fun _ _ ↦ Finset.card_le_two, fun _ u act ↦ by dsimp only [engine]; split_ifs <;> simp,
     fun lam heq ↦ ?_⟩
-  have h0_mem : (⟨0, [1]⟩ : TreePath ℕ) ∈
-      (runTreeSearch engine n₁ n₂ a₁ a₂ lam 0 0 2).nodes := by
+  have h0_mem : (⟨0, [1]⟩ : TreePath ℕ) ∈ (runTreeSearch engine n₁ n₂ a₁ a₂ lam 0 0 2).nodes := by
     refine iterate_nodes_subset_runTreeSearch engine n₁ n₂ a₁ a₂ lam 0 0 2 1 ?_
     rw [Function.iterate_one]
     have hU : (PartialTree.singleton 0).unfathomedLeaves.Nonempty := ⟨TreePath.rootOnly 0, by simp⟩
@@ -1482,9 +1482,9 @@ theorem exists_nontrivial_treeSearch_witness :
       · rw [h, PartialTree.mem_nodes_expandNode_iff]; rintro (hmem | ⟨_, c, hc, hsnoc⟩)
         · exact ih hmem
         · have ha_eq : selectLinearMax (a₁ T u) (a₂ T u) (engine.actions T u) hA 1 = 1 := by
-            refine (selectLinearMax_eq_iff _ _ _ hA 1 (by simp [engine])).mpr ⟨fun x hx ↦ ?_,
-              fun x hx hle ↦ ?_⟩ <;> dsimp only [engine] at hx <;> fin_cases hx <;>
-              norm_num [a₁, a₂] at *
+            refine (selectLinearMax_eq_iff _ _ _ hA 1 (by simp [engine])).mpr
+              ⟨fun x hx ↦ ?_, fun x hx hle ↦ ?_⟩ <;>
+              dsimp only [engine] at hx <;> fin_cases hx <;> norm_num [a₁, a₂] at *
           have hc' : c = 2 * u.depth + 3 ∨ c = 2 * u.depth + 4 := by simpa [engine, ha_eq] using hc
           have hsteps : u.steps ++ [c] = [1] := congr_arg TreePath.steps hsnoc.symm
           have hlen := congr_arg List.length hsteps

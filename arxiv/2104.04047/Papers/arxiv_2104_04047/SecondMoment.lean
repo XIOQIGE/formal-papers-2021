@@ -22,7 +22,7 @@ import Mathlib.Data.Nat.Choose.Bounds
 
 This module formalizes the second-moment analysis of the truncated averaged likelihood ratio
 statistic $\tilde{L}$ and completes the proof of the main indistinguishability theorem from
-Section 2 (``, lines 249–256 and 301–329) of Mingao Yuan and Zuofeng Shang,
+Section 2 (Theorem 2.1, `main.tex:249–256, 301–329`) of Mingao Yuan and Zuofeng Shang,
 *Heterogeneous Dense Subhypergraph Detection* (`arXiv:2104.04047v1`):
 
 1. **Poissonian KL rate decomposition, log-odds tilt bounds, and edge likelihood-ratio moments**:
@@ -77,20 +77,20 @@ Section 2 (``, lines 249–256 and 301–329) of Mingao Yuan and Zuofeng Shang,
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2 (``, lines 301–311): `mul_edgeLRFactor_sq_eq_exp_deltaOne`,
+  - Section 2 (Proof of Theorem 2.1, `main.tex:301–311`): `mul_edgeLRFactor_sq_eq_exp_deltaOne`,
     `exp_deltaOne_le`, `logOddsTilt_mul_le`.
-  - Section 2 (``, line 312): `card_filter_inter_eq_le_choose`,
+  - Section 2 (Proof of Theorem 2.1, `main.tex:312`): `card_filter_inter_eq_le_choose`,
     `card_inter_eq_div_choose_le`, `hypergeom_inter_card_bound`.
-  - Section 2 (``, lines 313–328): `klRate_sub_two_mul_klRate_div`,
+  - Section 2 (Proof of Theorem 2.1, `main.tex:313–328`): `klRate_sub_two_mul_klRate_div`,
     `tilted_mul_edgeLRFactor_sq_le_exp`, `thm1_second_moment_truncAvgLR_limsup_le_one`,
     `thm1_l2_dist_truncAvgLR_tendsto_zero`.
-  - Section 2 (``, lines 249–256 and 328–329): `thm1_testRisk_eventually_ge`,
+  - Section 2 (Theorem 2.1, `main.tex:249–256, 328–329`): `thm1_testRisk_eventually_ge`,
     `thm1_all_tests_asymptotically_powerless`, `thm1_minimax_testRisk_tendsto_one`.
 
 ## Formalization Notes
 
 - Section 1 (`main.tex:193–194`) defines powerless as $\phi_N(T) \to 1$ while Section 2
-  (``, `main.tex:249–251`) asserts that all tests are asymptotically powerless.
+  (Theorem 2.1, `main.tex:249–251`) asserts that all tests are asymptotically powerless.
   An inverted test can yield $\phi_{N_k}(T_k) \to 2$
   (`thm1_literal_all_tests_powerless_counterexample` in `Theorem1Counterexample.lean`), so
   `thm1_all_tests_asymptotically_powerless` retains the upper-risk guard

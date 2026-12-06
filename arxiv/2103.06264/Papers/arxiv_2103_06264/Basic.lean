@@ -15,6 +15,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Fintype.Order
 public import Mathlib.Order.Interval.Set.Basic
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -50,9 +51,14 @@ This module formalizes Section 2 (`sec:back`) and Section 3 (`sec:prog`) of Vija
   `Papers.arxiv_2103_06264.isLatticeLinear_and`,
   `Papers.arxiv_2103_06264.isLatticeLinear_iAll`: Lemma 1 (`lem:basic-LLP`, `main.tex:336–342`).
 * `Papers.arxiv_2103_06264.getLeastFeasible_eq_none_iff`,
-  `Papers.arxiv_2103_06264.getLeastFeasible_eq_some_isLeast`,
-  `Papers.arxiv_2103_06264.getLeastFeasible_terminates_nat`: correctness and termination of
-  Algorithm `LLP` (`main.tex:313–332`).
+  `Papers.arxiv_2103_06264.getLeastFeasible_eq_some_iff`,
+  `Papers.arxiv_2103_06264.llpRun_terminates_nat`,
+  `Papers.arxiv_2103_06264.llpRun_terminates_of_finite`,
+  `Papers.arxiv_2103_06264.llpRun_terminates_real_of_step`: correctness and termination of
+  Algorithm `LLP` (`main.tex:191, 313–332`).
+* `Papers.arxiv_2103_06264.llpRun_not_terminates_real_counterexample`: counterexample showing
+  unrestricted real-valued `ValidAdvance` need not terminate without finiteness or a positive
+  step lower bound (`main.tex:251, 317`).
 * `Papers.arxiv_2103_06264.asyncLLPReachable_le_feasible`,
   `Papers.arxiv_2103_06264.asyncLLPReachable_isLeast_of_not_forbidden`: correctness under
   asynchronous stale reads (`main.tex:222–227`).
@@ -412,6 +418,48 @@ theorem llpRun_isLeast_of_not_forbidden [Zero α] [LinearOrder α] {T : ι → �
   obtain ⟨hGmem, hGle⟩ := (llpRun_invariant hT hadv k).1 G hrun
   exact ⟨⟨hGmem, hLL.holds_of_not_forbidden hGmem hnf⟩, fun H ⟨hHL, hBH⟩ => hGle H hHL hBH⟩
 
+/-- Base step of `llpRun`. -/
+theorem llpRun_zero [Zero α] [LinearOrder α] (T : ι → α) (B : (ι → α) → Prop)
+    (adv : (ι → α) → ι → α) : llpRun T B adv 0 = some 0 := by
+  rw [llpRun]
+
+/-- Inductive step of `llpRun`. -/
+theorem llpRun_succ [Zero α] [LinearOrder α] (T : ι → α) (B : (ι → α) → Prop)
+    (adv : (ι → α) → ι → α) (k : ℕ) :
+    llpRun T B adv (k + 1) = (llpRun T B adv k).bind (llpStep T B adv) := by
+  rw [llpRun]
+  cases llpRun T B adv k <;> rfl
+
+/-- If no index is forbidden in `G₀` and `llpStep` succeeds, `llpStep` fixes `G₀`. -/
+theorem llpStep_eq_self_of_not_forbidden [Zero α] [LinearOrder α] {T : ι → α}
+    {B : (ι → α) → Prop} {adv : (ι → α) → ι → α} {G₀ G : ι → α}
+    (hstep : llpStep T B adv G₀ = some G) (hnf : ∀ j, ¬ Forbidden (boxLattice T) B G₀ j) :
+    G = G₀ := by
+  classical
+  simp only [llpStep] at hstep
+  have hnot_ex : ¬ ∃ j, Forbidden (boxLattice T) B G₀ j ∧ T j < adv G₀ j := by
+    rintro ⟨j, hj, _⟩
+    exact hnf j hj
+  rw [ite_eq_right hnot_ex] at hstep
+  injection hstep with hfun
+  ext j
+  rw [← hfun]
+  dsimp only
+  rw [ite_eq_right (hnf j)]
+
+/-- If index `j` is forbidden in `G₀` and `llpStep` returns `some G`, then `G j = adv G₀ j`. -/
+theorem llpStep_apply_of_forbidden [Zero α] [LinearOrder α] {T : ι → α}
+    {B : (ι → α) → Prop} {adv : (ι → α) → ι → α} {G₀ G : ι → α}
+    (hstep : llpStep T B adv G₀ = some G) {j : ι} (hf : Forbidden (boxLattice T) B G₀ j) :
+    G j = adv G₀ j := by
+  classical
+  simp only [llpStep] at hstep
+  split_ifs at hstep with hex
+  injection hstep with hfun
+  rw [← hfun]
+  dsimp only
+  exact ite_eq_left hf
+
 private theorem llpRun_not_forbidden_or_le_sum [Fintype ι] {T : ι → ℕ} {B : (ι → ℕ) → Prop}
     {adv : (ι → ℕ) → ι → ℕ} (hadv : ValidAdvance T B adv) :
     ∀ k G, llpRun T B adv k = some G →
@@ -433,27 +481,11 @@ private theorem llpRun_not_forbidden_or_le_sum [Fintype ι] {T : ι → ℕ} {B 
       have hG₀mem := (llpRun_invariant (fun _ => Nat.zero_le _) hadv k).1 G₀ hk |>.1
       have hle := le_of_llpStep_eq_some hadv hG₀mem hsucc
       by_cases hnf₀ : ∀ j, ¬ Forbidden (boxLattice T) B G₀ j
-      · have heq : G = G₀ := by
-          simp only [llpStep] at hsucc
-          have hnot_ex : ¬ ∃ j, Forbidden (boxLattice T) B G₀ j ∧ T j < adv G₀ j := by
-            rintro ⟨j, hj, _⟩
-            exact hnf₀ j hj
-          rw [ite_eq_right hnot_ex] at hsucc
-          injection hsucc with hfun
-          ext j
-          rw [← hfun]
-          dsimp only
-          rw [ite_eq_right (hnf₀ j)]
-        exact Or.inl (heq ▸ hnf₀)
+      · exact Or.inl (llpStep_eq_self_of_not_forbidden hsucc hnf₀ ▸ hnf₀)
       · push Not at hnf₀
         obtain ⟨j₀, hj₀⟩ := hnf₀
         have hlt₀ : G₀ j₀ < G j₀ := by
-          simp only [llpStep] at hsucc
-          split_ifs at hsucc with hex
-          injection hsucc with hfun
-          rw [← hfun]
-          dsimp only
-          rw [ite_eq_left hj₀]
+          rw [llpStep_apply_of_forbidden hsucc hj₀]
           exact (hadv.alphaForbidden G₀ hG₀mem j₀ hj₀).1
         have hsum_lt : ∑ j, G₀ j < ∑ j, G j :=
           Finset.sum_lt_sum (fun j _ => hle j) ⟨j₀, Finset.mem_univ j₀, hlt₀⟩
@@ -534,6 +566,303 @@ theorem getLeastFeasible_eq_some_iff [Fintype ι] {T : ι → ℕ} {B : (ι → 
       have hleast' := hspec.2 G' h
       have heq : G' = G := le_antisymm (hleast'.2 hleast.1) (hleast.2 hleast'.1)
       rw [heq]
+
+private theorem llpRun_not_forbidden_or_card_le [Zero α] [LinearOrder α] {T : ι → α}
+    (hT : (0 : ι → α) ≤ T) (hfin : (boxLattice T).Finite) {B : (ι → α) → Prop}
+    {adv : (ι → α) → ι → α} (hadv : ValidAdvance T B adv) :
+    ∀ k G, llpRun T B adv k = some G →
+      (∀ j, ¬ Forbidden (boxLattice T) B G j) ∨
+        ∃ s : Finset (ι → α), s ⊆ hfin.toFinset ∧ k + 1 ≤ s.card ∧ ∀ X ∈ s, X ≤ G := by
+  classical
+  intro k
+  induction k with
+  | zero =>
+    intro G h0
+    simp only [llpRun, Option.some.injEq] at h0
+    subst h0
+    right
+    refine ⟨{0}, Finset.singleton_subset_iff.mpr (hfin.mem_toFinset.mpr (zero_mem_boxLattice hT)),
+      by simp, fun X hX => ?_⟩
+    rw [Finset.mem_singleton] at hX
+    exact hX ▸ le_rfl
+  | succ k ih =>
+    intro G hsucc
+    cases hk : llpRun T B adv k with
+    | none =>
+      simp only [llpRun, hk] at hsucc
+      cases hsucc
+    | some G₀ =>
+      simp only [llpRun, hk] at hsucc
+      have hG₀mem := (llpRun_invariant hT hadv k).1 G₀ hk |>.1
+      have hGmem := mem_boxLattice_of_llpStep_eq_some hadv hG₀mem hsucc
+      have hle := le_of_llpStep_eq_some hadv hG₀mem hsucc
+      by_cases hnf₀ : ∀ j, ¬ Forbidden (boxLattice T) B G₀ j
+      · exact Or.inl (llpStep_eq_self_of_not_forbidden hsucc hnf₀ ▸ hnf₀)
+      · push Not at hnf₀
+        obtain ⟨j₀, hj₀⟩ := hnf₀
+        have hlt₀ : G₀ j₀ < G j₀ := by
+          rw [llpStep_apply_of_forbidden hsucc hj₀]
+          exact (hadv.alphaForbidden G₀ hG₀mem j₀ hj₀).1
+        have hnot_le : ¬ (G ≤ G₀) := fun h => not_lt_of_ge (h j₀) hlt₀
+        rcases ih G₀ hk with hnf₀' | ⟨s, hs_sub, hk_le, hs_le⟩
+        · exact absurd hj₀ (hnf₀' j₀)
+        · right
+          have hG_notin : G ∉ s := fun h => hnot_le (hs_le G h)
+          refine ⟨insert G s, Finset.insert_subset_iff.mpr
+            ⟨hfin.mem_toFinset.mpr hGmem, hs_sub⟩, ?_, fun X hX => ?_⟩
+          · rw [Finset.card_insert_of_notMem hG_notin]
+            omega
+          · rcases Finset.mem_insert.mp hX with rfl | hXs
+            · exact le_rfl
+            · exact le_trans (hs_le X hXs) hle
+
+/-- **General finite-lattice termination (`main.tex:191`)**: for any ordered carrier `α` and any
+finite `boxLattice T` with `0 ≤ T`, Algorithm 1 (`llpRun`) terminates within `hfin.toFinset.card`
+steps: either it returns `none` (infeasible) or reaches a state with no forbidden index. -/
+theorem llpRun_terminates_of_finite [Zero α] [LinearOrder α] {T : ι → α}
+    (hT : (0 : ι → α) ≤ T) (hfin : (boxLattice T).Finite) {B : (ι → α) → Prop}
+    {adv : (ι → α) → ι → α} (hadv : ValidAdvance T B adv) :
+    llpRun T B adv hfin.toFinset.card = none ∨
+      ∃ G, llpRun T B adv hfin.toFinset.card = some G ∧
+        ∀ j, ¬ Forbidden (boxLattice T) B G j := by
+  cases hfinRun : llpRun T B adv hfin.toFinset.card with
+  | none => exact Or.inl rfl
+  | some G =>
+    refine Or.inr ⟨G, rfl, ?_⟩
+    rcases llpRun_not_forbidden_or_card_le hT hfin hadv hfin.toFinset.card G hfinRun with
+      hnf | ⟨s, hs_sub, hge, _⟩
+    · exact hnf
+    · have hle := Finset.card_le_card hs_sub
+      omega
+
+/-- **Algorithm 1 (`getLeastFeasibleOfFinite`, `main.tex:191, 313–332`)** for any finite
+`boxLattice T` over any `[Zero α] [LinearOrder α]`. -/
+noncomputable def getLeastFeasibleOfFinite [Zero α] [LinearOrder α] (T : ι → α)
+    (hfin : (boxLattice T).Finite) (B : (ι → α) → Prop) (adv : (ι → α) → ι → α) :
+    Option (ι → α) :=
+  llpRun T B adv hfin.toFinset.card
+
+/-- Correctness of `getLeastFeasibleOfFinite` on any finite box lattice: it returns `none` iff
+no feasible vector exists in `boxLattice T`, and `some G` iff `G` is the least feasible vector. -/
+theorem getLeastFeasibleOfFinite_spec [Zero α] [LinearOrder α] {T : ι → α}
+    (hT : (0 : ι → α) ≤ T) (hfin : (boxLattice T).Finite) {B : (ι → α) → Prop}
+    (hLL : IsLatticeLinear (boxLattice T) B) {adv : (ι → α) → ι → α}
+    (hadv : ValidAdvance T B adv) :
+    (getLeastFeasibleOfFinite T hfin B adv = none → ∀ H ∈ boxLattice T, ¬ B H) ∧
+    (∀ G, getLeastFeasibleOfFinite T hfin B adv = some G → IsLeast {H ∈ boxLattice T | B H} G) := by
+  constructor
+  · exact (llpRun_invariant hT hadv hfin.toFinset.card).2
+  · intro G hG
+    rcases llpRun_terminates_of_finite hT hfin hadv with hnone | ⟨G', hG', hnf⟩
+    · rw [getLeastFeasibleOfFinite, hnone] at hG
+      cases hG
+    · rw [getLeastFeasibleOfFinite, hG'] at hG
+      injection hG with heq
+      subst heq
+      exact llpRun_isLeast_of_not_forbidden hT hLL hadv hG' hnf
+
+/-- `getLeastFeasibleOfFinite` returns `none` iff `{H ∈ boxLattice T | B H}` is empty. -/
+theorem getLeastFeasibleOfFinite_eq_none_iff [Zero α] [LinearOrder α] {T : ι → α}
+    (hT : (0 : ι → α) ≤ T) (hfin : (boxLattice T).Finite) {B : (ι → α) → Prop}
+    (hLL : IsLatticeLinear (boxLattice T) B) {adv : (ι → α) → ι → α}
+    (hadv : ValidAdvance T B adv) :
+    getLeastFeasibleOfFinite T hfin B adv = none ↔ ∀ H ∈ boxLattice T, ¬ B H := by
+  have hspec := getLeastFeasibleOfFinite_spec hT hfin hLL hadv
+  constructor
+  · exact hspec.1
+  · intro hnone
+    cases h : getLeastFeasibleOfFinite T hfin B adv with
+    | none => rfl
+    | some G =>
+      have hG := (hspec.2 G h).1
+      exact absurd hG.2 (hnone G hG.1)
+
+/-- `getLeastFeasibleOfFinite` returns `some G` iff `G` is the least feasible vector. -/
+theorem getLeastFeasibleOfFinite_eq_some_iff [Zero α] [LinearOrder α] {T : ι → α}
+    (hT : (0 : ι → α) ≤ T) (hfin : (boxLattice T).Finite) {B : (ι → α) → Prop}
+    (hLL : IsLatticeLinear (boxLattice T) B) {adv : (ι → α) → ι → α}
+    (hadv : ValidAdvance T B adv) (G : ι → α) :
+    getLeastFeasibleOfFinite T hfin B adv = some G ↔ IsLeast {H ∈ boxLattice T | B H} G := by
+  have hspec := getLeastFeasibleOfFinite_spec hT hfin hLL hadv
+  constructor
+  · exact hspec.2 G
+  · intro hleast
+    cases h : getLeastFeasibleOfFinite T hfin B adv with
+    | none => exact absurd hleast.1.2 (hspec.1 h G hleast.1.1)
+    | some G' =>
+      have hleast' := hspec.2 G' h
+      have heq : G' = G := le_antisymm (hleast'.2 hleast.1) (hleast.2 hleast'.1)
+      rw [heq]
+
+private theorem llpRun_not_forbidden_or_le_sum_real [Fintype ι] {T : ι → ℝ}
+    (hT : (0 : ι → ℝ) ≤ T) {B : (ι → ℝ) → Prop} {adv : (ι → ℝ) → ι → ℝ}
+    (hadv : ValidAdvance T B adv) {δ : ℝ}
+    (hstep : ∀ k G, llpRun T B adv k = some G →
+      ∀ j, Forbidden (boxLattice T) B G j → G j + δ ≤ adv G j) :
+    ∀ k G, llpRun T B adv k = some G →
+      (∀ j, ¬ Forbidden (boxLattice T) B G j) ∨ (k : ℝ) * δ ≤ ∑ j, G j := by
+  classical
+  intro k
+  induction k with
+  | zero =>
+    intro G h0
+    simp only [llpRun, Option.some.injEq] at h0
+    subst h0
+    right
+    simp
+  | succ k ih =>
+    intro G hsucc
+    cases hk : llpRun T B adv k with
+    | none =>
+      simp only [llpRun, hk] at hsucc
+      cases hsucc
+    | some G₀ =>
+      simp only [llpRun, hk] at hsucc
+      have hG₀mem := (llpRun_invariant hT hadv k).1 G₀ hk |>.1
+      have hle := le_of_llpStep_eq_some hadv hG₀mem hsucc
+      by_cases hnf₀ : ∀ j, ¬ Forbidden (boxLattice T) B G₀ j
+      · exact Or.inl (llpStep_eq_self_of_not_forbidden hsucc hnf₀ ▸ hnf₀)
+      · push Not at hnf₀
+        obtain ⟨j₀, hj₀⟩ := hnf₀
+        have hGj₀ : G₀ j₀ + δ ≤ G j₀ := by
+          rw [llpStep_apply_of_forbidden hsucc hj₀]
+          exact hstep k G₀ hk j₀ hj₀
+        have hsum_step : ∑ j, G₀ j + δ ≤ ∑ j, G j := by
+          have hs₀ := Finset.add_sum_erase Finset.univ G₀ (Finset.mem_univ j₀)
+          have hs₁ := Finset.add_sum_erase Finset.univ G (Finset.mem_univ j₀)
+          have hrest : ∑ j ∈ Finset.univ.erase j₀, G₀ j ≤
+              ∑ j ∈ Finset.univ.erase j₀, G j :=
+            Finset.sum_le_sum fun j _ => hle j
+          linarith
+        rcases ih G₀ hk with hnf₀' | hk_le
+        · exact absurd hj₀ (hnf₀' j₀)
+        · right
+          push_cast
+          linarith
+
+/-- Step bound `N` satisfying `(∑ j, T j) / δ < N` via the Archimedean property of `ℝ`. -/
+noncomputable def realStepBound [Fintype ι] (T : ι → ℝ) (δ : ℝ) : ℕ :=
+  Classical.choose (exists_nat_gt ((∑ j, T j) / δ))
+
+/-- **Real-vector termination with uniform positive step (`main.tex:251, 313–332`)**: on a
+finite index set with `ℝ`-valued vectors `0 ≤ T`, if every forbidden advance along `llpRun`
+increases the coordinate by at least `δ > 0`, then Algorithm 1 (`llpRun`) terminates within any `N`
+satisfying `∑ j, T j < (N : ℝ) * δ` (in particular `realStepBound T δ`). -/
+theorem llpRun_terminates_real_of_step [Fintype ι] {T : ι → ℝ} (hT : (0 : ι → ℝ) ≤ T)
+    {B : (ι → ℝ) → Prop} {adv : (ι → ℝ) → ι → ℝ} (hadv : ValidAdvance T B adv)
+    {δ : ℝ} (_hδ : 0 < δ)
+    (hstep : ∀ k G, llpRun T B adv k = some G →
+      ∀ j, Forbidden (boxLattice T) B G j → G j + δ ≤ adv G j)
+    {N : ℕ} (hN : ∑ j, T j < (N : ℝ) * δ) :
+    llpRun T B adv N = none ∨
+      ∃ G, llpRun T B adv N = some G ∧ ∀ j, ¬ Forbidden (boxLattice T) B G j := by
+  cases hfin : llpRun T B adv N with
+  | none => exact Or.inl rfl
+  | some G =>
+    refine Or.inr ⟨G, rfl, ?_⟩
+    rcases llpRun_not_forbidden_or_le_sum_real hT hadv hstep N G hfin with hnf | hge
+    · exact hnf
+    · have hGmem := (llpRun_invariant hT hadv N).1 G hfin |>.1
+      have hle : ∑ j, G j ≤ ∑ j, T j := Finset.sum_le_sum fun j _ => hGmem.2 j
+      linarith
+
+/-- **Algorithm 1 (`getLeastFeasibleReal`)** on `ℝ`-valued vectors with uniform positive advance
+lower bound `δ > 0`. -/
+noncomputable def getLeastFeasibleReal [Fintype ι] (T : ι → ℝ) (B : (ι → ℝ) → Prop)
+    (adv : (ι → ℝ) → ι → ℝ) (δ : ℝ) : Option (ι → ℝ) :=
+  llpRun T B adv (realStepBound T δ)
+
+/-- Correctness of `getLeastFeasibleReal` (termination + exactness) on `ℝ`-valued vectors whenever
+`0 ≤ T` and every forbidden advance along `llpRun` increases its coordinate by at least `δ > 0`. -/
+theorem getLeastFeasibleReal_spec [Fintype ι] {T : ι → ℝ} (hT : (0 : ι → ℝ) ≤ T)
+    {B : (ι → ℝ) → Prop} (hLL : IsLatticeLinear (boxLattice T) B)
+    {adv : (ι → ℝ) → ι → ℝ} (hadv : ValidAdvance T B adv) {δ : ℝ} (hδ : 0 < δ)
+    (hstep : ∀ k G, llpRun T B adv k = some G →
+      ∀ j, Forbidden (boxLattice T) B G j → G j + δ ≤ adv G j) :
+    (getLeastFeasibleReal T B adv δ = none → ∀ H ∈ boxLattice T, ¬ B H) ∧
+    (∀ G, getLeastFeasibleReal T B adv δ = some G → IsLeast {H ∈ boxLattice T | B H} G) := by
+  have hgt : (∑ j, T j) / δ < (realStepBound T δ : ℝ) :=
+    Classical.choose_spec (exists_nat_gt ((∑ j, T j) / δ))
+  have hN : ∑ j, T j < (realStepBound T δ : ℝ) * δ := (div_lt_iff₀ hδ).mp hgt
+  constructor
+  · exact (llpRun_invariant hT hadv _).2
+  · intro G hG
+    rcases llpRun_terminates_real_of_step hT hadv hδ hstep hN with hnone | ⟨G', hG', hnf⟩
+    · rw [getLeastFeasibleReal, hnone] at hG
+      cases hG
+    · rw [getLeastFeasibleReal, hG'] at hG
+      injection hG with heq
+      subst heq
+      exact llpRun_isLeast_of_not_forbidden hT hLL hadv hG' hnf
+
+/-- **Formalization Note Counterexample (`main.tex:251, 317`)**: on `ℝ`-valued vectors without
+finiteness or a uniform positive step lower bound, Algorithm 1 (`llpRun`) need not terminate in
+finitely many steps even for a lattice-linear predicate `B` and a `ValidAdvance` `adv`.
+Specifically, on `Fin 1 → ℝ` with `T = 1`, `B G := 1 ≤ G 0`, and `adv G _ := (G 0 + 1) / 2`,
+every step `k` produces `1 - (1 / 2) ^ k < 1` with index `0` still forbidden. -/
+theorem llpRun_not_terminates_real_counterexample :
+    let T : Fin 1 → ℝ := fun _ => 1
+    let B : (Fin 1 → ℝ) → Prop := fun G => (1 : ℝ) ≤ G 0
+    let adv : (Fin 1 → ℝ) → Fin 1 → ℝ := fun G _ => (G 0 + 1) / 2
+    IsLatticeLinear (boxLattice T) B ∧
+    ValidAdvance T B adv ∧
+    ∀ k : ℕ, ∃ G, llpRun T B adv k = some G ∧
+      G 0 = 1 - (1 / 2 : ℝ) ^ k ∧
+      Forbidden (boxLattice T) B G 0 := by
+  classical
+  intro T B adv
+  have hLL : IsLatticeLinear (boxLattice T) B := isLatticeLinear_const_le (boxLattice T) 0 1
+  have hadv : ValidAdvance T B adv := by
+    refine ⟨fun G hG j hj => ?_⟩
+    have hj0 : j = 0 := Subsingleton.elim j 0
+    subst hj0
+    have hnot : ¬ B G := fun hB => hj G hG le_rfl rfl hB
+    have hlt1 : G 0 < 1 := lt_of_not_ge hnot
+    refine ⟨by dsimp only [adv]; linarith, fun H hH hGH hHlt hBH => ?_⟩
+    have h1 : (G 0 + 1) / 2 < 1 := by linarith
+    exact not_lt_of_ge hBH (lt_trans hHlt h1)
+  refine ⟨hLL, hadv, fun k => ?_⟩
+  have hrun : ∀ m : ℕ, llpRun T B adv m = some (fun _ => 1 - (1 / 2 : ℝ) ^ m) := by
+    intro m
+    induction m with
+    | zero =>
+      simp only [llpRun, pow_zero, sub_self]
+      rfl
+    | succ m ih =>
+      simp only [llpRun, ih]
+      let G : Fin 1 → ℝ := fun _ => 1 - (1 / 2 : ℝ) ^ m
+      have hpow_pos : (0 : ℝ) < (1 / 2 : ℝ) ^ m := by positivity
+      have hpow_le : (1 / 2 : ℝ) ^ m ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+      have hGmem : G ∈ boxLattice T :=
+        ⟨fun _ => by change (0 : ℝ) ≤ 1 - (1 / 2 : ℝ) ^ m; linarith,
+         fun _ => by change 1 - (1 / 2 : ℝ) ^ m ≤ (1 : ℝ); linarith⟩
+      have hforb : Forbidden (boxLattice T) B G 0 := fun H _ _ heq hBH => by
+        have h1 : (1 : ℝ) ≤ G 0 := heq ▸ hBH
+        dsimp only [G] at h1
+        linarith
+      have hnot_ex : ¬ ∃ j, Forbidden (boxLattice T) B G j ∧ T j < adv G j := by
+        rintro ⟨j, _, hlt⟩
+        have hj0 : j = 0 := Subsingleton.elim j 0
+        subst hj0
+        dsimp only [T, adv, G] at hlt
+        linarith
+      simp only [llpStep]
+      split_ifs with hex
+      · exact absurd hex hnot_ex
+      · congr 1
+        funext j
+        have hj0 : j = 0 := Subsingleton.elim j 0
+        subst hj0
+        split_ifs with hforb'
+        · dsimp only [adv, G]
+          rw [pow_succ]
+          linarith
+        · exact absurd hforb hforb'
+  refine ⟨fun _ => 1 - (1 / 2 : ℝ) ^ k, hrun k, rfl, fun H _ _ heq hBH => ?_⟩
+  have hpow_pos : (0 : ℝ) < (1 / 2 : ℝ) ^ k := by positivity
+  have h1 : (1 : ℝ) ≤ (fun _ : Fin 1 => 1 - (1 / 2 : ℝ) ^ k) 0 := heq ▸ hBH
+  dsimp only at h1
+  linarith
 
 /-! ### Asynchronous / Stale-Read Parallel LLP Execution (`main.tex:222–227`) -/
 
@@ -666,5 +995,10 @@ theorem not_isLatticeLinear_sumGeOnePred {T : Fin 2 → ℝ} (hT0 : (1 : ℝ) �
     exact hj H hHmem hHmem.1 hHeq hHB
 
 end Examples
+
+attribute [nolint defsWithUnderscore]
+  boxLattice Forbidden IsLatticeLinear AlphaForbidden llpStep llpRun getLeastFeasible
+  getLeastFeasibleOfFinite realStepBound getLeastFeasibleReal AsyncLLPReachable
+  jobSchedulingPred sumGeOnePred
 
 end Papers.arxiv_2103_06264

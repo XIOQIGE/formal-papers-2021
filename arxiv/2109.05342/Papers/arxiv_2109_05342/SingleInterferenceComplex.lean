@@ -29,24 +29,27 @@ Interference* (`arXiv:2109.05342v1`), Sections 4.3, 4.4.3, and 4.4.5.
 - **Two-Dimensional Closed Forms (Lemma 3 & Proposition 2)**: `complexTwoDimRzf`,
   `complexTwoDimMmseDr`, `complexTwoDimMvdr`, `complexTwoDimRzf_eq_rzfBeamformerOfLambda`,
   `complexTwoDimMmseDr_eq_mmseDrBeamformer`, `complexTwoDimMvdr_eq_mvdrBeamformer`,
-  `complexTwoDimMvdr_eq_sub`.
+  `complexTwoDimZf_eq_zfBeamformer`, `complexTwoDimMvdr_eq_sub`.
 - **Main Theorems (Theorems 3 & 5, Lemma 3)**: `complexRzfMseFormula_eq_mmseDr_add_sq`,
-  `complexRzfMseFormula_isMinOn`, `beamformerMSE_rzf_complex_eq`, `achieved_mse_complex_eq`.
+  `complexRzfMseFormula_isMinOn`, `beamformerMSE_rzf_complex_eq`, `beamformerMSE_mvdr_complex_eq`,
+  `beamformerMSE_mmseDr_complex_eq`, `beamformerMSE_zf_complex_eq`, `achieved_mse_complex_eq`.
 
 ## Source correspondence
 
 Anchored to `yukawa_correctionSept11.tex`:
-- Section 4.3, Theorem 3 (eqs. (26)--(30)): `complexDeltaOne`, `complexDeltaTwo`, `complexGamma`,
+- Section 4.3, Theorem 3 (eqs. (25)--(29)): `complexDeltaOne`, `complexDeltaTwo`, `complexGamma`,
   `complexOptimalLambda`, `complexRzfMseFormula`, `complexRzfMseFormula_isMinOn`,
   `beamformerMSE_rzf_complex_eq`.
-- Section 4.3, Theorem 5 (eq. (31)): `achieved_mse_complex_eq`.
-- Section 4.4.3, Lemma 3 (eqs. (35)--(36)) & Section 4.4.5, Proposition 2 (eq. (37)):
+- Section 4.3, Theorem 5 (eq. (30)): `beamformerMSE_mvdr_complex_eq`,
+  `beamformerMSE_mmseDr_complex_eq`, `beamformerMSE_zf_complex_eq`, `achieved_mse_complex_eq`.
+- Section 4.4.3, Lemma 3 (eq. (46)) & Section 4.4.5, Proposition 2 (eqs. (51)--(54)):
   `complexTwoDimRzf`, `complexTwoDimMmseDr`, `complexTwoDimMvdr`,
   `complexTwoDimRzf_eq_rzfBeamformerOfLambda`, `complexTwoDimMmseDr_eq_mmseDrBeamformer`,
-  `complexTwoDimMvdr_eq_mvdrBeamformer`, `complexTwoDimMvdr_eq_sub`.
+  `complexTwoDimMvdr_eq_mvdrBeamformer`, `complexTwoDimZf_eq_zfBeamformer`,
+  `complexTwoDimMvdr_eq_sub`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped InnerProductSpace Matrix ComplexOrder Topology
@@ -57,6 +60,7 @@ section ComplexDefinitions
 
 /-- Real phase-projected parameter `δ₁ = σₙ² tan τ - |c₁| cos τ cos(φ_c + φ_z)` in the complex
 single-interference case. -/
+@[expose]
 noncomputable def complexDeltaOne (σnSq τ c₁Abs ϕc ϕz : ℝ) : ℝ :=
   σnSq * Real.tan τ - c₁Abs * Real.cos τ * Real.cos (ϕc + ϕz)
 
@@ -68,12 +72,14 @@ theorem complexDeltaOne_def (σnSq τ c₁Abs ϕc ϕz : ℝ) :
 
 /-- Complex parameter `δ₂ = σₙ² tan τ - |c₁| cos τ exp(i(φ_c + φ_z))` in the complex
 single-interference case. -/
+@[expose]
 noncomputable def complexDeltaTwo (σnSq τ c₁Abs ϕc ϕz : ℝ) : ℂ :=
   (σnSq * Real.tan τ : ℂ) -
     (c₁Abs * Real.cos τ : ℂ) * Complex.exp (Complex.I * ((ϕc + ϕz : ℝ) : ℂ))
 
 /-- Regime ratio `γ = (δ₁ σₙ² tan τ) / |δ₂|²` for `δ₂ ≠ 0` in the complex single-interference
 case. -/
+@[expose]
 noncomputable def complexGamma (σnSq τ c₁Abs ϕc ϕz : ℝ) : ℝ :=
   complexDeltaOne σnSq τ c₁Abs ϕc ϕz * σnSq * Real.tan τ /
     Complex.normSq (complexDeltaTwo σnSq τ c₁Abs ϕc ϕz)
@@ -87,6 +93,7 @@ theorem complexGamma_def (σnSq τ c₁Abs ϕc ϕz : ℝ) :
 
 /-- Optimal Lagrange multiplier `λ_ε` in the complex single-interference case:
 `((σ₁² cos² τ + σₙ²) / cos² τ) * ((1 - γ) / γ)` when `γ ∈ (0, 1)` and `0` otherwise. -/
+@[expose]
 noncomputable def complexOptimalLambda (σ₁Sq σnSq τ c₁Abs ϕc ϕz : ℝ) : ℝ :=
   let γ := complexGamma σnSq τ c₁Abs ϕc ϕz
   if γ ∈ Set.Ioo 0 1 then
@@ -104,6 +111,7 @@ theorem complexOptimalLambda_def (σ₁Sq σnSq τ c₁Abs ϕc ϕz : ℝ) :
 
 /-- Closed-form MSE `MSE(λ)` as a function of the Lagrange multiplier `λ` in the complex
 single-interference case. -/
+@[expose]
 noncomputable def complexRzfMseFormula (σ₁Sq σnSq τ c₁Abs ϕc ϕz lam : ℝ) : ℝ :=
   Complex.normSq (complexDeltaTwo σnSq τ c₁Abs ϕc ϕz) * (σ₁Sq * Real.cos τ ^ 2 + σnSq) /
     (singleInterfDenom σ₁Sq σnSq τ lam) ^ 2 -
@@ -123,6 +131,7 @@ theorem complexRzfMseFormula_def (σ₁Sq σnSq τ c₁Abs ϕc ϕz lam : ℝ) :
 
 /-- Closed-form 2D complex RZF beamformer `w_RZF(λ)` for `h₀ = [0, 1]ᵀ` and
 `h₁ = [cos τ, sin τ exp(i φ_z)]ᵀ`. -/
+@[expose]
 noncomputable def complexTwoDimRzf (σ₁Sq σnSq τ ϕz c₁Abs ϕc lam : ℝ) :
     EuclideanSpace ℂ (Fin 2) :=
   let z : ℂ := (Real.sin τ : ℂ) * Complex.exp (Complex.I * (ϕz : ℂ))
@@ -142,6 +151,7 @@ theorem complexTwoDimRzf_def (σ₁Sq σnSq τ ϕz c₁Abs ϕc lam : ℝ) :
   rfl
 
 /-- Closed-form 2D complex MMSE-DR beamformer (Proposition 2). -/
+@[expose]
 noncomputable def complexTwoDimMmseDr (σ₁Sq σnSq τ ϕz : ℝ) : EuclideanSpace ℂ (Fin 2) :=
   let z : ℂ := (Real.sin τ : ℂ) * Complex.exp (Complex.I * (ϕz : ℂ))
   WithLp.toLp 2
@@ -158,6 +168,7 @@ theorem complexTwoDimMmseDr_def (σ₁Sq σnSq τ ϕz : ℝ) :
   rfl
 
 /-- Closed-form 2D complex MVDR beamformer (Proposition 2). -/
+@[expose]
 noncomputable def complexTwoDimMvdr (σ₁Sq σnSq τ ϕz c₁Abs ϕc : ℝ) : EuclideanSpace ℂ (Fin 2) :=
   let z : ℂ := (Real.sin τ : ℂ) * Complex.exp (Complex.I * (ϕz : ℂ))
   let c₁ : ℂ := (c₁Abs : ℂ) * Complex.exp (Complex.I * (ϕc : ℂ))
@@ -196,7 +207,7 @@ theorem complexDeltaTwo_im (σnSq τ c₁Abs ϕc ϕz : ℝ) :
     Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]
   ring
 
-/-- Decomposition `|δ₂|² = δ₁² + (|c₁| cos τ sin(φ_c + φ_z))²` (eq. (36)). -/
+/-- Decomposition `|δ₂|² = δ₁² + (|c₁| cos τ sin(φ_c + φ_z))²` (Proof of Theorem 4). -/
 theorem normSq_complexDeltaTwo_eq (σnSq τ c₁Abs ϕc ϕz : ℝ) :
     Complex.normSq (complexDeltaTwo σnSq τ c₁Abs ϕc ϕz) =
       (complexDeltaOne σnSq τ c₁Abs ϕc ϕz) ^ 2 +
@@ -211,7 +222,7 @@ theorem complexDeltaOne_eq_zero_of_deltaTwo_eq_zero {σnSq τ c₁Abs ϕc ϕz : 
   rw [← complexDeltaTwo_re, h, Complex.zero_re]
 
 /-- Difference formula `w_MVDR = w_MMSE-DR - [c₁ cos τ / (σ₁² cos² τ + σₙ²), 0]ᵀ` in 2D complex
-coordinates (eq. (37)). -/
+coordinates (Proposition 2, eq. (54)). -/
 theorem complexTwoDimMvdr_eq_sub (σ₁Sq σnSq τ ϕz c₁Abs ϕc : ℝ) :
     let c₁ : ℂ := (c₁Abs : ℂ) * Complex.exp (Complex.I * (ϕc : ℂ))
     complexTwoDimMvdr σ₁Sq σnSq τ ϕz c₁Abs ϕc =
@@ -335,7 +346,7 @@ private lemma twoDimComplexCovMatrix_posDef {σ₀Sq σ₁Sq σnSq τ ϕz c₁Ab
   exact ((Matrix.PosDef.one (n := Fin 2) (R := ℂ)).smul hσnC).add_mul_posSemidef_mul_conjTranspose
     hS (channelMatrix h₀ (fun _ : Fin 1 => h₁))
 
-/-- Closed-form verification of the 2D complex RZF beamformer `w_RZF(λ)` (Lemma 3, eq. (35)). -/
+/-- Closed-form verification of the 2D complex RZF beamformer `w_RZF(λ)` (Lemma 3, eq. (46)). -/
 theorem complexTwoDimRzf_eq_rzfBeamformerOfLambda {σ₀Sq σ₁Sq σnSq τ ϕz c₁Abs ϕc lam : ℝ}
     (hτ : τ ∈ Set.Ico 0 (Real.pi / 2))
     (hσ₀ : 0 < σ₀Sq) (hσ₁ : 0 ≤ σ₁Sq) (hσn : 0 < σnSq)
@@ -398,7 +409,7 @@ theorem complexTwoDimRzf_eq_rzfBeamformerOfLambda {σ₀Sq σ₁Sq σnSq τ ϕz 
   obtain ⟨_, huniq₂⟩ := posDef_quad_isUniqueMinOn hM hwStar_mem horth
   exact huniq₂ _ (posDef_distortionless_isUniqueMinOn hM hh₀_ne).1 (hmin₁ hwStar_mem)
 
-/-- Closed-form verification of the 2D complex MMSE-DR beamformer (Proposition 2, eq. (32)). -/
+/-- Closed-form verification of the 2D complex MMSE-DR beamformer (Proposition 2, eq. (51)). -/
 theorem complexTwoDimMmseDr_eq_mmseDrBeamformer {σ₁Sq σnSq τ ϕz : ℝ}
     (_hτ : τ ∈ Set.Ico 0 (Real.pi / 2))
     (hσ₁ : 0 < σ₁Sq) (hσn : 0 < σnSq) :
@@ -468,7 +479,7 @@ theorem complexTwoDimMmseDr_eq_mmseDrBeamformer {σ₁Sq σnSq τ ϕz : ℝ}
   obtain ⟨_, huniq₂⟩ := posDef_quad_isUniqueMinOn hRtilde₂ hwStar_mem horth
   exact huniq₂ _ (posDef_distortionless_isUniqueMinOn hRtilde₂ hh₀_ne).1 (hmin₁ hwStar_mem)
 
-/-- Closed-form verification of the 2D complex MVDR beamformer (Proposition 2, eq. (33)). -/
+/-- Closed-form verification of the 2D complex MVDR beamformer (Proposition 2, eq. (54)). -/
 theorem complexTwoDimMvdr_eq_mvdrBeamformer {σ₀Sq σ₁Sq σnSq τ ϕz c₁Abs ϕc : ℝ}
     (hτ : τ ∈ Set.Ico 0 (Real.pi / 2))
     (hσ₀ : 0 < σ₀Sq) (hσ₁ : 0 < σ₁Sq) (hσn : 0 < σnSq)
@@ -481,6 +492,88 @@ theorem complexTwoDimMvdr_eq_mvdrBeamformer {σ₀Sq σ₁Sq σnSq τ ϕz c₁Ab
   have h0 := complexTwoDimRzf_eq_rzfBeamformerOfLambda (ϕz := ϕz) (ϕc := ϕc)
     hτ hσ₀ hσ₁.le hσn hc₁ le_rfl
   simpa only [rzfBeamformerOfLambda_zero, complexTwoDimRzf, add_zero, complexTwoDimMvdr] using h0
+
+/-- Closed-form verification of the 2D complex ZF beamformer `[-(z* / cos τ), 1]ᵀ`. -/
+theorem complexTwoDimZf_eq_zfBeamformer {σ₀Sq σ₁Sq σnSq τ ϕz c₁Abs ϕc : ℝ}
+    (hτ : τ ∈ Set.Ico 0 (Real.pi / 2))
+    (hσ₀ : 0 < σ₀Sq) (hσ₁ : 0 ≤ σ₁Sq) (hσn : 0 < σnSq)
+    (hc₁ : c₁Abs ^ 2 ≤ σ₀Sq * σ₁Sq) :
+    let h₀ := canonicalTwoDir₀ ℂ
+    let h₁ := canonicalTwoDir₁Complex τ ϕz
+    let z : ℂ := (Real.sin τ : ℂ) * Complex.exp (Complex.I * (ϕz : ℂ))
+    let c₁ : ℂ := (c₁Abs : ℂ) * Complex.exp (Complex.I * (ϕc : ℂ))
+    let R₂ := twoDimSignalCovMatrix σ₀Sq σnSq c₁ (Matrix.of ![![(σ₁Sq : ℂ)]]) h₀ h₁
+    zfBeamformer R₂ h₀ (interferenceMatrix (fun _ : Fin 1 => h₁)) =
+      WithLp.toLp 2 ![-(star z / (Real.cos τ : ℂ)), 1] := by
+  intro h₀ h₁ z c₁ R₂
+  have hcos_pos : 0 < Real.cos τ := cos_pos_of_mem_Ico_pi_half hτ
+  have hcos_c_ne : (Real.cos τ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hcos_pos.ne'
+  have hz : ⟪h₀, h₁⟫_ℂ = z := inner_canonicalTwoDir₀_dir₁Complex τ ϕz
+  have hz_lt : ‖z‖ < 1 := by
+    have hexp : ‖Complex.exp (Complex.I * (ϕz : ℂ))‖ = 1 := by
+      rw [mul_comm]; exact Complex.norm_exp_ofReal_mul_I ϕz
+    have hzn : ‖z‖ = |Real.sin τ| := by
+      simp only [z, norm_mul, Complex.norm_real, Real.norm_eq_abs, hexp, mul_one]
+    rw [hzn]; exact abs_sin_lt_one_of_mem_Ico_pi_half hτ
+  have hH : Function.Injective
+      (augChannelMatrix h₀ (interferenceMatrix (fun _ : Fin 1 => h₁))).mulVec := by
+    rw [augChannelMatrix_interferenceMatrix]
+    exact injective_channelMatrix_two (norm_canonicalTwoDir₀ ℂ)
+      (norm_canonicalTwoDir₁Complex τ ϕz) hz hz_lt
+  have hR₂_pos : R₂.PosDef := twoDimComplexCovMatrix_posDef hσ₀ hσ₁ hσn hc₁
+  let wZf : EuclideanSpace ℂ (Fin 2) := WithLp.toLp 2 ![-(star z / (Real.cos τ : ℂ)), 1]
+  have hwZf_mem : wZf ∈
+      {w ∈ DistortionlessSet h₀ |
+        ‖WithLp.toLp 2 ((interferenceMatrix (fun _ : Fin 1 => h₁))ᴴ *ᵥ w.ofLp)‖ ^ 2 ≤ 0} := by
+    refine ⟨?_, ?_⟩
+    · simp [DistortionlessSet_def, wZf, h₀, canonicalTwoDir₀_def, PiLp.inner_apply]
+    · rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_one]
+      simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.conjTranspose_apply,
+        interferenceMatrix_apply, h₁, canonicalTwoDir₁Complex_def, wZf, Matrix.cons_val_zero,
+        Matrix.cons_val_one, Complex.conj_ofReal, ← starRingEnd_apply]
+      have hzero : (Real.cos τ : ℂ) *
+          -((starRingEnd ℂ) z / (Real.cos τ : ℂ)) +
+          (starRingEnd ℂ) ((Real.sin τ : ℂ) * Complex.exp (Complex.I * (ϕz : ℂ))) * 1 = 0 := by
+        dsimp only [z]
+        field_simp [hcos_c_ne]
+        ring
+      rw [hzero, norm_zero, sq, mul_zero]
+  obtain ⟨_, hmin₁, _⟩ := zfBeamformer_isUniqueMinOn hR₂_pos hH
+  have horth : ∀ w ∈
+      {w ∈ DistortionlessSet h₀ |
+        ‖WithLp.toLp 2 ((interferenceMatrix (fun _ : Fin 1 => h₁))ᴴ *ᵥ w.ofLp)‖ ^ 2 ≤ 0},
+      ⟪w - wZf, R₂.toEuclideanLin wZf⟫_ℂ = 0 := by
+    intro w hw
+    have hstar : (starRingEnd ℂ) (w 1) = 1 := by
+      have hmem := (mem_distortionlessSet_iff h₀ w).mp hw.1
+      simp only [h₀, canonicalTwoDir₀_def, PiLp.inner_apply, Fin.sum_univ_two,
+        Matrix.cons_val_zero, Matrix.cons_val_one, RCLike.inner_apply,
+        zero_mul, one_mul, zero_add] at hmem
+      exact hmem
+    have hw1 : w 1 = 1 := by simpa using congr_arg (starRingEnd ℂ) hstar
+    have hw0 : w 0 = -(star z / (Real.cos τ : ℂ)) := by
+      have hleak := hw.2
+      rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_one] at hleak
+      have hzero : ((interferenceMatrix (fun _ : Fin 1 => h₁))ᴴ *ᵥ w.ofLp) 0 = 0 := by
+        have hsq : ‖((interferenceMatrix (fun _ : Fin 1 => h₁))ᴴ *ᵥ w.ofLp) 0‖ ^ 2 ≤ 0 := by
+          simpa using hleak
+        exact norm_eq_zero.mp (le_antisymm
+          (by nlinarith [sq_nonneg ‖((interferenceMatrix (fun _ : Fin 1 => h₁))ᴴ *ᵥ w.ofLp) 0‖])
+          (norm_nonneg _))
+      simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.conjTranspose_apply,
+        interferenceMatrix_apply, h₁, canonicalTwoDir₁Complex_def, hw1, Matrix.cons_val_zero,
+        Matrix.cons_val_one, Complex.conj_ofReal, ← starRingEnd_apply] at hzero
+      have hlin : w 0 * (Real.cos τ : ℂ) = -(star z) := by
+        dsimp only [z]
+        rw [starRingEnd_apply] at hzero
+        linear_combination hzero
+      field_simp [hcos_c_ne]
+      exact hlin
+    have hw_eq : w = wZf := by
+      ext i; fin_cases i <;> simp [wZf, hw0, hw1]
+    rw [hw_eq, sub_self, inner_zero_left]
+  obtain ⟨_, huniq₂⟩ := posDef_quad_isUniqueMinOn hR₂_pos hwZf_mem horth
+  exact huniq₂ _ (zfBeamformer_isUniqueMinOn hR₂_pos hH).1 (hmin₁ hwZf_mem)
 
 end ComplexTwoDimClosedForms
 
@@ -596,7 +689,7 @@ private lemma complexTwoDimRzf_coordZero_and_inner {σ₁Sq σnSq τ ϕz c₁Abs
       mul_pow, ← Complex.normSq_eq_norm_sq, sq_abs, Complex.normSq_div, Complex.normSq_ofReal]
     ring
 
-/-- Exact MSE evaluation of the 2D complex RZF beamformer `complexTwoDimRzf` (Lemma 3, eq. (26)).
+/-- Exact MSE evaluation of the 2D complex RZF beamformer `complexTwoDimRzf` (Lemma 3, eq. (25)).
 -/
 theorem beamformerMSE_complexTwoDimRzf_eq {σ₁Sq σnSq τ ϕz c₁Abs ϕc lam : ℝ}
     (hcos : Real.cos τ ≠ 0) (hden : singleInterfDenom σ₁Sq σnSq τ lam ≠ 0) :
@@ -918,25 +1011,15 @@ theorem complexRzfMseFormula_isMinOn {σ₁Sq σnSq τ c₁Abs ϕc ϕz : ℝ}
         mul_pos (mul_pos hnsq_pos hden0) hsq_pos
       linarith [hdiff_id lam hlam]
 
-/-- Theorem 3 (`theorem:rzf_complex_Nd`): for any `N`-sensor complex single-interference model `m`
-with `⟪m.h₀, m.hI 0⟫_ℂ = sin τ * exp(i φ_z)`, `τ ∈ [0, π / 2)`, and
-`m.c 0 = |c₁| * exp(i φ_c)`, the MSE of `rzfBeamformerOfLambda` equals `complexRzfMseFormula`
-for all `lam ≥ 0`. -/
-theorem beamformerMSE_rzf_complex_eq {Ω : Type*} [MeasureSpace Ω] {N : ℕ}
-    (m : CorrelatedSignalModel ℂ Ω N 1) {σ₁Sq τ ϕz c₁Abs ϕc : ℝ}
-    (hτ : τ ∈ Set.Ico 0 (Real.pi / 2)) (_hc₁Abs : 0 ≤ c₁Abs)
-    (hC : m.C_I = Matrix.of ![![(σ₁Sq : ℂ)]])
-    (hz : ⟪m.h₀, m.hI 0⟫_ℂ = (Real.sin τ : ℂ) * Complex.exp (Complex.I * (ϕz : ℂ)))
-    (hc : m.c 0 = (c₁Abs : ℂ) * Complex.exp (Complex.I * (ϕc : ℂ)))
-    {lam : ℝ} (hlam : 0 ≤ lam) :
-    beamformerMSE m.σnSq m.hI m.C_I
-      (rzfBeamformerOfLambda (signalCovMatrix m) m.h₀ (interferenceMatrix m.hI) lam) =
-      complexRzfMseFormula σ₁Sq m.σnSq τ c₁Abs ϕc ϕz lam := by
+private lemma canonicalTwoDir₁Complex_eq_sqrt {τ ϕz : ℝ}
+    (hτ : τ ∈ Set.Ico 0 (Real.pi / 2)) :
+    let z : ℂ := (Real.sin τ : ℂ) * Complex.exp (Complex.I * (ϕz : ℂ))
+    ‖z‖ < 1 ∧
+      (WithLp.toLp 2 ![((Real.sqrt (1 - ‖z‖ ^ 2) : ℝ) : ℂ), z] :
+        EuclideanSpace ℂ (Fin 2)) = canonicalTwoDir₁Complex τ ϕz := by
   have hcos : 0 < Real.cos τ := cos_pos_of_mem_Ico_pi_half hτ
   have hexp_z : ‖Complex.exp (Complex.I * (ϕz : ℂ))‖ = 1 := by
     rw [mul_comm]; exact Complex.norm_exp_ofReal_mul_I ϕz
-  have hexp_c : ‖Complex.exp (Complex.I * (ϕc : ℂ))‖ = 1 := by
-    rw [mul_comm]; exact Complex.norm_exp_ofReal_mul_I ϕc
   let z : ℂ := (Real.sin τ : ℂ) * Complex.exp (Complex.I * (ϕz : ℂ))
   have hz_norm : ‖z‖ = |Real.sin τ| := by
     simp only [z, norm_mul, Complex.norm_real, Real.norm_eq_abs, hexp_z, mul_one]
@@ -947,81 +1030,221 @@ theorem beamformerMSE_rzf_complex_eq {Ω : Type*} [MeasureSpace Ω] {N : ℕ}
     have h1 : 1 - Real.sin τ ^ 2 = Real.cos τ ^ 2 := by
       linarith [Real.sin_sq_add_cos_sq τ]
     rw [h1, Real.sqrt_sq hcos.le]
-  let h₀' := canonicalTwoDir₀ ℂ
-  let h₁' : EuclideanSpace ℂ (Fin 2) :=
-    WithLp.toLp 2 ![((Real.sqrt (1 - ‖z‖ ^ 2) : ℝ) : ℂ), z]
-  have hdir1 : h₁' = canonicalTwoDir₁Complex τ ϕz := by
-    ext i
-    fin_cases i <;>
-      simp only [h₁', canonicalTwoDir₁Complex_def, PiLp.toLp_apply, Fin.zero_eta, Fin.mk_one,
-        Matrix.cons_val_zero, Matrix.cons_val_one, hsqrt, z]
+  refine ⟨hz_lt, ?_⟩
+  ext i
+  fin_cases i <;>
+    simp only [canonicalTwoDir₁Complex_def, PiLp.toLp_apply, Fin.zero_eta, Fin.mk_one,
+      Matrix.cons_val_zero, Matrix.cons_val_one, hsqrt, z]
+
+private lemma singleInterf_complex_σ₁_nonneg {Ω : Type*} [MeasureSpace Ω] {N : ℕ}
+    (m : CorrelatedSignalModel ℂ Ω N 1) {σ₁Sq : ℝ}
+    (hC : m.cI = Matrix.of ![![(σ₁Sq : ℂ)]]) :
+    0 ≤ σ₁Sq := by
+  have hpsd := m.C_I_posSemidef
+  rw [hC, Matrix.posSemidef_iff_dotProduct_mulVec] at hpsd
+  have h0 := hpsd.2 ![1]
+  simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_one, Matrix.of_apply,
+    Matrix.cons_val_zero, Pi.star_apply, star_one, one_mul, mul_one, Complex.nonneg_iff,
+    Complex.ofReal_re] at h0
+  exact h0.1
+
+private lemma singleInterf_complex_c₁_bound {Ω : Type*} [MeasureSpace Ω] {N : ℕ}
+    (m : CorrelatedSignalModel ℂ Ω N 1) {σ₁Sq c₁Abs ϕc : ℝ}
+    (hC : m.cI = Matrix.of ![![(σ₁Sq : ℂ)]])
+    (hc : m.c 0 = (c₁Abs : ℂ) * Complex.exp (Complex.I * (ϕc : ℂ))) :
+    0 ≤ σ₁Sq ∧ c₁Abs ^ 2 ≤ m.σ₀Sq * σ₁Sq := by
+  refine ⟨singleInterf_complex_σ₁_nonneg m hC, ?_⟩
+  have hexp_c : ‖Complex.exp (Complex.I * (ϕc : ℂ))‖ = 1 := by
+    rw [mul_comm]; exact Complex.norm_exp_ofReal_mul_I ϕc
   have hc₁_norm : ‖m.c 0‖ ^ 2 = c₁Abs ^ 2 := by
     rw [hc, norm_mul, Complex.norm_real, Real.norm_eq_abs, hexp_c, mul_one, sq_abs]
-  have hσ₁_nonneg : 0 ≤ σ₁Sq := by
-    have hpsd := m.C_I_posSemidef
-    rw [hC, Matrix.posSemidef_iff_dotProduct_mulVec] at hpsd
-    have h0 := hpsd.2 ![1]
-    simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_one, Matrix.of_apply,
-      Matrix.cons_val_zero, Pi.star_apply, star_one, one_mul, mul_one, Complex.nonneg_iff,
-      Complex.ofReal_re] at h0
-    exact h0.1
-  have hc₁_bound : c₁Abs ^ 2 ≤ m.σ₀Sq * σ₁Sq := by
-    have hS := sourceCovMatrix_posSemidef m
-    rw [Matrix.posSemidef_iff_dotProduct_mulVec] at hS
-    have hq := hS.2 (Fin.cases (-star (m.c 0)) (fun _ => (m.σ₀Sq : ℂ)))
-    simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_succ, Finset.univ_unique,
-      Fin.default_eq_zero, Finset.sum_singleton, Fin.cases_zero, Fin.cases_succ,
-      sourceCovMatrix_zero_zero, sourceCovMatrix_zero_succ, sourceCovMatrix_succ_zero,
-      sourceCovMatrix_succ_succ, hC, Matrix.of_apply, Matrix.cons_val_zero, Pi.star_apply] at hq
-    have hcc : star (m.c 0) * m.c 0 = ((‖m.c 0‖ ^ 2 : ℝ) : ℂ) := by
-      rw [← starRingEnd_apply, RCLike.conj_mul, RCLike.ofReal_eq_complex_ofReal,
-        ← Complex.ofReal_pow]
-    have hid :
-        star (-star (m.c 0)) * ((m.σ₀Sq : ℂ) * (-star (m.c 0)) + star (m.c 0) * (m.σ₀Sq : ℂ)) +
-          star (m.σ₀Sq : ℂ) * (m.c 0 * (-star (m.c 0)) + (σ₁Sq : ℂ) * (m.σ₀Sq : ℂ)) =
-        ((m.σ₀Sq * (m.σ₀Sq * σ₁Sq - ‖m.c 0‖ ^ 2) : ℝ) : ℂ) := by
-      simp only [← starRingEnd_apply, map_neg, RingHomCompTriple.comp_apply, RingHom.id_apply,
-        Complex.conj_ofReal, Complex.ofReal_sub, Complex.ofReal_mul]
-      calc
-        -m.c 0 * ((m.σ₀Sq : ℂ) * -(starRingEnd ℂ) (m.c 0) +
-              (starRingEnd ℂ) (m.c 0) * (m.σ₀Sq : ℂ)) +
-            (m.σ₀Sq : ℂ) * (m.c 0 * -(starRingEnd ℂ) (m.c 0) + (σ₁Sq : ℂ) * (m.σ₀Sq : ℂ))
-          = (m.σ₀Sq : ℂ) *
-              ((m.σ₀Sq : ℂ) * (σ₁Sq : ℂ) - (starRingEnd ℂ) (m.c 0) * m.c 0) := by ring
-        _ = (m.σ₀Sq : ℂ) * ((m.σ₀Sq : ℂ) * (σ₁Sq : ℂ) - ((‖m.c 0‖ ^ 2 : ℝ) : ℂ)) := by
-            rw [starRingEnd_apply, hcc]
-    have hq' : 0 ≤ ((m.σ₀Sq * (m.σ₀Sq * σ₁Sq - ‖m.c 0‖ ^ 2) : ℝ) : ℂ) := by
-      convert hq using 1
-      exact hid.symm
-    rw [Complex.nonneg_iff, Complex.ofReal_re] at hq'
-    have hsub : 0 ≤ m.σ₀Sq * σ₁Sq - ‖m.c 0‖ ^ 2 :=
-      nonneg_of_mul_nonneg_right hq'.1 m.σ₀Sq_pos
-    rw [hc₁_norm] at hsub
-    linarith
-  let R₂ := twoDimSignalCovMatrix m.σ₀Sq m.σnSq (m.c 0) m.C_I h₀' h₁'
-  have hR₂_pos : R₂.PosDef := by
-    have hR₂_eq' : R₂ = twoDimSignalCovMatrix m.σ₀Sq m.σnSq
-        ((c₁Abs : ℂ) * Complex.exp (Complex.I * (ϕc : ℂ)))
-        (Matrix.of ![![(σ₁Sq : ℂ)]]) (canonicalTwoDir₀ ℂ) (canonicalTwoDir₁Complex τ ϕz) := by
-      simp only [R₂, hc, hC, h₀', hdir1]
-    rw [hR₂_eq']
-    exact twoDimComplexCovMatrix_posDef m.σ₀Sq_pos hσ₁_nonneg m.σnSq_pos hc₁_bound
+  have hS := sourceCovMatrix_posSemidef m
+  rw [Matrix.posSemidef_iff_dotProduct_mulVec] at hS
+  have hq := hS.2 (Fin.cases (-star (m.c 0)) (fun _ => (m.σ₀Sq : ℂ)))
+  simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_succ, Finset.univ_unique,
+    Fin.default_eq_zero, Finset.sum_singleton, Fin.cases_zero, Fin.cases_succ,
+    sourceCovMatrix_zero_zero, sourceCovMatrix_zero_succ, sourceCovMatrix_succ_zero,
+    sourceCovMatrix_succ_succ, hC, Matrix.of_apply, Matrix.cons_val_zero, Pi.star_apply] at hq
+  have hcc : star (m.c 0) * m.c 0 = ((‖m.c 0‖ ^ 2 : ℝ) : ℂ) := by
+    rw [← starRingEnd_apply, RCLike.conj_mul, RCLike.ofReal_eq_complex_ofReal,
+      ← Complex.ofReal_pow]
+  have hid :
+      star (-star (m.c 0)) * ((m.σ₀Sq : ℂ) * (-star (m.c 0)) + star (m.c 0) * (m.σ₀Sq : ℂ)) +
+        star (m.σ₀Sq : ℂ) * (m.c 0 * (-star (m.c 0)) + (σ₁Sq : ℂ) * (m.σ₀Sq : ℂ)) =
+      ((m.σ₀Sq * (m.σ₀Sq * σ₁Sq - ‖m.c 0‖ ^ 2) : ℝ) : ℂ) := by
+    simp only [← starRingEnd_apply, map_neg, RingHomCompTriple.comp_apply, RingHom.id_apply,
+      Complex.conj_ofReal, Complex.ofReal_sub, Complex.ofReal_mul]
+    calc
+      -m.c 0 * ((m.σ₀Sq : ℂ) * -(starRingEnd ℂ) (m.c 0) +
+            (starRingEnd ℂ) (m.c 0) * (m.σ₀Sq : ℂ)) +
+          (m.σ₀Sq : ℂ) * (m.c 0 * -(starRingEnd ℂ) (m.c 0) + (σ₁Sq : ℂ) * (m.σ₀Sq : ℂ))
+        = (m.σ₀Sq : ℂ) *
+            ((m.σ₀Sq : ℂ) * (σ₁Sq : ℂ) - (starRingEnd ℂ) (m.c 0) * m.c 0) := by ring
+      _ = (m.σ₀Sq : ℂ) * ((m.σ₀Sq : ℂ) * (σ₁Sq : ℂ) - ((‖m.c 0‖ ^ 2 : ℝ) : ℂ)) := by
+          rw [starRingEnd_apply, hcc]
+  have hq' : 0 ≤ ((m.σ₀Sq * (m.σ₀Sq * σ₁Sq - ‖m.c 0‖ ^ 2) : ℝ) : ℂ) := by
+    convert hq using 1
+    exact hid.symm
+  rw [Complex.nonneg_iff, Complex.ofReal_re] at hq'
+  have hsub : 0 ≤ m.σ₀Sq * σ₁Sq - ‖m.c 0‖ ^ 2 :=
+    nonneg_of_mul_nonneg_right hq'.1 m.σ₀Sq_pos
+  rw [hc₁_norm] at hsub
+  linarith
+
+private lemma twoDimComplexCovMatrix_posDef_of_model {Ω : Type*} [MeasureSpace Ω] {N : ℕ}
+    (m : CorrelatedSignalModel ℂ Ω N 1) {σ₁Sq τ ϕz c₁Abs ϕc : ℝ}
+    (hτ : τ ∈ Set.Ico 0 (Real.pi / 2))
+    (hC : m.cI = Matrix.of ![![(σ₁Sq : ℂ)]])
+    (hc : m.c 0 = (c₁Abs : ℂ) * Complex.exp (Complex.I * (ϕc : ℂ))) :
+    0 ≤ σ₁Sq ∧ c₁Abs ^ 2 ≤ m.σ₀Sq * σ₁Sq ∧
+      ‖(Real.sin τ : ℂ) * Complex.exp (Complex.I * (ϕz : ℂ))‖ < 1 ∧
+      (twoDimSignalCovMatrix m.σ₀Sq m.σnSq (m.c 0) m.cI (canonicalTwoDir₀ ℂ)
+        (canonicalTwoDir₁Complex τ ϕz)).PosDef := by
+  obtain ⟨hz_lt, _⟩ := canonicalTwoDir₁Complex_eq_sqrt (ϕz := ϕz) hτ
+  obtain ⟨hσ₁_nonneg, hc₁_bound⟩ := singleInterf_complex_c₁_bound m hC hc
+  refine ⟨hσ₁_nonneg, hc₁_bound, hz_lt, ?_⟩
+  rw [hc, hC]
+  exact twoDimComplexCovMatrix_posDef m.σ₀Sq_pos hσ₁_nonneg m.σnSq_pos hc₁_bound
+
+/-- Theorem 3 (`theorem:rzf_complex_Nd`): for any `N`-sensor complex single-interference model `m`
+with `⟪m.h₀, m.hI 0⟫_ℂ = sin τ * exp(i φ_z)`, `τ ∈ [0, π / 2)`, and
+`m.c 0 = |c₁| * exp(i φ_c)`, the MSE of `rzfBeamformerOfLambda` equals `complexRzfMseFormula`
+for all `lam ≥ 0`. -/
+theorem beamformerMSE_rzf_complex_eq {Ω : Type*} [MeasureSpace Ω] {N : ℕ}
+    (m : CorrelatedSignalModel ℂ Ω N 1) {σ₁Sq τ ϕz c₁Abs ϕc : ℝ}
+    (hτ : τ ∈ Set.Ico 0 (Real.pi / 2)) (_hc₁Abs : 0 ≤ c₁Abs)
+    (hC : m.cI = Matrix.of ![![(σ₁Sq : ℂ)]])
+    (hz : ⟪m.h₀, m.hI 0⟫_ℂ = (Real.sin τ : ℂ) * Complex.exp (Complex.I * (ϕz : ℂ)))
+    (hc : m.c 0 = (c₁Abs : ℂ) * Complex.exp (Complex.I * (ϕc : ℂ)))
+    {lam : ℝ} (hlam : 0 ≤ lam) :
+    beamformerMSE m.σnSq m.hI m.cI
+      (rzfBeamformerOfLambda (signalCovMatrix m) m.h₀ (interferenceMatrix m.hI) lam) =
+      complexRzfMseFormula σ₁Sq m.σnSq τ c₁Abs ϕc ϕz lam := by
+  have hcos : 0 < Real.cos τ := cos_pos_of_mem_Ico_pi_half hτ
+  obtain ⟨_, hdir1⟩ := canonicalTwoDir₁Complex_eq_sqrt (ϕz := ϕz) hτ
+  obtain ⟨hσ₁_nonneg, hc₁_bound, hz_lt, hR₂_pos⟩ :=
+    twoDimComplexCovMatrix_posDef_of_model (ϕz := ϕz) m hτ hC hc
+  rw [← hdir1] at hR₂_pos
   have hw_iso := rzfBeamformerOfLambda_eq_twoDimIso m hz hz_lt hlam hR₂_pos rfl
   rw [hw_iso, beamformerMSE_twoDimIso_eq m hz hz_lt]
-  change beamformerMSE m.σnSq (fun _ : Fin 1 => h₁') m.C_I
-      (rzfBeamformerOfLambda R₂ h₀' (interferenceMatrix (fun _ : Fin 1 => h₁')) lam) = _
-  have hw2 : rzfBeamformerOfLambda R₂ h₀' (interferenceMatrix (fun _ : Fin 1 => h₁')) lam =
-      complexTwoDimRzf σ₁Sq m.σnSq τ ϕz c₁Abs ϕc lam := by
-    have h := complexTwoDimRzf_eq_rzfBeamformerOfLambda (ϕz := ϕz) (ϕc := ϕc)
-      hτ m.σ₀Sq_pos hσ₁_nonneg m.σnSq_pos hc₁_bound hlam
-    simp only [R₂, hc, hC, h₀', hdir1] at h ⊢
-    exact h
-  rw [hw2, hdir1, hC]
+  simp only [RCLike.ofReal_eq_complex_ofReal, hdir1]
+  have hw2 := complexTwoDimRzf_eq_rzfBeamformerOfLambda (ϕz := ϕz) (ϕc := ϕc)
+    hτ m.σ₀Sq_pos hσ₁_nonneg m.σnSq_pos hc₁_bound hlam
+  rw [← hc, ← hC] at hw2
+  rw [hw2, hC]
   exact beamformerMSE_complexTwoDimRzf_eq hcos.ne'
     (singleInterfDenom_pos hσ₁_nonneg m.σnSq_pos hlam).ne'
 
+/-- Theorem 5 (`theorem:complex_mse`): for any `N`-sensor complex single-interference model `m`
+with `⟪m.h₀, m.hI 0⟫_ℂ = sin τ * exp(i φ_z)`, `τ ∈ [0, π / 2)`, and
+`m.c 0 = |c₁| * exp(i φ_c)`, the MSE of `mvdrBeamformer` equals `singleInterfMvdrMse`. -/
+theorem beamformerMSE_mvdr_complex_eq {Ω : Type*} [MeasureSpace Ω] {N : ℕ}
+    (m : CorrelatedSignalModel ℂ Ω N 1) {σ₁Sq τ ϕz c₁Abs ϕc : ℝ}
+    (hτ : τ ∈ Set.Ico 0 (Real.pi / 2)) (hc₁Abs : 0 ≤ c₁Abs)
+    (hC : m.cI = Matrix.of ![![(σ₁Sq : ℂ)]])
+    (hz : ⟪m.h₀, m.hI 0⟫_ℂ = (Real.sin τ : ℂ) * Complex.exp (Complex.I * (ϕz : ℂ)))
+    (hc : m.c 0 = (c₁Abs : ℂ) * Complex.exp (Complex.I * (ϕc : ℂ))) :
+    beamformerMSE m.σnSq m.hI m.cI (mvdrBeamformer (signalCovMatrix m) m.h₀) =
+      singleInterfMvdrMse σ₁Sq m.σnSq τ (c₁Abs ^ 2) := by
+  have hcos : 0 < Real.cos τ := cos_pos_of_mem_Ico_pi_half hτ
+  have hσ₁_nonneg := singleInterf_complex_σ₁_nonneg m hC
+  have hden0 : σ₁Sq * Real.cos τ ^ 2 + m.σnSq ≠ 0 := by
+    have : 0 ≤ σ₁Sq * Real.cos τ ^ 2 := mul_nonneg hσ₁_nonneg (sq_nonneg _)
+    linarith [m.σnSq_pos]
+  simpa only [rzfBeamformerOfLambda_zero, complexRzfMseFormula_zero hcos.ne' hden0] using
+    beamformerMSE_rzf_complex_eq m hτ hc₁Abs hC hz hc le_rfl
+
+/-- Theorem 5 (`theorem:complex_mse`): for any `N`-sensor complex single-interference model `m`
+with `⟪m.h₀, m.hI 0⟫_ℂ = sin τ * exp(i φ_z)`, `τ ∈ [0, π / 2)`, and `0 < σ₁Sq`, the MSE of
+`mmseDrBeamformer` equals `singleInterfMmseDrMse`. -/
+theorem beamformerMSE_mmseDr_complex_eq {Ω : Type*} [MeasureSpace Ω] {N : ℕ}
+    (m : CorrelatedSignalModel ℂ Ω N 1) {σ₁Sq τ ϕz : ℝ}
+    (hτ : τ ∈ Set.Ico 0 (Real.pi / 2))
+    (hσ₁ : 0 < σ₁Sq) (hC : m.cI = Matrix.of ![![(σ₁Sq : ℂ)]])
+    (hz : ⟪m.h₀, m.hI 0⟫_ℂ = (Real.sin τ : ℂ) * Complex.exp (Complex.I * (ϕz : ℂ))) :
+    beamformerMSE m.σnSq m.hI m.cI
+      (mmseDrBeamformer (distortionlessMseMatrix m.σnSq m.hI m.cI) m.h₀) =
+      singleInterfMmseDrMse σ₁Sq m.σnSq τ := by
+  have hcos : 0 < Real.cos τ := cos_pos_of_mem_Ico_pi_half hτ
+  obtain ⟨hz_lt, hdir1⟩ := canonicalTwoDir₁Complex_eq_sqrt (ϕz := ϕz) hτ
+  have hRtilde₂_pos :
+      (twoDimDistortionlessMseMatrix m.σnSq (canonicalTwoDir₁Complex τ ϕz) m.cI).PosDef :=
+    ((Matrix.PosDef.one (n := Fin 2) (R := ℂ)).smul
+      m.σnSq_pos).add_mul_posSemidef_mul_conjTranspose
+      m.C_I_posSemidef.transpose
+      (interferenceMatrix (fun _ : Fin 1 => canonicalTwoDir₁Complex τ ϕz))
+  rw [← hdir1] at hRtilde₂_pos
+  have hw_iso := mmseDrBeamformer_eq_twoDimIso m hz hz_lt hRtilde₂_pos rfl
+  rw [hw_iso, beamformerMSE_twoDimIso_eq m hz hz_lt]
+  simp only [RCLike.ofReal_eq_complex_ofReal, hdir1]
+  have hw2 := complexTwoDimMmseDr_eq_mmseDrBeamformer (ϕz := ϕz) hτ hσ₁ m.σnSq_pos
+  rw [← hC] at hw2
+  have hw2_eq : complexTwoDimMmseDr σ₁Sq m.σnSq τ ϕz =
+      complexTwoDimRzf σ₁Sq m.σnSq τ ϕz 0 0 0 := by
+    ext i; fin_cases i
+    · simp [complexTwoDimMmseDr, complexTwoDimRzf]; ring
+    · simp [complexTwoDimMmseDr, complexTwoDimRzf]
+  have hden0 : σ₁Sq * Real.cos τ ^ 2 + m.σnSq ≠ 0 := by
+    have : 0 ≤ σ₁Sq * Real.cos τ ^ 2 := mul_nonneg hσ₁.le (sq_nonneg _)
+    linarith [m.σnSq_pos]
+  rw [hw2, hw2_eq, hC, beamformerMSE_complexTwoDimRzf_eq hcos.ne'
+    (singleInterfDenom_pos hσ₁.le m.σnSq_pos le_rfl).ne',
+    complexRzfMseFormula_zero hcos.ne' hden0]
+  simp [singleInterfMvdrMse_def, singleInterfMmseDrMse_def]
+
+/-- Theorem 5 (`theorem:complex_mse`): for any `N`-sensor complex single-interference model `m`
+with `⟪m.h₀, m.hI 0⟫_ℂ = sin τ * exp(i φ_z)`, `τ ∈ [0, π / 2)`, and
+`m.c 0 = |c₁| * exp(i φ_c)`, the MSE of `zfBeamformer` equals `singleInterfZfMse`. -/
+theorem beamformerMSE_zf_complex_eq {Ω : Type*} [MeasureSpace Ω] {N : ℕ}
+    (m : CorrelatedSignalModel ℂ Ω N 1) {σ₁Sq τ ϕz c₁Abs ϕc : ℝ}
+    (hτ : τ ∈ Set.Ico 0 (Real.pi / 2)) (_hc₁Abs : 0 ≤ c₁Abs)
+    (hC : m.cI = Matrix.of ![![(σ₁Sq : ℂ)]])
+    (hz : ⟪m.h₀, m.hI 0⟫_ℂ = (Real.sin τ : ℂ) * Complex.exp (Complex.I * (ϕz : ℂ)))
+    (hc : m.c 0 = (c₁Abs : ℂ) * Complex.exp (Complex.I * (ϕc : ℂ))) :
+    beamformerMSE m.σnSq m.hI m.cI
+      (zfBeamformer (signalCovMatrix m) m.h₀ (interferenceMatrix m.hI)) =
+      singleInterfZfMse m.σnSq τ := by
+  have hcos : 0 < Real.cos τ := cos_pos_of_mem_Ico_pi_half hτ
+  have hcos_c_ne : (Real.cos τ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hcos.ne'
+  have hexp_z : ‖Complex.exp (Complex.I * (ϕz : ℂ))‖ = 1 := by
+    rw [mul_comm]; exact Complex.norm_exp_ofReal_mul_I ϕz
+  obtain ⟨_, hdir1⟩ := canonicalTwoDir₁Complex_eq_sqrt (ϕz := ϕz) hτ
+  obtain ⟨hσ₁_nonneg, hc₁_bound, hz_lt, hR₂_pos⟩ :=
+    twoDimComplexCovMatrix_posDef_of_model (ϕz := ϕz) m hτ hC hc
+  rw [← hdir1] at hR₂_pos
+  have hw_iso := zfBeamformer_eq_twoDimIso m hz hz_lt hR₂_pos rfl
+  rw [hw_iso, beamformerMSE_twoDimIso_eq m hz hz_lt]
+  simp only [RCLike.ofReal_eq_complex_ofReal, hdir1]
+  have hw2 := complexTwoDimZf_eq_zfBeamformer (ϕz := ϕz) (ϕc := ϕc)
+    hτ m.σ₀Sq_pos hσ₁_nonneg m.σnSq_pos hc₁_bound
+  rw [← hc, ← hC] at hw2
+  rw [hw2, hC]
+  let z : ℂ := (Real.sin τ : ℂ) * Complex.exp (Complex.I * (ϕz : ℂ))
+  have hinner0 : ⟪canonicalTwoDir₁Complex τ ϕz,
+      (WithLp.toLp 2 ![-(star z / (Real.cos τ : ℂ)), 1] : EuclideanSpace ℂ (Fin 2))⟫_ℂ = 0 := by
+    simp only [PiLp.inner_apply, RCLike.inner_apply, Fin.sum_univ_two,
+      canonicalTwoDir₁Complex_zero, canonicalTwoDir₁Complex_one,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Complex.conj_ofReal]
+    rw [starRingEnd_apply, show (star z : ℂ) = star ((Real.sin τ : ℂ) *
+      Complex.exp (Complex.I * (ϕz : ℂ))) from rfl]
+    field_simp [hcos_c_ne]
+    ring
+  have hinner0' :
+      ⟪(WithLp.toLp 2 ![-(star z / (Real.cos τ : ℂ)), 1] : EuclideanSpace ℂ (Fin 2)),
+        canonicalTwoDir₁Complex τ ϕz⟫_ℂ = 0 := by
+    rw [← inner_conj_symm, hinner0, map_zero]
+  have hnorm_sq : ‖(WithLp.toLp 2 ![-(star z / (Real.cos τ : ℂ)), 1] :
+      EuclideanSpace ℂ (Fin 2))‖ ^ 2 = Real.tan τ ^ 2 + 1 := by
+    rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, norm_neg, norm_div,
+      Complex.norm_real, Real.norm_eq_abs, norm_one, one_pow, z, norm_star, norm_mul,
+      Real.tan_eq_sin_div_cos, hexp_z, mul_one, div_pow, sq_abs]
+  dsimp only [z] at hinner0 hinner0' hnorm_sq
+  rw [beamformerMSE_def, singleInterfZfMse_def, Fin.sum_univ_one, hinner0, hinner0', hnorm_sq]
+  simp
+
 /-- Theorem 5 (`theorem:complex_mse`): achieved MSE of RZF in the complex single-interference case
-across `δ₂ = 0`, `γ ≤ 0`, `γ ∈ (0, 1)`, and `γ ≥ 1` (eq. (31)). -/
+across `δ₂ = 0`, `γ ∈ (0, 1)`, `γ ≥ 1`, and the limiting branch `γ ≤ 0` (`λ → ∞`, eq. (30)). -/
 theorem achieved_mse_complex_eq {σ₁Sq σnSq τ c₁Abs ϕc ϕz : ℝ}
     (hτ : τ ∈ Set.Ico 0 (Real.pi / 2))
     (hσ₁ : 0 < σ₁Sq) (hσn : 0 < σnSq) :
@@ -1040,7 +1263,12 @@ theorem achieved_mse_complex_eq {σ₁Sq σnSq τ c₁Abs ϕc ϕz : ℝ}
     (δ₂ ≠ 0 → 1 ≤ γ →
       complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz
         (complexOptimalLambda σ₁Sq σnSq τ c₁Abs ϕc ϕz) =
-        singleInterfMvdrMse σ₁Sq σnSq τ (c₁Abs ^ 2)) := by
+        singleInterfMvdrMse σ₁Sq σnSq τ (c₁Abs ^ 2)) ∧
+    (δ₂ ≠ 0 → γ ≤ 0 →
+      Tendsto (complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz) atTop
+        (𝓝 (singleInterfZfMse σnSq τ)) ∧
+      sInf (complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz '' Set.Ici 0) =
+        singleInterfZfMse σnSq τ) := by
   intro δ₁ δ₂ γ
   have hδ₁_eq : complexDeltaOne σnSq τ c₁Abs ϕc ϕz = δ₁ := rfl
   have hδ₂_eq : complexDeltaTwo σnSq τ c₁Abs ϕc ϕz = δ₂ := rfl
@@ -1049,9 +1277,9 @@ theorem achieved_mse_complex_eq {σ₁Sq σnSq τ c₁Abs ϕc ϕz : ℝ}
   have hden0 : 0 < σ₁Sq * Real.cos τ ^ 2 + σnSq := by
     have : 0 ≤ σ₁Sq * Real.cos τ ^ 2 := mul_nonneg hσ₁.le (sq_nonneg _)
     linarith
-  obtain ⟨hcase1, _, hcase2b, _⟩ :=
+  obtain ⟨hcase1, hcase2a, hcase2b, _⟩ :=
     complexRzfMseFormula_isMinOn (σ₁Sq := σ₁Sq) hτ hσ₁ hσn
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · intro hδ₂0 lam _
     refine ⟨hcase1 hδ₂0 lam, ?_⟩
     rw [← hcase1 hδ₂0 0, complexRzfMseFormula_zero hcos.ne' hden0.ne']
@@ -1077,6 +1305,22 @@ theorem achieved_mse_complex_eq {σ₁Sq σnSq τ c₁Abs ϕc ϕz : ℝ}
     linear_combination (Complex.normSq δ₂ * σ₁Sq * Real.cos τ ^ 2) * hsc
   · intro hδ₂ne hγge1
     rw [(hcase2b hδ₂ne hγge1).2.1, complexRzfMseFormula_zero hcos.ne' hden0.ne']
+  · intro hδ₂ne hγle0
+    have htend : Tendsto (complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz) atTop
+        (𝓝 (singleInterfZfMse σnSq τ)) :=
+      tendsto_complexRzfMseFormula_atTop hcos.ne'
+    refine ⟨htend, ?_⟩
+    have hlb : ∀ lam ∈ Set.Ici (0 : ℝ),
+        singleInterfZfMse σnSq τ ≤ complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz lam :=
+      fun lam hlam => ((hcase2a hδ₂ne hγle0).2 lam hlam).le
+    have hne : (complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz '' Set.Ici (0 : ℝ)).Nonempty :=
+      ⟨complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz 0, 0, le_rfl, rfl⟩
+    have hbdd : BddBelow (complexRzfMseFormula σ₁Sq σnSq τ c₁Abs ϕc ϕz '' Set.Ici (0 : ℝ)) :=
+      ⟨singleInterfZfMse σnSq τ, by rintro y ⟨lam, hlam, rfl⟩; exact hlb lam hlam⟩
+    refine le_antisymm ?_ (le_csInf hne (by rintro y ⟨lam, hlam, rfl⟩; exact hlb lam hlam))
+    exact ge_of_tendsto htend (by
+      filter_upwards [eventually_ge_atTop (0 : ℝ)] with lam hlam
+      exact csInf_le hbdd ⟨lam, hlam, rfl⟩)
 
 
 end ComplexMainTheorems

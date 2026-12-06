@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: José Arbelo, Ashley Armbruster, Jieqi Di,
-   Nicholas Hanson, Nathan Shank, "On proportional network connectivity", arXiv:2106.16242 (v1),
+   Adapted (AI-generated Lean 4 formalization) from: Ashley Armbruster, Jieqi Di,
+   Nicholas Hanson, Nathan Shank, "On proportional network connectivity", arXiv:2106.16242 (v2),
    https://arxiv.org/abs/2106.16242. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,6 @@ public import Mathlib.Algebra.Order.Floor.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.Data.Nat.Choose.Basic
 public import Papers.arxiv_2106_16242.Defs
-public import Papers.arxiv_2106_16242.GeneralClasses
 
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Order.Floor.Semiring
@@ -25,14 +24,15 @@ import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Zify
+import Papers.arxiv_2106_16242.GeneralClasses
 
 /-!
 # Minimum Extremal Proportional Network Connectivity over $G(n, m)$
 
-Formalizes Sections 4.0–4.2 of José Arbelo, Ashley Armbruster, Jieqi Di, Nicholas Hanson, and
-Nathan Shank, *On proportional network connectivity* (`arXiv:2106.16242v1`), establishing the
-maximum edge count of a failure-state graph and determining exact formulas for the minimum
-component order proportion vertex and edge connectivities `covMin` and `coeMin` over $G(n, m)$.
+Formalizes Sections 4.0–4.2 of Ashley Armbruster, Jieqi Di, Nicholas Hanson, and Nathan Shank,
+*On proportional network connectivity* (`arXiv:2106.16242v2`), establishing the maximum edge count
+of a failure-state graph and determining exact formulas for the minimum component order proportion
+vertex and edge connectivities `covMin` and `coeMin` over $G(n, m)$.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ component order proportion vertex and edge connectivities `covMin` and `coeMin` 
   `Papers.arxiv_2106_16242.exists_isFailureState_card_edgeFinset_eq`,
   `Papers.arxiv_2106_16242.exists_isFailureState_mem_graphClass`,
   `Papers.arxiv_2106_16242.lemma_4_4_disjoint_union_counterexample`.
-- **Basic properties of `covMin` (with maximum-value erratum repair)**:
+- **Basic properties of `covMin` (with maximum-value discrepancy repair)**:
   `Papers.arxiv_2106_16242.covMin_mono`,
   `Papers.arxiv_2106_16242.covMin_succ_le`,
   `Papers.arxiv_2106_16242.covMin_eq_zero_of_le`,
@@ -58,7 +58,7 @@ component order proportion vertex and edge connectivities `covMin` and `coeMin` 
   `Papers.arxiv_2106_16242.covMin_eq_zero_of_le_threshold`,
   `Papers.arxiv_2106_16242.covMin_eq_of_threshold_lt_le`,
   `Papers.arxiv_2106_16242.covMin_eq_threshold`.
-- **Piecewise closed form for `covMin` (with off-by-one erratum repair)**:
+- **Piecewise closed form for `covMin` (with off-by-one discrepancy repair)**:
   `Papers.arxiv_2106_16242.covMinBlockC`,
   `Papers.arxiv_2106_16242.covMinBlockC_def`,
   `Papers.arxiv_2106_16242.covMinBlockC_apply`,
@@ -77,30 +77,30 @@ component order proportion vertex and edge connectivities `covMin` and `coeMin` 
 
 ## Source correspondence
 
-- `NetworkConnectivity.tex` (`arXiv:2106.16242v1`), Sections 4.0–4.2
-  (lines 294–464):
-  - Lemma 4.4 (`\label{maxedgefailurestate}`, lines 294–309): maximal failure-state edge bound
+- `NetworkConnectivity.tex` (`arXiv:2106.16242v2`), Sections 4.0–4.2
+  (lines 293–463):
+  - Lemma 4.4 (lines 293–308): maximal failure-state edge bound
     and disjoint-clique construction.
-  - Lemma 4.5 (`\label{covminprop}`, lines 318–338): monotonicity, unit-step growth, zero-value
+  - Lemma 4.5 (lines 317–337): monotonicity, unit-step growth, zero-value
     threshold, and maximum value of $CO_v^{r^-}(G(n, m))$.
-  - Theorem 4.6 (`\label{covmin}`, lines 356–384): threshold characterization of
+  - Theorem 4.6 (lines 355–383): threshold characterization of
     $CO_v^{r^-}(G(n, m))$.
-  - Theorem 4.7 (lines 387–411): piecewise closed form for $CO_v^{r^-}(G(n, m))$.
-  - Lemma 4.8 (`\label{coeminprop}`, lines 417–439) and Theorem 4.9 (lines 444–464): basic
+  - Theorem 4.7 (lines 386–410): piecewise closed form for $CO_v^{r^-}(G(n, m))$.
+  - Lemma 4.8 (lines 416–438) and Theorem 4.9 (lines 443–463): basic
     properties and closed form for $CO_e^{r^-}(G(n, m))$.
 
 ## Formalization Notes
 
-- In Lemma 4.4 (line 295), the prose reverses the roles of $p$ and $\lfloor rn \rfloor$, writing
+- In Lemma 4.4 (line 294), the prose reverses the roles of $p$ and $\lfloor rn \rfloor$, writing
   "the disjoint union of $\lfloor rn \rfloor$ copies of $K_p$ with $K_q$" whereas the edge bound
   $p \binom{\lfloor rn \rfloor}{2} + \binom{q}{2}$ and the proof construct $p$ copies of
   $K_{\lfloor rn \rfloor}$ together with $K_q$; `lemma_4_4_disjoint_union_counterexample` refutes
   the swapped construction at $n = 6, r = 1 / 3$.
-- In Lemma 4.5(d) (lines 324 and 336), the maximum of $CO_v^{r^-}(G(n, m))$ is stated as
+- In Lemma 4.5(d) (lines 323 and 335), the maximum of $CO_v^{r^-}(G(n, m))$ is stated as
   $n - \lfloor n / \lfloor rn \rfloor \rfloor$ instead of $CO_v^r(K_n) = n - \lfloor rn \rfloor$;
   `covMin_max_counterexample` refutes the stated formula at $n = 6, r = 1 / 2$ and
   `covMin_choose_two` proves the repaired identity.
-- In Theorem 4.7 (line 393), the second branch indexes $0 < t \le q$ with
+- In Theorem 4.7 (line 392), the second branch indexes $0 < t \le q$ with
   $A + t p \lfloor rn \rfloor < m \le A + (t + 1) p \lfloor rn \rfloor$, leaving
   $(A, A + p \lfloor rn \rfloor]$ uncovered and overlapping $(B, C_{2,1}]$ when $q \ge 1$;
   `covMin_piecewise_counterexample_gap` ($n = 5, r = 1 / 2, m = 4$) and
@@ -109,7 +109,7 @@ component order proportion vertex and edge connectivities `covMin` and `coeMin` 
   $A + (t - 1) p \lfloor rn \rfloor < m \le A + t p \lfloor rn \rfloor$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_16242
 
@@ -490,7 +490,7 @@ theorem lemma_4_4_disjoint_union_counterexample :
   rw [hk]
   norm_num
 
-/-! ### 2. Basic Properties of `covMin` (Lemma 4.5, with Maximum-Value Erratum Repair) -/
+/-! ### 2. Basic Properties of `covMin` (Lemma 4.5, with Maximum-Value Discrepancy Repair) -/
 
 /-- `covMin r n` is monotone nondecreasing in the edge count `m` for `m ≤ Nat.choose n 2`. -/
 theorem covMin_mono (r : ℝ) {n m : ℕ} (hm : m + 1 ≤ Nat.choose n 2) :
@@ -591,7 +591,7 @@ theorem covMin_max_counterexample :
 /-! ### 3. Threshold Characterization of `covMin` (Theorem 4.6) -/
 
 /-- Threshold edge function `f(k)` governing the jumps of `covMin r n m`. -/
-noncomputable def covMinThreshold (r : ℝ) (n k : ℕ) : ℕ :=
+@[expose] noncomputable def covMinThreshold (r : ℝ) (n k : ℕ) : ℕ :=
   let K := Nat.floor (r * n)
   k * (n - k) + Nat.choose k 2 + ((n - k) / K) * Nat.choose K 2 + Nat.choose ((n - k) % K) 2
 
@@ -1006,10 +1006,10 @@ theorem covMin_eq_threshold {n m : ℕ} {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1)
     have hm1 : covMinThreshold r n (k₀ - 1) < m := not_le.mp hnotmem
     exact covMin_eq_of_threshold_lt_le hr0 hr1 hk hk1 hk₀_le hm1 hk₀_mem
 
-/-! ### 4. Piecewise Closed Form for `covMin` (Theorem 4.7, with Off-by-One Erratum Repair) -/
+/-! ### 4. Piecewise Closed Form for `covMin` (Theorem 4.7, with Off-by-One Discrepancy Repair) -/
 
 /-- Block threshold `C_{i, j}` in the piecewise closed form for `covMin`. -/
-def covMinBlockC (K p B i j : ℕ) : ℕ :=
+@[expose] def covMinBlockC (K p B i j : ℕ) : ℕ :=
   (∑ t ∈ Finset.Ico 1 i, K ^ 2 * (p - t)) + (j - 1) * K * (p - i) + B
 
 /-- Definitional expansion of `covMinBlockC`. -/

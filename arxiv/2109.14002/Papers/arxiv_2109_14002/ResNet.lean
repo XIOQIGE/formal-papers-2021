@@ -12,8 +12,10 @@ module
 -/
 
 public import PaperLib.NumericalAnalysis.NeuralNetwork.Defs
-public import PaperLib.NumericalAnalysis.NeuralNetwork.PhysicsInformed
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
 
+import PaperLib.NumericalAnalysis.NeuralNetwork.PhysicsInformed
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 
 /-!
@@ -56,8 +58,8 @@ and Sections 4.1–4.2 of Newman, Chung, Chung, and Ruthotto
 ## Source correspondence
 
 Corresponds to `slimTrain_arXiv.tex`:
-- Section 4.1 (`\label{sec:peaks}`, line 427), Section 4.2 (`\label{sec:surrogate}`, line 476) &
-  Appendix B (`\label{app:resnet}`, lines 680–690):
+- Section 4.1 (line 427), Section 4.2 (line 476) &
+  Appendix B (lines 680–690):
   `ResNetWeights`, `resnetWeightDim`, `resnetWeightOnlyDim`, `resnetWeightOnlyDim_peaks`,
   `resnetWeightOnlyDim_cdr`, `resnetWeightsEquiv`, `resnetWeightOnlyEmbed`, `resnetLayer`,
   `resnetFeature`, `resnetAugFeature`, `toEuclideanLin_resnetAugFeature_eq_add`,

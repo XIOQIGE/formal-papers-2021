@@ -19,7 +19,7 @@ import TauCeti.Analysis.Matrix.MeasurableSpace
 /-!
 # Fixed-Dimension OLS Analysis: Theorem 2 (`arXiv:2106.02589`)
 
-Formalization of Section 2.2 and Appendix A.5 (``) of
+Formalization of Section 2.2 and Appendix A.5 (`Theorem 2`, `main.tex:249--258`) of
 `arXiv:2106.02589`, building on `Papers.arxiv_2106_02589.LeastSquaresFixedWLLN` and
 `Papers.arxiv_2106_02589.LeastSquaresFixedLemmas` (which export Lemma 1, the triangular `L¹`
 Khinchin WLLN, Lemma 4, and Lemma 5):
@@ -39,8 +39,7 @@ Khinchin WLLN, Lemma 4, and Lemma 5):
 ## Source correspondence
 
 * `main.tex` (`arXiv:2106.02589`):
-  - Section 2.2 & Appendix A.5 (``, lines 249--258,
-    785--814)
+  - Section 2.2 & Appendix A.5 (Theorem 2, lines 249--258, 785--814)
 -/
 
 public section
@@ -166,7 +165,7 @@ theorem twoClusterS1_unit_eq {p : ℕ} (hp : 0 < p) {l₁ l₂ : ℝ} (hl_sum : 
   field_simp [hden_pos.ne']
   ring
 
-/-- Ratio bound `κ < 1` for Theorem 2 (``). -/
+/-- Ratio bound `κ < 1` for Theorem 2 (`main.tex:249--258`). -/
 theorem twoCluster_kappa_lt_one {p : ℕ} (hp : 2 ≤ p) {l₁ l₂ : ℝ} (hl₁ : 0 < l₁) (hl₁_lt : l₁ < 1)
     (hl₂ : l₂ = 1 - l₁) {μ₁ μ₂ : Fin p → ℝ} (hμ₁ : μ₁ ⬝ᵥ μ₁ = 1) (hμ₂ : μ₂ ⬝ᵥ μ₂ = 1)
     (hne : μ₁ ≠ μ₂) (hne_neg : μ₁ ≠ -μ₂) :
@@ -207,7 +206,7 @@ theorem twoCluster_kappa_lt_one {p : ℕ} (hp : 2 ≤ p) {l₁ l₂ : ℝ} (hl�
   have hpos_diff : 0 < 3 * δ / ((2 * (p : ℝ) - 1) * (2 + δ)) := by positivity
   linarith
 
-/-- **Theorem 2(a) (``)**: for `2 ≤ p`, unit vectors
+/-- **Theorem 2(a) (`main.tex:249--258`)**: for `2 ≤ p`, unit vectors
 `μ₁ ≠ ±μ₂`, and `0 < l₁ < 1`, `l₂ = 1 - l₁`, the ratio of trace-averaged conditional variances
 `mergedAvgCondVar / ensembleAvgCondVar` converges in probability to `κ < 1`. -/
 theorem theorem2_avgCondVar_ratio_tendstoInProb {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -280,6 +279,7 @@ theorem theorem2_avgCondVar_ratio_tendstoInProb {Ω : Type*} [MeasurableSpace Ω
   exact mul_div_mul_left _ _ hn_pos.ne'
 
 /-- Pointwise asymptotic limit of `n * mergedCondVar X x_*` as a function of `x_*`. -/
+@[nolint defsWithUnderscore]
 def twoClusterLimMerged {p : ℕ} (l₁ l₂ : ℝ) (μ₁ μ₂ xStar : Fin p → ℝ) : ℝ :=
   xStar ⬝ᵥ ((1 + l₁ • Matrix.vecMulVec μ₁ μ₁ + l₂ • Matrix.vecMulVec μ₂ μ₂)⁻¹ *ᵥ xStar)
 
@@ -290,6 +290,7 @@ lemma twoClusterLimMerged_def {p : ℕ} (l₁ l₂ : ℝ) (μ₁ μ₂ xStar : F
   rfl
 
 /-- Pointwise asymptotic limit of `n * ensembleOptCondVar X x_*` as a function of `x_*`. -/
+@[nolint defsWithUnderscore]
 def twoClusterLimEnsemble {p : ℕ} (l₁ l₂ : ℝ) (μ₁ μ₂ xStar : Fin p → ℝ) : ℝ :=
   by classical exact
     if xStar = 0 then 0
@@ -571,7 +572,7 @@ lemma twoClusterLimMerged_lt_twoClusterLimEnsemble_at_sum {p : ℕ} {l₁ l₂ :
   · exact hc₁.ne' h0
   · exact hpos_fac.ne' h0
 
-/-- **Theorem 2(b) (`` under `E_{x_*}`)**: for `2 ≤ p`,
+/-- **Theorem 2(b) (`main.tex:249--258` under `E_{x_*}`)**: for `2 ≤ p`,
 unit vectors `μ₁ ≠ ±μ₂`, `0 < l₁ < 1`, `l₂ = 1 - l₁`, and `x_* ~ N(0, I_p)`,
 `E[lim (n * mergedCondVar)] < E[lim (n * ensembleOptCondVar)]` (and ratio `< 1`). -/
 theorem theorem2_exStar_strict_lt {p : ℕ} (hp : 2 ≤ p) {l₁ l₂ : ℝ} (hl₁ : 0 < l₁)
@@ -785,7 +786,7 @@ private lemma gaussianSample_matrix_hasLaw_and_indep {p : ℕ} (μ : Fin 2 → F
     gaussianSample_row_hasLaw μ (i : ℕ) t
   rwa [gaussianProd_def] at h
 
-/-- **Counterexample 1 to Theorem 2 (``) without
+/-- **Counterexample 1 to Theorem 2 (`main.tex:249--258`) without
 `E_{x_*}`**: for `p = 2`, `μ₁ = ![1, 0]`, `μ₂ = ![0, 1]`, `l₁ = l₂ = 1/2`, with independent
 `N(μ_t, I_2)` rows and independent `x_* ~ N(0, I_2)`, the un-averaged conditional variance ratio
 `mergedCondVar / ensembleOptCondVar` fails to converge in probability to any deterministic `κ : ℝ`
@@ -1157,7 +1158,7 @@ private lemma collinear_ratio_tendstoInMeasure_one {Ω : Type*} [MeasurableSpace
       (by exact_mod_cast hN : (0 : ℝ) < (m N 0 + m N 1 : ℕ))
   exact mul_div_mul_left _ _ hn_pos.ne'
 
-/-- **Counterexample 2 to Theorem 2 (``) for `p = 1`**:
+/-- **Counterexample 2 to Theorem 2 (`main.tex:249--258`) for `p = 1`**:
 in dimension `p = 1`, any two unit mean vectors satisfy `(μ₁ ⬝ᵥ μ₂)² = 1`, so the limiting
 variance ratio is `1` rather than `< 1`. -/
 theorem theorem2_dim_one_counterexample :
@@ -1249,7 +1250,7 @@ theorem theorem2_dim_one_counterexample :
     rw [huniv, (instIsProbGaussianSampleMeasure μ).measure_univ] at h0
     exact one_ne_zero h0
 
-/-- **Counterexample 3 to Theorem 2 (``) for collinear
+/-- **Counterexample 3 to Theorem 2 (`main.tex:249--258`) for collinear
 means**: in any dimension `2 ≤ p`, if `μ₂ = μ₁` or `μ₂ = -μ₁` (unit vectors), then `δ = 0` and
 the limiting variance ratio equals `1` rather than `< 1`. -/
 theorem theorem2_collinear_counterexample :

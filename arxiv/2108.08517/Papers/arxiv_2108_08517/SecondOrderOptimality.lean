@@ -45,17 +45,19 @@ S-lemma: extensions and applications"* (`arXiv:2108.08517v1`):
    `K ⊆ P.criticalCone xStar` with `3 ≤ Module.finrank ℝ (Submodule.span ℝ K)`, there exists a
    single KKT multiplier `(μ, lam) ∈ P.kktMultiplierSet xStar` whose Lagrangian Hessian is
    positive semidefinite on `K`.
-3. **Regular Critical Cone and Haeser's Rank-`≤ 2` Corollaries (Remarks 3.2 & 3.3)**:
+3. **Regular Critical Cone and Haeser's Rank-`≤ 2` Corollaries (Remarks 6 & 7)**:
    proves that `SatisfiesStandardSecondOrderNecessary P xStar` holds whenever `P.criticalCone xStar`
    itself is a regular cone of dimension `≥ 3`
    (`satisfiesStandardSecondOrderNecessary_of_isRegularCone_criticalCone`),
    and recovers Haeser's Theorem 3.2 when the vertex Lagrangian Hessians have family rank at most
-   `2` (`exists_isKKTPoint_secondOrder_on_regularCone_of_finrank_le_two`).
-4. **Non-Vacuity Witness on `EuclideanSpace ℝ (Fin 4)`**:
+   `2` (`exists_isKKTPoint_secondOrder_on_regularCone_of_finrank_le_two`, alongside the
+   dimension-free form `exists_isKKTPoint_secondOrder_on_regularCone_of_finrank_le_two_any_dim`).
+4. **Non-Vacuity and Sharpness Witnesses**:
    constructs a concrete `C^2` nonlinear program on `EuclideanSpace ℝ (Fin 4)` where LICQ fails,
    MFCQ holds with two distinct KKT vertices, the critical cone is a 3-dimensional regular cone, and
-   Theorem 3.4 yields a single KKT multiplier with nonnegative curvature on all of
-   `P.criticalCone xStar`.
+   Theorem 3.5 yields a single KKT multiplier with nonnegative curvature on all of
+   `P.criticalCone xStar`, alongside sharpness witnesses for nonemptiness in Corollary 1 and
+   dimension `≥ 3` in Remark 6.
 
 ## Main declarations
 
@@ -64,50 +66,67 @@ S-lemma: extensions and applications"* (`arXiv:2108.08517v1`):
   condition at a local minimizer.
 - `recessionCone_kktMultiplierSet_eq_insert_singular`,
   `isBounded_kktMultiplierSet_iff_no_singular`,
+  `exists_bounded_empty_kktMultiplierSet_with_singular_fin1`,
   `fritzJohn_secondOrder_necessary_of_isLocalMinOn`,
   `hasLICQ_iff_no_nonzero_singular_active`,
   `hasMFCQ_iff_gradient_system`,
   `gauvin_hasMFCQ_iff_nonempty_and_isBounded_kktMultiplierSet`,
   `kkt_secondOrder_necessary_directional_of_hasMFCQ`: Bonnans--Shapiro and Gauvin preliminaries.
 - `exists_isKKTPoint_secondOrder_on_regularCone_of_isGeneratedBy_posDef`,
-  `exists_isKKTPoint_secondOrder_on_regularCone_of_extremePoints_generated`: main Theorem 3.4 on
+  `exists_isKKTPoint_secondOrder_on_regularCone_of_extremePoints_generated`: main Theorem 3.5 on
   regular subcones of the critical cone.
 - `satisfiesStandardSecondOrderNecessary_of_isRegularCone_criticalCone`,
-  `exists_isKKTPoint_secondOrder_on_regularCone_of_finrank_le_two`: Remarks 3.2 and 3.3
+  `exists_isKKTPoint_secondOrder_on_regularCone_of_finrank_le_two`,
+  `exists_isKKTPoint_secondOrder_on_regularCone_of_finrank_le_two_any_dim`: Remarks 6 and 7
   (regular critical cone corollary and recovery of Haeser's rank-`≤ 2` theorem).
-- `exists_secondOrder_regularCone_multi_multiplier_witness_fin4`: non-degenerate `Fin 4`
-  non-LICQ MFCQ witness.
+- `exists_secondOrder_regularCone_multi_multiplier_witness_fin4`,
+  `exists_regularCone_criticalCone_finrank_two_not_standardSecondOrder_fin3`: non-degenerate
+  `Fin 4` non-LICQ MFCQ witness and `Fin 3` dimension-2 sharpness witness for Remark 6.
 
 ## Source correspondence
 
 Section 3 of `SOC3.tex` (lines 543–695):
-- Definition at lines 622–626: `SatisfiesStandardSecondOrderNecessary`.
-- Lemma 3.1 (`\label{re:singular}`, lines 601–603):
+- Definition 3 (lines 622–626): `SatisfiesStandardSecondOrderNecessary`.
+- Lemma 1 (`SOC3.tex`, lines 601–603):
   `recessionCone_kktMultiplierSet_eq_insert_singular`.
-- Corollary 3.1 (`\label{co:soc1}`, lines 605–607):
-  `isBounded_kktMultiplierSet_iff_no_singular`.
-- Lemma 3.2 (`\label{le:Bonnans}`, lines 612–617):
+- Corollary 1 (`SOC3.tex`, lines 605–607):
+  `isBounded_kktMultiplierSet_iff_no_singular`,
+  `exists_bounded_empty_kktMultiplierSet_with_singular_fin1`.
+- Lemma 2 (`SOC3.tex`, lines 612–617):
   `fritzJohn_secondOrder_necessary_of_isLocalMinOn`.
-- Definitions at lines 628–645: `hasLICQ_iff_no_nonzero_singular_active`,
+- Definitions 4 and 5 (lines 628–645): `hasLICQ_iff_no_nonzero_singular_active`,
   `hasMFCQ_iff_gradient_system`.
-- Theorem 3.5 (`\label{th:e_MFCQ}`, lines 647–649):
+- Theorem 3.4 (`SOC3.tex`, lines 647–649):
   `gauvin_hasMFCQ_iff_nonempty_and_isBounded_kktMultiplierSet`.
-- Lemma 3.3 (`\label{co:soc}`, lines 652–659):
+- Lemma 3 (`SOC3.tex`, lines 652–659):
   `kkt_secondOrder_necessary_directional_of_hasMFCQ`.
-- Theorem 3.4 (`\label{th:main}`, lines 668–687):
+- Theorem 3.5 (`SOC3.tex`, lines 668–687):
   `exists_isKKTPoint_secondOrder_on_regularCone_of_isGeneratedBy_posDef`,
   `exists_isKKTPoint_secondOrder_on_regularCone_of_extremePoints_generated`.
-- Remark 3.2 (lines 688–691):
-  `satisfiesStandardSecondOrderNecessary_of_isRegularCone_criticalCone`.
-- Remark 3.3 (lines 692–695):
-  `exists_isKKTPoint_secondOrder_on_regularCone_of_finrank_le_two`.
+- Remark 6 (lines 688–691):
+  `satisfiesStandardSecondOrderNecessary_of_isRegularCone_criticalCone`,
+  `exists_regularCone_criticalCone_finrank_two_not_standardSecondOrder_fin3`.
+- Remark 7 (lines 692–695):
+  `exists_isKKTPoint_secondOrder_on_regularCone_of_finrank_le_two`,
+  `exists_isKKTPoint_secondOrder_on_regularCone_of_finrank_le_two_any_dim`.
 
 ## Formalization Notes
 
-None.
+- `SOC3.tex` Corollary 1 (lines 605–607) omits the nonemptiness hypothesis
+  `(P.kktMultiplierSet xBar).Nonempty` from Lemma 1; without it, an empty KKT multiplier set is
+  trivially bounded even when singular multipliers exist (witnessed by
+  `exists_bounded_empty_kktMultiplierSet_with_singular_fin1`). The formalization makes `hne`
+  explicit in `isBounded_kktMultiplierSet_iff_no_singular`.
+- `SOC3.tex` Remark 6 (lines 688–691) specializes Theorem 3.5 to `K = C(x^*)`, implicitly
+  inheriting `3 ≤ dim(C(x^*))`; as witnessed by
+  `exists_regularCone_criticalCone_finrank_two_not_standardSecondOrder_fin3`, Remark 6 fails when
+  `dim(C(x^*)) = 2`. Remark 7 (`exists_isKKTPoint_secondOrder_on_regularCone_of_finrank_le_two`)
+  similarly mirrors the derivation from Theorem 3.5 with `3 ≤ dim K`, while
+  `exists_isKKTPoint_secondOrder_on_regularCone_of_finrank_le_two_any_dim` establishes Haeser's
+  rank-`≤ 2` theorem in arbitrary dimension via `extended_yuan_lemma_regularCone_iff`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2108_08517
 
@@ -124,6 +143,7 @@ variable {n ιEq ιIneq : Type*} [Fintype n] [Fintype ιEq] [Fintype ιIneq]
 there exists a KKT multiplier pair `(μ, lam) ∈ P.kktMultiplierSet xStar` whose Lagrangian Hessian
 matrix `P.lagrangianHessianMatrix xStar μ lam` is positive semidefinite on
 `P.criticalCone xStar`. -/
+@[nolint defsWithUnderscore]
 def SatisfiesStandardSecondOrderNecessary [DecidableEq n]
     (P : NonlinearProgram (EuclideanSpace ℝ n) ιEq ιIneq)
     (xStar : EuclideanSpace ℝ n) : Prop :=
@@ -138,9 +158,9 @@ lemma satisfiesStandardSecondOrderNecessary_def [DecidableEq n]
       (∃ (μ : ιEq → ℝ) (lam : ιIneq → ℝ),
         (μ, lam) ∈ P.kktMultiplierSet xStar ∧
           ∀ v ∈ P.criticalCone xStar,
-            0 ≤ v.ofLp ⬝ᵥ P.lagrangianHessianMatrix xStar μ lam *ᵥ v.ofLp) := rfl
+            0 ≤ v.ofLp ⬝ᵥ P.lagrangianHessianMatrix xStar μ lam *ᵥ v.ofLp) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma satisfiesStandardSecondOrderNecessary_iff [DecidableEq n]
     {P : NonlinearProgram (EuclideanSpace ℝ n) ιEq ιIneq}
     {xStar : EuclideanSpace ℝ n} :
@@ -166,6 +186,53 @@ theorem isBounded_kktMultiplierSet_iff_no_singular
     (hne : (P.kktMultiplierSet xBar).Nonempty) :
     Bornology.IsBounded (P.kktMultiplierSet xBar) ↔ P.singularMultiplierSet xBar = ∅ :=
   P.isBounded_kktMultiplierSet_iff_singularMultiplierSet_eq_empty hne
+
+/-- **Necessity of `(P.kktMultiplierSet xBar).Nonempty` in Corollary 1**: for
+`min x 0` subject to `(x 0) ^ 2 = 0` at `xBar = 0`, `P.kktMultiplierSet xBar` is empty (hence
+trivially bounded), while `(fun _ ↦ 1, Fin.elim0)` is a singular Lagrange multiplier. -/
+theorem exists_bounded_empty_kktMultiplierSet_with_singular_fin1 :
+    ∃ (P : NonlinearProgram (EuclideanSpace ℝ (Fin 1)) (Fin 1) (Fin 0))
+      (xBar : EuclideanSpace ℝ (Fin 1)),
+      P.IsFeasible xBar ∧
+      P.kktMultiplierSet xBar = ∅ ∧
+      Bornology.IsBounded (P.kktMultiplierSet xBar) ∧
+      (P.singularMultiplierSet xBar).Nonempty := by
+  let P : NonlinearProgram (EuclideanSpace ℝ (Fin 1)) (Fin 1) (Fin 0) :=
+    { obj := fun x ↦ x 0
+      eqCon := fun _ x ↦ (x 0) ^ 2
+      ineqCon := Fin.elim0 }
+  let xBar : EuclideanSpace ℝ (Fin 1) := 0
+  have hfeas : P.IsFeasible xBar := ⟨fun _ ↦ by simp [P, xBar], fun j ↦ j.elim0⟩
+  have hf_obj : HasFDerivAt P.obj (EuclideanSpace.proj (0 : Fin 1) :
+      StrongDual ℝ (EuclideanSpace ℝ (Fin 1))) xBar :=
+    (EuclideanSpace.proj (0 : Fin 1) :
+      StrongDual ℝ (EuclideanSpace ℝ (Fin 1))).hasFDerivAt
+  have hf_eq : ∀ i : Fin 1, HasFDerivAt (P.eqCon i) (0 : StrongDual ℝ (EuclideanSpace ℝ (Fin 1)))
+      xBar := by
+    intro i
+    have hp : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 1) ↦ x 0)
+        (EuclideanSpace.proj (0 : Fin 1) :
+          StrongDual ℝ (EuclideanSpace ℝ (Fin 1))) xBar :=
+      (EuclideanSpace.proj (0 : Fin 1) :
+        StrongDual ℝ (EuclideanSpace ℝ (Fin 1))).hasFDerivAt
+    simpa [P, xBar, sq] using hp.fun_mul hp
+  have hkkt_empty : P.kktMultiplierSet xBar = ∅ := by
+    ext ⟨μ, lam⟩
+    simp only [Set.mem_empty_iff_false, iff_false]
+    intro hmem
+    have hstat := hmem.2.2.2
+    have hval := congrArg (fun f ↦ f (WithLp.toLp 2 ![1])) hstat
+    simp only [hf_obj.fderiv, Fin.sum_univ_one, (hf_eq 0).fderiv, smul_zero, sub_zero,
+      zero_apply] at hval
+    norm_num at hval
+  have hsing : ((fun _ : Fin 1 ↦ (1 : ℝ)), Fin.elim0) ∈ P.singularMultiplierSet xBar := by
+    refine ⟨hfeas, ?_, fun j ↦ j.elim0, fun j ↦ j.elim0, ?_⟩
+    · intro h0
+      have := congrFun (congrArg Prod.fst h0) 0
+      norm_num at this
+    · simp [(hf_eq 0).fderiv]
+  exact ⟨P, xBar, hfeas, hkkt_empty, by rw [hkkt_empty]; exact Bornology.isBounded_empty,
+    ⟨_, hsing⟩⟩
 
 /-- **Bonnans--Shapiro Proposition 5.48 (Fritz-John second-order necessity without CQ)**: at any
 `C^2` local minimizer `xBar` of `P`, for every critical direction `v ∈ P.criticalCone xBar`, there
@@ -261,7 +328,7 @@ section MainTheorem
 
 variable {n ιEq ιIneq : Type*} [Fintype n] [DecidableEq n] [Fintype ιEq] [Fintype ιIneq]
 
-/-- **Main Second-Order Optimality Theorem (Theorem 3.4)**: let `xStar` be a `C^2` local minimizer
+/-- **Main Second-Order Optimality Theorem (Theorem 3.5)**: let `xStar` be a `C^2` local minimizer
 of `P` satisfying MFCQ, and let `vert : ιVert → (ιEq → ℝ) × (ιIneq → ℝ)` enumerate the vertices
 (extreme points) of `P.kktMultiplierSet xStar`
 (`Set.range vert = (P.kktMultiplierSet xStar).extremePoints ℝ`).
@@ -379,7 +446,7 @@ theorem exists_isKKTPoint_secondOrder_on_regularCone_of_isGeneratedBy_posDef
   rw [heq_sum]
   exact ht v hvK
 
-/-- **Vertex-free form of Theorem 3.4**: using
+/-- **Vertex-free form of Theorem 3.5**: using
 `NonlinearProgram.finite_extremePoints_kktMultiplierSet` internally, whenever the set of vertex
 Lagrangian Hessians
 `{P.lagrangianHessianMatrix xStar p.1 p.2 | p ∈ (P.kktMultiplierSet xStar).extremePoints ℝ}`
@@ -415,7 +482,7 @@ theorem exists_isKKTPoint_secondOrder_on_regularCone_of_extremePoints_generated
   exact exists_isKKTPoint_secondOrder_on_regularCone_of_isGeneratedBy_posDef
     P hx hmin hf hEq hIneq hmfcq hvert hA₁ hA₂ hA₃ hGen hPD hK hK_sub hdim
 
-/-- **Remark 3.2 (Regular critical cone corollary)**: under the hypotheses of Theorem 3.4, if
+/-- **Remark 6 (Regular critical cone corollary)**: under the hypotheses of Theorem 3.5, if
 `P.criticalCone xStar` is itself a regular cone with
 `3 ≤ Module.finrank ℝ (Submodule.span ℝ (P.criticalCone xStar))`, then the standard second-order
 necessary optimality condition `SatisfiesStandardSecondOrderNecessary P xStar` holds. -/
@@ -439,7 +506,7 @@ theorem satisfiesStandardSecondOrderNecessary_of_isRegularCone_criticalCone
     (exists_isKKTPoint_secondOrder_on_regularCone_of_isGeneratedBy_posDef
       P hx hmin hf hEq hIneq hmfcq hvert hA₁ hA₂ hA₃ hGen hPD hK Subset.rfl hdim)
 
-/-- **Remark 3.3 (Recovery of Haeser's Theorem 3.2, rank `≤ 2` case)**: if `xStar` is a `C^2` local
+/-- **Remark 7 (Recovery of Haeser's Theorem 3.2, rank `≤ 2` case)**: if `xStar` is a `C^2` local
 minimizer satisfying MFCQ and the vertex Lagrangian Hessians have matrix-family rank at most `2`
 (equivalently, are generated by two symmetric matrices `{A₁, A₂}`), then taking `{A₁, A₂, 1}` with
 weights `(0, 0, 1)` recovers Haeser's second-order necessity theorem on every regular cone
@@ -469,13 +536,119 @@ theorem exists_isKKTPoint_secondOrder_on_regularCone_of_finrank_le_two
   exact exists_isKKTPoint_secondOrder_on_regularCone_of_isGeneratedBy_posDef
     P hx hmin hf hEq hIneq hmfcq hvert hA₁ hA₂ hA₃ hGen hPD hK hK_sub hdim
 
+/-- **Haeser's Rank-`≤ 2` Second-Order Necessity Theorem (arbitrary dimension)**: without requiring
+`3 ≤ Module.finrank ℝ (Submodule.span ℝ K)`, if `xStar` is a `C^2` local minimizer satisfying MFCQ
+and the vertex Lagrangian Hessians have matrix-family rank at most `2`, then for every regular cone
+`K ⊆ P.criticalCone xStar` there exists a single KKT multiplier
+`(μ, lam) ∈ P.kktMultiplierSet xStar` whose Lagrangian Hessian is positive semidefinite on `K`. -/
+theorem exists_isKKTPoint_secondOrder_on_regularCone_of_finrank_le_two_any_dim
+    {ιVert : Type*} [Finite ιVert]
+    (P : NonlinearProgram (EuclideanSpace ℝ n) ιEq ιIneq) {xStar : EuclideanSpace ℝ n}
+    (hx : P.IsFeasible xStar) (hmin : IsLocalMinOn P.obj P.feasibleSet xStar)
+    (hf : ContDiffAt ℝ 2 P.obj xStar) (hEq : ∀ i, ContDiffAt ℝ 2 (P.eqCon i) xStar)
+    (hIneq : ∀ j, ContDiffAt ℝ 2 (P.ineqCon j) xStar)
+    (hmfcq : P.HasMFCQ xStar)
+    {vert : ιVert → (ιEq → ℝ) × (ιIneq → ℝ)}
+    (hvert : Set.range vert = (P.kktMultiplierSet xStar).extremePoints ℝ)
+    (hrank : matrixFamilyRank (fun i ↦ P.lagrangianHessianMatrix xStar (vert i).1 (vert i).2) ≤ 2)
+    {K : Set (EuclideanSpace ℝ n)} (hK : IsRegularCone K)
+    (hK_sub : K ⊆ P.criticalCone xStar) :
+    ∃ (μ : ιEq → ℝ) (lam : ιIneq → ℝ),
+      (μ, lam) ∈ P.kktMultiplierSet xStar ∧
+        ∀ v ∈ K, 0 ≤ v.ofLp ⬝ᵥ P.lagrangianHessianMatrix xStar μ lam *ᵥ v.ofLp := by
+  let _ := Fintype.ofFinite ιVert
+  have hconv_hull : convexHull ℝ (Set.range vert) = P.kktMultiplierSet xStar := by
+    rw [hvert]
+    exact P.convexHull_extremePoints_kktMultiplierSet_eq hmfcq
+  have hne_kkt : (P.kktMultiplierSet xStar).Nonempty :=
+    (gauvin_hasMFCQ_iff_nonempty_and_isBounded_kktMultiplierSet P hx hmin hf hEq hIneq).mp
+      hmfcq |>.1
+  have hne_vert : Nonempty ιVert := by
+    by_contra! hempty
+    have hrange_empty : Set.range vert = ∅ := Set.range_eq_empty_iff.mpr hempty
+    rw [hrange_empty, convexHull_empty] at hconv_hull
+    obtain ⟨p, hp⟩ := hne_kkt
+    rw [← hconv_hull] at hp
+    exact hp
+  let B : ιVert → Matrix n n ℝ :=
+    fun i ↦ P.lagrangianHessianMatrix xStar (vert i).1 (vert i).2
+  have hB_symm : ∀ i : ιVert, (B i).IsSymm := fun i ↦
+    P.lagrangianHessianMatrix_isSymm (vert i).1 (vert i).2 hf hEq hIneq
+  obtain ⟨M₁, M₂, hM₁, hM₂, hGen⟩ := isGeneratedBy_of_matrixFamilyRank_le_two hB_symm hrank
+  obtain ⟨α, β, hαβ⟩ := isGeneratedBy_fin_two_iff.mp hGen
+  have hmax : ∀ x ∈ WithLp.ofLp '' K,
+      0 ≤ Finset.univ.sup' Finset.univ_nonempty (fun i : ιVert ↦ x ⬝ᵥ B i *ᵥ x) := by
+    rintro _ ⟨v, hvK, rfl⟩
+    obtain ⟨μ, lam, hkkt, hcurv⟩ :=
+      kkt_secondOrder_necessary_directional_of_hasMFCQ P hx hmin hf hEq hIneq hmfcq (hK_sub hvK)
+    have hmem_hull : (μ, lam) ∈ convexHull ℝ (Set.range vert) := by
+      rw [hconv_hull]; exact hkkt
+    obtain ⟨w, hw_nn, hw_sum, hw_eq⟩ := Multiobjective.mem_convexHull_range_iff_simplex.mp hmem_hull
+    have hμ_eq : μ = ∑ i : ιVert, w i • (vert i).1 := by
+      have h1 := congrArg Prod.fst hw_eq
+      simpa only [Prod.fst_sum, Prod.smul_fst] using h1
+    have hlam_eq : lam = ∑ i : ιVert, w i • (vert i).2 := by
+      have h2 := congrArg Prod.snd hw_eq
+      simpa only [Prod.snd_sum, Prod.smul_snd] using h2
+    have hhess_eq : P.lagrangianHessianMatrix xStar μ lam = ∑ i : ιVert, w i • B i := by
+      rw [hμ_eq, hlam_eq]
+      exact P.lagrangianHessianMatrix_sum_smul hw_sum (fun i ↦ (vert i).1) (fun i ↦ (vert i).2)
+        hf hEq hIneq
+    have hsum_nn : 0 ≤ ∑ i : ιVert, w i * (v.ofLp ⬝ᵥ B i *ᵥ v.ofLp) := by
+      have hquad : v.ofLp ⬝ᵥ P.lagrangianHessianMatrix xStar μ lam *ᵥ v.ofLp =
+          ∑ i : ιVert, w i * (v.ofLp ⬝ᵥ B i *ᵥ v.ofLp) := by
+        rw [hhess_eq, Matrix.sum_mulVec, dotProduct_sum]
+        exact Finset.sum_congr rfl fun i _ ↦ by
+          rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
+      linarith
+    by_contra! hlt
+    have hall_neg : ∀ i : ιVert, v.ofLp ⬝ᵥ B i *ᵥ v.ofLp < 0 := fun i ↦
+      lt_of_le_of_lt (Finset.le_sup' (fun j : ιVert ↦ v.ofLp ⬝ᵥ B j *ᵥ v.ofLp)
+        (Finset.mem_univ i)) hlt
+    have hle : ∑ i : ιVert, w i * (v.ofLp ⬝ᵥ B i *ᵥ v.ofLp) ≤ 0 :=
+      Finset.sum_nonpos fun i _ ↦ mul_nonpos_of_nonneg_of_nonpos (hw_nn i) (hall_neg i).le
+    have hlt_sum : ∑ i : ιVert, w i * (v.ofLp ⬝ᵥ B i *ᵥ v.ofLp) < 0 := by
+      refine lt_of_le_of_ne hle fun h0 ↦ ?_
+      have hall0 : ∀ i : ιVert, w i * (v.ofLp ⬝ᵥ B i *ᵥ v.ofLp) = 0 := fun i ↦
+        (Finset.sum_eq_zero_iff_of_nonpos fun j _ ↦
+          mul_nonpos_of_nonneg_of_nonpos (hw_nn j) (hall_neg j).le).mp h0 i (Finset.mem_univ i)
+      have hw0 : ∀ i : ιVert, w i = 0 := fun i ↦
+        (mul_eq_zero.mp (hall0 i)).resolve_right (hall_neg i).ne
+      simp [hw0] at hw_sum
+    linarith
+  obtain ⟨t, ht⟩ := (extended_yuan_lemma_regularCone_iff (isRegularCone_ofLp_iff.mpr hK)
+    hM₁ hM₂ ⟨α, β, hαβ⟩).mp hmax
+  let pStar : (ιEq → ℝ) × (ιIneq → ℝ) := ∑ i : ιVert, t.weights i • vert i
+  have hpStar_mem : pStar ∈ P.kktMultiplierSet xStar := by
+    rw [← hconv_hull]
+    exact Multiobjective.mem_convexHull_range_iff_simplex.mpr
+      ⟨fun i ↦ t.weights i, fun i ↦ t.weights_nonneg i, t.total_of_fintype, rfl⟩
+  refine ⟨pStar.1, pStar.2, hpStar_mem, fun v hvK ↦ ?_⟩
+  have hp1 : pStar.1 = ∑ i : ιVert, t.weights i • (vert i).1 := by
+    simp only [pStar, Prod.fst_sum, Prod.smul_fst]
+  have hp2 : pStar.2 = ∑ i : ιVert, t.weights i • (vert i).2 := by
+    simp only [pStar, Prod.snd_sum, Prod.smul_snd]
+  have hhess : P.lagrangianHessianMatrix xStar pStar.1 pStar.2 =
+      ∑ i : ιVert, t.weights i • B i := by
+    rw [hp1, hp2]
+    exact P.lagrangianHessianMatrix_sum_smul t.total_of_fintype (fun i ↦ (vert i).1)
+      (fun i ↦ (vert i).2) hf hEq hIneq
+  rw [hhess, Matrix.sum_mulVec, dotProduct_sum]
+  have heq_sum :
+      (∑ i : ιVert, v.ofLp ⬝ᵥ (t.weights i • B i) *ᵥ v.ofLp) =
+        ∑ i : ιVert, t.weights i * (v.ofLp ⬝ᵥ B i *ᵥ v.ofLp) := by
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
+  rw [heq_sum]
+  exact ht v.ofLp ⟨v, hvK, rfl⟩
+
 end MainTheorem
 
 /-! ### Non-Vacuity Witness on `EuclideanSpace ℝ (Fin 4)` -/
 
 section Witness
 
-/-- Concrete non-degenerate `EuclideanSpace ℝ (Fin 4)` witness for Theorem 3.4 and Remark 3.2:
+/-- Concrete non-degenerate `EuclideanSpace ℝ (Fin 4)` witness for Theorem 3.5 and Remark 6:
 minimizing `x 0` subject to `x 0 - x 1 ^ 2 + x 2 ^ 2 ≥ 0` and `x 0 + x 1 ^ 2 - x 2 ^ 2 ≥ 0` at
 `xStar = 0` satisfies MFCQ (while failing LICQ) with two distinct KKT extreme points
 `(1, 0)` and `(0, 1)`, a 3-dimensional regular critical cone `P.criticalCone xStar`, and a single
@@ -667,6 +840,451 @@ theorem exists_secondOrder_regularCone_multi_multiplier_witness_fin4 :
     rw [hhess_zero, Matrix.zero_mulVec, dotProduct_zero]
   exact ⟨P, xStar, lam₀, lam₁, hfeas, hmin, hmfcq, hnlicq, hlam_ne, hext₀, hext₁,
     hK_reg, hdim_crit, hsoc⟩
+
+private noncomputable def lquad3 (a b c d : ℝ) :
+    EuclideanSpace ℝ (Fin 3) →L[ℝ] StrongDual ℝ (EuclideanSpace ℝ (Fin 3)) :=
+  let p0 : StrongDual ℝ (EuclideanSpace ℝ (Fin 3)) := EuclideanSpace.proj (0 : Fin 3)
+  let p1 : StrongDual ℝ (EuclideanSpace ℝ (Fin 3)) := EuclideanSpace.proj (1 : Fin 3)
+  let p2 : StrongDual ℝ (EuclideanSpace ℝ (Fin 3)) := EuclideanSpace.proj (2 : Fin 3)
+  (2 * a) • p0.smulRight p0 + b • (p1.smulRight p0 + p0.smulRight p1) +
+    (2 * c) • p1.smulRight p1 + (2 * d) • p2.smulRight p2
+
+private lemma hasFDerivAt_quad3_add_lin (a b c d e : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
+    HasFDerivAt
+      (fun y : EuclideanSpace ℝ (Fin 3) ↦
+        e * y 2 + (a * y 0 ^ 2 + b * (y 0 * y 1) + c * y 1 ^ 2 + d * y 2 ^ 2))
+      (e • (EuclideanSpace.proj (2 : Fin 3) : StrongDual ℝ (EuclideanSpace ℝ (Fin 3))) +
+        lquad3 a b c d x) x := by
+  let p0 : StrongDual ℝ (EuclideanSpace ℝ (Fin 3)) := EuclideanSpace.proj (0 : Fin 3)
+  let p1 : StrongDual ℝ (EuclideanSpace ℝ (Fin 3)) := EuclideanSpace.proj (1 : Fin 3)
+  let p2 : StrongDual ℝ (EuclideanSpace ℝ (Fin 3)) := EuclideanSpace.proj (2 : Fin 3)
+  have h0 : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin 3) ↦ y 0) p0 x := p0.hasFDerivAt
+  have h1 : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin 3) ↦ y 1) p1 x := p1.hasFDerivAt
+  have h2 : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin 3) ↦ y 2) p2 x := p2.hasFDerivAt
+  have hcomb :=
+    ((h2.const_mul e).add
+      ((((((h0.fun_mul h0).const_mul a).add ((h0.fun_mul h1).const_mul b)).add
+        ((h1.fun_mul h1).const_mul c)).add ((h2.fun_mul h2).const_mul d))))
+  have hfun :
+      (fun y : EuclideanSpace ℝ (Fin 3) ↦
+        e * y 2 + (a * (y 0 * y 0) + b * (y 0 * y 1) + c * (y 1 * y 1) + d * (y 2 * y 2))) =
+      (fun y : EuclideanSpace ℝ (Fin 3) ↦
+        e * y 2 + (a * y 0 ^ 2 + b * (y 0 * y 1) + c * y 1 ^ 2 + d * y 2 ^ 2)) := by
+    ext y; ring
+  rw [← hfun]
+  convert hcomb using 1
+  ext v
+  simp only [lquad3, p0, p1, p2, EuclideanSpace.proj, add_apply, smul_apply,
+    ContinuousLinearMap.smulRight_apply, PiLp.proj_apply, smul_eq_mul]
+  ring
+
+private lemma fderiv_fderiv_quad3_add_lin (a b c d e : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
+    fderiv ℝ (fderiv ℝ fun y : EuclideanSpace ℝ (Fin 3) ↦
+      e * y 2 + (a * y 0 ^ 2 + b * (y 0 * y 1) + c * y 1 ^ 2 + d * y 2 ^ 2)) x =
+      lquad3 a b c d := by
+  have hfn : (fderiv ℝ fun y : EuclideanSpace ℝ (Fin 3) ↦
+      e * y 2 + (a * y 0 ^ 2 + b * (y 0 * y 1) + c * y 1 ^ 2 + d * y 2 ^ 2)) =
+      fun y ↦ e • (EuclideanSpace.proj (2 : Fin 3) : StrongDual ℝ (EuclideanSpace ℝ (Fin 3))) +
+        lquad3 a b c d y := by
+    ext1 y
+    exact (hasFDerivAt_quad3_add_lin a b c d e y).fderiv
+  rw [hfn]
+  have hconst : HasFDerivAt (fun _ : EuclideanSpace ℝ (Fin 3) ↦
+      e • (EuclideanSpace.proj (2 : Fin 3) : StrongDual ℝ (EuclideanSpace ℝ (Fin 3))))
+      (0 : EuclideanSpace ℝ (Fin 3) →L[ℝ] StrongDual ℝ (EuclideanSpace ℝ (Fin 3))) x :=
+    hasFDerivAt_const _ x
+  have hlin : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin 3) ↦ lquad3 a b c d y)
+      (lquad3 a b c d) x := (lquad3 a b c d).hasFDerivAt
+  calc fderiv ℝ (fun y ↦ e • (EuclideanSpace.proj (2 : Fin 3) :
+        StrongDual ℝ (EuclideanSpace ℝ (Fin 3))) + lquad3 a b c d y) x
+      = 0 + lquad3 a b c d := (hconst.add hlin).fderiv
+    _ = lquad3 a b c d := zero_add _
+
+/-- **Sharpness of `3 ≤ Module.finrank ℝ (Submodule.span ℝ (P.criticalCone xStar))` in Remark 6**:
+there exists a `C^2` nonlinear program on `EuclideanSpace ℝ (Fin 3)` with a local minimizer `xStar`
+satisfying MFCQ, three vertex Lagrangian Hessians `H j` admitting a positive definite linear
+combination `(-1 / 6) • H 0 + (-1 / 6) • H 1 + (-1 / 6) • H 2 = 1`, and a regular critical cone
+`P.criticalCone xStar` of dimension `2`, for which `SatisfiesStandardSecondOrderNecessary P xStar`
+fails. -/
+theorem exists_regularCone_criticalCone_finrank_two_not_standardSecondOrder_fin3 :
+    ∃ (P : NonlinearProgram (EuclideanSpace ℝ (Fin 3)) (Fin 0) (Fin 3))
+      (xStar : EuclideanSpace ℝ (Fin 3))
+      (vert : Fin 3 → (Fin 0 → ℝ) × (Fin 3 → ℝ))
+      (A₁ A₂ A₃ : Matrix (Fin 3) (Fin 3) ℝ),
+      P.IsFeasible xStar ∧
+      IsLocalMinOn P.obj P.feasibleSet xStar ∧
+      ContDiffAt ℝ 2 P.obj xStar ∧
+      (∀ i, ContDiffAt ℝ 2 (P.eqCon i) xStar) ∧
+      (∀ j, ContDiffAt ℝ 2 (P.ineqCon j) xStar) ∧
+      P.HasMFCQ xStar ∧
+      Set.range vert = (P.kktMultiplierSet xStar).extremePoints ℝ ∧
+      A₁.IsSymm ∧ A₂.IsSymm ∧ A₃.IsSymm ∧
+      IsGeneratedBy (fun i ↦ P.lagrangianHessianMatrix xStar (vert i).1 (vert i).2)
+        ![A₁, A₂, A₃] ∧
+      (∃ s₁ s₂ s₃ : ℝ, (s₁ • A₁ + s₂ • A₂ + s₃ • A₃).PosDef) ∧
+      IsRegularCone (P.criticalCone xStar) ∧
+      Module.finrank ℝ (Submodule.span ℝ (P.criticalCone xStar)) = 2 ∧
+      ¬ SatisfiesStandardSecondOrderNecessary P xStar := by
+  let P : NonlinearProgram (EuclideanSpace ℝ (Fin 3)) (Fin 0) (Fin 3) :=
+    { obj := fun x ↦ -x 2
+      eqCon := Fin.elim0
+      ineqCon := fun j x ↦
+        if j = 0 then -x 2 - (3 * x 0 ^ 2 - 5 * x 1 ^ 2) + x 2 ^ 2
+        else if j = 1 then -x 2 - (-3 * x 0 ^ 2 + 8 * x 0 * x 1 + x 1 ^ 2) + x 2 ^ 2
+        else -x 2 - (-3 * x 0 ^ 2 - 8 * x 0 * x 1 + x 1 ^ 2) + x 2 ^ 2 }
+  let xStar : EuclideanSpace ℝ (Fin 3) := 0
+  let vert : Fin 3 → (Fin 0 → ℝ) × (Fin 3 → ℝ) := fun j ↦ (Fin.elim0, Pi.single j 1)
+  have hfeas : P.IsFeasible xStar :=
+    ⟨fun i ↦ i.elim0, fun j ↦ by fin_cases j <;> simp [P, xStar]⟩
+  have hmin : IsLocalMinOn P.obj P.feasibleSet xStar := by
+    rw [IsLocalMinOn, IsMinFilter, eventually_nhdsWithin_iff]
+    have hball : ∀ᶠ x in nhds xStar, x ∈ Metric.ball xStar (1 / 2 : ℝ) :=
+      Metric.ball_mem_nhds xStar (by norm_num : (0 : ℝ) < 1 / 2)
+    refine Filter.Eventually.mono hball fun x hx hx_feas ↦ ?_
+    have hx2_lt : x 2 < 1 / 2 := by
+      have hdist : ‖x - xStar‖ < 1 / 2 := by simpa [Metric.mem_ball, dist_eq_norm] using hx
+      have hle : |x 2| ≤ ‖x - xStar‖ := by
+        simpa [xStar] using PiLp.norm_apply_le (x - xStar) 2
+      linarith [le_abs_self (x 2)]
+    have h0 : 0 ≤ -x 2 - (3 * x 0 ^ 2 - 5 * x 1 ^ 2) + x 2 ^ 2 := by
+      simpa [P] using hx_feas.2 0
+    have h1 : 0 ≤ -x 2 - (-3 * x 0 ^ 2 + 8 * x 0 * x 1 + x 1 ^ 2) + x 2 ^ 2 := by
+      simpa [P] using hx_feas.2 1
+    have h2 : 0 ≤ -x 2 - (-3 * x 0 ^ 2 - 8 * x 0 * x 1 + x 1 ^ 2) + x 2 ^ 2 := by
+      simpa [P] using hx_feas.2 2
+    have hquad_nonneg : 0 ≤ 3 * x 0 ^ 2 - 5 * x 1 ^ 2 ∨
+        0 ≤ -3 * x 0 ^ 2 + 8 * x 0 * x 1 + x 1 ^ 2 ∨
+        0 ≤ -3 * x 0 ^ 2 - 8 * x 0 * x 1 + x 1 ^ 2 := by
+      by_contra! hneg
+      rcases hneg with ⟨hn0, hn1, hn2⟩
+      have ha_pos : 0 < 3 * x 0 ^ 2 - x 1 ^ 2 := by linarith
+      have hp1 : 0 < (5 * x 1 ^ 2 - 3 * x 0 ^ 2) * (3 * x 0 ^ 2 - x 1 ^ 2) :=
+        mul_pos (by linarith) ha_pos
+      have hp2 : 0 < (3 * x 0 ^ 2 - 8 * x 0 * x 1 - x 1 ^ 2) *
+          (3 * x 0 ^ 2 + 8 * x 0 * x 1 - x 1 ^ 2) :=
+        mul_pos (by linarith) (by linarith)
+      have hid : (5 * x 1 ^ 2 - 3 * x 0 ^ 2) * (3 * x 0 ^ 2 - x 1 ^ 2) +
+          (3 * x 0 ^ 2 - 8 * x 0 * x 1 - x 1 ^ 2) * (3 * x 0 ^ 2 + 8 * x 0 * x 1 - x 1 ^ 2) =
+          -52 * (x 0 * x 1) ^ 2 - 4 * (x 1 ^ 2) ^ 2 := by ring
+      linarith [sq_nonneg (x 0 * x 1), sq_nonneg (x 1 ^ 2)]
+    have hx2_quad : x 2 - x 2 ^ 2 ≤ 0 := by
+      rcases hquad_nonneg with hq | hq | hq <;> linarith
+    have hx2_nonpos : x 2 ≤ 0 := by
+      have hfac : x 2 * (1 - x 2) ≤ 0 := by linarith
+      have h1x2 : 0 < 1 - x 2 := by linarith
+      nlinarith
+    change -xStar 2 ≤ -x 2
+    simp only [xStar, PiLp.zero_apply, neg_zero]
+    linarith
+  have hcd_obj : ContDiffAt ℝ 2 P.obj xStar :=
+    (-(EuclideanSpace.proj (2 : Fin 3) :
+      StrongDual ℝ (EuclideanSpace ℝ (Fin 3)))).contDiff.contDiffAt
+  have hcd_eq : ∀ i : Fin 0, ContDiffAt ℝ 2 (P.eqCon i) xStar := fun i ↦ i.elim0
+  have hcd_ineq : ∀ j : Fin 3, ContDiffAt ℝ 2 (P.ineqCon j) xStar := by
+    intro j
+    have h0 : ContDiffAt ℝ 2 (fun x : EuclideanSpace ℝ (Fin 3) ↦ x 0) xStar :=
+      (EuclideanSpace.proj (0 : Fin 3) :
+        StrongDual ℝ (EuclideanSpace ℝ (Fin 3))).contDiff.contDiffAt
+    have h1 : ContDiffAt ℝ 2 (fun x : EuclideanSpace ℝ (Fin 3) ↦ x 1) xStar :=
+      (EuclideanSpace.proj (1 : Fin 3) :
+        StrongDual ℝ (EuclideanSpace ℝ (Fin 3))).contDiff.contDiffAt
+    have h2 : ContDiffAt ℝ 2 (fun x : EuclideanSpace ℝ (Fin 3) ↦ x 2) xStar :=
+      (EuclideanSpace.proj (2 : Fin 3) :
+        StrongDual ℝ (EuclideanSpace ℝ (Fin 3))).contDiff.contDiffAt
+    rcases (by fin_cases j <;> simp : j = 0 ∨ j = 1 ∨ j = 2) with rfl | rfl | rfl
+    · have hfn : P.ineqCon 0 = fun x : EuclideanSpace ℝ (Fin 3) ↦
+          -(x 2) - ((3 : ℝ) • (x 0 ^ 2) - (5 : ℝ) • (x 1 ^ 2)) + x 2 ^ 2 := by
+        ext x; simp [P]
+      rw [hfn]
+      exact (h2.neg.sub (((h0.pow 2).const_smul (3 : ℝ)).sub ((h1.pow 2).const_smul (5 : ℝ)))).add
+        (h2.pow 2)
+    · have hfn : P.ineqCon 1 = fun x : EuclideanSpace ℝ (Fin 3) ↦
+          -(x 2) - ((-3 : ℝ) • (x 0 ^ 2) + (8 : ℝ) • (x 0 * x 1) + x 1 ^ 2) + x 2 ^ 2 := by
+        ext x; simp [P]; ring
+      rw [hfn]
+      exact (h2.neg.sub ((((h0.pow 2).const_smul (-3 : ℝ)).add
+        ((h0.mul h1).const_smul (8 : ℝ))).add (h1.pow 2))).add (h2.pow 2)
+    · have hfn : P.ineqCon 2 = fun x : EuclideanSpace ℝ (Fin 3) ↦
+          -(x 2) - ((-3 : ℝ) • (x 0 ^ 2) - (8 : ℝ) • (x 0 * x 1) + x 1 ^ 2) + x 2 ^ 2 := by
+        ext x; simp [P]; ring
+      rw [hfn]
+      exact (h2.neg.sub ((((h0.pow 2).const_smul (-3 : ℝ)).sub
+        ((h0.mul h1).const_smul (8 : ℝ))).add (h1.pow 2))).add (h2.pow 2)
+  have hf_obj : HasFDerivAt P.obj (-(EuclideanSpace.proj (2 : Fin 3) :
+      StrongDual ℝ (EuclideanSpace ℝ (Fin 3)))) xStar :=
+    (EuclideanSpace.proj (2 : Fin 3) :
+      StrongDual ℝ (EuclideanSpace ℝ (Fin 3))).hasFDerivAt.neg
+  have hf_ineq : ∀ j : Fin 3, HasFDerivAt (P.ineqCon j)
+      (-(EuclideanSpace.proj (2 : Fin 3) :
+        StrongDual ℝ (EuclideanSpace ℝ (Fin 3)))) xStar := by
+    intro j
+    rcases (by fin_cases j <;> simp : j = 0 ∨ j = 1 ∨ j = 2) with rfl | rfl | rfl
+    · have hfn : P.ineqCon 0 = fun y : EuclideanSpace ℝ (Fin 3) ↦
+          (-1) * y 2 + ((-3) * y 0 ^ 2 + 0 * (y 0 * y 1) + 5 * y 1 ^ 2 + 1 * y 2 ^ 2) := by
+        ext y; simp [P]; ring
+      rw [hfn]
+      simpa [xStar, lquad3] using hasFDerivAt_quad3_add_lin (-3) 0 5 1 (-1) xStar
+    · have hfn : P.ineqCon 1 = fun y : EuclideanSpace ℝ (Fin 3) ↦
+          (-1) * y 2 + (3 * y 0 ^ 2 + (-8) * (y 0 * y 1) + (-1) * y 1 ^ 2 + 1 * y 2 ^ 2) := by
+        ext y; simp [P]; ring
+      rw [hfn]
+      simpa [xStar, lquad3] using hasFDerivAt_quad3_add_lin 3 (-8) (-1) 1 (-1) xStar
+    · have hfn : P.ineqCon 2 = fun y : EuclideanSpace ℝ (Fin 3) ↦
+          (-1) * y 2 + (3 * y 0 ^ 2 + 8 * (y 0 * y 1) + (-1) * y 1 ^ 2 + 1 * y 2 ^ 2) := by
+        ext y; simp [P]; ring
+      rw [hfn]
+      simpa [xStar, lquad3] using hasFDerivAt_quad3_add_lin 3 8 (-1) 1 (-1) xStar
+  have hact : P.activeSet xStar = Set.univ := by
+    ext j; fin_cases j <;> simp [NonlinearProgram.activeSet_def, P, xStar]
+  have hmfcq : P.HasMFCQ xStar := by
+    refine ⟨linearIndependent_empty_type, WithLp.toLp 2 ![0, 0, -1], fun i ↦ i.elim0,
+      fun j _ ↦ ?_⟩
+    rw [(hf_ineq j).fderiv]
+    simp
+  have hkkt_iff : ∀ (μ : Fin 0 → ℝ) (lam : Fin 3 → ℝ),
+      (μ, lam) ∈ P.kktMultiplierSet xStar ↔
+        0 ≤ lam 0 ∧ 0 ≤ lam 1 ∧ 0 ≤ lam 2 ∧ lam 0 + lam 1 + lam 2 = 1 := by
+    intro μ lam
+    rw [P.mem_kktMultiplierSet_iff, P.isKKTPoint_iff]
+    refine ⟨fun ⟨_, hnn, _, hstat⟩ ↦ ⟨hnn 0, hnn 1, hnn 2, ?_⟩,
+      fun ⟨hl0, hl1, hl2, hsum⟩ ↦
+        ⟨hfeas, fun j ↦ by fin_cases j <;> assumption,
+          fun j ↦ by fin_cases j <;> simp [P, xStar], ?_⟩⟩
+    · have heval := congrArg (fun f ↦ f (WithLp.toLp 2 ![0, 0, 1])) hstat
+      rw [hf_obj.fderiv, Fin.sum_univ_three, (hf_ineq 0).fderiv, (hf_ineq 1).fderiv,
+        (hf_ineq 2).fderiv] at heval
+      simp at heval
+      linarith
+    · rw [hf_obj.fderiv, Fin.sum_univ_three, (hf_ineq 0).fderiv, (hf_ineq 1).fderiv,
+        (hf_ineq 2).fderiv]
+      ext v
+      simp only [sub_apply, neg_apply, add_apply, smul_apply, zero_apply,
+        Fin.sum_univ_zero, sub_zero, EuclideanSpace.proj, PiLp.proj_apply, smul_eq_mul]
+      linear_combination (v 2) * hsum
+  have hvert_range : Set.range vert = (P.kktMultiplierSet xStar).extremePoints ℝ := by
+    ext ⟨μ, lam⟩
+    constructor
+    · rintro ⟨j₀, hEq⟩
+      cases hEq
+      refine mem_extremePoints_iff_left.mpr ⟨(hkkt_iff Fin.elim0 (Pi.single j₀ 1)).mpr ?_, ?_⟩
+      · fin_cases j₀ <;> dsimp only <;> norm_num [Pi.single_apply]
+      · rintro ⟨μ₁, l₁⟩ hl₁ ⟨μ₂, l₂⟩ hl₂ ⟨a, b, ha, hb, hab, heq⟩
+        obtain ⟨hl₁0, hl₁1, hl₁2, hl₁s⟩ := (hkkt_iff μ₁ l₁).mp hl₁
+        obtain ⟨hl₂0, hl₂1, hl₂2, hl₂s⟩ := (hkkt_iff μ₂ l₂).mp hl₂
+        have heq_0 : a * l₁ 0 + b * l₂ 0 = (Pi.single j₀ 1 : Fin 3 → ℝ) 0 := by
+          have := congrFun (congrArg Prod.snd heq) 0; simpa [vert] using this
+        have heq_1 : a * l₁ 1 + b * l₂ 1 = (Pi.single j₀ 1 : Fin 3 → ℝ) 1 := by
+          have := congrFun (congrArg Prod.snd heq) 1; simpa [vert] using this
+        have heq_2 : a * l₁ 2 + b * l₂ 2 = (Pi.single j₀ 1 : Fin 3 → ℝ) 2 := by
+          have := congrFun (congrArg Prod.snd heq) 2; simpa [vert] using this
+        have hl₁_eq : l₁ = (Pi.single j₀ 1 : Fin 3 → ℝ) := by
+          rcases (by fin_cases j₀ <;> simp : j₀ = 0 ∨ j₀ = 1 ∨ j₀ = 2) with rfl | rfl | rfl
+          · norm_num [Pi.single_apply] at heq_0 heq_1 heq_2
+            have h1 : l₁ 0 = 1 := by
+              by_contra hne
+              have hlt : l₁ 0 < 1 := lt_of_le_of_ne (by linarith) hne
+              have hle2 : l₂ 0 ≤ 1 := by linarith
+              linarith [mul_pos ha (sub_pos.mpr hlt), mul_nonneg hb.le (sub_nonneg.mpr hle2)]
+            ext j; fin_cases j <;> simp <;> linarith
+          · norm_num [Pi.single_apply] at heq_0 heq_1 heq_2
+            have h1 : l₁ 1 = 1 := by
+              by_contra hne
+              have hlt : l₁ 1 < 1 := lt_of_le_of_ne (by linarith) hne
+              have hle2 : l₂ 1 ≤ 1 := by linarith
+              linarith [mul_pos ha (sub_pos.mpr hlt), mul_nonneg hb.le (sub_nonneg.mpr hle2)]
+            ext j; fin_cases j <;> simp <;> linarith
+          · norm_num [Pi.single_apply] at heq_0 heq_1 heq_2
+            have h1 : l₁ 2 = 1 := by
+              by_contra hne
+              have hlt : l₁ 2 < 1 := lt_of_le_of_ne (by linarith) hne
+              have hle2 : l₂ 2 ≤ 1 := by linarith
+              linarith [mul_pos ha (sub_pos.mpr hlt), mul_nonneg hb.le (sub_nonneg.mpr hle2)]
+            ext j; fin_cases j <;> simp <;> linarith
+        ext i
+        · exact i.elim0
+        · exact congrFun hl₁_eq i
+    · intro hext
+      have hkkt := hext.1
+      obtain ⟨hl0, hl1, hl2, hsum⟩ := (hkkt_iff μ lam).mp hkkt
+      by_contra hnot
+      have hlt1 : ∀ j : Fin 3, lam j < 1 := by
+        intro j
+        by_contra! hge
+        rcases (by fin_cases j <;> simp : j = 0 ∨ j = 1 ∨ j = 2) with rfl | rfl | rfl
+        · have hj1 : lam 0 = 1 := le_antisymm (by linarith) hge
+          have hlam_eq : lam = (Pi.single 0 1 : Fin 3 → ℝ) := by
+            ext k; fin_cases k <;> simp <;> linarith
+          exact hnot ⟨0, by ext i <;> [exact i.elim0; exact congrFun hlam_eq.symm i]⟩
+        · have hj1 : lam 1 = 1 := le_antisymm (by linarith) hge
+          have hlam_eq : lam = (Pi.single 1 1 : Fin 3 → ℝ) := by
+            ext k; fin_cases k <;> simp <;> linarith
+          exact hnot ⟨1, by ext i <;> [exact i.elim0; exact congrFun hlam_eq.symm i]⟩
+        · have hj1 : lam 2 = 1 := le_antisymm (by linarith) hge
+          have hlam_eq : lam = (Pi.single 2 1 : Fin 3 → ℝ) := by
+            ext k; fin_cases k <;> simp <;> linarith
+          exact hnot ⟨2, by ext i <;> [exact i.elim0; exact congrFun hlam_eq.symm i]⟩
+      have hpos_ex : ∃ j₀ : Fin 3, 0 < lam j₀ := by
+        by_contra! hle0
+        have : lam 0 + lam 1 + lam 2 ≤ 0 := add_nonpos (add_nonpos (hle0 0) (hle0 1)) (hle0 2)
+        linarith
+      obtain ⟨j₀, hj₀_pos⟩ := hpos_ex
+      have hj₀_lt : lam j₀ < 1 := hlt1 j₀
+      let q : (Fin 0 → ℝ) × (Fin 3 → ℝ) :=
+        (Fin.elim0, fun j ↦ if j = j₀ then 0 else lam j / (1 - lam j₀))
+      have hq_mem : q ∈ P.kktMultiplierSet xStar := by
+        rw [hkkt_iff]
+        have h1m : 0 < 1 - lam j₀ := by linarith
+        refine ⟨?_, ?_, ?_, ?_⟩
+        · split_ifs
+          · exact le_rfl
+          · exact div_nonneg hl0 h1m.le
+        · split_ifs
+          · exact le_rfl
+          · exact div_nonneg hl1 h1m.le
+        · split_ifs
+          · exact le_rfl
+          · exact div_nonneg hl2 h1m.le
+        · rcases (by fin_cases j₀ <;> simp : j₀ = 0 ∨ j₀ = 1 ∨ j₀ = 2) with rfl | rfl | rfl
+          · simp only [Fin.isValue, ↓reduceIte, one_ne_zero, zero_add, Fin.reduceEq]
+            rw [← add_div, div_eq_one_iff_eq h1m.ne']; linarith
+          · simp only [Fin.isValue, zero_ne_one, ↓reduceIte, add_zero, Fin.reduceEq]
+            rw [← add_div, div_eq_one_iff_eq h1m.ne']; linarith
+          · simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte, add_zero]
+            rw [← add_div, div_eq_one_iff_eq h1m.ne']; linarith
+      have hopen : (μ, lam) ∈ openSegment ℝ (vert j₀) q := by
+        refine ⟨lam j₀, 1 - lam j₀, hj₀_pos, by linarith, by ring, ?_⟩
+        ext i
+        · exact i.elim0
+        · simp only [Prod.snd_add, Pi.add_apply, vert, q]
+          by_cases h : i = j₀
+          · subst h; simp
+          · have h1m : 1 - lam j₀ ≠ 0 := by linarith
+            simp [h, mul_div_cancel₀ _ h1m]
+      have heq_vert := (mem_extremePoints_iff_left.mp hext).2 (vert j₀)
+        ((hkkt_iff Fin.elim0 (Pi.single j₀ 1)).mpr
+          (by fin_cases j₀ <;> dsimp only <;> norm_num [Pi.single_apply]))
+        q hq_mem hopen
+      have := congrFun (congrArg Prod.snd heq_vert) j₀
+      simp [vert] at this
+      linarith
+  have hlag_eq : ∀ lam : Fin 3 → ℝ,
+      (fun y : EuclideanSpace ℝ (Fin 3) ↦ P.lagrangian y Fin.elim0 lam) =
+        fun y ↦ (-1 + lam 0 + lam 1 + lam 2) * y 2 +
+          ((3 * lam 0 - 3 * lam 1 - 3 * lam 2) * y 0 ^ 2 +
+            (8 * lam 1 - 8 * lam 2) * (y 0 * y 1) +
+            (-5 * lam 0 + lam 1 + lam 2) * y 1 ^ 2 +
+            (-(lam 0 + lam 1 + lam 2)) * y 2 ^ 2) := by
+    intro lam; ext y
+    simp [NonlinearProgram.lagrangian_apply, Fin.sum_univ_three, P]
+    ring
+  have hhess_diag : ∀ lam : Fin 3 → ℝ,
+      P.lagrangianHessianMatrix xStar Fin.elim0 lam 0 0 +
+          P.lagrangianHessianMatrix xStar Fin.elim0 lam 1 1 =
+        -4 * (lam 0 + lam 1 + lam 2) := by
+    intro lam
+    rw [P.lagrangianHessianMatrix_def, hessianMatrix_def, hlag_eq lam]
+    simp only [Matrix.of_apply, fderiv_fderiv_quad3_add_lin, lquad3, add_apply, smul_apply,
+      ContinuousLinearMap.smulRight_apply, EuclideanSpace.proj, PiLp.proj_apply,
+      PiLp.ofLp_single, Pi.single_apply, smul_eq_mul]
+    norm_num
+    ring
+  have hhess_eq : ∀ lam : Fin 3 → ℝ,
+      P.lagrangianHessianMatrix xStar Fin.elim0 lam =
+        Matrix.of fun a b : Fin 3 ↦
+          lquad3 (3 * lam 0 - 3 * lam 1 - 3 * lam 2) (8 * lam 1 - 8 * lam 2)
+            (-5 * lam 0 + lam 1 + lam 2) (-(lam 0 + lam 1 + lam 2))
+            (EuclideanSpace.single a 1) (EuclideanSpace.single b 1) := by
+    intro lam
+    rw [P.lagrangianHessianMatrix_def, hessianMatrix_def, hlag_eq lam]
+    ext a b
+    simp [fderiv_fderiv_quad3_add_lin]
+  let A₁ : Matrix (Fin 3) (Fin 3) ℝ := P.lagrangianHessianMatrix xStar (vert 0).1 (vert 0).2
+  let A₂ : Matrix (Fin 3) (Fin 3) ℝ := P.lagrangianHessianMatrix xStar (vert 1).1 (vert 1).2
+  let A₃ : Matrix (Fin 3) (Fin 3) ℝ := P.lagrangianHessianMatrix xStar (vert 2).1 (vert 2).2
+  have hA₁ : A₁.IsSymm := P.lagrangianHessianMatrix_isSymm _ _ hcd_obj hcd_eq hcd_ineq
+  have hA₂ : A₂.IsSymm := P.lagrangianHessianMatrix_isSymm _ _ hcd_obj hcd_eq hcd_ineq
+  have hA₃ : A₃.IsSymm := P.lagrangianHessianMatrix_isSymm _ _ hcd_obj hcd_eq hcd_ineq
+  have hGen : IsGeneratedBy (fun i ↦ P.lagrangianHessianMatrix xStar (vert i).1 (vert i).2)
+      ![A₁, A₂, A₃] := by
+    refine isGeneratedBy_iff.mpr ⟨fun i j ↦ if i = j then 1 else 0, fun i ↦ ?_⟩
+    fin_cases i <;> simp [A₁, A₂, A₃]
+  have hPD : ∃ s₁ s₂ s₃ : ℝ, (s₁ • A₁ + s₂ • A₂ + s₃ • A₃).PosDef := by
+    refine ⟨-1 / 6, -1 / 6, -1 / 6, ?_⟩
+    have hsum_eq : (-1 / 6 : ℝ) • A₁ + (-1 / 6 : ℝ) • A₂ + (-1 / 6 : ℝ) • A₃ =
+        (1 : Matrix (Fin 3) (Fin 3) ℝ) := by
+      ext a b
+      simp only [A₁, A₂, A₃, vert, hhess_eq, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
+        Matrix.of_apply, Matrix.one_apply, lquad3, add_apply, smul_apply,
+        ContinuousLinearMap.smulRight_apply, EuclideanSpace.proj, PiLp.proj_apply,
+        PiLp.ofLp_single, Pi.single_apply]
+      fin_cases a <;> fin_cases b <;> norm_num
+    rw [hsum_eq, Matrix.posDef_iff_dotProduct_mulVec]
+    refine ⟨Matrix.isHermitian_one, fun x hx ↦ ?_⟩
+    simp only [star_trivial, one_mulVec]
+    exact lt_of_le_of_ne (Finset.sum_nonneg fun i _ ↦ mul_self_nonneg (x i)) fun h0 ↦
+      hx (dotProduct_self_eq_zero.mp h0.symm)
+  have hcrit_sub : P.criticalCone xStar =
+      (LinearMap.ker (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)).toLinearMap :
+        Set (EuclideanSpace ℝ (Fin 3))) := by
+    ext v
+    rw [P.mem_criticalCone_iff, hf_obj.fderiv, hact]
+    simp only [Set.mem_univ, forall_true_left, neg_apply,
+      SetLike.mem_coe, LinearMap.mem_ker, ContinuousLinearMap.coe_coe]
+    constructor
+    · rintro ⟨hle, -, hge⟩
+      have h0 := hge 0
+      rw [(hf_ineq 0).fderiv] at h0
+      simp only [neg_apply, EuclideanSpace.proj, PiLp.proj_apply] at h0 hle ⊢
+      linarith
+    · intro hv2
+      have hv2' : v 2 = 0 := hv2
+      refine ⟨?_, fun i ↦ i.elim0, fun j ↦ ?_⟩
+      · simp [EuclideanSpace.proj, hv2']
+      · rw [(hf_ineq j).fderiv]
+        simp [EuclideanSpace.proj, hv2']
+  have hK_reg : IsRegularCone (P.criticalCone xStar) := by
+    rw [hcrit_sub]
+    exact isRegularCone_submodule _
+  have hdim_crit : Module.finrank ℝ (Submodule.span ℝ (P.criticalCone xStar)) = 2 := by
+    rw [hcrit_sub, Submodule.span_coe_eq_restrictScalars, Submodule.restrictScalars_self]
+    let Ksub := LinearMap.ker (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)).toLinearMap
+    let e : Ksub ≃ₗ[ℝ] (Fin 2 → ℝ) :=
+      { toFun := fun v i ↦ v.1 i.castSucc
+        map_add' := fun u v ↦ by ext i; simp
+        map_smul' := fun c v ↦ by ext i; simp
+        invFun := fun c ↦ ⟨WithLp.toLp 2 ![c 0, c 1, 0], by
+          simp [Ksub, LinearMap.mem_ker]⟩
+        left_inv := fun v ↦ by
+          ext i
+          have hv2 : v.1 2 = 0 := v.2
+          fin_cases i <;> simp [hv2]
+        right_inv := fun c ↦ by ext i; fin_cases i <;> simp }
+    rw [e.finrank_eq, Module.finrank_fin_fun]
+  have hnot_soc : ¬ SatisfiesStandardSecondOrderNecessary P xStar := by
+    rintro ⟨μ, lam, hkkt, hcurv⟩
+    obtain ⟨_, _, _, hsum⟩ := (hkkt_iff μ lam).mp hkkt
+    have hμ : μ = Fin.elim0 := Subsingleton.elim _ _
+    subst hμ
+    let e0 : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 0 1
+    let e1 : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 1 1
+    have he0_mem : e0 ∈ P.criticalCone xStar := by
+      rw [hcrit_sub]; simp [e0, LinearMap.mem_ker]
+    have he1_mem : e1 ∈ P.criticalCone xStar := by
+      rw [hcrit_sub]; simp [e1, LinearMap.mem_ker]
+    have hc0 : 0 ≤ e0.ofLp ⬝ᵥ P.lagrangianHessianMatrix xStar Fin.elim0 lam *ᵥ e0.ofLp :=
+      hcurv e0 he0_mem
+    have hc1 : 0 ≤ e1.ofLp ⬝ᵥ P.lagrangianHessianMatrix xStar Fin.elim0 lam *ᵥ e1.ofLp :=
+      hcurv e1 he1_mem
+    have hq0 : e0.ofLp ⬝ᵥ P.lagrangianHessianMatrix xStar Fin.elim0 lam *ᵥ e0.ofLp =
+        P.lagrangianHessianMatrix xStar Fin.elim0 lam 0 0 := by
+      simp [e0, dotProduct, mulVec, Fin.sum_univ_three]
+    have hq1 : e1.ofLp ⬝ᵥ P.lagrangianHessianMatrix xStar Fin.elim0 lam *ᵥ e1.ofLp =
+        P.lagrangianHessianMatrix xStar Fin.elim0 lam 1 1 := by
+      simp [e1, dotProduct, mulVec, Fin.sum_univ_three]
+    have hsum_diag := hhess_diag lam
+    linarith
+  exact ⟨P, xStar, vert, A₁, A₂, A₃, hfeas, hmin, hcd_obj, hcd_eq, hcd_ineq, hmfcq, hvert_range,
+    hA₁, hA₂, hA₃, hGen, hPD, hK_reg, hdim_crit, hnot_soc⟩
 
 end Witness
 

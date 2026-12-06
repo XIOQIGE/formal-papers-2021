@@ -76,27 +76,27 @@ theorem phasePointQP_symm_apply (qp : V3 × V3) :
 
 @[simp]
 theorem phasePointQP_fst_zero (z : PhasePoint) : (phasePointQP z).1 0 = z.Xs := by
-  unfold phasePointQP; rfl
+  cases z; unfold phasePointQP; rfl
 
 @[simp]
 theorem phasePointQP_fst_one (z : PhasePoint) : (phasePointQP z).1 1 = z.Xa := by
-  unfold phasePointQP; rfl
+  cases z; unfold phasePointQP; rfl
 
 @[simp]
 theorem phasePointQP_fst_two (z : PhasePoint) : (phasePointQP z).1 2 = z.Y := by
-  unfold phasePointQP; rfl
+  cases z; unfold phasePointQP; rfl
 
 @[simp]
 theorem phasePointQP_snd_zero (z : PhasePoint) : (phasePointQP z).2 0 = z.Ps := by
-  unfold phasePointQP; rfl
+  cases z; unfold phasePointQP; rfl
 
 @[simp]
 theorem phasePointQP_snd_one (z : PhasePoint) : (phasePointQP z).2 1 = z.Pa := by
-  unfold phasePointQP; rfl
+  cases z; unfold phasePointQP; rfl
 
 @[simp]
 theorem phasePointQP_snd_two (z : PhasePoint) : (phasePointQP z).2 2 = z.Py := by
-  unfold phasePointQP; rfl
+  cases z; unfold phasePointQP; rfl
 
 /-- Three-degree-of-freedom Hamiltonian vector field `(Ẋ_s, Ẋ_a, Ẏ, Ṗ_s, Ṗ_a, Ṗ_y)` for general
 proton masses `(m_1, m_2)` (Appendix B, Eq. `eqn:massscaled_vf3dof`). -/
@@ -121,22 +121,22 @@ theorem vectorField3D_def (p : DptParameters) (z : PhasePoint) :
           2 * p.lam' * z.Xa * (z.Y - p.lam / p.ωY ^ 2 * z.Xs ^ 2 - p.lam' / p.ωY ^ 2 * z.Xa ^ 2)
         Py := -p.ωY ^ 2 * (z.Y - p.lam / p.ωY ^ 2 * z.Xs ^ 2 - p.lam' / p.ωY ^ 2 * z.Xa ^ 2) }
     := by
-  unfold vectorField3D; rfl
+  cases p; cases z; unfold vectorField3D; rfl
 
 @[simp]
 theorem vectorField3D_Xs (p : DptParameters) (z : PhasePoint) :
     (vectorField3D p z).Xs = z.Ps + (p.massDiff / p.totalMass) * z.Pa := by
-  unfold vectorField3D; rfl
+  cases p; cases z; unfold vectorField3D; rfl
 
 @[simp]
 theorem vectorField3D_Xa (p : DptParameters) (z : PhasePoint) :
     (vectorField3D p z).Xa = z.Pa + (p.massDiff / p.totalMass) * z.Ps := by
-  unfold vectorField3D; rfl
+  cases p; cases z; unfold vectorField3D; rfl
 
 @[simp]
 theorem vectorField3D_Y (p : DptParameters) (z : PhasePoint) :
     (vectorField3D p z).Y = z.Py := by
-  unfold vectorField3D; rfl
+  cases p; cases z; unfold vectorField3D; rfl
 
 @[simp]
 theorem vectorField3D_Ps (p : DptParameters) (z : PhasePoint) :
@@ -144,7 +144,7 @@ theorem vectorField3D_Ps (p : DptParameters) (z : PhasePoint) :
       -4 * (p.alphaBarS * (z.Xs ^ 3 - z.Xs * p.deltaXs ^ 2) + p.rBar * z.Xs * z.Xa ^ 2) +
         2 * p.lam * z.Xs *
           (z.Y - p.lam / p.ωY ^ 2 * z.Xs ^ 2 - p.lam' / p.ωY ^ 2 * z.Xa ^ 2) := by
-  unfold vectorField3D; rfl
+  cases p; cases z; unfold vectorField3D; rfl
 
 @[simp]
 theorem vectorField3D_Pa (p : DptParameters) (z : PhasePoint) :
@@ -152,13 +152,13 @@ theorem vectorField3D_Pa (p : DptParameters) (z : PhasePoint) :
       -4 * (p.alphaBarA * (z.Xa ^ 3 - z.Xa * p.deltaXa ^ 2) + p.rBar * z.Xa * z.Xs ^ 2) +
         2 * p.lam' * z.Xa *
           (z.Y - p.lam / p.ωY ^ 2 * z.Xs ^ 2 - p.lam' / p.ωY ^ 2 * z.Xa ^ 2) := by
-  unfold vectorField3D; rfl
+  cases p; cases z; unfold vectorField3D; rfl
 
 @[simp]
 theorem vectorField3D_Py (p : DptParameters) (z : PhasePoint) :
     (vectorField3D p z).Py =
       -p.ωY ^ 2 * (z.Y - p.lam / p.ωY ^ 2 * z.Xs ^ 2 - p.lam' / p.ωY ^ 2 * z.Xa ^ 2) := by
-  unfold vectorField3D; rfl
+  cases p; cases z; unfold vectorField3D; rfl
 
 /-- For symmetric proton masses `m_1 = m_2`, `Ẋ_s = P_s` and `Ẋ_a = P_a`. -/
 theorem vectorField3D_Xs_Xa_of_isSymmetricMass {p : DptParameters} (hs : p.IsSymmetricMass)
@@ -177,8 +177,7 @@ theorem isEquilibrium_iff (p : DptParameters) (z : PhasePoint) :
       (vectorField3D p z).Xs = 0 ∧ (vectorField3D p z).Xa = 0 ∧ (vectorField3D p z).Y = 0 ∧
         (vectorField3D p z).Ps = 0 ∧ (vectorField3D p z).Pa = 0 ∧
         (vectorField3D p z).Py = 0 := by
-  unfold IsEquilibrium
-  rw [PhasePoint.ext_iff]
+  cases p; cases z; unfold IsEquilibrium; rw [PhasePoint.ext_iff]
 
 /-! ### Identification with Canonical `TauCeti.stdSymplecticForm` Hamiltonian Flow -/
 

@@ -32,16 +32,15 @@ This formalization covers all mathematical content in the active compiled LaTeX 
 4. **Centered Random Forest squared bias under covariate shift (Section 2.4 & Appendices A.6–A.8)**:
    - **Binomial inverse second moment bounds** (`integral_inv_one_add_sq_binomial_le_two`, `integral_inv_one_add_sq_binomial_le_sharp`, `theorem3_cell_cauchy_schwarz`) and counterexample `paper_binomial_inv_sq_counterexample` to the paper's factor-1 claim.
    - **Remark 4** (`remark4_dyadicBox_lebesgueMeasure`) and `remark4_exponent_counterexample` repairing `2^(-⌈log₂ k_n⌉ - 1)` to `2^(-⌈log₂ k_n⌉ - |S|)`.
-   - **Theorem 3** (`theorem3_rf_uniform` and contiguous variants): Ensemble `(S/8)` and Merged `(S/4)` upper bounds for non-empty-cell bias (`rfNonemptySquaredBias`) under `k_n / n → 0` and for full squared bias (`rfSquaredBias`) under `k_n log k_n / n → 0`, plus `theorem3_empty_cell_counterexample` (`k_n = n / log(log n)`) showing empty cells violate the full-bias rate under `k_n / n → 0` alone.
-   - **Remark 6 & Theorem 5** (`remark6_quantile_cell_width`, `theorem5_multiCluster_bounds`, `theorem5_multiCluster_contiguous_merged_bounds`): Ensemble `(K/4) ω² S k_n^(...)` and Merged `4^(r-1) ω² S k_n^(...)` bounds for all `K = 2^r` (`r ≥ 1`, `ω > 0`) under Remark 6 quantile cells or contiguous equal-width clusters, paired with `theorem5_ambient_merged_counterexample` showing failure of naive ambient Euclidean merging on separated clusters (`[0, 1/2]` and `[100, 100.5]`).
+   - **Theorem 3** (`theorem3_rf_uniform` and contiguous variants, plus deterministic equal-cluster-count `theorem3_rf_uniform_deterministic`): Ensemble `(S/8)` and Merged `(S/4)` upper bounds for non-empty-cell bias (`rfNonemptySquaredBias` / `detRfNonemptySquaredBias`) under `k_n / n → 0` and for full squared bias (`rfSquaredBias` / `detRfSquaredBias`) under `k_n log k_n / n → 0`, plus `theorem3_empty_cell_counterexample` (`k_n = n / log(log n)`) showing empty cells violate the full-bias rate under `k_n / n → 0` alone.
+   - **Remark 6 & Theorem 5** (`remark6_quantile_cell_width`, `theorem5_multiCluster_bounds`, `theorem5_multiCluster_contiguous_merged_bounds`, plus deterministic equal-cluster-count `theorem5_multiCluster_bounds_deterministic` and `theorem5_multiCluster_contiguous_merged_bounds_deterministic`): Ensemble `(K/4) ω² S k_n^(...)` and Merged `4^(r-1) ω² S k_n^(...)` bounds for all `K = 2^r` (`r ≥ 1`, `ω > 0`) under Remark 6 quantile cells or contiguous equal-width clusters, paired with `theorem5_ambient_merged_counterexample` showing failure of naive ambient Euclidean merging on separated clusters (`[0, 1/2]` and `[100, 100.5]`).
 
-**Scope notes**: Empirical numerical experiments (Sections 2.3 and 2.4.2; `inv_table_labeled.pdf`, `highdim_2clust.pdf`, `rf_theory_UGL.pdf`) are outside formal theorem scope. All eight formal statement discrepancies found between `main.tex` and exact mathematics are documented with Lean counterexamples and repaired theorems in [Formalization Notes](#formalization-notes).
+**Scope notes**: Empirical numerical experiments (Sections 2.3 and 2.4.2; `inv_table_labeled.pdf`, `highdim_2clust.pdf`, `rf_theory_UGL.pdf`) are outside formal theorem scope. All nine formal statement and modeling notes observed between `main.tex` and exact mathematics are documented with Lean counterexamples, dual distribution models, and repaired theorems in [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
 | Module | Paper Coverage & Contents |
 | :--- | :--- |
-| [`Papers.arxiv_2106_02589`](Papers/arxiv_2106_02589/) | Top-level barrel module re-exporting all sections |
 | [`Defs`](Papers/arxiv_2106_02589/Defs.lean) | Section 2.1, Section 2.2 Eqs. (1)–(2), finite-sample OLS identities, Section 2.4 / A.6 centered RF definitions |
 | [`LeastSquaresFixedWLLN`](Papers/arxiv_2106_02589/LeastSquaresFixedWLLN.lean) | Triangular `L¹` Khinchin WLLN, matrix-inversion continuous mapping, Gram WLLN, test-vector quadratic expectations |
 | [`LeastSquaresFixedLemmas`](Papers/arxiv_2106_02589/LeastSquaresFixedLemmas.lean) | Lemma 1 (IVW optimality), Lemma 4 (+ counterexample), Lemma 5 (+ `s₂` counterexample) |
@@ -58,6 +57,9 @@ This formalization covers all mathematical content in the active compiled LaTeX 
 | [`RandomForestBiasCounterexamples`](Papers/arxiv_2106_02589/RandomForestBiasCounterexamples.lean) | Theorem 3 empty-cell counterexample at `k_n = n / log(log n)` |
 | [`RandomForestBiasAmbientCounterexample`](Papers/arxiv_2106_02589/RandomForestBiasAmbientCounterexample.lean) | Theorem 5 ambient Euclidean Merged counterexample on `[0, 1/2]` and `[100, 100.5]` |
 | [`RandomForestBias`](Papers/arxiv_2106_02589/RandomForestBias.lean) | Remark 6 quantile-cell identity and Theorem 5 (`K = 2^r`, `r ≥ 1`) |
+| [`RandomForestBiasDeterministicEngine`](Papers/arxiv_2106_02589/RandomForestBiasDeterministicEngine.lean) | Deterministic equal-cluster-count training measure (`detTrainingDataMeasure`, `n_t = m`), Poisson–Binomial Chernoff concentration (`errChernoff`), and coordinate-wise training bounds |
+| [`RandomForestBiasDeterministic`](Papers/arxiv_2106_02589/RandomForestBiasDeterministic.lean) | Unified finite-sample and asymptotic `detRfNonemptySquaredBias` / `detRfSquaredBias` upper-bound engine |
+| [`RandomForestBiasDeterministicTheorems`](Papers/arxiv_2106_02589/RandomForestBiasDeterministicTheorems.lean) | Deterministic equal-cluster-count (`n_t = m`, `n = K m`) Theorems 3 & 5 |
 
 ## Upstream Carrier Reuse
 
@@ -72,7 +74,7 @@ This section records mathematical statement discrepancies and proof-level errors
 
 ---
 
-### 1. Lemma 4 (``, lines 600–620; proof lines 622–667)
+### 1. Lemma 4 (`main.tex`, lines 600–620; proof lines 622–667)
 
 - **Source statement discrepancy**: Lemma 4 states that in fixed dimension $p$ with $\mathbf{x}_i \sim (\boldsymbol{\mu}_t, I)$ and $\mathbf{x}_\star \sim N(\mathbf{0}, I)$, the conditional variance ratios satisfy
   $$\frac{\mathrm{Var}[\hat{Y}_{w,\mathrm{opt}}(\mathbf{x}_\star) \mid \mathbf{x}_\star]}{d_1} \xrightarrow{\mathbb{P}} 1, \qquad \frac{\mathrm{Var}[\hat{Y}_M(\mathbf{x}_\star) \mid \mathbf{x}_\star]}{d_2} \xrightarrow{\mathbb{P}} 1,$$
@@ -85,7 +87,7 @@ This section records mathematical statement discrepancies and proof-level errors
 
 ---
 
-### 2. Lemma 5 (``, lines 672–688; proof lines 689–782)
+### 2. Lemma 5 (`main.tex`, lines 672–688; proof lines 689–782)
 
 - **Source statement discrepancy**: In addition to inheriting Lemma 4's $\mathbf{x}_\star$-averaging requirement, the printed closed-form merged expression $s_2$ at line 685 (and lines 772, 778–779) is
   $$s_2^{\mathrm{paper}} = \frac{1}{n}\left[p - \frac{\tilde\lambda_1 \boldsymbol{\mu}_1^T\boldsymbol{\mu}_1}{1 + \tilde\lambda_1 \boldsymbol{\mu}_1^T\boldsymbol{\mu}_1} - \frac{\tilde\lambda_2 \boldsymbol{\mu}_2^T\boldsymbol{\mu}_2 - \frac{2\tilde\lambda_1\tilde\lambda_2}{1 + \tilde\lambda_1 \boldsymbol{\mu}_1^T\boldsymbol{\mu}_1}\boldsymbol{\mu}_2^T\boldsymbol{\mu}_2\boldsymbol{\mu}_1^T\boldsymbol{\mu}_1 + \frac{\tilde\lambda_2 \tilde\lambda_1^2}{(1 + \tilde\lambda_1\boldsymbol{\mu}_1^T\boldsymbol{\mu}_1)^2}(\boldsymbol{\mu}_1^T\boldsymbol{\mu}_1)^2}{1 + \tilde\lambda_2\boldsymbol{\mu}_2^T\boldsymbol{\mu}_2 - \frac{\tilde\lambda_1\tilde\lambda_2}{1 + \tilde\lambda_1\boldsymbol{\mu}_1^T\boldsymbol{\mu}_1}(\boldsymbol{\mu}_1^T\boldsymbol{\mu}_2)^2}\right].$$
@@ -96,7 +98,7 @@ This section records mathematical statement discrepancies and proof-level errors
 
 ---
 
-### 3. Theorem 2 (``, lines 249–258; proof lines 785–814)
+### 3. Theorem 2 (`main.tex`, lines 249–258; proof lines 785–814)
 
 - **Source statement discrepancies**: Theorem 2 asserts that for $K = 2$, fixed $p$, $\|\boldsymbol{\mu}_1\| = \|\boldsymbol{\mu}_2\| = 1$, and random $\mathbf{x}_\star$ with mean $\mathbf{0}$ and covariance $I$, there exists $\kappa < 1$ such that $\mathrm{Var}[\hat{Y}_M(\mathbf{x}_\star) \mid \mathbf{x}_\star] / \mathrm{Var}[\hat{Y}_{w,\mathrm{opt}}(\mathbf{x}_\star) \mid \mathbf{x}_\star] \xrightarrow{\mathbb{P}} \kappa < 1$. Three missing conditions cause the literal claim to fail:
   1. **Un-averaged $\mathbf{x}_\star$**: Without taking $\mathbb{E}_{\mathbf{x}_\star}[\cdot]$ (trace-averaging) as in the commented lines 255–257 and Appendix A.5, the ratio converges in probability to a non-constant random variable in $\mathbf{x}_\star$ rather than any deterministic constant $\kappa$.
@@ -111,7 +113,7 @@ This section records mathematical statement discrepancies and proof-level errors
 
 ---
 
-### 4. Lemma 2 (``, lines 479–489)
+### 4. Lemma 2 (`main.tex`, lines 479–489)
 
 - **Source statement discrepancy**: Line 488 asserts that in the Bai–Silverstein quadratic-form tail bound
   $$\mathbb{P}\!\left(\left|\mathbf{z}_\star^T A_p \mathbf{z}_\star - \frac{\sigma^2}{p}\mathrm{Trace}(A_p)\right| > \epsilon\right) \le C_{\eta,\epsilon} p^{-1 - \eta/4},$$
@@ -121,7 +123,7 @@ This section records mathematical statement discrepancies and proof-level errors
 
 ---
 
-### 5. Binomial Inverse Second-Moment Bound (line 960; used at lines 956–960 & 1082–1086)
+### 5. Binomial Inverse Second-Moment Bound (`main.tex`, line 960; used at lines 956–960 & 1082–1086)
 
 - **Source statement discrepancy**: Line 960 states that if $Z \sim \mathrm{Binomial}(m, p)$, then
   $$\mathbb{E}\!\left[\left(\frac{1}{1+Z}\right)^2\right] \le \frac{1}{(m+1)(m+2)p^2}.$$
@@ -131,35 +133,44 @@ This section records mathematical statement discrepancies and proof-level errors
 
 ---
 
-### 6. Remark 4 (``, lines 878–897; related proof lines 838–841, 966–968, 997, 1022)
+### 6. Remark 4 (`main.tex`, lines 878–897; related proof lines 838–841, 966–968, 997, 1022)
 
 - **Source statement discrepancy**: On line 894, Remark 4 computes the $d$-dimensional Lebesgue measure of the leaf box $A_n = \prod_{j \in [d]} A_{nj}$ with side lengths $\lambda(A_{nj}) = 2^{-K_{nj}-1}$ and $\sum_j K_{nj} = \lceil \log_2 k_n \rceil$ as $\lambda(A_n) = 2^{-\lceil \log_2 k_n \rceil - 1}$ instead of $2^{-\lceil \log_2 k_n \rceil - d}$ (and $2^{-\lceil \log_2 k_n \rceil - S}$ on the $S$ active coordinates, where the $2^S$ uniform density factor on $[0, 1/2]^S$ cancels the extra $2^{-S}$, so the cell probability $2^{-\lceil \log_2 k_n \rceil - 2}$ on line 968 remains valid).
-- **Proof-level notes**: Line 884 writes `2^{-{K_{nj} - 1}}` (rendering as $2^{-(K_{nj}-1)}$ instead of $2^{-K_{nj}-1}$); lines 838–841 (``) print $[0, \frac{1}{2}]^S$ in $W_{i2}$ and $\epsilon_{n2}$ instead of $[1, \frac{3}{2}]^S$ (and swap $[1, \frac{3}{2}]^S$ into $N_1$ at line 841, whereas lines 934–936 use the intended $[1, \frac{3}{2}]^S$); lines 978/997 propagate the Remark 4 `2 λ(A_n)` scaling (`4^{\lceil \log_2 k_n \rceil + 5/2}` vs canceling $2^S$ factors); line 1022 sums to $\log_2 k_n$ while matching $\lceil \log_2 k_n \rceil$ inside the summand, and line 1026 drops the ceiling in $k_n^{\log_2(1 - 3p_n/4)}$ (which remains a valid upper bound since $\lceil \log_2 k_n \rceil \ge \log_2 k_n$ and $1 - 3p_n/4 \in (0, 1)$, proved in `integral_two_pow_neg_two_mul_binomial_le`).
+- **Proof-level notes**: Line 884 writes `2^{-{K_{nj} - 1}}` (rendering as $2^{-(K_{nj}-1)}$ instead of $2^{-K_{nj}-1}$); lines 838–841 print $[0, \frac{1}{2}]^S$ in $W_{i2}$ and $\epsilon_{n2}$ instead of $[1, \frac{3}{2}]^S$ (and swap $[1, \frac{3}{2}]^S$ into $N_1$ at line 841, whereas lines 934–936 use the intended $[1, \frac{3}{2}]^S$); lines 978/997 propagate the Remark 4 `2 λ(A_n)` scaling (`4^{\lceil \log_2 k_n \rceil + 5/2}` vs canceling $2^S$ factors); line 1022 sums to $\log_2 k_n$ while matching $\lceil \log_2 k_n \rceil$ inside the summand, and line 1026 drops the ceiling in $k_n^{\log_2(1 - 3p_n/4)}$ (which remains a valid upper bound since $\lceil \log_2 k_n \rceil \ge \log_2 k_n$ and $1 - 3p_n/4 \in (0, 1)$, proved in `integral_two_pow_neg_two_mul_binomial_le`).
 - **Lean counterexample**: `Papers.arxiv_2106_02589.remark4_exponent_counterexample` (`RandomForestBiasPrelims.lean`) proves for $|S| = 2$ and $L = 1$ that the true box measure is $2^{-1-2} = 1/8 \ne 1/4 = 2^{-1-1}$.
 - **Repaired Lean theorem**: `Papers.arxiv_2106_02589.remark4_dyadicBox_lebesgueMeasure` (`RandomForestBiasPrelims.lean`) proves $\prod_{j \in S} (b_j - a_j) = 2^{-L - |S|}$.
 
 ---
 
-### 7. Theorem 3 (``, lines 400–413; proof lines 865–1131)
+### 7. Theorem 3 (`main.tex`, lines 400–413; proof lines 865–1131)
 
 - **Source statement discrepancy**: Theorem 3 assumes $p_{nj} \log k_n \to \infty$ and $k_n / n \to 0$ and claims that the squared bias of the centered Ensemble and Merged forests are bounded by $\frac{S}{8} k_n^{\log_2(1 - 3p_n/4)} [1 + o(1)]$ and $\frac{S}{4} k_n^{\log_2(1 - 3p_n/4)} [1 + o(1)]$, respectively.
-  By the forest definition in Section 2.4 / Appendix A.6 (lines 384, 838–839, 858), a tree predicts $0$ on the empty-cell event $\{N_n = 0\}$. Thus, while the non-empty-cell squared bias (the leading plus diagonal terms analyzed in Appendix A.7) obeys the stated upper bounds under $k_n / n \to 0$ (and $k_n > 1$), the full squared bias carries an empty-cell term bounded below by $(1 - p_{\mathrm{cell}})^n \mathbb{E}[f(\mathbf{x}_\star)^2 \mathbbm{1}_{\dots}]$. Whenever $k_n \to \infty$ slower than $n / \log n$ (e.g., $k_n = n / \log\log n$), $k_n / n \to 0$ and $p_{nj} \log k_n \to \infty$ hold, yet $(1 - p_{\mathrm{cell}})^n = n^{-o(1)}$ decays slower than $k_n^{\log_2(1 - 3p_n/4)}$ and violates the bound. The strengthened rate $k_n \log k_n / n \to 0$ suffices for the full squared bias.
+  By the forest definition in Section 2.4 / Appendix A.6 (lines 384, 838–839, 858), a tree predicts $0$ on the empty-cell event $\{N_n = 0\}$. Thus, while the non-empty-cell squared bias (the leading plus diagonal terms analyzed in Appendix A.7) obeys the stated upper bounds under $k_n / n \to 0$ (and $k_n > 1$), the full squared bias carries an empty-cell term bounded below by $(1 - p_{\mathrm{cell}})^n \mathbb{E}[f(\mathbf{x}_\star)^2 \mathbbm{1}_{\dots}]$. Whenever $k_n \to \infty$ faster than $n / \log n$ (e.g., $k_n = n / \log\log n$), $k_n / n \to 0$ and $p_{nj} \log k_n \to \infty$ hold, yet $(1 - p_{\mathrm{cell}})^n = n^{-o(1)}$ decays slower than $k_n^{\log_2(1 - 3p_n/4)}$ and violates the bound. The strengthened rate $k_n \log k_n / n \to 0$ suffices for the full squared bias.
 - **Lean counterexample**: `Papers.arxiv_2106_02589.theorem3_empty_cell_counterexample` (`RandomForestBiasCounterexamples.lean`) constructs $p = 1$, $S = \{0\}$, $p_n = 1$, and $k_n = n / \log(\log n)$, verifying $k_n / n \to 0$ and $p_{n0} \log k_n \to \infty$ while proving that full `rfSquaredBias` for both Ensemble (`rfUnifEnsembleWeight`) and Merged (`rfClusterMergedWeight`) strictly exceeds both $(S/8)(1 + \varepsilon_n) k_n^{\log_2(1 - 3p_n/4)}$ and $(S/4)(1 + \varepsilon_n) k_n^{\log_2(1 - 3p_n/4)}$ eventually.
-- **Repaired Lean theorems**: `Papers.arxiv_2106_02589.theorem3_rf_uniform_ensemble_nonempty` and `theorem3_rf_uniform_merged_nonempty` prove the $(S/8)$ and $(S/4)$ bounds for `rfNonemptySquaredBias` under $k_n / n \to 0$ (`k_n > 1`), `theorem3_rf_uniform_ensemble_full` and `theorem3_rf_uniform_merged_full` prove them for full `rfSquaredBias` under $k_n \log k_n / n \to 0$, and `theorem3_rf_uniform` packages both alongside convergence to $0$ under $p_n \log k_n \to \infty$ (`RandomForestBiasTheorem3.lean`).
+- **Repaired Lean theorems**: `Papers.arxiv_2106_02589.theorem3_rf_uniform_ensemble_nonempty` and `theorem3_rf_uniform_merged_nonempty` prove the $(S/8)$ and $(S/4)$ bounds for `rfNonemptySquaredBias` under $k_n / n \to 0$ (`k_n > 1`), `theorem3_rf_uniform_ensemble_full` and `theorem3_rf_uniform_merged_full` prove them for full `rfSquaredBias` under $k_n \log k_n / n \to 0$, and `theorem3_rf_uniform` packages both alongside convergence to $0$ under $p_n \log k_n \to \infty$ (`RandomForestBiasTheorem3.lean`). Their deterministic equal-cluster-count counterparts (`detTrainingDataMeasure`, $n_1 = n_2 = m$) are proved in `theorem3_rf_uniform_deterministic` (`RandomForestBiasDeterministicTheorems.lean`).
 
 ---
 
-### 8. Theorem 5 (``, lines 1138–1152; proof lines 1157–1297)
+### 8. Theorem 5 (`main.tex`, lines 1138–1152; proof lines 1157–1297)
 
 - **Source statement discrepancies**: Theorem 5 states that for $K = 2^r$ and equal-width clusters $\mathbf{X}_t \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Unif}(a_t, b_t)$ with $b_t - a_t = \omega$, the Ensemble and Merged squared biases satisfy upper bounds $\frac{K}{4} \omega^2 S k_n^{\log_2(1 - 3p_n/4)}$ and $4^{\log_2 K - 1}\omega^2 S k_n^{\log_2(1 - 3p_n/4)}$ (using Remark 6 quantile-transformed cells in Appendix A.8):
   1. **Ambient Euclidean Merged failure on separated clusters**: Unlike the quantile-transformed within-cluster cell partition constructed in Remark 6 (lines 1157–1177) — or contiguous equal-width clusters spanning $[a_0, a_0 + K\omega]$ — a standard ambient centered forest over the convex hull $[a_{\min}, b_{\max}]$ produces cell widths $(b_{\max} - a_{\min}) 2^{-K_{nj}}$ rather than $K\omega \cdot 2^{-K_{nj}}$ whenever clusters are separated by a gap exceeding $(K-1)\omega$, causing even `rfNonemptySquaredBias` to violate the $4^{r-1}\omega^2 S k_n^{\log_2(1 - 3p_n/4)}(1 + o(1))$ bound.
   2. **Empty-cell rate and notation typos**: Like Theorem 3, full `rfSquaredBias` requires $k_n \log k_n / n \to 0$ (whereas `rfNonemptySquaredBias` holds under $k_n / n \to 0$). In addition, line 1139 prints $r > 1$ instead of $r \ge 1$ (contradicting line 1135 and lines 1222–1282 which explicitly prove $K = 2, r = 1$), and lines 1148 and 1296 print lowercase $k$ in $4^{\log_2 k - 1}$ instead of $K$.
 - **Lean counterexample**: `Papers.arxiv_2106_02589.theorem5_ambient_merged_counterexample` (`RandomForestBiasAmbientCounterexample.lean`) takes $K = 2$ ($r = 1$), $\omega = 1/2$, $p = 1$, $k_n = 2 + n^{1/2}$ on separated clusters $[0, 1/2]$ and $[100, 100.5]$, proving $k_n \log k_n / n \to 0$ and $p_{nj}\log k_n \to \infty$ while both `rfNonemptySquaredBias` and `rfSquaredBias` of the ambient Merged forest `rfSpanMergedWeight` on $[0, 100.5]$ strictly exceed $4^{r-1} \omega^2 S k_n^{\log_2(1 - 3p_n/4)} (1 + \varepsilon_n)$ eventually.
-- **Repaired Lean theorems**: `Papers.arxiv_2106_02589.remark6_quantile_cell_width`, `theorem5_multiCluster_ensemble_nonempty`, `theorem5_multiCluster_ensemble_full`, `theorem5_multiCluster_merged_nonempty`, `theorem5_multiCluster_merged_full` (for Remark 6 quantile cells `rfClusterMergedWeight`), `theorem5_multiCluster_contiguous_merged_bounds` (for ambient `rfSpanMergedWeight` on contiguous equal-width clusters), and `theorem5_multiCluster_bounds` (`RandomForestBias.lean`), all covering $r \ge 1$ and $K = 2^r$.
+- **Repaired Lean theorems**: `Papers.arxiv_2106_02589.remark6_quantile_cell_width`, `theorem5_multiCluster_ensemble_nonempty`, `theorem5_multiCluster_ensemble_full`, `theorem5_multiCluster_merged_nonempty`, `theorem5_multiCluster_merged_full` (for Remark 6 quantile cells `rfClusterMergedWeight`), `theorem5_multiCluster_contiguous_merged_bounds` (for ambient `rfSpanMergedWeight` on contiguous equal-width clusters), and `theorem5_multiCluster_bounds` (`RandomForestBias.lean`), all covering $r \ge 1$ and $K = 2^r$, together with their deterministic equal-cluster-count counterparts `theorem5_multiCluster_bounds_deterministic` and `theorem5_multiCluster_contiguous_merged_bounds_deterministic` (`RandomForestBiasDeterministicTheorems.lean`).
+
+---
+
+### 9. Section 2.4.1 / Appendices A.7–A.8 Training Data Distribution (`main.tex`, lines 368–371, 865–1297)
+
+- **Source modeling ambiguity**: Section 2.4.1 (`main.tex:368`) introduces two uniform clusters with deterministic equal sample sizes $n_1 = n_2$ (more generally $n_t = m$, $n = Km$), whereas the displayed notation (`main.tex:370`) and the proofs in Appendices A.7–A.8 treat $(\mathbf{x}_i)_{i=1}^n$ as i.i.d. draws from the equal-weight $K$-cluster mixture (so cluster counts follow $\mathrm{Binomial}(n, 1/K)$ rather than fixed deterministic strata).
+- **Lean formalization of both models**:
+  - **I.i.d. equal-weight mixture model**: `clusterPointMeasure` and `trainingDataMeasure` (`RandomForestBiasPrelims.lean`), matching `main.tex:370` and Appendices A.7–A.8, used in `theorem3_rf_uniform` (`RandomForestBiasTheorem3.lean`), `theorem5_multiCluster_bounds`, and `theorem5_multiCluster_contiguous_merged_bounds` (`RandomForestBias.lean`).
+  - **Deterministic equal-cluster-count model**: `detTrainingDataMeasure K m p a b` (`RandomForestBiasDeterministicEngine.lean`), proved via `detTrainingDataMeasure_ae_clusterCard` to assign deterministic cardinality $m$ to every cluster $t \in \{0, \dots, K-1\}$ almost surely ($n = Km$). Via heterogeneous Poisson–Binomial Chernoff concentration (`errChernoff`) and unified bias bounds (`RandomForestBiasDeterministic.lean`), `RandomForestBiasDeterministicTheorems.lean` proves full deterministic equal-cluster-count counterparts `theorem3_rf_uniform_deterministic`, `theorem5_multiCluster_bounds_deterministic`, and `theorem5_multiCluster_contiguous_merged_bounds_deterministic`.
 
 ---
 
 ### Minor Non-Invalidating Proof Typographical Notes
 
-- **Theorem 1 proof (lines 467–598)**: Line 520 prints $(\mathbb{X}_t^T \mathbb{X}_t / n_t)^{-1}$ instead of $(\mathbb{X}^T \mathbb{X} / n)^{-1}$ inside the subtracted trace; line 534 prints the comma after the align block; line 536 prints $\|\hat{v}\|_t^2$ instead of $\|\hat{v}_t\|_2^2$ and duplicates `\eqref{eqn:marchenko_pastur_xt}`; line 540 drops the $1/n$ factor in $\hat{\Sigma}$; lines 542 and 561 drop transposes / mis-align `(\bar{\mathbf{Z}}_1 + \boldsymbol{\mu}_1)` and `\mathbf{Z}_i \boldsymbol{\mu}_t` in the informal Rank-Woodbury sketch for large $K$ / general $\boldsymbol{\mu}_t$ (whereas the theorem itself holds across all $\gamma \in [0, 1/2)$ uniformly in $\boldsymbol{\mu}_{k,t}$, proved directly via rank-interlacing bounds `abs_trace_inv_sub_trace_inv_le_of_rank_sub_le`, `rank_gramMatrix_sub_le_two`, and `rank_gramMatrix_merged_sub_le_four` in `LeastSquaresHighDimTheorem1Helpers.lean`).
+- **Theorem 1 proof (lines 467–598)**: Line 520 prints $(\mathbb{X}_t^T \mathbb{X}_t / n_t)^{-1}$ instead of $(\mathbb{X}^T \mathbb{X} / n)^{-1}$ inside the subtracted trace; line 534 prints the comma after the align block; line 536 prints $\|\hat{v}\|_t^2$ instead of $\|\hat{v}_t\|_2^2$ and duplicates the Marchenko–Pastur equation reference; line 540 drops the $1/n$ factor in $\hat{\Sigma}$; lines 542 and 561 drop transposes / mis-align `(\bar{\mathbf{Z}}_1 + \boldsymbol{\mu}_1)` and `\mathbf{Z}_i \boldsymbol{\mu}_t` in the informal Rank-Woodbury sketch for large $K$ / general $\boldsymbol{\mu}_t$ (whereas the theorem itself holds across all $\gamma \in [0, 1/2)$ uniformly in $\boldsymbol{\mu}_{k,t}$, proved directly via rank-interlacing bounds `abs_trace_inv_sub_trace_inv_le_of_rank_sub_le`, `rank_gramMatrix_sub_le_two`, and `rank_gramMatrix_merged_sub_le_four` in `LeastSquaresHighDimTheorem1Helpers.lean`).
 - **Lemma 3 proof sketch (lines 496–509)**: Line 498 reverses $\mathbb{Z}_t^T \mathbb{Z}_t$ as $\mathbb{Z}_t \mathbb{Z}_t^T$; line 501 prints $\hat{v}_t \hat{v}_t$ without the transpose on the second factor; line 506 prints $(1 - 1/\sqrt{\lambda_2 \gamma})^2$ instead of $(1 - \sqrt{\lambda_t \gamma})^2$. Lemma 3 itself (`tendsto_prob_minEigenvalue_cluster_ge`, `tendsto_prob_minEigenvalue_clusters_and_merged_ge`) holds as stated.

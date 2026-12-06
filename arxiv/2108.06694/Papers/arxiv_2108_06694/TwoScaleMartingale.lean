@@ -51,12 +51,12 @@ transformations are martingales, corresponding to Section 4 of M. Mania and R. T
   `twoScale_martingale_iff`, `forall_scale_martingale_iff`.
 * `twoScale_div_integral_martingale_tfae`,
   `twoScale_div_integral_martingale_iff`, `forall_scale_div_integral_martingale_iff`.
-* `Papers.«arxiv-2108.06694».exists_twoScale_sub_integral_martingale_neg_scale_counterexample`,
-  `Papers.«arxiv-2108.06694».exists_twoScale_div_integral_martingale_neg_scale_counterexample`,
-  `Papers.«arxiv-2108.06694».exists_twoScale_div_integral_martingale_not_mul_ne_zero`,
-  `Papers.«arxiv-2108.06694».exists_nontrivial_twoScale_sub_integral_martingale`,
-  `Papers.«arxiv-2108.06694».exists_nontrivial_twoScale_martingale`,
-  `Papers.«arxiv-2108.06694».exists_nontrivial_twoScale_div_integral_martingale`.
+* `Papers.arxiv_2108_06694.exists_twoScale_sub_integral_martingale_neg_scale_counterexample`,
+  `Papers.arxiv_2108_06694.exists_twoScale_div_integral_martingale_neg_scale_counterexample`,
+  `Papers.arxiv_2108_06694.exists_twoScale_div_integral_martingale_not_mul_ne_zero`,
+  `Papers.arxiv_2108_06694.exists_nontrivial_twoScale_sub_integral_martingale`,
+  `Papers.arxiv_2108_06694.exists_nontrivial_twoScale_martingale`,
+  `Papers.arxiv_2108_06694.exists_nontrivial_twoScale_div_integral_martingale`.
 
 ## Source correspondence
 

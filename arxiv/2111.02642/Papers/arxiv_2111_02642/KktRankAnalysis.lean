@@ -11,15 +11,21 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Papers.arxiv_2111_02642.RankRelaxation
+import Mathlib.Analysis.Asymptotics.Lemmas
+import Mathlib.Analysis.Calculus.FDeriv.Basic
+import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 
 /-!
 # Appendix A KKT Rank Analysis and Rank-Two Counterexamples
 
 Formalization of the Appendix A Karush-Kuhn-Tucker (KKT) Lagrangian and stationarity conditions
-`(A-1)`–`(A-4)` for the rank-relaxed receive-beamforming subproblem `(24)`, the repaired
-rank-one theorem under the corank-one condition $M - 1 \le \mathrm{rank}(\mathbf{Y}^*)$, and
-explicit counterexamples showing that when the top eigenvalue of $\bm{\Lambda}$ has multiplicity
+`(A-1)`–`(A-4)` for the rank-relaxed receive-beamforming subproblem `(24)`, the formal Fréchet
+derivative bridge from `kktLagrangian` `(A-1)` to `kktLagrangianMatrix` `(A-3)` and
+`KktDualStationarity`, the repaired rank-one theorem under the corank-one condition
+$M - 1 \le \mathrm{rank}(\mathbf{Y}^*)$, and explicit counterexamples showing both the factor-of-2
+mismatch in printed `(A-3)` and that when the top eigenvalue of $\bm{\Lambda}$ has multiplicity
 greater than $1$, KKT stationarity permits rank-$2$ solutions and a rank-$2$ feasible solution
 can strictly outperform every rank-$\le 1$ feasible point.
 
@@ -27,8 +33,18 @@ can strictly outperform every rank-$\le 1$ feasible point.
 
 - `Papers.arxiv_2111_02642.kktLagrangian`, `Papers.arxiv_2111_02642.kktLagrangianMatrix`,
   `Papers.arxiv_2111_02642.kktLagrangianMatrix_isHermitian`,
-  `Papers.arxiv_2111_02642.KktDualStationarity`: Lagrangian `(A-1)`, corrected $M \times M$
-  dual matrix `(A-3)`, and KKT stationarity system `(A-2)`–`(A-3)`.
+  `Papers.arxiv_2111_02642.differentiableAt_kktLagrangian`,
+  `Papers.arxiv_2111_02642.hasFDerivAt_kktLagrangian`,
+  `Papers.arxiv_2111_02642.fderiv_kktLagrangian_apply`,
+  `Papers.arxiv_2111_02642.fderiv_kktLagrangian_eq_zero_iff`,
+  `Papers.arxiv_2111_02642.KktDualStationarity`,
+  `Papers.arxiv_2111_02642.kktDualStationarity_of_fderiv_eq_zero`,
+  `Papers.arxiv_2111_02642.fderiv_kktLagrangian_eq_zero_of_kktDualStationarity`: Lagrangian `(A-1)`,
+  corrected $M \times M$ dual matrix `(A-3)`, Fréchet derivative equivalence, and KKT stationarity
+  system `(A-2)`–`(A-3)`.
+- `Papers.arxiv_2111_02642.literalEqA3Matrix`,
+  `Papers.arxiv_2111_02642.literalEqA3Matrix_not_fderiv_kktLagrangian`: counterexample showing the
+  printed factor-of-2 mismatch in `(A-3)` disagrees with the derivative of `(A-1)`.
 - `Papers.arxiv_2111_02642.kkt_not_posDef_of_trace_one`,
   `Papers.arxiv_2111_02642.kkt_rank_lt_dim`,
   `Papers.arxiv_2111_02642.kkt_max_eigenvalue_eq`,
@@ -52,11 +68,20 @@ can strictly outperform every rank-$\le 1$ feasible point.
 ## Formalization Notes
 
 1. `STAR_NOMA_PLS_arxiv.tex:911-918` (eq. `(A-3)`): the printed formula for $\bm{\Lambda}$
-   omits the outer $\mathbf{q}_\rho (\cdot) \mathbf{q}_\rho^H$ conjugation on the
+   exhibits two discrepancies relative to differentiating `(A-1)`:
+   (a) it omits the outer $\mathbf{q}_\rho (\cdot) \mathbf{q}_\rho^H$ conjugation on the first
    $2(\mathbf{q}_\rho^H \widetilde{\mathbf{W}} \mathbf{q}_\rho \pm
-   \widetilde{\mathbf{U}}_{\mathrm{t}/\mathrm{r}})^H$ terms, producing an $N \times N$ vs.
-   $M \times M$ dimension mismatch whenever $M \neq N$. `kktLagrangianMatrix` restores the
-   well-typed $M \times M$ Hermitian form.
+   \widetilde{\mathbf{U}}_{\mathrm{t}/\mathrm{r}})^H$ summands, producing an $N \times N$ vs.
+   $M \times M$ dimension mismatch whenever $M \neq N$; and
+   (b) it places the factor $2$ only on
+   $(\mathbf{q}_\rho^H \widetilde{\mathbf{W}} \mathbf{q}_\rho \pm
+   \widetilde{\mathbf{U}}_{\mathrm{t}/\mathrm{r}})^H$ and not on
+   $\pm \mathbf{U}_{\mathrm{t}/\mathrm{r}}^H - \mathbf{q}_\rho^H \mathbf{W}\mathbf{q}_\rho$,
+   whereas differentiating $\|\mathbf{q}_\rho^H \mathbf{W}\mathbf{q}_\rho \mp
+   \mathbf{U}_{\mathrm{t}/\mathrm{r}}\|_F^2$ in `(A-1)` produces a matching factor of $2$ on all
+   terms (`hasFDerivAt_kktLagrangian`, `literalEqA3Matrix_not_fderiv_kktLagrangian`).
+   `kktLagrangianMatrix` restores both the outer $\mathbf{q}_\rho (\cdot) \mathbf{q}_\rho^H$
+   conjugation and the uniform factor of $2$.
 2. `STAR_NOMA_PLS_arxiv.tex:364-366, 918` (Lemma 2 and Appendix A): the claim that any optimal
    receive beamforming matrix $\mathbf{W}^*$ of `(24)` satisfies $\mathrm{rank}(\mathbf{W}^*) = 1$
    deduces $M - 1 \le \mathrm{rank}(\mathbf{Y}^*)$ solely from
@@ -114,10 +139,44 @@ theorem kktLagrangian_def {M N : ℕ} (C : StarRisChannel M N) (pt : ScaIteratio
         (Y * W).trace.re + τConst := by rfl
 
 /-- Corrected $M \times M$ dual multiplier matrix $\bm{\Lambda}$ corresponding to `(A-3)`,
-restoring the outer $\mathbf{q}_\rho (\cdot) \mathbf{q}_\rho^H$ conjugation on the first
+restoring both the outer $\mathbf{q}_\rho (\cdot) \mathbf{q}_\rho^H$ conjugation on the
 $(\mathbf{q}_\rho^H \widetilde{\mathbf{W}} \mathbf{q}_\rho \pm \widetilde{\mathbf{U}})^H$
-summands omitted in print. -/
+summands and the uniform factor of $2$ arising from differentiating the squared Frobenius norms
+in `kktLagrangian` `(A-1)`. -/
 def kktLagrangianMatrix {M N : ℕ} (C : StarRisChannel M N) (pt : ScaIterationPoint M N)
+    (W : Matrix (Fin M) (Fin M) ℂ) (Ut Ur : Matrix (Fin N) (Fin N) ℂ)
+    (μI₁ μI₂ μO₁ μO₂ : ℝ) : Matrix (Fin M) (Fin M) ℂ :=
+  let qI := cascadedLegMatrixI C
+  let qO := cascadedLegMatrixO C
+  (2 * μI₁ : ℂ) • (qI * ((qIᴴ * pt.Wtilde * qI + pt.UtTilde)ᴴ + Utᴴ -
+      qIᴴ * W * qI) * qIᴴ) +
+    (2 * μO₁ : ℂ) • (qO * ((qOᴴ * pt.Wtilde * qO + pt.UrTilde)ᴴ + Urᴴ -
+      qOᴴ * W * qO) * qOᴴ) +
+    (2 * μI₂ : ℂ) • (qI * ((qIᴴ * pt.Wtilde * qI - pt.UtTilde)ᴴ -
+      qIᴴ * W * qI - Utᴴ) * qIᴴ) +
+    (2 * μO₂ : ℂ) • (qO * ((qOᴴ * pt.Wtilde * qO - pt.UrTilde)ᴴ -
+      qOᴴ * W * qO - Urᴴ) * qOᴴ)
+
+/-- Definitional unfolding of `kktLagrangianMatrix`. -/
+theorem kktLagrangianMatrix_def {M N : ℕ} (C : StarRisChannel M N) (pt : ScaIterationPoint M N)
+    (W : Matrix (Fin M) (Fin M) ℂ) (Ut Ur : Matrix (Fin N) (Fin N) ℂ)
+    (μI₁ μI₂ μO₁ μO₂ : ℝ) :
+    kktLagrangianMatrix C pt W Ut Ur μI₁ μI₂ μO₁ μO₂ =
+      let qI := cascadedLegMatrixI C
+      let qO := cascadedLegMatrixO C
+      (2 * μI₁ : ℂ) • (qI * ((qIᴴ * pt.Wtilde * qI + pt.UtTilde)ᴴ + Utᴴ -
+          qIᴴ * W * qI) * qIᴴ) +
+        (2 * μO₁ : ℂ) • (qO * ((qOᴴ * pt.Wtilde * qO + pt.UrTilde)ᴴ + Urᴴ -
+          qOᴴ * W * qO) * qOᴴ) +
+        (2 * μI₂ : ℂ) • (qI * ((qIᴴ * pt.Wtilde * qI - pt.UtTilde)ᴴ -
+          qIᴴ * W * qI - Utᴴ) * qIᴴ) +
+        (2 * μO₂ : ℂ) • (qO * ((qOᴴ * pt.Wtilde * qO - pt.UrTilde)ᴴ -
+          qOᴴ * W * qO - Urᴴ) * qOᴴ) := by rfl
+
+/-- Printed factor-of-2 mismatch version of `(A-3)` (after restoring outer
+$\mathbf{q}_\rho (\cdot) \mathbf{q}_\rho^H$ conjugation), retaining the factor $2$ only on
+$(\mathbf{q}_\rho^H \widetilde{\mathbf{W}} \mathbf{q}_\rho \pm \widetilde{\mathbf{U}})^H$. -/
+def literalEqA3Matrix {M N : ℕ} (C : StarRisChannel M N) (pt : ScaIterationPoint M N)
     (W : Matrix (Fin M) (Fin M) ℂ) (Ut Ur : Matrix (Fin N) (Fin N) ℂ)
     (μI₁ μI₂ μO₁ μO₂ : ℝ) : Matrix (Fin M) (Fin M) ℂ :=
   let qI := cascadedLegMatrixI C
@@ -131,11 +190,11 @@ def kktLagrangianMatrix {M N : ℕ} (C : StarRisChannel M N) (pt : ScaIterationP
     (μO₂ : ℂ) • (qO * ((2 : ℂ) • (qOᴴ * pt.Wtilde * qO - pt.UrTilde)ᴴ -
       qOᴴ * W * qO - Urᴴ) * qOᴴ)
 
-/-- Definitional unfolding of `kktLagrangianMatrix`. -/
-theorem kktLagrangianMatrix_def {M N : ℕ} (C : StarRisChannel M N) (pt : ScaIterationPoint M N)
+/-- Definitional unfolding of `literalEqA3Matrix`. -/
+theorem literalEqA3Matrix_def {M N : ℕ} (C : StarRisChannel M N) (pt : ScaIterationPoint M N)
     (W : Matrix (Fin M) (Fin M) ℂ) (Ut Ur : Matrix (Fin N) (Fin N) ℂ)
     (μI₁ μI₂ μO₁ μO₂ : ℝ) :
-    kktLagrangianMatrix C pt W Ut Ur μI₁ μI₂ μO₁ μO₂ =
+    literalEqA3Matrix C pt W Ut Ur μI₁ μI₂ μO₁ μO₂ =
       let qI := cascadedLegMatrixI C
       let qO := cascadedLegMatrixO C
       (μI₁ : ℂ) • (qI * ((2 : ℂ) • (qIᴴ * pt.Wtilde * qI + pt.UtTilde)ᴴ + Utᴴ -
@@ -184,30 +243,411 @@ theorem kktLagrangianMatrix_isHermitian {M N : ℕ} (C : StarRisChannel M N)
   have hAO : (qOᴴ * W * qO).IsHermitian := isHermitian_conjTranspose_mul_self qO hW
   have hUtH : Utᴴ.IsHermitian := by simpa [hUt.eq] using hUt
   have hUrH : Urᴴ.IsHermitian := by simpa [hUr.eq] using hUr
-  have h1 : ((2 : ℂ) • (qIᴴ * pt.Wtilde * qI + pt.UtTilde)ᴴ + Utᴴ -
-      qIᴴ * W * qI).IsHermitian := by
-    have hs := isHermitian_real_smul 2 (hAtI.add pt.UtTilde_psd.1)
+  have h1 : ((qIᴴ * pt.Wtilde * qI + pt.UtTilde)ᴴ + Utᴴ - qIᴴ * W * qI).IsHermitian := by
     rw [(hAtI.add pt.UtTilde_psd.1).eq]
-    exact (hs.add hUtH).sub hAI
-  have h2 : ((2 : ℂ) • (qOᴴ * pt.Wtilde * qO + pt.UrTilde)ᴴ + Urᴴ -
-      qOᴴ * W * qO).IsHermitian := by
-    have hs := isHermitian_real_smul 2 (hAtO.add pt.UrTilde_psd.1)
+    exact ((hAtI.add pt.UtTilde_psd.1).add hUtH).sub hAI
+  have h2 : ((qOᴴ * pt.Wtilde * qO + pt.UrTilde)ᴴ + Urᴴ - qOᴴ * W * qO).IsHermitian := by
     rw [(hAtO.add pt.UrTilde_psd.1).eq]
-    exact (hs.add hUrH).sub hAO
-  have h3 : ((2 : ℂ) • (qIᴴ * pt.Wtilde * qI - pt.UtTilde)ᴴ -
-      qIᴴ * W * qI - Utᴴ).IsHermitian := by
-    have hs := isHermitian_real_smul 2 (hAtI.sub pt.UtTilde_psd.1)
+    exact ((hAtO.add pt.UrTilde_psd.1).add hUrH).sub hAO
+  have h3 : ((qIᴴ * pt.Wtilde * qI - pt.UtTilde)ᴴ - qIᴴ * W * qI - Utᴴ).IsHermitian := by
     rw [(hAtI.sub pt.UtTilde_psd.1).eq]
-    exact (hs.sub hAI).sub hUtH
-  have h4 : ((2 : ℂ) • (qOᴴ * pt.Wtilde * qO - pt.UrTilde)ᴴ -
-      qOᴴ * W * qO - Urᴴ).IsHermitian := by
-    have hs := isHermitian_real_smul 2 (hAtO.sub pt.UrTilde_psd.1)
+    exact ((hAtI.sub pt.UtTilde_psd.1).sub hAI).sub hUtH
+  have h4 : ((qOᴴ * pt.Wtilde * qO - pt.UrTilde)ᴴ - qOᴴ * W * qO - Urᴴ).IsHermitian := by
     rw [(hAtO.sub pt.UrTilde_psd.1).eq]
-    exact (hs.sub hAO).sub hUrH
-  exact (((isHermitian_real_smul μI₁ (isHermitian_conj_mul_self qI h1)).add
-    (isHermitian_real_smul μO₁ (isHermitian_conj_mul_self qO h2))).add
-    (isHermitian_real_smul μI₂ (isHermitian_conj_mul_self qI h3))).add
-    (isHermitian_real_smul μO₂ (isHermitian_conj_mul_self qO h4))
+    exact ((hAtO.sub pt.UrTilde_psd.1).sub hAO).sub hUrH
+  simpa [Complex.ofReal_mul, Complex.ofReal_ofNat] using
+    (((isHermitian_real_smul (2 * μI₁) (isHermitian_conj_mul_self qI h1)).add
+      (isHermitian_real_smul (2 * μO₁) (isHermitian_conj_mul_self qO h2))).add
+      (isHermitian_real_smul (2 * μI₂) (isHermitian_conj_mul_self qI h3))).add
+      (isHermitian_real_smul (2 * μO₂) (isHermitian_conj_mul_self qO h4))
+
+private lemma trace_re_mul_conjTranspose_self {M : ℕ} (A : Matrix (Fin M) (Fin M) ℂ) :
+    (A * Aᴴ).trace.re = ‖A‖ ^ 2 := by
+  rw [Matrix.frobenius_norm_def, ← Real.sqrt_eq_rpow]
+  have hsum : (∑ i : Fin M, ∑ j : Fin M, ‖A i j‖ ^ (2 : ℝ)) =
+      ∑ i : Fin M, ∑ j : Fin M, ‖A i j‖ ^ 2 :=
+    Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ Real.rpow_two ‖A i j‖
+  rw [hsum, Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)]
+  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
+    Complex.re_sum, ← Complex.normSq_eq_norm_sq, Complex.normSq_apply, Complex.mul_re,
+    Complex.star_def, Complex.conj_re, Complex.conj_im]
+  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+  ring
+
+private lemma abs_trace_re_mul_le_frobenius {M : ℕ} (A H : Matrix (Fin M) (Fin M) ℂ) :
+    |(A * H).trace.re| ≤ ‖A‖ * ‖H‖ := by
+  have hf : ∀ Z : Matrix (Fin M) (Fin M) ℂ,
+      ‖Z‖ ^ 2 = ∑ i : Fin M, ∑ j : Fin M, ‖Z i j‖ ^ 2 := fun Z ↦ by
+    rw [Matrix.frobenius_norm_def, ← Real.sqrt_eq_rpow]
+    have hsum : (∑ i : Fin M, ∑ j : Fin M, ‖Z i j‖ ^ (2 : ℝ)) =
+        ∑ i : Fin M, ∑ j : Fin M, ‖Z i j‖ ^ 2 :=
+      Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ Real.rpow_two ‖Z i j‖
+    rw [hsum, Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)]
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin M × Fin M))
+    (fun p ↦ ‖A p.1 p.2‖) (fun p ↦ ‖H p.2 p.1‖)
+  have hnorm_sum : |(A * H).trace.re| ≤ ∑ p : Fin M × Fin M, ‖A p.1 p.2‖ * ‖H p.2 p.1‖ := by
+    simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Complex.re_sum,
+      Fintype.sum_prod_type]
+    calc
+      |∑ i : Fin M, ∑ j : Fin M, (A i j * H j i).re|
+          ≤ ∑ i : Fin M, |∑ j : Fin M, (A i j * H j i).re| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ i : Fin M, ∑ j : Fin M, |(A i j * H j i).re| :=
+          Finset.sum_le_sum fun i _ ↦ Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ i : Fin M, ∑ j : Fin M, ‖A i j‖ * ‖H j i‖ :=
+          Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦
+            (Complex.abs_re_le_norm _).trans_eq (norm_mul _ _)
+  have hA : (∑ p : Fin M × Fin M, ‖A p.1 p.2‖ ^ 2) = ‖A‖ ^ 2 := by
+    rw [Fintype.sum_prod_type, hf]
+  have hH : (∑ p : Fin M × Fin M, ‖H p.2 p.1‖ ^ 2) = ‖H‖ ^ 2 := by
+    rw [Fintype.sum_prod_type, Finset.sum_comm, hf]
+  rw [hA, hH] at hcs
+  have hsq : |(A * H).trace.re| ^ 2 ≤ (‖A‖ * ‖H‖) ^ 2 := by
+    have h1 := pow_le_pow_left₀ (abs_nonneg _) hnorm_sum 2
+    nlinarith only [h1, hcs]
+  nlinarith only [hsq, abs_nonneg (A * H).trace.re, mul_nonneg (norm_nonneg A) (norm_nonneg H)]
+
+private lemma frobenius_sq_add_sub {P Q : ℕ} (X Y : Matrix (Fin P) (Fin Q) ℂ) :
+    ‖X + Y‖ ^ 2 - ‖X‖ ^ 2 = 2 * (Xᴴ * Y).trace.re + ‖Y‖ ^ 2 := by
+  have hf : ∀ Z : Matrix (Fin P) (Fin Q) ℂ,
+      ‖Z‖ ^ 2 = ∑ i : Fin P, ∑ j : Fin Q, ‖Z i j‖ ^ 2 := fun Z ↦ by
+    rw [Matrix.frobenius_norm_def, ← Real.sqrt_eq_rpow]
+    have hsum : (∑ i : Fin P, ∑ j : Fin Q, ‖Z i j‖ ^ (2 : ℝ)) =
+        ∑ i : Fin P, ∑ j : Fin Q, ‖Z i j‖ ^ 2 :=
+      Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ Real.rpow_two ‖Z i j‖
+    rw [hsum, Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)]
+  have hpt : ∀ x y : ℂ, ‖x + y‖ ^ 2 - ‖x‖ ^ 2 = 2 * (star x * y).re + ‖y‖ ^ 2 := fun x y ↦ by
+    simp only [← Complex.normSq_eq_norm_sq, Complex.normSq_apply, Complex.add_re, Complex.add_im,
+      Complex.mul_re, Complex.star_def, Complex.conj_re, Complex.conj_im]
+    ring
+  rw [hf, hf, hf]
+  simp only [Matrix.add_apply, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply,
+    Matrix.conjTranspose_apply, Complex.re_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+  rw [Finset.sum_comm (s := Finset.univ) (t := Finset.univ)
+    (f := fun j i ↦ 2 * (star (X i j) * Y i j).re)]
+  simp_rw [← Finset.sum_add_distrib, hpt]
+
+private lemma trace_conj_mul_comm_re {M N : ℕ} (q : Matrix (Fin M) (Fin N) ℂ)
+    (B : Matrix (Fin N) (Fin N) ℂ) (H : Matrix (Fin M) (Fin M) ℂ) :
+    (B * (qᴴ * H * q)).trace.re = ((q * B * qᴴ) * H).trace.re := by
+  have h1 : B * (qᴴ * H * q) = (B * qᴴ) * (H * q) := by simp only [Matrix.mul_assoc]
+  rw [h1, Matrix.trace_mul_comm]
+  have h2 : (H * q) * (B * qᴴ) = H * (q * B * qᴴ) := by simp only [Matrix.mul_assoc]
+  rw [h2, Matrix.trace_mul_comm]
+
+private lemma frobenius_conj_sq_diff {M N : ℕ} (q : Matrix (Fin M) (Fin N) ℂ)
+    (W H : Matrix (Fin M) (Fin M) ℂ) (U : Matrix (Fin N) (Fin N) ℂ) :
+    ‖qᴴ * (W + H) * q - U‖ ^ 2 - ‖qᴴ * W * q - U‖ ^ 2 =
+      2 * ((q * (qᴴ * Wᴴ * q - Uᴴ) * qᴴ) * H).trace.re + ‖qᴴ * H * q‖ ^ 2 := by
+  have hsplit : qᴴ * (W + H) * q - U = (qᴴ * W * q - U) + qᴴ * H * q := by
+    rw [Matrix.mul_add, Matrix.add_mul]; abel
+  rw [hsplit, frobenius_sq_add_sub]
+  have hconj : (qᴴ * W * q - U)ᴴ = qᴴ * Wᴴ * q - Uᴴ := by
+    rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
+      Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+  rw [hconj, trace_conj_mul_comm_re]
+
+private lemma trace_conj_linear_diff {M N : ℕ} (q : Matrix (Fin M) (Fin N) ℂ)
+    (W H : Matrix (Fin M) (Fin M) ℂ) (U B : Matrix (Fin N) (Fin N) ℂ) :
+    ((qᴴ * (W + H) * q + U) * B).trace.re - ((qᴴ * W * q + U) * B).trace.re =
+      ((q * B * qᴴ) * H).trace.re := by
+  have hsplit : (qᴴ * (W + H) * q + U) * B - (qᴴ * W * q + U) * B =
+      (qᴴ * H * q) * B := by
+    simp only [Matrix.mul_add, Matrix.add_mul]
+    abel
+  have hre : ((qᴴ * (W + H) * q + U) * B).trace.re - ((qᴴ * W * q + U) * B).trace.re =
+      ((qᴴ * H * q) * B).trace.re := by
+    rw [← Complex.sub_re, ← Matrix.trace_sub, hsplit]
+  rw [hre, Matrix.trace_mul_comm, trace_conj_mul_comm_re]
+
+private lemma frobenius_conj_norm_le {M N : ℕ} (q : Matrix (Fin M) (Fin N) ℂ)
+    (H : Matrix (Fin M) (Fin M) ℂ) : ‖qᴴ * H * q‖ ≤ ‖q‖ ^ 2 * ‖H‖ := by
+  have hmul : ∀ {P Q R : ℕ} (A : Matrix (Fin P) (Fin Q) ℂ) (B : Matrix (Fin Q) (Fin R) ℂ),
+      ‖A * B‖ ≤ ‖A‖ * ‖B‖ := fun A B ↦ Matrix.frobenius_norm_mul A B
+  have hqH : ‖qᴴ‖ = ‖q‖ := by
+    have hf : ∀ {P Q : ℕ} (Z : Matrix (Fin P) (Fin Q) ℂ),
+        ‖Z‖ = Real.sqrt (∑ i : Fin P, ∑ j : Fin Q, ‖Z i j‖ ^ 2) := fun Z ↦ by
+      rw [Matrix.frobenius_norm_def, ← Real.sqrt_eq_rpow]
+      congr 1
+      exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ Real.rpow_two ‖Z i j‖
+    rw [hf, hf, Finset.sum_comm]
+    congr 1
+    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by simp
+  calc
+    ‖qᴴ * H * q‖ ≤ ‖qᴴ * H‖ * ‖q‖ := hmul (qᴴ * H) q
+    _ ≤ (‖qᴴ‖ * ‖H‖) * ‖q‖ := mul_le_mul_of_nonneg_right (hmul qᴴ H) (norm_nonneg q)
+    _ = ‖q‖ ^ 2 * ‖H‖ := by rw [hqH]; ring
+
+private lemma kktLagrangian_diff {M N : ℕ} (C : StarRisChannel M N)
+    (pt : ScaIterationPoint M N) (W H : Matrix (Fin M) (Fin M) ℂ)
+    (Ut Ur : Matrix (Fin N) (Fin N) ℂ) (Y : Matrix (Fin M) (Fin M) ℂ)
+    (lam μI₁ μI₂ μO₁ μO₂ τConst : ℝ) :
+    kktLagrangian C pt (W + H) Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst -
+        kktLagrangian C pt W Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst -
+        (((lam : ℂ) • 1 - kktLagrangianMatrix C pt Wᴴ Ut Ur μI₁ μI₂ μO₁ μO₂ - Y) *
+          H).trace.re =
+      (μI₁ + μI₂) * ‖(cascadedLegMatrixI C)ᴴ * H * cascadedLegMatrixI C‖ ^ 2 +
+        (μO₁ + μO₂) * ‖(cascadedLegMatrixO C)ᴴ * H * cascadedLegMatrixO C‖ ^ 2 := by
+  let qI := cascadedLegMatrixI C
+  let qO := cascadedLegMatrixO C
+  let AtI := qIᴴ * pt.Wtilde * qI
+  let AtO := qOᴴ * pt.Wtilde * qO
+  have hlam : lam * (W + H).trace.re - lam * W.trace.re =
+      (((lam : ℂ) • (1 : Matrix (Fin M) (Fin M) ℂ)) * H).trace.re := by
+    rw [Matrix.trace_add, Complex.add_re, Matrix.smul_mul, Matrix.one_mul, Matrix.trace_smul,
+      smul_eq_mul, Complex.re_ofReal_mul]
+    ring
+  have hY : (Y * (W + H)).trace.re - (Y * W).trace.re = (Y * H).trace.re := by
+    rw [Matrix.mul_add, Matrix.trace_add, Complex.add_re]; ring
+  have hI1 := frobenius_conj_sq_diff qI W H Ut
+  have hO1 := frobenius_conj_sq_diff qO W H Ur
+  have hI2 := frobenius_conj_sq_diff qI W H (-Ut)
+  have hO2 := frobenius_conj_sq_diff qO W H (-Ur)
+  simp only [sub_neg_eq_add, Matrix.conjTranspose_neg, sub_neg_eq_add] at hI2 hO2
+  have htI1 := trace_conj_linear_diff qI W H Ut (AtI + pt.UtTilde)ᴴ
+  have htO1 := trace_conj_linear_diff qO W H Ur (AtO + pt.UrTilde)ᴴ
+  have htI2 := trace_conj_linear_diff qI W H (-Ut) (AtI - pt.UtTilde)ᴴ
+  have htO2 := trace_conj_linear_diff qO W H (-Ur) (AtO - pt.UrTilde)ᴴ
+  simp only [← sub_eq_add_neg] at htI2 htO2
+  have hsmul : ∀ (r : ℝ) (A : Matrix (Fin M) (Fin M) ℂ),
+      (((r : ℂ) • A) * H).trace.re = r * (A * H).trace.re := fun r A ↦ by
+    rw [Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul, Complex.re_ofReal_mul]
+  have hL : (((lam : ℂ) • 1 - kktLagrangianMatrix C pt Wᴴ Ut Ur μI₁ μI₂ μO₁ μO₂ - Y) *
+        H).trace.re =
+      (((lam : ℂ) • (1 : Matrix (Fin M) (Fin M) ℂ)) * H).trace.re - (Y * H).trace.re -
+        ((2 * μI₁) * ((qI * ((AtI + pt.UtTilde)ᴴ + Utᴴ - qIᴴ * Wᴴ * qI) * qIᴴ) * H).trace.re +
+         (2 * μO₁) * ((qO * ((AtO + pt.UrTilde)ᴴ + Urᴴ - qOᴴ * Wᴴ * qO) * qOᴴ) * H).trace.re +
+         (2 * μI₂) * ((qI * ((AtI - pt.UtTilde)ᴴ - qIᴴ * Wᴴ * qI - Utᴴ) * qIᴴ) * H).trace.re +
+         (2 * μO₂) *
+           ((qO * ((AtO - pt.UrTilde)ᴴ - qOᴴ * Wᴴ * qO - Urᴴ) * qOᴴ) * H).trace.re) := by
+    rw [kktLagrangianMatrix_def]
+    simp only [Matrix.sub_mul, Matrix.add_mul, Matrix.trace_sub, Matrix.trace_add,
+      Complex.sub_re, Complex.add_re]
+    simp only [← Complex.ofReal_ofNat, ← Complex.ofReal_mul, hsmul]
+    dsimp only [qI, qO, AtI, AtO]
+    ring
+  have hqI1 : (qI * ((AtI + pt.UtTilde)ᴴ + Utᴴ - qIᴴ * Wᴴ * qI) * qIᴴ * H).trace.re =
+      ((qI * (AtI + pt.UtTilde)ᴴ * qIᴴ) * H).trace.re -
+        ((qI * (qIᴴ * Wᴴ * qI - Utᴴ) * qIᴴ) * H).trace.re := by
+    have hmat : qI * ((AtI + pt.UtTilde)ᴴ + Utᴴ - qIᴴ * Wᴴ * qI) * qIᴴ =
+        qI * (AtI + pt.UtTilde)ᴴ * qIᴴ - qI * (qIᴴ * Wᴴ * qI - Utᴴ) * qIᴴ := by
+      simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_sub, Matrix.sub_mul]; abel
+    rw [hmat, Matrix.sub_mul, Matrix.trace_sub, Complex.sub_re]
+  have hqO1 : (qO * ((AtO + pt.UrTilde)ᴴ + Urᴴ - qOᴴ * Wᴴ * qO) * qOᴴ * H).trace.re =
+      ((qO * (AtO + pt.UrTilde)ᴴ * qOᴴ) * H).trace.re -
+        ((qO * (qOᴴ * Wᴴ * qO - Urᴴ) * qOᴴ) * H).trace.re := by
+    have hmat : qO * ((AtO + pt.UrTilde)ᴴ + Urᴴ - qOᴴ * Wᴴ * qO) * qOᴴ =
+        qO * (AtO + pt.UrTilde)ᴴ * qOᴴ - qO * (qOᴴ * Wᴴ * qO - Urᴴ) * qOᴴ := by
+      simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_sub, Matrix.sub_mul]; abel
+    rw [hmat, Matrix.sub_mul, Matrix.trace_sub, Complex.sub_re]
+  have hqI2 : (qI * ((AtI - pt.UtTilde)ᴴ - qIᴴ * Wᴴ * qI - Utᴴ) * qIᴴ * H).trace.re =
+      ((qI * (AtI - pt.UtTilde)ᴴ * qIᴴ) * H).trace.re -
+        ((qI * (qIᴴ * Wᴴ * qI + Utᴴ) * qIᴴ) * H).trace.re := by
+    have hmat : qI * ((AtI - pt.UtTilde)ᴴ - qIᴴ * Wᴴ * qI - Utᴴ) * qIᴴ =
+        qI * (AtI - pt.UtTilde)ᴴ * qIᴴ - qI * (qIᴴ * Wᴴ * qI + Utᴴ) * qIᴴ := by
+      simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_sub, Matrix.sub_mul]; abel
+    rw [hmat, Matrix.sub_mul, Matrix.trace_sub, Complex.sub_re]
+  have hqO2 : (qO * ((AtO - pt.UrTilde)ᴴ - qOᴴ * Wᴴ * qO - Urᴴ) * qOᴴ * H).trace.re =
+      ((qO * (AtO - pt.UrTilde)ᴴ * qOᴴ) * H).trace.re -
+        ((qO * (qOᴴ * Wᴴ * qO + Urᴴ) * qOᴴ) * H).trace.re := by
+    have hmat : qO * ((AtO - pt.UrTilde)ᴴ - qOᴴ * Wᴴ * qO - Urᴴ) * qOᴴ =
+        qO * (AtO - pt.UrTilde)ᴴ * qOᴴ - qO * (qOᴴ * Wᴴ * qO + Urᴴ) * qOᴴ := by
+      simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_sub, Matrix.sub_mul]; abel
+    rw [hmat, Matrix.sub_mul, Matrix.trace_sub, Complex.sub_re]
+  rw [hL, hqI1, hqO1, hqI2, hqO2]
+  simp only [kktLagrangian_def]
+  dsimp only [qI, qO, AtI, AtO] at *
+  have hgroup :
+      (lam * (W + H).trace.re +
+          μI₁ * (‖qIᴴ * (W + H) * qI - Ut‖ ^ 2 - 2 * ((qIᴴ * (W + H) * qI + Ut) *
+            (qIᴴ * pt.Wtilde * qI + pt.UtTilde)ᴴ).trace.re) +
+          μO₁ * (‖qOᴴ * (W + H) * qO - Ur‖ ^ 2 - 2 * ((qOᴴ * (W + H) * qO + Ur) *
+            (qOᴴ * pt.Wtilde * qO + pt.UrTilde)ᴴ).trace.re) +
+          μI₂ * (‖qIᴴ * (W + H) * qI + Ut‖ ^ 2 - 2 * ((qIᴴ * (W + H) * qI - Ut) *
+            (qIᴴ * pt.Wtilde * qI - pt.UtTilde)ᴴ).trace.re) +
+          μO₂ * (‖qOᴴ * (W + H) * qO + Ur‖ ^ 2 - 2 * ((qOᴴ * (W + H) * qO - Ur) *
+            (qOᴴ * pt.Wtilde * qO - pt.UrTilde)ᴴ).trace.re) -
+          (Y * (W + H)).trace.re + τConst) -
+        (lam * W.trace.re +
+          μI₁ * (‖qIᴴ * W * qI - Ut‖ ^ 2 - 2 * ((qIᴴ * W * qI + Ut) *
+            (qIᴴ * pt.Wtilde * qI + pt.UtTilde)ᴴ).trace.re) +
+          μO₁ * (‖qOᴴ * W * qO - Ur‖ ^ 2 - 2 * ((qOᴴ * W * qO + Ur) *
+            (qOᴴ * pt.Wtilde * qO + pt.UrTilde)ᴴ).trace.re) +
+          μI₂ * (‖qIᴴ * W * qI + Ut‖ ^ 2 - 2 * ((qIᴴ * W * qI - Ut) *
+            (qIᴴ * pt.Wtilde * qI - pt.UtTilde)ᴴ).trace.re) +
+          μO₂ * (‖qOᴴ * W * qO + Ur‖ ^ 2 - 2 * ((qOᴴ * W * qO - Ur) *
+            (qOᴴ * pt.Wtilde * qO - pt.UrTilde)ᴴ).trace.re) -
+          (Y * W).trace.re + τConst) =
+      (lam * (W + H).trace.re - lam * W.trace.re) -
+        ((Y * (W + H)).trace.re - (Y * W).trace.re) +
+        μI₁ * ((‖qIᴴ * (W + H) * qI - Ut‖ ^ 2 - ‖qIᴴ * W * qI - Ut‖ ^ 2) -
+          2 * (((qIᴴ * (W + H) * qI + Ut) *
+              (qIᴴ * pt.Wtilde * qI + pt.UtTilde)ᴴ).trace.re -
+            ((qIᴴ * W * qI + Ut) * (qIᴴ * pt.Wtilde * qI + pt.UtTilde)ᴴ).trace.re)) +
+        μO₁ * ((‖qOᴴ * (W + H) * qO - Ur‖ ^ 2 - ‖qOᴴ * W * qO - Ur‖ ^ 2) -
+          2 * (((qOᴴ * (W + H) * qO + Ur) *
+              (qOᴴ * pt.Wtilde * qO + pt.UrTilde)ᴴ).trace.re -
+            ((qOᴴ * W * qO + Ur) * (qOᴴ * pt.Wtilde * qO + pt.UrTilde)ᴴ).trace.re)) +
+        μI₂ * ((‖qIᴴ * (W + H) * qI + Ut‖ ^ 2 - ‖qIᴴ * W * qI + Ut‖ ^ 2) -
+          2 * (((qIᴴ * (W + H) * qI - Ut) *
+              (qIᴴ * pt.Wtilde * qI - pt.UtTilde)ᴴ).trace.re -
+            ((qIᴴ * W * qI - Ut) * (qIᴴ * pt.Wtilde * qI - pt.UtTilde)ᴴ).trace.re)) +
+        μO₂ * ((‖qOᴴ * (W + H) * qO + Ur‖ ^ 2 - ‖qOᴴ * W * qO + Ur‖ ^ 2) -
+          2 * (((qOᴴ * (W + H) * qO - Ur) *
+              (qOᴴ * pt.Wtilde * qO - pt.UrTilde)ᴴ).trace.re -
+            ((qOᴴ * W * qO - Ur) * (qOᴴ * pt.Wtilde * qO - pt.UrTilde)ᴴ).trace.re)) := by
+    ring
+  rw [hgroup, hlam, hY, hI1, hO1, hI2, hO2, htI1, htO1, htI2, htO2]
+  ring
+
+private lemma kktLagrangian_hasFDerivAt_aux {M N : ℕ} (C : StarRisChannel M N)
+    (pt : ScaIterationPoint M N) {W : Matrix (Fin M) (Fin M) ℂ} (hW : W.IsHermitian)
+    (Ut Ur : Matrix (Fin N) (Fin N) ℂ) (Y : Matrix (Fin M) (Fin M) ℂ)
+    (lam μI₁ μI₂ μO₁ μO₂ τConst : ℝ) :
+    DifferentiableAt ℝ
+        (fun X ↦ kktLagrangian C pt X Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst) W ∧
+      ∀ H : Matrix (Fin M) (Fin M) ℂ,
+        fderiv ℝ (fun X ↦ kktLagrangian C pt X Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst) W H =
+          (((lam : ℂ) • 1 - kktLagrangianMatrix C pt W Ut Ur μI₁ μI₂ μO₁ μO₂ - Y) *
+            H).trace.re := by
+  let A : Matrix (Fin M) (Fin M) ℂ :=
+    (lam : ℂ) • 1 - kktLagrangianMatrix C pt W Ut Ur μI₁ μI₂ μO₁ μO₂ - Y
+  let Llin : Matrix (Fin M) (Fin M) ℂ →ₗ[ℝ] ℝ :=
+    { toFun := fun H ↦ (A * H).trace.re
+      map_add' := fun H₁ H₂ ↦ by rw [Matrix.mul_add, Matrix.trace_add, Complex.add_re]
+      map_smul' := fun r H ↦ by
+        rw [RingHom.id_apply, Matrix.mul_smul, Matrix.trace_smul, Complex.real_smul,
+          Complex.re_ofReal_mul, smul_eq_mul] }
+  let L := LinearMap.mkContinuous Llin ‖A‖ fun H ↦ by
+    simpa [Llin, Real.norm_eq_abs] using abs_trace_re_mul_le_frobenius A H
+  have hfd : HasFDerivAt (fun X ↦ kktLagrangian C pt X Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst) L W := by
+    refine hasFDerivAt_iff_isLittleO_nhds_zero.mpr ?_
+    have hWh : kktLagrangianMatrix C pt Wᴴ Ut Ur μI₁ μI₂ μO₁ μO₂ =
+        kktLagrangianMatrix C pt W Ut Ur μI₁ μI₂ μO₁ μO₂ := by rw [hW.eq]
+    have hdiff : ∀ H : Matrix (Fin M) (Fin M) ℂ,
+        kktLagrangian C pt (W + H) Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst -
+            kktLagrangian C pt W Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst - L H =
+          (μI₁ + μI₂) * ‖(cascadedLegMatrixI C)ᴴ * H * cascadedLegMatrixI C‖ ^ 2 +
+            (μO₁ + μO₂) * ‖(cascadedLegMatrixO C)ᴴ * H * cascadedLegMatrixO C‖ ^ 2 := by
+      intro H
+      change kktLagrangian C pt (W + H) Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst -
+          kktLagrangian C pt W Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst - (A * H).trace.re = _
+      dsimp only [A]
+      rw [← hWh]
+      exact kktLagrangian_diff C pt W H Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst
+    simp_rw [hdiff]
+    let K : ℝ := |μI₁ + μI₂| * (‖cascadedLegMatrixI C‖ ^ 2) ^ 2 +
+      |μO₁ + μO₂| * (‖cascadedLegMatrixO C‖ ^ 2) ^ 2
+    have hK_nn : 0 ≤ K := add_nonneg (mul_nonneg (abs_nonneg _) (sq_nonneg _))
+      (mul_nonneg (abs_nonneg _) (sq_nonneg _))
+    have hbound : ∀ H : Matrix (Fin M) (Fin M) ℂ,
+        ‖(μI₁ + μI₂) * ‖(cascadedLegMatrixI C)ᴴ * H * cascadedLegMatrixI C‖ ^ 2 +
+            (μO₁ + μO₂) * ‖(cascadedLegMatrixO C)ᴴ * H * cascadedLegMatrixO C‖ ^ 2‖ ≤
+          K * ‖H‖ ^ 2 := by
+      intro H
+      have hI := frobenius_conj_norm_le (cascadedLegMatrixI C) H
+      have hO := frobenius_conj_norm_le (cascadedLegMatrixO C) H
+      have hIsq : ‖(cascadedLegMatrixI C)ᴴ * H * cascadedLegMatrixI C‖ ^ 2 ≤
+          (‖cascadedLegMatrixI C‖ ^ 2) ^ 2 * ‖H‖ ^ 2 := by
+        have h := pow_le_pow_left₀ (norm_nonneg _) hI 2
+        simpa [mul_pow] using h
+      have hOsq : ‖(cascadedLegMatrixO C)ᴴ * H * cascadedLegMatrixO C‖ ^ 2 ≤
+          (‖cascadedLegMatrixO C‖ ^ 2) ^ 2 * ‖H‖ ^ 2 := by
+        have h := pow_le_pow_left₀ (norm_nonneg _) hO 2
+        simpa [mul_pow] using h
+      calc
+        ‖(μI₁ + μI₂) * ‖(cascadedLegMatrixI C)ᴴ * H * cascadedLegMatrixI C‖ ^ 2 +
+            (μO₁ + μO₂) * ‖(cascadedLegMatrixO C)ᴴ * H * cascadedLegMatrixO C‖ ^ 2‖
+            = |(μI₁ + μI₂) * ‖(cascadedLegMatrixI C)ᴴ * H * cascadedLegMatrixI C‖ ^ 2 +
+                (μO₁ + μO₂) * ‖(cascadedLegMatrixO C)ᴴ * H * cascadedLegMatrixO C‖ ^ 2| :=
+          Real.norm_eq_abs _
+        _ ≤ |(μI₁ + μI₂) * ‖(cascadedLegMatrixI C)ᴴ * H * cascadedLegMatrixI C‖ ^ 2| +
+              |(μO₁ + μO₂) * ‖(cascadedLegMatrixO C)ᴴ * H * cascadedLegMatrixO C‖ ^ 2| :=
+          abs_add_le _ _
+        _ = |μI₁ + μI₂| * ‖(cascadedLegMatrixI C)ᴴ * H * cascadedLegMatrixI C‖ ^ 2 +
+            |μO₁ + μO₂| * ‖(cascadedLegMatrixO C)ᴴ * H * cascadedLegMatrixO C‖ ^ 2 := by
+          rw [abs_mul, abs_mul,
+            abs_of_nonneg (sq_nonneg ‖(cascadedLegMatrixI C)ᴴ * H * cascadedLegMatrixI C‖),
+            abs_of_nonneg (sq_nonneg ‖(cascadedLegMatrixO C)ᴴ * H * cascadedLegMatrixO C‖)]
+        _ ≤ |μI₁ + μI₂| * ((‖cascadedLegMatrixI C‖ ^ 2) ^ 2 * ‖H‖ ^ 2) +
+            |μO₁ + μO₂| * ((‖cascadedLegMatrixO C‖ ^ 2) ^ 2 * ‖H‖ ^ 2) :=
+          add_le_add (mul_le_mul_of_nonneg_left hIsq (abs_nonneg _))
+            (mul_le_mul_of_nonneg_left hOsq (abs_nonneg _))
+        _ = K * ‖H‖ ^ 2 := by dsimp [K]; ring
+    rw [Asymptotics.isLittleO_iff]
+    intro c hc
+    have hK_pos : 0 < K + 1 := by linarith
+    filter_upwards [Metric.ball_mem_nhds (0 : Matrix (Fin M) (Fin M) ℂ)
+      (div_pos hc hK_pos)] with H hH
+    rw [Metric.mem_ball, dist_zero_right] at hH
+    calc
+      ‖(μI₁ + μI₂) * ‖(cascadedLegMatrixI C)ᴴ * H * cascadedLegMatrixI C‖ ^ 2 +
+          (μO₁ + μO₂) * ‖(cascadedLegMatrixO C)ᴴ * H * cascadedLegMatrixO C‖ ^ 2‖
+          ≤ K * ‖H‖ ^ 2 := hbound H
+      _ = (K * ‖H‖) * ‖H‖ := by ring
+      _ ≤ ((K + 1) * (c / (K + 1))) * ‖H‖ := by
+        refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg H)
+        exact mul_le_mul (by linarith) hH.le (norm_nonneg H) (by linarith)
+      _ = c * ‖H‖ := by field_simp
+  exact ⟨hfd.differentiableAt, fun H ↦ (congrArg (fun f ↦ f H) hfd.fderiv).trans rfl⟩
+
+/-- Differentiability of `kktLagrangian` `(A-1)` with respect to $\mathbf{W}$ at any Hermitian
+matrix $\mathbf{W}$. -/
+theorem differentiableAt_kktLagrangian {M N : ℕ} (C : StarRisChannel M N)
+    (pt : ScaIterationPoint M N) {W : Matrix (Fin M) (Fin M) ℂ} (hW : W.IsHermitian)
+    (Ut Ur : Matrix (Fin N) (Fin N) ℂ) (Y : Matrix (Fin M) (Fin M) ℂ)
+    (lam μI₁ μI₂ μO₁ μO₂ τConst : ℝ) :
+    DifferentiableAt ℝ
+      (fun X ↦ kktLagrangian C pt X Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst) W :=
+  (kktLagrangian_hasFDerivAt_aux C pt hW Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst).1
+
+/-- Fréchet derivative characterization of `kktLagrangian` `(A-1)` with respect to $\mathbf{W}$
+at any Hermitian $\mathbf{W}$. -/
+theorem hasFDerivAt_kktLagrangian {M N : ℕ} (C : StarRisChannel M N)
+    (pt : ScaIterationPoint M N) {W : Matrix (Fin M) (Fin M) ℂ} (hW : W.IsHermitian)
+    (Ut Ur : Matrix (Fin N) (Fin N) ℂ) (Y : Matrix (Fin M) (Fin M) ℂ)
+    (lam μI₁ μI₂ μO₁ μO₂ τConst : ℝ) :
+    HasFDerivAt
+      (fun X ↦ kktLagrangian C pt X Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst)
+      (fderiv ℝ (fun X ↦ kktLagrangian C pt X Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst) W)
+      W :=
+  (differentiableAt_kktLagrangian C pt hW Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst).hasFDerivAt
+
+/-- Directional evaluation of the Fréchet derivative of `kktLagrangian` at any Hermitian
+$\mathbf{W}$, recovering `(A-3)` in `kktLagrangianMatrix` with the uniform factor of $2$. -/
+theorem fderiv_kktLagrangian_apply {M N : ℕ} (C : StarRisChannel M N)
+    (pt : ScaIterationPoint M N) {W : Matrix (Fin M) (Fin M) ℂ} (hW : W.IsHermitian)
+    (Ut Ur : Matrix (Fin N) (Fin N) ℂ) (Y : Matrix (Fin M) (Fin M) ℂ)
+    (lam μI₁ μI₂ μO₁ μO₂ τConst : ℝ) (H : Matrix (Fin M) (Fin M) ℂ) :
+    fderiv ℝ (fun X ↦ kktLagrangian C pt X Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst) W H =
+      (((lam : ℂ) • 1 - kktLagrangianMatrix C pt W Ut Ur μI₁ μI₂ μO₁ μO₂ - Y) * H).trace.re :=
+  (kktLagrangian_hasFDerivAt_aux C pt hW Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst).2 H
+
+/-- First-order stationarity equivalence `(A-2c)` $\leftrightarrow$ `(A-3)`: the Fréchet
+derivative of `kktLagrangian` vanishes at Hermitian $\mathbf{W}$ if and only if
+$\mathbf{Y} = \lambda \mathbf{I} - \bm{\Lambda}$ with `kktLagrangianMatrix`. -/
+theorem fderiv_kktLagrangian_eq_zero_iff {M N : ℕ} (C : StarRisChannel M N)
+    (pt : ScaIterationPoint M N) {W : Matrix (Fin M) (Fin M) ℂ} (hW : W.IsHermitian)
+    (Ut Ur : Matrix (Fin N) (Fin N) ℂ) (Y : Matrix (Fin M) (Fin M) ℂ)
+    (lam μI₁ μI₂ μO₁ μO₂ τConst : ℝ) :
+    (DifferentiableAt ℝ (fun X ↦ kktLagrangian C pt X Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst) W ∧
+        fderiv ℝ (fun X ↦ kktLagrangian C pt X Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst) W = 0) ↔
+      Y = (lam : ℂ) • 1 - kktLagrangianMatrix C pt W Ut Ur μI₁ μI₂ μO₁ μO₂ := by
+  let A : Matrix (Fin M) (Fin M) ℂ :=
+    (lam : ℂ) • 1 - kktLagrangianMatrix C pt W Ut Ur μI₁ μI₂ μO₁ μO₂ - Y
+  constructor
+  · intro ⟨_, h⟩
+    have h0 : fderiv ℝ (fun X ↦ kktLagrangian C pt X Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst) W Aᴴ =
+        0 := by rw [h]; rfl
+    rw [fderiv_kktLagrangian_apply C pt hW Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst Aᴴ] at h0
+    change (A * Aᴴ).trace.re = 0 at h0
+    rw [trace_re_mul_conjTranspose_self] at h0
+    have hA : A = 0 := norm_eq_zero.mp (sq_eq_zero_iff.mp h0)
+    exact (sub_eq_zero.mp hA).symm
+  · intro hY
+    refine ⟨differentiableAt_kktLagrangian C pt hW Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst, ?_⟩
+    ext H
+    rw [fderiv_kktLagrangian_apply C pt hW Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst H, hY]
+    simp
 
 /-- Karush-Kuhn-Tucker (KKT) dual stationarity system `(A-2)`–`(A-3)` for the receive
 beamforming matrix $\mathbf{W}$. -/
@@ -226,6 +666,33 @@ theorem KktDualStationarity.isHermitian {M : ℕ} {Λ Y W : Matrix (Fin M) (Fin 
     (hkkt : KktDualStationarity Λ Y W lam) : Λ.IsHermitian := by
   rw [kktDualStationarity_def] at hkkt
   exact hkkt.2.1
+
+/-- Bridge from vanishing Fréchet derivative of `kktLagrangian` `(A-1)` and primal/dual KKT
+feasibility `(A-2a)`–`(A-2b)` to `KktDualStationarity`. -/
+theorem kktDualStationarity_of_fderiv_eq_zero {M N : ℕ} (C : StarRisChannel M N)
+    (pt : ScaIterationPoint M N) {W : Matrix (Fin M) (Fin M) ℂ}
+    {Ut Ur : Matrix (Fin N) (Fin N) ℂ} {Y : Matrix (Fin M) (Fin M) ℂ}
+    {lam : ℝ} (μI₁ μI₂ μO₁ μO₂ τConst : ℝ)
+    (hlam : 0 ≤ lam) (hW : W.PosSemidef) (hUt : Ut.IsHermitian) (hUr : Ur.IsHermitian)
+    (hY : Y.PosSemidef) (htr : W.trace = 1) (hYW : Y * W = 0)
+    (hfderiv : DifferentiableAt ℝ
+        (fun X ↦ kktLagrangian C pt X Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst) W ∧
+      fderiv ℝ (fun X ↦ kktLagrangian C pt X Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst) W = 0) :
+    KktDualStationarity (kktLagrangianMatrix C pt W Ut Ur μI₁ μI₂ μO₁ μO₂) Y W lam :=
+  ⟨hlam, kktLagrangianMatrix_isHermitian C pt hW.1 hUt hUr μI₁ μI₂ μO₁ μO₂, hY, hW, htr, hYW,
+    (fderiv_kktLagrangian_eq_zero_iff C pt hW.1 Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst).mp hfderiv⟩
+
+/-- Converse bridge: any solution of `KktDualStationarity` using `kktLagrangianMatrix` satisfies
+first-order stationarity $\nabla_{\mathbf{W}} \mathcal{L} = 0$ `(A-2c)` for `kktLagrangian`. -/
+theorem fderiv_kktLagrangian_eq_zero_of_kktDualStationarity {M N : ℕ} (C : StarRisChannel M N)
+    (pt : ScaIterationPoint M N) {W : Matrix (Fin M) (Fin M) ℂ}
+    {Ut Ur : Matrix (Fin N) (Fin N) ℂ} {Y : Matrix (Fin M) (Fin M) ℂ}
+    {lam μI₁ μI₂ μO₁ μO₂ : ℝ} (τConst : ℝ)
+    (hkkt : KktDualStationarity (kktLagrangianMatrix C pt W Ut Ur μI₁ μI₂ μO₁ μO₂) Y W lam) :
+    DifferentiableAt ℝ (fun X ↦ kktLagrangian C pt X Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst) W ∧
+      fderiv ℝ (fun X ↦ kktLagrangian C pt X Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst) W = 0 :=
+  (fderiv_kktLagrangian_eq_zero_iff C pt hkkt.2.2.2.1.1 Ut Ur Y lam μI₁ μI₂ μO₁ μO₂ τConst).mpr
+    hkkt.2.2.2.2.2.2
 
 /-- Complementary slackness $\mathbf{Y}^* \mathbf{W}^* = \mathbf{0}$ together with
 $\mathrm{Tr}(\mathbf{W}^*) = 1$ prevents $\mathbf{Y}^*$ from being positive definite. -/
@@ -383,7 +850,7 @@ theorem kkt_rank_one_of_corank_one {M : ℕ} {Λ Y W : Matrix (Fin M) (Fin M) �
 
 end AppendixAKkt
 
-/-! ### Errata 3: KKT multiplicity and rank-two counterexamples -/
+/-! ### KKT multiplicity and rank-two counterexamples -/
 
 section Counterexamples
 
@@ -399,8 +866,8 @@ private lemma rank_half_one_two :
     ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)).mulVecLin) = 2
   rw [htop, finrank_top, Module.finrank_pi, Fintype.card_fin]
 
-/-- Errata 3 KKT counterexample: on $M = 2$, $\bm{\Lambda} = \mathbf{I}_2$ has top eigenvalue $1$
-with multiplicity $2$, so $\lambda = 1$, $\mathbf{Y} = \mathbf{0}$, and
+/-- Multiplicity counterexample for Lemma 2 / `(A-3)`: on $M = 2$, $\bm{\Lambda} = \mathbf{I}_2$
+has top eigenvalue $1$ with multiplicity $2$, so $\lambda = 1$, $\mathbf{Y} = \mathbf{0}$, and
 $\mathbf{W} = \frac{1}{2}\mathbf{I}_2$ satisfy `KktDualStationarity` while
 $\mathrm{rank}(\mathbf{W}) = 2 \neq 1$. -/
 theorem kkt_multiplicity_counterexample :
@@ -637,7 +1104,7 @@ private lemma dc_e1_trace_re (U : Matrix (Fin 2) (Fin 2) ℂ) (hU : U.PosSemidef
     Matrix.one_apply, Matrix.vecMulVec_apply, Pi.star_apply, Fin.sum_univ_two, Fin.isValue]
   norm_num
 
-/-- Errata 3 subproblem `(24)` counterexample: on the concrete $M = 2, N = 2$ instance
+/-- Subproblem `(24)` rank-two counterexample: on the concrete $M = 2, N = 2$ instance
 `counterexampleFullProblem` with `pI = 3/2`, `pO = 1`, `order = .indoorFirst`, and
 `counterexamplePoint`, there exists a rank-two feasible solution `sol₂` achieving objective value
 `3 / 2`, whereas every feasible solution with `sol.W.rank ≤ 1` has strictly smaller objective
@@ -834,6 +1301,45 @@ theorem rankRelaxed_counterexample_rank_two :
         linarith only [hboundI, hboundO, hw_sum]
       linarith only [h1, h10δ]
     nlinarith only [hsum_lb, hsum_ub, hs0]
+
+/-- Counterexample showing that the printed factor-of-2 mismatch in `literalEqA3Matrix` fails
+the first-order KKT stationarity equation for `kktLagrangian` `(A-1)` on `counterexampleChannel`
+and `counterexamplePoint`: setting $\mathbf{W} = \mathbf{I}_2$, $\mathbf{U}_{\mathrm{t}} =
+\mathbf{U}_{\mathrm{r}} = \mathbf{0}$, $\lambda = 0$, $\mu_{\mathrm{I},1} = 1$, and
+$\mathbf{Y} = -\bm{\Lambda}_{\mathrm{lit}}$ gives $\nabla_{\mathbf{W}} \mathcal{L} \neq 0$. -/
+theorem literalEqA3Matrix_not_fderiv_kktLagrangian :
+    let W : Matrix (Fin 2) (Fin 2) ℂ := 1
+    let Ut : Matrix (Fin 2) (Fin 2) ℂ := 0
+    let Ur : Matrix (Fin 2) (Fin 2) ℂ := 0
+    let Λlit := literalEqA3Matrix counterexampleChannel counterexamplePoint W Ut Ur 1 0 0 0
+    let Y : Matrix (Fin 2) (Fin 2) ℂ := -Λlit
+    DifferentiableAt ℝ (fun X ↦ kktLagrangian counterexampleChannel counterexamplePoint
+      X Ut Ur Y 0 1 0 0 0 0) W ∧
+      fderiv ℝ (fun X ↦ kktLagrangian counterexampleChannel counterexamplePoint
+        X Ut Ur Y 0 1 0 0 0 0) W ≠ 0 := by
+  intro W Ut Ur Λlit Y
+  refine ⟨differentiableAt_kktLagrangian counterexampleChannel counterexamplePoint
+    Matrix.isHermitian_one Ut Ur Y 0 1 0 0 0 0, ?_⟩
+  intro hzero
+  have h1 : fderiv ℝ (fun X ↦ kktLagrangian counterexampleChannel counterexamplePoint
+      X Ut Ur Y 0 1 0 0 0 0) W 1 =
+      (((0 : ℂ) • 1 - kktLagrangianMatrix counterexampleChannel counterexamplePoint
+        W Ut Ur 1 0 0 0 - Y) * 1).trace.re :=
+    fderiv_kktLagrangian_apply counterexampleChannel counterexamplePoint
+      Matrix.isHermitian_one Ut Ur Y 0 1 0 0 0 0 1
+  have h0 : fderiv ℝ (fun X ↦ kktLagrangian counterexampleChannel counterexamplePoint
+      X Ut Ur Y 0 1 0 0 0 0) W 1 = 0 := by
+    rw [hzero]; rfl
+  rw [h0] at h1
+  have htr : (((0 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) -
+      kktLagrangianMatrix counterexampleChannel counterexamplePoint W Ut Ur 1 0 0 0 - Y) *
+      1).trace.re = 2 := by
+    simp only [Y, Λlit, literalEqA3Matrix_def, kktLagrangianMatrix_def, counterexample_qI, W, Ut,
+      Ur, counterexamplePoint, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one,
+      Matrix.conjTranspose_zero, zero_smul, add_zero, sub_zero]
+    simp [Matrix.trace, Fin.sum_univ_two]
+    norm_num
+  linarith
 
 end Counterexamples
 

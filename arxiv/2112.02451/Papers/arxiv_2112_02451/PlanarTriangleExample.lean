@@ -98,7 +98,7 @@ In `arXiv:2112.02451v2`, Section 4:
   (`erratum_exampleDriftTypo_not_isCLF`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2112_02451
 
@@ -111,46 +111,46 @@ open scoped RealInnerProductSpace Topology
 noncomputable def triangleVertex0 : EuclideanSpace ℝ (Fin 2) :=
   (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![0, -2]
 /-- Definitional expansion of `triangleVertex0`. -/
-theorem triangleVertex0_def : triangleVertex0 = (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![0, -2] := rfl
+theorem triangleVertex0_def : triangleVertex0 = (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![0, -2] := by rfl
 @[simp, grind =]
-theorem triangleVertex0_apply (i : Fin 2) : triangleVertex0 i = (![0, -2] : Fin 2 → ℝ) i := rfl
+theorem triangleVertex0_apply (i : Fin 2) : triangleVertex0 i = (![0, -2] : Fin 2 → ℝ) i := by rfl
 
 /-- Upper-right vertex $v_1 = (\sqrt{3}, 1)$ of the planar triangle control value set. -/
 noncomputable def triangleVertex1 : EuclideanSpace ℝ (Fin 2) :=
   (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![Real.sqrt 3, 1]
 /-- Definitional expansion of `triangleVertex1`. -/
 theorem triangleVertex1_def :
-    triangleVertex1 = (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![Real.sqrt 3, 1] := rfl
+    triangleVertex1 = (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![Real.sqrt 3, 1] := by rfl
 @[simp, grind =]
 theorem triangleVertex1_apply (i : Fin 2) :
-    triangleVertex1 i = (![Real.sqrt 3, 1] : Fin 2 → ℝ) i := rfl
+    triangleVertex1 i = (![Real.sqrt 3, 1] : Fin 2 → ℝ) i := by rfl
 
 /-- Upper-left vertex $v_2 = (-\sqrt{3}, 1)$ of the planar triangle control value set. -/
 noncomputable def triangleVertex2 : EuclideanSpace ℝ (Fin 2) :=
   (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![-Real.sqrt 3, 1]
 /-- Definitional expansion of `triangleVertex2`. -/
 theorem triangleVertex2_def :
-    triangleVertex2 = (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![-Real.sqrt 3, 1] := rfl
+    triangleVertex2 = (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![-Real.sqrt 3, 1] := by rfl
 @[simp, grind =]
 theorem triangleVertex2_apply (i : Fin 2) :
-    triangleVertex2 i = (![-Real.sqrt 3, 1] : Fin 2 → ℝ) i := rfl
+    triangleVertex2 i = (![-Real.sqrt 3, 1] : Fin 2 → ℝ) i := by rfl
 
 /-- Indexed family `![v_0, v_1, v_2]` of the three vertices of the planar triangle CVS. -/
 noncomputable def triangleVertex : Fin 3 → EuclideanSpace ℝ (Fin 2) :=
   ![triangleVertex0, triangleVertex1, triangleVertex2]
 /-- Definitional expansion of `triangleVertex`. -/
 theorem triangleVertex_def :
-    triangleVertex = ![triangleVertex0, triangleVertex1, triangleVertex2] := rfl
-@[simp, grind =] theorem triangleVertex_zero : triangleVertex 0 = triangleVertex0 := rfl
-@[simp, grind =] theorem triangleVertex_one : triangleVertex 1 = triangleVertex1 := rfl
-@[simp, grind =] theorem triangleVertex_two : triangleVertex 2 = triangleVertex2 := rfl
+    triangleVertex = ![triangleVertex0, triangleVertex1, triangleVertex2] := by rfl
+@[simp, grind =] theorem triangleVertex_zero : triangleVertex 0 = triangleVertex0 := by rfl
+@[simp, grind =] theorem triangleVertex_one : triangleVertex 1 = triangleVertex1 := by rfl
+@[simp, grind =] theorem triangleVertex_two : triangleVertex 2 = triangleVertex2 := by rfl
 
 /-- Planar equilateral triangle control value set $T = \mathrm{conv}\{v_0, v_1, v_2\}$. -/
 noncomputable def triangleCVS : Set (EuclideanSpace ℝ (Fin 2)) :=
   convexHull ℝ {triangleVertex0, triangleVertex1, triangleVertex2}
 /-- Definitional expansion of `triangleCVS`. -/
 theorem triangleCVS_def :
-    triangleCVS = convexHull ℝ {triangleVertex0, triangleVertex1, triangleVertex2} := rfl
+    triangleCVS = convexHull ℝ {triangleVertex0, triangleVertex1, triangleVertex2} := by rfl
 
 /-- `triangleCVS` coincides with the convex hull of `Set.range triangleVertex`. -/
 theorem triangleCVS_eq_convexHull_range :
@@ -178,25 +178,25 @@ theorem triangleDualVec_def :
     triangleDualVec =
       ![(WithLp.equiv 2 (Fin 2 → ℝ)).symm ![0, 1],
         (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![Real.sqrt 3 / 2, -1 / 2],
-        (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![-Real.sqrt 3 / 2, -1 / 2]] := rfl
+        (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![-Real.sqrt 3 / 2, -1 / 2]] := by rfl
 @[simp, grind =]
 theorem triangleDualVec_zero_apply (j : Fin 2) :
-    triangleDualVec 0 j = (![0, 1] : Fin 2 → ℝ) j := rfl
+    triangleDualVec 0 j = (![0, 1] : Fin 2 → ℝ) j := by rfl
 @[simp, grind =]
 theorem triangleDualVec_one_apply (j : Fin 2) :
-    triangleDualVec 1 j = (![Real.sqrt 3 / 2, -1 / 2] : Fin 2 → ℝ) j := rfl
+    triangleDualVec 1 j = (![Real.sqrt 3 / 2, -1 / 2] : Fin 2 → ℝ) j := by rfl
 @[simp, grind =]
 theorem triangleDualVec_two_apply (j : Fin 2) :
-    triangleDualVec 2 j = (![-Real.sqrt 3 / 2, -1 / 2] : Fin 2 → ℝ) j := rfl
+    triangleDualVec 2 j = (![-Real.sqrt 3 / 2, -1 / 2] : Fin 2 → ℝ) j := by rfl
 
 /-- Piecewise-linear polyhedral gauge $\phi_T(u) = \max_{i \in \{0,1,2\}} \langle d_i, u \rangle$
 of the planar triangle `triangleCVS`. -/
 noncomputable def triangleGauge : EuclideanSpace ℝ (Fin 2) → ℝ := polyhedralMaxFun triangleDualVec
 /-- Definitional expansion of `triangleGauge`. -/
-theorem triangleGauge_def : triangleGauge = polyhedralMaxFun triangleDualVec := rfl
+theorem triangleGauge_def : triangleGauge = polyhedralMaxFun triangleDualVec := by rfl
 @[grind =]
 theorem triangleGauge_apply (u : EuclideanSpace ℝ (Fin 2)) :
-    triangleGauge u = polyhedralMaxFun triangleDualVec u := rfl
+    triangleGauge u = polyhedralMaxFun triangleDualVec u := by rfl
 
 private lemma sqrt_three_pos : (0 : ℝ) < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
 private lemma sqrt_three_mul_self : Real.sqrt 3 * Real.sqrt 3 = 3 :=
@@ -298,19 +298,19 @@ theorem zero_mem_interior_triangleCVS : (0 : EuclideanSpace ℝ (Fin 2)) ∈ int
 $C_1 = \{b \in \mathbb{R}^2 \mid b_0 \ge 0,\; -b_0 / \sqrt{3} \le b_1\}$. -/
 def triangleCone1 : Set (EuclideanSpace ℝ (Fin 2)) := {b | 0 ≤ b 0 ∧ -b 0 / Real.sqrt 3 ≤ b 1}
 /-- Definitional expansion of `triangleCone1`. -/
-theorem triangleCone1_def : triangleCone1 = {b | 0 ≤ b 0 ∧ -b 0 / Real.sqrt 3 ≤ b 1} := rfl
+theorem triangleCone1_def : triangleCone1 = {b | 0 ≤ b 0 ∧ -b 0 / Real.sqrt 3 ≤ b 1} := by rfl
 @[simp, grind =]
 theorem mem_triangleCone1_iff {b : EuclideanSpace ℝ (Fin 2)} :
-    b ∈ triangleCone1 ↔ 0 ≤ b 0 ∧ -b 0 / Real.sqrt 3 ≤ b 1 := Iff.rfl
+    b ∈ triangleCone1 ↔ 0 ≤ b 0 ∧ -b 0 / Real.sqrt 3 ≤ b 1 := by exact Iff.rfl
 
 /-- Closed polytopal cone
 $C_2 = \{b \in \mathbb{R}^2 \mid b_0 \le 0,\; b_0 / \sqrt{3} \le b_1\}$. -/
 def triangleCone2 : Set (EuclideanSpace ℝ (Fin 2)) := {b | b 0 ≤ 0 ∧ b 0 / Real.sqrt 3 ≤ b 1}
 /-- Definitional expansion of `triangleCone2`. -/
-theorem triangleCone2_def : triangleCone2 = {b | b 0 ≤ 0 ∧ b 0 / Real.sqrt 3 ≤ b 1} := rfl
+theorem triangleCone2_def : triangleCone2 = {b | b 0 ≤ 0 ∧ b 0 / Real.sqrt 3 ≤ b 1} := by rfl
 @[simp, grind =]
 theorem mem_triangleCone2_iff {b : EuclideanSpace ℝ (Fin 2)} :
-    b ∈ triangleCone2 ↔ b 0 ≤ 0 ∧ b 0 / Real.sqrt 3 ≤ b 1 := Iff.rfl
+    b ∈ triangleCone2 ↔ b 0 ≤ 0 ∧ b 0 / Real.sqrt 3 ≤ b 1 := by exact Iff.rfl
 
 /-- Closed polytopal cone
 $C_3 = \{b \in \mathbb{R}^2 \mid b_1 \le 0,\; \sqrt{3} b_1 \le b_0 \le -\sqrt{3} b_1\}$. -/
@@ -318,10 +318,11 @@ def triangleCone3 : Set (EuclideanSpace ℝ (Fin 2)) :=
   {b | b 1 ≤ 0 ∧ Real.sqrt 3 * b 1 ≤ b 0 ∧ b 0 ≤ -Real.sqrt 3 * b 1}
 /-- Definitional expansion of `triangleCone3`. -/
 theorem triangleCone3_def :
-    triangleCone3 = {b | b 1 ≤ 0 ∧ Real.sqrt 3 * b 1 ≤ b 0 ∧ b 0 ≤ -Real.sqrt 3 * b 1} := rfl
+    triangleCone3 = {b | b 1 ≤ 0 ∧ Real.sqrt 3 * b 1 ≤ b 0 ∧ b 0 ≤ -Real.sqrt 3 * b 1} := by rfl
 @[simp, grind =]
 theorem mem_triangleCone3_iff {b : EuclideanSpace ℝ (Fin 2)} :
-    b ∈ triangleCone3 ↔ b 1 ≤ 0 ∧ Real.sqrt 3 * b 1 ≤ b 0 ∧ b 0 ≤ -Real.sqrt 3 * b 1 := Iff.rfl
+    b ∈ triangleCone3 ↔ b 1 ≤ 0 ∧ Real.sqrt 3 * b 1 ≤ b 0 ∧ b 0 ≤ -Real.sqrt 3 * b 1 := by
+  exact Iff.rfl
 
 /-- The three polytopal cones `triangleCone1`, `triangleCone2`, and `triangleCone3` cover
 `EuclideanSpace ℝ (Fin 2)`. -/
@@ -416,7 +417,7 @@ theorem triangleSupportVertex_def (b : EuclideanSpace ℝ (Fin 2)) :
     triangleSupportVertex b =
       if 0 ≤ b 0 ∧ -b 0 / Real.sqrt 3 ≤ b 1 then triangleVertex1
       else if b 0 ≤ 0 ∧ b 0 / Real.sqrt 3 ≤ b 1 then triangleVertex2
-      else triangleVertex0 := rfl
+      else triangleVertex0 := by rfl
 
 private lemma triangleSupportVertex_mem_vertices (b : EuclideanSpace ℝ (Fin 2)) :
     triangleSupportVertex b ∈
@@ -511,7 +512,7 @@ noncomputable def triangleOptimalVertex (b : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) := triangleSupportVertex (-b)
 /-- Definitional expansion of `triangleOptimalVertex`. -/
 theorem triangleOptimalVertex_def (b : EuclideanSpace ℝ (Fin 2)) :
-    triangleOptimalVertex b = triangleSupportVertex (-b) := rfl
+    triangleOptimalVertex b = triangleSupportVertex (-b) := by rfl
 /-- `triangleOptimalVertex b` always takes values in the three vertices of `triangleCVS`. -/
 theorem triangleOptimalVertex_mem_vertices (b : EuclideanSpace ℝ (Fin 2)) :
     triangleOptimalVertex b ∈
@@ -592,14 +593,14 @@ theorem not_continuousAt_triangleOptimalVertex_zero : ¬ ContinuousAt triangleOp
   linarith
 
 /-! ### 3. Enclosing Hyperbox $H = [-\sqrt{3}, \sqrt{3}] \times [-2, 1]$, Scaling $M = 5/2$, and
-Errata Counterexamples -/
+Discrepancy Counterexamples -/
 
 /-- Negative semi-radii `![√3, 2]` of $H = [-\sqrt{3}, \sqrt{3}] \times [-2, 1]$. -/
 noncomputable def exampleRNeg : Fin 2 → ℝ := ![Real.sqrt 3, 2]
 /-- Definitional expansion of `exampleRNeg`. -/
-theorem exampleRNeg_def : exampleRNeg = ![Real.sqrt 3, 2] := rfl
-@[simp, grind =] theorem exampleRNeg_zero : exampleRNeg 0 = Real.sqrt 3 := rfl
-@[simp, grind =] theorem exampleRNeg_one : exampleRNeg 1 = 2 := rfl
+theorem exampleRNeg_def : exampleRNeg = ![Real.sqrt 3, 2] := by rfl
+@[simp, grind =] theorem exampleRNeg_zero : exampleRNeg 0 = Real.sqrt 3 := by rfl
+@[simp, grind =] theorem exampleRNeg_one : exampleRNeg 1 = 2 := by rfl
 /-- Both coordinates of `exampleRNeg` are strictly positive. -/
 theorem exampleRNeg_pos (i : Fin 2) : 0 < exampleRNeg i := by
   fin_cases i <;> [exact sqrt_three_pos; norm_num]
@@ -607,9 +608,9 @@ theorem exampleRNeg_pos (i : Fin 2) : 0 < exampleRNeg i := by
 /-- Positive semi-radii `![√3, 1]` of $H = [-\sqrt{3}, \sqrt{3}] \times [-2, 1]$. -/
 noncomputable def exampleRPos : Fin 2 → ℝ := ![Real.sqrt 3, 1]
 /-- Definitional expansion of `exampleRPos`. -/
-theorem exampleRPos_def : exampleRPos = ![Real.sqrt 3, 1] := rfl
-@[simp, grind =] theorem exampleRPos_zero : exampleRPos 0 = Real.sqrt 3 := rfl
-@[simp, grind =] theorem exampleRPos_one : exampleRPos 1 = 1 := rfl
+theorem exampleRPos_def : exampleRPos = ![Real.sqrt 3, 1] := by rfl
+@[simp, grind =] theorem exampleRPos_zero : exampleRPos 0 = Real.sqrt 3 := by rfl
+@[simp, grind =] theorem exampleRPos_one : exampleRPos 1 = 1 := by rfl
 /-- Both coordinates of `exampleRPos` are strictly positive. -/
 theorem exampleRPos_pos (i : Fin 2) : 0 < exampleRPos i := by
   fin_cases i <;> [exact sqrt_three_pos; norm_num]
@@ -618,7 +619,7 @@ theorem exampleRPos_pos (i : Fin 2) : 0 < exampleRPos i := by
 noncomputable def exampleHyperbox : Set (EuclideanSpace ℝ (Fin 2)) :=
   hyperbox exampleRNeg exampleRPos
 /-- Definitional expansion of `exampleHyperbox`. -/
-theorem exampleHyperbox_def : exampleHyperbox = hyperbox exampleRNeg exampleRPos := rfl
+theorem exampleHyperbox_def : exampleHyperbox = hyperbox exampleRNeg exampleRPos := by rfl
 @[simp, grind =] theorem mem_exampleHyperbox_iff {u : EuclideanSpace ℝ (Fin 2)} :
     u ∈ exampleHyperbox ↔
       (-Real.sqrt 3 ≤ u 0 ∧ u 0 ≤ Real.sqrt 3) ∧ (-2 ≤ u 1 ∧ u 1 ≤ 1) := by
@@ -629,36 +630,36 @@ noncomputable def hyperboxVertex1 : EuclideanSpace ℝ (Fin 2) :=
   (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![Real.sqrt 3, 1]
 /-- Definitional expansion of `hyperboxVertex1`. -/
 theorem hyperboxVertex1_def :
-    hyperboxVertex1 = (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![Real.sqrt 3, 1] := rfl
+    hyperboxVertex1 = (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![Real.sqrt 3, 1] := by rfl
 @[simp, grind =] theorem hyperboxVertex1_apply (i : Fin 2) :
-    hyperboxVertex1 i = (![Real.sqrt 3, 1] : Fin 2 → ℝ) i := rfl
+    hyperboxVertex1 i = (![Real.sqrt 3, 1] : Fin 2 → ℝ) i := by rfl
 
 /-- Upper-left corner $(-\sqrt{3}, 1)$ of `exampleHyperbox`. -/
 noncomputable def hyperboxVertex2 : EuclideanSpace ℝ (Fin 2) :=
   (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![-Real.sqrt 3, 1]
 /-- Definitional expansion of `hyperboxVertex2`. -/
 theorem hyperboxVertex2_def :
-    hyperboxVertex2 = (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![-Real.sqrt 3, 1] := rfl
+    hyperboxVertex2 = (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![-Real.sqrt 3, 1] := by rfl
 @[simp, grind =] theorem hyperboxVertex2_apply (i : Fin 2) :
-    hyperboxVertex2 i = (![-Real.sqrt 3, 1] : Fin 2 → ℝ) i := rfl
+    hyperboxVertex2 i = (![-Real.sqrt 3, 1] : Fin 2 → ℝ) i := by rfl
 
 /-- Lower-left corner $(-\sqrt{3}, -2)$ of `exampleHyperbox`. -/
 noncomputable def hyperboxVertex3 : EuclideanSpace ℝ (Fin 2) :=
   (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![-Real.sqrt 3, -2]
 /-- Definitional expansion of `hyperboxVertex3`. -/
 theorem hyperboxVertex3_def :
-    hyperboxVertex3 = (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![-Real.sqrt 3, -2] := rfl
+    hyperboxVertex3 = (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![-Real.sqrt 3, -2] := by rfl
 @[simp, grind =] theorem hyperboxVertex3_apply (i : Fin 2) :
-    hyperboxVertex3 i = (![-Real.sqrt 3, -2] : Fin 2 → ℝ) i := rfl
+    hyperboxVertex3 i = (![-Real.sqrt 3, -2] : Fin 2 → ℝ) i := by rfl
 
 /-- Lower-right corner $(\sqrt{3}, -2)$ of `exampleHyperbox`. -/
 noncomputable def hyperboxVertex4 : EuclideanSpace ℝ (Fin 2) :=
   (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![Real.sqrt 3, -2]
 /-- Definitional expansion of `hyperboxVertex4`. -/
 theorem hyperboxVertex4_def :
-    hyperboxVertex4 = (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![Real.sqrt 3, -2] := rfl
+    hyperboxVertex4 = (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![Real.sqrt 3, -2] := by rfl
 @[simp, grind =] theorem hyperboxVertex4_apply (i : Fin 2) :
-    hyperboxVertex4 i = (![Real.sqrt 3, -2] : Fin 2 → ℝ) i := rfl
+    hyperboxVertex4 i = (![Real.sqrt 3, -2] : Fin 2 → ℝ) i := by rfl
 
 /-- `exampleHyperbox` equals the convex hull of its four corners. -/
 theorem exampleHyperbox_eq_convexHull :
@@ -771,9 +772,9 @@ noncomputable def exampleInputs (i : Fin 2) :
 /-- Definitional expansion of `exampleInputs`. -/
 theorem exampleInputs_def (i : Fin 2) :
     exampleInputs i =
-      Function.const (EuclideanSpace ℝ (Fin 2)) (EuclideanSpace.single i (1 : ℝ)) := rfl
+      Function.const (EuclideanSpace ℝ (Fin 2)) (EuclideanSpace.single i (1 : ℝ)) := by rfl
 @[simp, grind =] theorem exampleInputs_apply (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) :
-    exampleInputs i x = EuclideanSpace.single i (1 : ℝ) := rfl
+    exampleInputs i x = EuclideanSpace.single i (1 : ℝ) := by rfl
 /-- Each control input channel `exampleInputs i` is globally continuous. -/
 theorem continuous_exampleInputs (i : Fin 2) : Continuous (exampleInputs i) := continuous_const
 /-- `inputLieDeriv exampleInputs quadraticLyapunov x` equals `x`. -/
@@ -789,11 +790,11 @@ noncomputable def exampleDriftTypo (x : EuclideanSpace ℝ (Fin 2)) : EuclideanS
 /-- Definitional expansion of `exampleDriftTypo`. -/
 theorem exampleDriftTypo_def (x : EuclideanSpace ℝ (Fin 2)) :
     exampleDriftTypo x = (WithLp.equiv 2 (Fin 2 → ℝ)).symm
-      ![Real.sqrt 3 * x 1 / (1 + x 1 ^ 2), x 0 / (1 + x 0 ^ 2) + x 0 ^ 2 / (1 + x 1 ^ 2)] := rfl
+      ![Real.sqrt 3 * x 1 / (1 + x 1 ^ 2), x 0 / (1 + x 0 ^ 2) + x 0 ^ 2 / (1 + x 1 ^ 2)] := by rfl
 @[simp, grind =] theorem exampleDriftTypo_apply (x : EuclideanSpace ℝ (Fin 2)) (i : Fin 2) :
     exampleDriftTypo x i =
       (![Real.sqrt 3 * x 1 / (1 + x 1 ^ 2),
-        x 0 / (1 + x 0 ^ 2) + x 0 ^ 2 / (1 + x 1 ^ 2)] : Fin 2 → ℝ) i := rfl
+        x 0 / (1 + x 0 ^ 2) + x 0 ^ 2 / (1 + x 1 ^ 2)] : Fin 2 → ℝ) i := by rfl
 
 /-- Counterexample at $x = (10, 1) \neq 0$: $\dot{V}(x, u) > 0$ for all $u \in
 \mathrm{exampleHyperbox}$, refuting `IsCLF` on both `exampleHyperbox` and `triangleCVS`. -/
@@ -832,11 +833,11 @@ noncomputable def exampleDrift (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace
 /-- Definitional expansion of `exampleDrift`. -/
 theorem exampleDrift_def (x : EuclideanSpace ℝ (Fin 2)) :
     exampleDrift x = (WithLp.equiv 2 (Fin 2 → ℝ)).symm
-      ![Real.sqrt 3 * x 1 / (1 + x 1 ^ 2), x 0 / (1 + x 0 ^ 2) + x 1 ^ 2 / (1 + x 1 ^ 2)] := rfl
+      ![Real.sqrt 3 * x 1 / (1 + x 1 ^ 2), x 0 / (1 + x 0 ^ 2) + x 1 ^ 2 / (1 + x 1 ^ 2)] := by rfl
 @[simp, grind =] theorem exampleDrift_apply (x : EuclideanSpace ℝ (Fin 2)) (i : Fin 2) :
     exampleDrift x i =
       (![Real.sqrt 3 * x 1 / (1 + x 1 ^ 2),
-        x 0 / (1 + x 0 ^ 2) + x 1 ^ 2 / (1 + x 1 ^ 2)] : Fin 2 → ℝ) i := rfl
+        x 0 / (1 + x 0 ^ 2) + x 1 ^ 2 / (1 + x 1 ^ 2)] : Fin 2 → ℝ) i := by rfl
 
 /-- `exampleDrift` is globally continuous on `EuclideanSpace ℝ (Fin 2)`. -/
 theorem continuous_exampleDrift : Continuous exampleDrift := by

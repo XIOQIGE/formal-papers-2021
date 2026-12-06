@@ -11,7 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2110_08141.Model
+public import Papers.arxiv_2110_08141.ConnectivityBigM
 
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -21,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Motivating 7-Bus Power Network Example
 
 This module formalizes the 7-bus, 8-branch power network example from Section 2 of
-`arXiv:2110.08141` (`fig:big_M_exa`), demonstrating that data-driven big-$M$ values incorporating
+`arXiv:2110.08141` (Figure 1), demonstrating that data-driven big-$M$ values incorporating
 nodal demands, generator costs, and branch capacities can be strictly smaller than the purely
 topological longest-path big-$M$ value ($M = 6$) without cutting off optimal solutions.
 
@@ -45,7 +47,7 @@ topological longest-path big-$M$ value ($M = 6$) without cutting off optimal sol
 ## Source correspondence
 
 - `OTS_paper.tex` (`arXiv:2110.08141`):
-  - Section 2, motivating example and `\label{fig:big_M_exa}`.
+  - Section 2, motivating example and Figure 1 (lines 178--209).
 
 ## Formalization Notes
 
@@ -69,14 +71,14 @@ private lemma netInflow_fin8 (net : DCOTSNetwork (Fin 7) (Fin 8)) (f : Fin 8 →
   rw [netInflow_def, Finset.sum_filter, Finset.sum_filter, Fin.sum_univ_eight,
     Fin.sum_univ_eight]
 
-@[expose] public section
+public section
 
 section MotivatingExample
 
 /-- Source bus index in `Fin 7` (`0=t, 1=f, 2=d, 3=b, 4=h, 5=g1, 6=g2`) for the 8 branches
 of the motivating network (`0=(t,b), 1=(t,f), 2=(f,h), 3=(h,g2), 4=(b,d), 5=(d,g1),
 6=(b,g1), 7=(f,g2)`). -/
-def motivatingSrc : Fin 8 → Fin 7
+@[expose] def motivatingSrc : Fin 8 → Fin 7
   | 0 => 0
   | 1 => 0
   | 2 => 1
@@ -87,7 +89,7 @@ def motivatingSrc : Fin 8 → Fin 7
   | 7 => 1
 
 /-- Target bus index in `Fin 7` for the 8 branches of the motivating network. -/
-def motivatingDst : Fin 8 → Fin 7
+@[expose] def motivatingDst : Fin 8 → Fin 7
   | 0 => 3
   | 1 => 1
   | 2 => 4
@@ -99,7 +101,7 @@ def motivatingDst : Fin 8 → Fin 7
 
 /-- Thermal flow limit $\bar{f}_e$: $3$ on non-switchable branches `0..5` and $1$ on
 switchable branches `6=(b, g1)` and `7=(f, g2)`. -/
-def motivatingFlowLimit : Fin 8 → ℝ
+@[expose] def motivatingFlowLimit : Fin 8 → ℝ
   | 0 => 3
   | 1 => 3
   | 2 => 3
@@ -109,9 +111,10 @@ def motivatingFlowLimit : Fin 8 → ℝ
   | 6 => 1
   | 7 => 1
 
-/-- The 7-bus, 8-branch DC OTS network from `fig:big_M_exa` with demand $2.5$ at bus `t` (`0`),
+/-- The 7-bus, 8-branch DC OTS network from Figure 1 with demand $2.5$ at bus `t` (`0`),
 unit susceptances $B_e = 1$, and generators at `g1` (`5`) and `g2` (`6`). -/
-noncomputable def motivatingNetwork (c₁ c₂ pMax : ℝ) : DCOTSNetwork (Fin 7) (Fin 8) where
+@[expose] noncomputable def motivatingNetwork (c₁ c₂ pMax : ℝ) :
+    DCOTSNetwork (Fin 7) (Fin 8) where
   src := motivatingSrc
   dst := motivatingDst
   generators := {5, 6}
@@ -123,7 +126,7 @@ noncomputable def motivatingNetwork (c₁ c₂ pMax : ℝ) : DCOTSNetwork (Fin 7
   genMax := fun _ ↦ pMax
 
 /-- Fixed-topology switching condition: non-switchable branches `0..5` are always in service. -/
-def IsMotivatingFixedLinesOn (st : DCOTSState (Fin 7) (Fin 8)) : Prop :=
+@[expose] def IsMotivatingFixedLinesOn (st : DCOTSState (Fin 7) (Fin 8)) : Prop :=
   ∀ e : Fin 8, e.val < 6 → st.switch e = 1
 
 /-- The two elementary paths between `b` (`3`) and `g1` (`5`) are `(b, g1)` of weight $1$ and
@@ -147,6 +150,288 @@ theorem motivatingNetwork_longestPath_weight_fg2 (c₁ c₂ pMax : ℝ) :
     wDirect = 1 ∧ wTwoHop = 6 ∧ max wDirect wTwoHop = 6 := by
   dsimp only [motivatingNetwork, motivatingFlowLimit]
   norm_num
+
+private def inBG1Block (u : Fin 7) : Bool :=
+  u == 2 || u == 3 || u == 5
+
+private def inFG2Block (u : Fin 7) : Bool :=
+  u == 1 || u == 4 || u == 6
+
+private lemma walk_outside_bg1Block_visits_3 {c₁ c₂ pMax : ℝ} :
+    ∀ (steps : List (Fin 8 × Bool)) (i : Fin 7),
+      inBG1Block i = false →
+      (motivatingNetwork c₁ c₂ pMax).IsWalkSteps i 5 steps →
+      (3 : Fin 7) ∈ (motivatingNetwork c₁ c₂ pMax).walkVertices i steps
+  | [], i, hnot, hw => by
+      rw [DCOTSNetwork.isWalkSteps_nil] at hw
+      subst hw
+      simp [inBG1Block] at hnot
+  | s :: ss, i, hnot, hw => by
+      rw [DCOTSNetwork.isWalkSteps_cons] at hw
+      rcases hw with ⟨hsrc, hw'⟩
+      rw [DCOTSNetwork.walkVertices_cons]
+      refine List.mem_cons_of_mem i ?_
+      rcases s with ⟨e, dir⟩
+      have hstep :
+          (motivatingNetwork c₁ c₂ pMax).stepDst (e, dir) = 3 ∨
+            inBG1Block ((motivatingNetwork c₁ c₂ pMax).stepDst (e, dir)) = false := by
+        cases dir <;>
+          simp only [DCOTSNetwork.stepSrc_false, DCOTSNetwork.stepSrc_true,
+            DCOTSNetwork.stepDst_false, DCOTSNetwork.stepDst_true] at hsrc ⊢ <;>
+          fin_cases e <;>
+          dsimp only [motivatingNetwork, motivatingSrc, motivatingDst] at hsrc ⊢ <;>
+          subst hsrc <;> revert hnot <;> decide
+      rcases hstep with h3 | hnext
+      · rw [h3]
+        cases ss with
+        | nil => rw [DCOTSNetwork.walkVertices_nil]; simp
+        | cons _ _ => rw [DCOTSNetwork.walkVertices_cons]; simp
+      · exact walk_outside_bg1Block_visits_3 ss _ hnext hw'
+
+private lemma walk_outside_fg2Block_visits_1 {c₁ c₂ pMax : ℝ} :
+    ∀ (steps : List (Fin 8 × Bool)) (i : Fin 7),
+      inFG2Block i = false →
+      (motivatingNetwork c₁ c₂ pMax).IsWalkSteps i 6 steps →
+      (1 : Fin 7) ∈ (motivatingNetwork c₁ c₂ pMax).walkVertices i steps
+  | [], i, hnot, hw => by
+      rw [DCOTSNetwork.isWalkSteps_nil] at hw
+      subst hw
+      simp [inFG2Block] at hnot
+  | s :: ss, i, hnot, hw => by
+      rw [DCOTSNetwork.isWalkSteps_cons] at hw
+      rcases hw with ⟨hsrc, hw'⟩
+      rw [DCOTSNetwork.walkVertices_cons]
+      refine List.mem_cons_of_mem i ?_
+      rcases s with ⟨e, dir⟩
+      have hstep :
+          (motivatingNetwork c₁ c₂ pMax).stepDst (e, dir) = 1 ∨
+            inFG2Block ((motivatingNetwork c₁ c₂ pMax).stepDst (e, dir)) = false := by
+        cases dir <;>
+          simp only [DCOTSNetwork.stepSrc_false, DCOTSNetwork.stepSrc_true,
+            DCOTSNetwork.stepDst_false, DCOTSNetwork.stepDst_true] at hsrc ⊢ <;>
+          fin_cases e <;>
+          dsimp only [motivatingNetwork, motivatingSrc, motivatingDst] at hsrc ⊢ <;>
+          subst hsrc <;> revert hnot <;> decide
+      rcases hstep with h1 | hnext
+      · rw [h1]
+        cases ss with
+        | nil => rw [DCOTSNetwork.walkVertices_nil]; simp
+        | cons _ _ => rw [DCOTSNetwork.walkVertices_cons]; simp
+      · exact walk_outside_fg2Block_visits_1 ss _ hnext hw'
+
+private lemma walk_mem_bg1Block_of_three_notMem {c₁ c₂ pMax : ℝ} :
+    ∀ (steps : List (Fin 8 × Bool)) (i : Fin 7),
+      (motivatingNetwork c₁ c₂ pMax).IsWalkSteps i 5 steps →
+      (3 : Fin 7) ∉ (motivatingNetwork c₁ c₂ pMax).walkVertices i steps →
+      ∀ v ∈ (motivatingNetwork c₁ c₂ pMax).walkVertices i steps, v = 2 ∨ v = 5
+  | steps, i, hw, hnot3, v, hv => by
+      have hsub : ∀ {ss' : List (Fin 8 × Bool)} {j : Fin 7},
+          (motivatingNetwork c₁ c₂ pMax).IsWalkSteps j 5 ss' →
+          (3 : Fin 7) ∉ (motivatingNetwork c₁ c₂ pMax).walkVertices j ss' →
+          inBG1Block j = true := by
+        intro ss' j hw' hnot'
+        by_contra hfalse
+        have hfb : inBG1Block j = false := Bool.eq_false_iff.mpr hfalse
+        exact hnot' (walk_outside_bg1Block_visits_3 ss' j hfb hw')
+      induction steps generalizing i with
+      | nil =>
+          rw [DCOTSNetwork.walkVertices_nil, List.mem_singleton] at hv
+          subst hv
+          rw [DCOTSNetwork.isWalkSteps_nil] at hw
+          exact Or.inr hw
+      | cons s ss ih =>
+          rw [DCOTSNetwork.isWalkSteps_cons] at hw
+          rw [DCOTSNetwork.walkVertices_cons] at hv
+          rcases List.mem_cons.mp hv with rfl | hv'
+          · have hne3 : v ≠ 3 := fun h ↦ hnot3 (by
+              rw [DCOTSNetwork.walkVertices_cons]
+              exact h ▸ List.mem_cons_self ..)
+            have hin := hsub (by rw [DCOTSNetwork.isWalkSteps_cons]; exact hw) hnot3
+            fin_cases v <;> simp [inBG1Block] at hin <;> simp at hne3 ⊢
+          · exact ih (motivatingNetwork c₁ c₂ pMax |>.stepDst s) hw.2
+              (fun hmem ↦ hnot3 (by
+                rw [DCOTSNetwork.walkVertices_cons]
+                exact List.mem_cons_of_mem _ hmem)) hv'
+
+private lemma walk_mem_fg2Block_of_one_notMem {c₁ c₂ pMax : ℝ} :
+    ∀ (steps : List (Fin 8 × Bool)) (i : Fin 7),
+      (motivatingNetwork c₁ c₂ pMax).IsWalkSteps i 6 steps →
+      (1 : Fin 7) ∉ (motivatingNetwork c₁ c₂ pMax).walkVertices i steps →
+      ∀ v ∈ (motivatingNetwork c₁ c₂ pMax).walkVertices i steps, v = 4 ∨ v = 6
+  | steps, i, hw, hnot1, v, hv => by
+      have hsub : ∀ {ss' : List (Fin 8 × Bool)} {j : Fin 7},
+          (motivatingNetwork c₁ c₂ pMax).IsWalkSteps j 6 ss' →
+          (1 : Fin 7) ∉ (motivatingNetwork c₁ c₂ pMax).walkVertices j ss' →
+          inFG2Block j = true := by
+        intro ss' j hw' hnot'
+        by_contra hfalse
+        have hfb : inFG2Block j = false := Bool.eq_false_iff.mpr hfalse
+        exact hnot' (walk_outside_fg2Block_visits_1 ss' j hfb hw')
+      induction steps generalizing i with
+      | nil =>
+          rw [DCOTSNetwork.walkVertices_nil, List.mem_singleton] at hv
+          subst hv
+          rw [DCOTSNetwork.isWalkSteps_nil] at hw
+          exact Or.inr hw
+      | cons s ss ih =>
+          rw [DCOTSNetwork.isWalkSteps_cons] at hw
+          rw [DCOTSNetwork.walkVertices_cons] at hv
+          rcases List.mem_cons.mp hv with rfl | hv'
+          · have hne1 : v ≠ 1 := fun h ↦ hnot1 (by
+              rw [DCOTSNetwork.walkVertices_cons]
+              exact h ▸ List.mem_cons_self ..)
+            have hin := hsub (by rw [DCOTSNetwork.isWalkSteps_cons]; exact hw) hnot1
+            fin_cases v <;> simp [inFG2Block] at hin <;> simp at hne1 ⊢
+          · exact ih (motivatingNetwork c₁ c₂ pMax |>.stepDst s) hw.2
+              (fun hmem ↦ hnot1 (by
+                rw [DCOTSNetwork.walkVertices_cons]
+                exact List.mem_cons_of_mem _ hmem)) hv'
+
+private lemma motivatingNetwork_pathWeight_le_three_mul_length (c₁ c₂ pMax : ℝ)
+    {i j : Fin 7} (P : NetworkPath (motivatingNetwork c₁ c₂ pMax) i j) :
+    (motivatingNetwork c₁ c₂ pMax).pathWeight P ≤ 3 * (P.steps.length : ℝ) := by
+  rw [DCOTSNetwork.pathWeight_def]
+  induction P.steps with
+  | nil => simp
+  | cons s ss ih =>
+      simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.cast_add, Nat.cast_one]
+      have hle3 : (motivatingNetwork c₁ c₂ pMax).flowLimit s.1 /
+          (motivatingNetwork c₁ c₂ pMax).susceptance s.1 ≤ 3 := by
+        rcases s with ⟨e, _⟩
+        fin_cases e <;> simp [motivatingNetwork, motivatingFlowLimit]
+      linarith
+
+/-- Across all elementary paths between `b` (`3`) and `g1` (`5`), the canonical longest-path
+weight `longestPathWeight 6` and big-$M$ `longestPathBigM 6` equal $6$. -/
+theorem motivatingNetwork_longestPathWeight_bg1 (c₁ c₂ pMax : ℝ) :
+    let net := motivatingNetwork c₁ c₂ pMax
+    net.longestPathWeight 6 = 6 ∧ net.longestPathBigM 6 = 6 := by
+  dsimp only
+  set net := motivatingNetwork c₁ c₂ pMax
+  let pWitness : NetworkPath net 3 5 :=
+    { steps := [(4, true), (5, true)]
+      isWalk := by
+        simp only [DCOTSNetwork.isWalkSteps_cons, DCOTSNetwork.isWalkSteps_nil,
+          DCOTSNetwork.stepSrc_true, DCOTSNetwork.stepDst_true, net, motivatingNetwork,
+          motivatingSrc, motivatingDst]
+        decide }
+  have hpWitness_elem : pWitness.IsElementary := by
+    rw [NetworkPath.isElementary_iff, NetworkPath.vertices_def]
+    simp only [pWitness, DCOTSNetwork.walkVertices_cons, DCOTSNetwork.walkVertices_nil,
+      DCOTSNetwork.stepDst_true, net, motivatingNetwork, motivatingDst]
+    decide
+  have hpWitness_wt : net.pathWeight pWitness = 6 := by
+    simp [DCOTSNetwork.pathWeight_def, net, motivatingNetwork, motivatingFlowLimit, pWitness]
+    norm_num
+  have hle6 : ∀ w ∈ { w : ℝ | ∃ P : NetworkPath net (net.src 6) (net.dst 6),
+      P.IsElementary ∧ w = net.pathWeight P }, w ≤ 6 := by
+    rintro w ⟨P, helem, rfl⟩
+    have hsrc : net.src 6 = 3 := rfl
+    have hdst : net.dst 6 = 5 := rfl
+    cases hsteps : P.steps with
+    | nil =>
+        have hw := P.isWalk
+        rw [hsteps, hsrc, hdst, DCOTSNetwork.isWalkSteps_nil] at hw
+        exact absurd hw (by decide)
+    | cons s ss =>
+        have hw := P.isWalk
+        rw [hsteps, hsrc, hdst, DCOTSNetwork.isWalkSteps_cons] at hw
+        have hnodup := helem
+        rw [NetworkPath.isElementary_iff, NetworkPath.vertices_def, hsteps, hsrc,
+          DCOTSNetwork.walkVertices_cons, List.nodup_cons] at hnodup
+        have hmem_pair : ∀ v ∈ net.walkVertices (net.stepDst s) ss,
+            v ∈ ({2, 5} : Finset (Fin 7)) := by
+          intro v hv
+          rcases walk_mem_bg1Block_of_three_notMem ss (net.stepDst s) hw.2 hnodup.1 v hv with
+            rfl | rfl <;> simp
+        have hcard_le : (net.walkVertices (net.stepDst s) ss).length ≤
+            ({2, 5} : Finset (Fin 7)).card := by
+          have := List.toFinset_card_of_nodup hnodup.2
+          rw [← this]
+          exact Finset.card_le_card (fun v hv ↦ hmem_pair v (List.mem_toFinset.mp hv))
+        have hlen_verts : (net.walkVertices (net.stepDst s) ss).length = ss.length + 1 :=
+          net.walkVertices_length _ ss
+        have hcard2 : ({2, 5} : Finset (Fin 7)).card = 2 := by decide
+        have hP_len : P.steps.length ≤ 2 := by
+          rw [hsteps, List.length_cons]
+          omega
+        have hwt := motivatingNetwork_pathWeight_le_three_mul_length c₁ c₂ pMax P
+        have hlen_real : (P.steps.length : ℝ) ≤ 2 := by exact_mod_cast hP_len
+        linarith
+  have hwt_eq : net.longestPathWeight 6 = 6 := by
+    apply le_antisymm
+    · exact csSup_le ⟨6, ⟨pWitness, hpWitness_elem, hpWitness_wt.symm⟩⟩ hle6
+    · rw [← hpWitness_wt]
+      exact le_csSup ⟨6, hle6⟩ ⟨pWitness, hpWitness_elem, rfl⟩
+  refine ⟨hwt_eq, ?_⟩
+  rw [DCOTSNetwork.longestPathBigM_def, hwt_eq]
+  simp [net, motivatingNetwork]
+
+/-- Across all elementary paths between `f` (`1`) and `g2` (`6`), the canonical longest-path
+weight `longestPathWeight 7` and big-$M$ `longestPathBigM 7` equal $6$. -/
+theorem motivatingNetwork_longestPathWeight_fg2 (c₁ c₂ pMax : ℝ) :
+    let net := motivatingNetwork c₁ c₂ pMax
+    net.longestPathWeight 7 = 6 ∧ net.longestPathBigM 7 = 6 := by
+  dsimp only
+  set net := motivatingNetwork c₁ c₂ pMax
+  let pWitness : NetworkPath net 1 6 :=
+    { steps := [(2, true), (3, true)]
+      isWalk := by
+        simp only [DCOTSNetwork.isWalkSteps_cons, DCOTSNetwork.isWalkSteps_nil,
+          DCOTSNetwork.stepSrc_true, DCOTSNetwork.stepDst_true, net, motivatingNetwork,
+          motivatingSrc, motivatingDst]
+        decide }
+  have hpWitness_elem : pWitness.IsElementary := by
+    rw [NetworkPath.isElementary_iff, NetworkPath.vertices_def]
+    simp only [pWitness, DCOTSNetwork.walkVertices_cons, DCOTSNetwork.walkVertices_nil,
+      DCOTSNetwork.stepDst_true, net, motivatingNetwork, motivatingDst]
+    decide
+  have hpWitness_wt : net.pathWeight pWitness = 6 := by
+    simp [DCOTSNetwork.pathWeight_def, net, motivatingNetwork, motivatingFlowLimit, pWitness]
+    norm_num
+  have hle6 : ∀ w ∈ { w : ℝ | ∃ P : NetworkPath net (net.src 7) (net.dst 7),
+      P.IsElementary ∧ w = net.pathWeight P }, w ≤ 6 := by
+    rintro w ⟨P, helem, rfl⟩
+    have hsrc : net.src 7 = 1 := rfl
+    have hdst : net.dst 7 = 6 := rfl
+    cases hsteps : P.steps with
+    | nil =>
+        have hw := P.isWalk
+        rw [hsteps, hsrc, hdst, DCOTSNetwork.isWalkSteps_nil] at hw
+        exact absurd hw (by decide)
+    | cons s ss =>
+        have hw := P.isWalk
+        rw [hsteps, hsrc, hdst, DCOTSNetwork.isWalkSteps_cons] at hw
+        have hnodup := helem
+        rw [NetworkPath.isElementary_iff, NetworkPath.vertices_def, hsteps, hsrc,
+          DCOTSNetwork.walkVertices_cons, List.nodup_cons] at hnodup
+        have hmem_pair : ∀ v ∈ net.walkVertices (net.stepDst s) ss,
+            v ∈ ({4, 6} : Finset (Fin 7)) := by
+          intro v hv
+          rcases walk_mem_fg2Block_of_one_notMem ss (net.stepDst s) hw.2 hnodup.1 v hv with
+            rfl | rfl <;> simp
+        have hcard_le : (net.walkVertices (net.stepDst s) ss).length ≤
+            ({4, 6} : Finset (Fin 7)).card := by
+          have := List.toFinset_card_of_nodup hnodup.2
+          rw [← this]
+          exact Finset.card_le_card (fun v hv ↦ hmem_pair v (List.mem_toFinset.mp hv))
+        have hlen_verts : (net.walkVertices (net.stepDst s) ss).length = ss.length + 1 :=
+          net.walkVertices_length _ ss
+        have hcard2 : ({4, 6} : Finset (Fin 7)).card = 2 := by decide
+        have hP_len : P.steps.length ≤ 2 := by
+          rw [hsteps, List.length_cons]
+          omega
+        have hwt := motivatingNetwork_pathWeight_le_three_mul_length c₁ c₂ pMax P
+        have hlen_real : (P.steps.length : ℝ) ≤ 2 := by exact_mod_cast hP_len
+        linarith
+  have hwt_eq : net.longestPathWeight 7 = 6 := by
+    apply le_antisymm
+    · exact csSup_le ⟨6, ⟨pWitness, hpWitness_elem, hpWitness_wt.symm⟩⟩ hle6
+    · rw [← hpWitness_wt]
+      exact le_csSup ⟨6, hle6⟩ ⟨pWitness, hpWitness_elem, rfl⟩
+  refine ⟨hwt_eq, ?_⟩
+  rw [DCOTSNetwork.longestPathBigM_def, hwt_eq]
+  simp [net, motivatingNetwork]
 
 /-- Flow conservation across the 7-bus motivating network: in every feasible solution,
 $p_{g_1} + p_{g_2} = 2.5$, $f_{t,b} = -p_{g_1}$, $f_{t,f} = -p_{g_2}$, and series branches
@@ -241,7 +526,7 @@ theorem motivatingNetwork_branch6_on_cap {c₁ c₂ pMax : ℝ}
 
 /-- Explicit feasible DC OTS state when `(b, g1)` is on and `(f, g2)` is off:
 $p_{g_1} = 1.5$, $p_{g_2} = 1$. -/
-noncomputable def motivatingOptStateBranch6On : DCOTSState (Fin 7) (Fin 8) where
+@[expose] noncomputable def motivatingOptStateBranch6On : DCOTSState (Fin 7) (Fin 8) where
   power := fun i ↦ if i = 5 then (3 : ℝ) / 2 else if i = 6 then 1 else 0
   flow := fun e ↦
     match e with
@@ -266,7 +551,7 @@ noncomputable def motivatingOptStateBranch6On : DCOTSState (Fin 7) (Fin 8) where
 
 /-- Explicit feasible DC OTS state when both `(b, g1)` and `(f, g2)` are switched off:
 $p_{g_1} = 2.5$, $p_{g_2} = 0$, giving $\theta_f - \theta_{g_2} = 0$. -/
-noncomputable def motivatingOptStateBranch6Off : DCOTSState (Fin 7) (Fin 8) where
+@[expose] noncomputable def motivatingOptStateBranch6Off : DCOTSState (Fin 7) (Fin 8) where
   power := fun i ↦ if i = 5 then (5 : ℝ) / 2 else 0
   flow := fun e ↦
     match e with

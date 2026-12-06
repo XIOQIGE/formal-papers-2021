@@ -54,10 +54,13 @@ This module formalizes Section 4 (`sec:optimalBST`, `main.tex:606–746`) of Vij
   `obstPred` equals `Cslib.Algorithms.Lean.OptimalBST.optCost (knuthWeight p 0) (i - 1) j`.
 * `Papers.arxiv_2103_06264.exists_parallel_obst_rw_algorithm`: Lemma 6 (`main.tex:704–706`).
 * `Papers.arxiv_2103_06264.isLatticeLinear_obstNoParentPred`,
+  `Papers.arxiv_2103_06264.isLeast_obstNoParentPred`,
   `Papers.arxiv_2103_06264.isLeast_obstNoParentCost`,
   `Papers.arxiv_2103_06264.isLatticeLinear_obstSizeBalancedPred`,
+  `Papers.arxiv_2103_06264.isLeast_obstSizeBalancedPred`,
   `Papers.arxiv_2103_06264.isLeast_obstSizeBalancedCost`: Lemma 7 (`main.tex:709–725`).
 * `Papers.arxiv_2103_06264.isLatticeLinear_matrixChainPred`,
+  `Papers.arxiv_2103_06264.isLeast_matrixChainPred`,
   `Papers.arxiv_2103_06264.isLeast_matrixChainCost`: Matrix Chain Multiplication remark
   (`main.tex:728–746`).
 -/
@@ -314,64 +317,75 @@ private theorem optCost_nonneg {p : ℕ → ℝ} (hp : ∀ k, 0 ≤ p k) (a b : 
     exact Finset.sum_nonneg fun k _ => nsmul_nonneg (hp k) _
   · rw [optCost_of_le _ (le_of_not_ge hab)]
 
+private theorem obstLookup_mkTable {n : ℕ} (G : OBSTIdx n → ℝ) (f : ℕ → ℕ → ℝ)
+    (hG : ∀ a : OBSTIdx n, G a =
+      if 1 ≤ a.1.val ∧ a.1.val ≤ a.2.val ∧ a.2.val ≤ n then f a.1.val a.2.val else 0)
+    (hf : ∀ a b, 1 ≤ a → b < a → f a b = 0)
+    {i j : Fin (n + 2)} (hi : 1 ≤ i.val) (hj : j.val ≤ n) {k : ℕ} (hkb : i.val ≤ k ∧ k ≤ j.val) :
+    obstLookup G i.val (k - 1) = f i.val (k - 1) ∧
+      obstLookup G (k + 1) j.val = f (k + 1) j.val := by
+  refine ⟨?_, ?_⟩
+  · rw [obstLookup_of_lt _ i.isLt (by omega), hG]
+    dsimp only
+    by_cases h : i.val ≤ k - 1
+    · rw [ite_eq_left ⟨hi, h, by omega⟩]
+    · rw [ite_eq_right (fun h' => h h'.2.1), hf _ _ hi (by omega)]
+  · rw [obstLookup_of_lt _ (by omega) j.isLt, hG]
+    dsimp only
+    by_cases h : k + 1 ≤ j.val
+    · rw [ite_eq_left ⟨by omega, h, hj⟩]
+    · rw [ite_eq_right (fun h' => h h'.2.1), hf _ _ (by omega) (by omega)]
+
+private theorem obstRootExpr_le_of_ih {n : ℕ} (p : ℕ → ℝ) (G H : OBSTIdx n → ℝ)
+    (hG0 : ∀ i j : Fin (n + 2), ¬ (1 ≤ i.val ∧ i.val ≤ j.val ∧ j.val ≤ n) → G (i, j) = 0)
+    (hH0 : ∀ x, 0 ≤ H x)
+    {a b : Fin (n + 2)} (ha : 1 ≤ a.val) (hb : b.val ≤ n) {k : ℕ} (hkb : a.val ≤ k ∧ k ≤ b.val)
+    (ih : ∀ a' b' : Fin (n + 2), 1 ≤ a'.val → a'.val ≤ b'.val → b'.val ≤ n →
+      b'.val - a'.val < b.val - a.val → G (a', b') ≤ H (a', b')) :
+    obstRootExpr p G a.val b.val k ≤ obstRootExpr p H a.val b.val k := by
+  simp only [obstRootExpr]
+  have hL : obstLookup G a.val (k - 1) ≤ obstLookup H a.val (k - 1) := by
+    rw [obstLookup_of_lt _ a.isLt (by omega), obstLookup_of_lt _ a.isLt (by omega)]
+    by_cases h : a.val ≤ k - 1
+    · exact ih a ⟨k - 1, by omega⟩ ha h (by dsimp; omega) (by dsimp; omega)
+    · rw [hG0 _ _ (fun h' => h h'.2.1)]; exact hH0 _
+  have hR : obstLookup G (k + 1) b.val ≤ obstLookup H (k + 1) b.val := by
+    rw [obstLookup_of_lt _ (by omega) b.isLt, obstLookup_of_lt _ (by omega) b.isLt]
+    by_cases h : k + 1 ≤ b.val
+    · exact ih ⟨k + 1, by omega⟩ b (by dsimp; omega) h hb (by dsimp; omega)
+    · rw [hG0 _ _ (fun h' => h h'.2.1)]; exact hH0 _
+  linarith
+
 /-- Exact recurrence identity of `obstOptTable` matching `obstRootExpr`. -/
 theorem obstOptTable_eq_inf' (n : ℕ) (p : ℕ → ℝ) {i j : Fin (n + 2)}
     (hi : 1 ≤ i.val) (hij : i.val ≤ j.val) (hj : j.val ≤ n)
     (hne : (Finset.Icc i.val j.val).Nonempty) :
     obstOptTable n p (i, j) =
       (Finset.Icc i.val j.val).inf' hne (obstRootExpr p (obstOptTable n p) i.val j.val) := by
-  have hcond : 1 ≤ i.val ∧ i.val ≤ j.val ∧ j.val ≤ n := ⟨hi, hij, hj⟩
-  simp only [obstOptTable, ite_eq_left hcond]
-  have hlt : i.val - 1 < j.val := by omega
-  rw [optCost_eq (knuthWeight p (fun _ => 0)) hlt, ← freqSum_eq_knuthWeight p hi]
+  rw [obstOptTable, ite_eq_left ⟨hi, hij, hj⟩]
+  dsimp only
+  rw [optCost_eq (knuthWeight p (fun _ => 0)) (by omega), ← freqSum_eq_knuthWeight p hi]
   have hset : Finset.Ioc (i.val - 1) j.val = Finset.Icc i.val j.val := by
     ext k; simp only [Finset.mem_Ioc, Finset.mem_Icc]; omega
+  have hterm : ∀ k ∈ Finset.Icc i.val j.val,
+      obstRootExpr p (obstOptTable n p) i.val j.val k =
+        splitCost (knuthWeight p (fun _ => 0)) (i.val - 1) j.val k + freqSum p i.val j.val := by
+    intro k hk
+    have hLR := obstLookup_mkTable (obstOptTable n p)
+      (fun a b => optCost (knuthWeight p (fun _ => 0)) (a - 1) b) (fun _ => rfl)
+      (fun a b ha hlt => optCost_of_le _ (by omega)) hi hj (Finset.mem_Icc.mp hk)
+    simp only [obstRootExpr, splitCost, hLR.1, hLR.2, Nat.add_sub_cancel]
+    exact add_right_comm _ _ _
   refine le_antisymm ?_ ?_
   · refine Finset.le_inf' hne _ fun k hk => ?_
-    have hk_icc := Finset.mem_Icc.mp hk
-    have hk_ioc : k ∈ Finset.Ioc (i.val - 1) j.val := hset ▸ hk
-    have hsplit_le := Finset.inf'_le (splitCost (knuthWeight p (fun _ => 0)) (i.val - 1) j.val)
-      hk_ioc
-    have hL : obstLookup (obstOptTable n p) i.val (k - 1) =
-        optCost (knuthWeight p (fun _ => 0)) (i.val - 1) (k - 1) := by
-      rw [obstLookup_of_lt _ i.isLt (by omega)]
-      simp only [obstOptTable]
-      by_cases hle : i.val ≤ k - 1
-      · rw [ite_eq_left ⟨hi, hle, by omega⟩]
-      · rw [ite_eq_right (fun h => hle h.2.1), optCost_of_le _ (by omega)]
-    have hR : obstLookup (obstOptTable n p) (k + 1) j.val =
-        optCost (knuthWeight p (fun _ => 0)) k j.val := by
-      rw [obstLookup_of_lt _ (by omega) j.isLt]
-      simp only [obstOptTable]
-      by_cases hle : k + 1 ≤ j.val
-      · rw [ite_eq_left ⟨by omega, hle, hj⟩, Nat.add_sub_cancel]
-      · rw [ite_eq_right (fun h => hle h.2.1), optCost_of_le _ (by omega)]
-    simp only [obstRootExpr, hL, hR]
-    simp only [splitCost] at hsplit_le
-    linarith
-  · obtain ⟨k, hk_ioc, hkeq⟩ := Finset.exists_mem_eq_inf' (Finset.nonempty_Ioc.2 hlt)
-      (splitCost (knuthWeight p (fun _ => 0)) (i.val - 1) j.val)
-    rw [hkeq]
-    have hk_icc : k ∈ Finset.Icc i.val j.val := hset ▸ hk_ioc
-    have hinf_le := Finset.inf'_le (obstRootExpr p (obstOptTable n p) i.val j.val) hk_icc
-    have hk_bounds := Finset.mem_Icc.mp hk_icc
-    have hL : obstLookup (obstOptTable n p) i.val (k - 1) =
-        optCost (knuthWeight p (fun _ => 0)) (i.val - 1) (k - 1) := by
-      rw [obstLookup_of_lt _ i.isLt (by omega)]
-      simp only [obstOptTable]
-      by_cases hle : i.val ≤ k - 1
-      · rw [ite_eq_left ⟨hi, hle, by omega⟩]
-      · rw [ite_eq_right (fun h => hle h.2.1), optCost_of_le _ (by omega)]
-    have hR : obstLookup (obstOptTable n p) (k + 1) j.val =
-        optCost (knuthWeight p (fun _ => 0)) k j.val := by
-      rw [obstLookup_of_lt _ (by omega) j.isLt]
-      simp only [obstOptTable]
-      by_cases hle : k + 1 ≤ j.val
-      · rw [ite_eq_left ⟨by omega, hle, hj⟩, Nat.add_sub_cancel]
-      · rw [ite_eq_right (fun h => hle h.2.1), optCost_of_le _ (by omega)]
-    simp only [obstRootExpr, hL, hR] at hinf_le
-    simp only [splitCost]
-    linarith
+    have hle := Finset.inf'_le (splitCost (knuthWeight p (fun _ => 0)) (i.val - 1) j.val)
+      (hset ▸ hk)
+    rw [hterm k hk]; linarith
+  · obtain ⟨k, hk_ioc, hkeq⟩ :=
+      Finset.exists_mem_eq_inf' (Finset.nonempty_Ioc.2 (show i.val - 1 < j.val by omega))
+        (splitCost (knuthWeight p (fun _ => 0)) (i.val - 1) j.val)
+    have hle := Finset.inf'_le (obstRootExpr p (obstOptTable n p) i.val j.val) (hset ▸ hk_ioc)
+    rw [hterm k (hset ▸ hk_ioc)] at hle; rw [hkeq]; linarith
 
 /-- **Exact optimality of the repaired OBST LLP predicate**: whenever `p ≥ 0` and `T` dominates
 `obstOptTable n p`, `obstOptTable n p` is the unique least feasible vector of `obstPred n p` in
@@ -380,49 +394,26 @@ theorem obstOptTable_eq_inf' (n : ℕ) (p : ℕ → ℝ) {i j : Fin (n + 2)}
 theorem isLeast_obstPred_eq_optCost (n : ℕ) {p : ℕ → ℝ} (hp : ∀ k, 0 ≤ p k)
     {T : OBSTIdx n → ℝ} (hT : ∀ a, obstOptTable n p a ≤ T a) :
     IsLeast {H ∈ boxLattice T | obstPred n p H} (obstOptTable n p) := by
-  refine ⟨⟨⟨fun a => ?_, hT⟩, fun i j hi hij hj hne => ?_⟩, ?_⟩
-  · simp only [obstOptTable]
-    split_ifs
-    · exact optCost_nonneg hp _ _
-    · exact le_rfl
-  · rw [obstOptTable_eq_inf' n p hi hij hj hne]
-  · rintro H ⟨hHbox, hHpred⟩ ⟨i, j⟩
-    by_cases hcond : 1 ≤ i.val ∧ i.val ≤ j.val ∧ j.val ≤ n
-    · obtain ⟨hi, hij, hj⟩ := hcond
-      have hgen : ∀ (d : ℕ) (a b : Fin (n + 2)),
-          1 ≤ a.val → a.val ≤ b.val → b.val ≤ n → b.val - a.val = d →
-          obstOptTable n p (a, b) ≤ H (a, b) := by
-        intro d
-        induction d using Nat.strong_induction_on with
-        | _ d ih =>
-          intro a b ha hab hb hdiff
-          have hne : (Finset.Icc a.val b.val).Nonempty := ⟨a.val, Finset.left_mem_Icc.mpr hab⟩
-          rw [obstOptTable_eq_inf' n p ha hab hb hne]
-          refine le_trans ?_ (hHpred a b ha hab hb hne)
-          refine Finset.le_inf' hne _ fun k hk => ?_
-          have hkb := Finset.mem_Icc.mp hk
-          refine le_trans (Finset.inf'_le _ hk) ?_
-          simp only [obstRootExpr]
-          have hL : obstLookup (obstOptTable n p) a.val (k - 1) ≤ obstLookup H a.val (k - 1) := by
-            rw [obstLookup_of_lt _ a.isLt (by omega), obstLookup_of_lt _ a.isLt (by omega)]
-            by_cases hle : a.val ≤ k - 1
-            · exact ih ((k - 1) - a.val) (by omega) a ⟨k - 1, by omega⟩ ha hle
-                (by dsimp; omega) rfl
-            · have hnot : ¬ (1 ≤ a.val ∧ a.val ≤ k - 1 ∧ k - 1 ≤ n) := fun h => hle h.2.1
-              simp only [obstOptTable, ite_eq_right hnot]
-              exact hHbox.1 _
-          have hR : obstLookup (obstOptTable n p) (k + 1) b.val ≤ obstLookup H (k + 1) b.val := by
-            rw [obstLookup_of_lt _ (by omega) b.isLt, obstLookup_of_lt _ (by omega) b.isLt]
-            by_cases hle : k + 1 ≤ b.val
-            · exact ih (b.val - (k + 1)) (by omega) ⟨k + 1, by omega⟩ b
-                (by dsimp; omega) hle hb rfl
-            · have hnot : ¬ (1 ≤ k + 1 ∧ k + 1 ≤ b.val ∧ b.val ≤ n) := fun h => hle h.2.1
-              simp only [obstOptTable, ite_eq_right hnot]
-              exact hHbox.1 _
-          linarith
-      exact hgen (j.val - i.val) i j hi hij hj rfl
-    · simp only [obstOptTable, ite_eq_right hcond]
-      exact hHbox.1 _
+  refine ⟨⟨⟨fun a => by
+    simp only [obstOptTable]; split_ifs <;> [exact optCost_nonneg hp _ _; exact le_rfl], hT⟩,
+    fun i j hi hij hj hne => (obstOptTable_eq_inf' n p hi hij hj hne).symm.le⟩, ?_⟩
+  rintro H ⟨hHbox, hHpred⟩ ⟨i, j⟩
+  by_cases hcond : 1 ≤ i.val ∧ i.val ≤ j.val ∧ j.val ≤ n
+  · have hgen : ∀ (d : ℕ) (a b : Fin (n + 2)),
+        1 ≤ a.val → a.val ≤ b.val → b.val ≤ n → b.val - a.val = d →
+        obstOptTable n p (a, b) ≤ H (a, b) := by
+      intro d; induction d using Nat.strong_induction_on with | _ d ih =>
+      intro a b ha hab hb hdiff
+      have hne : (Finset.Icc a.val b.val).Nonempty := ⟨a.val, Finset.left_mem_Icc.mpr hab⟩
+      rw [obstOptTable_eq_inf' n p ha hab hb hne]
+      refine le_trans (Finset.le_inf' hne _ fun k hk => le_trans (Finset.inf'_le _ hk) ?_)
+        (hHpred a b ha hab hb hne)
+      exact obstRootExpr_le_of_ih p _ H
+        (fun i' j' h => by rw [obstOptTable, ite_eq_right h])
+        hHbox.1 ha hb (Finset.mem_Icc.mp hk)
+        fun a' b' ha' hab' hb' _ => ih (b'.val - a'.val) (by omega) a' b' ha' hab' hb' rfl
+    exact hgen (j.val - i.val) i j hcond.1 hcond.2.1 hcond.2.2 rfl
+  · rw [obstOptTable, ite_eq_right hcond]; exact hHbox.1 _
 
 end OBSTLemma5
 
@@ -513,6 +504,20 @@ private theorem withTop_min_lid (a : WithTop ℝ) : min (⊤ : WithTop ℝ) a = 
 private theorem withTop_min_rid (a : WithTop ℝ) : min a (⊤ : WithTop ℝ) = a :=
   min_eq_left le_top
 
+private theorem obstTable_ite_eq_obstLookup {n d : ℕ} (p : ℕ → ℝ) {a b : Fin (n + 2)}
+    (ha : 1 ≤ a.val) (hb : b.val ≤ n) (hlt : a.val ≤ b.val → b.val - a.val < d) :
+    (if 1 ≤ a.val ∧ a.val ≤ b.val ∧ b.val ≤ n ∧ b.val - a.val < d then
+      (obstOptTable n p (a, b) : WithTop ℝ) else ((0 : ℝ) : WithTop ℝ)) =
+    ((obstLookup (obstOptTable n p) a.val b.val : ℝ) : WithTop ℝ) := by
+  rw [obstLookup_of_lt _ a.isLt b.isLt]
+  by_cases h : a.val ≤ b.val
+  · rw [ite_eq_left ⟨ha, h, hb, hlt h⟩]
+  · have hnot : ¬ (1 ≤ a.val ∧ a.val ≤ b.val ∧ b.val ≤ n) := fun x => h x.2.1
+    rw [ite_eq_right (fun (x : 1 ≤ a.val ∧ a.val ≤ b.val ∧ b.val ≤ n ∧ b.val - a.val < d) =>
+      h x.2.1)]
+    dsimp only [obstOptTable]
+    rw [ite_eq_right hnot]
+
 private theorem obstCREWRound_spec (n L : ℕ) (hL : n ≤ 2 ^ L) (p : ℕ → ℝ)
     (d : ℕ) (hd : d < n) (mem : OBSTAddr n L → WithTop ℝ)
     (hprev : ∀ (i j : Fin (n + 2)),
@@ -557,43 +562,13 @@ private theorem obstCREWRound_spec (n L : ℕ) (hL : n ≤ 2 ^ L) (p : ℕ → �
       obtain ⟨htd, hjn⟩ := hcond
       have h1 : idx.val + 1 + t.val - 1 < n + 2 := by omega
       have h2 : idx.val + 1 + t.val + 1 < n + 2 ∧ idx.val + 1 + d < n + 2 := ⟨by omega, by omega⟩
-      rw [dite_eq_left h1, dite_eq_left h2, hprev, hprev]
-      have hL_eq :
-          (if 1 ≤ idx.val + 1 ∧ idx.val + 1 ≤ idx.val + 1 + t.val - 1 ∧
-              idx.val + 1 + t.val - 1 ≤ n ∧ idx.val + 1 + t.val - 1 - (idx.val + 1) < d then
-            (obstOptTable n p (⟨idx.val + 1, by omega⟩, ⟨idx.val + 1 + t.val - 1, h1⟩) : WithTop ℝ)
-          else ((0 : ℝ) : WithTop ℝ)) =
-          ((obstLookup (obstOptTable n p) (idx.val + 1) (idx.val + 1 + t.val - 1) : ℝ) :
-            WithTop ℝ) := by
-        rw [obstLookup_of_lt _ (by omega) h1]
-        by_cases hle : idx.val + 1 ≤ idx.val + 1 + t.val - 1
-        · rw [ite_eq_left ⟨by omega, hle, by omega, by omega⟩]
-        · have hnot : ¬ (1 ≤ idx.val + 1 ∧ idx.val + 1 ≤ idx.val + 1 + t.val - 1 ∧
-              idx.val + 1 + t.val - 1 ≤ n ∧ idx.val + 1 + t.val - 1 - (idx.val + 1) < d) :=
-            fun h => hle h.2.1
-          have hnot' : ¬ (1 ≤ idx.val + 1 ∧ idx.val + 1 ≤ idx.val + 1 + t.val - 1 ∧
-              idx.val + 1 + t.val - 1 ≤ n) := fun h => hle h.2.1
-          rw [ite_eq_right hnot]
-          simp only [obstOptTable, ite_eq_right hnot']
-      have hR_eq :
-          (if 1 ≤ idx.val + 1 + t.val + 1 ∧ idx.val + 1 + t.val + 1 ≤ idx.val + 1 + d ∧
-              idx.val + 1 + d ≤ n ∧ idx.val + 1 + d - (idx.val + 1 + t.val + 1) < d then
-            (obstOptTable n p (⟨idx.val + 1 + t.val + 1, h2.1⟩,
-              ⟨idx.val + 1 + d, h2.2⟩) : WithTop ℝ)
-          else ((0 : ℝ) : WithTop ℝ)) =
-          ((obstLookup (obstOptTable n p) (idx.val + 1 + t.val + 1) (idx.val + 1 + d) : ℝ) :
-            WithTop ℝ) := by
-        rw [obstLookup_of_lt _ h2.1 h2.2]
-        by_cases hle : idx.val + 1 + t.val + 1 ≤ idx.val + 1 + d
-        · rw [ite_eq_left ⟨by omega, hle, hjn, by omega⟩]
-        · have hnot : ¬ (1 ≤ idx.val + 1 + t.val + 1 ∧ idx.val + 1 + t.val + 1 ≤ idx.val + 1 + d ∧
-              idx.val + 1 + d ≤ n ∧ idx.val + 1 + d - (idx.val + 1 + t.val + 1) < d) :=
-            fun h => hle h.2.1
-          have hnot' : ¬ (1 ≤ idx.val + 1 + t.val + 1 ∧ idx.val + 1 + t.val + 1 ≤ idx.val + 1 + d ∧
-              idx.val + 1 + d ≤ n) := fun h => hle h.2.1
-          rw [ite_eq_right hnot]
-          simp only [obstOptTable, ite_eq_right hnot']
-      rw [hL_eq, hR_eq]
+      rw [dite_eq_left h1, dite_eq_left h2, hprev, hprev,
+        obstTable_ite_eq_obstLookup (d := d) p (a := ⟨idx.val + 1, by omega⟩)
+          (b := ⟨idx.val + 1 + t.val - 1, h1⟩) (by dsimp; omega) (by dsimp; omega)
+          (fun hle => by dsimp at hle ⊢; omega),
+        obstTable_ite_eq_obstLookup (d := d) p (a := ⟨idx.val + 1 + t.val + 1, h2.1⟩)
+          (b := ⟨idx.val + 1 + d, h2.2⟩) (by dsimp; omega) (by dsimp; omega)
+          (fun hle => by dsimp at hle ⊢; omega)]
       simp only [obstRootExpr, WithTop.coe_add]
     · rw [ite_eq_right hcond, ite_eq_right hcond]
   have hslot_inj :
@@ -990,6 +965,69 @@ theorem isLeast_obstNoParentCost (p : ℕ → ℝ) (x : ℕ) {i j : ℕ} (hi : 1
     have h := hlb (i - 1) j t hbst hnp
     rwa [Nat.sub_add_cancel hi] at h
 
+private theorem obstNoParentCostAux_nonneg {p : ℕ → ℝ} (hp : ∀ k, 0 ≤ p k) (x : ℕ) :
+    ∀ f i j, 0 ≤ obstNoParentCostAux p x f i j
+  | 0, i, j => by simp only [obstNoParentCostAux]; split_ifs <;> [exact hp i; exact le_rfl]
+  | f + 1, i, j => by
+    simp only [obstNoParentCostAux]; split_ifs
+    · exact Finset.le_inf' _ _ fun k _ => add_nonneg (add_nonneg
+        (obstNoParentCostAux_nonneg hp x f i (k - 1)) (Finset.sum_nonneg fun m _ => hp m))
+        (obstNoParentCostAux_nonneg hp x f (k + 1) j)
+    · exact hp i
+    · exact le_rfl
+
+/-- Table view of `obstNoParentOpt` on `OBSTIdx n`. -/
+noncomputable def obstNoParentOptTable (n : ℕ) (p : ℕ → ℝ) (x : ℕ) (idx : OBSTIdx n) : ℝ :=
+  if 1 ≤ idx.1.val ∧ idx.1.val ≤ idx.2.val ∧ idx.2.val ≤ n then
+    obstNoParentOpt p x idx.1.val idx.2.val
+  else 0
+
+/-- **LLP least-vector optimality of Lemma 7(1)**: whenever `p ≥ 0` and `T` dominates
+`obstNoParentOptTable n p x`, `obstNoParentOptTable n p x` is the unique least feasible vector of
+`obstNoParentPred n p x` in `boxLattice T`. -/
+theorem isLeast_obstNoParentPred (n : ℕ) {p : ℕ → ℝ} (hp : ∀ k, 0 ≤ p k) (x : ℕ)
+    {T : OBSTIdx n → ℝ} (hT : ∀ a, obstNoParentOptTable n p x a ≤ T a) :
+    IsLeast {H ∈ boxLattice T | obstNoParentPred n p x H} (obstNoParentOptTable n p x) := by
+  have hrec : ∀ {i j : Fin (n + 2)} (hi : 1 ≤ i.val) (hlt : i.val < j.val) (hj : j.val ≤ n)
+      (hne : ((Finset.Icc i.val j.val).erase x).Nonempty),
+      obstNoParentOptTable n p x (i, j) =
+        ((Finset.Icc i.val j.val).erase x).inf' hne
+          (obstRootExpr p (obstNoParentOptTable n p x) i.val j.val) := by
+    intro i j hi hlt hj hne
+    rw [obstNoParentOptTable, ite_eq_left ⟨hi, le_of_lt hlt, hj⟩, obstNoParentOpt_eq p x hlt]
+    refine Finset.inf'_congr _ rfl fun k hk => ?_
+    have hLR := obstLookup_mkTable (obstNoParentOptTable n p x) (obstNoParentOpt p x)
+      (fun _ => rfl) (fun _ _ _ h => obstNoParentOpt_of_gt p x h) hi hj
+      (Finset.mem_Icc.mp (Finset.mem_erase.mp hk).2)
+    simp only [obstRootExpr, hLR.1, hLR.2]
+  refine ⟨⟨⟨fun a => by
+    simp only [obstNoParentOptTable]
+    split_ifs <;> [exact obstNoParentCostAux_nonneg hp x _ _ _; exact le_rfl], hT⟩,
+    ⟨fun i hi hin => by
+      rw [obstNoParentOptTable, ite_eq_left ⟨hi, le_rfl, hin⟩, obstNoParentOpt_self],
+     fun i j hi hlt hj hne => (hrec hi hlt hj hne).symm.le⟩⟩, ?_⟩
+  rintro H ⟨hHbox, hHbase, hHstep⟩ ⟨i, j⟩
+  by_cases hcond : 1 ≤ i.val ∧ i.val ≤ j.val ∧ j.val ≤ n
+  · have hgen : ∀ (d : ℕ) (a b : Fin (n + 2)),
+        1 ≤ a.val → a.val ≤ b.val → b.val ≤ n → b.val - a.val = d →
+        obstNoParentOptTable n p x (a, b) ≤ H (a, b) := by
+      intro d; induction d using Nat.strong_induction_on with | _ d ih =>
+      intro a b ha hab hb hdiff
+      by_cases hlt : a.val < b.val
+      · have hne := erase_Icc_nonempty hlt x
+        rw [hrec ha hlt hb hne]
+        refine le_trans (Finset.le_inf' hne _ fun k hk => le_trans (Finset.inf'_le _ hk) ?_)
+          (hHstep a b ha hlt hb hne)
+        exact obstRootExpr_le_of_ih p _ H
+          (fun _ _ h => by rw [obstNoParentOptTable, ite_eq_right h])
+          hHbox.1 ha hb (Finset.mem_Icc.mp (Finset.mem_erase.mp hk).2)
+          fun a' b' ha' hab' hb' _ => ih (b'.val - a'.val) (by omega) a' b' ha' hab' hb' rfl
+      · obtain rfl : a = b := Fin.ext (by omega)
+        rw [obstNoParentOptTable, ite_eq_left ⟨ha, le_rfl, hb⟩, obstNoParentOpt_self]
+        exact hHbase a ha hb
+    exact hgen (j.val - i.val) i j hcond.1 hcond.2.1 hcond.2.2 rfl
+  · rw [obstNoParentOptTable, ite_eq_right hcond]; exact hHbox.1 _
+
 /-- **Formalization Note (`main.tex:719`)**: under the paper's literal `i ≤ k < j` bound,
 the candidate root set `{k | i ≤ k < j ∧ k ≠ x}` is empty whenever `j = i + 1` and `x = i`. -/
 theorem obstNoParent_literal_empty_at_pair (i : ℕ) :
@@ -1008,7 +1046,8 @@ def SizeBalanced : BinaryTree ℕ → Prop
 
 /-- Allowed root indices for interval `[i, j]` under the subtree-size-difference `≤ 1` constraint:
 left subtree has `k - i` keys and right subtree has `j - k` keys, and
-`|(k - i) - (j - k)| = |(k - 1 - i) - (j - k - 1)| ≤ 1` (`main.tex:722`). -/
+`|(k - i : ℤ) - (j - k)| = |((k - 1 : ℤ) - i) - (j - k - 1)| ≤ 1` (repairing the comma typo
+`|k-1-i, j-k-1| ≤ 1` at `main.tex:722`). -/
 @[expose]
 def balancedRoots (i j : ℕ) : Finset ℕ :=
   (Finset.Icc i j).filter fun k => Int.natAbs (((k - i : ℕ) : ℤ) - ((j - k : ℕ) : ℤ)) ≤ 1
@@ -1199,6 +1238,64 @@ theorem isLeast_obstSizeBalancedCost (p : ℕ → ℝ) {i j : ℕ} (hi : 1 ≤ i
     have h := hlb (i - 1) j t hbst hbal
     rwa [Nat.sub_add_cancel hi] at h
 
+private theorem obstSizeBalancedCostAux_nonneg {p : ℕ → ℝ} (hp : ∀ k, 0 ≤ p k) :
+    ∀ f i j, 0 ≤ obstSizeBalancedCostAux p f i j
+  | 0, i, j => by simp only [obstSizeBalancedCostAux]; split_ifs <;> [exact hp i; exact le_rfl]
+  | f + 1, i, j => by
+    simp only [obstSizeBalancedCostAux]; split_ifs
+    · exact Finset.le_inf' _ _ fun k _ => add_nonneg (add_nonneg
+        (obstSizeBalancedCostAux_nonneg hp f i (k - 1)) (Finset.sum_nonneg fun m _ => hp m))
+        (obstSizeBalancedCostAux_nonneg hp f (k + 1) j)
+    · exact hp i
+    · exact le_rfl
+
+/-- Table view of `obstSizeBalancedOpt` on `OBSTIdx n`. -/
+noncomputable def obstSizeBalancedOptTable (n : ℕ) (p : ℕ → ℝ) (idx : OBSTIdx n) : ℝ :=
+  if 1 ≤ idx.1.val ∧ idx.1.val ≤ idx.2.val ∧ idx.2.val ≤ n then
+    obstSizeBalancedOpt p idx.1.val idx.2.val
+  else 0
+
+/-- **LLP least-vector optimality of Lemma 7(2)**: whenever `p ≥ 0` and `T` dominates
+`obstSizeBalancedOptTable n p`, `obstSizeBalancedOptTable n p` is the unique least feasible vector
+of `obstSizeBalancedPred n p` in `boxLattice T`. -/
+theorem isLeast_obstSizeBalancedPred (n : ℕ) {p : ℕ → ℝ} (hp : ∀ k, 0 ≤ p k)
+    {T : OBSTIdx n → ℝ} (hT : ∀ a, obstSizeBalancedOptTable n p a ≤ T a) :
+    IsLeast {H ∈ boxLattice T | obstSizeBalancedPred n p H}
+      (obstSizeBalancedOptTable n p) := by
+  have hrec : ∀ {i j : Fin (n + 2)} (hi : 1 ≤ i.val) (hij : i.val ≤ j.val) (hj : j.val ≤ n)
+      (hne : (balancedRoots i.val j.val).Nonempty),
+      obstSizeBalancedOptTable n p (i, j) =
+        (balancedRoots i.val j.val).inf' hne
+          (obstRootExpr p (obstSizeBalancedOptTable n p) i.val j.val) := by
+    intro i j hi hij hj hne
+    rw [obstSizeBalancedOptTable, ite_eq_left ⟨hi, hij, hj⟩, obstSizeBalancedOpt_eq p hi hij]
+    refine Finset.inf'_congr _ rfl fun k hk => ?_
+    have hLR := obstLookup_mkTable (obstSizeBalancedOptTable n p) (obstSizeBalancedOpt p)
+      (fun _ => rfl) (fun _ _ _ h => obstSizeBalancedOpt_of_gt p h) hi hj
+      (Finset.mem_Icc.mp (Finset.mem_filter.mp hk).1)
+    simp only [obstRootExpr, hLR.1, hLR.2]
+  refine ⟨⟨⟨fun a => by
+    simp only [obstSizeBalancedOptTable]
+    split_ifs <;> [exact obstSizeBalancedCostAux_nonneg hp _ _ _; exact le_rfl], hT⟩,
+    fun i j hi hij hj hne => (hrec hi hij hj hne).symm.le⟩, ?_⟩
+  rintro H ⟨hHbox, hHpred⟩ ⟨i, j⟩
+  by_cases hcond : 1 ≤ i.val ∧ i.val ≤ j.val ∧ j.val ≤ n
+  · have hgen : ∀ (d : ℕ) (a b : Fin (n + 2)),
+        1 ≤ a.val → a.val ≤ b.val → b.val ≤ n → b.val - a.val = d →
+        obstSizeBalancedOptTable n p (a, b) ≤ H (a, b) := by
+      intro d; induction d using Nat.strong_induction_on with | _ d ih =>
+      intro a b ha hab hb hdiff
+      have hne := balancedRoots_nonempty hab
+      rw [hrec ha hab hb hne]
+      refine le_trans (Finset.le_inf' hne _ fun k hk => le_trans (Finset.inf'_le _ hk) ?_)
+        (hHpred a b ha hab hb hne)
+      exact obstRootExpr_le_of_ih p _ H
+        (fun _ _ h => by rw [obstSizeBalancedOptTable, ite_eq_right h])
+        hHbox.1 ha hb (Finset.mem_Icc.mp (Finset.mem_filter.mp hk).1)
+        fun a' b' ha' hab' hb' _ => ih (b'.val - a'.val) (by omega) a' b' ha' hab' hb' rfl
+    exact hgen (j.val - i.val) i j hcond.1 hcond.2.1 hcond.2.2 rfl
+  · rw [obstSizeBalancedOptTable, ite_eq_right hcond]; exact hHbox.1 _
+
 end OBSTLemma7
 
 /-! ### Remark: Matrix Chain Multiplication (`main.tex:728–746`) -/
@@ -1274,16 +1371,12 @@ private theorem matrixChainOptAux_eq (m : ℕ → ℕ) {f g i j : ℕ}
     (hf : j - i ≤ f) (hg : j - i ≤ g) :
     matrixChainOptAux m f i j = matrixChainOptAux m g i j := by
   induction f generalizing g i j with
-  | zero =>
-    cases g with
-    | zero => rfl
-    | succ g => simp only [matrixChainOptAux, dite_eq_right (by omega : ¬ i < j)]
+  | zero => cases g <;> simp [matrixChainOptAux, show ¬ i < j by omega]
   | succ f ih =>
     cases g with
-    | zero => simp only [matrixChainOptAux, dite_eq_right (by omega : ¬ i < j)]
+    | zero => simp [matrixChainOptAux, show ¬ i < j by omega]
     | succ g =>
-      simp only [matrixChainOptAux]
-      split_ifs with hlt
+      simp only [matrixChainOptAux]; split_ifs with hlt
       · refine Finset.inf'_congr _ rfl fun k hk => ?_
         have hkb := Finset.mem_Ico.mp hk
         rw [ih (g := g) (by omega) (by omega), ih (g := g) (by omega) (by omega)]
@@ -1308,37 +1401,97 @@ theorem isLeast_matrixChainCost (m : ℕ → ℕ) {i j : ℕ} (hij : i ≤ j) :
   constructor
   · have hex : ∀ (d i j : ℕ), i ≤ j → j - i = d →
         ∃ t : MatrixChainTree i j, t.cost m = matrixChainOpt m i j := by
-      intro d
-      induction d using Nat.strong_induction_on with
-      | _ d ih =>
-        intro i j hij hdiff
-        by_cases hlt : i < j
-        · rw [matrixChainOpt_eq m hlt]
-          obtain ⟨k, hk, hkeq⟩ :=
-            Finset.exists_mem_eq_inf' ⟨i, Finset.left_mem_Ico.mpr hlt⟩ fun k =>
-              matrixChainOpt m i k + m (i - 1) * m k * m j + matrixChainOpt m (k + 1) j
-          rw [hkeq]
-          have hkb := Finset.mem_Ico.mp hk
-          obtain ⟨l, hl⟩ := ih (k - i) (by omega) i k hkb.1 rfl
-          obtain ⟨r, hr⟩ := ih (j - (k + 1)) (by omega) (k + 1) j (by omega) rfl
-          refine ⟨MatrixChainTree.mul hkb.1 hkb.2 l r, ?_⟩
-          simp only [MatrixChainTree.cost, hl, hr]
-          omega
-        · have heq : i = j := by omega
-          subst heq
-          exact ⟨.leaf i, by simp [MatrixChainTree.cost, matrixChainOpt, matrixChainOptAux]⟩
+      intro d; induction d using Nat.strong_induction_on with | _ d ih =>
+      intro i j hij hdiff
+      by_cases hlt : i < j
+      · rw [matrixChainOpt_eq m hlt]
+        obtain ⟨k, hk, hkeq⟩ :=
+          Finset.exists_mem_eq_inf' ⟨i, Finset.left_mem_Ico.mpr hlt⟩ fun k =>
+            matrixChainOpt m i k + m (i - 1) * m k * m j + matrixChainOpt m (k + 1) j
+        rw [hkeq]
+        have hkb := Finset.mem_Ico.mp hk
+        obtain ⟨l, hl⟩ := ih (k - i) (by omega) i k hkb.1 rfl
+        obtain ⟨r, hr⟩ := ih (j - (k + 1)) (by omega) (k + 1) j (by omega) rfl
+        exact ⟨MatrixChainTree.mul hkb.1 hkb.2 l r,
+          by simp only [MatrixChainTree.cost, hl, hr]; omega⟩
+      · obtain rfl : i = j := by omega
+        exact ⟨.leaf i, by simp [MatrixChainTree.cost, matrixChainOpt, matrixChainOptAux]⟩
     exact hex (j - i) i j hij rfl
   · rintro c ⟨t, rfl⟩
     induction t with
-    | leaf i =>
-      simp [MatrixChainTree.cost, matrixChainOpt, matrixChainOptAux]
+    | leaf i => simp [MatrixChainTree.cost, matrixChainOpt, matrixChainOptAux]
     | @mul i k j hik hkj l r ihl ihr =>
       rw [matrixChainOpt_eq m (lt_of_le_of_lt hik hkj)]
       refine le_trans (Finset.inf'_le _ (Finset.mem_Ico.mpr ⟨hik, hkj⟩)) ?_
-      simp only [MatrixChainTree.cost]
-      omega
+      simp only [MatrixChainTree.cost]; omega
+
+/-- Table view of `matrixChainOpt` on `OBSTIdx n`. -/
+@[expose]
+def matrixChainOptTable (n : ℕ) (m : ℕ → ℕ) (idx : OBSTIdx n) : ℕ :=
+  if 1 ≤ idx.1.val ∧ idx.1.val ≤ idx.2.val ∧ idx.2.val ≤ n then
+    matrixChainOpt m idx.1.val idx.2.val
+  else 0
+
+/-- **LLP least-vector optimality of Matrix Chain Multiplication (`main.tex:742–746`)**: whenever
+`T` dominates `matrixChainOptTable n m`, `matrixChainOptTable n m` is the unique least feasible
+vector of `matrixChainPred n m` in `boxLattice T`. -/
+theorem isLeast_matrixChainPred (n : ℕ) (m : ℕ → ℕ)
+    {T : OBSTIdx n → ℕ} (hT : ∀ a, matrixChainOptTable n m a ≤ T a) :
+    IsLeast {H ∈ boxLattice T | matrixChainPred n m H} (matrixChainOptTable n m) := by
+  have hrec : ∀ {i j : Fin (n + 2)} (hi : 1 ≤ i.val) (hlt : i.val < j.val) (hj : j.val ≤ n)
+      (hne : (Finset.Ico i.val j.val).Nonempty),
+      matrixChainOptTable n m (i, j) =
+        (Finset.Ico i.val j.val).inf' hne (fun k =>
+          mcLookup (matrixChainOptTable n m) i.val k + m (i.val - 1) * m k * m j.val +
+            mcLookup (matrixChainOptTable n m) (k + 1) j.val) := by
+    intro i j hi hlt hj hne
+    rw [matrixChainOptTable, ite_eq_left ⟨hi, le_of_lt hlt, hj⟩]; dsimp only
+    rw [matrixChainOpt_eq m hlt]
+    refine Finset.inf'_congr _ rfl fun k hk => ?_
+    have hkb := Finset.mem_Ico.mp hk
+    have hL : mcLookup (matrixChainOptTable n m) i.val k = matrixChainOpt m i.val k := by
+      rw [mcLookup, dite_eq_left i.isLt, dite_eq_left (by omega : k < n + 2),
+        matrixChainOptTable]; dsimp only; rw [ite_eq_left ⟨hi, hkb.1, by omega⟩]
+    have hR : mcLookup (matrixChainOptTable n m) (k + 1) j.val =
+        matrixChainOpt m (k + 1) j.val := by
+      rw [mcLookup, dite_eq_left (by omega : k + 1 < n + 2), dite_eq_left j.isLt,
+        matrixChainOptTable]; dsimp only; rw [ite_eq_left ⟨by omega, hkb.2, hj⟩]
+    rw [hL, hR]
+  refine ⟨⟨⟨fun _ => Nat.zero_le _, hT⟩, fun i j hi hlt hj hne => (hrec hi hlt hj hne).symm.le⟩,
+    ?_⟩
+  rintro H ⟨_, hHpred⟩ ⟨i, j⟩
+  by_cases hcond : 1 ≤ i.val ∧ i.val ≤ j.val ∧ j.val ≤ n
+  · have hgen : ∀ (d : ℕ) (a b : Fin (n + 2)),
+        1 ≤ a.val → a.val ≤ b.val → b.val ≤ n → b.val - a.val = d →
+        matrixChainOptTable n m (a, b) ≤ H (a, b) := by
+      intro d; induction d using Nat.strong_induction_on with | _ d ih =>
+      intro a b ha hab hb hdiff
+      by_cases hlt : a.val < b.val
+      · have hne : (Finset.Ico a.val b.val).Nonempty := ⟨a.val, Finset.left_mem_Ico.mpr hlt⟩
+        rw [hrec ha hlt hb hne]
+        refine le_trans (Finset.le_inf' hne _ fun k hk => le_trans (Finset.inf'_le _ hk) ?_)
+          (hHpred a b ha hlt hb hne)
+        have hkb := Finset.mem_Ico.mp hk
+        have hL : mcLookup (matrixChainOptTable n m) a.val k ≤ mcLookup H a.val k := by
+          rw [mcLookup, mcLookup, dite_eq_left a.isLt, dite_eq_left a.isLt,
+            dite_eq_left (by omega : k < n + 2), dite_eq_left (by omega : k < n + 2)]
+          exact ih (k - a.val) (by omega) a ⟨k, by omega⟩ ha hkb.1 (by dsimp; omega) rfl
+        have hR : mcLookup (matrixChainOptTable n m) (k + 1) b.val ≤ mcLookup H (k + 1) b.val := by
+          rw [mcLookup, mcLookup, dite_eq_left (by omega : k + 1 < n + 2),
+            dite_eq_left (by omega : k + 1 < n + 2), dite_eq_left b.isLt, dite_eq_left b.isLt]
+          exact ih (b.val - (k + 1)) (by omega) ⟨k + 1, by omega⟩ b
+            (by dsimp; omega) hkb.2 hb rfl
+        omega
+      · obtain rfl : a = b := Fin.ext (by omega)
+        simp [matrixChainOptTable, matrixChainOpt, matrixChainOptAux]
+    exact hgen (j.val - i.val) i j hcond.1 hcond.2.1 hcond.2.2 rfl
+  · rw [matrixChainOptTable, ite_eq_right hcond]; exact Nat.zero_le _
 
 end MatrixChain
-
+attribute [nolint defsWithUnderscore] OBSTIdx freqSum obstLookup obstRootExpr obstLitPred obstPred
+  obstOptTable instDecidableEqOBSTAddr instDecidableEqOBSTAddr.decEq obstInitMem obstLoadStep
+  obstWriteStep obstCREWRound obstCREWProgram KeyNotParent obstNoParentPred obstNoParentCostAux
+  obstNoParentOpt obstNoParentOptTable SizeBalanced balancedRoots obstSizeBalancedPred
+  obstSizeBalancedCostAux obstSizeBalancedOpt obstSizeBalancedOptTable MatrixChainTree.cost
+  mcLookup matrixChainPred matrixChainOptAux matrixChainOpt matrixChainOptTable
 end Papers.arxiv_2103_06264
-

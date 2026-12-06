@@ -9,7 +9,7 @@ Responsive Structures* (`arXiv:2107.08895v1`).
 All entries below apply to the compiled source `responsive.tex`
 (`arXiv:2107.08895v1`). Each discrepancy is verified by an explicit counterexample on genuine
 canonical carriers satisfying the paper's standing assumptions in [`Errata.lean`](Papers/arxiv_2107_08895/Errata.lean), paired
-with a amended formulation proved under standard Lean axioms.
+with an amended formulation proved under standard Lean axioms.
 
 ---
 
@@ -184,7 +184,6 @@ with a amended formulation proved under standard Lean axioms.
 
 | Module | Source Correspondence | Main Declarations |
 |:--- |:--- |:--- |
-| [`../arxiv-2107.08895.lean`](Papers/arxiv_2107_08895/) | Umbrella export | Public exports of all 11 modules |
 | [`Defs.lean`](Papers/arxiv_2107_08895/Defs.lean) | Sec. 3.1–3.2 (`eq:NonDegenerateHookesLaws`) | `ElasticDomain`, `HookeModulus`, `L2TensorField`, `IsSymmStrain`, `weightedHookePairing` |
 | [`Filter.lean`](Papers/arxiv_2107_08895/Filter.lean) | Sec. 3.3–3.4, Sec. 5 (`eq:conv`), Sec. 6 (`eq:RfDf`) | `FilterKernel`, `filterConv`, `tendstoUniformlyOn_filterConv_rpow_of_tendsto_toWeakSpace`, `renormFilterConv`, `discreteRenormFilter`, `admissibleDesignSet`, `admissibleDensitySet`, `admissibleVoidRelaxedSet`, `admissibleVoidFilteredSet`, `admissibleVoidLinearSet` |
 | [`Equilibrium.lean`](Papers/arxiv_2107_08895/Equilibrium.lean) | Sec. 3.2–3.3 (`eq:ElastEnergy`, `eq:u_min_f`, `Remark ellipticity_remark`) | `weightedElasticEnergy`, `existsUnique_weightedEquilibrium`, `weightedCompliance`, `regEquilibrium`, `regCompliance`, `regEllipticity_testSpace`, `unregEquilibrium` |

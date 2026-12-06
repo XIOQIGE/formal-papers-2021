@@ -24,7 +24,8 @@ Appendix C of Nguyen, Shafiee, Filipović, and Kuhn, *"Mean-Covariance Robust Ri
 ## Main declarations
 
 - `worstCaseRisk_linear_gelbrich`, `worstCaseRisk_linear_wasserstein_gaussian`,
-  `worstCaseRisk_linear_wasserstein_generated`: **Theorem 5 (`theorem:meanstd`)**.
+  `worstCaseRisk_linear_wasserstein_generated`,
+  `worstCaseRisk_linear_wasserstein_generatedStructural`: **Theorem 5 (`theorem:meanstd`)**.
 - `worstCaseMoments_linear_gelbrich`: **Proposition 6 (`prop:WC`)**.
 - `exists_minimizer_portfolioLinearGelbrichObj`,
   `existsUnique_minimizer_portfolioLinearGelbrichObj`,
@@ -34,7 +35,8 @@ Appendix C of Nguyen, Shafiee, Filipović, and Kuhn, *"Mean-Covariance Robust Ri
 ## Source correspondence
 
 - `theorem:meanstd` (`arxiv.tex:640–648, 1879–1950`): `worstCaseRisk_linear_gelbrich`,
-  `worstCaseRisk_linear_wasserstein_gaussian`, `worstCaseRisk_linear_wasserstein_generated`.
+  `worstCaseRisk_linear_wasserstein_gaussian`, `worstCaseRisk_linear_wasserstein_generated`,
+  `worstCaseRisk_linear_wasserstein_generatedStructural`.
 - `corol:1/N` (`arxiv.tex:671–674, 1965–1971`):
   `exists_minimizer_portfolioLinearGelbrichObj`,
   `existsUnique_minimizer_portfolioLinearGelbrichObj`,
@@ -495,6 +497,30 @@ theorem worstCaseRisk_linear_wasserstein_gaussian [NeZero n]
   have hS_eq := generatedPreStructuralSet_eq_gaussianAmbiguitySet hP hSHat
   simpa only [hS_eq] using
     worstCaseRisk_linear_wasserstein_generated hP hSHat hLaw hR hbdd hα_nn hρ w
+
+/-- **Theorem 5 (`theorem:meanstd`), iterated structural closure version**:
+when `P_hat` is Gaussian with `SHat ≻ 0`, single-step and iterated structural generation both
+coincide with `gaussianAmbiguitySet n`, so the Wasserstein–Gelbrich linear risk coincidence also
+holds on `generatedStructuralSet P_hat`. -/
+theorem worstCaseRisk_linear_wasserstein_generatedStructural [NeZero n]
+    {P_hat : Measure (EuclideanSpace ℝ (Fin n))} (hP : P_hat ∈ gaussianAmbiguitySet n)
+    (hSHat : (TauCeti.covMatrix P_hat).PosDef)
+    {R : Measure (EuclideanSpace ℝ (Fin n)) → (EuclideanSpace ℝ (Fin n) → ℝ) → ℝ}
+    (hLaw : IsLawInvariantFamily (M2 n) R)
+    (hR : ∀ Q ∈ gaussianAmbiguitySet n,
+      IsTranslationInvariantRisk Q (R Q) ∧ IsPosHomogeneousRisk Q (R Q))
+    (hbdd : BddAbove (intrinsicStandardRiskSet (gaussianAmbiguitySet n) R))
+    (hα_nn : 0 ≤ intrinsicStandardRiskCoeff (gaussianAmbiguitySet n) R)
+    {ρ : ℝ} (hρ : 0 ≤ ρ) (w : EuclideanSpace ℝ (Fin n)) :
+    sSup ((fun Q ↦ R Q (fun ξ ↦ -⟪w, ξ⟫)) ''
+        wassersteinAmbiguitySet (generatedStructuralSet P_hat) ρ P_hat) =
+      -⟪∫ x, x ∂P_hat, w⟫ +
+        intrinsicStandardRiskCoeff (gaussianAmbiguitySet n) R *
+          Real.sqrt ⟪w, (TauCeti.covMatrix P_hat).toEuclideanLin w⟫ +
+        ρ * Real.sqrt (1 + intrinsicStandardRiskCoeff (gaussianAmbiguitySet n) R ^ 2) * ‖w‖ := by
+  have hS_eq := generatedStructuralSet_eq_gaussianAmbiguitySet hP hSHat
+  simpa only [hS_eq] using
+    worstCaseRisk_linear_wasserstein_gaussian hP hSHat hLaw hR hbdd hα_nn hρ w
 
 /-- **Proposition 6 (`prop:WC`) — Worst-case moments**:
 under `0 < α`, `SHat ≻ 0`, `ρ ≥ 0`, and `w ≠ 0`, every distribution `QStar ∈ G_ρ(μHat, SHat)` that

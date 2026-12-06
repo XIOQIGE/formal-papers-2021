@@ -29,23 +29,29 @@ This module formalizes the trajectory and critical-ray partitioning results from
 Tamás Dózsa and Ferenc Schipp, *A generalization of the root function* (`arXiv:2108.02042v1`,
 `cikk_SD_formazott.tex`, lines 296–316):
 
-- Trajectory uniqueness / dichotomy and local trajectory existence through points of
-  $(\Omega \cap \overline{\mathbb{D}}) \setminus \mathrm{B}^{-1}(K)$ for the radial differential
-  equation $\chi'(r) = f(\chi(r)) / r$.
+- Trajectory uniqueness / dichotomy, unrestricted local and maximal-to-boundary ODE solutions
+  through every $(r_0, z_0) \in I \times \Omega$ for $\chi'(r) = f(\chi(r)) / r$, and full
+  coverage $\bigcup \mathrm{range}(\chi) = \Omega$.
 - Critical-ray radius set $\{r \in [0, 1] \mid r e^{it} \in K\}$, non-critical radial subintervals
   $\widehat{J} = (a, b) \subseteq (0, 1)$ corresponding to the components of $S_t \setminus K$, and
   existence, uniqueness, $C^\infty$ regularity, and ODE satisfaction for the maximal radial lift
-  $\varphi_{\widehat{J}}$ on $\widehat{J}$.
+  $\varphi_{\widehat{J}}$ on $\widehat{J}$ (plus a counterexample showing why $(0, 1)$ cannot be
+  replaced by $(0, R)$ in the $w$-plane).
 - Agreement of the maximal lift on $(0, 1)$ with Theorem 1's radial branch $\varphi_k(\cdot, t)$
   whenever $t \notin T_0$.
 
 ## Main declarations
 
-- `Papers.arxiv_2108_02042.ode_trajectory_eqOn_Ioo`: uniqueness / dichotomy of radial ODE
-  trajectories $\chi'(r) = f(\chi(r)) / r$ on open intervals $(r_1, r_2) \subset (0, \infty)$.
-- `Papers.arxiv_2108_02042.exists_ode_trajectory_through_mem_regularDomain_inter_ball`: every
-  point $z_0 \in (\Omega \cap \mathbb{D}) \setminus \mathrm{B}^{-1}(K)$ lies on a local smooth
-  radial ODE trajectory in $\Omega$.
+- `Papers.arxiv_2108_02042.ode_trajectory_eqOn_of_isOpen_convex`,
+  `Papers.arxiv_2108_02042.ode_trajectory_eqOn_Ioo`: uniqueness / dichotomy of radial ODE
+  trajectories $\chi'(r) = f(\chi(r)) / r$ on open intervals $J \subset (0, \infty)$.
+- `Papers.arxiv_2108_02042.exists_ode_trajectory_through_mem_regularDomain`,
+  `Papers.arxiv_2108_02042.exists_maximal_ode_trajectory_on`,
+  `Papers.arxiv_2108_02042.maximal_ode_trajectory_disjoint_or_eq`,
+  `Papers.arxiv_2108_02042.iUnion_maximal_ode_trajectory_eq_regularDomain`: unrestricted local and
+  maximal-to-boundary ODE trajectories through every point of $\Omega = \mathbb{D}_R \setminus
+  (A \cup A')$, trajectory dichotomy, and union equality $\bigcup_{z_0 \in \Omega} \mathrm{range}
+  (\chi_{z_0}) = \Omega$.
 - `Papers.arxiv_2108_02042.criticalRadiusSet`,
   `Papers.arxiv_2108_02042.IsNoncriticalRadialIoo`: the finite critical-radius set of $S_t$ and
   open radial subintervals $\widehat{J} = (a, b) \subseteq (0, 1)$ disjoint from critical radii.
@@ -55,6 +61,8 @@ Tamás Dózsa and Ferenc Schipp, *A generalization of the root function* (`arXiv
   subinterval $(a, b) \subseteq (0, 1)$.
 - `Papers.arxiv_2108_02042.radialInverseBranch_eqOn_maximal_lift_on_Ioo`: agreement with
   `radialInverseBranch` on $(0, 1)$ when $t \notin T_0$.
+- `Papers.arxiv_2108_02042.radialLift_on_Ioo_R_counterexample`: counterexample showing that radial
+  lifts in $\mathbb{D}_R$ do not extend to $(0, R)$ in general.
 -/
 
 public section
@@ -70,7 +78,8 @@ section CriticalRaySubintervals
 
 /-- The set of critical radii $\{r \in [0, 1] \mid r e^{it} \in K\}$ along the radial segment
 $S_t$. -/
-@[expose] noncomputable def criticalRadiusSet (u : Circle) (A : Multiset ℂ) (t : ℝ) : Set ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def criticalRadiusSet
+    (u : Circle) (A : Multiset ℂ) (t : ℝ) : Set ℝ :=
   {r ∈ Icc (0 : ℝ) 1 | (r : ℂ) * Complex.exp ((t : ℂ) * Complex.I) ∈ criticalValues u A}
 
 /-- Definitional unfolding of `criticalRadiusSet`. -/
@@ -95,7 +104,8 @@ theorem finite_criticalRadiusSet (u : Circle) {A : Multiset ℂ}
 /-- Predicate asserting that $\widehat{J} = (a, b) \subseteq (0, 1)$ is a non-empty open radial
 subinterval along angle $t$ containing no critical radii ($r e^{it} \notin K$ for all
 $r \in (a, b)$). -/
-@[expose] def IsNoncriticalRadialIoo (u : Circle) (A : Multiset ℂ) (t a b : ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsNoncriticalRadialIoo
+    (u : Circle) (A : Multiset ℂ) (t a b : ℝ) : Prop :=
   0 ≤ a ∧ a < b ∧ b ≤ 1 ∧ Disjoint (Ioo a b) (criticalRadiusSet u A t)
 
 /-- When $t \notin T_0$, the full open unit interval $(0, 1)$ is a non-critical radial subinterval
@@ -258,6 +268,116 @@ theorem eqOn_of_continuousOn_blaschkeProd_eq_noncrit_radial {u : Circle} {A : Mu
   intro r hr
   exact (show (⟨r, hr⟩ : s) ∈ S by rw [hS_univ]; exact trivial)
 
+/-- Along any differentiable radial ODE solution $\chi : J \to \Omega$ on an open convex set
+$J \subseteq (0, \infty)$, the ratio $\mathrm{B}(\chi(r)) / r$ is constant on $J$. -/
+theorem blaschkeProd_div_eq_const_of_ode {u : Circle} {A : Multiset ℂ} {J : Set ℝ}
+    (hJ_open : IsOpen J) (hJ_conv : Convex ℝ J) (hJ_pos : J ⊆ Ioi (0 : ℝ))
+    {r₀ : ℝ} (hr₀ : r₀ ∈ J) {χ : ℝ → ℂ}
+    (hχ_mem : MapsTo χ J (regularDomain u A))
+    (hχ_deriv : ∀ r ∈ J, HasDerivAt χ (deriv χ r) r)
+    (hχ_ode : ∀ r ∈ J, deriv χ r = blaschkeRatio u A (χ r) / (r : ℂ)) :
+    ∀ r ∈ J, blaschkeProd u A (χ r) / (r : ℂ) = blaschkeProd u A (χ r₀) / (r₀ : ℂ) := by
+  have hB_ana : AnalyticOnNhd ℂ (blaschkeProd u A) (poleFreeDisc A) :=
+    analyticOnNhd_blaschkeProd_poleFreeDisc u A
+  let H : ℝ → ℂ := fun s ↦ blaschkeProd u A (χ s) / (s : ℂ)
+  have hH_deriv : ∀ r ∈ J, HasDerivAt H 0 r := by
+    intro r hr
+    have hr_pos : 0 < r := hJ_pos hr
+    have hr_ne : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr_pos.ne'
+    have hB'_ne : deriv (blaschkeProd u A) (χ r) ≠ 0 :=
+      deriv_blaschkeProd_ne_zero_of_mem_regularDomain (hχ_mem hr)
+    have h1 : HasDerivAt (blaschkeProd u A) (deriv (blaschkeProd u A) (χ r)) (χ r) :=
+      (hB_ana (χ r) (mem_regularDomain_iff.mp (hχ_mem hr)).1).differentiableAt.hasDerivAt
+    have hquot : HasDerivAt H
+        ((deriv (blaschkeProd u A) (χ r) * deriv χ r * (r : ℂ) -
+            blaschkeProd u A (χ r) * 1) / (r : ℂ) ^ 2) r :=
+      (h1.comp r (hχ_deriv r hr)).div Complex.ofRealCLM.hasDerivAt hr_ne
+    convert hquot using 1
+    rw [hχ_ode r hr, blaschkeRatio_def]
+    field_simp [hr_ne, hB'_ne]
+    ring
+  exact fun r hr ↦ hJ_open.is_const_of_deriv_eq_zero hJ_conv.isPreconnected
+    (fun s hs ↦ (hH_deriv s hs).differentiableAt.differentiableWithinAt)
+    (fun s hs ↦ (hH_deriv s hs).deriv) hr hr₀
+
+private structure LocalBlaschkeInverse (u : Circle) (A : Multiset ℂ) (z : ℂ) where
+  e : OpenPartialHomeomorph ℂ ℂ
+  he_coe : (e : ℂ → ℂ) = blaschkeProd u A
+  hz_src : z ∈ e.source
+  hderiv_ne : deriv (blaschkeProd u A) z ≠ 0
+  hana : AnalyticAt ℂ (blaschkeProd u A) z
+
+private noncomputable def localBlaschkeInverse (u : Circle) (A : Multiset ℂ) {z : ℂ}
+    (hz : z ∈ regularDomain u A) : LocalBlaschkeInverse u A z :=
+  let hderiv_ne : deriv (blaschkeProd u A) z ≠ 0 :=
+    deriv_blaschkeProd_ne_zero_of_mem_regularDomain hz
+  let hana : AnalyticAt ℂ (blaschkeProd u A) z :=
+    analyticOnNhd_blaschkeProd_poleFreeDisc u A z (mem_regularDomain_iff.mp hz).1
+  let e : OpenPartialHomeomorph ℂ ℂ :=
+    (hana.hasStrictDerivAt.hasStrictFDerivAt_equiv hderiv_ne).toOpenPartialHomeomorph
+      (blaschkeProd u A)
+  ⟨e, HasStrictFDerivAt.toOpenPartialHomeomorph_coe _,
+    HasStrictFDerivAt.mem_toOpenPartialHomeomorph_source _, hderiv_ne, hana⟩
+
+/-- **Section 2 (Trajectory uniqueness / dichotomy on open intervals)**: any two differentiable
+trajectories $\chi_1, \chi_2 : \mathbb{R} \to \Omega$ of the radial differential equation
+$\chi'(r) = f(\chi(r)) / r$ on an open convex set $J \subseteq (0, \infty)$ that meet at a point
+$\chi_1(r_0) = \chi_2(r_0) = z_0 \in \Omega$ ($r_0 \in J$) coincide on all of $J$. -/
+theorem ode_trajectory_eqOn_of_isOpen_convex {u : Circle} {A : Multiset ℂ} {J : Set ℝ}
+    (hJ_open : IsOpen J) (hJ_conv : Convex ℝ J) (hJ_pos : J ⊆ Ioi (0 : ℝ))
+    {r₀ : ℝ} (hr₀ : r₀ ∈ J) {z₀ : ℂ} {χ₁ χ₂ : ℝ → ℂ}
+    (hχ₁_mem : MapsTo χ₁ J (regularDomain u A))
+    (hχ₂_mem : MapsTo χ₂ J (regularDomain u A))
+    (hχ₁_deriv : ∀ r ∈ J, HasDerivAt χ₁ (deriv χ₁ r) r)
+    (hχ₂_deriv : ∀ r ∈ J, HasDerivAt χ₂ (deriv χ₂ r) r)
+    (hχ₁_r₀ : χ₁ r₀ = z₀) (hχ₂_r₀ : χ₂ r₀ = z₀)
+    (hχ₁_ode : ∀ r ∈ J, deriv χ₁ r = blaschkeRatio u A (χ₁ r) / (r : ℂ))
+    (hχ₂_ode : ∀ r ∈ J, deriv χ₂ r = blaschkeRatio u A (χ₂ r) / (r : ℂ)) :
+    EqOn χ₁ χ₂ J := by
+  have hB_same : ∀ r ∈ J, blaschkeProd u A (χ₁ r) = blaschkeProd u A (χ₂ r) := by
+    intro r hr
+    have hr_pos : 0 < r := hJ_pos hr
+    have hr_ne : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr_pos.ne'
+    have h1 := blaschkeProd_div_eq_const_of_ode hJ_open hJ_conv hJ_pos hr₀
+      hχ₁_mem hχ₁_deriv hχ₁_ode r hr
+    have h2 := blaschkeProd_div_eq_const_of_ode hJ_open hJ_conv hJ_pos hr₀
+      hχ₂_mem hχ₂_deriv hχ₂_ode r hr
+    rw [hχ₁_r₀] at h1
+    rw [hχ₂_r₀] at h2
+    have h12 : blaschkeProd u A (χ₁ r) / (r : ℂ) = blaschkeProd u A (χ₂ r) / (r : ℂ) :=
+      h1.trans h2.symm
+    calc blaschkeProd u A (χ₁ r)
+        = (blaschkeProd u A (χ₁ r) / (r : ℂ)) * (r : ℂ) := (div_mul_cancel₀ _ hr_ne).symm
+      _ = (blaschkeProd u A (χ₂ r) / (r : ℂ)) * (r : ℂ) := by rw [h12]
+      _ = blaschkeProd u A (χ₂ r) := div_mul_cancel₀ _ hr_ne
+  let S : Set J := {x : J | χ₁ x = χ₂ x}
+  have hS_ne : S.Nonempty := ⟨⟨r₀, hr₀⟩, hχ₁_r₀.trans hχ₂_r₀.symm⟩
+  have hχ₁_cont : ContinuousOn χ₁ J := fun r hr ↦ (hχ₁_deriv r hr).continuousAt.continuousWithinAt
+  have hχ₂_cont : ContinuousOn χ₂ J := fun r hr ↦ (hχ₂_deriv r hr).continuousAt.continuousWithinAt
+  have hS_closed : IsClosed S := isClosed_eq hχ₁_cont.domRestrict hχ₂_cont.domRestrict
+  have hS_open : IsOpen S := by
+    rw [isOpen_iff_mem_nhds]
+    rintro ⟨r, hr⟩ (h_eq : χ₁ r = χ₂ r)
+    let L := localBlaschkeInverse u A (hχ₁_mem hr)
+    let e := L.e
+    have he_coe : (e : ℂ → ℂ) = blaschkeProd u A := L.he_coe
+    have hsrc : χ₁ r ∈ e.source := L.hz_src
+    have h1_nhds : ∀ᶠ x : J in 𝓝 ⟨r, hr⟩, χ₁ x ∈ e.source :=
+      hχ₁_cont.domRestrict.continuousAt (e.open_source.mem_nhds (by simpa using hsrc))
+    have h2_nhds : ∀ᶠ x : J in 𝓝 ⟨r, hr⟩, χ₂ x ∈ e.source :=
+      hχ₂_cont.domRestrict.continuousAt (e.open_source.mem_nhds (by simpa [h_eq] using hsrc))
+    filter_upwards [h1_nhds, h2_nhds] with x hx1 hx2
+    change χ₁ x = χ₂ x
+    have hBx : blaschkeProd u A (χ₁ x) = blaschkeProd u A (χ₂ x) := hB_same x x.2
+    rw [← he_coe] at hBx
+    calc χ₁ x = e.symm (e (χ₁ x)) := (e.left_inv hx1).symm
+      _ = e.symm (e (χ₂ x)) := congrArg e.symm hBx
+      _ = χ₂ x := e.left_inv hx2
+  have : ConnectedSpace J := Subtype.connectedSpace (hJ_conv.isConnected ⟨r₀, hr₀⟩)
+  have hS_univ : S = Set.univ := IsClopen.eq_univ ⟨hS_closed, hS_open⟩ hS_ne
+  intro r hr
+  exact (show (⟨r, hr⟩ : J) ∈ S by rw [hS_univ]; exact trivial)
+
 /-- **Section 2 (Trajectory uniqueness / dichotomy)**: any two differentiable trajectories
 $\chi_1, \chi_2 : \mathbb{R} \to \Omega$ of the radial differential equation
 $\chi'(r) = f(\chi(r)) / r$ on an open interval $J = (r_1, r_2) \subset (0, \infty)$ that meet at
@@ -272,83 +392,10 @@ theorem ode_trajectory_eqOn_Ioo {u : Circle} {A : Multiset ℂ} {r₁ r₂ r₀ 
     (hχ₁_r₀ : χ₁ r₀ = z₀) (hχ₂_r₀ : χ₂ r₀ = z₀)
     (hχ₁_ode : ∀ r ∈ Ioo r₁ r₂, deriv χ₁ r = blaschkeRatio u A (χ₁ r) / (r : ℂ))
     (hχ₂_ode : ∀ r ∈ Ioo r₁ r₂, deriv χ₂ r = blaschkeRatio u A (χ₂ r) / (r : ℂ)) :
-    EqOn χ₁ χ₂ (Ioo r₁ r₂) := by
-  have hB_ana : AnalyticOnNhd ℂ (blaschkeProd u A) (poleFreeDisc A) :=
-    analyticOnNhd_blaschkeProd_poleFreeDisc u A
-  have hB_same : ∀ r ∈ Ioo r₁ r₂, blaschkeProd u A (χ₁ r) = blaschkeProd u A (χ₂ r) := by
-    have hH_const : ∀ (χ : ℝ → ℂ), MapsTo χ (Ioo r₁ r₂) (regularDomain u A) →
-        (∀ r ∈ Ioo r₁ r₂, HasDerivAt χ (deriv χ r) r) →
-        (∀ r ∈ Ioo r₁ r₂, deriv χ r = blaschkeRatio u A (χ r) / (r : ℂ)) →
-        ∀ r ∈ Ioo r₁ r₂, blaschkeProd u A (χ r) / (r : ℂ) = blaschkeProd u A (χ r₀) / (r₀ : ℂ) := by
-      intro χ hχ_mem hχ_deriv hχ_ode
-      let H : ℝ → ℂ := fun s ↦ blaschkeProd u A (χ s) / (s : ℂ)
-      have hH_deriv : ∀ r ∈ Ioo r₁ r₂, HasDerivAt H 0 r := by
-        intro r hr
-        have hr_pos : 0 < r := lt_of_le_of_lt hr₁0 hr.1
-        have hr_ne : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr_pos.ne'
-        have hB'_ne : deriv (blaschkeProd u A) (χ r) ≠ 0 :=
-          deriv_blaschkeProd_ne_zero_of_mem_regularDomain (hχ_mem hr)
-        have h1 : HasDerivAt (blaschkeProd u A) (deriv (blaschkeProd u A) (χ r)) (χ r) :=
-          (hB_ana (χ r) (mem_regularDomain_iff.mp (hχ_mem hr)).1).differentiableAt.hasDerivAt
-        have hquot : HasDerivAt H
-            ((deriv (blaschkeProd u A) (χ r) * deriv χ r * (r : ℂ) -
-                blaschkeProd u A (χ r) * 1) / (r : ℂ) ^ 2) r :=
-          (h1.comp r (hχ_deriv r hr)).div Complex.ofRealCLM.hasDerivAt hr_ne
-        convert hquot using 1
-        rw [hχ_ode r hr, blaschkeRatio_def]
-        field_simp [hr_ne, hB'_ne]
-        ring
-      exact fun r hr ↦ isOpen_Ioo.is_const_of_deriv_eq_zero (convex_Ioo r₁ r₂).isPreconnected
-        (fun s hs ↦ (hH_deriv s hs).differentiableAt.differentiableWithinAt)
-        (fun s hs ↦ (hH_deriv s hs).deriv) hr hr₀
-    intro r hr
-    have hr_pos : 0 < r := lt_of_le_of_lt hr₁0 hr.1
-    have hr_ne : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr_pos.ne'
-    have h1 := hH_const χ₁ hχ₁_mem hχ₁_deriv hχ₁_ode r hr
-    have h2 := hH_const χ₂ hχ₂_mem hχ₂_deriv hχ₂_ode r hr
-    rw [hχ₁_r₀] at h1
-    rw [hχ₂_r₀] at h2
-    have h12 : blaschkeProd u A (χ₁ r) / (r : ℂ) = blaschkeProd u A (χ₂ r) / (r : ℂ) :=
-      h1.trans h2.symm
-    calc blaschkeProd u A (χ₁ r)
-        = (blaschkeProd u A (χ₁ r) / (r : ℂ)) * (r : ℂ) := (div_mul_cancel₀ _ hr_ne).symm
-      _ = (blaschkeProd u A (χ₂ r) / (r : ℂ)) * (r : ℂ) := by rw [h12]
-      _ = blaschkeProd u A (χ₂ r) := div_mul_cancel₀ _ hr_ne
-  let J := Ioo r₁ r₂
-  let S : Set J := {x : J | χ₁ x = χ₂ x}
-  have hS_ne : S.Nonempty := ⟨⟨r₀, hr₀⟩, hχ₁_r₀.trans hχ₂_r₀.symm⟩
-  have hχ₁_cont : ContinuousOn χ₁ J := fun r hr ↦ (hχ₁_deriv r hr).continuousAt.continuousWithinAt
-  have hχ₂_cont : ContinuousOn χ₂ J := fun r hr ↦ (hχ₂_deriv r hr).continuousAt.continuousWithinAt
-  have hS_closed : IsClosed S := isClosed_eq hχ₁_cont.domRestrict hχ₂_cont.domRestrict
-  have hS_open : IsOpen S := by
-    rw [isOpen_iff_mem_nhds]
-    rintro ⟨r, hr⟩ (h_eq : χ₁ r = χ₂ r)
-    have hreg := hχ₁_mem hr
-    have hderiv_ne : deriv (blaschkeProd u A) (χ₁ r) ≠ 0 :=
-      deriv_blaschkeProd_ne_zero_of_mem_regularDomain hreg
-    have hana : AnalyticAt ℂ (blaschkeProd u A) (χ₁ r) :=
-      analyticOnNhd_blaschkeProd_poleFreeDisc u A (χ₁ r) (mem_regularDomain_iff.mp hreg).1
-    let e : OpenPartialHomeomorph ℂ ℂ :=
-      (hana.hasStrictDerivAt.hasStrictFDerivAt_equiv hderiv_ne).toOpenPartialHomeomorph
-        (blaschkeProd u A)
-    have he_coe : (e : ℂ → ℂ) = blaschkeProd u A :=
-      HasStrictFDerivAt.toOpenPartialHomeomorph_coe _
-    have hsrc : χ₁ r ∈ e.source := HasStrictFDerivAt.mem_toOpenPartialHomeomorph_source _
-    have h1_nhds : ∀ᶠ x : J in 𝓝 ⟨r, hr⟩, χ₁ x ∈ e.source :=
-      hχ₁_cont.domRestrict.continuousAt (e.open_source.mem_nhds (by simpa using hsrc))
-    have h2_nhds : ∀ᶠ x : J in 𝓝 ⟨r, hr⟩, χ₂ x ∈ e.source :=
-      hχ₂_cont.domRestrict.continuousAt (e.open_source.mem_nhds (by simpa [h_eq] using hsrc))
-    filter_upwards [h1_nhds, h2_nhds] with x hx1 hx2
-    change χ₁ x = χ₂ x
-    have hBx : blaschkeProd u A (χ₁ x) = blaschkeProd u A (χ₂ x) := hB_same x x.2
-    rw [← he_coe] at hBx
-    calc χ₁ x = e.symm (e (χ₁ x)) := (e.left_inv hx1).symm
-      _ = e.symm (e (χ₂ x)) := congrArg e.symm hBx
-      _ = χ₂ x := e.left_inv hx2
-  have : ConnectedSpace J := Subtype.connectedSpace ((convex_Ioo r₁ r₂).isConnected ⟨r₀, hr₀⟩)
-  have hS_univ : S = Set.univ := IsClopen.eq_univ ⟨hS_closed, hS_open⟩ hS_ne
-  intro r hr
-  exact (show (⟨r, hr⟩ : J) ∈ S by rw [hS_univ]; exact trivial)
+    EqOn χ₁ χ₂ (Ioo r₁ r₂) :=
+  ode_trajectory_eqOn_of_isOpen_convex isOpen_Ioo (convex_Ioo r₁ r₂)
+    (fun _ hr ↦ lt_of_le_of_lt hr₁0 hr.1) hr₀ hχ₁_mem hχ₂_mem hχ₁_deriv hχ₂_deriv
+    hχ₁_r₀ hχ₂_r₀ hχ₁_ode hχ₂_ode
 
 private lemma glue_continuousOn_Icc_sub {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c) {f g : ℝ → ℂ}
     (hf : ContinuousOn f (Icc a b)) (hg : ContinuousOn g (Icc b c)) (hfg : f b = g b) :
@@ -1000,6 +1047,258 @@ theorem exists_ode_trajectory_through_mem_regularDomain_inter_ball {u : Circle} 
       hχ_mem hχ_deriv L.he_symm_w).mp hχ_eq⟩
 
 end TrajectoryDichotomyAndSubintervalLifts
+
+/-! ### Unrestricted ODE trajectories on $\Omega$, maximal extensions, dichotomy, and coverage -/
+
+section RegularDomainTrajectories
+
+/-- The pole-free disc $\mathbb{D}_R$ is open in $\mathbb{C}$. -/
+theorem isOpen_poleFreeDisc (A : Multiset ℂ) : IsOpen (poleFreeDisc A) := by
+  have heq : poleFreeDisc A = ⋂ a ∈ A.toFinset, {z : ℂ | ‖a‖ * ‖z‖ < 1} := by
+    ext z
+    simp [mem_poleFreeDisc_iff]
+  rw [heq]
+  refine A.toFinset.finite_toSet.isOpen_biInter fun a _ ↦ ?_
+  exact isOpen_lt (continuous_const.mul continuous_norm) continuous_const
+
+/-- The regular domain $\Omega = \mathbb{D}_R \setminus (A \cup A')$ is open in $\mathbb{C}$. -/
+theorem isOpen_regularDomain (u : Circle) (A : Multiset ℂ) : IsOpen (regularDomain u A) := by
+  have heq : regularDomain u A =
+      {z : ℂ | z ∈ poleFreeDisc A ∧ deriv (blaschkeProd u A) z ≠ 0} \
+        (A.toFinset : Set ℂ) := by
+    ext z
+    simp only [mem_regularDomain_iff, Set.mem_sdiff, Set.mem_ofPred_eq, Finset.mem_coe,
+      Multiset.mem_toFinset, mem_criticalPoints_iff, not_and]
+    constructor
+    · rintro ⟨hz_pfd, hz_A, hncrit⟩
+      refine ⟨⟨hz_pfd, ?_⟩, hz_A⟩
+      exact fun h0 ↦ hncrit (poleFreeDisc_subset_setOf_conj_mul_ne_one A hz_pfd) h0
+    · rintro ⟨⟨hz_pfd, hderiv⟩, hz_A⟩
+      exact ⟨hz_pfd, hz_A, fun _ ↦ hderiv⟩
+  rw [heq]
+  refine IsOpen.sdiff ?_ A.toFinset.finite_toSet.isClosed
+  rw [isOpen_iff_mem_nhds]
+  rintro z ⟨hz_pfd, hderiv⟩
+  have hana : AnalyticAt ℂ (blaschkeProd u A) z :=
+    analyticOnNhd_blaschkeProd_poleFreeDisc u A z hz_pfd
+  have hcont_deriv : ContinuousAt (deriv (blaschkeProd u A)) z :=
+    hana.deriv.continuousAt
+  have h1 : poleFreeDisc A ∈ 𝓝 z := (isOpen_poleFreeDisc A).mem_nhds hz_pfd
+  have h2 : {w : ℂ | deriv (blaschkeProd u A) w ≠ 0} ∈ 𝓝 z :=
+    hcont_deriv.preimage_mem_nhds (isOpen_ne.mem_nhds hderiv)
+  filter_upwards [h1, h2] with w hw1 hw2
+  exact ⟨hw1, hw2⟩
+
+/-- Predicate asserting that $\chi$ is a differentiable solution of the radial differential
+equation $\chi'(r) = f(\chi(r)) / r$ mapping an open convex set $J \subseteq (0, \infty)$ into
+$\Omega = \mathrm{regularDomain}\; u\; A$. -/
+@[expose, nolint defsWithUnderscore]
+def IsRadialODESolutionOn (u : Circle) (A : Multiset ℂ) (J : Set ℝ)
+    (χ : ℝ → ℂ) : Prop :=
+  IsOpen J ∧ Convex ℝ J ∧ J ⊆ Ioi (0 : ℝ) ∧
+    MapsTo χ J (regularDomain u A) ∧
+    DifferentiableOn ℝ χ J ∧
+    ∀ r ∈ J, deriv χ r = blaschkeRatio u A (χ r) / (r : ℂ)
+
+/-- Any differentiable radial ODE solution on an open convex set $J \subseteq (0, \infty)$ into
+$\Omega$ is automatically $C^\infty$ on $J$. -/
+theorem contDiffOn_of_isRadialODESolutionOn {u : Circle} {A : Multiset ℂ} {J : Set ℝ}
+    {χ : ℝ → ℂ} (hχ : IsRadialODESolutionOn u A J χ) :
+    ContDiffOn ℝ ⊤ χ J := by
+  rcases hχ with ⟨hJ_open, hJ_conv, hJ_pos, hχ_mem, hχ_diff, hχ_ode⟩
+  have hχ_hasDeriv : ∀ r ∈ J, HasDerivAt χ (deriv χ r) r := fun r hr ↦
+    (hχ_diff.differentiableAt (hJ_open.mem_nhds hr)).hasDerivAt
+  intro r₁ hr₁
+  let L := localBlaschkeInverse u A (hχ_mem hr₁)
+  let e := L.e
+  have he_coe : (e : ℂ → ℂ) = blaschkeProd u A := L.he_coe
+  have hsrc : χ r₁ ∈ e.source := L.hz_src
+  have hderiv_ne : deriv (blaschkeProd u A) (χ r₁) ≠ 0 := L.hderiv_ne
+  have hana : AnalyticAt ℂ (blaschkeProd u A) (χ r₁) := L.hana
+  have hB_eq : ∀ r ∈ J, blaschkeProd u A (χ r) =
+      ((r : ℂ) / (r₁ : ℂ)) * blaschkeProd u A (χ r₁) := by
+    intro r hr
+    have hdiv := blaschkeProd_div_eq_const_of_ode hJ_open hJ_conv hJ_pos hr₁
+      hχ_mem hχ_hasDeriv hχ_ode r hr
+    have hr_ne : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hJ_pos hr).ne'
+    have hr₁_ne : (r₁ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hJ_pos hr₁).ne'
+    calc blaschkeProd u A (χ r)
+        = (blaschkeProd u A (χ r) / (r : ℂ)) * (r : ℂ) := (div_mul_cancel₀ _ hr_ne).symm
+      _ = (blaschkeProd u A (χ r₁) / (r₁ : ℂ)) * (r : ℂ) := by rw [hdiv]
+      _ = ((r : ℂ) / (r₁ : ℂ)) * blaschkeProd u A (χ r₁) := by ring
+  let w : ℝ → ℂ := fun r ↦ ((r : ℂ) / (r₁ : ℂ)) * blaschkeProd u A (χ r₁)
+  have hcont_χ : ContinuousAt χ r₁ := (hχ_hasDeriv r₁ hr₁).continuousAt
+  have h_nhds : ∀ᶠ r in 𝓝 r₁, r ∈ J ∧ χ r ∈ e.source :=
+    Filter.inter_mem (hJ_open.mem_nhds hr₁)
+      (hcont_χ.preimage_mem_nhds (e.open_source.mem_nhds hsrc))
+  have hev : χ =ᶠ[𝓝 r₁] fun r ↦ e.symm (w r) := by
+    filter_upwards [h_nhds] with r ⟨hrJ, hr_src⟩
+    calc χ r = e.symm (e (χ r)) := (e.left_inv hr_src).symm
+      _ = e.symm (blaschkeProd u A (χ r)) := by rw [he_coe]
+      _ = e.symm (w r) := congrArg e.symm (hB_eq r hrJ)
+  have hw_r₁_tgt : w r₁ ∈ e.target := by
+    have hr₁_ne : (r₁ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hJ_pos hr₁).ne'
+    have hw_eq : w r₁ = blaschkeProd u A (χ r₁) := by simp [w, hr₁_ne]
+    rw [hw_eq, ← he_coe]
+    exact e.map_source hsrc
+  have hhasDeriv_e : HasDerivAt e (deriv (blaschkeProd u A) (χ r₁)) (χ r₁) := by
+    have hd := hana.differentiableAt.hasDerivAt
+    rwa [← he_coe] at hd
+  have hcd_e : ContDiffAt ℂ ⊤ e (χ r₁) := by
+    have hc : ContDiffAt ℂ ⊤ (blaschkeProd u A) (χ r₁) :=
+      hana.contDiffAt (n := (⊤ : WithTop ℕ∞))
+    rwa [← he_coe] at hc
+  have he_symm_w₁ : e.symm (w r₁) = χ r₁ := by
+    have hr₁_ne : (r₁ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hJ_pos hr₁).ne'
+    have hw_eq : w r₁ = blaschkeProd u A (χ r₁) := by simp [w, hr₁_ne]
+    rw [hw_eq, ← he_coe]
+    exact e.left_inv hsrc
+  have hcd_symm_C : ContDiffAt ℂ ⊤ e.symm (w r₁) := by
+    rw [← he_symm_w₁] at hderiv_ne hhasDeriv_e hcd_e
+    exact e.contDiffAt_symm_deriv hderiv_ne hw_r₁_tgt hhasDeriv_e hcd_e
+  have hcd_symm_R : ContDiffAt ℝ ⊤ e.symm (w r₁) :=
+    (hcd_symm_C.analyticAt.restrictScalars).contDiffAt
+  have hw_cd : ContDiffAt ℝ ⊤ w r₁ :=
+    (((Complex.ofRealCLM.contDiff (n := (⊤ : WithTop ℕ∞))).div_const (r₁ : ℂ)).mul
+      contDiff_const).contDiffAt
+  exact ((hcd_symm_R.comp r₁ hw_cd).congr_of_eventuallyEq hev).contDiffWithinAt
+
+/-- Local smooth ODE trajectory extension around an arbitrary point $(r_0, z_0) \in I \times \Omega$
+inside any open subset $I \subseteq (0, \infty)$. -/
+theorem exists_local_ode_extension {u : Circle} {A : Multiset ℂ} {I : Set ℝ}
+    (hI_open : IsOpen I) (hI_pos : I ⊆ Ioi (0 : ℝ)) {r₀ : ℝ} (hr₀ : r₀ ∈ I) {z₀ : ℂ}
+    (hz₀_reg : z₀ ∈ regularDomain u A) :
+    ∃ δ > 0, Metric.ball r₀ δ ⊆ I ∧
+      ∃ χ : ℝ → ℂ, ContDiffOn ℝ ⊤ χ (Metric.ball r₀ δ) ∧
+        MapsTo χ (Metric.ball r₀ δ) (regularDomain u A) ∧
+        χ r₀ = z₀ ∧
+        (∀ r ∈ Metric.ball r₀ δ,
+          blaschkeProd u A (χ r) = ((r : ℂ) / (r₀ : ℂ)) * blaschkeProd u A z₀) ∧
+        ∀ r ∈ Metric.ball r₀ δ, deriv χ r = blaschkeRatio u A (χ r) / (r : ℂ) := by
+  have hr₀_pos : 0 < r₀ := hI_pos hr₀
+  have hr₀_ne : (r₀ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr₀_pos.ne'
+  let L := localBlaschkeInverse u A hz₀_reg
+  let e := L.e
+  have he_coe : (e : ℂ → ℂ) = blaschkeProd u A := L.he_coe
+  have hz₀_src : z₀ ∈ e.source := L.hz_src
+  let w : ℝ → ℂ := fun r ↦ ((r : ℂ) / (r₀ : ℂ)) * blaschkeProd u A z₀
+  have hw_r₀ : w r₀ = blaschkeProd u A z₀ := by simp [w, hr₀_ne]
+  have hw_cont : Continuous w :=
+    (((Complex.ofRealCLM.contDiff (n := (⊤ : ℕ∞))).div_const (r₀ : ℂ)).mul
+      contDiff_const).continuous
+  have hw_r₀_tgt : w r₀ ∈ e.target := by
+    rw [hw_r₀, ← he_coe]
+    exact e.map_source hz₀_src
+  have he_symm_r₀ : e.symm (w r₀) = z₀ := by
+    rw [hw_r₀, ← he_coe]
+    exact e.left_inv hz₀_src
+  let V : Set ℝ := I ∩ (w ⁻¹' e.target) ∩ ((fun r ↦ e.symm (w r)) ⁻¹' regularDomain u A)
+  have hV_open : IsOpen V := by
+    rw [isOpen_iff_mem_nhds]
+    intro r ⟨⟨hrI, hr_tgt⟩, hr_reg⟩
+    have hcont_symm : ContinuousAt (fun s ↦ e.symm (w s)) r :=
+      (e.continuousAt_symm hr_tgt).comp hw_cont.continuousAt
+    exact Filter.inter_mem (Filter.inter_mem (hI_open.mem_nhds hrI)
+      ((e.open_target.preimage hw_cont).mem_nhds hr_tgt))
+      (hcont_symm.preimage_mem_nhds ((isOpen_regularDomain u A).mem_nhds hr_reg))
+  have hr₀_V : r₀ ∈ V :=
+    ⟨⟨hr₀, hw_r₀_tgt⟩, show e.symm (w r₀) ∈ regularDomain u A by rw [he_symm_r₀]; exact hz₀_reg⟩
+  obtain ⟨δ, hδ_pos, hball_sub⟩ := Metric.isOpen_iff.mp hV_open r₀ hr₀_V
+  let χ : ℝ → ℂ := fun r ↦ e.symm (w r)
+  have hball_sub_I : Metric.ball r₀ δ ⊆ I := fun r hr ↦ (hball_sub hr).1.1
+  have hχ_mem : MapsTo χ (Metric.ball r₀ δ) (regularDomain u A) :=
+    fun r hr ↦ (hball_sub hr).2
+  have hχ_r₀ : χ r₀ = z₀ := he_symm_r₀
+  have hχ_B : ∀ r ∈ Metric.ball r₀ δ,
+      blaschkeProd u A (χ r) = ((r : ℂ) / (r₀ : ℂ)) * blaschkeProd u A z₀ := by
+    intro r hr
+    dsimp only [χ]
+    rw [← he_coe]
+    exact e.right_inv (hball_sub hr).1.2
+  have hχ_cd : ContDiffOn ℝ ⊤ χ (Metric.ball r₀ δ) := by
+    intro r hr
+    have hreg_r : χ r ∈ regularDomain u A := hχ_mem hr
+    have hderiv_r : deriv (blaschkeProd u A) (χ r) ≠ 0 :=
+      deriv_blaschkeProd_ne_zero_of_mem_regularDomain hreg_r
+    have hana_r : AnalyticAt ℂ (blaschkeProd u A) (χ r) :=
+      analyticOnNhd_blaschkeProd_poleFreeDisc u A (χ r) (mem_regularDomain_iff.mp hreg_r).1
+    have hhasDeriv_e : HasDerivAt e (deriv (blaschkeProd u A) (χ r)) (χ r) := by
+      have hd := hana_r.differentiableAt.hasDerivAt
+      rwa [← he_coe] at hd
+    have hcd_e : ContDiffAt ℂ ⊤ e (χ r) := by
+      have hc : ContDiffAt ℂ ⊤ (blaschkeProd u A) (χ r) :=
+        hana_r.contDiffAt (n := (⊤ : WithTop ℕ∞))
+      rwa [← he_coe] at hc
+    have hcd_symm_C : ContDiffAt ℂ ⊤ e.symm (w r) :=
+      e.contDiffAt_symm_deriv hderiv_r (hball_sub hr).1.2 hhasDeriv_e hcd_e
+    have hcd_symm_R : ContDiffAt ℝ ⊤ e.symm (w r) :=
+      (hcd_symm_C.analyticAt.restrictScalars).contDiffAt
+    have hw_cd : ContDiffAt ℝ ⊤ w r :=
+      (((Complex.ofRealCLM.contDiff (n := (⊤ : WithTop ℕ∞))).div_const (r₀ : ℂ)).mul
+        contDiff_const).contDiffAt
+    exact (hcd_symm_R.comp r hw_cd).contDiffWithinAt
+  have hχ_ode : ∀ r ∈ Metric.ball r₀ δ, deriv χ r = blaschkeRatio u A (χ r) / (r : ℂ) := by
+    intro r hr
+    have hr_pos : 0 < r := hI_pos (hball_sub_I hr)
+    have hr_ne : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr_pos.ne'
+    have hreg_r := hχ_mem hr
+    have hB'_ne : deriv (blaschkeProd u A) (χ r) ≠ 0 :=
+      deriv_blaschkeProd_ne_zero_of_mem_regularDomain hreg_r
+    have hana_r : AnalyticAt ℂ (blaschkeProd u A) (χ r) :=
+      analyticOnNhd_blaschkeProd_poleFreeDisc u A (χ r) (mem_regularDomain_iff.mp hreg_r).1
+    have hχ_deriv : HasDerivAt χ (deriv χ r) r :=
+      ((hχ_cd r hr).contDiffAt (Metric.isOpen_ball.mem_nhds hr)).differentiableAt (by simp)
+        |>.hasDerivAt
+    have hcomp : HasDerivAt (fun s : ℝ ↦ blaschkeProd u A (χ s))
+        (deriv (blaschkeProd u A) (χ r) * deriv χ r) r :=
+      hana_r.differentiableAt.hasDerivAt.comp r hχ_deriv
+    have hw_hasDeriv : HasDerivAt w (blaschkeProd u A z₀ / (r₀ : ℂ)) r := by
+      simpa [w, div_eq_mul_inv, mul_comm] using
+        ((Complex.ofRealCLM.hasDerivAt (x := r)).div_const (r₀ : ℂ)).mul_const
+          (blaschkeProd u A z₀)
+    have hcomp_eq : HasDerivAt w (deriv (blaschkeProd u A) (χ r) * deriv χ r) r := by
+      refine hcomp.congr_of_eventuallyEq ?_
+      filter_upwards [Metric.isOpen_ball.mem_nhds hr] with s hs
+      exact (hχ_B s hs).symm
+    have hprod : deriv (blaschkeProd u A) (χ r) * deriv χ r =
+        blaschkeProd u A z₀ / (r₀ : ℂ) := hcomp_eq.unique hw_hasDeriv
+    have hB_r : blaschkeProd u A (χ r) = ((r : ℂ) / (r₀ : ℂ)) * blaschkeProd u A z₀ := hχ_B r hr
+    have hderiv_χ : deriv χ r =
+        (blaschkeProd u A z₀ / (r₀ : ℂ)) / deriv (blaschkeProd u A) (χ r) :=
+      eq_div_of_mul_eq hB'_ne (by rw [mul_comm]; exact hprod)
+    rw [blaschkeRatio_def, hB_r, hderiv_χ]
+    field_simp [hr_ne, hr₀_ne, hB'_ne]
+  exact ⟨δ, hδ_pos, hball_sub_I, χ, hχ_cd, hχ_mem, hχ_r₀, hχ_B, hχ_ode⟩
+
+/-- **Section 2 (Unrestricted local ODE trajectory existence on $\Omega$)**: for every
+$(r_0, z_0) \in (0, \infty) \times \Omega$ (with no unit-disc or non-critical-value restriction),
+there exist an open interval $(r_1, r_2) \subset (0, \infty)$ containing $r_0$ and a smooth
+($C^\infty$) trajectory $\chi : (r_1, r_2) \to \Omega$ satisfying $\chi(r_0) = z_0$ and
+$\chi'(r) = f(\chi(r)) / r$. -/
+theorem exists_ode_trajectory_through_mem_regularDomain {u : Circle} {A : Multiset ℂ}
+    {r₀ : ℝ} (hr₀_pos : 0 < r₀) {z₀ : ℂ} (hz₀_reg : z₀ ∈ regularDomain u A) :
+    ∃ (r₁ r₂ : ℝ) (χ : ℝ → ℂ),
+      0 < r₁ ∧ r₀ ∈ Ioo r₁ r₂ ∧
+      ContDiffOn ℝ ⊤ χ (Ioo r₁ r₂) ∧
+      MapsTo χ (Ioo r₁ r₂) (regularDomain u A) ∧
+      χ r₀ = z₀ ∧
+      ∀ r ∈ Ioo r₁ r₂, deriv χ r = blaschkeRatio u A (χ r) / (r : ℂ) := by
+  obtain ⟨δ, hδ_pos, hball_sub, χ, hχ_cd, hχ_mem, hχ_r₀, _, hχ_ode⟩ :=
+    exists_local_ode_extension isOpen_Ioi subset_rfl hr₀_pos hz₀_reg
+  let ε : ℝ := min (r₀ / 2) (δ / 2)
+  have hε_pos : 0 < ε := lt_min (half_pos hr₀_pos) (half_pos hδ_pos)
+  have hIoo_sub : Ioo (r₀ - ε) (r₀ + ε) ⊆ Metric.ball r₀ δ := by
+    intro r hr
+    rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+    have hε_δ : ε ≤ δ / 2 := min_le_right _ _
+    constructor <;> linarith [hr.1, hr.2]
+  refine ⟨r₀ - ε, r₀ + ε, χ, ?_, ⟨by linarith, by linarith⟩,
+    hχ_cd.mono hIoo_sub, hχ_mem.mono_left hIoo_sub, hχ_r₀,
+    fun r hr ↦ hχ_ode r (hIoo_sub hr)⟩
+  have hε_r₀ : ε ≤ r₀ / 2 := min_le_left _ _
+  linarith
+
+end RegularDomainTrajectories
 
 end Papers.arxiv_2108_02042
 

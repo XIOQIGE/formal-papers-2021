@@ -10,8 +10,11 @@ module
    README.md.
 -/
 
+public import PaperLib.Combinatorics.ExtremalGraphTheory.GeneralizedTuran
 public import Papers.arxiv_2107_10610.CountingLinear
+public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 
+import Papers.arxiv_2107_10610.Defs
 import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Tactic.FinCases
@@ -33,10 +36,12 @@ Completes the linear regime for counting $K_{2, t}$ in $K_{2, r}^{p, q}$-free gr
 * `generalizedExtremalNumber_k2t_k2rPendant_bounds`,
   `generalizedExtremalNumber_k2t_k2rPendant_eq_of_dvd`,
   `generalizedExtremalNumber_k2t_k2rPendant_isBigO`,
-  `generalizedExtremalNumber_k2t_k2rPendant_isEquivalent`: Proposition 3.1 (``).
+  `generalizedExtremalNumber_k2t_k2rPendant_isEquivalent`: Proposition 3.1 (`main.tex:383–386`).
 * `hubFiveK4`, `hubFiveK4_claim32_counterexample`: counterexample to literal Claim 3.2.
 * `generalizedExtremalNumber_k22_k20Pendant_le_three`, `prop31_r_zero_counterexample_div`,
   `prop31_r_zero_counterexample_isBigO`: `r = 0` counterexample to literal Proposition 3.1.
+* `prop31_t_one_counterexample_div`, `prop31_t_one_counterexample_isBigO`: `t = 1` counterexample to
+  literal Proposition 3.1 via stars $K_{1, n - 1}$.
 * `k9DisjointK5`, `copyCount_k27_k9DisjointK5`,
   `free_k2rPendant_completeBipartiteGraph_seven_seven`,
   `copyCount_k27_completeBipartiteGraph_seven_seven`,
@@ -484,7 +489,7 @@ theorem pairCommonChooseSum_le_of_free_k2rPendant {V : Type*} [Fintype V] [Decid
 
 end Discharging
 
-/-! ### 2. Proposition 3.1 (``, `main.tex:383–386`) -/
+/-! ### 2. Proposition 3.1 (`main.tex:383–386`) -/
 
 section Proposition31
 
@@ -515,7 +520,7 @@ private lemma mul_copyCount_k2t_le_of_free_k2rPendant {p q r t n : ℕ}
           (n * (⊤ : SimpleGraph (Fin m)).copyCount (completeBipartiteGraph (Fin 2) (Fin t))) := by
         ring
 
-/-- Explicit lower and upper bounds for Proposition 3.1 (``, `main.tex:383–386`)
+/-- Explicit lower and upper bounds for Proposition 3.1 (`main.tex:383–386`)
 when `2 ≤ t`, `1 ≤ r ≤ t < p + q + r`. -/
 theorem generalizedExtremalNumber_k2t_k2rPendant_bounds {p q r t : ℕ}
     (ht : 2 ≤ t) (hr : 1 ≤ r) (hrt : r ≤ t) (htm : t < p + q + r) (n : ℕ) :
@@ -545,7 +550,7 @@ theorem generalizedExtremalNumber_k2t_k2rPendant_bounds {p q r t : ℕ}
       _ ≤ (m * (n / m + 1)) * C := Nat.mul_le_mul_right C hn
       _ = m * ((n / m) * C + C) := by ring
 
-/-- Exact divisibility case of Proposition 3.1 (``, `main.tex:384`): when
+/-- Exact divisibility case of Proposition 3.1 (`main.tex:384`): when
 `p + q + r + 1 ∣ n`,
 `ex(n, K_{2, t}, K_{2, r}^{p, q}) = (n / (p + q + r + 1)) * N(K_{2, t}, K_{p + q + r + 1})`. -/
 theorem generalizedExtremalNumber_k2t_k2rPendant_eq_of_dvd {p q r t n : ℕ}
@@ -565,7 +570,7 @@ theorem generalizedExtremalNumber_k2t_k2rPendant_eq_of_dvd {p q r t n : ℕ}
       ≤ n * C := mul_copyCount_k2t_le_of_free_k2rPendant ht hr hrt htm hfree
     _ = m * ((n / m) * C) := by rw [← mul_assoc, Nat.mul_div_cancel' hdvd]
 
-/-- Proposition 3.1 (``, `main.tex:383–384`) in `+ O(1)` asymptotic form. -/
+/-- Proposition 3.1 (`main.tex:383–384`) in `+ O(1)` asymptotic form. -/
 theorem generalizedExtremalNumber_k2t_k2rPendant_isBigO {p q r t : ℕ}
     (ht : 2 ≤ t) (hr : 1 ≤ r) (hrt : r ≤ t) (htm : t < p + q + r) :
     (fun n : ℕ ↦ (generalizedExtremalNumber n (completeBipartiteGraph (Fin 2) (Fin t))
@@ -585,7 +590,7 @@ theorem generalizedExtremalNumber_k2t_k2rPendant_isBigO {p q r t : ℕ}
   rw [Real.norm_eq_abs, norm_one, mul_one, abs_le]
   constructor <;> linarith
 
-/-- Asymptotic equivalence form of Proposition 3.1 (``):
+/-- Asymptotic equivalence form of Proposition 3.1 (`main.tex:383–386`):
 `ex(n, K_{2, t}, K_{2, r}^{p, q}) ~ N(K_{2, t}, ⌊n / m⌋ K_m)`. -/
 theorem generalizedExtremalNumber_k2t_k2rPendant_isEquivalent {p q r t : ℕ}
     (ht : 2 ≤ t) (hr : 1 ≤ r) (hrt : r ≤ t) (htm : t < p + q + r) :
@@ -1013,6 +1018,236 @@ theorem prop31_r_zero_counterexample_isBigO :
   have hbound := (abs_le.mp hspec).1
   norm_num at hbound
   linarith [le_max_left C 0, le_max_right C 0]
+
+private lemma card_iso_k21 :
+    Nat.card (completeBipartiteGraph (Fin 2) (Fin 1) ≃g
+      completeBipartiteGraph (Fin 2) (Fin 1)) = 2 := by
+  have hfix : ∀ σ : completeBipartiteGraph (Fin 2) (Fin 1) ≃g
+      completeBipartiteGraph (Fin 2) (Fin 1), σ (.inr 0) = .inr 0 := by
+    intro σ
+    rcases hx : σ (.inr 0) with a | b
+    · have h1 := σ.map_rel_iff.mpr (by simp [completeBipartiteGraph_adj] :
+        (completeBipartiteGraph (Fin 2) (Fin 1)).Adj (.inl 0) (.inr 0))
+      have h2 := σ.map_rel_iff.mpr (by simp [completeBipartiteGraph_adj] :
+        (completeBipartiteGraph (Fin 2) (Fin 1)).Adj (.inl 1) (.inr 0))
+      rw [hx] at h1 h2
+      rcases h0_eq : σ (.inl 0) with _ | j0 <;> rcases h1_eq : σ (.inl 1) with _ | j1
+      · rw [h0_eq] at h1; simp [completeBipartiteGraph_adj] at h1
+      · rw [h0_eq] at h1; simp [completeBipartiteGraph_adj] at h1
+      · rw [h1_eq] at h2; simp [completeBipartiteGraph_adj] at h2
+      · have hinj := σ.injective.ne (show (Sum.inl 0 : Fin 2 ⊕ Fin 1) ≠ Sum.inl 1 by decide)
+        rw [h0_eq, h1_eq, Subsingleton.elim j0 j1] at hinj
+        exact absurd rfl hinj
+    · exact congrArg Sum.inr (Subsingleton.elim b 0)
+  have h0_inl : ∀ σ : completeBipartiteGraph (Fin 2) (Fin 1) ≃g
+      completeBipartiteGraph (Fin 2) (Fin 1), ∃ i : Fin 2, σ (.inl 0) = .inl i := by
+    intro σ
+    rcases h : σ (.inl 0) with i | j
+    · exact ⟨i, rfl⟩
+    · have hne := σ.injective.ne (show (Sum.inl 0 : Fin 2 ⊕ Fin 1) ≠ Sum.inr 0 by decide)
+      rw [h, hfix σ, Subsingleton.elim j 0] at hne; exact absurd rfl hne
+  let e : (completeBipartiteGraph (Fin 2) (Fin 1) ≃g
+      completeBipartiteGraph (Fin 2) (Fin 1)) ≃ Fin 2 :=
+    { toFun := fun σ ↦ match σ (.inl 0) with | .inl i => i | .inr _ => 0
+      invFun := fun i ↦
+        { toEquiv := Equiv.sumCongr (Equiv.addLeft i) (Equiv.refl (Fin 1))
+          map_rel_iff' := by rintro (a | b) (c | d) <;> simp [completeBipartiteGraph_adj] }
+      left_inv := fun σ ↦ by
+        obtain ⟨i, hi⟩ := h0_inl σ
+        ext x; simp only [RelIso.coe_fn_mk, Equiv.sumCongr_apply, hi]
+        rcases x with a | b
+        · fin_cases a
+          · simp [hi]
+          · rcases h1 : σ (.inl 1) with i1 | j1
+            · have hne := σ.injective.ne (show (Sum.inl 0 : Fin 2 ⊕ Fin 1) ≠ Sum.inl 1 by decide)
+              rw [hi, h1] at hne; fin_cases i <;> fin_cases i1 <;> simp_all
+            · have hne := σ.injective.ne (show (Sum.inl 1 : Fin 2 ⊕ Fin 1) ≠ Sum.inr 0 by decide)
+              rw [h1, hfix σ, Subsingleton.elim j1 0] at hne; exact absurd rfl hne
+        · rw [Subsingleton.elim b 0, hfix σ]; simp
+      right_inv := fun i ↦ by simp }
+  rw [Nat.card_congr e, Nat.card_fin]
+
+/-- For every `m`, the star `K_{1, m}` is `K_{2, 1}^{1, 0}`-free (`P_4`-free). -/
+theorem free_k21Pendant_star (m : ℕ) :
+    (k2rPendant 1 0 1).Free (completeBipartiteGraph (Fin 1) (Fin m)) := by
+  rintro ⟨c⟩
+  have has_deg2 : ∀ (x y₁ y₂ : Fin 2 ⊕ Fin 1 ⊕ Fin 1 ⊕ Fin 0), y₁ ≠ y₂ →
+      (k2rPendant 1 0 1).Adj x y₁ → (k2rPendant 1 0 1).Adj x y₂ →
+      ∃ i : Fin 1, c x = .inl i := by
+    intro x y₁ y₂ hne h1 h2
+    rcases hcx : c x with i | j
+    · exact ⟨i, rfl⟩
+    · exfalso
+      have ha1 : (completeBipartiteGraph (Fin 1) (Fin m)).Adj (c x) (c y₁) := c.toHom.map_rel h1
+      have ha2 : (completeBipartiteGraph (Fin 1) (Fin m)).Adj (c x) (c y₂) := c.toHom.map_rel h2
+      rw [hcx] at ha1 ha2
+      rcases cy1 : c y₁ with i1 | j1 <;> rcases cy2 : c y₂ with i2 | j2
+      · have hne' : c y₁ ≠ c y₂ := c.injective.ne hne
+        rw [cy1, cy2, Subsingleton.elim i1 i2] at hne'; exact hne' rfl
+      all_goals simp [completeBipartiteGraph_adj, cy1, cy2] at ha1 ha2
+  obtain ⟨i1, hi1⟩ := has_deg2 (.inl 0) (.inr (.inl 0)) (.inr (.inr (.inl 0)))
+    (by decide) (by simp) (by simp)
+  obtain ⟨i2, hi2⟩ := has_deg2 (.inr (.inl 0)) (.inl 0) (.inl 1) (by decide) (by simp) (by simp)
+  have hne : c (.inl 0) ≠ c (.inr (.inl 0)) :=
+    c.injective.ne (show (Sum.inl 0 : Fin 2 ⊕ Fin 1 ⊕ Fin 1 ⊕ Fin 0) ≠
+      Sum.inr (Sum.inl 0) by decide)
+  rw [hi1, hi2, Subsingleton.elim i1 i2] at hne; exact hne rfl
+
+private lemma copyCount_k21_top_three :
+    (⊤ : SimpleGraph (Fin 3)).copyCount (completeBipartiteGraph (Fin 2) (Fin 1)) = 3 := by
+  have hlab : (⊤ : SimpleGraph (Fin 3)).labelledCopyCount
+      (completeBipartiteGraph (Fin 2) (Fin 1)) = 6 := by
+    rw [labelledCopyCount, Fintype.card_eq_nat_card]
+    have hcard : Nat.card ((completeBipartiteGraph (Fin 2) (Fin 1)).Copy
+        (⊤ : SimpleGraph (Fin 3))) = Nat.card {f : Fin 3 → Fin 3 // Function.Injective f} := by
+      let eqv := finSumFinEquiv (m := 2) (n := 1)
+      refine Nat.card_congr
+        { toFun := fun c ↦ ⟨fun i ↦ c (eqv.symm i), c.injective.comp eqv.symm.injective⟩
+          invFun := fun f ↦
+            { toHom :=
+                { toFun := fun w ↦ f.1 (eqv w)
+                  map_rel' := fun {a b} hab ↦ (f.2.comp eqv.injective).ne
+                    ((completeBipartiteGraph (Fin 2) (Fin 1)).ne_of_adj hab) }
+              injective' := f.2.comp eqv.injective }
+          left_inv := fun c ↦ Copy.ext fun w ↦ congrArg c (eqv.symm_apply_apply w)
+          right_inv := fun f ↦ Subtype.ext (funext fun i ↦
+            congrArg f.1 (eqv.apply_symm_apply i)) }
+    rw [hcard, Nat.card_eq_fintype_card]
+    decide
+  have hmul := labelledCopyCount_eq_card_iso_mul_copyCount (G := (⊤ : SimpleGraph (Fin 3)))
+    (H := completeBipartiteGraph (Fin 2) (Fin 1))
+  rw [hlab, card_iso_k21] at hmul; omega
+
+private lemma choose_two_le_copyCount_k21_star (m : ℕ) :
+    m * (m - 1) / 2 ≤
+      (completeBipartiteGraph (Fin 1) (Fin m)).copyCount
+        (completeBipartiteGraph (Fin 2) (Fin 1)) := by
+  have _ : Finite ((completeBipartiteGraph (Fin 2) (Fin 1)).Copy
+      (completeBipartiteGraph (Fin 1) (Fin m))) :=
+    Finite.of_injective DFunLike.coe DFunLike.coe_injective
+  have hmul := labelledCopyCount_eq_card_iso_mul_copyCount
+    (G := completeBipartiteGraph (Fin 1) (Fin m)) (H := completeBipartiteGraph (Fin 2) (Fin 1))
+  rw [card_iso_k21] at hmul
+  let P := {p : Fin m × Fin m // p.1 ≠ p.2}
+  let mkCopy : P →
+      (completeBipartiteGraph (Fin 2) (Fin 1)).Copy (completeBipartiteGraph (Fin 1) (Fin m)) :=
+    fun p ↦
+      { toHom :=
+          { toFun := fun | .inl 0 => .inr p.1.1 | .inl 1 => .inr p.1.2 | .inr 0 => .inl 0
+            map_rel' := by
+              rintro (i | j) (i' | j') h
+              · simp [completeBipartiteGraph_adj] at h
+              · fin_cases i <;> (fin_cases j'; simp [completeBipartiteGraph_adj])
+              · fin_cases j; fin_cases i' <;> simp [completeBipartiteGraph_adj]
+              · simp [completeBipartiteGraph_adj] at h }
+        injective' := by
+          rintro (i | j) (i' | j') h
+          · fin_cases i <;> fin_cases i' <;> first | rfl | exact absurd (Sum.inr.inj h) p.2 |
+              exact absurd (Sum.inr.inj h).symm p.2
+          · fin_cases i <;> (fin_cases j'; simp at h)
+          · fin_cases j; fin_cases i' <;> simp at h
+          · exact congrArg Sum.inr (Subsingleton.elim j j') }
+  have hinj : Function.Injective mkCopy := by
+    intro ⟨⟨a₁, b₁⟩, _⟩ ⟨⟨a₂, b₂⟩, _⟩ h
+    have h1 := Sum.inr.inj (DFunLike.congr_fun h (.inl 0))
+    have h2 := Sum.inr.inj (DFunLike.congr_fun h (.inl 1))
+    dsimp at h1 h2; subst h1 h2; rfl
+  have hP : m * (m - 1) ≤ Nat.card P := by
+    classical
+    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+    have h1 : (Finset.univ.filter fun p : Fin m × Fin m ↦ p.1 ≠ p.2) =
+        Finset.univ \ Finset.univ.image (fun i : Fin m ↦ (i, i)) := by
+      ext ⟨a, b⟩; simp [eq_comm]
+    rw [h1, Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ,
+      Fintype.card_prod, Fintype.card_fin,
+      Finset.card_image_of_injective _ (fun _ _ h ↦ (Prod.mk.inj h).1),
+      Finset.card_univ, Fintype.card_fin, Nat.mul_sub_left_distrib, mul_one]
+  have hlab : m * (m - 1) ≤ (completeBipartiteGraph (Fin 1) (Fin m)).labelledCopyCount
+      (completeBipartiteGraph (Fin 2) (Fin 1)) := by
+    rw [labelledCopyCount, Fintype.card_eq_nat_card]
+    exact hP.trans (Nat.card_le_card_of_injective mkCopy hinj)
+  omega
+
+private lemma star_le_generalizedExtremalNumber_k21 {n : ℕ} (hn : 1 ≤ n) :
+    (n - 1) * (n - 2) / 2 ≤
+      generalizedExtremalNumber n (completeBipartiteGraph (Fin 2) (Fin 1)) (k2rPendant 1 0 1) := by
+  let e : Fin 1 ⊕ Fin (n - 1) ≃ Fin n :=
+    finSumFinEquiv.trans (finCongr (by omega : 1 + (n - 1) = n))
+  let G := (completeBipartiteGraph (Fin 1) (Fin (n - 1))).map e.toEmbedding
+  have hfree : (k2rPendant 1 0 1).Free G := by
+    refine (free_map_iff_of_forall_exists_adj ?_ _ e.toEmbedding).mpr (free_k21Pendant_star (n - 1))
+    rintro (_ | (_ | (_ | b)))
+    · exact ⟨.inr (.inl 0), by simp⟩
+    · exact ⟨.inl 0, by simp⟩
+    · exact ⟨.inl 0, by simp⟩
+    · exact Fin.elim0 b
+  have hno_k21 : ∀ w : Fin 2 ⊕ Fin 1,
+      ∃ w', (completeBipartiteGraph (Fin 2) (Fin 1)).Adj w w' := by
+    rintro (a | b)
+    · exact ⟨.inr 0, by simp [completeBipartiteGraph_adj]⟩
+    · exact ⟨.inl 0, by simp [completeBipartiteGraph_adj]⟩
+  have hcopy_eq : G.copyCount (completeBipartiteGraph (Fin 2) (Fin 1)) =
+      (completeBipartiteGraph (Fin 1) (Fin (n - 1))).copyCount
+        (completeBipartiteGraph (Fin 2) (Fin 1)) :=
+    copyCount_map_of_forall_exists_adj hno_k21 _ e.toEmbedding
+  have h1 := choose_two_le_copyCount_k21_star (n - 1)
+  have h2 := copyCount_le_generalizedExtremalNumber (H := completeBipartiteGraph (Fin 2) (Fin 1))
+    (Fintype.card_fin n) hfree
+  rw [show n - 1 - 1 = n - 2 by omega] at h1
+  omega
+
+/-- Counterexample refuting the literal divisibility claim of Proposition 3.1 when `t = 1`:
+`(1 + 0 + 1 + 1) ∣ 6`, yet `(6 / 3) * N(K_{2, 1}, K_3) = 6 < 10 ≤ ex(6, K_{2, 1}, K_{2, 1}^{1, 0})`.
+-/
+theorem prop31_t_one_counterexample_div :
+    (1 + 0 + 1 + 1) ∣ 6 ∧
+    (6 / (1 + 0 + 1 + 1)) *
+        (⊤ : SimpleGraph (Fin (1 + 0 + 1 + 1))).copyCount
+          (completeBipartiteGraph (Fin 2) (Fin 1)) <
+      generalizedExtremalNumber 6 (completeBipartiteGraph (Fin 2) (Fin 1)) (k2rPendant 1 0 1) := by
+  refine ⟨by decide, ?_⟩
+  have h1 := star_le_generalizedExtremalNumber_k21 (n := 6) (by omega)
+  have h3 := copyCount_k21_top_three
+  omega
+
+/-- Counterexample refuting the literal `+ O(1)` claim of Proposition 3.1 when `t = 1` via stars
+`K_{1, n - 1}` (`Ω(n^2)` vs `O(n)`). -/
+theorem prop31_t_one_counterexample_isBigO :
+    ¬ ((fun n : ℕ ↦ (generalizedExtremalNumber n (completeBipartiteGraph (Fin 2) (Fin 1))
+        (k2rPendant 1 0 1) : ℝ) -
+      ((n / (1 + 0 + 1 + 1) : ℕ) *
+        (⊤ : SimpleGraph (Fin (1 + 0 + 1 + 1))).copyCount
+          (completeBipartiteGraph (Fin 2) (Fin 1)) : ℝ)) =O[atTop]
+      (fun _ : ℕ ↦ (1 : ℝ))) := by
+  intro hbig
+  obtain ⟨C, hC⟩ := Asymptotics.isBigO_iff.mp hbig
+  obtain ⟨N, hN⟩ := eventually_atTop.mp hC
+  let n := max N (2 * Nat.ceil (max C 0) + 10)
+  have hn2 : 2 ≤ n := by omega
+  have hn1 : 1 ≤ n := by omega
+  have hspec := hN n (le_max_left _ _)
+  rw [Real.norm_eq_abs, norm_one, mul_one, copyCount_k21_top_three] at hspec
+  have hge_nat := star_le_generalizedExtremalNumber_k21 hn1
+  have hdiv_le : (n / (1 + 0 + 1 + 1)) * 3 ≤ n := by omega
+  have hge_real : (((n : ℝ) - 1) * ((n : ℝ) - 2)) / 2 ≤
+      (generalizedExtremalNumber n (completeBipartiteGraph (Fin 2) (Fin 1))
+        (k2rPendant 1 0 1) : ℝ) := by
+    have hdvd : (n - 1) * (n - 2) / 2 * 2 = (n - 1) * (n - 2) := by
+      simpa [show n - 1 - 1 = n - 2 by omega] using
+        (Nat.div_mul_cancel (even_iff_two_dvd.mp (Nat.even_mul_pred_self (n - 1))))
+    have h2 : (((n - 1) * (n - 2) : ℕ) : ℝ) = (((n - 1) * (n - 2) / 2 : ℕ) : ℝ) * 2 := by
+      exact_mod_cast hdvd.symm
+    have h4 : (((n - 1) * (n - 2) / 2 : ℕ) : ℝ) ≤
+        (generalizedExtremalNumber n (completeBipartiteGraph (Fin 2) (Fin 1))
+          (k2rPendant 1 0 1) : ℝ) := by exact_mod_cast hge_nat
+    rw [Nat.cast_mul, Nat.cast_sub hn1, Nat.cast_sub hn2, Nat.cast_one] at h2
+    linarith
+  have hbound := (abs_le.mp hspec).2
+  have hdiv_r : ((n / (1 + 0 + 1 + 1) : ℕ) : ℝ) * 3 ≤ (n : ℝ) := by exact_mod_cast hdiv_le
+  have hn_big : 2 * max C 0 + 10 ≤ (n : ℝ) := by
+    have h1 : (2 * Nat.ceil (max C 0) + 10 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (le_max_right _ _)
+    linarith [Nat.le_ceil (max C 0)]
+  nlinarith [le_max_left C 0, le_max_right C 0]
 
 /-- Disjoint union $K_9 \sqcup K_5$ on 14 vertices (`main.tex:420`). -/
 def k9DisjointK5 : SimpleGraph (Fin 9 ⊕ Fin 5) where

@@ -19,9 +19,9 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # Counterexamples for `Theorem 1` Boundary Conditions
 
 Formalizes machine-checked counterexamples for the boundary conditions in `Theorem 1`
-(``, `ELISTA_ICMLworkshop.tex` lines 392–414, Eq. `\eqref{thlinear}` lines 410–413)
+(`ELISTA_ICMLworkshop.tex:392–414`, `Eq. (8)` at lines 410–413)
 of Kong–Sun–Shang–Liu–Liu (`arXiv:2106.11970v1`), documented in
-`Papers/arxiv_2106_11970/README.md` (`## Formalization Notes`):
+`README.md` (`## Formalization Notes`):
 
 1. `id2_optimalCoherenceWeights_unique` and `id2_isElistaThresholdSchedule_unique`: for
    $A = I_2$, $\mathcal{W}(I_2) = \{I_2\}$ uniquely forces $W^t = I_2$, and for $B = 1$, $s = 2$,
@@ -31,15 +31,18 @@ of Kong–Sun–Shang–Liu–Liu (`arXiv:2106.11970v1`), documented in
    $A = I_2$ ($\tilde{\mu}(A) = 0$) with $s = 2$, $B = 1$, $x^* = (1, 0) \in \mathcal{X}(1, 2)$,
    the step-size range $\alpha_1^t, \alpha_2^t \in (0, \frac{2}{1 + (2s - 1)\tilde{\mu}(A)}) =
    (0, 2)$ alone permits $\alpha_1^t = \alpha_2^t = \frac{3}{2}$ (where
-   $\|x^t - x^*\|_2 = (7/4)^t$, violating Eq. `\eqref{thlinear}` for every $t \ge 2$) and
+   $\|x^t - x^*\|_2 = (7/4)^t$, violating `Eq. (8)` for every $t \ge 2$) and
    $\alpha_1^t = \alpha_2^t = 1$ (where $x^t = 0$ and $\|x^t - x^*\|_2 = 1$ stalls for all $t$,
    violating uniform decay $s B \exp(c t)$) — not only for $W^t = I_2$, $k_1^t = k_2^t = 1$,
    $\theta_1^t = \theta_2^t = 0$, but universally across all admissible weight sequences
-   $W' \in \mathcal{W}(A)$ and schedules `IsElistaThresholdSchedule`. Thus uniform contraction
-   requires $|1 - \alpha_2^t(1 - \alpha_1^t)| \le \eta_0 < 1$.
+   `W' \in \mathcal{W}(A)$ and schedules `IsElistaThresholdSchedule`. Moreover,
+   `elista_step_size_stall_negates_uniform_rate_conclusion` shows that this stall
+   configuration satisfies all hypotheses of `elista_linear_convergence` at $\eta_0 = 1$
+   except $\eta_0 < 1$ and directly negates the uniform-rate conclusion. Thus uniform
+   contraction requires $|1 - \alpha_2^t(1 - \alpha_1^t)| \le \eta_0 < 1$.
 3. `elista_exp_sum_eq_at_one_layer_counterexample` and `elista_exp_sum_eq_at_one_layer_forall`:
    at $t = 1$ (for any sequence `cSeq : ℕ → ℝ`, not only constant sequences, as well as for
-   $B = 0$), Eq. `\eqref{thlinear}` holds with equality
+   $B = 0$), `Eq. (8)` holds with equality
    $s B \exp(\sum_{i=0}^{t-1} c_i^*) = s B \exp(c t)$ rather than strict `<`.
 -/
 
@@ -153,11 +156,11 @@ theorem id2_isElistaThresholdSchedule_unique :
   · rw [hθ₂]
     ring
 
-/-- **Counterexample 1a (`Theorem 1`, `` step-size divergence)**: on $A = W^t = I_2$
+/-- **Counterexample 1a (`Theorem 1`, `Eq. (8)` step-size divergence)**: on $A = W^t = I_2$
 ($\tilde{\mu}(A) = 0$) with $s = 2$, $B = 1$, $x^* = (1, 0) \in \mathcal{X}(1, 2)$,
 $k_1^t = k_2^t = 1$, $\theta_1^t = \theta_2^t = 0$ (satisfying `IsElistaThresholdSchedule`), and
 $\alpha_1^t = \alpha_2^t = \frac{3}{2} \in (0, \frac{2}{1 + (2s - 1)\tilde{\mu}(A)}) = (0, 2)$,
-the ELISTA error grows as $\|x^t - x^*\|_2 = (7/4)^t$, explicitly violating Eq. `\eqref{thlinear}`
+the ELISTA error grows as $\|x^t - x^*\|_2 = (7/4)^t$, explicitly violating `Eq. (8)`
 for every $t \ge 2$ — not only for this canonical schedule, but universally across every admissible
 weight sequence $W' \in \mathcal{W}(A)$ and threshold schedule `IsElistaThresholdSchedule`. -/
 theorem elista_step_size_divergence_counterexample :
@@ -268,7 +271,7 @@ theorem elista_step_size_divergence_counterexample :
     rw [hW_eq, hθ₁_eq, hθ₂_eq]
     exact ⟨hnorm, hdiv⟩
 
-/-- **Counterexample 1b (`Theorem 1`, `` step-size stall)**: on $A = W^t = I_2$
+/-- **Counterexample 1b (`Theorem 1`, `Eq. (8)` step-size stall)**: on $A = W^t = I_2$
 ($\tilde{\mu}(A) = 0$) with $s = 2$, $B = 1$, $x^* = (1, 0) \in \mathcal{X}(1, 2)$,
 $k_1^t = k_2^t = 1$, $\theta_1^t = \theta_2^t = 0$ (satisfying `IsElistaThresholdSchedule`), and
 $\alpha_1^t = \alpha_2^t = 1 \in (0, 2)$, `elistaSeq` stalls at $x^t = 0$ with $\|x^t - x^*\|_2 = 1$
@@ -372,9 +375,61 @@ theorem elista_step_size_stall_counterexample :
     rw [hW_eq, hθ₁_eq, hθ₂_eq]
     exact ⟨hstall, hno_decay⟩
 
-/-- **Counterexample 2 (`Theorem 1`, Eq. `\eqref{thlinear}` equality at $t = 1$)**: for $t = 1$
-and a constant sequence $c_i^* = c_0$, Eq. `\eqref{thlinear}` (`ELISTA_ICMLworkshop.tex` lines
-410–413) holds with equality $s B \exp(\sum_{i=0}^{t-1} c_i^*) = s B \exp(c t)$ rather than strict
+/-- **Counterexample 1c (completeness of `η₀ < 1` against the strengthened `Theorem 1`
+conclusion)**: the stall configuration of `elista_step_size_stall_counterexample` (`A = W^t = I_2`,
+`α₁ = α₂ = 1`, `θ₁ = θ₂ = 0`, `k₁ = k₂ = 1`, `B = 1`, `s = 2`) satisfies every hypothesis of
+`elista_linear_convergence` at `η₀ = 1` except `η₀ < 1`, and explicitly negates the uniform-rate
+conclusion `∃ (cSeq : ℕ → ℝ) (cMax : ℝ), cMax < 0 ∧ (∀ i, cSeq i ≤ cMax) ∧ ...` even without the
+`cMax ≤ Real.log ((1 + η₀) / 2)` clause. -/
+theorem elista_step_size_stall_negates_uniform_rate_conclusion :
+    let A : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let W : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun _ ↦ 1
+    let α₁ : ℕ → ℝ := fun _ ↦ (1 : ℝ)
+    let α₂ : ℕ → ℝ := fun _ ↦ (1 : ℝ)
+    let θ : ℕ → ℝ := fun _ ↦ (0 : ℝ)
+    let k : ℕ → ℕ := fun _ ↦ 1
+    (∀ t : ℕ, W t ∈ A.optimalCoherenceWeights) ∧
+    (0 : ℝ) ≤ 1 ∧
+    IsElistaThresholdSchedule A W α₁ α₂ θ θ k k 1 2 0 ∧
+    (∀ t : ℕ, k t ≤ k (t + 1) ∧ k t ≤ k (t + 1)) ∧
+    (∀ t : ℕ,
+      0 < α₁ t ∧
+      α₁ t < 2 / (1 + (2 * (2 : ℝ) - 1) * A.generalizedMutualCoherence) ∧
+      0 < α₂ t ∧
+      α₂ t < 2 / (1 + (2 * (2 : ℝ) - 1) * A.generalizedMutualCoherence)) ∧
+    (∀ t : ℕ, |1 - α₂ t * (1 - α₁ t)| ≤ (1 : ℝ)) ∧
+    (2 : ℝ) * A.generalizedMutualCoherence ≤ (1 - (1 : ℝ)) / 80 ∧
+    ¬ ∃ (cSeq : ℕ → ℝ) (cMax : ℝ),
+      cMax < 0 ∧
+      (∀ i : ℕ, cSeq i ≤ cMax) ∧
+      ∀ t : ℕ, 1 ≤ t →
+        ∀ xStar ∈ boundedSparseSet (1 : ℝ) 2,
+          Real.sqrt (∑ j : Fin 2,
+            (elistaSeq A W α₁ α₂ θ θ (noiselessObservation A xStar) 0 t j - xStar j) ^ 2) ≤
+            (2 : ℝ) * 1 * Real.exp (∑ i ∈ Finset.range t, cSeq i) := by
+  intro A W α₁ α₂ θ k
+  rcases elista_step_size_stall_counterexample with
+    ⟨_, hμ0, hW, hxStar, hsched, hα, _, hno_decay, _⟩
+  refine ⟨hW, zero_le_one, hsched, fun _ ↦ ⟨le_rfl, le_rfl⟩, hα, ?_, ?_, ?_⟩
+  · intro _; dsimp only [α₁, α₂]; norm_num
+  · rw [hμ0]; norm_num
+  · rintro ⟨cSeq, cMax, hcMax, hcSeq_le, hbound⟩
+    obtain ⟨t, ht, hlt⟩ := hno_decay cMax hcMax
+    have hle := hbound t ht _ hxStar
+    have hsum_le : ∑ i ∈ Finset.range t, cSeq i ≤ cMax * (t : ℝ) := by
+      calc
+        ∑ i ∈ Finset.range t, cSeq i
+          ≤ ∑ _i ∈ Finset.range t, cMax := Finset.sum_le_sum fun i _ ↦ hcSeq_le i
+        _ = (t : ℝ) * cMax := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+        _ = cMax * (t : ℝ) := by ring
+    have hexp_le : (2 : ℝ) * 1 * Real.exp (∑ i ∈ Finset.range t, cSeq i) ≤
+        (2 : ℝ) * 1 * Real.exp (cMax * (t : ℝ)) :=
+      mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hsum_le) (by norm_num)
+    linarith
+
+/-- **Counterexample 2 (`Theorem 1`, `Eq. (8)` equality at $t = 1$)**: for $t = 1$
+and a constant sequence $c_i^* = c_0$, `Eq. (8)` (`ELISTA_ICMLworkshop.tex:410–413`)
+holds with equality $s B \exp(\sum_{i=0}^{t-1} c_i^*) = s B \exp(c t)$ rather than strict
 `<`. -/
 theorem elista_exp_sum_eq_at_one_layer_counterexample (s : ℕ) (B c₀ : ℝ) :
     let cSeq : ℕ → ℝ := fun _ ↦ c₀
@@ -390,8 +445,8 @@ theorem elista_exp_sum_eq_at_one_layer_counterexample (s : ℕ) (B c₀ : ℝ) :
   exact ⟨heq, not_lt_of_ge heq.ge⟩
 
 /-- **Counterexample 2 (universal form at $t = 1$)**: for any sequence `cSeq : ℕ → ℝ` (not only
-constant sequences), at $t = 1$ with $c = \max_{0 \le i < 1} c_i = c_0$, Eq. `\eqref{thlinear}`
-(`ELISTA_ICMLworkshop.tex` lines 410–413) holds with equality
+constant sequences), at $t = 1$ with $c = \max_{0 \le i < 1} c_i = c_0$, `Eq. (8)`
+(`ELISTA_ICMLworkshop.tex:410–413`) holds with equality
 $s B \exp(\sum_{i=0}^{0} c_i) = s B \exp(c \cdot 1)$ rather than strict `<`. -/
 theorem elista_exp_sum_eq_at_one_layer_forall (s : ℕ) (B : ℝ) (cSeq : ℕ → ℝ) :
     let c := (Finset.range 1).sup' ⟨0, Finset.mem_range.mpr Nat.one_pos⟩ cSeq

@@ -16,7 +16,7 @@ public import Papers.arxiv_2109_03902.Defs
 # Non-Binary Span Program for G-Colored Decision Trees
 
 This module formalizes the Non-Binary Span Program (NBSP) constructed in Section 2 of Leila Taghavi,
-*Simplified Quantum Algorithm for the Oracle Identification Problem* (`arXiv:2109.03902`,
+*Simplified Quantum Algorithm for the Oracle Identification Problem* (`arXiv:2109.03902v1`,
 `OIP-PRA.tex:133-222`), under standard Lean axioms:
 
 * **Input space and vectors** (`TreeInputSpace`, `targetVec`, `edgeWeight`, `edgeInputVec`,
@@ -200,7 +200,10 @@ theorem inner_negWitness_edgeInputVec {ι β : Type*} {t : Cslib.DecisionTree ι
       if onPath t x v.toVertex && (q != x (queryIndex v)) then
         ((Real.sqrt (edgeWeight (c.color v q) (blackStreak c v.toVertex)) : ℝ) : ℂ)
       else 0 := by
-  rw [edgeInputVec, inner_smul_right, inner_sub_right, inner_ket_right, inner_ket_right]
+  rw [show edgeInputVec c v q =
+      ((Real.sqrt (edgeWeight (c.color v q) (blackStreak c v.toVertex)) : ℝ) : ℂ) •
+        (Cslib.Quantum.ket v.toVertex - Cslib.Quantum.ket (child v q)) from rfl,
+    inner_smul_right, inner_sub_right, inner_ket_right, inner_ket_right]
   simp only [negWitness_apply, onPath_child]
   cases onPath t x v.toVertex <;> cases q <;> cases x (queryIndex v) <;> simp
 
@@ -249,8 +252,7 @@ theorem wsizePos_eq_sum_onPath {ι β : Type*} {t : Cslib.DecisionTree ι β} (c
     (x : ι → Bool) :
     wsizePos c x =
       ∑ v : InternalVertex t with onPath t x v.toVertex = true,
-        (edgeWeight (c.color v (x (queryIndex v))) (blackStreak c v.toVertex))⁻¹ := by
-  rfl
+        (edgeWeight (c.color v (x (queryIndex v))) (blackStreak c v.toVertex))⁻¹ := by rfl
 
 /-- Negative witness complexity `wsize⁻(x)` (`OIP-PRA.tex:194-203`): sum of squared inner products
 of `|w̄_x⟩` with all edge input vectors `(v, q)` of the NBSP. -/
@@ -260,11 +262,12 @@ noncomputable def wsizeNeg {ι β : Type*} {t : Cslib.DecisionTree ι β} (c : G
 
 theorem wsizePos_nonneg {ι β : Type*} {t : Cslib.DecisionTree ι β} (c : GColoring t)
     (x : ι → Bool) : 0 ≤ wsizePos c x :=
-  Finset.sum_nonneg fun _ _ ↦ inv_nonneg.mpr (edgeWeight_pos _ _).le
+  Finset.sum_nonneg fun v _ ↦ inv_nonneg.mpr (edgeWeight_pos (c.color v (x (queryIndex v))) _).le
 
 theorem wsizeNeg_nonneg {ι β : Type*} {t : Cslib.DecisionTree ι β} (c : GColoring t)
     (x : ι → Bool) : 0 ≤ wsizeNeg c x :=
-  Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  Finset.sum_nonneg fun v _ ↦
+    Finset.sum_nonneg fun q _ ↦ sq_nonneg ‖inner ℂ (negWitness t x) (edgeInputVec c v q)‖
 
 /-- Exact formula for `wsize⁻(x)`: sum of `W_{C(v, ¬x_{J(v)}), b(v)}` over `v ∈ P_x`
 (`OIP-PRA.tex:199-203`). -/
@@ -276,7 +279,7 @@ theorem wsizeNeg_eq_sum_onPath {ι β : Type*} {t : Cslib.DecisionTree ι β} (c
   rw [wsizeNeg, Finset.sum_filter]
   refine Finset.sum_congr rfl fun v _ ↦ ?_
   rw [Fintype.sum_bool]
-  simp only [inner_negWitness_edgeInputVec]
+  simp only [inner_negWitness_edgeInputVec c x]
   cases hp : onPath t x v.toVertex
   · simp
   · cases hx : x (queryIndex v) <;>

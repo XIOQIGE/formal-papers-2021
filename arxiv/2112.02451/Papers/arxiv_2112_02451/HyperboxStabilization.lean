@@ -38,7 +38,7 @@ asymmetric-hyperbox stabilization witness from `arXiv:2112.02451v2` (Sections 2.
 
 Anchored to `main.tex` (`arXiv:2112.02451v2`):
 
-* Section 2.3, `\label{equation:feedback}` (lines 216–247):
+* Section 2.3, Eq. (4) (lines 216–247):
   `leyvaHyperbox_globalAsymptoticallyStable`.
 * Section 3, high-gain limit (lines 310–336):
   `tendsto_leyvaRho_atTop`, `tendsto_leyvaHyperboxControl_atTop`,
@@ -50,7 +50,7 @@ None (see `Papers/arxiv_2112_02451/HyperboxFeedback.lean` and `README.md#formali
 for the asymmetric hyperbox radius note).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Set
 open scoped RealInnerProductSpace Topology
@@ -155,6 +155,7 @@ theorem tendsto_leyvaHyperboxControl_atTop {n m : ℕ} {rNeg rPos : Fin m → �
         (fun i ↦ leyvaOptimalVertex rNeg rPos (inputLieDeriv G V x) i) from rfl]
   refine (PiLp.continuous_toLp 2 (fun _ : Fin m ↦ ℝ)).continuousAt.tendsto.comp
     (tendsto_pi_nhds.mpr fun i ↦ ?_)
+  simp_rw [leyvaHyperboxControl_apply]
   rcases eq_or_ne (inputLieDeriv G V x i) 0 with hbi0 | hbi
   · have hq0 : leyvaCoordTerm rNeg rPos (inputLieDeriv G V x) i = 0 :=
       (leyvaCoordTerm_eq_zero_iff hrNeg hrPos (inputLieDeriv G V x) i).mpr hbi0
@@ -202,10 +203,19 @@ noncomputable def planarAsymmetricDrift (x : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   (WithLp.equiv 2 (Fin 2 → ℝ)).symm (fun i ↦ x i ^ 2 / (1 + ‖x‖ ^ 2))
 
+/-- Definitional equality for `planarAsymmetricDrift`. -/
+theorem planarAsymmetricDrift_def (x : EuclideanSpace ℝ (Fin 2)) :
+    planarAsymmetricDrift x =
+      (WithLp.equiv 2 (Fin 2 → ℝ)).symm (fun i ↦ x i ^ 2 / (1 + ‖x‖ ^ 2)) := by rfl
+
 /-- Standard basis control input channels $g_i(x) = e_i$ on `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def planarStandardInputs (i : Fin 2) (_ : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   EuclideanSpace.single i (1 : ℝ)
+
+/-- Definitional equality for `planarStandardInputs`. -/
+theorem planarStandardInputs_def (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) :
+    planarStandardInputs i x = EuclideanSpace.single i (1 : ℝ) := by rfl
 
 /-- Concrete non-vacuity witness on `EuclideanSpace ℝ (Fin 2)` with genuinely asymmetric hyperbox
 bounds $[-2, 1] \times [-3, 2]$ (`rNeg = ![2, 3]`, `rPos = ![1, 2]`): `planarAsymmetricDrift` has
@@ -311,6 +321,7 @@ theorem planarAsymmetric_stabilization_witness (ε : ℝ) (hε : 0 < ε) :
     linarith [ha_le x, hS_ge_l1 x]
   have hscp : HasHyperboxSmallControl rNeg rPos planarAsymmetricDrift planarStandardInputs
       quadraticLyapunov := by
+    rw [hasHyperboxSmallControl_iff]
     intro η hη
     refine ⟨Real.sqrt η, Real.sqrt_pos.mpr hη, fun x hx0 hxd ↦ ?_⟩
     have hx_sq_lt : ‖x‖ ^ 2 < η := by

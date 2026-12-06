@@ -20,7 +20,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 # Errata Analysis and Repaired Finite-Horizon Convolutional Bounds
 
 Formal analysis of the finite-horizon summation discrepancy in Appendix Lemma 6
-(``) and Section 3 Lemma 5 (``) of Yi Shen,
+(`root.tex`, lines 810–821) and Section 3 Lemma 5 (`root.tex`, lines 590–614) of Yi Shen,
 Yan Zhang, Scott Nivison, Zachary I. Bell, and Michael M. Zavlanos, "Asynchronous Zeroth-Order
 Distributed Optimization with Residual Feedback" (`arXiv:2109.13866v1`).
 
@@ -53,11 +53,10 @@ on Algorithm 1 in Section 3 Lemma 5 fail for finite horizons `T ≥ 2`.
 
 ## Source correspondence
 
-* Appendix Lemma 6 (``, `root.tex`, lines
-  810–821): `lemma_6_recursive_apply_le`, `lemma_6_recursive_repaired`,
-  `lemma_6_recursive_nonneg`, `lemma_6_counterexample`.
-* Section 3 Lemma 5 (``, `root.tex`,
-  lines 590–614): `lemma_5_counterexample`, `not_forall_lemma_5_unrepaired`.
+* Appendix Lemma 6 (`root.tex`, lines 810–821): `lemma_6_recursive_apply_le`,
+  `lemma_6_recursive_repaired`, `lemma_6_recursive_nonneg`, `lemma_6_counterexample`.
+* Section 3 Lemma 5 (`root.tex`, lines 590–614):
+  `lemma_5_counterexample`, `not_forall_lemma_5_unrepaired`.
 
 ## Formalization Notes
 
@@ -67,7 +66,7 @@ on Algorithm 1 in Section 3 Lemma 5 fail for finite horizons `T ≥ 2`.
   `lemma_6_counterexample`, `lemma_5_counterexample`, and `not_forall_lemma_5_unrepaired`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

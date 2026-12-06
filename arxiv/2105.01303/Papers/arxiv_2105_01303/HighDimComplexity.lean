@@ -14,7 +14,7 @@ module
 public import Papers.arxiv_2105_01303.Oscillators
 
 /-!
-# Arbitrary-Dimension Linear and Diagonal Quadratic Systems (`arXiv:2105.01303v1`, Remark 3.2 & SM5)
+# Arbitrary-Dimension Linear and Diagonal Quadratic Systems (`arXiv:2105.01303v1`, Remark 1 & SM5)
 
 Formalization under standard Lean axioms of dimension-free parameter complexity, arbitrary-dimension
 autonomous linear systems $\dot{\mathbf{y}} = A \mathbf{y}$ and diagonal quadratic systems
@@ -43,22 +43,20 @@ and Qianxiao Li (`method.tex` and
 
 ## Source correspondence
 
-- `method.tex` (`method.tex:381–394`) and
-  `supplementary_materials.tex` (SM5 ``,
-  ``, ``,
-  `supplementary_materials.tex:150–188`): `matrixLinearCLM`, `matrixLinearField`,
-  `lipschitzWith_matrixLinearField`, `isConsistentIntegrator_step_matrixLinearField`,
-  `isConvergentOnHorizon_step_matrixLinearField`, `step_matrixLinearField_eq_taylor`,
-  `diagSquareField`, `explicitStages_diagSquareField_ofLp`, `explicitStep_diagSquareField_ofLp`,
-  `diagSquareOrder3RKNN`, `isBigO_diagSquareOrder3RKNN_step_sub`,
-  `joint_benchmark_intended_domain_witness`.
+- `method.tex` (Remark 1, `method.tex:381–394`) and
+  `supplementary_materials.tex` (SM5, Figure 16, Table 2, `supplementary_materials.tex:150–188`):
+  `matrixLinearCLM`, `matrixLinearField`, `lipschitzWith_matrixLinearField`,
+  `isConsistentIntegrator_step_matrixLinearField`, `isConvergentOnHorizon_step_matrixLinearField`,
+  `step_matrixLinearField_eq_taylor`, `diagSquareField`, `explicitStages_diagSquareField_ofLp`,
+  `explicitStep_diagSquareField_ofLp`, `diagSquareOrder3RKNN`,
+  `isBigO_diagSquareOrder3RKNN_step_sub`, `joint_benchmark_intended_domain_witness`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_01303
 
@@ -75,7 +73,7 @@ private noncomputable def coordCLM (d : ℕ) (i : Fin d) : EuclideanSpace ℝ (F
     (EuclideanSpace.equiv (Fin d) ℝ).toContinuousLinearMap
 
 private lemma coordCLM_apply {d : ℕ} (i : Fin d) (y : EuclideanSpace ℝ (Fin d)) :
-    coordCLM d i y = y.ofLp i := rfl
+    coordCLM d i y = y.ofLp i := by rfl
 
 private lemma contDiff_ofLp_coord {d : ℕ} (i : Fin d) :
     ContDiff ℝ ⊤ (fun y : EuclideanSpace ℝ (Fin d) ↦ y.ofLp i) :=
@@ -93,7 +91,7 @@ noncomputable def matrixLinearCLM {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) :
   (Matrix.toEuclideanLin A).toContinuousLinearMap
 
 lemma matrixLinearCLM_def {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) :
-    matrixLinearCLM A = (Matrix.toEuclideanLin A).toContinuousLinearMap := rfl
+    matrixLinearCLM A = (Matrix.toEuclideanLin A).toContinuousLinearMap := by rfl
 @[simp, grind =] lemma matrixLinearCLM_ofLp_apply {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
     (y : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
     (matrixLinearCLM A y).ofLp i = ∑ j : Fin d, A i j * y.ofLp j := by
@@ -107,10 +105,10 @@ noncomputable def matrixLinearField {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
   matrixLinearCLM A y
 
 lemma matrixLinearField_def {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) :
-    matrixLinearField A = fun y ↦ matrixLinearCLM A y := rfl
+    matrixLinearField A = fun y ↦ matrixLinearCLM A y := by rfl
 @[simp, grind =] lemma matrixLinearField_apply {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
     (y : EuclideanSpace ℝ (Fin d)) :
-    matrixLinearField A y = matrixLinearCLM A y := rfl
+    matrixLinearField A y = matrixLinearCLM A y := by rfl
 
 /-- `matrixLinearField A` is `C^∞` on `EuclideanSpace ℝ (Fin d)` for every `d : ℕ`. -/
 theorem contDiff_matrixLinearField {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) :
@@ -243,10 +241,10 @@ noncomputable def diagSquareField {d : ℕ} (b : Fin d → ℝ) (y : EuclideanSp
 
 lemma diagSquareField_def {d : ℕ} (b : Fin d → ℝ) :
     diagSquareField b = fun y : EuclideanSpace ℝ (Fin d) ↦
-      (EuclideanSpace.equiv (Fin d) ℝ).symm fun i ↦ b i * (y.ofLp i) ^ 2 := rfl
+      (EuclideanSpace.equiv (Fin d) ℝ).symm fun i ↦ b i * (y.ofLp i) ^ 2 := by rfl
 @[simp, grind =] lemma diagSquareField_ofLp_apply {d : ℕ} (b : Fin d → ℝ)
     (y : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
-    (diagSquareField b y).ofLp i = b i * (y.ofLp i) ^ 2 := rfl
+    (diagSquareField b y).ofLp i = b i * (y.ofLp i) ^ 2 := by rfl
 
 /-- `diagSquareField b` is `C^∞` on `EuclideanSpace ℝ (Fin d)` for every `d : ℕ` and
 `b : Fin d → ℝ`. -/
@@ -301,8 +299,9 @@ theorem explicitStep_diagSquareField_ofLp {s d : ℕ} (T : ButcherTableau s) (b 
 theorem step_diagSquareField_ofLp {m d : ℕ} (θ : RKNNWeights m) (b : Fin d → ℝ) (h : ℝ)
     (y₀ : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
     (θ.step (diagSquareField b) h y₀).ofLp i =
-      θ.step (fun u : ℝ ↦ b i * u ^ 2) h (y₀.ofLp i) :=
-  explicitStep_diagSquareField_ofLp θ.toButcherTableau b h y₀ i
+      θ.step (fun u : ℝ ↦ b i * u ^ 2) h (y₀.ofLp i) := by
+  simpa only [RKNNWeights.step_apply] using
+    explicitStep_diagSquareField_ofLp θ.toButcherTableau b h y₀ i
 
 /-- Exact local analytical flow `h ↦ (i ↦ ((y₀.ofLp i)⁻¹ - b i * h)⁻¹)` of `diagSquareField b` on
 `EuclideanSpace ℝ (Fin d)` for non-vanishing initial coordinates `y₀.ofLp i ≠ 0`. -/
@@ -312,10 +311,10 @@ noncomputable def diagSquareExactSol {d : ℕ} (b : Fin d → ℝ) (y₀ : Eucli
 
 lemma diagSquareExactSol_def {d : ℕ} (b : Fin d → ℝ) (y₀ : EuclideanSpace ℝ (Fin d)) :
     diagSquareExactSol b y₀ = fun h : ℝ ↦
-      (EuclideanSpace.equiv (Fin d) ℝ).symm fun i ↦ ((y₀.ofLp i)⁻¹ - b i * h)⁻¹ := rfl
+      (EuclideanSpace.equiv (Fin d) ℝ).symm fun i ↦ ((y₀.ofLp i)⁻¹ - b i * h)⁻¹ := by rfl
 @[simp, grind =] lemma diagSquareExactSol_ofLp_apply {d : ℕ} (b : Fin d → ℝ)
     (y₀ : EuclideanSpace ℝ (Fin d)) (h : ℝ) (i : Fin d) :
-    (diagSquareExactSol b y₀ h).ofLp i = ((y₀.ofLp i)⁻¹ - b i * h)⁻¹ := rfl
+    (diagSquareExactSol b y₀ h).ofLp i = ((y₀.ofLp i)⁻¹ - b i * h)⁻¹ := by rfl
 
 /-- At `h = 0`, `diagSquareExactSol b y₀ 0 = y₀` unconditionally. -/
 @[simp, grind =] theorem diagSquareExactSol_zero {d : ℕ} (b : Fin d → ℝ)
@@ -349,7 +348,7 @@ noncomputable def diagSquareOrder3RKNN : RKNNWeights 2 where
   logits := ![Real.log 3, 0]
 
 lemma diagSquareOrder3RKNN_def :
-    diagSquareOrder3RKNN = ⟨fun _ _ ↦ 2, ![Real.log 3, 0]⟩ := rfl
+    diagSquareOrder3RKNN = ⟨fun _ _ ↦ 2, ![Real.log 3, 0]⟩ := by rfl
 /-- First softmax readout weight of `diagSquareOrder3RKNN` equals `3 / 4`. -/
 @[grind =] lemma diagSquareOrder3RKNN_readoutWeights_zero :
     diagSquareOrder3RKNN.readoutWeights 0 = 3 / 4 := by
@@ -386,8 +385,12 @@ theorem diagSquareOrder3RKNN_step_scalar (c h u₀ : ℝ) :
   rw [RKNNWeights.step_apply, ButcherTableau.explicitStep_eq_add_smul, Fin.sum_univ_two]
   change u₀ + h * (T.weights 0 * (c * (T.explicitStages (fun u : ℝ ↦ c * u ^ 2) h u₀ 0) ^ 2) +
       T.weights 1 * (c * (T.explicitStages (fun u : ℝ ↦ c * u ^ 2) h u₀ 1) ^ 2)) = _
-  have hw0 : T.weights 0 = 3 / 4 := diagSquareOrder3RKNN_readoutWeights_zero
-  have hw1 : T.weights 1 = 1 / 4 := diagSquareOrder3RKNN_readoutWeights_one
+  have hw0 : T.weights 0 = 3 / 4 := by
+    dsimp only [T]; rw [RKNNWeights.toButcherTableau_weights]
+    exact diagSquareOrder3RKNN_readoutWeights_zero
+  have hw1 : T.weights 1 = 1 / 4 := by
+    dsimp only [T]; rw [RKNNWeights.toButcherTableau_weights]
+    exact diagSquareOrder3RKNN_readoutWeights_one
   rw [hw0, hw1, hst0, hst1]; ring
 
 private lemma cubic_geom_sub_inv {c u₀ h : ℝ} (hu : u₀ ≠ 0) (hd : 1 - c * u₀ * h ≠ 0) :

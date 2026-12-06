@@ -31,7 +31,7 @@ This module formalizes:
 - **Proposition 2.1**: two-sided Schatten ideal inequality
   `‖R ∘L S ∘L T‖_p ≤ ‖R‖ * ‖S‖_p * ‖T‖` (`schatten_norm_comp_comp_le`),
 - **Remark 2.2**: singular-value formula for the Schatten $p$-norm
-  (`schatten_norm_eq_tsum_singularValue`), Banach $*$-algebra structure on $S_2(H)$, and Hilbert
+  (`schatten_gauge_eq_tsum_singularValue`), Banach $*$-algebra structure on $S_2(H)$, and Hilbert
   space inner product on $S_2(H)$,
 - **Lemma 2.3**: non-principal ultrafilters contain the cofinite
   filter (`nonprincipal_ultrafilter_le_cofinite`), uniqueness of limits in Hausdorff spaces
@@ -73,29 +73,34 @@ universe u v
 
 /-- **Proposition 2.1**: Two-sided operator-ideal inequality for the Schatten
 $p$-norm ($1 \le p < \infty$): if $R \in B(H_2, H_3)$, $S \in S_p(H_1, H_2)$, and
-$T \in B(H_1, H_1)$, then $\|R S T\|_p \le \|R\| \|S\|_p \|T\|$. -/
+$T \in B(H_1, H_1)$, then $R S T \in S_p(H_1, H_3)$ and $\|R S T\|_p \le \|R\| \|S\|_p \|T\|$. -/
 theorem schatten_norm_comp_comp_le {p : ℝ} (hp : 1 ≤ p)
-    {H₁ H₂ : Type v} [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁] [CompleteSpace H₁]
+    {H₁ : Type u} {H₂ H₃ : Type v}
+    [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁] [CompleteSpace H₁]
     [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂] [CompleteSpace H₂]
-    (R : H₂ →L[ℂ] H₂)
-    (S : ((TauCeti.OperatorIdealFamily.schatten.{0, v, v} ℂ p hp).operatorGauge H₁ H₂).Carrier)
+    [NormedAddCommGroup H₃] [InnerProductSpace ℂ H₃] [CompleteSpace H₃]
+    (R : H₂ →L[ℂ] H₃)
+    (S : ((TauCeti.OperatorIdealFamily.schatten.{0, u, v} ℂ p hp).operatorGauge H₁ H₂).Carrier)
     (T : H₁ →L[ℂ] H₁) :
-    ((TauCeti.OperatorIdealFamily.schatten.{0, v, v} ℂ p hp).gauge
-      (R ∘L S.toContinuousLinearMap ∘L T)).toReal ≤ ‖R‖ * ‖S‖ * ‖T‖ := by
-  have hle := (TauCeti.OperatorIdealFamily.schatten.{0, v, v} ℂ p hp).gauge_comp_le
+    (TauCeti.OperatorIdealFamily.schatten.{0, u, v} ℂ p hp).gauge
+        (R ∘L S.toContinuousLinearMap ∘L T) ≠ ∞ ∧
+      ((TauCeti.OperatorIdealFamily.schatten.{0, u, v} ℂ p hp).gauge
+        (R ∘L S.toContinuousLinearMap ∘L T)).toReal ≤ ‖R‖ * ‖S‖ * ‖T‖ := by
+  have hle := (TauCeti.OperatorIdealFamily.schatten.{0, u, v} ℂ p hp).gauge_comp_le
     R S.toContinuousLinearMap T
-  have hSfin : (TauCeti.OperatorIdealFamily.schatten.{0, v, v} ℂ p hp).gauge
+  have hSfin : (TauCeti.OperatorIdealFamily.schatten.{0, u, v} ℂ p hp).gauge
       S.toContinuousLinearMap ≠ ∞ := by
     have hlt := TauCeti.OperatorGauge.mem_finiteSubmodule.mp S.mem_finiteSubmodule
     rw [TauCeti.OperatorIdealFamily.operatorGauge_apply] at hlt
     exact ne_of_lt hlt
-  have hrhs_ne : ‖R‖ₑ * (TauCeti.OperatorIdealFamily.schatten.{0, v, v} ℂ p hp).gauge
+  have hrhs_ne : ‖R‖ₑ * (TauCeti.OperatorIdealFamily.schatten.{0, u, v} ℂ p hp).gauge
       S.toContinuousLinearMap * ‖T‖ₑ ≠ ∞ :=
     ENNReal.mul_ne_top (ENNReal.mul_ne_top eNorm_ne_top hSfin) eNorm_ne_top
+  refine ⟨ne_top_of_le_ne_top hrhs_ne hle, ?_⟩
   calc
-    ((TauCeti.OperatorIdealFamily.schatten.{0, v, v} ℂ p hp).gauge
+    ((TauCeti.OperatorIdealFamily.schatten.{0, u, v} ℂ p hp).gauge
         (R ∘L S.toContinuousLinearMap ∘L T)).toReal
-        ≤ (‖R‖ₑ * (TauCeti.OperatorIdealFamily.schatten.{0, v, v} ℂ p hp).gauge
+        ≤ (‖R‖ₑ * (TauCeti.OperatorIdealFamily.schatten.{0, u, v} ℂ p hp).gauge
             S.toContinuousLinearMap * ‖T‖ₑ).toReal :=
           ENNReal.toReal_mono hrhs_ne hle
     _ = ‖R‖ * ‖S‖ * ‖T‖ := by

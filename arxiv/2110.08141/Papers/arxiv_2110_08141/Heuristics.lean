@@ -11,9 +11,9 @@ module
 -/
 
 public import Mathlib.Combinatorics.SimpleGraph.Metric
-public import Mathlib.Data.List.Sort
 public import Papers.arxiv_2110_08141.Model
 
+import Mathlib.Data.List.Sort
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -31,7 +31,7 @@ and the computational evaluation metrics from Section 4 and Appendix A.
 - `DCOTSNetwork.branchPathWeight`, `DCOTSNetwork.branchListWeight`: branch shortest-path weight
   $\bar{f}_e / B_e$ and cumulative path weight $w(P) = \sum_{e \in P} \bar{f}_e / B_e$.
 - `KSPParams`, `KSPSolverOracle`, `KSPState`, `kspStep`, `runKSPForEdge`, `runKSP`: Algorithm 3.1
-  ($k$-shortest-path big-$M$ heuristic) with shadow-price ordering (`\cite{fuller2012fast}`),
+  ($k$-shortest-path big-$M$ heuristic) with shadow-price ordering (Fuller et al., 2012),
   single-edge removal checks, and dual minimal infeasible subsystem (`dualMIS`) pair-removal
   recovery.
 - `runKSPForEdge_kOut_bounds`, `runKSPForEdge_activeEdges_subset`,
@@ -68,7 +68,7 @@ namespace Papers.arxiv_2110_08141
 
 open Finset
 
-@[expose] public section
+public section
 
 section KSPHeuristic
 
@@ -76,7 +76,7 @@ universe u v
 
 /-- Branch shortest-path weight $\bar{f}_e / B_e$ arising from the path angle-difference bound
 in DC OPF. -/
-noncomputable def DCOTSNetwork.branchPathWeight {N : Type u} {E : Type v}
+@[expose] noncomputable def DCOTSNetwork.branchPathWeight {N : Type u} {E : Type v}
     (net : DCOTSNetwork N E) (e : E) : ℝ :=
   net.flowLimit e / net.susceptance e
 
@@ -86,7 +86,7 @@ lemma DCOTSNetwork.branchPathWeight_def {N : Type u} {E : Type v}
   rfl
 
 /-- Total path weight $w(P) = \sum_{e \in P} \bar{f}_e / B_e$ of a sequence of branches $P$. -/
-noncomputable def DCOTSNetwork.branchListWeight {N : Type u} {E : Type v}
+@[expose] noncomputable def DCOTSNetwork.branchListWeight {N : Type u} {E : Type v}
     (net : DCOTSNetwork N E) (path : List E) : ℝ :=
   (path.map net.branchPathWeight).sum
 
@@ -143,7 +143,7 @@ structure KSPState (E : Type v) where
   shadowPrice : E → ℝ
 
 /-- Order a list of branches from smallest to largest shadow price $\alpha_a$. -/
-noncomputable def sortByShadowPrice {E : Type v} (α : E → ℝ) (edges : List E) : List E :=
+@[expose] noncomputable def sortByShadowPrice {E : Type v} (α : E → ℝ) (edges : List E) : List E :=
   edges.insertionSort (fun a b ↦ decide (α a ≤ α b))
 
 lemma sortByShadowPrice_def {E : Type v} (α : E → ℝ) (edges : List E) :
@@ -152,7 +152,7 @@ lemma sortByShadowPrice_def {E : Type v} (α : E → ℝ) (edges : List E) :
 
 /-- Scan candidate single-edge removals in order and return the first branch $j$ whose removal
 leaves reduced DC OPF feasible together with its updated shadow-price vector. -/
-def findFirstFeasibleSingle {E : Type v} [DecidableEq E]
+@[expose] def findFirstFeasibleSingle {E : Type v} [DecidableEq E]
     (oracle : KSPSolverOracle E) (active : Finset E) :
     List E → Option (E × (E → ℝ))
   | [] => none
@@ -164,7 +164,7 @@ def findFirstFeasibleSingle {E : Type v} [DecidableEq E]
 /-- Scan candidate second-edge removals $h_v$ in order after removing $j_1$ and return the first
 branch $h_v$ making reduced DC OPF on $G(N; E_{\mathrm{cur}} \setminus \{j_1, h_v\})$ feasible
 together with its updated shadow-price vector. -/
-def findFirstFeasiblePair {E : Type v} [DecidableEq E]
+@[expose] def findFirstFeasiblePair {E : Type v} [DecidableEq E]
     (oracle : KSPSolverOracle E) (active : Finset E) (j₁ : E) :
     List E → Option (E × (E → ℝ))
   | [] => none
@@ -176,7 +176,7 @@ def findFirstFeasiblePair {E : Type v} [DecidableEq E]
 /-- One iteration of the `while k < kMax` loop in Algorithm 3.1 at path rank $k$ for target
 branch $e$. Returns `some st'` to proceed to rank $k + 1$ with updated state `st'`, or `none`
 when the $k$-th shortest path is certified must-on-service and the loop exits to output. -/
-noncomputable def kspStep {E : Type v} [DecidableEq E]
+@[expose] noncomputable def kspStep {E : Type v} [DecidableEq E]
     (params : KSPParams) (oracle : KSPSolverOracle E)
     (e : E) (k : ℕ) (st : KSPState E) : Option (KSPState E) :=
   let path := oracle.kthPath e k
@@ -236,7 +236,7 @@ private lemma kspStep_activeEdges_subset {E : Type v} [DecidableEq E]
 
 /-- Execute remaining iterations of the `while k < kMax` loop in Algorithm 3.1 from rank $k$
 with step budget `fuel`, returning `(k_stop, st_final)`. -/
-noncomputable def kspLoop {E : Type v} [DecidableEq E]
+@[expose] noncomputable def kspLoop {E : Type v} [DecidableEq E]
     (params : KSPParams) (oracle : KSPSolverOracle E) (e : E) :
     ℕ → ℕ → KSPState E → ℕ × KSPState E
   | 0, k, st => (k, st)
@@ -288,7 +288,7 @@ private lemma kspLoop_activeEdges_subset {E : Type v} [DecidableEq E]
 /-- Execute Algorithm 3.1 ($k$SP heuristic) for a single target branch $e$, returning the triple
 `(k_out, M_e, E_final)` consisting of the selected path rank $k_{\mathrm{out}} = k_{\mathrm{stop}}
 + l$, the big-$M$ value $M_e = w(P_e^{k_{\mathrm{out}}}) B_e$, and the final active edge set. -/
-noncomputable def runKSPForEdge {N : Type u} {E : Type v} [Fintype E] [DecidableEq E]
+@[expose] noncomputable def runKSPForEdge {N : Type u} {E : Type v} [Fintype E] [DecidableEq E]
     (net : DCOTSNetwork N E) (params : KSPParams) (oracle : KSPSolverOracle E) (e : E) :
     ℕ × ℝ × Finset E :=
   let st₀ : KSPState E :=
@@ -300,7 +300,7 @@ noncomputable def runKSPForEdge {N : Type u} {E : Type v} [Fintype E] [Decidable
 
 /-- Execute Algorithm 3.1 ($k$SP heuristic) across every branch $e \in E$ to produce the full
 big-$M$ vector $M : E \to \mathbb{R}$. -/
-noncomputable def runKSP {N : Type u} {E : Type v} [Fintype E] [DecidableEq E]
+@[expose] noncomputable def runKSP {N : Type u} {E : Type v} [Fintype E] [DecidableEq E]
     (net : DCOTSNetwork N E) (params : KSPParams) (oracle : KSPSolverOracle E) (e : E) : ℝ :=
   (runKSPForEdge net params oracle e).2.1
 
@@ -318,6 +318,7 @@ theorem runKSPForEdge_kOut_bounds {N : Type u} {E : Type v} [Fintype E] [Decidab
 theorem runKSPForEdge_activeEdges_subset {N : Type u} {E : Type v} [Fintype E] [DecidableEq E]
     (net : DCOTSNetwork N E) (params : KSPParams) (oracle : KSPSolverOracle E) (e : E) :
     (runKSPForEdge net params oracle e).2.2 ⊆ univ := by
+  show (runKSPForEdge net params oracle e).2.2 ⊆ univ
   dsimp only [runKSPForEdge]
   exact kspLoop_activeEdges_subset params oracle e (params.kMax - 1) 1 _
 
@@ -448,39 +449,44 @@ section KNNHeuristic
 
 universe u v
 
-/-- Shortest-path hop distance $d_{e_0}(u) = \min(\mathrm{dist}(\mathrm{src}(e_0), u),
-\mathrm{dist}(\mathrm{dst}(e_0), u))$ from either endpoint of branch $e_0$ to bus $u$ in the
-underlying network graph. -/
-noncomputable def DCOTSNetwork.edgeNodeDist {N : Type u} {E : Type v}
-    (net : DCOTSNetwork N E) (e₀ : E) (u : N) : ℕ :=
-  min (net.baseGraph.dist (net.src e₀) u) (net.baseGraph.dist (net.dst e₀) u)
+/-- Extended shortest-path hop distance $d_{e_0}(u) = \min(\mathrm{edist}(\mathrm{src}(e_0), u),
+\mathrm{edist}(\mathrm{dst}(e_0), u)) \in \mathbb{N}\cup\{\infty\}$ from either endpoint of branch
+$e_0$ to bus $u$ in the underlying network graph (`⊤` when $u$ is unreachable from both
+endpoints). -/
+@[expose] noncomputable def DCOTSNetwork.edgeNodeDist {N : Type u} {E : Type v}
+    (net : DCOTSNetwork N E) (e₀ : E) (u : N) : ℕ∞ :=
+  min (net.baseGraph.edist (net.src e₀) u) (net.baseGraph.edist (net.dst e₀) u)
 
 lemma DCOTSNetwork.edgeNodeDist_def {N : Type u} {E : Type v}
     (net : DCOTSNetwork N E) (e₀ : E) (u : N) :
     net.edgeNodeDist e₀ u =
-      min (net.baseGraph.dist (net.src e₀) u) (net.baseGraph.dist (net.dst e₀) u) :=
+      min (net.baseGraph.edist (net.src e₀) u) (net.baseGraph.edist (net.dst e₀) u) :=
   rfl
 
 /-- $k$-nearest-neighbor branch set $N_{e_0} = \{e \in E : d_{e_0}(\mathrm{src}(e)) \leq k
-\land d_{e_0}(\mathrm{dst}(e)) \leq k\}$ of branches whose endpoints lie within hop distance $k$
-of either endpoint of $e_0$ (Algorithm 3.2). -/
-noncomputable def DCOTSNetwork.knnNeighborhood {N : Type u} {E : Type v} [Fintype E]
+\land d_{e_0}(\mathrm{dst}(e)) \leq k\}$ of branches whose endpoints lie within extended hop
+distance $k$ of either endpoint of $e_0$ (Algorithm 3.2). -/
+@[expose] noncomputable def DCOTSNetwork.knnNeighborhood {N : Type u} {E : Type v} [Fintype E]
     (net : DCOTSNetwork N E) (k : ℕ) (e₀ : E) : Finset E :=
-  univ.filter (fun e ↦ net.edgeNodeDist e₀ (net.src e) ≤ k ∧ net.edgeNodeDist e₀ (net.dst e) ≤ k)
+  univ.filter (fun e ↦
+    net.edgeNodeDist e₀ (net.src e) ≤ (k : ℕ∞) ∧
+    net.edgeNodeDist e₀ (net.dst e) ≤ (k : ℕ∞))
 
 lemma DCOTSNetwork.knnNeighborhood_def {N : Type u} {E : Type v} [Fintype E]
     (net : DCOTSNetwork N E) (k : ℕ) (e₀ : E) :
     net.knnNeighborhood k e₀ =
       univ.filter (fun e ↦
-        net.edgeNodeDist e₀ (net.src e) ≤ k ∧ net.edgeNodeDist e₀ (net.dst e) ≤ k) :=
+        net.edgeNodeDist e₀ (net.src e) ≤ (k : ℕ∞) ∧
+        net.edgeNodeDist e₀ (net.dst e) ≤ (k : ℕ∞)) :=
   rfl
 
-@[simp]
 lemma DCOTSNetwork.mem_knnNeighborhood_iff {N : Type u} {E : Type v} [Fintype E]
     (net : DCOTSNetwork N E) (k : ℕ) (e₀ e : E) :
     e ∈ net.knnNeighborhood k e₀ ↔
-      net.edgeNodeDist e₀ (net.src e) ≤ k ∧ net.edgeNodeDist e₀ (net.dst e) ≤ k := by
-  simp [DCOTSNetwork.knnNeighborhood]
+      net.edgeNodeDist e₀ (net.src e) ≤ (k : ℕ∞) ∧
+      net.edgeNodeDist e₀ (net.dst e) ≤ (k : ℕ∞) := by
+  rw [net.knnNeighborhood_def]
+  simp
 
 /-- Enlarging the hop radius $k_1 \leq k_2$ enlarges the $k$-nearest-neighbor branch set
 $N_{e_0}(k_1) \subseteq N_{e_0}(k_2)$. -/
@@ -489,15 +495,34 @@ theorem DCOTSNetwork.knnNeighborhood_mono {N : Type u} {E : Type v} [Fintype E]
     net.knnNeighborhood k₁ e₀ ⊆ net.knnNeighborhood k₂ e₀ := by
   intro e he
   rw [DCOTSNetwork.mem_knnNeighborhood_iff] at he ⊢
-  exact ⟨he.1.trans hk, he.2.trans hk⟩
+  have hk' : (k₁ : ℕ∞) ≤ (k₂ : ℕ∞) := Nat.cast_le.mpr hk
+  exact ⟨he.1.trans hk', he.2.trans hk'⟩
 
 /-- Every branch $e_0$ lies in its own $k$-nearest-neighbor set $N_{e_0}(k)$ for every
 $k \geq 0$. -/
 theorem DCOTSNetwork.self_mem_knnNeighborhood {N : Type u} {E : Type v} [Fintype E]
     (net : DCOTSNetwork N E) (k : ℕ) (e₀ : E) :
     e₀ ∈ net.knnNeighborhood k e₀ := by
-  rw [DCOTSNetwork.mem_knnNeighborhood_iff]
-  simp [DCOTSNetwork.edgeNodeDist, SimpleGraph.dist_self]
+  rw [net.mem_knnNeighborhood_iff]
+  simp [DCOTSNetwork.edgeNodeDist, SimpleGraph.edist_self]
+
+/-- Every branch $e \in N_{e_0}(k)$ has both endpoints reachable in `net.baseGraph` from at least
+one endpoint of $e_0$ (so disconnected components are never spuriously included). -/
+theorem DCOTSNetwork.reachable_of_mem_knnNeighborhood {N : Type u} {E : Type v} [Fintype E]
+    (net : DCOTSNetwork N E) {k : ℕ} {e₀ e : E} (he : e ∈ net.knnNeighborhood k e₀) :
+    (net.baseGraph.Reachable (net.src e₀) (net.src e) ∨
+      net.baseGraph.Reachable (net.dst e₀) (net.src e)) ∧
+    (net.baseGraph.Reachable (net.src e₀) (net.dst e) ∨
+      net.baseGraph.Reachable (net.dst e₀) (net.dst e)) := by
+  rw [DCOTSNetwork.mem_knnNeighborhood_iff] at he
+  have hlt : ∀ u : N, net.edgeNodeDist e₀ u ≤ (k : ℕ∞) →
+      net.baseGraph.Reachable (net.src e₀) u ∨ net.baseGraph.Reachable (net.dst e₀) u := by
+    intro u hu
+    have htop : net.edgeNodeDist e₀ u < ⊤ := lt_of_le_of_lt hu (WithTop.coe_lt_top k)
+    rcases min_lt_iff.mp htop with h1 | h2
+    · exact Or.inl (SimpleGraph.reachable_of_edist_ne_top h1.ne)
+    · exact Or.inr (SimpleGraph.reachable_of_edist_ne_top h2.ne)
+  exact ⟨hlt (net.src e) he.1, hlt (net.dst e) he.2⟩
 
 /-- Tuning parameters $(k, h, s, r)$ of the $k$-nearest-neighbor ($k$NN) simulation heuristic
 (Algorithm 3.2). -/
@@ -524,7 +549,7 @@ structure KNNSample where
 
 /-- Effective phase-angle difference $\Delta\Theta_{ij}^{\mathrm{iter}}$ recorded at an iteration:
 `sample.angleDiff` if feasible and $0$ otherwise. -/
-def KNNSample.effectiveAngleDiff (sample : KNNSample) : ℝ :=
+@[expose] def KNNSample.effectiveAngleDiff (sample : KNNSample) : ℝ :=
   if sample.feasible then sample.angleDiff else 0
 
 lemma KNNSample.effectiveAngleDiff_def (sample : KNNSample) :
@@ -532,12 +557,12 @@ lemma KNNSample.effectiveAngleDiff_def (sample : KNNSample) :
   rfl
 
 /-- Number `inf` of infeasible DC OPF solves among the Monte Carlo samples. -/
-def knnInfeasibleCount (samples : List KNNSample) : ℕ :=
+@[expose] def knnInfeasibleCount (samples : List KNNSample) : ℕ :=
   samples.countP (fun s ↦ !s.feasible)
 
 /-- Maximum sampled phase-angle difference $\Delta\Theta_{ij} = \max_{\mathrm{iter}}
 \Delta\Theta_{ij}^{\mathrm{iter}}$ across the Monte Carlo iterations. -/
-def knnMaxAngleDiff : List KNNSample → ℝ
+@[expose] def knnMaxAngleDiff : List KNNSample → ℝ
   | [] => 0
   | s :: ss => max s.effectiveAngleDiff (knnMaxAngleDiff ss)
 
@@ -553,7 +578,7 @@ lemma knnMaxAngleDiff_cons (s : KNNSample) (ss : List KNNSample) :
 /-- Big-$M$ value $M_{ij}$ computed by Algorithm 3.2 from the Monte Carlo sample outcomes on
 branch $e$, falling back to the longest-path bound $w(P_{ij}^L) B_{ij}$ when all $r$ samples
 are infeasible ($\mathrm{inf} = r$). -/
-def DCOTSNetwork.knnBigMFromSamples {N : Type u} {E : Type v}
+@[expose] def DCOTSNetwork.knnBigMFromSamples {N : Type u} {E : Type v}
     (net : DCOTSNetwork N E) (params : KNNParams) (e : E)
     (longestPathWeight : ℝ) (samples : List KNNSample) : ℝ :=
   if knnInfeasibleCount samples < params.numIter then
@@ -588,11 +613,13 @@ theorem DCOTSNetwork.knnBigMFromSamples_nonneg {N : Type u} {E : Type v}
     (hs : 0 ≤ params.scaleS) (hw : 0 ≤ longestPathWeight)
     (hB : 0 ≤ net.susceptance e) (hdiff : ∀ s ∈ samples, 0 ≤ s.angleDiff) :
     0 ≤ net.knnBigMFromSamples params e longestPathWeight samples := by
-  rw [DCOTSNetwork.knnBigMFromSamples_def]
-  split_ifs
-  · refine mul_nonneg (le_min ?_ hw) hB
-    exact mul_nonneg hs (knnMaxAngleDiff_nonneg samples hdiff)
-  · exact mul_nonneg hw hB
+  rw [net.knnBigMFromSamples_def]
+  by_cases h : knnInfeasibleCount samples < params.numIter
+  · simp only [h, ↓reduceIte]
+    refine mul_nonneg (le_min ?_ hw) hB
+    exact mul_nonneg (show 0 ≤ params.scaleS from hs) (knnMaxAngleDiff_nonneg samples hdiff)
+  · simp only [h, ↓reduceIte]
+    exact mul_nonneg hw hB
 
 /-- Whenever $B_e \geq 0$, the $k$NN big-$M$ value never exceeds the longest-path big-$M$
 value $w(P_e^L) B_e$. -/
@@ -602,10 +629,12 @@ theorem DCOTSNetwork.knnBigMFromSamples_le_longestPath {N : Type u} {E : Type v}
     (hB : 0 ≤ net.susceptance e) :
     net.knnBigMFromSamples params e longestPathWeight samples ≤
       longestPathWeight * net.susceptance e := by
-  rw [DCOTSNetwork.knnBigMFromSamples_def]
-  split_ifs
-  · exact mul_le_mul_of_nonneg_right (min_le_right _ _) hB
-  · exact le_rfl
+  rw [net.knnBigMFromSamples_def]
+  by_cases h : knnInfeasibleCount samples < params.numIter
+  · simp only [h, ↓reduceIte]
+    exact mul_le_mul_of_nonneg_right (min_le_right _ _) hB
+  · simp only [h, ↓reduceIte]
+    exact le_rfl
 
 end KNNHeuristic
 
@@ -614,7 +643,7 @@ section EvaluationMetrics
 /-- Relative objective gap $(z_m - z_{LP}) / z_{LP}$ comparing the DC OTS objective $z_m$
 obtained with heuristic big-$M$ values against the longest-path reference objective $z_{LP}$
 (Section 4.1). -/
-noncomputable def relativeGap (zM zLP : ℝ) : ℝ :=
+@[expose] noncomputable def relativeGap (zM zLP : ℝ) : ℝ :=
   (zM - zLP) / zLP
 
 lemma relativeGap_def (zM zLP : ℝ) :
@@ -639,7 +668,7 @@ theorem relativeGap_lt_zero_iff {zM zLP : ℝ} (hzLP : 0 < zLP) :
 
 /-- Big-$M$ ratio $M_e / M_e^{\mathrm{LWP}}$ comparing a heuristic big-$M$ value $M_e$ against
 the longest-path big-$M$ value $M_e^{\mathrm{LWP}}$ (Appendix A). -/
-noncomputable def bigMRatio (M_e longestBigM_e : ℝ) : ℝ :=
+@[expose] noncomputable def bigMRatio (M_e longestBigM_e : ℝ) : ℝ :=
   M_e / longestBigM_e
 
 lemma bigMRatio_def (M_e longestBigM_e : ℝ) :

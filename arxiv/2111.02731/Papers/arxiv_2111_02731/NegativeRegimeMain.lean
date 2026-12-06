@@ -14,7 +14,7 @@ public import Papers.arxiv_2111_02731.NegativeRegimeLimits
 public import Papers.arxiv_2111_02731.PositiveRegimeLimits
 
 /-!
-# Negative-Regime Main Weak Limits (`arXiv:2111.02731v1`, Section 2, Theorems 1 (ii) & 3 (ii))
+# Negative-Regime Main Weak Limits (`arXiv:2111.02731v1`, Section 2, Theorems 1 (ii) & 4 (ii))
 
 This module completes the negative-regime ($\alpha < 0$, $z < 0$) limit theorems of Dolera and
 Favaro (`arXiv:2111.02731v1`, Section 2):
@@ -27,10 +27,10 @@ Favaro (`arXiv:2111.02731v1`, Section 2):
 2. **EP-SM negative-regime block count limit (`epBlockCount_neg_expected_deficit`,
    `tendsto_epBlockCount_neg`)**:
    for fixed $m \ge 1$, $K_n(\alpha, -m\alpha) \stackrel{w}{\longrightarrow} m$ as $n \to \infty$.
-3. **Theorem 1 (ii) & Theorem 3 (ii)
+3. **Theorem 1 (ii) & Theorem 4 (ii)
    (`tendsto_nbBlockCount_div_rpow_neg`, `tendsto_nbCoord_neg`)**:
-   - Combining Theorem 2 (ii) (`nbSamplingProb_eq_tsum_epSamplingProb`) with `\label{eq_teo4}`
-     (`tendsto_tildeXMeasure_div_rpow`) and `\label{limit_k_neg}` (`tendsto_epBlockCount_neg`),
+   - Combining Theorem 2 (ii) (`nbSamplingProb_eq_tsum_epSamplingProb`) with Eq. (26)
+     (`tendsto_tildeXMeasure_div_rpow`) and Eq. (21) (`tendsto_epBlockCount_neg`),
      $$\frac{K(\alpha, z, n)}{n^{-\alpha/(1-\alpha)}}
        \stackrel{w}{\longrightarrow} \frac{(\alpha z)^{1/(1-\alpha)}}{-\alpha}.$$
    - By falling-factorial moments and Carleman determinacy of the Poisson distribution,
@@ -43,7 +43,7 @@ open scoped ENNReal NNReal Topology Nat
 
 namespace Papers.arxiv_2111_02731
 
-@[expose] public section
+public section
 
 /-! ### 1. NB-CPSM Normalizer Shift Asymptotic (`main.tex` line 343) -/
 
@@ -749,14 +749,12 @@ theorem tendsto_epBlockCount_neg {α : ℝ} (hα : α < 0) {m : ℕ} (hm : 1 ≤
   rw [hrew]
   exact hdef
 
-/-! ### 3. Theorem 1 (ii) &
-Theorem 3 (ii) -/
+/-! ### 3. Theorem 1 (ii) & Theorem 4 (ii) -/
 
-/-- **Theorem 1 (ii), block count & Theorem 3 (ii)** (`main.tex`): for $\alpha < 0$ and $z < 0$,
+/-- **Theorem 1 (ii), block count & Theorem 4 (ii)** (`main.tex`): for $\alpha < 0$ and $z < 0$,
 $$\frac{K(\alpha, z, n)}{n^{-\alpha / (1 - \alpha)}}
   \stackrel{w}{\longrightarrow} \frac{(\alpha z)^{1 / (1 - \alpha)}}{-\alpha}$$
-in `ProbabilityMeasure ℝ` as $n \to \infty$, derived via Theorem 2 (ii), and
-`\label{limit_k_neg}`. -/
+in `ProbabilityMeasure ℝ` as $n \to \infty$, derived via Theorem 2 (ii) and Eq. (21). -/
 theorem tendsto_nbBlockCount_div_rpow_neg {α z : ℝ} (hα : α < 0) (hz : z < 0) :
     Tendsto (fun n : ℕ ↦
       if hn : 1 ≤ n then

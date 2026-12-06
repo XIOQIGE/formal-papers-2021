@@ -24,11 +24,11 @@ and Xiaowei Wu, *"Approximately Envy-Free Budget-Feasible Allocation"* (`arXiv:2
 
 * **Invariants 4.1 & 4.2** (`LevelInvariant`, `BudgetInstance.SizeInvariant`): monotonicity and
   index bound `l(i) ≤ i`, plus virtual-budget size intervals `s(X_i) ∈ (B_{l(i)-1}, B_{l(i)}]`.
-* **Algorithm 2** (`\label{alg:try-fit}`, `BudgetInstance.tryFitTimed` / `BudgetInstance.tryFit`):
+* **Algorithm 2** (`main.tex:363–389`, `BudgetInstance.tryFitTimed` / `BudgetInstance.tryFit`):
   iterative bundle-swapping and level-promotion subroutine with `TimeM ℕ` cost tracking.
-* **Lemma 4.2** (`\label{lmm:invariants}`, `BudgetInstance.tryFit_maintains_invariants`):
+* **Lemma 4.2** (`main.tex:424–438`, `BudgetInstance.tryFit_maintains_invariants`):
   `TryFit` preserves both the level and size invariants upon success.
-* **Lemma 4.3** (`\label{lemma:feasible-config-tryfit}`,
+* **Lemma 4.3** (`main.tex:440–458`,
   `BudgetInstance.tryFit_isSome_iff_isFeasibleConfig`): `TryFit(X_i, g)` succeeds if and only if
   adding `g` to `X_i` yields a feasible configuration (Definition 4.1).
 
@@ -133,7 +133,8 @@ satisfies `sz (σ k) ≤ B_k` for every agent `k`. -/
 
 theorem isFeasibleConfig_iff_isFeasibleSizes (I : BudgetInstance n m R)
     (A : BundleAllocation n m) :
-    I.IsFeasibleConfig A ↔ I.IsFeasibleSizes (fun k => I.bundleSize (A.bundle k)) := Iff.rfl
+    I.IsFeasibleConfig A ↔ I.IsFeasibleSizes (fun k => I.bundleSize (A.bundle k)) :=
+  ⟨fun ⟨σ, hσ⟩ => ⟨σ, hσ⟩, fun ⟨σ, hσ⟩ => ⟨σ, hσ⟩⟩
 
 theorem isFeasibleSizes_of_le (I : BudgetInstance n m R) {sz₁ sz₂ : Fin n → R}
     (hle : ∀ k, sz₁ k ≤ sz₂ k) (h₂ : I.IsFeasibleSizes sz₂) : I.IsFeasibleSizes sz₁ := by
@@ -275,20 +276,25 @@ theorem sizeInvariant_relabel_swap (I : BudgetInstance n m R) {alloc : BundleAll
   intro k
   by_cases hki : k = i
   · subst hki
+    obtain ⟨h1, h2⟩ := hS j
     simpa only [SizeInvariantAt, BundleAllocation.relabel_bundle, Equiv.swap_apply_left,
-      ← hlev] using hS j
+      ← hlev] using And.intro h1 h2
   · by_cases hkj : k = j
     · subst hkj
+      obtain ⟨h1, h2⟩ := hS i
       simpa only [SizeInvariantAt, BundleAllocation.relabel_bundle, Equiv.swap_apply_right,
-        hlev] using hS i
-    · simpa only [SizeInvariantAt, BundleAllocation.relabel_bundle,
-        Equiv.swap_apply_of_ne_of_ne hki hkj] using hS k
+        hlev] using And.intro h1 h2
+    · obtain ⟨h1, h2⟩ := hS k
+      simpa only [SizeInvariantAt, BundleAllocation.relabel_bundle,
+        Equiv.swap_apply_of_ne_of_ne hki hkj] using And.intro h1 h2
 
 theorem isBudgetFeasible_of_invariants (I : BudgetInstance n m R) (hmono : Monotone I.budget)
     {alloc : BundleAllocation n m} {level : Fin n → Fin n}
     (hL : LevelInvariant level) (hS : I.SizeInvariant alloc level) :
-    I.IsBudgetFeasible alloc :=
-  fun k => (hS k).1.trans (hmono (hL.2 k))
+    I.IsBudgetFeasible alloc := by
+  intro k
+  obtain ⟨hk, _⟩ := hS k
+  exact hk.trans (hmono (hL.2 k))
 
 theorem budget_lt_bundleSize_of_level_lt (I : BudgetInstance n m R) (hmono : Monotone I.budget)
     {alloc : BundleAllocation n m} {level : Fin n → Fin n}
@@ -296,7 +302,8 @@ theorem budget_lt_bundleSize_of_level_lt (I : BudgetInstance n m R) (hmono : Mon
     I.budget (level r) < I.bundleSize (alloc.bundle a) := by
   have hpos : 0 < (level a).val := Nat.lt_of_le_of_lt (Nat.zero_le _) h
   have hle : (level r).val ≤ (level a).val - 1 := Nat.le_sub_one_of_lt h
-  exact (hmono hle).trans_lt ((hS a).2 hpos)
+  obtain ⟨_, hgt⟩ := hS a
+  exact (hmono hle).trans_lt (hgt hpos)
 
 /-- Inner loop of Algorithm 2 (`TryFit`) with explicit recursion fuel and
 `TimeM ℕ` cost tracking. Each iteration charges `m + 1` for bundle-size comparison, `n` for
@@ -345,13 +352,15 @@ def tryFitTimed (I : BudgetInstance n m R) (alloc : BundleAllocation n m) (level
 theorem tryFit_eq_loop (I : BudgetInstance n m R) (alloc : BundleAllocation n m)
     (level : Fin n → Fin n) (i : Fin n) (g : Fin m) (hg : g ∉ alloc.allocatedGoods) :
     I.tryFit alloc level i g hg = (I.tryFitLoop (2 * n) alloc level i g hg).ret := by
-  simp [tryFit, tryFitTimed]
+  have hloop : I.tryFit alloc level i g hg = (I.tryFitTimed alloc level i g hg).ret := rfl
+  rw [hloop, tryFitTimed]
 
 theorem tryFitLoop_of_le (I : BudgetInstance n m R) (fuel : ℕ) (alloc : BundleAllocation n m)
     (level : Fin n → Fin n) (ℓ : Fin n) (g : Fin m) (hg : g ∉ alloc.allocatedGoods)
     (hfit : I.bundleSize (insert g (alloc.bundle ℓ)) ≤ I.budget (level ℓ)) :
     (I.tryFitLoop fuel alloc level ℓ g hg).ret = some (alloc.giveGood ℓ g hg, level) := by
-  cases fuel <;> simp [tryFitLoop, ite_eq_left hfit]
+  have hfit' : I.bundleSize (insert g (alloc.bundle ℓ)) ≤ I.budget (level ℓ) := hfit
+  cases fuel <;> simp [tryFitLoop, ite_eq_left hfit']
 
 theorem tryFitLoop_levelUp (I : BudgetInstance n m R) (fuel : ℕ) (alloc : BundleAllocation n m)
     (level : Fin n → Fin n) (ℓ : Fin n) (g : Fin m) (hg : g ∉ alloc.allocatedGoods)
@@ -362,7 +371,8 @@ theorem tryFitLoop_levelUp (I : BudgetInstance n m R) (fuel : ℕ) (alloc : Bund
         (Function.update level ℓ
           ⟨(level ℓ).val + 1, Nat.lt_of_le_of_lt (Nat.succ_le_of_lt hlt) ℓ.isLt⟩)
         ℓ g hg).ret := by
-  simp only [tryFitLoop, TimeM.ret_bind, ite_eq_right (not_le_of_gt hgt), heq, ne_eq,
+  have hgt' : I.budget (level ℓ) < I.bundleSize (insert g (alloc.bundle ℓ)) := hgt
+  simp only [tryFitLoop, TimeM.ret_bind, ite_eq_right (not_le_of_gt hgt'), heq, ne_eq,
     not_true_eq_false, ↓reduceIte, dite_eq_left hlt]
 
 theorem tryFitLoop_none (I : BudgetInstance n m R) (fuel : ℕ) (alloc : BundleAllocation n m)
@@ -370,7 +380,8 @@ theorem tryFitLoop_none (I : BudgetInstance n m R) (fuel : ℕ) (alloc : BundleA
     (hgt : I.budget (level ℓ) < I.bundleSize (insert g (alloc.bundle ℓ)))
     (heq : largestAtLevel level ℓ = ℓ) (hnlt : ¬ level ℓ < ℓ) :
     (I.tryFitLoop (fuel + 1) alloc level ℓ g hg).ret = none := by
-  simp only [tryFitLoop, TimeM.ret_bind, ite_eq_right (not_le_of_gt hgt), heq, ne_eq,
+  have hgt' : I.budget (level ℓ) < I.bundleSize (insert g (alloc.bundle ℓ)) := hgt
+  simp only [tryFitLoop, TimeM.ret_bind, ite_eq_right (not_le_of_gt hgt'), heq, ne_eq,
     not_true_eq_false, ↓reduceIte, dite_eq_right hnlt, TimeM.ret_pure]
 
 theorem tryFitLoop_time_le (I : BudgetInstance n m R) :
@@ -691,6 +702,11 @@ theorem tryFit_isSome_iff_isFeasibleConfig (I : BudgetInstance n m R) (hmono : M
     rw [← hA']
     exact I.isBudgetFeasible_of_invariants hmono hL' hS'
 
+attribute [nolint defsWithUnderscore] IsFeasibleSizes SizeInvariantAt SizeInvariant tryFitLoop
+  tryFitTimed tryFit
+
 end BudgetInstance
+
+attribute [nolint defsWithUnderscore] LevelInvariant largestAtLevel
 
 end Papers.arxiv_2106_14446

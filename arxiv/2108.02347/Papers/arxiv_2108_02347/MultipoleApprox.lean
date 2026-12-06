@@ -42,17 +42,18 @@ Attention* (`arXiv:2108.02347v1`), formalized under standard Lean axioms.
   repaired Appendix A Taylor generators and `O(|log_δ ε| + 1)` bounds in `ℝ¹`.
 - `exists_lowRank_approx_center_rel`, `exists_lowRank_approx_entrywise_rel`,
   `exists_lowRank_approx_abs_of_bound`, `AreWellSeparated.exists_lowRank_approx_abs`,
-  `numericalRank_indexBlockSubmatrix_le_of_bound`: `d`-dimensional multipole and `numericalRank`.
+  `AreWellSeparated.exists_lowRank_approx_entrywise_rel`: `d`-dimensional multipole bounds.
 - `not_exists_exact_rank_eq_of_small_eps`, `not_exists_scale_uniform_abs_rank_one`,
   `literalAppendixAU`, `literalAppendixAV`, `literalAppendixA_sign_and_abs_counterexample`:
   genuine-carrier counterexamples (`README.md#formalization-notes`).
-- `isDiagPlusSemiseparable_bandedPlusFeatureOuterSum_of_isBanded_zero`,
-  `rank_submatrix_bandedPlusFeatureOuterSum_le`: semiseparable and off-band rank bounds.
+
+See `Papers.arxiv_2108_02347.NumericalRankBounds` for `Matrix.numericalRank`,
+`relativeNumericalRank`, and semiseparable off-band rank bounds.
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2108.02347v1`), lines `309-369` and `1175-1193`
-(``, ``, and Appendix A).
+`main.tex` (`arXiv:2108.02347v1`), lines `309-337` and `1175-1193`
+(`Definition 1`, `Lemma 1`, and Appendix A).
 -/
 
 public section
@@ -751,20 +752,23 @@ theorem exists_lowRank_approx_scalar_abs_of_bound {g : ℝ → ℝ} {δ : ℝ} (
   exact ⟨C, hC_pos,
     fun {N q k T₁ T₂ kStar} hws hM {ε} hε ↦ by simpa [pow_one] using hres hws hM hε⟩
 
-/-- One-dimensional entrywise relative multipole approximation under `AreWellSeparated`. -/
+/-- One-dimensional entrywise relative multipole approximation under `AreWellSeparated` with
+quantitative `O(|log_δ ε| + 1)` rank bound. -/
 theorem AreWellSeparated.exists_lowRank_approx_scalar_entrywise_rel {N : ℕ} {g : ℝ → ℝ}
     {q k : Fin N → EuclideanSpace ℝ (Fin 1)} {T₁ T₂ : Finset (Fin N)}
     (hws : AreWellSeparated q k T₁ T₂) (hg_smooth : IsSmoothOffZero g)
-    (hg_mul : IsMultiplicativeKernel g) {ε : ℝ} (hε : 0 < ε) :
-    ∃ (p : ℕ) (U : Matrix T₁ (Fin p) ℝ) (V : Matrix T₂ (Fin p) ℝ),
-      (U * Vᵀ).rank ≤ p ∧ ∀ (i : T₁) (j : T₂),
-        |indexBlockSubmatrix (distanceKernelMatrix g q k) T₁ T₂ i j - (U * Vᵀ) i j| ≤
-          ε * |indexBlockSubmatrix (distanceKernelMatrix g q k) T₁ T₂ i j| := by
+    (hg_mul : IsPosMultiplicativeKernel g) :
+    ∃ (δ C : ℝ), 0 < δ ∧ δ < 1 ∧ 0 < C ∧
+      (∃ kStar : EuclideanSpace ℝ (Fin 1), IsWellSeparatedWith q k T₁ T₂ kStar δ) ∧
+      ∀ {ε : ℝ}, 0 < ε → ∃ (p : ℕ) (U : Matrix T₁ (Fin p) ℝ) (V : Matrix T₂ (Fin p) ℝ),
+        (U * Vᵀ).rank ≤ p ∧ (p : ℝ) ≤ C * (|Real.log ε / Real.log δ| + 1) ∧ ∀ (i : T₁) (j : T₂),
+          |indexBlockSubmatrix (distanceKernelMatrix g q k) T₁ T₂ i j - (U * Vᵀ) i j| ≤
+            ε * |indexBlockSubmatrix (distanceKernelMatrix g q k) T₁ T₂ i j| := by
   rcases areWellSeparated_iff.mp hws with ⟨kStar, δ, hws_δ⟩
   rcases isWellSeparatedWith_iff.mp hws_δ with ⟨hδ0, hδ1, _⟩
-  obtain ⟨_, _, hexists⟩ := Papers.arxiv_2108_02347.exists_lowRank_approx_scalar_entrywise_rel
-    hg_smooth hg_mul.isPosMultiplicativeKernel hδ0 hδ1
-  obtain ⟨p, U, V, hrank, _, herr⟩ := hexists hws_δ hε; exact ⟨p, U, V, hrank, herr⟩
+  obtain ⟨C, hC_pos, hexists⟩ :=
+    Papers.arxiv_2108_02347.exists_lowRank_approx_scalar_entrywise_rel hg_smooth hg_mul hδ0 hδ1
+  exact ⟨δ, C, hδ0, hδ1, hC_pos, ⟨kStar, hws_δ⟩, fun hε ↦ hexists hws_δ hε⟩
 
 /-! ### Section 4: General `d`-Dimensional Multipole Low-Rank Approximation -/
 
@@ -1176,109 +1180,68 @@ theorem exists_lowRank_approx_abs_of_bound {d : ℕ} {g : ℝ → ℝ} {δ : ℝ
     exists_lowRank_approx_center_rel (d := d) hg_smooth hg_mul hδ0 hδ1
   exact abs_of_bound_of_center_rel M_bound hC₀_pos hcenter
 
-/-- General `d`-dimensional multipole approximation for `AreWellSeparated` sets. -/
+/-- General `d`-dimensional multipole approximation for `AreWellSeparated` sets with
+polylogarithmic rank bound `p ≤ C * (|log_δ ε| + 1) ^ (d + 2)`. -/
 theorem AreWellSeparated.exists_lowRank_approx_abs {N d : ℕ} {g : ℝ → ℝ}
     {q k : Fin N → EuclideanSpace ℝ (Fin d)} {T₁ T₂ : Finset (Fin N)}
     (hws : AreWellSeparated q k T₁ T₂) (hg_smooth : IsSmoothOffZero g)
-    (hg_mul : IsMultiplicativeKernel g) {ε : ℝ} (hε : 0 < ε) :
-    ∃ (p : ℕ) (U : Matrix T₁ (Fin p) ℝ) (V : Matrix T₂ (Fin p) ℝ),
-      (U * Vᵀ).rank ≤ p ∧ ∀ (i : T₁) (j : T₂),
-        |indexBlockSubmatrix (distanceKernelMatrix g q k) T₁ T₂ i j - (U * Vᵀ) i j| ≤ ε := by
+    (hg_mul : IsPosMultiplicativeKernel g) :
+    ∃ (δ C : ℝ), 0 < δ ∧ δ < 1 ∧ 0 < C ∧
+      (∃ kStar : EuclideanSpace ℝ (Fin d), IsWellSeparatedWith q k T₁ T₂ kStar δ) ∧
+      ∀ {ε : ℝ}, 0 < ε → ∃ (p : ℕ) (U : Matrix T₁ (Fin p) ℝ) (V : Matrix T₂ (Fin p) ℝ),
+        (U * Vᵀ).rank ≤ p ∧ (p : ℝ) ≤ C * (|Real.log ε / Real.log δ| + 1) ^ (d + 2) ∧
+        ∀ (i : T₁) (j : T₂),
+          |indexBlockSubmatrix (distanceKernelMatrix g q k) T₁ T₂ i j - (U * Vᵀ) i j| ≤ ε := by
   rcases areWellSeparated_iff.mp hws with ⟨kStar, δ, hws_δ⟩
   rcases isWellSeparatedWith_iff.mp hws_δ with ⟨hδ0, hδ1, _⟩
   let M_bound : ℝ := ∑ i ∈ T₁, |g ‖q i - kStar‖|
   have hM : ∀ i ∈ T₁, |g ‖q i - kStar‖| ≤ M_bound := fun i hi ↦
     Finset.single_le_sum (f := fun i ↦ |g ‖q i - kStar‖|) (fun _ _ ↦ abs_nonneg _) hi
-  obtain ⟨_, _, hexists⟩ := exists_lowRank_approx_abs_of_bound (d := d) M_bound hg_smooth
-    hg_mul.isPosMultiplicativeKernel hδ0 hδ1
-  obtain ⟨p, U, V, hrank, _, herr⟩ := hexists hws_δ hM hε; exact ⟨p, U, V, hrank, herr⟩
-
-open scoped Matrix.Norms.L2Operator in
-private theorem l2_opNorm_le_of_entrywise {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
-    (E : Matrix m n ℝ) {ε : ℝ} (hε : 0 ≤ ε) (hE : ∀ i j, |E i j| ≤ ε) :
-    ‖E‖ ≤ Real.sqrt (Fintype.card m * Fintype.card n) * ε := by
-  set T := (Matrix.toEuclideanLin (𝕜 := ℝ) (m := m) (n := n)).trans
-    LinearMap.toContinuousLinearMap E
-  rw [Matrix.l2_opNorm_def]; refine T.opNorm_le_bound (by positivity) fun x ↦ ?_
-  refine (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp ?_
-  have hTx : ‖T x‖ ^ 2 = ∑ i : m, (∑ j : n, E i j * x j) ^ 2 := by
-    rw [EuclideanSpace.norm_sq_eq]; refine Finset.sum_congr rfl fun i _ ↦ ?_
-    simp [T, Matrix.toLin'_apply, Matrix.mulVec, dotProduct]
-  have hx_sq : ∑ j : n, (x j) ^ 2 = ‖x‖ ^ 2 := by
-    rw [EuclideanSpace.norm_sq_eq]; exact Finset.sum_congr rfl fun j _ ↦ by
-      rw [Real.norm_eq_abs, sq_abs]
-  rw [hTx]; calc ∑ i : m, (∑ j : n, E i j * x j) ^ 2
-        ≤ ∑ i : m, (∑ j : n, (E i j) ^ 2) * (∑ j : n, (x j) ^ 2) :=
-          Finset.sum_le_sum fun i _ ↦ Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (E i) x
-    _ ≤ ∑ _i : m, ((Fintype.card n : ℝ) * ε ^ 2) * ‖x‖ ^ 2 := by
-          rw [hx_sq]; refine Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_right
-            ((Finset.sum_le_sum fun j _ ↦ (sq_abs (E i j)) ▸
-              pow_le_pow_left₀ (abs_nonneg _) (hE i j) 2).trans_eq (by simp)) (sq_nonneg _)
-    _ = (Real.sqrt (Fintype.card m * Fintype.card n) * ε * ‖x‖) ^ 2 := by
-          simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-          rw [mul_pow, mul_pow, Real.sq_sqrt (by positivity)]; ring
-
-private theorem numericalRank_le_of_entrywise_sub {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ}
-    {T₁ T₂ : Finset (Fin N)} {p : ℕ} {U : Matrix T₁ (Fin p) ℝ} {V : Matrix T₂ (Fin p) ℝ}
-    (hrank : (U * Vᵀ).rank ≤ p) {τ : ℝ} (hτ : 0 < τ)
-    (herr : ∀ (i : T₁) (j : T₂), |indexBlockSubmatrix A T₁ T₂ i j - (U * Vᵀ) i j| ≤
-      τ / (Real.sqrt (T₁.card * T₂.card) + 1)) :
-    (indexBlockSubmatrix A T₁ T₂).numericalRank τ ≤ p := by
-  open scoped Matrix.Norms.L2Operator in
-  let denom : ℝ := Real.sqrt (T₁.card * T₂.card) + 1; have hdenom_pos : 0 < denom := by positivity
-  refine Matrix.numericalRank_le_of_rank_le (Q := U * Vᵀ) hrank ?_
-  have hop := l2_opNorm_le_of_entrywise (indexBlockSubmatrix A T₁ T₂ - U * Vᵀ)
-    (div_pos hτ hdenom_pos).le herr
-  have hcard : Real.sqrt (Fintype.card T₁ * Fintype.card T₂) ≤ denom := by
-    simp only [Fintype.card_coe, denom]; linarith
-  exact hop.trans <| (mul_le_mul_of_nonneg_right hcard (div_nonneg hτ.le hdenom_pos.le)).trans_eq
-    (by field_simp [hdenom_pos.ne'])
-
-/-- Numerical `τ`-rank bound on `indexBlockSubmatrix (distanceKernelMatrix g q k) T₁ T₂`. -/
-theorem numericalRank_indexBlockSubmatrix_le_of_bound {d : ℕ} {g : ℝ → ℝ} {δ : ℝ} (M_bound : ℝ)
-    (hg_smooth : IsSmoothOffZero g) (hg_mul : IsPosMultiplicativeKernel g)
-    (hδ0 : 0 < δ) (hδ1 : δ < 1) :
-    ∃ C > 0, ∀ {N : ℕ} {q k : Fin N → EuclideanSpace ℝ (Fin d)} {T₁ T₂ : Finset (Fin N)}
-      {kStar : EuclideanSpace ℝ (Fin d)}, IsWellSeparatedWith q k T₁ T₂ kStar δ →
-      (∀ i ∈ T₁, |g ‖q i - kStar‖| ≤ M_bound) → ∀ {τ : ℝ}, 0 < τ →
-      (((indexBlockSubmatrix (distanceKernelMatrix g q k) T₁ T₂).numericalRank τ : ℕ) : ℝ) ≤
-        C * (|Real.log (τ / (Real.sqrt (T₁.card * T₂.card) + 1)) / Real.log δ| + 1) ^
-          (d + 2) := by
-  obtain ⟨C, hC_pos, habs⟩ :=
+  obtain ⟨C, hC_pos, hexists⟩ :=
     exists_lowRank_approx_abs_of_bound (d := d) M_bound hg_smooth hg_mul hδ0 hδ1
-  refine ⟨C, hC_pos, fun {N q k T₁ T₂ kStar} hws hM {τ} hτ ↦ ?_⟩
-  obtain ⟨p, U, V, hrank, hp_le, herr⟩ := habs hws hM
-    (div_pos hτ (by positivity : 0 < Real.sqrt (T₁.card * T₂.card) + 1))
-  exact (Nat.cast_le.mpr (numericalRank_le_of_entrywise_sub hrank hτ herr)).trans hp_le
+  exact ⟨δ, C, hδ0, hδ1, hC_pos, ⟨kStar, hws_δ⟩, fun hε ↦ hexists hws_δ hM hε⟩
 
-/-- Existence of a multipole rank bound for `(indexBlockSubmatrix ...).numericalRank τ`. -/
-theorem AreWellSeparated.exists_numericalRank_indexBlockSubmatrix_le {N d : ℕ} {g : ℝ → ℝ}
+/-- General `d`-dimensional entrywise relative multipole approximation under `AreWellSeparated`
+with quantitative `p ≤ C * (|log_δ ε| + 1) ^ (d + 2)` rank bound. -/
+theorem AreWellSeparated.exists_lowRank_approx_entrywise_rel {N d : ℕ} {g : ℝ → ℝ}
     {q k : Fin N → EuclideanSpace ℝ (Fin d)} {T₁ T₂ : Finset (Fin N)}
     (hws : AreWellSeparated q k T₁ T₂) (hg_smooth : IsSmoothOffZero g)
-    (hg_mul : IsMultiplicativeKernel g) {τ : ℝ} (hτ : 0 < τ) :
-    ∃ (p : ℕ) (U : Matrix T₁ (Fin p) ℝ) (V : Matrix T₂ (Fin p) ℝ), (U * Vᵀ).rank ≤ p ∧
-      (indexBlockSubmatrix (distanceKernelMatrix g q k) T₁ T₂).numericalRank τ ≤ p := by
-  obtain ⟨p, U, V, hrank, herr⟩ := hws.exists_lowRank_approx_abs hg_smooth hg_mul
-    (div_pos hτ (by positivity : 0 < Real.sqrt (T₁.card * T₂.card) + 1))
-  exact ⟨p, U, V, hrank, numericalRank_le_of_entrywise_sub hrank hτ herr⟩
+    (hg_mul : IsPosMultiplicativeKernel g) :
+    ∃ (δ C : ℝ), 0 < δ ∧ δ < 1 ∧ 0 < C ∧
+      (∃ kStar : EuclideanSpace ℝ (Fin d), IsWellSeparatedWith q k T₁ T₂ kStar δ) ∧
+      ∀ {ε : ℝ}, 0 < ε → ∃ (p : ℕ) (U : Matrix T₁ (Fin p) ℝ) (V : Matrix T₂ (Fin p) ℝ),
+        (U * Vᵀ).rank ≤ p ∧ (p : ℝ) ≤ C * (|Real.log ε / Real.log δ| + 1) ^ (d + 2) ∧
+        ∀ (i : T₁) (j : T₂),
+          |indexBlockSubmatrix (distanceKernelMatrix g q k) T₁ T₂ i j - (U * Vᵀ) i j| ≤
+            ε * |indexBlockSubmatrix (distanceKernelMatrix g q k) T₁ T₂ i j| := by
+  rcases areWellSeparated_iff.mp hws with ⟨kStar, δ, hws_δ⟩
+  rcases isWellSeparatedWith_iff.mp hws_δ with ⟨hδ0, hδ1, _⟩
+  obtain ⟨C, hC_pos, hexists⟩ :=
+    Papers.arxiv_2108_02347.exists_lowRank_approx_entrywise_rel (d := d) hg_smooth hg_mul hδ0 hδ1
+  exact ⟨δ, C, hδ0, hδ1, hC_pos, ⟨kStar, hws_δ⟩, fun hε ↦ hexists hws_δ hε⟩
 
-/-! ### Section 5: Genuine-Carrier Errata Counterexamples -/
+/-! ### Section 5: Genuine-Carrier Counterexamples -/
 
 /-- Counterexample refuting literal exact rank `U.rank = p` when `p ≥ C |log_δ ε|` and `ε → 0`. -/
 theorem not_exists_exact_rank_eq_of_small_eps :
     ∃ (q k : Fin 2 → EuclideanSpace ℝ (Fin 1)) (T₁ T₂ : Finset (Fin 2))
       (kStar : EuclideanSpace ℝ (Fin 1)), Disjoint T₁ T₂ ∧ T₁ ∪ T₂ = Finset.univ ∧
+      T₁.card = 1 ∧ T₂.card = 1 ∧ (∀ i ∈ T₁, q i ≠ kStar) ∧
       IsWellSeparatedWith q k T₁ T₂ kStar (1 / 2) ∧ ∀ {C : ℝ}, 0 < C → ∃ ε > 0,
         ¬ ∃ (p : ℕ) (U : Matrix T₁ (Fin p) ℝ),
             C * |Real.log ε / Real.log (1 / 2)| ≤ (p : ℝ) ∧ U.rank = p := by
   let q : Fin 2 → EuclideanSpace ℝ (Fin 1) := ![!₂[(2 : ℝ)], !₂[(0 : ℝ)]]
   let k : Fin 2 → EuclideanSpace ℝ (Fin 1) := ![!₂[(0 : ℝ)], !₂[(1 / 2 : ℝ)]]
   let T₁ : Finset (Fin 2) := {0}; let T₂ : Finset (Fin 2) := {1}
+  have hq_ne : ∀ i ∈ T₁, q i ≠ (0 : EuclideanSpace ℝ (Fin 1)) := fun i hi h ↦ by
+    have h0 : q i 0 = 0 := by rw [h]; rfl
+    rw [Finset.mem_singleton.mp hi] at h0; norm_num [q] at h0
   have hws : IsWellSeparatedWith q k T₁ T₂ 0 (1 / 2) := isWellSeparatedWith_iff.mpr
     ⟨by norm_num, by norm_num, fun i hi j hj ↦ by
       rw [Finset.mem_singleton.mp hi, Finset.mem_singleton.mp hj, sub_zero, sub_zero,
         norm_euclidean_fin1, norm_euclidean_fin1]; norm_num [q, k]⟩
-  refine ⟨q, k, T₁, T₂, 0, by decide, by decide, hws, fun {C} hC ↦ ?_⟩
+  refine ⟨q, k, T₁, T₂, 0, by decide, by decide, by decide, by decide, hq_ne, hws,
+    fun {C} hC ↦ ?_⟩
   let m : ℕ := Nat.ceil (2 / C) + 2
   refine ⟨(1 / 2 : ℝ) ^ m, by positivity, fun ⟨p, U, hp_ge, hrank_eq⟩ ↦ ?_⟩
   have hlog_ne : Real.log (1 / 2 : ℝ) ≠ 0 := (Real.log_neg (by norm_num) (by norm_num)).ne
@@ -1329,16 +1292,16 @@ theorem not_exists_scale_uniform_abs_rank_one :
   have hA_eq : ∀ (i : T₁) (j : T₂), A i j = ((q i.1 0 - k j.1 0) ^ 2)⁻¹ := fun i j ↦ by
     simp [A, norm_euclidean_fin1, sq_abs]
   have hA00 : A i₀ j₀ = S / 4 := by
-    rw [hA_eq]; dsimp [i₀, j₀, q, k]; rw [sub_zero, mul_pow, hlam_inv_sq]
-    field_simp [hS_pos.ne']; ring
+    rw [hA_eq]; dsimp [i₀, j₀, q, k]
+    rw [sub_zero, mul_pow, hlam_inv_sq]; field_simp [hS_pos.ne']; ring
   have hA01 : A i₀ j₁ = S := by
     rw [hA_eq]; dsimp [i₀, j₁, q, k]; rw [show 2 * lam - lam = lam by ring, hlam_inv_sq, inv_inv]
   have hA10 : A i₁ j₀ = S / 16 := by
-    rw [hA_eq]; dsimp [i₁, j₀, q, k]; rw [sub_zero, mul_pow, hlam_inv_sq]
-    field_simp [hS_pos.ne']; ring
+    rw [hA_eq]; dsimp [i₁, j₀, q, k]
+    rw [sub_zero, mul_pow, hlam_inv_sq]; field_simp [hS_pos.ne']; ring
   have hA11 : A i₁ j₁ = S / 9 := by
-    rw [hA_eq]; dsimp [i₁, j₁, q, k]; rw [show 4 * lam - lam = 3 * lam by ring, mul_pow,
-      hlam_inv_sq]; field_simp [hS_pos.ne']; ring
+    rw [hA_eq]; dsimp [i₁, j₁, q, k]
+    rw [show 4 * lam - lam = 3 * lam by ring, mul_pow, hlam_inv_sq]; field_simp [hS_pos.ne']; ring
   have hdetR : R i₀ j₀ * R i₁ j₁ - R i₀ j₁ * R i₁ j₀ = 0 := by
     interval_cases p <;> simp [R, Matrix.mul_apply]; ring
   set e00 : ℝ := R i₀ j₀ - A i₀ j₀; set e01 : ℝ := R i₀ j₁ - A i₀ j₁
@@ -1395,8 +1358,8 @@ theorem literalAppendixAV_def {N : ℕ} (g : ℝ → ℝ) (k : Fin N → Euclide
 sign and the unsigned `|k_j - k^*|^m` formula in Appendix A for **every** truncation order `p`. -/
 theorem literalAppendixA_sign_and_abs_counterexample :
     ∃ (q k : Fin 3 → EuclideanSpace ℝ (Fin 1)) (T₁ T₂ : Finset (Fin 3))
-      (kStar : EuclideanSpace ℝ (Fin 1)), Disjoint T₁ T₂ ∧
-      IsWellSeparatedWith q k T₁ T₂ kStar (1 / 2) ∧
+      (kStar : EuclideanSpace ℝ (Fin 1)), Disjoint T₁ T₂ ∧ T₁ ∪ T₂ = Finset.univ ∧
+      0 ∈ T₁ ∧ 1 ∈ T₂ ∧ IsWellSeparatedWith q k T₁ T₂ kStar (1 / 2) ∧
       ‖q 0 - k 1‖ ≠ ‖q 0 - kStar‖ * (1 + (k 1 0 - kStar 0) / ‖q 0 - kStar‖) ∧
       ∀ p : ℕ, ∃ (i : T₁) (j : T₂), (32 / 225 : ℝ) ≤
         |indexBlockSubmatrix (distanceKernelMatrix inverseSquareKernel q k) T₁ T₂ i j -
@@ -1413,7 +1376,7 @@ theorem literalAppendixA_sign_and_abs_counterexample :
     · rw [Finset.mem_singleton.mp h2, sub_zero, norm_euclidean_fin1]; norm_num [k]
   have hws : IsWellSeparatedWith q k T₁ T₂ 0 (1 / 2) := isWellSeparatedWith_iff.mpr
     ⟨by norm_num, by norm_num, fun i hi j hj ↦ by rw [hkj j hj, hqi i hi]; norm_num⟩
-  refine ⟨q, k, T₁, T₂, 0, by decide, hws,
+  refine ⟨q, k, T₁, T₂, 0, by decide, by decide, by decide, by decide, hws,
     by rw [norm_euclidean_fin1, norm_euclidean_fin1]; norm_num [q, k], fun p ↦ ?_⟩
   let i₀ : T₁ := ⟨0, by simp [T₁]⟩
   let j₁ : T₂ := ⟨1, by simp [T₂]⟩; let j₂ : T₂ := ⟨2, by simp [T₂]⟩
@@ -1429,60 +1392,5 @@ theorem literalAppendixA_sign_and_abs_counterexample :
   by_contra! hlt; have h1 := hlt i₀ j₁; have h2 := hlt i₀ j₂
   rw [hA1] at h1; rw [hA2, ← hL_eq] at h2
   linarith [le_abs_self (4 / 9 - L i₀ j₁), neg_le_abs (4 / 25 - L i₀ j₁)]
-
-/-! ### Section 6: Semiseparable and Banded-Plus-Low-Rank Structure -/
-
-private theorem sum_vecMulVec_eq_mul_transpose {N r : ℕ} (φQ φK : Fin r → Fin N → ℝ) :
-    (∑ l : Fin r, Matrix.vecMulVec (φQ l) (φK l)) =
-      (Matrix.of fun i l ↦ φQ l i) * (Matrix.of fun j l ↦ φK l j)ᵀ := by
-  ext i j; simp [Matrix.sum_apply, Matrix.vecMulVec_apply, Matrix.mul_apply]
-
-/-- When `D_mat` has bandwidth `0`, `bandedPlusFeatureOuterSum D_mat φQ φK` is
-`(r, r)`-diagonal-plus-semiseparable. -/
-theorem isDiagPlusSemiseparable_bandedPlusFeatureOuterSum_of_isBanded_zero {N r : ℕ}
-    {D_mat : Matrix (Fin N) (Fin N) ℝ} (hD : D_mat.IsBanded 0) (φQ φK : Fin r → Fin N → ℝ) :
-    (bandedPlusFeatureOuterSum D_mat φQ φK).IsDiagPlusSemiseparable r r := by
-  have hdiag : D_mat = Matrix.diagonal D_mat.diag := by
-    ext i j; by_cases hij : i = j
-    · subst hij; simp
-    · have hne : i.1 + 0 < j.1 ∨ j.1 + 0 < i.1 := by
-        have hval : i.1 ≠ j.1 := fun h ↦ hij (Fin.ext h); omega
-      rw [Matrix.isBanded_iff.mp hD i j hne, Matrix.diagonal_apply_ne _ hij]
-  rw [bandedPlusFeatureOuterSum_def, hdiag, sum_vecMulVec_eq_mul_transpose]
-  simpa using (Matrix.isDiagPlusSemiseparable_diagonal D_mat.diag 0 0).add
-    (Matrix.isSemiseparable_mul_transpose
-      (Matrix.of fun i l ↦ φQ l i) (Matrix.of fun j l ↦ φK l j)).isDiagPlusSemiseparable
-
-/-- Any submatrix of `bandedPlusFeatureOuterSum D_mat φQ φK` strictly outside the half-bandwidth
-`k` of `D_mat` has rank at most `r`. -/
-theorem rank_submatrix_bandedPlusFeatureOuterSum_le {N r k : ℕ} {ι κ : Type*} [Fintype κ]
-    {D_mat : Matrix (Fin N) (Fin N) ℝ} (hD : D_mat.IsBanded k)
-    (φQ φK : Fin r → Fin N → ℝ) (rowMap : ι → Fin N) (colMap : κ → Fin N)
-    (hout : ∀ a b, (k : ℤ) < |(rowMap a : ℤ) - (colMap b : ℤ)|) :
-    ((bandedPlusFeatureOuterSum D_mat φQ φK).submatrix rowMap colMap).rank ≤ r := by
-  let U : Matrix (Fin N) (Fin r) ℝ := Matrix.of fun i l ↦ φQ l i
-  let V : Matrix (Fin N) (Fin r) ℝ := Matrix.of fun j l ↦ φK l j
-  have hsplit : (bandedPlusFeatureOuterSum D_mat φQ φK).submatrix rowMap colMap =
-      D_mat.submatrix rowMap colMap + (U * Vᵀ).submatrix rowMap colMap := by
-    rw [bandedPlusFeatureOuterSum_def, sum_vecMulVec_eq_mul_transpose]; ext a b; simp [U, V]
-  have hD_sub : D_mat.submatrix rowMap colMap = 0 := by
-    ext a b; have hdist : (rowMap a).1 + k < (colMap b).1 ∨ (colMap b).1 + k < (rowMap a).1 := by
-      rcases lt_abs.mp (hout a b) with h1 | h2 <;> omega
-    exact Matrix.isBanded_iff.mp hD (rowMap a) (colMap b) hdist
-  have hUV_sub : (U * Vᵀ).submatrix rowMap colMap =
-      (U.submatrix rowMap id) * (V.submatrix colMap id)ᵀ := by ext a b; simp [Matrix.mul_apply]
-  rw [hsplit, hD_sub, zero_add, hUV_sub]
-  exact (Matrix.rank_mul_le_left _ _).trans
-    (by simpa using (U.submatrix rowMap id).rank_le_card_width)
-
-/-- Specialization of off-band rank bound to `indexBlockSubmatrix`. -/
-theorem rank_indexBlockSubmatrix_bandedPlusFeatureOuterSum_le {N r k : ℕ}
-    {D_mat : Matrix (Fin N) (Fin N) ℝ} (hD : D_mat.IsBanded k)
-    (φQ φK : Fin r → Fin N → ℝ) (I J : Finset (Fin N))
-    (hout : ∀ i ∈ I, ∀ j ∈ J, (k : ℤ) < |(i : ℤ) - (j : ℤ)|) :
-    (indexBlockSubmatrix (bandedPlusFeatureOuterSum D_mat φQ φK) I J).rank ≤ r := by
-  rw [indexBlockSubmatrix_def]
-  exact rank_submatrix_bandedPlusFeatureOuterSum_le hD φQ φK Subtype.val Subtype.val
-    fun a b ↦ hout a.1 a.2 b.1 b.2
 
 end Papers.arxiv_2108_02347

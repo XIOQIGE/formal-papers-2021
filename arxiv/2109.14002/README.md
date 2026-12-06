@@ -101,7 +101,7 @@ in Elizabeth Newman, Julianne Chung, Matthias Chung, and Lars Ruthotto,
   `hasFDerivAt_batchLSObj_theta`, `fderiv_batchLSObj_theta_apply_eq_dotProduct`), the derivative is
   formalized in the dimensionally consistent inner-product form
   $\frac{1}{|\mathcal{T}_k|} \sum_i \bigl(\mathbf{W}^\top (\mathbf{W} F(\mathbf{y}_i, \boldsymbol{\theta}) - \mathbf{c}_i)\bigr) \cdot {\rm D}_{\boldsymbol{\theta}} F(\mathbf{y}_i, \boldsymbol{\theta})[\delta\boldsymbol{\theta}] + \alpha \langle \mathbf{L}\boldsymbol{\theta}, \mathbf{L}\delta\boldsymbol{\theta}\rangle$.
-  (Algorithm 3.1, line 10 also carries a broken internal cross-reference intended to cite Equation (2.14).)
+  (Algorithm 3.1, line 12 also carries a broken internal cross-reference intended to cite Equation (2.14).)
 
 ### 4. Omitted `1/2` Factor in Section 3.2, Equation (3.7)
 
@@ -147,7 +147,9 @@ in Elizabeth Newman, Julianne Chung, Matthias Chung, and Lars Ruthotto,
   inexact-`W` gradient bias bounds, Kronecker-`vec` reformulations and multi-target row decoupling,
   `sTik` one-epoch exactness vs `ADAM`, `slimTik` and `r = 0` regularized block Kaczmarz duality,
   `sGCV` multi-target scaling and compact-interval minimizer existence, Algorithm 3.1 (`slimTrain`
-  with rolling feature cache and dense/convolutional operator variants), SVD/spectral reuse,
+  with rolling feature cache, inline continuous/grid `sGCV` epochs `slimTrainSGCVEpoch` /
+  `slimTrainGridSGCVEpoch`, multi-epoch loop `slimTrainSGCVMultiEpoch`, and dense/convolutional
+  operator variants), SVD/spectral reuse,
   Hutchinson stochastic trace estimation, single-pass Gram sufficiency, ResNet and convolutional
   autoencoder architectures (Appendices B–C), MATLAB's `peaks` function, window
   under-/overdeterminedness classifications, $\Lambda \to +\infty$ and $\Lambda \to 0^+$ asymptotic
@@ -178,5 +180,5 @@ under `Papers/arxiv_2109_14002/`:
 | `Papers/arxiv_2109_14002/SeparableVarPro.lean` | Sec. 2.2 | VarPro chain rule `hasFDerivAt_reducedBatchObj`, vanishing implicit term in expectation, `integral_fderiv_reducedBatchObj_eq`, `batchLSObj`, `batchLSGradThetaCLM`, `integral_fderiv_batchLSObj_weights_eq`, `integral_fderiv_batchLSObj_weights_optimalLinearWeights_eq_zero`, `varProBatchDirection` |
 | `Papers/arxiv_2109_14002/VarProPopulation.lean` | Sec. 2.2 | Population `(W, θ)` Fréchet differentiability via dominated convergence (`separableLSGradThetaCLM`, `hasFDerivAt_separableLSObj_uncurry`, `hasFDerivAt_separableLSObj_theta`), `integral_fderiv_batchLSObj_theta_eq`, `integral_fderiv_reducedBatchLSObj_eq_of_identDistrib`, `integral_inner_varProBatchDirection_eq_of_identDistrib`, `exists_nonzero_batch_implicit_varpro_term_fin_two` |
 | `Papers/arxiv_2109_14002/ChallengesAndSGCV.lean` | Secs. 2.3, 3.1 | `uniformSampleMeasure`, `sampleMomentWeights`, VarPro SAA equivalence, `batchThetaGradBias` Frobenius bound, Kronecker `sTik` one-epoch exactness vs `ADAM`, multi-target `sGCV` counterexamples, repair & compact minimizers |
-| `Papers/arxiv_2109_14002/SlimTrainAlgorithm.lean` | Secs. 3.2, 3.3 | Cached vs recomputed memory (`slimTrainCachedFeatureMemory`, `slimTrainRecomputedFeatureMemory`), `slimTrainUnscaledTikObj`, Algorithm 3.1 (`SlimTrainIterate`, `slimTrainSelectReg`, `slimTrainStep_selectReg`, `slimTrainStep`, `slimTrainEpoch`, `slimTrainOperatorStep`), `γ = 0` full-memory exactness, `Fin 2` separation witness |
+| `Papers/arxiv_2109_14002/SlimTrainAlgorithm.lean` | Secs. 3.2, 3.3 | Cached vs recomputed memory (`slimTrainCachedFeatureMemory`, `slimTrainRecomputedFeatureMemory`), `slimTrainUnscaledTikObj`, Algorithm 3.1 (`SlimTrainIterate`, `slimTrainSelectRegIcc`, `slimTrainSelectReg`, `slimTrainStep_selectRegIcc`, `slimTrainStep_selectReg`, `slimTrainStep`, `slimTrainEpoch`, `slimTrainAdaptiveEpoch`, `slimTrainSGCVEpoch`, `slimTrainGridSGCVEpoch`, `slimTrainSGCVMultiEpoch`, `slimTrainOperatorStep`), `γ = 0` full-memory exactness (`slimTrainSGCVEpoch_zero_lr_full_memory_weights`), `Fin 2` separation witness |
 | `Papers/arxiv_2109_14002/ImplementationAndBenchmarks.lean` | Secs. 3.3, 4.1–4.3 | Thin-SVD & orthogonal spectral reuse, unbiased Hutchinson trace estimator (`rademacherFin2`), single-pass Gram sufficiency, `peaksFn`, under-/overdetermined window regimes, `Λ → +∞` stagnation & `Λ → 0⁺` Moore–Penrose (`tikhonovMatrix`, `pinv`) batch interpolation, discrete `cdrOperator` / `cdrState` / `cdrObservable` well-posedness |

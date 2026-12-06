@@ -17,9 +17,9 @@ import Papers.arxiv_2109_03902.QuantumAmplification
 /-!
 # Quantum Query Evaluation of G-Colored Decision Trees (Theorem 2)
 
-This module proves **Theorem 2** (``, `OIP-PRA.tex:113-120`) of
+This module proves **Theorem 2** (`OIP-PRA.tex:113-120`) of
 Leila Taghavi, *Simplified Quantum Algorithm for the Oracle Identification Problem*
-(`arXiv:2109.03902`), completely constructively in the `Cslib.Quantum.run` query model under
+(`arXiv:2109.03902v1`), completely constructively in the `Cslib.Quantum.run` query model under
 standard Lean axioms:
 
 * **Two-reflection coherent-averaging quantum walk**: from the Non-Binary Span Program of
@@ -847,22 +847,32 @@ def gColorWalkConstant : ℝ := 16000
 theorem gColorWalkConstant_pos : 0 < gColorWalkConstant := by
   norm_num [gColorWalkConstant]
 
-/-- **Theorem 2** (``, `OIP-PRA.tex:113-120`, sharp Case 1
-repair for `T_{g, x} = 0`): given a classical decision tree `t` with a G-coloring `c` that computes
-`f : {0, 1}^n → β` on promise domain `D ⊆ {0, 1}^n` (`0 < n`), if
-`repairedGColorCost c x = G_x + ∑_{g = 0}^{G_x} √(T_{g, x}) ≤ B` for every `x ∈ D` (`0 ≤ B`), then
-`quantumQueryComplexity D f ≤ gColorWalkConstant * B`. -/
-theorem thm_binaryClassical2quantumW {n : ℕ} {β : Type*} (hn : 0 < n)
+/-- **Theorem 2** (`OIP-PRA.tex:113-120`, repaired bound accounting for `T_{g, x} = 0`): given a
+classical decision tree `t` with a G-coloring `c` that computes `f : {0, 1}^n → β` on promise
+domain `D ⊆ {0, 1}^n`, if `repairedGColorCost c x = G_x + ∑_{g = 0}^{G_x} √(T_{g, x}) ≤ B` for
+every `x ∈ D` (`0 ≤ B`), then `quantumQueryComplexity D f ≤ gColorWalkConstant * B`. -/
+theorem thm_binaryClassical2quantumW {n : ℕ} {β : Type*}
     (t : Cslib.DecisionTree (Fin n) β) (c : GColoring t)
     (D : Set (Cslib.BitString n)) (f : Cslib.BitString n → β)
     (hcomp : ComputesOn t D f) {B : ℝ} (hB0 : 0 ≤ B)
     (hB : ∀ x ∈ D, repairedGColorCost c x ≤ B) :
     (quantumQueryComplexity D f : ℝ) ≤ gColorWalkConstant * B := by
   classical
+  by_cases hn : 0 < n
+  swap
+  · have hn0 : n = 0 := Nat.eq_zero_of_not_pos hn
+    subst hn0
+    have halg0 : HasBoundedErrorQuantumQueryAlg D f 0 :=
+      hasBoundedErrorQuantumQueryAlg_zero_of_subsingleton_image
+        fun x _ y _ ↦ congrArg f (Subsingleton.elim x y)
+    have hq0 : quantumQueryComplexity D f = 0 :=
+      Nat.eq_zero_of_le_zero (quantumQueryComplexity_le_of_alg halg0)
+    rw [hq0, Nat.cast_zero]
+    exact mul_nonneg gColorWalkConstant_pos.le hB0
   by_cases hB1 : 1 ≤ B
   swap
   · have halg0 : HasBoundedErrorQuantumQueryAlg D f 0 := by
-      refine hasBoundedErrorQuantumQueryAlg_zero_of_subsingleton_image hn fun x hx y hy ↦ ?_
+      refine hasBoundedErrorQuantumQueryAlg_zero_of_subsingleton_image fun x hx y hy ↦ ?_
       have hcost0 : repairedGColorCost c x ≤ 0 := by
         by_contra hnot
         have hpos : 0 < repairedGColorCost c x := lt_of_not_ge hnot
@@ -1107,7 +1117,7 @@ theorem thm_binaryClassical2quantumW {n : ℕ} {β : Type*} (hn : 0 < n)
 /-- Segment-length form of Theorem 2 (`shiftedGColorCost`): if
 `∑_{g=0}^{G_x - 1} √(T_{g, x} + 1) + √(T_{G_x, x}) ≤ B` for every `x ∈ D`, then
 `quantumQueryComplexity D f ≤ (2 * gColorWalkConstant) * B`. -/
-theorem thm_binaryClassical2quantumW_shifted {n : ℕ} {β : Type*} (hn : 0 < n)
+theorem thm_binaryClassical2quantumW_shifted {n : ℕ} {β : Type*}
     (t : Cslib.DecisionTree (Fin n) β) (c : GColoring t)
     (D : Set (Cslib.BitString n)) (f : Cslib.BitString n → β)
     (hcomp : ComputesOn t D f) {B : ℝ} (hB0 : 0 ≤ B)
@@ -1116,13 +1126,13 @@ theorem thm_binaryClassical2quantumW_shifted {n : ℕ} {β : Type*} (hn : 0 < n)
   have hrep : ∀ x ∈ D, repairedGColorCost c x ≤ 2 * B := fun x hx ↦
     (repairedGColorCost_le_two_mul_shiftedGColorCost c x).trans (by linarith [hB x hx])
   simpa [mul_assoc, mul_left_comm] using
-    thm_binaryClassical2quantumW hn t c D f hcomp (by positivity) hrep
+    thm_binaryClassical2quantumW t c D f hcomp (by positivity) hrep
 
 /-- Unshifted Theorem 2 specialization: whenever every red-terminated segment `g < redCount c x`
 along `P_x` (`x ∈ D`) contains at least one `.black` edge (`1 ≤ blackRunLength c x g`), the literal
 sum `literalGColorCost c x` dominates `redCount c x`, so
 `quantumQueryComplexity D f ≤ (2 * gColorWalkConstant) * B`. -/
-theorem thm_binaryClassical2quantumW_literal_of_pos_runs {n : ℕ} {β : Type*} (hn : 0 < n)
+theorem thm_binaryClassical2quantumW_literal_of_pos_runs {n : ℕ} {β : Type*}
     (t : Cslib.DecisionTree (Fin n) β) (c : GColoring t)
     (D : Set (Cslib.BitString n)) (f : Cslib.BitString n → β)
     (hcomp : ComputesOn t D f)
@@ -1133,6 +1143,6 @@ theorem thm_binaryClassical2quantumW_literal_of_pos_runs {n : ℕ} {β : Type*} 
     (repairedGColorCost_le_two_mul_literal_of_pos_runs c x (hpos_runs x hx)).trans
       (by linarith [hB x hx])
   simpa [mul_assoc, mul_left_comm] using
-    thm_binaryClassical2quantumW hn t c D f hcomp (by positivity) hrep
+    thm_binaryClassical2quantumW t c D f hcomp (by positivity) hrep
 
 end Papers.arxiv_2109_03902

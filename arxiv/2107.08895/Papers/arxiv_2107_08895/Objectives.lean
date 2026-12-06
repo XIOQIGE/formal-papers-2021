@@ -275,8 +275,7 @@ def regSpontDisp (F : FilterKernel d) {p : ℝ} (hp : 0 ≤ p) (C_s C_r : HookeM
 theorem regSpontDisp_def (F : FilterKernel d) {p : ℝ} (hp : 0 ≤ p) (C_s C_r : HookeModulus d)
     (epsStar : L2TensorField D.dom) {φ : DensityField D}
     (hφ : ∀ᵐ y ∂(volume.restrict (D.dom : Set (EuclideanSpace ℝ (Fin d)))), φ y ∈ Icc 0 1) :
-    regSpontDisp D F hp C_s C_r epsStar hφ = regEquilibrium D F hp C_s C_r epsStar 0 0 hφ := by
-  rfl
+    regSpontDisp D F hp C_s C_r epsStar hφ = regEquilibrium D F hp C_s C_r epsStar 0 0 hφ := by rfl
 
 /-- Unregularized binary spontaneous-strain displacement `v ∈ U₀` (`eq:v`, `responsive.tex:546`).
 -/
@@ -905,7 +904,7 @@ theorem exists_pos_le_weightedCompliance_of_traction_ne_zero (C_s C_r : HookeMod
       hws_nn hwr_nn {c₀} hc₀ hsum_ge ↦ ?_⟩
   have hb := weightedCompliance_bounds_of_zero D C_s C_r hws_meas hK hws_bdd hwr_meas hwr_bdd
     hws_nn hwr_nn hc₀ hsum_ge f
-  obtain ⟨_, _, hw_bd⟩ := hb.2.2 w
+  have hw_bd := hb.2.2 w
   have hc_nn : 0 ≤ weightedCompliance D C_s C_r hws_meas hK hws_bdd hwr_meas hwr_bdd
       hws_nn hwr_nn hc₀ hsum_ge 0 f 0 := hb.2.1
   have hT_le : T ≤ D₀ * weightedCompliance D C_s C_r hws_meas hK hws_bdd hwr_meas hwr_bdd

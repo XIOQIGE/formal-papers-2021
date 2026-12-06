@@ -26,30 +26,30 @@ axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2111.06880».attractingFixedPt_and_linear_rate_of_realSpectralRadius_lt_one`,
-  `Papers.«arxiv-2111.06880».isRobustEigenvector_of_realSpectralRadius_lt_one`,
-  `Papers.«arxiv-2111.06880».ostrowski_rate_of_pos_realSpectralRadius_lt_one`: fixed-point
+* `Papers.arxiv_2111_06880.attractingFixedPt_and_linear_rate_of_realSpectralRadius_lt_one`,
+  `Papers.arxiv_2111_06880.isRobustEigenvector_of_realSpectralRadius_lt_one`,
+  `Papers.arxiv_2111_06880.ostrowski_rate_of_pos_realSpectralRadius_lt_one`: fixed-point
   attraction and exact Ostrowski R-linear convergence rate criteria (Lemma 3.2).
-* `Papers.«arxiv-2111.06880».jacobianMatrix_tensorPowerMap_of_isSymmetric`,
-  `Papers.«arxiv-2111.06880».jacobianMatrix_tensorPowerMap_of_pos_of_isSymmetric`,
-  `Papers.«arxiv-2111.06880».isSymm_jacobianMatrix_tensorPowerMap_of_isSymmetric`,
-  `Papers.«arxiv-2111.06880».realSpectralRadius_jacobianMatrix_tensorPowerMap_of_isSymmetric`,
-  `Papers.«arxiv-2111.06880».isRobustEigenvector_of_opNorm_lt_one`,
-  `Papers.«arxiv-2111.06880».ostrowski_rate_of_pos_opNorm_lt_one`: exact Jacobian formula,
+* `Papers.arxiv_2111_06880.jacobianMatrix_tensorPowerMap_of_isSymmetric`,
+  `Papers.arxiv_2111_06880.jacobianMatrix_tensorPowerMap_of_pos_of_isSymmetric`,
+  `Papers.arxiv_2111_06880.isSymm_jacobianMatrix_tensorPowerMap_of_isSymmetric`,
+  `Papers.arxiv_2111_06880.realSpectralRadius_jacobianMatrix_tensorPowerMap_of_isSymmetric`,
+  `Papers.arxiv_2111_06880.isRobustEigenvector_of_opNorm_lt_one`,
+  `Papers.arxiv_2111_06880.ostrowski_rate_of_pos_opNorm_lt_one`: exact Jacobian formula,
   symmetry, spectral-radius identity, and operator-norm criteria (Lemma 3.3).
-* `Papers.«arxiv-2111.06880».projector_sub_vecMulVec_opNorm_le_one`,
-  `Papers.«arxiv-2111.06880».vecMulVec_opNorm_eq_one`,
-  `Papers.«arxiv-2111.06880».matContract_symmDecompTensor_sub_eigenvalue_vecMulVec`,
-  `Papers.«arxiv-2111.06880».realSpectralRadius_jacobianMatrix_symmDecompTensor_le_opNorm`,
-  `Papers.«arxiv-2111.06880».realSpectralRadius_jacobianMatrix_symmDecompTensor_le_sum`,
-  `Papers.«arxiv-2111.06880».abs_eigenvalue_sub_coeff_le`: projector factorization, spectral norm
+* `Papers.arxiv_2111_06880.projector_sub_vecMulVec_opNorm_le_one`,
+  `Papers.arxiv_2111_06880.vecMulVec_opNorm_eq_one`,
+  `Papers.arxiv_2111_06880.matContract_symmDecompTensor_sub_eigenvalue_vecMulVec`,
+  `Papers.arxiv_2111_06880.realSpectralRadius_jacobianMatrix_symmDecompTensor_le_opNorm`,
+  `Papers.arxiv_2111_06880.realSpectralRadius_jacobianMatrix_symmDecompTensor_le_sum`,
+  `Papers.arxiv_2111_06880.abs_eigenvalue_sub_coeff_le`: projector factorization, spectral norm
   bounds, and eigenvalue proximity for symmetric decompositions.
-* `Papers.«arxiv-2111.06880».exists_order_isRobustEigenvector_of_pos_of_not_collinear`,
-  `Papers.«arxiv-2111.06880».exists_order_isRobustEigenvectorUpToSign_of_ne_zero_of_not_collinear`:
+* `Papers.arxiv_2111_06880.exists_order_isRobustEigenvector_of_pos_of_not_collinear`,
+  `Papers.arxiv_2111_06880.exists_order_isRobustEigenvectorUpToSign_of_ne_zero_of_not_collinear`:
   asymptotic robustness for $d \ge D$ (Theorem 3.1).
-* `Papers.«arxiv-2111.06880».errata_lemma3_3_neg_eigenvalue`,
-  `Papers.«arxiv-2111.06880».errata_thm3_1_neg_coeff_not_robust`,
-  `Papers.«arxiv-2111.06880».errata_thm3_1_collinear_cancellation_not_robust`: concrete
+* `Papers.arxiv_2111_06880.errata_lemma3_3_neg_eigenvalue`,
+  `Papers.arxiv_2111_06880.errata_thm3_1_neg_coeff_not_robust`,
+  `Papers.arxiv_2111_06880.errata_thm3_1_collinear_cancellation_not_robust`: concrete
   counterexamples on $\mathbb{R}^2$ illustrating the statement refinements below.
 
 ## Source correspondence
@@ -91,7 +91,7 @@ axioms.
   (`errata_thm3_1_collinear_cancellation_not_robust`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators InnerProductSpace Matrix Topology
 

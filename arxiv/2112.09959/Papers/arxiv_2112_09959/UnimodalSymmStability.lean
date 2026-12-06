@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2112_09959.StandardRiskStability
-public import TauCeti.MeasureTheory.Measure.Mod0MeasureIso
+import TauCeti.MeasureTheory.Measure.Mod0MeasureIso
 public import TauCeti.Probability.Quantile
 public import PaperLib.MeasureTheory.Measure.Atomless
 

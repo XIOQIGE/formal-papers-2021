@@ -81,12 +81,11 @@ Section 2 of Mingao Yuan and Zuofeng Shang, *Heterogeneous Dense Subhypergraph D
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2 (``, lines 252–265, equations ``,
-    ``): `subsetSignalRatio`, `maxSubsetSignalRatio`, `cond2_iff_cond2Prime`,
-    `cond2Prime_rhs_antitone_in_m`.
-  - Section 2 (``, lines 333–339, equation ``):
+  - Section 2 (`main.tex:252–265`, Eqs. (8), (9)): `subsetSignalRatio`, `maxSubsetSignalRatio`,
+    `cond2_iff_cond2Prime`, `cond2Prime_rhs_antitone_in_m`.
+  - Section 2 (`main.tex:333–339`, Eq. (12)):
     `optimalSignalSubset`, `subsetScanStat`, `scanStat`, `scanTest`.
-  - Section 2 (``, lines 340–354, ``, equation ``):
+  - Section 2 (Theorem 2.2, `main.tex:340–354`, Eq. (13)):
     `nullMeasure_real_subsetScanStat_ge_le_exp`, `nullMeasure_real_scanTest_eq_one_le_sum`,
     `plantedMeasure_real_scanTest_one_add_half_eq_zero_le_exp`,
     `thm2_scanTest_asymptotically_powerful`.
@@ -110,6 +109,7 @@ section SubsetSignalRatio
 /-- The normalized subset signal ratio
 $$\frac{|D|^{(m)}}{|D|} \cdot \frac{\mu_{D, m}}{\log(N / |D|)}$$
 associated to a vertex subset `D : Finset (Fin N)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def subsetSignalRatio {m N : ℕ} (p : Hyperedge m N → unitInterval)
     (D : Finset (Fin N)) : ℝ :=
   ((D.card.choose m : ℝ) / (D.card : ℝ)) * (edgeRate p D / Real.log ((N : ℝ) / (D.card : ℝ)))
@@ -170,6 +170,7 @@ theorem subsetSignalRatio_nonneg {m N : ℕ} (p : Hyperedge m N → unitInterval
 /-- Maximum subset signal ratio
 $$\max_{D \subseteq S} \frac{|D|^{(m)} \mu_{D, m}}{|D| \log(N / |D|)}$$
 over all subsets `D` of a candidate vertex set `S : Finset (Fin N)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def maxSubsetSignalRatio {m N : ℕ} (p : Hyperedge m N → unitInterval)
     (S : Finset (Fin N)) : ℝ :=
   sSup (subsetSignalRatio p '' (S.powerset : Set (Finset (Fin N))))
@@ -315,6 +316,7 @@ section OptimalSignalSubset
 /-- The signal-maximizing vertex subset
 $$D^*_S \in \arg\max_{D \subseteq S} \frac{|D|^{(m)}}{|D|} \cdot \frac{\mu_{D, m}}{\log(N / |D|)}$$
 of a candidate vertex set `S : Finset (Fin N)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def optimalSignalSubset {m N : ℕ} (p : Hyperedge m N → unitInterval)
     (S : Finset (Fin N)) : Finset (Fin N) :=
   Classical.choose (exists_subset_and_subsetSignalRatio_eq_maxSubsetSignalRatio p S)
@@ -385,6 +387,7 @@ section ScanStatistic
 $$T_D(\omega) = \frac{|D|^{(m)}}{|D|} \cdot
   \frac{\mu_{D, m} \, h\!\left([A_D(\omega) / \mathbb{E}_0[A_D] - 1]_+\right)}{\log(N / |D|)}$$
 associated to a vertex subset `D : Finset (Fin N)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def subsetScanStat {m N : ℕ} (p : Hyperedge m N → unitInterval)
     (D : Finset (Fin N)) (ω : HypergraphSample m N) : ℝ :=
   subsetSignalRatio p D * klRate (max (subEdgeCount D ω / nullExpectedEdges p D - 1) 0)
@@ -429,6 +432,7 @@ theorem subsetScanStat_eq_zero_of_card_lt {m N : ℕ} (p : Hyperedge m N → uni
 
 /-- The hypergraphic scan statistic
 $$T_n(\omega) = \max_{D \subseteq [N], \, |D| \le n} T_D(\omega).$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def scanStat {m N : ℕ} (p : Hyperedge m N → unitInterval)
     (n : ℕ) (ω : HypergraphSample m N) : ℝ :=
   sSup ((fun D ↦ subsetScanStat p D ω) '' {D : Finset (Fin N) | D.card ≤ n})
@@ -483,6 +487,7 @@ theorem exists_card_le_and_subsetScanStat_eq_scanStat {m N : ℕ}
 
 /-- The scan test $\mathbb{I}(T_n(\omega) \ge \tau)$ with critical threshold `τ : ℝ`, returning `1`
 when `τ ≤ scanStat p n ω` (rejecting $H_0$) and `0` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def scanTest {m N : ℕ} (p : Hyperedge m N → unitInterval)
     (n : ℕ) (τ : ℝ) (ω : HypergraphSample m N) : ℕ :=
   if τ ≤ scanStat p n ω then 1 else 0
@@ -904,6 +909,7 @@ private lemma min_klRate_sub_one_le_four_mul_sq_div {ρ : ℝ} (hρ : 1 < ρ) :
 /-- Positive Type II error exponent constant
 $$c_\epsilon = \frac{\bigl(1 - \sqrt{(1 + \epsilon / 2) / (1 + \epsilon)}\bigr)^2}{8}$$
 for the scan test at threshold $1 + \epsilon / 2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def scanTypeIIExponentConst (ε : ℝ) : ℝ :=
   (1 - Real.sqrt ((1 + ε / 2) / (1 + ε))) ^ 2 / 8
 

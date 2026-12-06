@@ -96,19 +96,21 @@ theorem isSicFeasible_def {M N : ℕ} (C : StarRisChannel M N) (S : StarRisSurfa
 @[simp] theorem isSicFeasible_indoorFirst {M N : ℕ} (C : StarRisChannel M N) (S : StarRisSurface N)
     (w : ReceiveBeamformer M) (pI pO : ℝ) :
     IsSicFeasible C S w .indoorFirst pI pO ↔ pO * legGainO C S w ≤ pI * legGainI C S w := by
-  rw [isSicFeasible_def]
+  rw [isSicFeasible_def C S w .indoorFirst pI pO]
 
 /-- SIC feasibility characterization when decoding the outdoor user first. -/
 @[simp] theorem isSicFeasible_outdoorFirst {M N : ℕ} (C : StarRisChannel M N)
     (S : StarRisSurface N) (w : ReceiveBeamformer M) (pI pO : ℝ) :
     IsSicFeasible C S w .outdoorFirst pI pO ↔ pI * legGainI C S w ≤ pO * legGainO C S w := by
-  rw [isSicFeasible_def]
+  rw [isSicFeasible_def C S w .outdoorFirst pI pO]
 
 /-- Zero transmit powers satisfy SIC feasibility under both decoding orders. -/
 @[simp] theorem isSicFeasible_zero {M N : ℕ} (C : StarRisChannel M N) (S : StarRisSurface N)
     (w : ReceiveBeamformer M) (order : SicOrder) :
     IsSicFeasible C S w order 0 0 := by
-  cases order <;> simp
+  cases order
+  · simp [isSicFeasible_indoorFirst C S w 0 0]
+  · simp [isSicFeasible_outdoorFirst C S w 0 0]
 
 /-- At least one of the two SIC decoding orders (`order` or `order.swap`) is always SIC-feasible. -/
 theorem isSicFeasible_or_swap {M N : ℕ} (C : StarRisChannel M N) (S : StarRisSurface N)
@@ -449,7 +451,7 @@ theorem sopEventI_def {M N : ℕ} (prob : StatCsiProblem M N) (S : StarRisSurfac
 @[simp] theorem mem_sopEventI_iff {M N : ℕ} (prob : StatCsiProblem M N) (S : StarRisSurface N)
     (pI : ℝ) (hE : Fin N → ℂ) : hE ∈ prob.sopEventI S pI ↔
       prob.rcI - channelCapacity (eveSnrI (prob.legChannel hE) S pI) < prob.rsI := by
-  rw [sopEventI_def]; rfl
+  rw [sopEventI_def prob S pI]; rfl
 
 /-- Secrecy outage event $\{ \tilde{\mathbf{h}}_{\mathrm{E},\mathrm{S}} \mid
 R_{\mathrm{c},\mathrm{O}} - C_{\mathrm{E},\mathrm{O}} < R_{\mathrm{s},\mathrm{O}} \}$ for the
@@ -467,7 +469,7 @@ theorem sopEventO_def {M N : ℕ} (prob : StatCsiProblem M N) (S : StarRisSurfac
 @[simp] theorem mem_sopEventO_iff {M N : ℕ} (prob : StatCsiProblem M N) (S : StarRisSurface N)
     (pO : ℝ) (hE : Fin N → ℂ) : hE ∈ prob.sopEventO S pO ↔
       prob.rcO - channelCapacity (eveSnrO (prob.legChannel hE) S pO) < prob.rsO := by
-  rw [sopEventO_def]; rfl
+  rw [sopEventO_def prob S pO]; rfl
 
 /-- Secrecy outage probability $P_{\mathrm{SOP},\mathrm{I}} =
 \mathbb{P}(R_{\mathrm{c},\mathrm{I}} - C_{\mathrm{E},\mathrm{I}} < R_{\mathrm{s},\mathrm{I}})$
@@ -482,13 +484,13 @@ theorem sopI_def {M N : ℕ} (prob : StatCsiProblem M N) (S : StarRisSurface N) 
 /-- Lower probability bound $0 \le P_{\mathrm{SOP},\mathrm{I}}$. -/
 theorem sopI_nonneg {M N : ℕ} (prob : StatCsiProblem M N) (S : StarRisSurface N) (pI : ℝ) :
     0 ≤ prob.sopI S pI := by
-  rw [sopI_def]
+  rw [sopI_def prob S pI]
   exact measureReal_nonneg
 
 /-- Upper probability bound $P_{\mathrm{SOP},\mathrm{I}} \le 1$. -/
 theorem sopI_le_one {M N : ℕ} (prob : StatCsiProblem M N) (S : StarRisSurface N) (pI : ℝ) :
     prob.sopI S pI ≤ 1 := by
-  rw [sopI_def]
+  rw [sopI_def prob S pI]
   exact measureReal_le_one
 
 /-- Unit-interval membership $P_{\mathrm{SOP},\mathrm{I}} \in [0, 1]$. -/
@@ -508,13 +510,13 @@ theorem sopO_def {M N : ℕ} (prob : StatCsiProblem M N) (S : StarRisSurface N) 
 /-- Lower probability bound $0 \le P_{\mathrm{SOP},\mathrm{O}}$. -/
 theorem sopO_nonneg {M N : ℕ} (prob : StatCsiProblem M N) (S : StarRisSurface N) (pO : ℝ) :
     0 ≤ prob.sopO S pO := by
-  rw [sopO_def]
+  rw [sopO_def prob S pO]
   exact measureReal_nonneg
 
 /-- Upper probability bound $P_{\mathrm{SOP},\mathrm{O}} \le 1$. -/
 theorem sopO_le_one {M N : ℕ} (prob : StatCsiProblem M N) (S : StarRisSurface N) (pO : ℝ) :
     prob.sopO S pO ≤ 1 := by
-  rw [sopO_def]
+  rw [sopO_def prob S pO]
   exact measureReal_le_one
 
 /-- Unit-interval membership $P_{\mathrm{SOP},\mathrm{O}} \in [0, 1]$. -/
@@ -555,25 +557,27 @@ variable {M N : ℕ}
 theorem effChannelI_legChannel (prob : StatCsiProblem M N) (hE₁ hE₂ : Fin N → ℂ)
     (S : StarRisSurface N) :
     effChannelI (prob.legChannel hE₁) S = effChannelI (prob.legChannel hE₂) S := by
-  simp [effChannelI_def]
+  simp [effChannelI_def (prob.legChannel hE₁) S, effChannelI_def (prob.legChannel hE₂) S]
 
 /-- The effective outdoor legitimate channel vector is independent of `hE`. -/
 theorem effChannelO_legChannel (prob : StatCsiProblem M N) (hE₁ hE₂ : Fin N → ℂ)
     (S : StarRisSurface N) :
     effChannelO (prob.legChannel hE₁) S = effChannelO (prob.legChannel hE₂) S := by
-  simp [effChannelO_def]
+  simp [effChannelO_def (prob.legChannel hE₁) S, effChannelO_def (prob.legChannel hE₂) S]
 
 /-- The indoor legitimate channel gain is independent of `hE`. -/
 theorem legGainI_legChannel (prob : StatCsiProblem M N) (hE₁ hE₂ : Fin N → ℂ)
     (S : StarRisSurface N) (w : ReceiveBeamformer M) :
     legGainI (prob.legChannel hE₁) S w = legGainI (prob.legChannel hE₂) S w := by
-  simp [legGainI_def, effChannelI_legChannel prob hE₁ hE₂ S]
+  simp [legGainI_def (prob.legChannel hE₁) S w, legGainI_def (prob.legChannel hE₂) S w,
+    effChannelI_legChannel prob hE₁ hE₂ S]
 
 /-- The outdoor legitimate channel gain is independent of `hE`. -/
 theorem legGainO_legChannel (prob : StatCsiProblem M N) (hE₁ hE₂ : Fin N → ℂ)
     (S : StarRisSurface N) (w : ReceiveBeamformer M) :
     legGainO (prob.legChannel hE₁) S w = legGainO (prob.legChannel hE₂) S w := by
-  simp [legGainO_def, effChannelO_legChannel prob hE₁ hE₂ S]
+  simp [legGainO_def (prob.legChannel hE₁) S w, legGainO_def (prob.legChannel hE₂) S w,
+    effChannelO_legChannel prob hE₁ hE₂ S]
 
 /-- The indoor legitimate SINR `sinrI` is independent of `hE`. -/
 theorem sinrI_legChannel (prob : StatCsiProblem M N) (hE₁ hE₂ : Fin N → ℂ)

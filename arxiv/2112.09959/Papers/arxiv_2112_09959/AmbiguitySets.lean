@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viet Anh Nguyen, Soroosh Shafiee, Damir
-   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v1),
+   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v3),
    https://arxiv.org/abs/2112.09959. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 
 Foundational definitions and algebraic properties from Sections 1–2, Section 3.1, Section 4.4,
 and Appendix A of Nguyen, Shafiee, Filipović, and Kuhn, *"Mean-Covariance Robust Risk
-Measurement"* (`arXiv:2112.09959v1`):
+Measurement"* (`arXiv:2112.09959v3`):
 
 1. **Second-moment distributions and structural ambiguity sets** (`def:structural`,
    `definition:symmetric3`, `definition:linear-unimodal`, `definition:log-concave`,
@@ -43,7 +43,7 @@ Measurement"* (`arXiv:2112.09959v1`):
    `gelbrichDistSq_eq_sInf_sdp` and attainment `exists_posSemidef_fromBlocks_gelbrichDistSq`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -60,6 +60,7 @@ variable (n : ℕ)
 
 /-- The set `M2 n` of Borel probability measures on `EuclideanSpace ℝ (Fin n)` with finite
 second moments (`MemLp id 2 Q`). -/
+@[expose]
 def M2 : Set (Measure (EuclideanSpace ℝ (Fin n))) :=
   {Q | IsProbabilityMeasure Q ∧ MemLp id 2 Q}
 
@@ -69,7 +70,7 @@ lemma M2_def :
   rfl
 
 /-- Membership characterization for `M2`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_M2_iff {n : ℕ} {Q : Measure (EuclideanSpace ℝ (Fin n))} :
     Q ∈ M2 n ↔ IsProbabilityMeasure Q ∧ MemLp id 2 Q :=
   Iff.rfl
@@ -115,6 +116,7 @@ theorem affine_map_mem_M2 {Q : Measure (EuclideanSpace ℝ (Fin n))} (hQ : Q ∈
 
 /-- **Definition 1 (`def:structural`)**: A structural ambiguity set `S` is a subset of `M2 n`
 closed under positive semidefinite affine pushforwards `x ↦ A x + b` (`A ∈ S_+^n`, `b ∈ ℝ^n`). -/
+@[expose]
 def IsStructuralAmbiguitySet (S : Set (Measure (EuclideanSpace ℝ (Fin n)))) : Prop :=
   S ⊆ M2 n ∧ ∀ Q ∈ S, ∀ (A : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin n)),
     A.PosSemidef → Q.map (fun x ↦ A.toEuclideanLin x + b) ∈ S
@@ -127,7 +129,7 @@ lemma isStructuralAmbiguitySet_def (S : Set (Measure (EuclideanSpace ℝ (Fin n)
   rfl
 
 /-- Characterization of `IsStructuralAmbiguitySet`. -/
-@[simp, grind =]
+@[grind =]
 lemma isStructuralAmbiguitySet_iff {S : Set (Measure (EuclideanSpace ℝ (Fin n)))} :
     IsStructuralAmbiguitySet S ↔
       S ⊆ M2 n ∧ ∀ Q ∈ S, ∀ (A : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin n)),
@@ -157,6 +159,7 @@ theorem isStructuralAmbiguitySet_M2 (n : ℕ) : IsStructuralAmbiguitySet (M2 n) 
 /-- **Definition 2 (`definition:symmetric3`)**: A distribution `Q ∈ M2 n` is symmetric if there
 exists `μ ∈ ℝ^n` such that `x - μ` and `μ - x` have identical law under `Q` (equivalently
 `Q[x ≤ μ - τ] = Q[x ≥ μ + τ]` for all `τ ∈ ℝ^n`). -/
+@[expose]
 def IsSymmetricDist (Q : Measure (EuclideanSpace ℝ (Fin n))) : Prop :=
   Q ∈ M2 n ∧ ∃ μ : EuclideanSpace ℝ (Fin n),
     Q.map (fun x ↦ x - μ) = Q.map (fun x ↦ μ - x)
@@ -169,7 +172,7 @@ lemma isSymmetricDist_def (Q : Measure (EuclideanSpace ℝ (Fin n))) :
   rfl
 
 /-- Characterization of `IsSymmetricDist`. -/
-@[simp, grind =]
+@[grind =]
 lemma isSymmetricDist_iff {Q : Measure (EuclideanSpace ℝ (Fin n))} :
     IsSymmetricDist Q ↔
       Q ∈ M2 n ∧ ∃ μ : EuclideanSpace ℝ (Fin n),
@@ -194,6 +197,7 @@ theorem isStructuralAmbiguitySet_symmetricDist (n : ℕ) :
 /-- **Definition 3 (`definition:linear-unimodal`)**: A distribution `Q ∈ M2 n` is linear unimodal
 if there exists `μ ∈ ℝ^n` such that for every `w ∈ ℝ^n`, the CDF of `⟪w, ξ⟫` under `Q` is
 convex on `(-∞, ⟪w, μ⟫]` and concave on `[⟪w, μ⟫, +∞)`. -/
+@[expose]
 def IsLinearUnimodal (Q : Measure (EuclideanSpace ℝ (Fin n))) : Prop :=
   Q ∈ M2 n ∧ ∃ μ : EuclideanSpace ℝ (Fin n), ∀ w : EuclideanSpace ℝ (Fin n),
     ConvexOn ℝ (Set.Iic ⟪w, μ⟫) (fun t ↦ ProbabilityTheory.cdf (Q.map (fun x ↦ ⟪w, x⟫)) t) ∧
@@ -210,7 +214,7 @@ lemma isLinearUnimodal_def (Q : Measure (EuclideanSpace ℝ (Fin n))) :
   rfl
 
 /-- Characterization of `IsLinearUnimodal`. -/
-@[simp, grind =]
+@[grind =]
 lemma isLinearUnimodal_iff {Q : Measure (EuclideanSpace ℝ (Fin n))} :
     IsLinearUnimodal Q ↔
       Q ∈ M2 n ∧ ∃ μ : EuclideanSpace ℝ (Fin n), ∀ w : EuclideanSpace ℝ (Fin n),
@@ -423,6 +427,7 @@ all nonempty Borel sets `B₁, B₂` and `θ ∈ [0, 1]`,
 `Q(θ • B₁ + (1 - θ) • B₂) ≥ Q(B₁)^θ * Q(B₂)^(1 - θ)` (where `(Q S).toReal` evaluates via
 Carathéodory outer measure on Minkowski convex combinations; the nonemptiness guard avoids the
 degenerate `0^0 = 1` vs `Q(∅) = 0` boundary at `θ ∈ {0, 1}`). -/
+@[expose]
 def IsLogConcaveDist (Q : Measure (EuclideanSpace ℝ (Fin n))) : Prop :=
   Q ∈ M2 n ∧ ∀ B₁ B₂ : Set (EuclideanSpace ℝ (Fin n)),
     B₁.Nonempty → B₂.Nonempty → MeasurableSet B₁ → MeasurableSet B₂ → ∀ θ : ℝ, θ ∈ Set.Icc 0 1 →
@@ -440,7 +445,7 @@ lemma isLogConcaveDist_def (Q : Measure (EuclideanSpace ℝ (Fin n))) :
   rfl
 
 /-- Characterization of `IsLogConcaveDist`. -/
-@[simp, grind =]
+@[grind =]
 lemma isLogConcaveDist_iff {Q : Measure (EuclideanSpace ℝ (Fin n))} :
     IsLogConcaveDist Q ↔
       Q ∈ M2 n ∧ ∀ B₁ B₂ : Set (EuclideanSpace ℝ (Fin n)),
@@ -568,12 +573,14 @@ theorem isStructuralAmbiguitySet_logConcaveDist (n : ℕ) :
 /-- **Definition 5 (`definition:elliptical`)**: A distribution `Q ∈ M2 n` is elliptical with
 characteristic generator `φ : ℝ → ℝ` if its characteristic function has the form
 `τ ↦ exp(i ⟪τ, μ⟫) * φ(⟪τ, S τ⟫)` for some `μ ∈ ℝ^n` and `S ∈ S_+^n`. -/
+@[expose]
 def IsEllipticalDistWith (φ : ℝ → ℝ) (Q : Measure (EuclideanSpace ℝ (Fin n))) : Prop :=
   Q ∈ M2 n ∧ ∃ (μ : EuclideanSpace ℝ (Fin n)) (S : Matrix (Fin n) (Fin n) ℝ),
     S.PosSemidef ∧ ∀ τ : EuclideanSpace ℝ (Fin n),
       charFun Q τ = Complex.exp (Complex.I * ⟪τ, μ⟫) * (φ ⟪τ, S.toEuclideanLin τ⟫ : ℂ)
 
 /-- Existential elliptical distribution predicate (`definition:elliptical`). -/
+@[expose]
 def IsEllipticalDist (Q : Measure (EuclideanSpace ℝ (Fin n))) : Prop :=
   ∃ φ : ℝ → ℝ, IsEllipticalDistWith φ Q
 
@@ -586,7 +593,7 @@ lemma isEllipticalDistWith_def (φ : ℝ → ℝ) (Q : Measure (EuclideanSpace �
   rfl
 
 /-- Characterization of `IsEllipticalDistWith`. -/
-@[simp, grind =]
+@[grind =]
 lemma isEllipticalDistWith_iff {φ : ℝ → ℝ} {Q : Measure (EuclideanSpace ℝ (Fin n))} :
     IsEllipticalDistWith φ Q ↔
       Q ∈ M2 n ∧ ∃ (μ : EuclideanSpace ℝ (Fin n)) (S : Matrix (Fin n) (Fin n) ℝ),
@@ -637,6 +644,7 @@ The family of single-step positive semidefinite affine pushforwards of `P_hat`. 
 general non-isotropic `P_hat` in dimension `n ≥ 2`, this 1-step family is not closed under a
 second PSD affine pushforward because the product of two PSD matrices need not be symmetric;
 see `generatedStructuralSet` for its structural closure. -/
+@[expose]
 def generatedPreStructuralSet (P_hat : Measure (EuclideanSpace ℝ (Fin n))) :
     Set (Measure (EuclideanSpace ℝ (Fin n))) :=
   {Q | ∃ (A : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin n)),
@@ -650,7 +658,7 @@ lemma generatedPreStructuralSet_def (P_hat : Measure (EuclideanSpace ℝ (Fin n)
   rfl
 
 /-- Characterization of `generatedPreStructuralSet`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_generatedPreStructuralSet_iff {P_hat Q : Measure (EuclideanSpace ℝ (Fin n))} :
     Q ∈ generatedPreStructuralSet P_hat ↔
       ∃ (A : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin n)),
@@ -676,6 +684,7 @@ inductive GeneratedStructuralMem (P_hat : Measure (EuclideanSpace ℝ (Fin n))) 
       GeneratedStructuralMem P_hat (Q.map (fun x ↦ A.toEuclideanLin x + b))
 
 /-- The smallest structural ambiguity set generated by `P_hat ∈ M2 n`. -/
+@[expose]
 def generatedStructuralSet (P_hat : Measure (EuclideanSpace ℝ (Fin n))) :
     Set (Measure (EuclideanSpace ℝ (Fin n))) :=
   {Q | GeneratedStructuralMem P_hat Q}
@@ -722,6 +731,7 @@ variable {n : ℕ}
 
 /-- **Definition 7 (`def:Gelbrich`) — Squared Gelbrich distance**:
 `‖μ₁ - μ₂‖² + Tr(S₁ + S₂ - 2 (S₂^(1/2) S₁ S₂^(1/2))^(1/2))` on `ℝ^n × S_+^n`. -/
+@[expose]
 def gelbrichDistSq (μ₁ μ₂ : EuclideanSpace ℝ (Fin n))
     (S₁ S₂ : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   TauCeti.gaussianWassersteinSq μ₁ μ₂ S₁ S₂
@@ -735,6 +745,7 @@ lemma gelbrichDistSq_def (μ₁ μ₂ : EuclideanSpace ℝ (Fin n))
   TauCeti.gaussianWassersteinSq_def μ₁ μ₂ S₁ S₂
 
 /-- **Definition 7 (`def:Gelbrich`) — Gelbrich distance** between `(μ₁, S₁)` and `(μ₂, S₂)`. -/
+@[expose]
 def gelbrichDist (μ₁ μ₂ : EuclideanSpace ℝ (Fin n))
     (S₁ S₂ : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   Real.sqrt (gelbrichDistSq μ₁ μ₂ S₁ S₂)
@@ -838,6 +849,7 @@ theorem gelbrichDist_triangle {μ₁ μ₂ μ₃ : EuclideanSpace ℝ (Fin n)}
 
 /-- **Mean-covariance uncertainty ball `U_ρ(μHat, SHat)`** (`def:gelbrich-hull`):
 all `(μ, S) ∈ ℝ^n × S_+^n` within Gelbrich distance `ρ` of `(μHat, SHat)`. -/
+@[expose]
 def meanCovBall (ρ : ℝ) (μHat : EuclideanSpace ℝ (Fin n))
     (SHat : Matrix (Fin n) (Fin n) ℝ) :
     Set (EuclideanSpace ℝ (Fin n) × Matrix (Fin n) (Fin n) ℝ) :=
@@ -850,7 +862,7 @@ lemma meanCovBall_def (ρ : ℝ) (μHat : EuclideanSpace ℝ (Fin n))
   rfl
 
 /-- Characterization of `meanCovBall`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_meanCovBall_iff {ρ : ℝ} {μHat μ : EuclideanSpace ℝ (Fin n)}
     {SHat S : Matrix (Fin n) (Fin n) ℝ} :
     (μ, S) ∈ meanCovBall ρ μHat SHat ↔ S.PosSemidef ∧ gelbrichDist μ μHat S SHat ≤ ρ :=
@@ -866,6 +878,7 @@ theorem mem_meanCovBall_iff_sq {ρ : ℝ} (hρ : 0 ≤ ρ) {μHat μ : Euclidean
 
 /-- **Second-moment uncertainty set `V_ρ(μHat, SHat)`** (Section 3.3):
 all `(μ, M) ∈ ℝ^n × S_+^n` such that `(μ, M - μ μᵀ) ∈ U_ρ(μHat, SHat)`. -/
+@[expose]
 def secondMomentBall (ρ : ℝ) (μHat : EuclideanSpace ℝ (Fin n))
     (SHat : Matrix (Fin n) (Fin n) ℝ) :
     Set (EuclideanSpace ℝ (Fin n) × Matrix (Fin n) (Fin n) ℝ) :=
@@ -880,7 +893,7 @@ lemma secondMomentBall_def (ρ : ℝ) (μHat : EuclideanSpace ℝ (Fin n))
   rfl
 
 /-- Characterization of `secondMomentBall`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_secondMomentBall_iff {ρ : ℝ} {μHat μ : EuclideanSpace ℝ (Fin n)}
     {SHat M : Matrix (Fin n) (Fin n) ℝ} :
     (μ, M) ∈ secondMomentBall ρ μHat SHat ↔
@@ -890,6 +903,7 @@ lemma mem_secondMomentBall_iff {ρ : ℝ} {μHat μ : EuclideanSpace ℝ (Fin n)
 /-- **Definition 8 (`def:gelbrich-hull`) — Gelbrich ambiguity set `G_ρ(μHat, SHat)`**:
 all distributions `Q ∈ S` whose mean `∫ x, x ∂Q` and covariance `TauCeti.covMatrix Q` belong
 to `meanCovBall ρ μHat SHat`. -/
+@[expose]
 def gelbrichAmbiguitySet (S : Set (Measure (EuclideanSpace ℝ (Fin n)))) (ρ : ℝ)
     (μHat : EuclideanSpace ℝ (Fin n)) (SHat : Matrix (Fin n) (Fin n) ℝ) :
     Set (Measure (EuclideanSpace ℝ (Fin n))) :=
@@ -903,7 +917,7 @@ lemma gelbrichAmbiguitySet_def (S : Set (Measure (EuclideanSpace ℝ (Fin n)))) 
   rfl
 
 /-- Characterization of `gelbrichAmbiguitySet`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_gelbrichAmbiguitySet_iff {S : Set (Measure (EuclideanSpace ℝ (Fin n)))} {ρ : ℝ}
     {μHat : EuclideanSpace ℝ (Fin n)} {SHat : Matrix (Fin n) (Fin n) ℝ}
     {Q : Measure (EuclideanSpace ℝ (Fin n))} :
@@ -913,6 +927,7 @@ lemma mem_gelbrichAmbiguitySet_iff {S : Set (Measure (EuclideanSpace ℝ (Fin n)
 
 /-- **Structured Chebyshev ambiguity set `C(μ, S₀)`** (Section 3.3):
 all distributions `Q ∈ S` with mean `μ` and covariance `S₀`. -/
+@[expose]
 def structuredChebyshevSet (S : Set (Measure (EuclideanSpace ℝ (Fin n))))
     (μ : EuclideanSpace ℝ (Fin n)) (S₀ : Matrix (Fin n) (Fin n) ℝ) :
     Set (Measure (EuclideanSpace ℝ (Fin n))) :=
@@ -926,7 +941,7 @@ lemma structuredChebyshevSet_def (S : Set (Measure (EuclideanSpace ℝ (Fin n)))
   rfl
 
 /-- Characterization of `structuredChebyshevSet`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_structuredChebyshevSet_iff {S : Set (Measure (EuclideanSpace ℝ (Fin n)))}
     {μ : EuclideanSpace ℝ (Fin n)} {S₀ : Matrix (Fin n) (Fin n) ℝ}
     {Q : Measure (EuclideanSpace ℝ (Fin n))} :
@@ -968,6 +983,7 @@ theorem gelbrichAmbiguitySet_zero_eq_structuredChebyshevSet
     exact ⟨hQ, hSHat, le_rfl⟩
 
 /-- **Definition 9 (`definition:wasserstein`) — 2-Wasserstein distance** on `M2 n`. -/
+@[expose]
 def wassersteinDist2 (Q₁ Q₂ : Measure (EuclideanSpace ℝ (Fin n))) : ℝ :=
   (TauCeti.wassersteinEDist 2 Q₁ Q₂).toReal
 
@@ -978,6 +994,7 @@ lemma wassersteinDist2_def (Q₁ Q₂ : Measure (EuclideanSpace ℝ (Fin n))) :
 
 /-- **Wasserstein ambiguity set `W_ρ(P_hat)`** (Section 3.1):
 all `Q ∈ S` with `W_2(P_hat, Q) ≤ ρ`. -/
+@[expose]
 def wassersteinAmbiguitySet (S : Set (Measure (EuclideanSpace ℝ (Fin n)))) (ρ : ℝ)
     (P_hat : Measure (EuclideanSpace ℝ (Fin n))) :
     Set (Measure (EuclideanSpace ℝ (Fin n))) :=
@@ -990,7 +1007,7 @@ lemma wassersteinAmbiguitySet_def (S : Set (Measure (EuclideanSpace ℝ (Fin n))
   rfl
 
 /-- Characterization of `wassersteinAmbiguitySet`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_wassersteinAmbiguitySet_iff {S : Set (Measure (EuclideanSpace ℝ (Fin n)))} {ρ : ℝ}
     {P_hat Q : Measure (EuclideanSpace ℝ (Fin n))} :
     Q ∈ wassersteinAmbiguitySet S ρ P_hat ↔ Q ∈ S ∧ wassersteinDist2 P_hat Q ≤ ρ :=
@@ -1005,7 +1022,9 @@ section MahalanobisExtensions
 variable {n : ℕ}
 
 /-- **Mahalanobis norm** `‖x‖_H = √⟪x, H x⟫` induced by `H ∈ S_{++}^n` (`sec:extension`). -/
-def mahalanobisNorm (H : Matrix (Fin n) (Fin n) ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
+@[expose]
+def mahalanobisNorm (H : Matrix (Fin n) (Fin n) ℝ)
+    (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   Real.sqrt ⟪x, H.toEuclideanLin x⟫
 
 /-- Definitional expansion of `mahalanobisNorm`. -/
@@ -1033,23 +1052,27 @@ theorem mahalanobisNorm_eq_norm_sqrt {H : Matrix (Fin n) (Fin n) ℝ} (hH : H.Po
 /-- **Squared Mahalanobis–Gelbrich distance** (`sec:extension`):
 `‖μ₁ - μ₂‖_H² + Tr(S₁ H + S₂ H - 2 (S₂^(1/2) H S₁ H S₂^(1/2))^(1/2))`, which coincides with
 `gelbrichDistSq (H^(1/2) μ₁) (H^(1/2) μ₂) (H^(1/2) S₁ H^(1/2)) (H^(1/2) S₂ H^(1/2))`. -/
+@[expose]
 def mahalanobisGelbrichDistSq (H : Matrix (Fin n) (Fin n) ℝ)
     (μ₁ μ₂ : EuclideanSpace ℝ (Fin n)) (S₁ S₂ : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   gelbrichDistSq ((CFC.sqrt H).toEuclideanLin μ₁) ((CFC.sqrt H).toEuclideanLin μ₂)
     (CFC.sqrt H * S₁ * CFC.sqrt H) (CFC.sqrt H * S₂ * CFC.sqrt H)
 
 /-- **Mahalanobis–Gelbrich distance** (`sec:extension`). -/
+@[expose]
 def mahalanobisGelbrichDist (H : Matrix (Fin n) (Fin n) ℝ)
     (μ₁ μ₂ : EuclideanSpace ℝ (Fin n)) (S₁ S₂ : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   Real.sqrt (mahalanobisGelbrichDistSq H μ₁ μ₂ S₁ S₂)
 
 /-- **Mahalanobis–Wasserstein distance** (`sec:extension`):
 2-Wasserstein distance after whitening by `H^(1/2)`. -/
+@[expose]
 def mahalanobisWassersteinDist2 (H : Matrix (Fin n) (Fin n) ℝ)
     (Q₁ Q₂ : Measure (EuclideanSpace ℝ (Fin n))) : ℝ :=
   wassersteinDist2 (Q₁.map (CFC.sqrt H).toEuclideanLin) (Q₂.map (CFC.sqrt H).toEuclideanLin)
 
 /-- **Mahalanobis–Gelbrich ambiguity set `G_{H,ρ}(μHat, SHat)`** (`sec:extension`). -/
+@[expose]
 def mahalanobisGelbrichAmbiguitySet (S : Set (Measure (EuclideanSpace ℝ (Fin n))))
     (H : Matrix (Fin n) (Fin n) ℝ) (ρ : ℝ)
     (μHat : EuclideanSpace ℝ (Fin n)) (SHat : Matrix (Fin n) (Fin n) ℝ) :
@@ -1057,7 +1080,7 @@ def mahalanobisGelbrichAmbiguitySet (S : Set (Measure (EuclideanSpace ℝ (Fin n
   {Q | Q ∈ S ∧ mahalanobisGelbrichDist H (∫ x, x ∂Q) μHat (TauCeti.covMatrix Q) SHat ≤ ρ}
 
 /-- Characterization of `mahalanobisGelbrichAmbiguitySet`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_mahalanobisGelbrichAmbiguitySet_iff
     {S : Set (Measure (EuclideanSpace ℝ (Fin n)))} {H : Matrix (Fin n) (Fin n) ℝ} {ρ : ℝ}
     {μHat : EuclideanSpace ℝ (Fin n)} {SHat : Matrix (Fin n) (Fin n) ℝ}

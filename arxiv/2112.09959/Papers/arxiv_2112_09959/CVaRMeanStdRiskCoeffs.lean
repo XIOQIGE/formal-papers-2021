@@ -1137,10 +1137,57 @@ theorem standardRiskCoeff_nonneg_cvar_of_structural
     (hQsym : ∃ Q₀ ∈ S, IsSymmetricDist Q₀ ∧ (TauCeti.covMatrix Q₀).PosDef)
     (μ : EuclideanSpace ℝ (Fin n)) {S₀ : Matrix (Fin n) (Fin n) ℝ} (hS₀ : S₀.PosSemidef)
     (w : EuclideanSpace ℝ (Fin n)) :
-    0 ≤ standardRiskCoeff S (cvarRiskFamily β) μ S₀ w :=
-  standardRiskCoeff_nonneg_of_coherent hS (isLawInvariantFamily_cvarRiskFamily β (M2 n))
+    0 ≤ standardRiskCoeff S (cvarRiskFamily β) μ S₀ w := by
+  refine standardRiskCoeff_nonneg_of_coherent hS (isLawInvariantFamily_cvarRiskFamily β (M2 n))
     (fun Q hQ ↦ have _ := (hS.mem_M2 hQ).1; isCoherentRisk_cvarRiskFamily hβ Q)
-    hQsym μ hS₀ w
+    hQsym μ hS₀ w ⟨Real.sqrt ((1 - β) / β), ?_⟩
+  rintro _ ⟨Q, ⟨hQS, hQm, hQc⟩, rfl⟩
+  dsimp only
+  have hQM2 : Q ∈ M2 n := hS.mem_M2 hQS
+  have _ : IsProbabilityMeasure Q := hQM2.1
+  rcases eq_or_lt_of_le (inner_posSemidef_nonneg_of_psd hS₀ w) with hzero | hpos
+  · have hfn : (fun ξ : EuclideanSpace ℝ (Fin n) ↦
+        -⟪w, ξ - μ⟫ / Real.sqrt ⟪w, S₀.toEuclideanLin w⟫) = fun _ ↦ 0 := by
+      ext ξ; simp [← hzero]
+    rw [hfn, (isPosHomogeneousRisk_cvarRiskFamily hβ Q).map_zero]
+    exact Real.sqrt_nonneg _
+  · set s := Real.sqrt ⟪w, S₀.toEuclideanLin w⟫
+    have hs : 0 < s := Real.sqrt_pos.mpr hpos
+    let f : EuclideanSpace ℝ (Fin n) → ℝ := fun ξ ↦ -⟪w, ξ - μ⟫ / s
+    have hf_meas : Measurable f := (by fun_prop : Continuous f).measurable
+    have hf_eq : f = fun ξ ↦ (-s⁻¹) * (⟪w, ξ⟫ - ⟪w, μ⟫) := by
+      ext ξ; dsimp [f]; rw [inner_sub_right]; ring
+    have hf_lp : MemLp f 2 Q := by
+      rw [hf_eq]
+      exact (((innerSL ℝ w).comp_memLp' hQM2.2).sub (memLp_const _)).const_mul (-s⁻¹)
+    have hint_w : Integrable (fun ξ : EuclideanSpace ℝ (Fin n) ↦ ⟪w, ξ⟫) Q :=
+      ((innerSL ℝ w).comp_memLp' hQM2.2).integrable one_le_two
+    have hf_int : ∫ ξ, f ξ ∂Q = 0 := by
+      rw [hf_eq, integral_const_mul, integral_sub hint_w (integrable_const _),
+        integral_const, smul_eq_mul, probReal_univ, one_mul,
+        integral_inner_eq_of_mem_M2 hQM2 w, hQm, sub_self, mul_zero]
+    have hf_sq : ∫ ξ, f ξ ^ 2 ∂Q = 1 := by
+      have hsq_fn : (fun ξ ↦ f ξ ^ 2) = fun ξ ↦ s⁻¹ ^ 2 * ⟪w, ξ - μ⟫ ^ 2 := by
+        ext ξ; dsimp [f]; ring
+      rw [hsq_fn, integral_const_mul]
+      have hcov_fn : (fun ξ : EuclideanSpace ℝ (Fin n) ↦ ⟪w, ξ - μ⟫ ^ 2) =
+          fun ξ ↦ ⟪w, ξ - ∫ y, y ∂Q⟫ ^ 2 := by rw [hQm]
+      rw [hcov_fn, integral_inner_sub_sq_eq_of_mem_M2 hQM2 w, hQc]
+      have hsq : s ^ 2 = ⟪w, S₀.toEuclideanLin w⟫ := Real.sq_sqrt hpos.le
+      rw [← hsq]; field_simp [hs.ne']
+    have hν_prob : IsProbabilityMeasure (Q.map f) := isProb_map_meas_of_prob hf_meas
+    have hν_lp : MemLp (id : ℝ → ℝ) 2 (Q.map f) :=
+      (memLp_map_measure_iff aestronglyMeasurable_id hf_meas.aemeasurable).mpr hf_lp
+    have hν_m : ∫ t, t ∂(Q.map f) = 0 := by
+      change ∫ t, id t ∂(Q.map f) = 0
+      rw [integral_map hf_meas.aemeasurable continuous_id.aestronglyMeasurable]
+      exact hf_int
+    have hν_sq : ∫ t, t ^ 2 ∂(Q.map f) = 1 := by
+      rw [integral_map hf_meas.aemeasurable (by fun_prop)]
+      exact hf_sq
+    change cvarRiskFamily β Q f ≤ Real.sqrt ((1 - β) / β)
+    rw [cvarRiskFamily_apply]
+    exact cvar_upper_M2 hν_lp hν_m hν_sq hβ
 
 /-- **Theorem 5 (`theorem:meanstd`) instantiated for `cvarRiskFamily β`** on `M2 n` (`β ∈ (0, 1)`,
 `n ≥ 1`): explicit closed-form Gelbrich worst-case CVaR of a linear portfolio loss `-⟪w, ξ⟫`. -/

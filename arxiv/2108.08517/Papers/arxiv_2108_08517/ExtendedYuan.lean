@@ -89,19 +89,18 @@ S-lemma: extensions and applications"* (`arXiv:2108.08517v1`):
 
 Formalizes `SOC3.tex`, Section 3 (lines 425–541) of
 `arXiv:2108.08517v1`:
-- Theorem 3.1 (`\label{le:y}`, lines 431–438): `yuan_lemma_iff`, `yuan_lemma_range_weights_iff`.
-- Definition 3.1 and following observation (lines 440–443): `IsFirstOrderCone`, `IsRegularCone`,
-  `isFirstOrderCone_univ`, `isFirstOrderCone_submodule`, `union_neg_firstOrderCone_eq_sup_span`,
-  `IsFirstOrderCone.isRegularCone`.
-- Theorem 3.2 (`\label{le:y2}`, lines 448–456): `extended_yuan_lemma_firstOrderCone_iff`,
+- Theorem 3.1 (`SOC3.tex`, lines 431–438): `yuan_lemma_iff`, `yuan_lemma_range_weights_iff`.
+- Definition 2 and following observation (`SOC3.tex`, lines 440–443): `IsFirstOrderCone`,
+  `IsRegularCone`, `isFirstOrderCone_univ`, `isFirstOrderCone_submodule`,
+  `union_neg_firstOrderCone_eq_sup_span`, `IsFirstOrderCone.isRegularCone`.
+- Theorem 3.2 (`SOC3.tex`, lines 448–456): `extended_yuan_lemma_firstOrderCone_iff`,
   `extended_yuan_lemma_fin_add_two_iff`, `extended_yuan_lemma_regularCone_iff`.
-- Theorem 3.3 (`\label{th:kkkkkk}`, lines 480–537, including `\eqref{eq:K_s}`, `\eqref{eq:S}`,
-  `\eqref{eq:Q}`, `\eqref{eq:q1}`, `\eqref{eq:q2}`, and `\eqref{K-K}`):
-  `IsRegularCone.exists_matrix_mulVec_range_eq`, `further_extended_yuan_lemma_univ_iff`,
-  `further_extended_yuan_lemma_posSemidef_iff`, `further_extended_yuan_lemma_iff`,
-  `further_extended_yuan_lemma_exists_iff`, `further_extended_yuan_lemma_range_weights_iff`,
-  `further_extended_yuan_lemma_euclidean_iff`.
-- Remark 3.1 (lines 538–540): `IsRegularCone.sumInl_preimage_fin_three`,
+- Theorem 3.3 (`SOC3.tex`, lines 480–537, including Eq. (3), Eq. (4), Eq. (5), Eq. (6), Eq. (7),
+  and Eq. (8)): `IsRegularCone.exists_matrix_mulVec_range_eq`,
+  `further_extended_yuan_lemma_univ_iff`, `further_extended_yuan_lemma_posSemidef_iff`,
+  `further_extended_yuan_lemma_iff`, `further_extended_yuan_lemma_exists_iff`,
+  `further_extended_yuan_lemma_range_weights_iff`, `further_extended_yuan_lemma_euclidean_iff`.
+- Remark 5 (`SOC3.tex`, lines 538–540): `IsRegularCone.sumInl_preimage_fin_three`,
   `three_le_finrank_span_sumInl_preimage_fin_three`, `extended_yuan_lemma_of_further_extended`,
   `yuan_lemma_of_further_extended`.
 
@@ -110,7 +109,7 @@ Formalizes `SOC3.tex`, Section 3 (lines 425–541) of
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2108_08517
 
@@ -125,13 +124,14 @@ variable {E F : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup F] [Module 
 
 /-- A subset `K` of a real module `E` is a **first-order cone** if `K = S + ℝ₊ d` for some linear
 subspace `S : Submodule ℝ E` and direction vector `d : E`. -/
+@[nolint defsWithUnderscore]
 def IsFirstOrderCone (K : Set E) : Prop :=
   ∃ (S : Submodule ℝ E) (d : E), K = {x | ∃ s ∈ S, ∃ r : ℝ, 0 ≤ r ∧ x = s + r • d}
 
 /-- Definitional expansion of `IsFirstOrderCone`. -/
 lemma isFirstOrderCone_def (K : Set E) :
     IsFirstOrderCone K =
-      ∃ (S : Submodule ℝ E) (d : E), K = {x | ∃ s ∈ S, ∃ r : ℝ, 0 ≤ r ∧ x = s + r • d} := rfl
+      ∃ (S : Submodule ℝ E) (d : E), K = {x | ∃ s ∈ S, ∃ r : ℝ, 0 ≤ r ∧ x = s + r • d} := by rfl
 
 @[simp, grind =]
 lemma isFirstOrderCone_iff {K : Set E} :
@@ -140,15 +140,16 @@ lemma isFirstOrderCone_iff {K : Set E} :
 
 /-- A subset `K` of a real module `E` is a **regular cone** if it is closed under nonnegative
 scalar multiplication and its symmetrization `K ∪ -K` is the carrier of a linear subspace of `E`. -/
+@[nolint defsWithUnderscore]
 def IsRegularCone (K : Set E) : Prop :=
   (∀ c : ℝ, 0 ≤ c → ∀ x ∈ K, c • x ∈ K) ∧ ∃ W : Submodule ℝ E, K ∪ -K = (W : Set E)
 
 /-- Definitional expansion of `IsRegularCone`. -/
 lemma isRegularCone_def (K : Set E) :
     IsRegularCone K =
-      ((∀ c : ℝ, 0 ≤ c → ∀ x ∈ K, c • x ∈ K) ∧ ∃ W : Submodule ℝ E, K ∪ -K = (W : Set E)) := rfl
+      ((∀ c : ℝ, 0 ≤ c → ∀ x ∈ K, c • x ∈ K) ∧ ∃ W : Submodule ℝ E, K ∪ -K = (W : Set E)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isRegularCone_iff {K : Set E} :
     IsRegularCone K ↔
       (∀ c : ℝ, 0 ≤ c → ∀ x ∈ K, c • x ∈ K) ∧ ∃ W : Submodule ℝ E, K ∪ -K = (W : Set E) := Iff.rfl

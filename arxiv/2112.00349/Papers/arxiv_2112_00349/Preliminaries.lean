@@ -28,7 +28,7 @@ import TauCeti.Analysis.Convex.PartitionOfUnity
 This module formalizes the foundational definitions and first half of Section 2 from Maciej
 Ciesielski and Grzegorz Lewicki, *"Admissibility of Frechet spaces"* (`arXiv:2112.00349v1`), in
 standard Lean axioms; the conditional averaging projections $P_K$ and their approximation
-properties are formalized in `Papers/arxiv-2112.00349/PartitionProjections.lean`.
+properties are formalized in `Papers/arxiv_2112_00349/PartitionProjections.lean`.
 
 We formalize Klee admissibility for subsets and topological vector spaces together with Nagumo's
 admissibility theorem for normed spaces, $F$-norms and their associated metrizable topological
@@ -38,36 +38,36 @@ with their refinement preorder and common refinements.
 
 ## Main declarations
 
-* `Papers.«arxiv-2112.00349».IsAdmissibleSubset`, `Papers.«arxiv-2112.00349».IsAdmissibleSpace`:
+* `Papers.arxiv_2112_00349.IsAdmissibleSubset`, `Papers.arxiv_2112_00349.IsAdmissibleSpace`:
   Klee admissibility of subsets and topological vector spaces.
-* `Papers.«arxiv-2112.00349».isAdmissibleSpace_of_normedSpace`: every normed space over an
+* `Papers.arxiv_2112_00349.isAdmissibleSpace_of_normedSpace`: every normed space over an
   `RCLike` scalar field is admissible.
-* `Papers.«arxiv-2112.00349».FNorm`, `Papers.«arxiv-2112.00349».WithFNorm`,
-  `Papers.«arxiv-2112.00349».IsFrechetFSpace`: $F$-norms, the associated metric topological
+* `Papers.arxiv_2112_00349.FNorm`, `Papers.arxiv_2112_00349.WithFNorm`,
+  `Papers.arxiv_2112_00349.IsFrechetFSpace`: $F$-norms, the associated metric topological
   vector space carrier, and completeness predicate.
-* `Papers.«arxiv-2112.00349».aeIndicator`, `Papers.«arxiv-2112.00349».simpleFiniteSupport`,
-  `Papers.«arxiv-2112.00349».boundedSimple`, `Papers.«arxiv-2112.00349».IsFAdmissible`:
+* `Papers.arxiv_2112_00349.aeIndicator`, `Papers.arxiv_2112_00349.simpleFiniteSupport`,
+  `Papers.arxiv_2112_00349.boundedSimple`, `Papers.arxiv_2112_00349.IsFAdmissible`:
   vector-valued measurable indicators, simple functions of finite-measure support $S_F$,
   bounded simple functions $W^M$, and $F$-admissible spaces inside `T →ₘ[μ] W`.
-* `Papers.«arxiv-2112.00349».egorov_ae_tendsto`, `Papers.«arxiv-2112.00349».egorov_ae_cauchy`:
+* `Papers.arxiv_2112_00349.egorov_ae_tendsto`, `Papers.arxiv_2112_00349.egorov_ae_cauchy`:
   Egorov theorems for $\mu$-a.e. convergent and $\mu$-a.e. Cauchy sequences in `T →ₘ[μ] W`.
-* `Papers.«arxiv-2112.00349».MeasurablePartition`,
-  `Papers.«arxiv-2112.00349».MeasurablePartition.commonRefinement`,
-  `Papers.«arxiv-2112.00349».exists_monotone_commonRefinement_seq`: finite measurable
+* `Papers.arxiv_2112_00349.MeasurablePartition`,
+  `Papers.arxiv_2112_00349.MeasurablePartition.commonRefinement`,
+  `Papers.arxiv_2112_00349.exists_monotone_commonRefinement_seq`: finite measurable
   $\mu$-partitions, refinement preorder, and monotone common-refinement sequences.
 
 ## Source correspondence
 
-* Section 1, Definition 1.1 (Klee admissibility) -> `IsAdmissibleSubset`, `IsAdmissibleSpace`,
-  `isAdmissibleSpace_of_normedSpace`
-* Section 2, Definition 2.1 (`\label{def31a}`) -> `FNorm`, `WithFNorm`, `IsFrechetFSpace`
-* Section 2, Definition 2.2 (`\label{def31}`) -> `MeasureTheory.AEEqFun`, `aeIndicator`
-* Section 2, Definition 2.3 (`\label{def32}`) -> `simpleFiniteSupport`, `IsFAdmissible`
-* Section 2, Lemma 2.4 (`\label{lem31}`) -> `egorov_ae_cauchy`
-* Section 2, Lemma 2.5 (`\label{lem32}`) -> `egorov_ae_tendsto`
-* Section 2, Definition 2.11 (`\label{def33}`) -> `MeasurablePartition`,
+* Section 1, Definition 1.1 (Klee admissibility, `main.tex:88-96`) -> `IsAdmissibleSubset`,
+  `IsAdmissibleSpace`, `isAdmissibleSpace_of_normedSpace`
+* Section 2, Definition 2.1 (`main.tex:99-110`) -> `FNorm`, `WithFNorm`, `IsFrechetFSpace`
+* Section 2, Definition 2.2 (`main.tex:111-116`) -> `MeasureTheory.AEEqFun`, `aeIndicator`
+* Section 2, Definition 2.3 (`main.tex:117-139`) -> `simpleFiniteSupport`, `IsFAdmissible`
+* Section 2, Lemma 2.4 (`main.tex:141-171`) -> `egorov_ae_cauchy`
+* Section 2, Lemma 2.5 (`main.tex:173-181`) -> `egorov_ae_tendsto`
+* Section 2, Definition 2.11 (`main.tex:335-344`) -> `MeasurablePartition`,
   `instLEMeasurablePartition`, `MeasurablePartition.le_iff_ae_biUnion`
-* Section 2, Lemma 2.13 (`\label{lem37}`) -> `MeasurablePartition.commonRefinement`,
+* Section 2, Lemma 2.13 (`main.tex:369-380`) -> `MeasurablePartition.commonRefinement`,
   `exists_monotone_commonRefinement_seq`
 
 ## Formalization notes
@@ -75,7 +75,7 @@ with their refinement preorder and common refinements.
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology ENNReal
@@ -88,6 +88,7 @@ namespace Papers.arxiv_2112_00349
 subset `K ⊆ Z` and for every zero neighborhood `V` in `E`, the inclusion `K → E` can be
 approximated within `V` by a continuous map `H : K → E` taking values in `Z` whose range spans a
 finite-dimensional `𝕜`-submodule. -/
+@[expose]
 def IsAdmissibleSubset (𝕜 : Type*) [DivisionRing 𝕜] {E : Type*} [AddCommGroup E]
     [TopologicalSpace E] [Module 𝕜 E] (Z : Set E) : Prop :=
   ∀ K ⊆ Z, IsCompact K → ∀ V ∈ 𝓝 (0 : E),
@@ -102,7 +103,7 @@ theorem isAdmissibleSubset_def (𝕜 : Type*) [DivisionRing 𝕜] {E : Type*} [A
       ∀ K ⊆ Z, IsCompact K → ∀ V ∈ 𝓝 (0 : E),
         ∃ H : K → E, Continuous H ∧ Set.range H ⊆ Z ∧
           FiniteDimensional 𝕜 (Submodule.span 𝕜 (Set.range H)) ∧
-          ∀ x : K, (x : E) - H x ∈ V :=
+          ∀ x : K, (x : E) - H x ∈ V := by
   rfl
 
 /-- Characterization of `IsAdmissibleSubset`. -/
@@ -136,6 +137,7 @@ theorem isAdmissibleSubset_iff_dist (𝕜 : Type*) [DivisionRing 𝕜] {E : Type
 
 /-- A topological module `E` over `𝕜` is Klee admissible if `Set.univ : Set E` is an admissible
 subset. -/
+@[expose]
 def IsAdmissibleSpace (𝕜 E : Type*) [DivisionRing 𝕜] [AddCommGroup E]
     [TopologicalSpace E] [Module 𝕜 E] : Prop :=
   IsAdmissibleSubset 𝕜 (Set.univ : Set E)
@@ -143,7 +145,7 @@ def IsAdmissibleSpace (𝕜 E : Type*) [DivisionRing 𝕜] [AddCommGroup E]
 /-- Definitional unfolding of `IsAdmissibleSpace`. -/
 theorem isAdmissibleSpace_def (𝕜 E : Type*) [DivisionRing 𝕜] [AddCommGroup E]
     [TopologicalSpace E] [Module 𝕜 E] :
-    IsAdmissibleSpace 𝕜 E = IsAdmissibleSubset 𝕜 (Set.univ : Set E) :=
+    IsAdmissibleSpace 𝕜 E = IsAdmissibleSubset 𝕜 (Set.univ : Set E) := by
   rfl
 
 /-- Characterization of `IsAdmissibleSpace` without redundant `Set.univ` inclusions. -/
@@ -356,7 +358,7 @@ def ofNorm (𝕜 W : Type*) [RCLike 𝕜] [NormedAddCommGroup W] [NormedSpace �
 /-- Evaluation of `FNorm.ofNorm`. -/
 @[simp, grind =]
 theorem ofNorm_apply {𝕜 W : Type*} [RCLike 𝕜] [NormedAddCommGroup W] [NormedSpace 𝕜 W] (w : W) :
-    ofNorm 𝕜 W w = ‖w‖ :=
+    ofNorm 𝕜 W w = ‖w‖ := by
   rfl
 
 end FNorm
@@ -376,7 +378,7 @@ namespace WithFNorm
 variable {𝕜 X : Type*} [RCLike 𝕜] [AddCommGroup X] [Module 𝕜 X] {N : FNorm 𝕜 X}
 
 /-- Constructor alias sending `x : X` to `WithFNorm N`. -/
-def toWithFNorm (N : FNorm 𝕜 X) (x : X) : WithFNorm N :=
+@[expose] def toWithFNorm (N : FNorm 𝕜 X) (x : X) : WithFNorm N :=
   ⟨x⟩
 
 @[simp, grind =]
@@ -453,11 +455,11 @@ def equivVal (N : FNorm 𝕜 X) : WithFNorm N ≃ₗ[𝕜] X where
 
 @[simp, grind =]
 theorem equivVal_apply (x : WithFNorm N) : equivVal N x = x.val :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem equivVal_symm_apply (x : X) : (equivVal N).symm x = ofVal x :=
-  rfl
+  by rfl
 
 instance instMetricSpace : MetricSpace (WithFNorm N) where
   dist x y := N (x.val - y.val)
@@ -472,11 +474,11 @@ theorem dist_eq (x y : WithFNorm N) : dist x y = N (x.val - y.val) :=
 
 @[grind =]
 theorem dist_zero_right (x : WithFNorm N) : dist x 0 = N x.val := by
-  simp
+  rw [dist_eq x 0, val_zero, sub_zero]
 
 @[grind =]
 theorem dist_zero_left (x : WithFNorm N) : dist 0 x = N x.val := by
-  simp [N.map_neg]
+  rw [dist_eq 0 x, val_zero, zero_sub, N.map_neg]
 
 /-- Sequential convergence in `WithFNorm N` is equivalent to `F`-norm convergence to zero. -/
 theorem tendsto_iff_fNorm {u : ℕ → WithFNorm N} {x : WithFNorm N} :
@@ -523,6 +525,7 @@ instance instContinuousSMulReal : ContinuousSMul ℝ (WithFNorm N) where
 end WithFNorm
 
 /-- An $F$-space `(X, N)` is a Fréchet space if `WithFNorm N` is complete. -/
+@[expose]
 def IsFrechetFSpace {𝕜 X : Type*} [RCLike 𝕜] [AddCommGroup X] [Module 𝕜 X]
     (N : FNorm 𝕜 X) : Prop :=
   CompleteSpace (WithFNorm N)
@@ -537,8 +540,8 @@ theorem isFrechetFSpace_def {𝕜 X : Type*} [RCLike 𝕜] [AddCommGroup X] [Mod
 @[simp, grind =]
 theorem isFrechetFSpace_iff {𝕜 X : Type*} [RCLike 𝕜] [AddCommGroup X] [Module 𝕜 X]
     (N : FNorm 𝕜 X) :
-    IsFrechetFSpace N ↔ CompleteSpace (WithFNorm N) :=
-  Iff.rfl
+    IsFrechetFSpace N ↔ CompleteSpace (WithFNorm N) := by
+  rw [isFrechetFSpace_def N]
 
 /-! ### Measurable Indicators, Simple Functions, and F-Admissible Spaces -/
 
@@ -553,7 +556,7 @@ noncomputable def aeIndicator {T W : Type*} [MeasurableSpace T] (μ : Measure T)
 theorem aeIndicator_def {T W : Type*} [MeasurableSpace T] (μ : Measure T)
     [TopologicalSpace W] [Zero W] (A : Set T) (hA : MeasurableSet A) (w : W) :
     aeIndicator μ A hA w =
-      AEEqFun.mk (A.indicator fun _ ↦ w) (aestronglyMeasurable_const.indicator hA) :=
+      AEEqFun.mk (A.indicator fun _ ↦ w) (aestronglyMeasurable_const.indicator hA) := by
   rfl
 
 /-- Almost-everywhere evaluation of `aeIndicator`. -/
@@ -661,6 +664,7 @@ theorem aeIndicator_eq_zero_iff {T W : Type*} [MeasurableSpace T] (μ : Measure 
     · exact aeIndicator_zero μ A hA
 
 /-- Restriction (truncation by `χ_A`) of `f : T →ₘ[μ] W` to a measurable set `A`. -/
+@[expose]
 noncomputable def aeRestrictSet {T W : Type*} [MeasurableSpace T] (μ : Measure T)
     [NormedAddCommGroup W] (A : Set T) (hA : MeasurableSet A) (f : T →ₘ[μ] W) :
     T →ₘ[μ] W :=
@@ -702,7 +706,7 @@ theorem simpleFiniteSupport_def (𝕜 : Type*) [RCLike 𝕜] {T : Type*}
     simpleFiniteSupport 𝕜 μ W =
       Submodule.span 𝕜
         {f | ∃ (A : Set T) (hA : MeasurableSet A), μ A < ⊤ ∧ ∃ w : W, f = aeIndicator μ A hA w} :=
-  rfl
+  by rfl
 
 /-- Every finite-measure constant indicator belongs to `simpleFiniteSupport 𝕜 μ W`. -/
 theorem aeIndicator_mem_simpleFiniteSupport (𝕜 : Type*) [RCLike 𝕜] {T : Type*}
@@ -713,7 +717,7 @@ theorem aeIndicator_mem_simpleFiniteSupport (𝕜 : Type*) [RCLike 𝕜] {T : Ty
 
 /-- The set $W^M \subseteq S_F$ of finite-support simple functions bounded in norm $\mu$-almost
 everywhere by `M`. -/
-def boundedSimple (𝕜 : Type*) [RCLike 𝕜] {T : Type*} [MeasurableSpace T]
+@[expose] def boundedSimple (𝕜 : Type*) [RCLike 𝕜] {T : Type*} [MeasurableSpace T]
     (μ : Measure T) (W : Type*) [NormedAddCommGroup W] [NormedSpace 𝕜 W]
     (M : ℝ) : Set (T →ₘ[μ] W) :=
   {s ∈ simpleFiniteSupport 𝕜 μ W | ∀ᵐ t ∂μ, ‖s t‖ ≤ M}
@@ -721,10 +725,9 @@ def boundedSimple (𝕜 : Type*) [RCLike 𝕜] {T : Type*} [MeasurableSpace T]
 /-- Definitional unfolding of `boundedSimple`. -/
 theorem boundedSimple_def (𝕜 : Type*) [RCLike 𝕜] {T : Type*} [MeasurableSpace T]
     (μ : Measure T) (W : Type*) [NormedAddCommGroup W] [NormedSpace 𝕜 W] (M : ℝ) :
-    boundedSimple 𝕜 μ W M = {s ∈ simpleFiniteSupport 𝕜 μ W | ∀ᵐ t ∂μ, ‖s t‖ ≤ M} :=
+    boundedSimple 𝕜 μ W M = {s ∈ simpleFiniteSupport 𝕜 μ W | ∀ᵐ t ∂μ, ‖s t‖ ≤ M} := by
   rfl
 
-@[simp, grind =]
 theorem mem_boundedSimple_iff {𝕜 : Type*} [RCLike 𝕜] {T : Type*} [MeasurableSpace T]
     {μ : Measure T} {W : Type*} [NormedAddCommGroup W] [NormedSpace 𝕜 W]
     {M : ℝ} {s : T →ₘ[μ] W} :
@@ -778,7 +781,7 @@ theorem mem_of_aeIndicator (hX : IsFAdmissible 𝕜 μ W X N) {A : Set T}
   hX.simple_le (aeIndicator_mem_simpleFiniteSupport 𝕜 μ W hA hμA w)
 
 /-- Constant indicator viewed directly as an element of `X`. -/
-noncomputable def indicatorX (hX : IsFAdmissible 𝕜 μ W X N) (A : Set T)
+@[expose] noncomputable def indicatorX (hX : IsFAdmissible 𝕜 μ W X N) (A : Set T)
     (hA : MeasurableSet A) (hμA : μ A < ⊤) (w : W) : X :=
   ⟨aeIndicator μ A hA w, hX.mem_of_aeIndicator hA hμA w⟩
 
@@ -812,7 +815,8 @@ theorem indicatorX_pos_of_measure_pos (hX : IsFAdmissible 𝕜 μ W X N) {A : Se
     0 < N (hX.indicatorX A hA hμA_lt w) := by
   rw [N.pos_iff_ne_zero]
   intro hzero
-  have hae : aeIndicator μ A hA w = 0 := congrArg Subtype.val hzero
+  have hae : aeIndicator μ A hA w = 0 :=
+    (hX.indicatorX_coe A hA hμA_lt w).symm.trans (congrArg Subtype.val hzero)
   rw [aeIndicator_eq_zero_iff] at hae
   exact hae.elim hμA_pos.ne' hw
 
@@ -1188,7 +1192,6 @@ noncomputable def commonRefinement (K G : MeasurablePartition μ) : MeasurablePa
       · exact nonpos_iff_eq_zero.mp (not_lt.mp hpos)
     simpa only [Finset.mem_coe] using hbi
 
-@[simp]
 theorem mem_commonRefinement_parts (K G : MeasurablePartition μ) {C : Set T} :
     C ∈ (commonRefinement K G).parts ↔
       (∃ A ∈ K.parts, ∃ B ∈ G.parts, A ∩ B = C) ∧ 0 < μ C := by

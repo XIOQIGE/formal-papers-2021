@@ -90,19 +90,22 @@ Formalizes Section 3 and the geometric setup of Section 4 of `arXiv:2112.15340v1
   `Papers.arxiv_2112_15340.bendingConst_pos`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Real RealInnerProductSpace EuclideanGeometry
 
 namespace Papers.arxiv_2112_15340
 
 /-- The Euclidean plane $\mathbb{R}^2$ equipped with the standard inner product. -/
+@[nolint defsWithUnderscore]
 abbrev PlanarVec : Type := EuclideanSpace ℝ (Fin 2)
 
 /-- First canonical basis vector $\vec{e}_1 = (1, 0)^T \in \mathbb{R}^2$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def e1 : PlanarVec := EuclideanSpace.basisFun (Fin 2) ℝ 0
 
 /-- Second canonical basis vector $\vec{e}_2 = (0, 1)^T \in \mathbb{R}^2$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def e2 : PlanarVec := EuclideanSpace.basisFun (Fin 2) ℝ 1
 
 /-- Definitional unfolding of `e1`. -/
@@ -129,6 +132,7 @@ theorem inner_e2 (v : PlanarVec) : inner ℝ v e2 = v 1 := by
 
 /-- The planar scalar cross product (oriented determinant) $u \times v = u_1 v_2 - u_2 v_1$
 for vectors $u, v \in \mathbb{R}^2$. -/
+@[expose, nolint defsWithUnderscore]
 def cross2D (u v : PlanarVec) : ℝ := u 0 * v 1 - u 1 * v 0
 
 /-- Definitional unfolding of `cross2D`. -/
@@ -157,6 +161,7 @@ theorem inner_sq_add_cross2D_sq (u v : PlanarVec) :
 
 /-- The circumradius $R = \ell / (2 \sin(\pi / n))$ of a regular $n$-gon with edge length
 $\ell$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def circumradius (n : ℕ) (ℓ : ℝ) : ℝ :=
   ℓ / (2 * Real.sin (Real.pi / n))
 
@@ -187,6 +192,7 @@ theorem circumradius_pos {n : ℕ} (hn : 3 ≤ n) {ℓ : ℝ} (hℓ : 0 < ℓ) :
   exact div_pos hℓ (mul_pos two_pos (sin_pi_div_pos hn))
 
 /-- Center $(0, R)$ of the reference regular $n$-gon resting on the line $y = 0$ at the origin. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def referenceCenter (n : ℕ) (ℓ : ℝ) : PlanarVec :=
   circumradius n ℓ • e2
 
@@ -204,6 +210,7 @@ counter-clockwise from $P_1 = (0, 0)$ (index `0 : Fin n`) so that $P_1$ is the u
 in contact with the rigid flat substrate $\{y = 0\}$. Constructed directly via
 `Polygon.regular` with center $(0, R)$, radius $R = \ell / (2 \sin(\pi / n))$, and starting
 angle $-\pi / 2$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def regularPolygon (n : ℕ) (ℓ : ℝ) : Polygon PlanarVec n :=
   Polygon.regular n (referenceCenter n ℓ) (circumradius n ℓ) (-(Real.pi / 2))
 
@@ -303,9 +310,11 @@ theorem regularPolygon_edgeLength_eq {n : ℕ} (hn : 3 ≤ n) {ℓ : ℝ} (hℓ 
   field_simp [hsin]
 
 /-- Cyclic next vertex index $i + 1 \pmod n$ on `Fin n`. -/
+@[expose, nolint defsWithUnderscore]
 def nextIdx {n : ℕ} (i : Fin n) : Fin n := finRotate n i
 
 /-- Cyclic previous vertex index $i - 1 \pmod n$ on `Fin n`. -/
+@[expose, nolint defsWithUnderscore]
 def prevIdx {n : ℕ} (i : Fin n) : Fin n := (finRotate n).symm i
 
 /-- Definitional unfolding of `nextIdx`. -/
@@ -323,10 +332,12 @@ theorem prevIdx_nextIdx {n : ℕ} (i : Fin n) : prevIdx (nextIdx i) = i :=
   (finRotate n).symm_apply_apply i
 
 /-- Directed edge vector $\overrightarrow{P_i P_{i+1}} = P_{i+1} - P_i$ of a planar $n$-gon. -/
+@[expose, nolint defsWithUnderscore]
 def edgeVec {n : ℕ} (poly : Polygon PlanarVec n) (i : Fin n) : PlanarVec :=
   poly (nextIdx i) - poly i
 
 /-- Preceding directed edge vector $\overrightarrow{P_{i-1} P_i} = P_i - P_{i-1}$. -/
+@[expose, nolint defsWithUnderscore]
 def prevEdgeVec {n : ℕ} (poly : Polygon PlanarVec n) (i : Fin n) : PlanarVec :=
   edgeVec poly (prevIdx i)
 
@@ -508,6 +519,7 @@ $C = \frac{\sin(2 \pi / n)}{\ell^2} =
 \frac{|\overrightarrow{P_i P_{i+1}} \times \overrightarrow{P_{i-1} P_i}|}
 {|\overrightarrow{P_i P_{i+1}}|^2 |\overrightarrow{P_{i-1} P_i}|^2}$
 for a regular $n$-gon with edge length $\ell$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def bendingConst (n : ℕ) (ℓ : ℝ) : ℝ :=
   Real.sin (2 * Real.pi / n) / ℓ ^ 2
 
@@ -535,6 +547,7 @@ theorem bendingConst_eq_vertex_formula {n : ℕ} (hn : 3 ≤ n) {ℓ : ℝ} (h�
 
 /-- Unoriented Euclidean angle $\alpha_i = \widehat{P_{i-1} P_i P_{i+1}} \in [0, \pi]$ at vertex
 $i$ of a planar $n$-gon. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def vertexAngle {n : ℕ} (poly : Polygon PlanarVec n) (i : Fin n) : ℝ :=
   ∠ (poly (prevIdx i)) (poly i) (poly (nextIdx i))
 
@@ -628,6 +641,7 @@ theorem vertexAngle_regularPolygon_eq {n : ℕ} (hn : 3 ≤ n) {ℓ : ℝ} (hℓ
 
 /-- Extension of a free-vertex displacement family `u : Fin (n - 1) → PlanarVec` (corresponding to
 vertices $P_2, \dots, P_n$) to all $n$ vertices by fixing $\vec{u}_1 = (0, 0)^T$ at index `0`. -/
+@[expose, nolint defsWithUnderscore]
 def fullDisp {n : ℕ} (u : Fin (n - 1) → PlanarVec) (i : Fin n) : PlanarVec :=
   if h : i.val = 0 then 0 else u ⟨i.val - 1, by omega⟩
 
@@ -646,6 +660,7 @@ theorem fullDisp_succ {m : ℕ} (u : Fin m → PlanarVec) (j : Fin m) :
   simp [fullDisp_def]
 
 /-- Deformed vertex positions $P_i' = P_i + \vec{u}_i$ (with $P_1' = P_1$). -/
+@[expose, nolint defsWithUnderscore]
 def vertexPos {n : ℕ} (poly : Polygon PlanarVec n) (u : Fin (n - 1) → PlanarVec) :
     Polygon PlanarVec n :=
   ⟨fun i ↦ poly i + fullDisp u i⟩
@@ -668,6 +683,7 @@ theorem vertexPos_zero {n : ℕ} [NeZero n] (poly : Polygon PlanarVec n)
 
 /-- Exact non-linearized single-vertex bending energy $\frac{\kappa}{2} |\alpha_i - \alpha_i'|^2$
 at vertex $i \in \mathrm{Fin}\,n$ (Section 4, `ApplAnMs.tex` line 110). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def exactVertexBendingEnergy {n : ℕ} (poly : Polygon PlanarVec n)
     (κ : ℝ) (u : Fin (n - 1) → PlanarVec) (i : Fin n) : ℝ :=
   (κ / 2) * |vertexAngle poly i - vertexAngle (vertexPos poly u) i| ^ 2

@@ -20,16 +20,16 @@ import TauCeti.Analysis.Convex.Gauge.Basic
 /-!
 # Van Kampen–Flores Polyhedra, Polar Duality, and Median Hypersimplices
 
-Section 3 (``, `bier_fans-3.tex:410-558`) of `arXiv:2108.00618v1`:
-Propositions 8–10 (`vkfPolytope` facial structure, gauge–support polarity `Ω_n° = Δ ∩ ∇`, and
+Section 3 (`bier_fans-3.tex:410-558`) of `arXiv:2108.00618v1`:
+Propositions 8–10 (`vkfPolytope` facial structure, gauge–support polarity `μ_K = h_{K°}`, and
 Minkowski gauges), Corollary 11 (`mem_oneSidedPolar_vkfPolytope_iff`), Definition 12
 (`paperHypersimplex_eq_matroid_hypersimplex`, `paperHypersimplex_eq_newton_esymm`), and
 Theorem 13 (`even_oneSidedPolar_vkfPolytope_affineEquiv_hypersimplex`,
-`odd_oneSidedPolar_vkfPolytope_affineEquiv_oddMedianPolytope`) holds for arbitrary `IsCircuit u`.
-Propositions 9–10 polar identities and Corollary 11 require polar-normalized
-`IsEquiangularCircuit u` (`README.md#formalization-notes`: Prop. 8 `l. 433, 443`, §3 polarity
-`l. 488-510`, and
-Cor. 11 `l. 539`).
+`odd_oneSidedPolar_vkfPolytope_affineEquiv_oddMedianPolytope`). Proposition 9
+(`gauge_vkfPolytope_eq_innerSupportFun_polar`) and Theorem 13 hold for arbitrary `IsCircuit u`;
+the Section 3 polar identities (`Δ° = ∇`, `∇° = Δ`, `Ω_n° = Δ ∩ ∇`), Proposition 10 (`μ_{Ω_n°}`),
+and Corollary 11 require polar-normalized `IsEquiangularCircuit u` (`README.md#formalization-notes`:
+Prop. 8 `l. 433, 443`, §3 polarity `l. 488-510`, and Cor. 11 `l. 539`).
 -/
 
 public section

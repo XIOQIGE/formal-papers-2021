@@ -44,18 +44,18 @@ Core carriers, constructions, and `@[simp]` APIs for the formalization of `arXiv
 ## Source correspondence
 
 Source file: `bier_fans-3.tex` (`arXiv:2108.00618v1`).
-- ``, ``: `deletedJoin`, `bierSphere`, `BierExtendedFace`,
+- Eq. (1), Section 1 (`bier_fans-3.tex:135-155`): `deletedJoin`, `bierSphere`, `BierExtendedFace`,
   `ConvexBody.zeroSumSubspace`, `braidPermCone`.
-- ``, ``, ``: `IsPreposet`,
+- Section 1.1, Eq. (3), Eq. (4) (`bier_fans-3.tex:157-176`): `IsPreposet`,
   `IsPreposetContraction`, `bierGenRel`, `bierPreposet`, `preposetBraidCone`, `bierCone`.
-- ``, ``, ``, ``:
+- Section 2, Eq. (12)–(16) (`bier_fans-3.tex:296-374`):
   `simplexRealization`, `bierRealization`, `starBody`, `boundaryCount`, `bierFacetCount`,
   `simplexBaseVol`, `vkfPolytope`, `skeletonComplex`, `IsBalancedComplex`.
-- ``, ``: `paperHypersimplex`, `oddMedianPolytope`.
+- Definition 12, Theorem 13 (`bier_fans-3.tex:543-552`): `paperHypersimplex`, `oddMedianPolytope`.
 
 ## Formalization Notes
 
-- In `` (`bier_fans-3.tex:166-170`), `bierPreposet` uses the
+- In Eq. (3) (`bier_fans-3.tex:166-170`), `bierPreposet` uses the
   reflexive-transitive closure `Relation.ReflTransGen` of `bierGenRel` so that `bierPreposet` is a
   genuine preposet and Lemma 2 holds identically (see `README.md#formalization-notes`).
 -/
@@ -555,7 +555,7 @@ theorem coe_mem_faceIdeal_skeletonComplex_iff {n m : ℕ} {S : Finset (Fin n)} :
   · simp
   · simp [hne, hne.ne_empty]
 
-/-- `K` is **balanced** (`` or ``) if either `n = 2m + 1` and
+/-- `K` is **balanced** (Eq. (15) or Eq. (16)) if either `n = 2m + 1` and
 `K = binom([n], ≤ m)`, or `n = 2m` (`1 ≤ m`) and `binom([n], ≤ m - 1) ≤ K ≤ binom([n], ≤ m)`. -/
 def IsBalancedComplex {n : ℕ} (K : PreAbstractSimplicialComplex (Fin n)) : Prop :=
   (∃ m : ℕ, n = 2 * m + 1 ∧ K = skeletonComplex n m) ∨
@@ -569,7 +569,7 @@ theorem isBalancedComplex_iff {n : ℕ} {K : PreAbstractSimplicialComplex (Fin n
   rfl
 
 /-- Hypersimplex `Δ_{n,r}` as the convex hull of `{0, 1}`-vectors in `Fin n → ℝ` of sum `r`
-(``, shown equal to `Matroid.hypersimplex (Fin n) r` when `r ≤ n`). -/
+(Definition 12, shown equal to `Matroid.hypersimplex (Fin n) r` when `r ≤ n`). -/
 def paperHypersimplex (n r : ℕ) : Set (Fin n → ℝ) :=
   convexHull ℝ {x : Fin n → ℝ | (∀ i, x i = 0 ∨ x i = 1) ∧ ∑ i, x i = (r : ℝ)}
 
@@ -578,7 +578,7 @@ theorem paperHypersimplex_def (n r : ℕ) :
       convexHull ℝ {x : Fin n → ℝ | (∀ i, x i = 0 ∨ x i = 1) ∧ ∑ i, x i = (r : ℝ)} := by
   rfl
 
-/-- Odd-parameter median polytope (``): convex hull of vectors in
+/-- Odd-parameter median polytope (Theorem 13): convex hull of vectors in
 `Fin (2 * k + 1) → ℝ` with entries in `{0, 1/2, 1}` having `k` zeros and `k` ones. -/
 def oddMedianPolytope (k : ℕ) : Set (Fin (2 * k + 1) → ℝ) :=
   convexHull ℝ {lam : Fin (2 * k + 1) → ℝ |

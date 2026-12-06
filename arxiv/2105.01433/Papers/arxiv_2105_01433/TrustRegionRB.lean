@@ -20,14 +20,14 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 /-!
 # Error-Aware Trust-Region Reduced-Basis (TR-RB) Optimization and Convergence
 
-Formalizes Section 2.3 (``) of Keil and Ohlberger (`arXiv:2105.01433v1`):
+Formalizes Section 2.3 (`paper.tex:282–345`) of Keil and Ohlberger (`arXiv:2105.01433v1`):
 
 1. **Error-aware trust-region subproblem and decrease criteria**: `trModel`
    ($m^{(k)}(s) := \hat{\mathcal{J}}_r^{(k)}(\mu^{(k)} + s)$), `IsTrustRegionFeasible`
-   (`\eqref{TRsubprob}`), `SatisfiesSufficientDecrease` (`\eqref{Suff_decrease_condition}`),
+   (`Eq. (10)`), `SatisfiesSufficientDecrease` (`Eq. (11)`),
    cheap current-model surrogate-estimator sufficient and necessary checks
    (`sufficientDecrease_of_model_add_est`, `model_sub_est_le_of_sufficientDecrease`), and the
-   actual-to-predicted decrease ratio `actualToPredictedRatio` (`\eqref{TR_act_decrease}`).
+   actual-to-predicted decrease ratio `actualToPredictedRatio` (`Eq. (12)`).
 2. **Projected generalized Cauchy step and Armijo backtracking decrease**:
    `projectedCauchyPoint`
    ($t \mapsto \mathrm{P}_{\mathcal{P}}(\mu - t \nabla \hat{\mathcal{J}}_r(\mu))$),
@@ -35,7 +35,7 @@ Formalizes Section 2.3 (``) of Keil and Ohlberger (`arXiv:2105.01433v1`):
    decrease (`armijo_cauchy_sufficient_decrease`, `armijo_cauchy_decrease_of_step_lower_bound`),
    and existence of feasible Armijo and geometric backtracking steps in the error-aware trust
    region (`exists_armijo_step_in_trustRegion`, `exists_armijo_backtracking_step_in_trustRegion`).
-3. **Global first-order convergence (Theorem 2.2, ``)**:
+3. **Global first-order convergence (Theorem 2.2, `paper.tex:331–339`)**:
    `reducedObjectiveRieszGrad`, `reducedObjectiveRieszGrad_eq_adjointGrad`,
    `tr_rb_criticality_tendsto_zero`, `tr_rb_accumulation_point_is_critical`,
    `tr_rb_exists_critical_accumulation_point`, and the end-to-end Petrov–Galerkin TR-RB
@@ -73,15 +73,14 @@ Formalizes Section 2.3 (``) of Keil and Ohlberger (`arXiv:2105.01433v1`):
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2105.01433v1`), Section 2.3
-  (``):
+- `paper.tex` (`arXiv:2105.01433v1`), Section 2.3 (`paper.tex:282–345`):
   - Surrogate model $m^{(k)}(s) = \hat{\mathcal{J}}_r^{(k)}(\mu^{(k)} + s)$ and error-aware
-    trust-region subproblem ``: `trModel`, `IsTrustRegionFeasible`.
-  - Sufficient decrease condition `` and cheap surrogate-estimator
+    trust-region subproblem `Eq. (10)`: `trModel`, `IsTrustRegionFeasible`.
+  - Sufficient decrease condition `Eq. (11)` and cheap surrogate-estimator
     criteria: `SatisfiesSufficientDecrease`, `sufficientDecrease_of_model_add_est`,
     `model_sub_est_le_of_sufficientDecrease`.
-  - Actual-to-predicted reduction ratio ``: `actualToPredictedRatio`.
-  - Theorem 2.2 `` (``):
+  - Actual-to-predicted reduction ratio `Eq. (12)`: `actualToPredictedRatio`.
+  - Theorem 2.2 (`paper.tex:331–339`, `Eq. (13)`):
     `reducedObjectiveRieszGrad`, `reducedObjectiveRieszGrad_eq_adjointGrad`,
     `tr_rb_criticality_tendsto_zero`, `tr_rb_accumulation_point_is_critical`,
     `tr_rb_exists_critical_accumulation_point`, `pg_tr_rb_convergence`,
@@ -92,7 +91,7 @@ Formalizes Section 2.3 (``) of Keil and Ohlberger (`arXiv:2105.01433v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped InnerProductSpace Topology
@@ -112,9 +111,9 @@ def trModel [Add E] (Jhat_r : E → ℝ) (μ_k s : E) : ℝ :=
 
 /-- Definitional unfolding of `trModel`. -/
 lemma trModel_def [Add E] (Jhat_r : E → ℝ) (μ_k s : E) :
-    trModel Jhat_r μ_k s = Jhat_r (μ_k + s) := rfl
+    trModel Jhat_r μ_k s = Jhat_r (μ_k + s) := by rfl
 
-/-- Error-aware trust-region feasibility condition (``):
+/-- Error-aware trust-region feasibility condition (`Eq. (10)`):
 $\widetilde{\mu} \in \mathcal{P}$, $\hat{\mathcal{J}}_r^{(k)}(\widetilde{\mu}) > 0$, and
 $\Delta_{\hat{\mathcal{J}}_r}(\widetilde{\mu}) /
 \hat{\mathcal{J}}_r^{(k)}(\widetilde{\mu}) \le \varrho^{(k)}$. -/
@@ -124,7 +123,7 @@ def IsTrustRegionFeasible (Pset : Set E) (Jhat_r ΔJ : E → ℝ) (ρ : ℝ) (μ
 /-- Definitional unfolding of `IsTrustRegionFeasible`. -/
 lemma isTrustRegionFeasible_def (Pset : Set E) (Jhat_r ΔJ : E → ℝ) (ρ : ℝ) (μ_tilde : E) :
     IsTrustRegionFeasible Pset Jhat_r ΔJ ρ μ_tilde =
-      (μ_tilde ∈ Pset ∧ 0 < Jhat_r μ_tilde ∧ ΔJ μ_tilde / Jhat_r μ_tilde ≤ ρ) := rfl
+      (μ_tilde ∈ Pset ∧ 0 < Jhat_r μ_tilde ∧ ΔJ μ_tilde / Jhat_r μ_tilde ≤ ρ) := by rfl
 
 /-- Product characterization of `IsTrustRegionFeasible` clearing `Jhat_r μ_tilde`. -/
 theorem isTrustRegionFeasible_iff_mul (Pset : Set E) (Jhat_r ΔJ : E → ℝ) (ρ : ℝ) (μ_tilde : E) :
@@ -133,7 +132,7 @@ theorem isTrustRegionFeasible_iff_mul (Pset : Set E) (Jhat_r ΔJ : E → ℝ) (�
   refine and_congr_right fun _ ↦ and_congr_right fun hpos ↦ ?_
   exact div_le_iff₀ hpos
 
-/-- Sufficient decrease condition (``):
+/-- Sufficient decrease condition (`Eq. (11)`):
 $\hat{\mathcal{J}}_r^{(k+1)}(\mu^{(k+1)}) \le
 \hat{\mathcal{J}}_r^{(k)}(\mu_{\mathrm{AGC}}^{(k)})$. -/
 def SatisfiesSufficientDecrease (Jhat_r_next Jhat_r_curr : E → ℝ) (μ_next μ_AGC : E) : Prop :=
@@ -142,16 +141,16 @@ def SatisfiesSufficientDecrease (Jhat_r_next Jhat_r_curr : E → ℝ) (μ_next �
 /-- Definitional unfolding of `SatisfiesSufficientDecrease`. -/
 lemma satisfiesSufficientDecrease_def (Jhat_r_next Jhat_r_curr : E → ℝ) (μ_next μ_AGC : E) :
     SatisfiesSufficientDecrease Jhat_r_next Jhat_r_curr μ_next μ_AGC =
-      (Jhat_r_next μ_next ≤ Jhat_r_curr μ_AGC) := rfl
+      (Jhat_r_next μ_next ≤ Jhat_r_curr μ_AGC) := by rfl
 
-/-- **Cheap Sufficient Surrogate-Estimator Criterion for `\eqref{Suff_decrease_condition}`**:
+/-- **Cheap Sufficient Surrogate-Estimator Criterion for `Eq. (11)`**:
 Given snapshot exactness after enrichment
 $\hat{\mathcal{J}}_r^{(k+1)}(\mu^{(k+1)}) = \hat{\mathcal{J}}_h(\mu^{(k+1)})$ and the
 current-model a posteriori error bound
 $|\hat{\mathcal{J}}_h(\mu^{(k+1)}) - \hat{\mathcal{J}}_r^{(k)}(\mu^{(k+1)})| \le
 \Delta_{\hat{\mathcal{J}}_r}^{(k)}(\mu^{(k+1)})$, the cheap surrogate check
 $\hat{\mathcal{J}}_r^{(k)}(\mu^{(k+1)}) + \Delta_{\hat{\mathcal{J}}_r}^{(k)}(\mu^{(k+1)}) \le
-\hat{\mathcal{J}}_r^{(k)}(\mu_{\mathrm{AGC}}^{(k)})$ implies `\eqref{Suff_decrease_condition}`. -/
+\hat{\mathcal{J}}_r^{(k)}(\mu_{\mathrm{AGC}}^{(k)})$ implies `Eq. (11)`. -/
 theorem sufficientDecrease_of_model_add_est {Jhat_h Jhat_r_next Jhat_r_curr : E → ℝ}
     {μ_next μ_AGC : E} {ΔJ_curr : ℝ}
     (hcons_next : Jhat_r_next μ_next = Jhat_h μ_next)
@@ -162,8 +161,8 @@ theorem sufficientDecrease_of_model_add_est {Jhat_h Jhat_r_next Jhat_r_curr : E 
   rw [satisfiesSufficientDecrease_def, hcons_next]
   linarith
 
-/-- **Cheap Necessary Surrogate-Estimator Criterion for `\eqref{Suff_decrease_condition}`**:
-Whenever `\eqref{Suff_decrease_condition}` holds together with snapshot exactness after
+/-- **Cheap Necessary Surrogate-Estimator Criterion for `Eq. (11)`**:
+Whenever `Eq. (11)` holds together with snapshot exactness after
 enrichment $\hat{\mathcal{J}}_r^{(k+1)}(\mu^{(k+1)}) = \hat{\mathcal{J}}_h(\mu^{(k+1)})$ and
 $|\hat{\mathcal{J}}_h(\mu^{(k+1)}) - \hat{\mathcal{J}}_r^{(k)}(\mu^{(k+1)})| \le
 \Delta_{\hat{\mathcal{J}}_r}^{(k)}(\mu^{(k+1)})$, it is necessary that
@@ -179,7 +178,7 @@ theorem model_sub_est_le_of_sufficientDecrease {Jhat_h Jhat_r_next Jhat_r_curr :
   rw [satisfiesSufficientDecrease_def, hcons_next] at hdec
   linarith
 
-/-- Actual-to-predicted reduction ratio (``):
+/-- Actual-to-predicted reduction ratio (`Eq. (12)`):
 $\varrho_{\mathrm{act}}^{(k)} :=
 (\hat{\mathcal{J}}_h(\mu^{(k)}) - \hat{\mathcal{J}}_h(\mu^{(k+1)})) /
 (\hat{\mathcal{J}}_r^{(k)}(\mu^{(k)}) - \hat{\mathcal{J}}_r^{(k)}(\mu^{(k+1)}))$. -/
@@ -189,15 +188,15 @@ noncomputable def actualToPredictedRatio (Jhat_h Jhat_r : E → ℝ) (μ_curr μ
 /-- Definitional unfolding of `actualToPredictedRatio`. -/
 lemma actualToPredictedRatio_def (Jhat_h Jhat_r : E → ℝ) (μ_curr μ_next : E) :
     actualToPredictedRatio Jhat_h Jhat_r μ_curr μ_next =
-      (Jhat_h μ_curr - Jhat_h μ_next) / (Jhat_r μ_curr - Jhat_r μ_next) := rfl
+      (Jhat_h μ_curr - Jhat_h μ_next) / (Jhat_r μ_curr - Jhat_r μ_next) := by rfl
 
 /-- When `η ≤ actualToPredictedRatio Jhat_h Jhat_r μ_curr μ_next` and the predicted decrease is
 positive, the actual FOM reduction is at least `η` times the predicted reduction. -/
 theorem fom_decrease_ge_of_actualToPredictedRatio {Jhat_h Jhat_r : E → ℝ} {μ_curr μ_next : E}
     {η : ℝ} (hpred : 0 < Jhat_r μ_curr - Jhat_r μ_next)
     (hratio : η ≤ actualToPredictedRatio Jhat_h Jhat_r μ_curr μ_next) :
-    η * (Jhat_r μ_curr - Jhat_r μ_next) ≤ Jhat_h μ_curr - Jhat_h μ_next :=
-  (le_div_iff₀ hpred).mp hratio
+    η * (Jhat_r μ_curr - Jhat_r μ_next) ≤ Jhat_h μ_curr - Jhat_h μ_next := by
+  exact (le_div_iff₀ hpred).mp hratio
 
 end TrustRegionModel
 
@@ -214,14 +213,14 @@ noncomputable def projectedCauchyPoint (Pset : Set E) (μ g : E) (t : ℝ) : E :
 
 /-- Definitional unfolding of `projectedCauchyPoint`. -/
 lemma projectedCauchyPoint_def (Pset : Set E) (μ g : E) (t : ℝ) :
-    projectedCauchyPoint Pset μ g t = Optimization.metricProj Pset (μ - t • g) := rfl
+    projectedCauchyPoint Pset μ g t = Optimization.metricProj Pset (μ - t • g) := by rfl
 
 /-- `projectedCauchyPoint Pset μ g t` belongs to `Pset` whenever `Pset` is nonempty, closed, and
 convex. -/
 lemma projectedCauchyPoint_mem {Pset : Set E} (hne : Pset.Nonempty) (hclosed : IsClosed Pset)
     (hconv : Convex ℝ Pset) (μ g : E) (t : ℝ) :
-    projectedCauchyPoint Pset μ g t ∈ Pset :=
-  Optimization.metricProj_mem hne hclosed hconv (μ - t • g)
+    projectedCauchyPoint Pset μ g t ∈ Pset := by
+  exact Optimization.metricProj_mem hne hclosed hconv (μ - t • g)
 
 /-- Step-norm bound `‖projectedCauchyPoint Pset μ g t - μ‖ ≤ |t| * ‖g‖` when `μ ∈ Pset`. -/
 lemma norm_projectedCauchyPoint_sub_le {Pset : Set E} {μ : E} (hμ : μ ∈ Pset) (g : E) (t : ℝ) :
@@ -398,7 +397,7 @@ private lemma exists_armijo_threshold_in_trustRegion {Pset : Set E} (hclosed : I
   exact ⟨ht0, ht1, htL, htr,
     (armijo_cauchy_sufficient_decrease hclosed hconv hL hf hLip hμ ht0 ht1 htL).2⟩
 
-/-- **Existence of a Feasible Armijo Step in the Error-Aware Trust Region (`\eqref{TRsubprob}`)**:
+/-- **Existence of a Feasible Armijo Step in the Error-Aware Trust Region (`Eq. (10)`)**:
 If the surrogate model `Jhat_r` is $L$-smooth on `Pset` with `0 < Jhat_r μ` and the error estimator
 `ΔJ` is continuous at `μ` with `ΔJ μ = 0` and `0 < ρ`, then for every sufficiently small step size
 `t > 0`, `y = projectedCauchyPoint Pset μ (Df μ) t` satisfies both the Armijo sufficient decrease
@@ -470,7 +469,7 @@ lemma reducedObjectiveRieszGrad_def {E V : Type*}
     (Θ : E → ℝ) (j : E → V →L[ℝ] ℝ) (k : E → V →L[ℝ] V →L[ℝ] ℝ) (u : E → V) (ν : E) :
     reducedObjectiveRieszGrad Θ j k u ν =
       (InnerProductSpace.toDual ℝ E).symm
-        (fderiv ℝ (fun ξ ↦ quadraticObjective (Θ ξ) (j ξ) (k ξ) (u ξ)) ν) := rfl
+        (fderiv ℝ (fun ξ ↦ quadraticObjective (Θ ξ) (j ξ) (k ξ) (u ξ)) ν) := by rfl
 
 private lemma hasFDerivAt_reducedObjectiveRieszGrad {E V : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -523,7 +522,7 @@ continuous gradient $g_h : E \to E$, such that at every step $k$:
    c \, \|\mu^{(k)} - \mathrm{P}_{\mathcal{P}}(\mu^{(k)} - g_r^{(k)}(\mu^{(k)}))\|^2$
    with uniform constant $c > 0$;
 3. The accepted next iterate satisfies the sufficient decrease condition
-   `\eqref{Suff_decrease_condition}`
+   `Eq. (11)`
    ($\hat{\mathcal{J}}_r^{(k+1)}(\mu^{(k+1)}) \le
    \hat{\mathcal{J}}_r^{(k)}(\mu_{\mathrm{AGC}}^{(k)})$).
 
@@ -578,7 +577,7 @@ theorem tr_rb_criticality_tendsto_zero {Pset : Set E} (hcomp : IsCompact Pset)
     simpa [Real.sqrt_sq (norm_nonneg _)] using hsqrt
   exact habs_lim
 
-/-- **Theorem 2.2 (``, Convergence of the TR-RB Algorithm)**:
+/-- **Theorem 2.2 (`paper.tex:331–339`, Convergence of the TR-RB Algorithm)**:
 Under the assumptions of `tr_rb_criticality_tendsto_zero` on a compact convex parameter set
 $\mathcal{P}$ with continuous gradient $g_h$, **every accumulation point** $\bar{\mu}$ of the
 TR-RB sequence $\{\mu^{(k)}\}_{k \in \mathbb{N}} \subset \mathcal{P}$ belongs to $\mathcal{P}$
@@ -661,7 +660,7 @@ theorem tr_rb_exists_critical_accumulation_point {Pset : Set E} (hcomp : IsCompa
 Combines conforming PG-RB snapshot value and Riesz gradient exactness
 (`pg_exact_of_mem_subspace`, `pg_rieszGrad_exact_of_mem_subspace`) under Lagrangian subspace
 enrichment $(u_{h,\mu^{(k)}} \in V_r^{\mathrm{pr},(k)}, p_{h,\mu^{(k)}} \in V_r^{\mathrm{du},(k)})$
-with uniform Armijo Cauchy decrease and `\eqref{Suff_decrease_condition}` on a compact convex
+with uniform Armijo Cauchy decrease and `Eq. (11)` on a compact convex
 parameter set $\mathcal{P}$ to prove that `Optimization.clusterSet μ` is nonempty and every
 accumulation point $\bar{\mu} \in \mathcal{P}$ is first-order critical for the FOM objective
 with Riesz gradient `reducedObjectiveRieszGrad Θ j k (fun ν ↦ (u_h ν : V))`. -/

@@ -51,11 +51,11 @@ of Cardoso, Del-Vecchio, Portugal, and Trevisan, *Adjacency energy of hypergraph
 
 ## Source correspondence
 
-`Energia_hipergrafos.tex`, `\label{division}` (ll. 614–684) and
-`\label{fig:ex3}` (ll. 504–549):
-- Weak-cut definition (ll. 614–615) & `\label{fig:ex3}` benchmark: `MultiHypergraph.IsWeakCut`,
+`Energia_hipergrafos.tex`, Section 6 (ll. 614–684) and
+Example 6.2 (Fig. 2, ll. 504–549):
+- Weak-cut definition (ll. 614–615) & Example 6.2 (Fig. 2) benchmark: `MultiHypergraph.IsWeakCut`,
   `Hypergraph.IsWeakCut`, `Hypergraph.isWeakCut_figEx3Hypergraph`.
-- `\label{TeoX}` (ll. 619–624, with inequality also in
+- Theorem 15 (ll. 619–624, with inequality also in
   `Matrix.nuclearNorm_add_le_nuclearNorm_fromBlocks`):
   `Matrix.IsSymm.sum_abs_eigenvalues_fromBlocks_le`,
   `Matrix.IsSymm.sum_abs_eigenvalues_add_eq_fromBlocks_iff`,
@@ -63,7 +63,7 @@ of Cardoso, Del-Vecchio, Portugal, and Trevisan, *Adjacency energy of hypergraph
 - Weak-cut energy monotonicity (ll. 628–639):
   `MultiHypergraph.IsWeakCut.divideEdges_energy_le`,
   `Hypergraph.IsWeakCut.divideEdges_energy_le`.
-- `\label{LemSemiDef}` (ll. 641–644): `Matrix.PosSemidef.diag_eq_zero_iff`.
+- Lemma 17 (ll. 641–644): `Matrix.PosSemidef.diag_eq_zero_iff`.
 - Weak-cut vertex-split strict decrease (ll. 646–660):
   `Hypergraph.IsWeakCut.divideEdge_singleton_energy_lt`.
 - Hypertree definition, linearity, weak cuts & vertex-split corollary (ll. 662–676):
@@ -80,7 +80,7 @@ of Cardoso, Del-Vecchio, Portugal, and Trevisan, *Adjacency energy of hypergraph
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_07042
 

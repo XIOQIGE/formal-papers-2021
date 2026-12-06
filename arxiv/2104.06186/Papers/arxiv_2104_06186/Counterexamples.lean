@@ -48,13 +48,13 @@ All declarations live under `Papers.arxiv_2104_06186.AttributedGraph`:
 ## Source correspondence
 
 - `elsarticle-template-1-num.tex`:
-  - Section 2.2 (``, Case 1): `ceGraph₁`, `ceGraph₂`, `ceCostCase1`,
+  - Section 2.2 (Property 1, Case 1): `ceGraph₁`, `ceGraph₂`, `ceCostCase1`,
     `cePathDelIns`, `cePathSubst`, `ceCostCase1_graphEditDistance`,
     `erratum1_optimal_not_substEdge`.
-  - Section 4 (``, `\eqref{f2:c3}`–`\eqref{f2:c4}`): `IsLiteralPaperF2Feasible`,
+  - Section 4 (Model 2, `(13d)`–`(13e)`): `IsLiteralPaperF2Feasible`,
     `isLiteralPaperF2Feasible_z_eq_zero`, `ceCostSubadd`, `erratum2_literalPaperF2_ge_two`,
     `erratum2_literalPaperF2_gap`.
-  - Section 5 (``): `ceCostProp1`, `ceYSingle`,
+  - Section 5 (Proposition 1): `ceCostProp1`, `ceYSingle`,
     `erratum3_value_mismatch`, `erratum3_ged_optimal_not_gm_optimal`,
     `erratum3_gm_optimal_not_lift_to_f2_optimal`, `ceCostOfSimNeg_isNonneg`,
     `ceCostOfSimNeg_gedGamma`, `ceCostOfSimNeg_graphEditDistance`,
@@ -63,13 +63,13 @@ All declarations live under `Papers.arxiv_2104_06186.AttributedGraph`:
 
 ## Formalization notes
 
-- **Section 2.2 (``, Case 1)**: Without edge subadditivity, matching arc
+- **Section 2.2 (Property 1, Case 1)**: Without edge subadditivity, matching arc
   endpoints does not force substituting the arcs, even at optimality; under `ceCostCase1`, every
   optimal edit path deletes `ceArc₁` and inserts `ceArc₂` (`cost = 2 < 5`).
-- **Section 4 (``, `\eqref{f2:c3}`–`\eqref{f2:c4}`)**: Omitting endpoint filters
+- **Section 4 (Model 2, `(13d)`–`(13e)`)**: Omitting endpoint filters
   `e₂.1.1 = k` and `e₂.1.2 = l` forces `z e₁ e₂ = 0` whenever `|V₂| ≥ 2`, yielding a strict gap
   `0 < 2 ≤ sInf ...` under `ceCostSubadd`.
-- **Section 5 (``)**: Replacing `z` by `y * y` removes edge
+- **Section 5 (Proposition 1)**: Replacing `z` by `y * y` removes edge
   deletion/insertion when `edgeSubst > edgeDel + edgeIns` (`ceCostProp1`). Moreover, under weak
   edge subadditivity with equality (`edgeSubst = edgeDel + edgeIns`, `ceCostWeakSubadd`), the
   optimal matching matrix `1` is unique while two distinct F2 assignments (`z = 0` and `z = 1`)
@@ -77,7 +77,7 @@ All declarations live under `Papers.arxiv_2104_06186.AttributedGraph`:
   exists without strict edge subadditivity.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_06186
 
@@ -85,16 +85,18 @@ open Finset PaperLib
 
 namespace AttributedGraph
 
+open scoped F2Assignment
+
 /-! ### Shared two-vertex single-arc digraphs -/
 
 section SharedGraphs
 
 /-- First two-vertex attributed digraph with a single directed arc `(0, 1)` and unit labels. -/
-def ceGraph₁ : AttributedGraph (Fin 2) Unit Unit where
+@[expose] def ceGraph₁ : AttributedGraph (Fin 2) Unit Unit where
   digraph := ⟨fun i j ↦ i = 0 ∧ j = 1⟩; vertexLabel _ := (); edgeLabel _ := ()
 
 /-- Second two-vertex attributed digraph with a single directed arc `(0, 1)` and unit labels. -/
-def ceGraph₂ : AttributedGraph (Fin 2) Unit Unit where
+@[expose] def ceGraph₂ : AttributedGraph (Fin 2) Unit Unit where
   digraph := ⟨fun i j ↦ i = 0 ∧ j = 1⟩; vertexLabel _ := (); edgeLabel _ := ()
 
 @[simp] private lemma ceGraph₁_digraph_adj (i j : Fin 2) :
@@ -103,10 +105,10 @@ def ceGraph₂ : AttributedGraph (Fin 2) Unit Unit where
     ceGraph₂.digraph.Adj i j ↔ i = 0 ∧ j = 1 := .rfl
 
 /-- Unique directed arc `(0, 1)` of `ceGraph₁`. -/
-def ceArc₁ : ceGraph₁.digraph.arcSet := ⟨(0, 1), ⟨rfl, rfl⟩⟩
+@[expose] def ceArc₁ : ceGraph₁.digraph.arcSet := ⟨(0, 1), ⟨rfl, rfl⟩⟩
 
 /-- Unique directed arc `(0, 1)` of `ceGraph₂`. -/
-def ceArc₂ : ceGraph₂.digraph.arcSet := ⟨(0, 1), ⟨rfl, rfl⟩⟩
+@[expose] def ceArc₂ : ceGraph₂.digraph.arcSet := ⟨(0, 1), ⟨rfl, rfl⟩⟩
 
 @[simp] theorem ceArc₁_fst : ceArc₁.1 = (0, 1) := rfl
 @[simp] theorem ceArc₂_fst : ceArc₂.1 = (0, 1) := rfl
@@ -158,7 +160,7 @@ section Erratum1
 
 /-- Nonnegative edit cost between `ceGraph₁` and `ceGraph₂` violating edge subadditivity:
 substituting `ceArc₁` with `ceArc₂` costs `5`, whereas deleting and inserting costs `1 + 1 = 2`. -/
-def ceCostCase1 : EditCost ceGraph₁ ceGraph₂ where
+@[expose] def ceCostCase1 : EditCost ceGraph₁ ceGraph₂ where
   vertexSubst i k := if i = k then 0 else 10
   vertexDel _ := 10; vertexIns _ := 10
   edgeSubst _ _ := 5; edgeDel _ := 1; edgeIns _ := 1
@@ -235,7 +237,7 @@ theorem substEdge_not_mem_cePathDelIns : EditOp.substEdge ceArc₁ ceArc₂ ∉ 
     editPathCost c cePathDelIns =
       c.vertexSubst 0 0 + c.vertexSubst 1 1 + c.edgeDel ceArc₁ + c.edgeIns ceArc₂ := by
   classical
-  rw [editPathCost_def]; dsimp only [cePathDelIns]
+  rw [editPathCost_def c]; dsimp only [cePathDelIns]
   rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp),
     Finset.sum_insert (by simp), Finset.sum_singleton]
   simp only [EditCost.eval_substVertex, EditCost.eval_delEdge, EditCost.eval_insEdge]; ring
@@ -244,7 +246,7 @@ theorem substEdge_not_mem_cePathDelIns : EditOp.substEdge ceArc₁ ceArc₂ ∉ 
     editPathCost c cePathSubst =
       c.vertexSubst 0 0 + c.vertexSubst 1 1 + c.edgeSubst ceArc₁ ceArc₂ := by
   classical
-  rw [editPathCost_def]; dsimp only [cePathSubst]
+  rw [editPathCost_def c]; dsimp only [cePathSubst]
   rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]
   simp only [EditCost.eval_substVertex, EditCost.eval_substEdge]; ring
 
@@ -313,7 +315,7 @@ variable {G₁ : AttributedGraph V₁ L_V L_E} {G₂ : AttributedGraph V₂ L_V 
 
 /-- Literal transcription of the Model F2 feasibility constraints in which the left-hand sums over
 `E₂` lack the endpoint filters `e₂.1.1 = k` and `e₂.1.2 = l`. -/
-def IsLiteralPaperF2Feasible [Fintype V₁] [Fintype V₂] (x : F2Assignment G₁ G₂) : Prop :=
+@[expose] def IsLiteralPaperF2Feasible [Fintype V₁] [Fintype V₂] (x : F2Assignment G₁ G₂) : Prop :=
   IsMatchingFeasible x.y ∧ (∀ e₁ e₂, x.z e₁ e₂ = 0 ∨ x.z e₁ e₂ = 1) ∧
     (∀ (e₁ : G₁.digraph.arcSet) (k : V₂), ∑ e₂ ∈ G₂.arcFinset, x.z e₁ e₂ ≤ x.y e₁.1.1 k) ∧
     (∀ (e₁ : G₁.digraph.arcSet) (l : V₂), ∑ e₂ ∈ G₂.arcFinset, x.z e₁ e₂ ≤ x.y e₁.1.2 l)
@@ -324,12 +326,13 @@ lemma isLiteralPaperF2Feasible_def [Fintype V₁] [Fintype V₂] (x : F2Assignme
       (∀ (e₁ : G₁.digraph.arcSet) (k : V₂), ∑ e₂ ∈ G₂.arcFinset, x.z e₁ e₂ ≤ x.y e₁.1.1 k) ∧
       (∀ (e₁ : G₁.digraph.arcSet) (l : V₂), ∑ e₂ ∈ G₂.arcFinset, x.z e₁ e₂ ≤ x.y e₁.1.2 l)) := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isLiteralPaperF2Feasible_iff [Fintype V₁] [Fintype V₂] (x : F2Assignment G₁ G₂) :
     IsLiteralPaperF2Feasible x ↔ IsMatchingFeasible x.y ∧
       (∀ e₁ e₂, x.z e₁ e₂ = 0 ∨ x.z e₁ e₂ = 1) ∧
       (∀ (e₁ : G₁.digraph.arcSet) (k : V₂), ∑ e₂ ∈ G₂.arcFinset, x.z e₁ e₂ ≤ x.y e₁.1.1 k) ∧
-      (∀ (e₁ : G₁.digraph.arcSet) (l : V₂), ∑ e₂ ∈ G₂.arcFinset, x.z e₁ e₂ ≤ x.y e₁.1.2 l) := .rfl
+      (∀ (e₁ : G₁.digraph.arcSet) (l : V₂), ∑ e₂ ∈ G₂.arcFinset, x.z e₁ e₂ ≤ x.y e₁.1.2 l) := by
+  rw [isLiteralPaperF2Feasible_def x]
 
 /-- The zero assignment `(0, 0)` satisfies `IsLiteralPaperF2Feasible`. -/
 theorem zero_isLiteralPaperF2Feasible [Fintype V₁] [Fintype V₂] :
@@ -365,7 +368,7 @@ end GeneralLiteralF2
 
 /-- Nonnegative, strictly edge-subadditive edit cost between `ceGraph₁` and `ceGraph₂` with zero
 cost on identical vertex and edge substitutions and cost `1` on edge deletion/insertion. -/
-def ceCostSubadd : EditCost ceGraph₁ ceGraph₂ where
+@[expose] def ceCostSubadd : EditCost ceGraph₁ ceGraph₂ where
   vertexSubst i k := if i = k then 0 else 10
   vertexDel _ := 10; vertexIns _ := 10
   edgeSubst _ _ := 0; edgeDel _ := 1; edgeIns _ := 1
@@ -432,7 +435,7 @@ section Erratum3
 
 /-- Nonnegative edit cost between `ceGraph₁` and `ceGraph₂` separating Model F2 (GED) from
 Model GMM under `inducedSimilarity`. -/
-def ceCostProp1 : EditCost ceGraph₁ ceGraph₂ where
+@[expose] def ceCostProp1 : EditCost ceGraph₁ ceGraph₂ where
   vertexSubst i k := if i = k then 0 else 10
   vertexDel _ := 1; vertexIns _ := 1
   edgeSubst _ _ := 5; edgeDel _ := 1; edgeIns _ := 1
@@ -508,7 +511,7 @@ theorem ceCostProp1_y_eq_one_of_isF2Optimal : ∀ x, IsF2Optimal ceCostProp1 x �
     linarith [hy.le_one 0 0, hy.le_one 1 1, hy.nonneg 0 1, hy.nonneg 1 0]
 
 /-- Single-pair partial matching matrix mapping only vertex `0` to `0`. -/
-def ceYSingle : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def ceYSingle : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i k ↦ if i = 0 ∧ k = 0 then 1 else 0
 
 @[simp] theorem ceYSingle_apply (i k : Fin 2) :
@@ -645,7 +648,7 @@ theorem erratum3_ofSimilarity_value_mismatch : maxMatchingScore (inducedSimilari
 /-! #### Discrepancy 3(b): sharpness of strict edge subadditivity -/
 
 /-- Nonnegative, weakly (not strictly) edge-subadditive edit cost with `edgeSubst = 2 = 1 + 1`. -/
-def ceCostWeakSubadd : EditCost ceGraph₁ ceGraph₂ where
+@[expose] def ceCostWeakSubadd : EditCost ceGraph₁ ceGraph₂ where
   vertexSubst i k := if i = k then 0 else 10
   vertexDel _ := 10; vertexIns _ := 10
   edgeSubst _ _ := 2; edgeDel _ := 1; edgeIns _ := 1

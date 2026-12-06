@@ -49,7 +49,7 @@ Anchored to `yukawa_correctionSept11.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped InnerProductSpace Matrix ComplexOrder
@@ -59,6 +59,7 @@ namespace Papers.arxiv_2109_05342
 section CanonicalVectors
 
 /-- Canonical two-dimensional desired-signal steering vector `[0, 1]ᵀ`. -/
+@[expose]
 def canonicalTwoDir₀ (𝕜 : Type*) [RCLike 𝕜] : EuclideanSpace 𝕜 (Fin 2) :=
   WithLp.toLp 2 ![0, 1]
 
@@ -82,6 +83,7 @@ theorem norm_canonicalTwoDir₀ (𝕜 : Type*) [RCLike 𝕜] : ‖canonicalTwoDi
   nlinarith [norm_nonneg (canonicalTwoDir₀ 𝕜)]
 
 /-- Canonical two-dimensional real interference steering vector `[cos τ, sin τ]ᵀ`. -/
+@[expose]
 noncomputable def canonicalTwoDir₁Real (τ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![Real.cos τ, Real.sin τ]
 
@@ -114,6 +116,7 @@ theorem inner_canonicalTwoDir₀_dir₁Real (τ : ℝ) :
 
 /-- Canonical two-dimensional complex interference steering vector
 `[cos τ, sin τ * exp(i φ_z)]ᵀ`. -/
+@[expose]
 noncomputable def canonicalTwoDir₁Complex (τ ϕz : ℝ) : EuclideanSpace ℂ (Fin 2) :=
   WithLp.toLp 2 ![(Real.cos τ : ℂ), (Real.sin τ : ℂ) * Complex.exp (Complex.I * (ϕz : ℂ))]
 
@@ -331,6 +334,7 @@ variable {𝕜 : Type*} [RCLike 𝕜] {Ω : Type*} [MeasureTheory.MeasureSpace �
 
 /-- Two-dimensional received signal covariance matrix associated with a single-interference model.
 -/
+@[expose]
 def twoDimSignalCovMatrix (σ₀Sq σnSq : ℝ) (c₁ : 𝕜) (C_I : Matrix (Fin 1) (Fin 1) 𝕜)
     (h₀' h₁' : EuclideanSpace 𝕜 (Fin 2)) : Matrix (Fin 2) (Fin 2) 𝕜 :=
   (σnSq : 𝕜) • 1 +
@@ -349,6 +353,7 @@ theorem twoDimSignalCovMatrix_def (σ₀Sq σnSq : ℝ) (c₁ : 𝕜) (C_I : Mat
   rfl
 
 /-- Two-dimensional distortionless MSE matrix associated with a single-interference model. -/
+@[expose]
 def twoDimDistortionlessMseMatrix (σnSq : ℝ) (h₁' : EuclideanSpace 𝕜 (Fin 2))
     (C_I : Matrix (Fin 1) (Fin 1) 𝕜) : Matrix (Fin 2) (Fin 2) 𝕜 :=
   distortionlessMseMatrix σnSq (fun _ : Fin 1 => h₁') C_I
@@ -372,7 +377,7 @@ private lemma signalCovMatrix_mul_twoDimIso (m : CorrelatedSignalModel 𝕜 Ω N
     let h₁' : EuclideanSpace 𝕜 (Fin 2) :=
       WithLp.toLp 2 ![((Real.sqrt (1 - ‖z‖ ^ 2) : ℝ) : 𝕜), z]
     (signalCovMatrix m).toEuclideanLin (Φ w₂) =
-      Φ ((twoDimSignalCovMatrix m.σ₀Sq m.σnSq (m.c 0) m.C_I h₀' h₁').toEuclideanLin w₂) := by
+      Φ ((twoDimSignalCovMatrix m.σ₀Sq m.σnSq (m.c 0) m.cI h₀' h₁').toEuclideanLin w₂) := by
   intro Φ h₀' h₁'
   have hh₀ : Φ h₀' = m.h₀ := twoDimIso_canonicalTwoDir₀ m.h₀_norm (m.hI_norm 0) hz hzLt
   have hh₁ : Φ h₁' = m.hI 0 := twoDimIso_dir₁ m.h₀_norm (m.hI_norm 0) hz hzLt
@@ -396,7 +401,7 @@ private lemma signalCovMatrix_mul_twoDimIso (m : CorrelatedSignalModel 𝕜 Ω N
   have hsum_N : (signalCovMatrix m).toEuclideanLin (Φ w₂) =
       (m.σnSq : 𝕜) • Φ w₂ +
         ∑ a : Fin 2, ∑ b : Fin 2,
-          (sourceCovMatrix m.σ₀Sq m.c m.C_I a b *
+          (sourceCovMatrix m.σ₀Sq m.c m.cI a b *
             ⟪WithLp.toLp 2 ((channelMatrix m.h₀ m.hI).col b), Φ w₂⟫_𝕜) •
             WithLp.toLp 2 ((channelMatrix m.h₀ m.hI).col a) := by
     refine WithLp.ofLp_injective 2 (funext fun i => ?_)
@@ -412,10 +417,10 @@ private lemma signalCovMatrix_mul_twoDimIso (m : CorrelatedSignalModel 𝕜 Ω N
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun i' _ => ?_
     ring
-  have hsum_2 : (twoDimSignalCovMatrix m.σ₀Sq m.σnSq (m.c 0) m.C_I h₀' h₁').toEuclideanLin w₂ =
+  have hsum_2 : (twoDimSignalCovMatrix m.σ₀Sq m.σnSq (m.c 0) m.cI h₀' h₁').toEuclideanLin w₂ =
       (m.σnSq : 𝕜) • w₂ +
         ∑ a : Fin 2, ∑ b : Fin 2,
-          (sourceCovMatrix m.σ₀Sq (fun _ : Fin 1 => m.c 0) m.C_I a b *
+          (sourceCovMatrix m.σ₀Sq (fun _ : Fin 1 => m.c 0) m.cI a b *
             ⟪WithLp.toLp 2 ((channelMatrix h₀' (fun _ : Fin 1 => h₁')).col b), w₂⟫_𝕜) •
             WithLp.toLp 2 ((channelMatrix h₀' (fun _ : Fin 1 => h₁')).col a) := by
     refine WithLp.ofLp_injective 2 (funext fun i => ?_)
@@ -450,7 +455,7 @@ private lemma rzfRegMatrix_mul_twoDimIso (m : CorrelatedSignalModel 𝕜 Ω N 1)
     let h₁' : EuclideanSpace 𝕜 (Fin 2) :=
       WithLp.toLp 2 ![((Real.sqrt (1 - ‖z‖ ^ 2) : ℝ) : 𝕜), z]
     (rzfRegMatrix (signalCovMatrix m) (interferenceMatrix m.hI) lam).toEuclideanLin (Φ w₂) =
-      Φ ((rzfRegMatrix (twoDimSignalCovMatrix m.σ₀Sq m.σnSq (m.c 0) m.C_I h₀' h₁')
+      Φ ((rzfRegMatrix (twoDimSignalCovMatrix m.σ₀Sq m.σnSq (m.c 0) m.cI h₀' h₁')
         (interferenceMatrix (fun _ : Fin 1 => h₁')) lam).toEuclideanLin w₂) := by
   intro Φ h₀' h₁'
   have hh₁ : Φ h₁' = m.hI 0 := twoDimIso_dir₁ m.h₀_norm (m.hI_norm 0) hz hzLt
@@ -491,7 +496,7 @@ private lemma rzfRegMatrix_mul_twoDimIso (m : CorrelatedSignalModel 𝕜 Ω N 1)
 theorem rzfBeamformerOfLambda_eq_twoDimIso (m : CorrelatedSignalModel 𝕜 Ω N 1)
     {z : 𝕜} (hz : ⟪m.h₀, m.hI 0⟫_𝕜 = z) (hzLt : ‖z‖ < 1) {lam : ℝ} (hlam : 0 ≤ lam)
     {R₂ : Matrix (Fin 2) (Fin 2) 𝕜} (hR₂ : R₂.PosDef)
-    (hR₂_eq : R₂ = twoDimSignalCovMatrix m.σ₀Sq m.σnSq (m.c 0) m.C_I (canonicalTwoDir₀ 𝕜)
+    (hR₂_eq : R₂ = twoDimSignalCovMatrix m.σ₀Sq m.σnSq (m.c 0) m.cI (canonicalTwoDir₀ 𝕜)
       (WithLp.toLp 2 ![((Real.sqrt (1 - ‖z‖ ^ 2) : ℝ) : 𝕜), z])) :
     let Φ := twoDimIso m.h₀_norm (m.hI_norm 0) hz hzLt
     let h₀' := canonicalTwoDir₀ 𝕜
@@ -538,7 +543,7 @@ theorem rzfBeamformerOfLambda_eq_twoDimIso (m : CorrelatedSignalModel 𝕜 Ω N 
 theorem mvdrBeamformer_eq_twoDimIso (m : CorrelatedSignalModel 𝕜 Ω N 1)
     {z : 𝕜} (hz : ⟪m.h₀, m.hI 0⟫_𝕜 = z) (hzLt : ‖z‖ < 1)
     {R₂ : Matrix (Fin 2) (Fin 2) 𝕜} (hR₂ : R₂.PosDef)
-    (hR₂_eq : R₂ = twoDimSignalCovMatrix m.σ₀Sq m.σnSq (m.c 0) m.C_I (canonicalTwoDir₀ 𝕜)
+    (hR₂_eq : R₂ = twoDimSignalCovMatrix m.σ₀Sq m.σnSq (m.c 0) m.cI (canonicalTwoDir₀ 𝕜)
       (WithLp.toLp 2 ![((Real.sqrt (1 - ‖z‖ ^ 2) : ℝ) : 𝕜), z])) :
     let Φ := twoDimIso m.h₀_norm (m.hI_norm 0) hz hzLt
     mvdrBeamformer (signalCovMatrix m) m.h₀ = Φ (mvdrBeamformer R₂ (canonicalTwoDir₀ 𝕜)) := by
@@ -549,7 +554,7 @@ theorem mvdrBeamformer_eq_twoDimIso (m : CorrelatedSignalModel 𝕜 Ω N 1)
 theorem zfBeamformer_eq_twoDimIso (m : CorrelatedSignalModel 𝕜 Ω N 1)
     {z : 𝕜} (hz : ⟪m.h₀, m.hI 0⟫_𝕜 = z) (hzLt : ‖z‖ < 1)
     {R₂ : Matrix (Fin 2) (Fin 2) 𝕜} (hR₂ : R₂.PosDef)
-    (hR₂_eq : R₂ = twoDimSignalCovMatrix m.σ₀Sq m.σnSq (m.c 0) m.C_I (canonicalTwoDir₀ 𝕜)
+    (hR₂_eq : R₂ = twoDimSignalCovMatrix m.σ₀Sq m.σnSq (m.c 0) m.cI (canonicalTwoDir₀ 𝕜)
       (WithLp.toLp 2 ![((Real.sqrt (1 - ‖z‖ ^ 2) : ℝ) : 𝕜), z])) :
     let Φ := twoDimIso m.h₀_norm (m.hI_norm 0) hz hzLt
     let h₀' := canonicalTwoDir₀ 𝕜
@@ -647,9 +652,9 @@ theorem mmseDrBeamformer_eq_twoDimIso (m : CorrelatedSignalModel 𝕜 Ω N 1)
     {z : 𝕜} (hz : ⟪m.h₀, m.hI 0⟫_𝕜 = z) (hzLt : ‖z‖ < 1)
     {Rtilde₂ : Matrix (Fin 2) (Fin 2) 𝕜} (hRtilde₂ : Rtilde₂.PosDef)
     (hRtilde₂_eq : Rtilde₂ = twoDimDistortionlessMseMatrix m.σnSq
-      (WithLp.toLp 2 ![((Real.sqrt (1 - ‖z‖ ^ 2) : ℝ) : 𝕜), z]) m.C_I) :
+      (WithLp.toLp 2 ![((Real.sqrt (1 - ‖z‖ ^ 2) : ℝ) : 𝕜), z]) m.cI) :
     let Φ := twoDimIso m.h₀_norm (m.hI_norm 0) hz hzLt
-    mmseDrBeamformer (distortionlessMseMatrix m.σnSq m.hI m.C_I) m.h₀ =
+    mmseDrBeamformer (distortionlessMseMatrix m.σnSq m.hI m.cI) m.h₀ =
       Φ (mmseDrBeamformer Rtilde₂ (canonicalTwoDir₀ 𝕜)) := by
   intro Φ
   let h₀' := canonicalTwoDir₀ 𝕜
@@ -668,12 +673,12 @@ theorem mmseDrBeamformer_eq_twoDimIso (m : CorrelatedSignalModel 𝕜 Ω N 1)
     rw [mem_distortionlessSet_iff, ← twoDimIso_canonicalTwoDir₀ m.h₀_norm (m.hI_norm 0) hz hzLt,
       twoDimIso_inner]
     exact (mem_distortionlessSet_iff h₀' w₂).mp hw₂_mem
-  have hmul : (distortionlessMseMatrix m.σnSq m.hI m.C_I).toEuclideanLin (Φ w₂) =
+  have hmul : (distortionlessMseMatrix m.σnSq m.hI m.cI).toEuclideanLin (Φ w₂) =
       Φ (Rtilde₂.toEuclideanLin w₂) := by
     rw [hRtilde₂_eq, twoDimDistortionlessMseMatrix]
     have hi₁ : ⟪m.hI 0, Φ w₂⟫_𝕜 = ⟪h₁', w₂⟫_𝕜 := by rw [← hh₁, twoDimIso_inner]
-    have hN : (distortionlessMseMatrix m.σnSq m.hI m.C_I).toEuclideanLin (Φ w₂) =
-        (m.σnSq : 𝕜) • Φ w₂ + (m.C_I 0 0 * ⟪m.hI 0, Φ w₂⟫_𝕜) • m.hI 0 := by
+    have hN : (distortionlessMseMatrix m.σnSq m.hI m.cI).toEuclideanLin (Φ w₂) =
+        (m.σnSq : 𝕜) • Φ w₂ + (m.cI 0 0 * ⟪m.hI 0, Φ w₂⟫_𝕜) • m.hI 0 := by
       refine WithLp.ofLp_injective 2 (funext fun i => ?_)
       rw [distortionlessMseMatrix_def]
       simp only [Matrix.toLpLin_apply, WithLp.ofLp_add, WithLp.ofLp_smul, Pi.add_apply,
@@ -684,8 +689,8 @@ theorem mmseDrBeamformer_eq_twoDimIso (m : CorrelatedSignalModel 𝕜 Ω N 1)
       refine congrArg₂ (· + ·) rfl ?_
       rw [mul_comm _ ((m.hI 0).ofLp i), ← mul_assoc, Finset.mul_sum]
       refine Finset.sum_congr rfl fun j _ => by ring
-    have h2 : (distortionlessMseMatrix m.σnSq (fun _ : Fin 1 => h₁') m.C_I).toEuclideanLin w₂ =
-        (m.σnSq : 𝕜) • w₂ + (m.C_I 0 0 * ⟪h₁', w₂⟫_𝕜) • h₁' := by
+    have h2 : (distortionlessMseMatrix m.σnSq (fun _ : Fin 1 => h₁') m.cI).toEuclideanLin w₂ =
+        (m.σnSq : 𝕜) • w₂ + (m.cI 0 0 * ⟪h₁', w₂⟫_𝕜) • h₁' := by
       refine WithLp.ofLp_injective 2 (funext fun i => ?_)
       rw [distortionlessMseMatrix_def]
       simp only [Matrix.toLpLin_apply, WithLp.ofLp_add, WithLp.ofLp_smul, Pi.add_apply,
@@ -698,7 +703,7 @@ theorem mmseDrBeamformer_eq_twoDimIso (m : CorrelatedSignalModel 𝕜 Ω N 1)
       refine Finset.sum_congr rfl fun j _ => by ring
     rw [hN, h2, map_add, map_smul, map_smul, hh₁, hi₁]
   have horth : ∀ w ∈ DistortionlessSet m.h₀,
-      ⟪w - Φ w₂, (distortionlessMseMatrix m.σnSq m.hI m.C_I).toEuclideanLin (Φ w₂)⟫_𝕜 = 0 := by
+      ⟪w - Φ w₂, (distortionlessMseMatrix m.σnSq m.hI m.cI).toEuclideanLin (Φ w₂)⟫_𝕜 = 0 := by
     intro w hw
     have hRtildew₂ : Rtilde₂.toEuclideanLin w₂ =
         (⟪h₀', Rtilde₂⁻¹.toEuclideanLin h₀'⟫_𝕜)⁻¹ • h₀' := by
@@ -722,8 +727,8 @@ theorem beamformerMSE_twoDimIso_eq (m : CorrelatedSignalModel 𝕜 Ω N 1)
     let Φ := twoDimIso m.h₀_norm (m.hI_norm 0) hz hzLt
     let h₁' : EuclideanSpace 𝕜 (Fin 2) :=
       WithLp.toLp 2 ![((Real.sqrt (1 - ‖z‖ ^ 2) : ℝ) : 𝕜), z]
-    beamformerMSE m.σnSq m.hI m.C_I (Φ w₂) =
-      beamformerMSE m.σnSq (fun _ : Fin 1 => h₁') m.C_I w₂ := by
+    beamformerMSE m.σnSq m.hI m.cI (Φ w₂) =
+      beamformerMSE m.σnSq (fun _ : Fin 1 => h₁') m.cI w₂ := by
   intro Φ h₁'
   have hh₁ : Φ h₁' = m.hI 0 := twoDimIso_dir₁ m.h₀_norm (m.hI_norm 0) hz hzLt
   have hnorm : ‖Φ w₂‖ = ‖w₂‖ := Φ.norm_map w₂

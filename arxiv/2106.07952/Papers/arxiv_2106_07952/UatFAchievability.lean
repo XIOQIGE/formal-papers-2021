@@ -66,6 +66,8 @@ open scoped ComplexOrder ENNReal Matrix Topology
 
 namespace Papers.arxiv_2106_07952
 
+open scoped Papers.arxiv_2106_07952
+
 section InformationTheoryUatFBound
 
 private lemma unit_const_posDef {v : ℝ} (hv : 0 < v) :
@@ -636,7 +638,7 @@ private lemma memLp_effChannelInnerEst_joint {M K P : ℕ} (Φ : Fin K → Matri
 
 /-- **Proposition 1 (`prop:achievable_sr`) Part 1 (MRT specialization)**: under MRT precoding with
 imperfect CSIT on a joint Gaussian effective-channel and pilot-noise space, the closed-form
-ergodic sum-rate lower bound `ergodicSumRateLB_imperfectCSIT` is at most the sum of per-UE
+ergodic sum-rate lower bound `ergodicSumRateLBImperfectCSIT` is at most the sum of per-UE
 mutual informations in bits. -/
 theorem ergodicSumRateLB_le_sum_mutualInfo_imperfectCSIT {M K N P τ : ℕ} {Ω : Type*}
     [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -670,7 +672,7 @@ theorem ergodicSumRateLB_le_sum_mutualInfo_imperfectCSIT {M K N P τ : ℕ} {Ω 
     (∀ k : Fin K,
       InformationTheory.mutualInfoRV (fun ω ↦ s ω k)
         (fun ω ↦ shapedDownlinkSignal (H ω) v (wMRT ω) (s ω) ρBS (z ω) k) μ ≠ ⊤) ∧
-      ergodicSumRateLB_imperfectCSIT Φ pilotOf τ (ρUE / σBS ^ 2) (ρBS / σUE ^ 2)
+      ergodicSumRateLBImperfectCSIT Φ pilotOf τ (ρUE / σBS ^ 2) (ρBS / σUE ^ 2)
           (fun k ↦ ‖v k‖ ^ 2) ≤
         ∑ k : Fin K,
           (InformationTheory.mutualInfoRV (fun ω ↦ s ω k)
@@ -769,7 +771,7 @@ theorem ergodicSumRateLB_le_sum_mutualInfo_imperfectCSIT {M K N P τ : ℕ} {Ω 
 
 /-- **Proposition 1 (`prop:achievable_sr`) Part 1 (perfect-CSIT MRT specialization)**: under
 true-channel MRT precoding on an effective-channel Gaussian probability space, the closed-form
-perfect-CSIT ergodic sum-rate lower bound `ergodicSumRateLB_perfectCSIT` is at most the sum of
+perfect-CSIT ergodic sum-rate lower bound `ergodicSumRateLBPerfectCSIT` is at most the sum of
 per-UE mutual informations in bits. -/
 theorem ergodicSumRateLB_le_sum_mutualInfo_perfectCSIT {M K N : ℕ} {Ω : Type*}
     [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -793,7 +795,7 @@ theorem ergodicSumRateLB_le_sum_mutualInfo_perfectCSIT {M K N : ℕ} {Ω : Type*
     (∀ k : Fin K,
       InformationTheory.mutualInfoRV (fun ω ↦ s ω k)
         (fun ω ↦ shapedDownlinkSignal (H ω) v (wMRT ω) (s ω) ρBS (z ω) k) μ ≠ ⊤) ∧
-      ergodicSumRateLB_perfectCSIT Φ (ρBS / σUE ^ 2) (fun k ↦ ‖v k‖ ^ 2) ≤
+      ergodicSumRateLBPerfectCSIT Φ (ρBS / σUE ^ 2) (fun k ↦ ‖v k‖ ^ 2) ≤
         ∑ k : Fin K,
           (InformationTheory.mutualInfoRV (fun ω ↦ s ω k)
             (fun ω ↦ shapedDownlinkSignal (H ω) v (wMRT ω) (s ω) ρBS (z ω) k) μ).toReal /

@@ -11,13 +11,15 @@ module
 -/
 
 public import PaperLib.Probability.EmpiricalProcess.PiecewisePseudoDim
-public import Papers.arxiv_2111_11207.FullTreePartition
+public import Papers.arxiv_2111_11207.TreeSearch
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2111_11207.ChainingBounds
+import Papers.arxiv_2111_11207.FullTreePartition
 
 /-!
 # Pseudo-Dimension and Sample Complexity Guarantees for Tree Search
@@ -34,25 +36,30 @@ Lean axioms.
   count) and the parameterized cost classes $\{\mathrm{cost}_{\mu, \lambda} : \mu, \lambda \in
   [0, 1]\}$ and $\{\mathrm{cost}_{\vec{\mu}, \lambda} : (\vec{\mu}, \lambda) \in [0, 1]^{d + 1}\}$.
 - `IsUniformSampleComplexity`, `sampleComplexity`, `uniformSampleBound`,
+  `measureReal_empiricalSupDiscrepancy_rate_le`,
   `measureReal_empiricalSupDiscrepancy_le_rate_ge`,
+  `measureReal_empiricalSupDiscrepancy_chaining_rate_le`,
+  `measureReal_empiricalSupDiscrepancy_le_chaining_rate_ge`,
   `isUniformSampleComplexity_uniformSampleBound`, `sampleComplexity_le_uniformSampleBound`:
-  distribution-free uniform sample complexity $N_{\mathcal{F}}(\varepsilon, \delta)$ and finite
-  sample generalization error $\varepsilon_{\mathcal{F}}(N, \delta)$ from Pollard
-  pseudo-dimension.
+  distribution-free uniform sample complexity $N_{\mathcal{F}}(\varepsilon, \delta) =
+  O((H^2 / \varepsilon^2)(\mathrm{Pdim}(\mathcal{F}) + \log(1/\delta)))$ and finite-sample
+  generalization error $\varepsilon_{\mathcal{F}}(N, \delta) =
+  O(H \sqrt{(\mathrm{Pdim}(\mathcal{F}) + \log(1/\delta)) / N})$ via Haussler/Pollard $L^2$
+  covering and Dudley chaining.
 - `runMultiTreeSearch_zero`, `runMultiTreeSearch_indep_of_le_one`,
   `hasPseudoDimLe_multiTreeCostClass_zero_of_depth_zero`,
   `hasPseudoDimLe_multiTreeCostClass_zero_of_le_one`: parameter-invariance edge cases ($\Delta = 0$
   and $k \le 1 \wedge b \le 1$) where the search tree is constant and the pseudo-dimension is $0$.
 - `isBoxPiecewiseConstant_treeCostClass`, `hasPseudoDimLe_treeCostClass_box`,
-  `hasPseudoDimLe_treeCostClass`, `pseudoDim_treeCostClass_le` (**Theorem 3.4** /
-  `\label{theorem:main}`): $\mathrm{Pdim}(\{\mathrm{cost}_{\mu, \lambda}\}) =
+  `hasPseudoDimLe_treeCostClass`, `pseudoDim_treeCostClass_le` (**Theorem 3.4**):
+  $\mathrm{Pdim}(\{\mathrm{cost}_{\mu, \lambda}\}) =
   O(\Delta^2 \log k + \Delta \log b)$ with explicit constant $144$.
 - `two_pow_le_of_pseudoShatters_multiTreeCostClass`, `isBoxPiecewiseConstant_multiTreeCostClass`,
   `hasPseudoDimLe_multiTreeCostClass_box`, `hasPseudoDimLe_multiTreeCostClass`,
-  `pseudoDim_multiTreeCostClass_le_linear_d` (**Theorem B.2** /
-  `\label{theorem:multiple_actions_d}`), and `pseudoDim_multiTreeCostClass_le_const_d`
-  (**Theorem 3.5** / `\label{theorem:multiple_actions}`): multi-action pseudo-dimension bounds
-  $O(d \Delta^2 \log k + d \Delta \log b)$ and $O(\Delta^2 \log k + \Delta \log b)$ for $d \le d_0$.
+  `pseudoDim_multiTreeCostClass_le_linear_d` (**Theorem B.2**), and
+  `pseudoDim_multiTreeCostClass_le_const_d` (**Theorem 3.5**): multi-action pseudo-dimension
+  bounds $O(d \Delta^2 \log k + d \Delta \log b)$ and $O(\Delta^2 \log k + \Delta \log b)$ for
+  $d \le d_0$.
 - `isUniformSampleComplexity_treeCostClass`, `isUniformSampleComplexity_multiTreeCostClass`,
   `isUniformSampleComplexity_treeCostClass_of_countable`,
   `isUniformSampleComplexity_multiTreeCostClass_of_countable`,
@@ -65,18 +72,17 @@ Lean axioms.
 
 ## Source correspondence
 
-- `arxiv.tex`, Section 2.2 (`\label{sec:learning}`, lines 114–121):
+- `arxiv.tex`, Section 2.2 (lines 114–121):
   `treeSizeCost`, `treeCostParam`, `treeCostClass`, `multiTreeCostParam`, `multiTreeCostClass`,
   `IsUniformSampleComplexity`, `sampleComplexity`.
-- `arxiv.tex`, Section 3 (`\label{theorem:main}`, lines 166–175):
+- `arxiv.tex`, Section 3, Theorem 3.4 (lines 166–175):
   `uniformSampleBound`, `isUniformSampleComplexity_uniformSampleBound`,
   `isBoxPiecewiseConstant_treeCostClass`, `hasPseudoDimLe_treeCostClass`,
   `pseudoDim_treeCostClass_le`.
-- `arxiv.tex`, Section 3.1 (`\label{theorem:multiple_actions}`,
-  lines 179–186) and Appendix B (`\label{theorem:multiple_actions_d}`, lines 420–426):
-  `two_pow_le_of_pseudoShatters_multiTreeCostClass`, `isBoxPiecewiseConstant_multiTreeCostClass`,
-  `hasPseudoDimLe_multiTreeCostClass`, `pseudoDim_multiTreeCostClass_le_linear_d`,
-  `pseudoDim_multiTreeCostClass_le_const_d`.
+- `arxiv.tex`, Section 3.1, Theorem 3.5 (lines 179–186) and Appendix B, Theorem B.2
+  (lines 420–426): `two_pow_le_of_pseudoShatters_multiTreeCostClass`,
+  `isBoxPiecewiseConstant_multiTreeCostClass`, `hasPseudoDimLe_multiTreeCostClass`,
+  `pseudoDim_multiTreeCostClass_le_linear_d`, `pseudoDim_multiTreeCostClass_le_const_d`.
 
 ## Formalization Notes
 None.
@@ -104,7 +110,7 @@ lemma treeSizeCost_def {Q : Type*} (T : PartialTree Q) :
     treeSizeCost T = (T.nodes.card : ℝ) := by rfl
 
 theorem treeSizeCost_nonneg {Q : Type*} (T : PartialTree Q) : 0 ≤ treeSizeCost T :=
-  Nat.cast_nonneg _
+  Nat.cast_nonneg T.nodes.card
 
 theorem one_le_treeSizeCost {Q : Type*} (T : PartialTree Q) : 1 ≤ treeSizeCost T := by
   rw [treeSizeCost_apply]
@@ -154,7 +160,7 @@ lemma treeCostClass_def {Q A : Type*} [LinearOrder Q] [LinearOrder A]
       (fun p : Fin 2 → ℝ ↦ treeCostParam engine cost n₁ n₂ a₁ a₂ (p 1) (p 0) Δ) ''
         Set.pi Set.univ (fun _ : Fin 2 ↦ Set.Icc (0 : ℝ) 1) := by rfl
 
-@[simp] theorem mem_treeCostClass_iff {Q A : Type*} [LinearOrder Q] [LinearOrder A]
+theorem mem_treeCostClass_iff {Q A : Type*} [LinearOrder Q] [LinearOrder A]
     {engine : TreeSearchEngine Q A} {cost : PartialTree Q → ℝ}
     {n₁ n₂ : PartialTree Q → TreePath Q → ℝ}
     {a₁ a₂ : PartialTree Q → TreePath Q → A → ℝ} {Δ : ℕ} {f : Q → ℝ} :
@@ -223,7 +229,7 @@ lemma multiTreeCostClass_def {Q A : Type*} [LinearOrder Q] [LinearOrder A] {d : 
         multiTreeCostParam engine cost n₁ n₂ a₁ a₂ (θ (Fin.last d)) (fun i ↦ θ i.castSucc) Δ) ''
         Set.pi Set.univ (fun _ : Fin (d + 1) ↦ Set.Icc (0 : ℝ) 1) := by rfl
 
-@[simp] theorem mem_multiTreeCostClass_iff {Q A : Type*} [LinearOrder Q] [LinearOrder A] {d : ℕ}
+theorem mem_multiTreeCostClass_iff {Q A : Type*} [LinearOrder Q] [LinearOrder A] {d : ℕ}
     {engine : MultiActionSearchEngine Q A d} {cost : PartialTree Q → ℝ}
     {n₁ n₂ : PartialTree Q → TreePath Q → ℝ}
     {a₁ a₂ : Fin d → PartialTree Q → TreePath Q → A → ℝ} {Δ : ℕ} {f : Q → ℝ} :
@@ -310,19 +316,6 @@ theorem isUniformSampleComplexity_sampleComplexity {Q : Type*} [MeasurableSpace 
   obtain ⟨N₀, hN₀⟩ := hex
   exact Nat.sInf_mem (s := { N | IsUniformSampleComplexity ℱ ε δ N }) ⟨N₀, hN₀⟩
 
-/-- Borel measurability of `empiricalSupDiscrepancy P ℱ` for any bounded measurable
-pointwise-separable function class `ℱ`. -/
-theorem measurable_empiricalSupDiscrepancy_of_pointwiseDense {Q : Type*} [MeasurableSpace Q]
-    (P : Measure Q) [IsProbabilityMeasure P] {ℱ : Set (Q → ℝ)}
-    (hsep : HasCountablePointwiseDense ℱ) (hmeas : ∀ f ∈ ℱ, Measurable f)
-    {H : ℝ} (hbdd : ∀ f ∈ ℱ, ∀ q : Q, |f q| ≤ H) {N : ℕ} :
-    Measurable (empiricalSupDiscrepancy P ℱ : (Fin N → Q) → ℝ) := by
-  obtain ⟨ℱ₀, hsub, hcnt, hlim⟩ := hsep
-  have heq : (empiricalSupDiscrepancy P ℱ : (Fin N → Q) → ℝ) = empiricalSupDiscrepancy P ℱ₀ :=
-    funext (empiricalSupDiscrepancy_eq_of_pointwiseDense P hsub hmeas hbdd hlim)
-  rw [heq]
-  exact measurable_empiricalSupDiscrepancy P hcnt fun f hf ↦ hmeas f (hsub hf)
-
 /-- Tail probability bound for uniform generalization error $\varepsilon_{\mathcal{F}}(N, \delta)$
 (`arxiv.tex` lines 118 & 166) from Pollard pseudo-dimension. -/
 theorem measureReal_empiricalSupDiscrepancy_rate_le {Q : Type*} [MeasurableSpace Q]
@@ -366,18 +359,17 @@ theorem measureReal_empiricalSupDiscrepancy_le_rate_ge {Q : Type*} [MeasurableSp
     (measureReal_empiricalSupDiscrepancy_rate_le P hpdim hsep hmeas hH hbdd hd hdN hδ0 hδ1)
 
 /-- Closed-form polynomial sample-size bound
-$\lceil 1152 \max(1, H / \varepsilon)^2 (\max(d_p, 1) \log(64 \max(1, H / \varepsilon)) +
-\log(1 / \delta)) \rceil$ achieving $(\varepsilon, \delta)$-uniform sample complexity for any class
-of pseudo-dimension at most $d_p$ with range $[-H, H]$. -/
+$\max\bigl(1, \lceil 103684 (H / \varepsilon)^2 (\max(d_p, 1) + \log(1 / \delta)) \rceil\bigr)
+= O((H^2 / \varepsilon^2)(\mathrm{Pdim}(\mathcal{F}) + \log(1 / \delta)))$
+achieving $(\varepsilon, \delta)$-uniform sample complexity for any class of pseudo-dimension at
+most $d_p$ with range $[-H, H]$ (`arxiv.tex` lines 118 & 166). -/
 noncomputable def uniformSampleBound (H ε δ : ℝ) (d_p : ℕ) : ℕ :=
-  let W := max 1 (H / ε)
-  Nat.ceil (1152 * W ^ 2 * (((max d_p 1 : ℕ) : ℝ) * Real.log (64 * W) + Real.log (1 / δ)))
+  max 1 (Nat.ceil (103684 * (H / ε) ^ 2 * (((max d_p 1 : ℕ) : ℝ) + Real.log (1 / δ))))
 
 lemma uniformSampleBound_def (H ε δ : ℝ) (d_p : ℕ) :
     uniformSampleBound H ε δ d_p =
-      let W := max 1 (H / ε)
-      Nat.ceil (1152 * W ^ 2 * (((max d_p 1 : ℕ) : ℝ) *
-        Real.log (64 * W) + Real.log (1 / δ))) := by rfl
+      max 1 (Nat.ceil (103684 * (H / ε) ^ 2 *
+        (((max d_p 1 : ℕ) : ℝ) + Real.log (1 / δ)))) := by rfl
 
 /-- **Uniform sample complexity bound from pseudo-dimension** (`arxiv.tex` lines 118 & 166):
 for any measurable pointwise-separable class `ℱ` bounded by `|f q| ≤ H` (`0 < H`) with
@@ -390,112 +382,30 @@ theorem isUniformSampleComplexity_uniformSampleBound {Q : Type*} [MeasurableSpac
     (hε : 0 < ε) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) :
     IsUniformSampleComplexity ℱ ε δ (uniformSampleBound H ε δ d_p) := by
   intro P _ N hN
-  let W : ℝ := max 1 (H / ε)
   let d' : ℕ := max d_p 1
   have hd'1 : 1 ≤ d' := le_max_right d_p 1
-  have hd'_pos : (0 : ℝ) < d' := Nat.cast_pos.mpr hd'1
   have hpdim' : HasPseudoDimLe ℱ d' := hpdim.mono_dim (le_max_left d_p 1)
-  have hW1 : 1 ≤ W := le_max_left 1 (H / ε)
-  have hW_pos : 0 < W := lt_of_lt_of_le zero_lt_one hW1
-  have hH_le : H ≤ ε * W := by linarith [(div_le_iff₀ hε).mp (le_max_right 1 (H / ε))]
-  have hH_sq : H ^ 2 ≤ ε ^ 2 * W ^ 2 := by
-    calc H ^ 2 ≤ (ε * W) ^ 2 := pow_le_pow_left₀ hH.le hH_le 2
-      _ = ε ^ 2 * W ^ 2 := mul_pow ε W 2
-  have he_lt3 : Real.exp 1 < 3 := Real.exp_one_lt_d9.trans (by norm_num)
-  have hlog64W : 1 ≤ Real.log (64 * W) := by
-    have hge : Real.exp 1 ≤ 64 * W := by linarith
-    simpa [Real.log_exp] using Real.log_le_log (Real.exp_pos 1) hge
+  have h1N : 1 ≤ N := (le_max_left 1 _).trans hN
+  have hN_pos : (0 : ℝ) < N := Nat.cast_pos.mpr h1N
+  have hN_ceil : 103684 * (H / ε) ^ 2 * ((d' : ℝ) + Real.log (1 / δ)) ≤ (N : ℝ) :=
+    (Nat.le_ceil _).trans (by exact_mod_cast (le_max_right 1 _).trans hN)
   have hlogδ_nn : 0 ≤ Real.log (1 / δ) := Real.log_nonneg ((one_le_div hδ0).mpr hδ1)
-  have hN_real : 1152 * W ^ 2 * ((d' : ℝ) * Real.log (64 * W) + Real.log (1 / δ)) ≤ (N : ℝ) :=
-    (Nat.le_ceil _).trans (by exact_mod_cast hN)
-  have hW_sq1 : 1 ≤ W ^ 2 := by nlinarith
-  have hd'_le_N_real : (d' : ℝ) ≤ (N : ℝ) := by
-    have h1 : (d' : ℝ) ≤ (d' : ℝ) * Real.log (64 * W) + Real.log (1 / δ) := by nlinarith
-    nlinarith
-  have hd'N : d' ≤ N := Nat.cast_le.mp hd'_le_N_real
-  have hN_pos : (0 : ℝ) < N := Nat.cast_pos.mpr (hd'1.trans hd'N)
-  let S : ℝ := 576 * W ^ 2
-  let R : ℝ := (N : ℝ) / (d' : ℝ)
-  have hS_pos : 0 < S := by positivity
-  have hR_pos : 0 < R := div_pos hN_pos hd'_pos
-  have hR_lb : 1152 * W ^ 2 * Real.log (64 * W) ≤ R := by
-    refine (le_div_iff₀ hd'_pos).mpr ?_
-    have hnn : 0 ≤ 1152 * W ^ 2 * Real.log (1 / δ) := by positivity
-    nlinarith
-  have hlog_2eS : Real.log (2 * Real.exp 1 * S) ≤ 2 * Real.log (64 * W) := by
-    have hle : 2 * Real.exp 1 * S ≤ (64 * W) ^ 2 := by
-      dsimp only [S]; nlinarith
-    have hpos : 0 < 2 * Real.exp 1 * S := mul_pos (mul_pos zero_lt_two (Real.exp_pos 1)) hS_pos
-    exact (Real.log_le_log hpos hle).trans_eq (by rw [Real.log_pow]; norm_num)
-  have hSR : S * Real.log (2 * Real.exp 1 * S) ≤ R := by
-    calc S * Real.log (2 * Real.exp 1 * S)
-        ≤ S * (2 * Real.log (64 * W)) := mul_le_mul_of_nonneg_left hlog_2eS hS_pos.le
-      _ = 1152 * W ^ 2 * Real.log (64 * W) := by dsimp only [S]; ring
-      _ ≤ R := hR_lb
-  have hlog_2eR : Real.log (2 * Real.exp 1 * R) ≤ Real.log (2 * Real.exp 1 * S) + R / S := by
-    have hpos_S : 0 < 2 * Real.exp 1 * S := mul_pos (mul_pos zero_lt_two (Real.exp_pos 1)) hS_pos
-    have hsplit : 2 * Real.exp 1 * R = (2 * Real.exp 1 * S) * (R / S) := by
-      field_simp [hS_pos.ne']
-    have hsub1 := Real.log_le_sub_one_of_pos (div_pos hR_pos hS_pos)
-    rw [hsplit, Real.log_mul hpos_S.ne' (div_pos hR_pos hS_pos).ne']
-    linarith
-  have hA_R : 288 * W ^ 2 * Real.log (2 * Real.exp 1 * R) ≤ R := by
-    have h1 : (S / 2) * Real.log (2 * Real.exp 1 * R) ≤
-        (S / 2) * (Real.log (2 * Real.exp 1 * S) + R / S) :=
-      mul_le_mul_of_nonneg_left hlog_2eR (by positivity)
-    have h2 : (S / 2) * (R / S) = R / 2 := by field_simp [hS_pos.ne']
-    have h3 : (S / 2) * Real.log (2 * Real.exp 1 * R) =
-        288 * W ^ 2 * Real.log (2 * Real.exp 1 * R) := by dsimp only [S]; ring
-    linarith
-  have hpart1 :
-      288 * W ^ 2 * (d' : ℝ) * Real.log (2 * Real.exp 1 * (N : ℝ) / (d' : ℝ)) ≤ (N : ℝ) := by
-    have hmul := mul_le_mul_of_nonneg_right hA_R hd'_pos.le
-    have hR_eq : R * (d' : ℝ) = (N : ℝ) := div_mul_cancel₀ (N : ℝ) hd'_pos.ne'
-    have harg : 2 * Real.exp 1 * R = 2 * Real.exp 1 * (N : ℝ) / (d' : ℝ) := by
-      dsimp only [R]; ring
-    rw [hR_eq, harg] at hmul
-    linarith
-  have hpart2 : 288 * W ^ 2 * Real.log (1 / δ) ≤ (N : ℝ) := by
-    have hnn : 0 ≤ 1152 * W ^ 2 * ((d' : ℝ) * Real.log (64 * W)) := by positivity
-    nlinarith
-  have hcomb : 144 * W ^ 2 *
-      ((d' : ℝ) * Real.log (2 * Real.exp 1 * (N : ℝ) / (d' : ℝ)) + Real.log (1 / δ)) ≤ (N : ℝ) := by
-    linarith
-  have hbracket_nn :
-      0 ≤ (d' : ℝ) * Real.log (2 * Real.exp 1 * (N : ℝ) / (d' : ℝ)) + Real.log (1 / δ) := by
-    have hnd1 : 1 ≤ (N : ℝ) / (d' : ℝ) := (one_le_div hd'_pos).mpr hd'_le_N_real
-    have hge_e : Real.exp 1 ≤ 2 * Real.exp 1 * (N : ℝ) / (d' : ℝ) := by
-      have hexp := Real.exp_pos 1
-      calc Real.exp 1 ≤ 2 * Real.exp 1 * ((N : ℝ) / (d' : ℝ)) := by nlinarith
-        _ = 2 * Real.exp 1 * (N : ℝ) / (d' : ℝ) := by ring
-    have hlog1 : 1 ≤ Real.log (2 * Real.exp 1 * (N : ℝ) / (d' : ℝ)) := by
-      simpa [Real.log_exp] using Real.log_le_log (Real.exp_pos 1) hge_e
-    positivity
-  have hnum_le : (12 * H) ^ 2 *
-      ((d' : ℝ) * Real.log (2 * Real.exp 1 * (N : ℝ) / (d' : ℝ)) + Real.log (1 / δ)) ≤
-      ε ^ 2 * (N : ℝ) := by
-    calc (12 * H) ^ 2 *
-          ((d' : ℝ) * Real.log (2 * Real.exp 1 * (N : ℝ) / (d' : ℝ)) + Real.log (1 / δ))
-        = 144 * H ^ 2 *
-          ((d' : ℝ) * Real.log (2 * Real.exp 1 * (N : ℝ) / (d' : ℝ)) + Real.log (1 / δ)) := by ring
-      _ ≤ 144 * (ε ^ 2 * W ^ 2) *
-          ((d' : ℝ) * Real.log (2 * Real.exp 1 * (N : ℝ) / (d' : ℝ)) + Real.log (1 / δ)) := by
-          gcongr
-      _ = ε ^ 2 * (144 * W ^ 2 *
-          ((d' : ℝ) * Real.log (2 * Real.exp 1 * (N : ℝ) / (d' : ℝ)) + Real.log (1 / δ))) := by ring
-      _ ≤ ε ^ 2 * (N : ℝ) := mul_le_mul_of_nonneg_left hcomb (sq_nonneg ε)
-  have hrate_le :
-      12 * H * √(((d' : ℝ) * Real.log (2 * Real.exp 1 * (N : ℝ) / (d' : ℝ)) +
-        Real.log (1 / δ)) / (N : ℝ)) ≤ ε := by
+  have hbr_nn : 0 ≤ (d' : ℝ) + Real.log (1 / δ) := by positivity
+  have hnum_le : (322 * H) ^ 2 * ((d' : ℝ) + Real.log (1 / δ)) ≤ ε ^ 2 * (N : ℝ) := by
+    have h1 : (322 * H) ^ 2 * ((d' : ℝ) + Real.log (1 / δ)) =
+        ε ^ 2 * (103684 * (H / ε) ^ 2 * ((d' : ℝ) + Real.log (1 / δ))) := by
+      field_simp [hε.ne']
+      norm_num
+    rw [h1]
+    exact mul_le_mul_of_nonneg_left hN_ceil (sq_nonneg ε)
+  have hrate_le : 322 * H * √(((d' : ℝ) + Real.log (1 / δ)) / (N : ℝ)) ≤ ε := by
     refine (sq_le_sq₀ (by positivity) hε.le).mp ?_
-    rw [mul_pow, Real.sq_sqrt (div_nonneg hbracket_nn hN_pos.le), ← mul_div_assoc,
+    rw [mul_pow, Real.sq_sqrt (div_nonneg hbr_nn hN_pos.le), ← mul_div_assoc,
       div_le_iff₀ hN_pos]
     exact hnum_le
-  have htail := hpdim'.measureReal_empiricalSupDiscrepancy_rate_le P hsep hmeas hH hbdd
-    hd'1 hd'N hδ0 hδ1
-  exact one_sub_le_measureReal_of_ge_le
-    (measurable_empiricalSupDiscrepancy_of_pointwiseDense P hsep hmeas hbdd)
-    ((measureReal_mono fun x hx ↦ hrate_le.trans hx).trans htail)
+  have hge := measureReal_empiricalSupDiscrepancy_le_chaining_rate_ge P hpdim' hsep hmeas hH hbdd
+    hd'1 h1N hδ0 hδ1
+  exact hge.trans (measureReal_mono fun x hx ↦ hx.trans hrate_le)
 
 /-- Upper bound on the minimum sample complexity $N_{\mathcal{F}}(\varepsilon, \delta)$ via
 `uniformSampleBound`. -/
@@ -550,7 +460,7 @@ parameters. -/
     (lam mu : ℝ) (root : Q) :
     runTreeSearch engine n₁ n₂ a₁ a₂ lam mu root 0 =
       (PartialTree.singleton root).fathomNode (TreePath.rootOnly root) := by
-  rw [runTreeSearch_eq_runMultiTreeSearch, runMultiTreeSearch_zero]
+  rw [runTreeSearch_eq_runMultiTreeSearch engine, runMultiTreeSearch_zero]
 
 private lemma card_unfathomedLeaves_iterate_le_one {Q A : Type*} [LinearOrder Q] [LinearOrder A]
     {d : ℕ} (engine : MultiActionSearchEngine Q A d)
@@ -696,7 +606,8 @@ theorem hasPseudoDimLe_treeCostClass_zero_of_depth_zero {Q A : Type*}
     (a₁ a₂ : PartialTree Q → TreePath Q → A → ℝ) :
     HasPseudoDimLe (treeCostClass engine cost n₁ n₂ a₁ a₂ 0) 0 := by
   rw [treeCostClass_eq_multiTreeCostClass]
-  exact hasPseudoDimLe_multiTreeCostClass_zero_of_depth_zero _ _ _ _ _ _
+  exact hasPseudoDimLe_multiTreeCostClass_zero_of_depth_zero (toMultiAction engine) cost
+    n₁ n₂ (fun _ ↦ a₁) (fun _ ↦ a₂)
 
 theorem hasPseudoDimLe_treeCostClass_zero_of_le_one {Q A : Type*}
     [LinearOrder Q] [LinearOrder A]
@@ -707,7 +618,8 @@ theorem hasPseudoDimLe_treeCostClass_zero_of_le_one {Q A : Type*}
     (hb : ∀ T u, u ∈ T.unfathomedLeaves → (engine.actions T u).card ≤ 1) :
     HasPseudoDimLe (treeCostClass engine cost n₁ n₂ a₁ a₂ Δ) 0 := by
   rw [treeCostClass_eq_multiTreeCostClass]
-  exact hasPseudoDimLe_multiTreeCostClass_zero_of_le_one _ _ _ _ _ _ Δ
+  exact hasPseudoDimLe_multiTreeCostClass_zero_of_le_one (toMultiAction engine) cost
+    n₁ n₂ (fun _ ↦ a₁) (fun _ ↦ a₂) Δ
     (fun T u a hu ↦ hk T u (a 0) hu) (fun _ T u hu ↦ hb T u hu)
 
 end EdgeCases
@@ -1452,8 +1364,9 @@ theorem exists_nontrivial_sampleComplexity_witness :
       rcases hv with rfl | rfl <;>
         simp [T₀, PartialTree.mem_nodes_expandNode_iff, TreePath.rootOnly_def, TreePath.snoc_def]
     have hcard : 2 ≤ (runTreeSearch engine n₁ n₂ a₁ a₂ 0 1 0 2).nodes.card := by
-      have hc2 : ({⟨0, []⟩, ⟨0, [1]⟩} : Finset (TreePath ℕ)).card = 2 := by decide
-      exact hc2 ▸ Finset.card_le_card hsub
+      have hc2 : ({⟨0, []⟩, ⟨0, [1]⟩} : Finset (TreePath ℕ)).card = 2 :=
+        Finset.card_pair (by simp [TreePath.ext_iff])
+      exact hc2.symm.trans_le (Finset.card_le_card hsub)
     rw [treeCostParam_apply, treeSizeCost_apply]; exact_mod_cast hcard
   have hshat : PseudoShatters (treeCostClass engine treeSizeCost n₁ n₂ a₁ a₂ 2) ![0] ![3 / 2] := by
     intro γ

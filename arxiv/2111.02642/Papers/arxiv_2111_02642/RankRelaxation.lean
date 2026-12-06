@@ -491,7 +491,7 @@ theorem eveGainLiftedI_nonneg {M N : ℕ} (C : StarRisChannel M N) {Ut : Matrix 
 /-- Agreement of `eveGainLiftedI` with `eveGainI` on a rank-one lifted surface. -/
 @[simp] theorem eveGainLiftedI_surfaceLiftT {M N : ℕ} (C : StarRisChannel M N)
     (S : StarRisSurface N) : eveGainLiftedI C (surfaceLiftT S) = eveGainI C S := by
-  rw [eveGainLiftedI_def, trace_re_cascadedEveVecI_surfaceLiftT]
+  rw [eveGainLiftedI_def, trace_re_cascadedEveVecI_surfaceLiftT C S]
 
 /-- Lifted outdoor eavesdropper channel gain
 $\mathrm{Re}(\mathrm{Tr}(\mathbf{q}_{\mathrm{E},\mathrm{O}}\mathbf{q}_{\mathrm{E},\mathrm{O}}^H
@@ -515,7 +515,7 @@ theorem eveGainLiftedO_nonneg {M N : ℕ} (C : StarRisChannel M N) {Ur : Matrix 
 /-- Agreement of `eveGainLiftedO` with `eveGainO` on a rank-one lifted surface. -/
 @[simp] theorem eveGainLiftedO_surfaceLiftR {M N : ℕ} (C : StarRisChannel M N)
     (S : StarRisSurface N) : eveGainLiftedO C (surfaceLiftR S) = eveGainO C S := by
-  rw [eveGainLiftedO_def, trace_re_cascadedEveVecO_surfaceLiftR]
+  rw [eveGainLiftedO_def, trace_re_cascadedEveVecO_surfaceLiftR C S]
 
 /-- Lifted indoor eavesdropper SNR $\gamma_{\mathrm{E},\mathrm{I}} =
 P_{\mathrm{I}} \mathrm{eveGainLiftedI} / \sigma^2$. -/
@@ -538,7 +538,7 @@ theorem eveSnrLiftedI_nonneg {M N : ℕ} (C : StarRisChannel M N) {Ut : Matrix (
 @[simp] theorem eveSnrLiftedI_surfaceLiftT {M N : ℕ} (C : StarRisChannel M N)
     (S : StarRisSurface N) (pI : ℝ) :
     eveSnrLiftedI C (surfaceLiftT S) pI = eveSnrI C S pI := by
-  rw [eveSnrLiftedI_def, eveGainLiftedI_surfaceLiftT, eveSnrI_def]
+  rw [eveSnrLiftedI_def, eveGainLiftedI_surfaceLiftT C S, eveSnrI_def]
 
 /-- Lifted outdoor eavesdropper SNR $\gamma_{\mathrm{E},\mathrm{O}} =
 P_{\mathrm{O}} \mathrm{eveGainLiftedO} / \sigma^2$. -/
@@ -561,7 +561,7 @@ theorem eveSnrLiftedO_nonneg {M N : ℕ} (C : StarRisChannel M N) {Ur : Matrix (
 @[simp] theorem eveSnrLiftedO_surfaceLiftR {M N : ℕ} (C : StarRisChannel M N)
     (S : StarRisSurface N) (pO : ℝ) :
     eveSnrLiftedO C (surfaceLiftR S) pO = eveSnrO C S pO := by
-  rw [eveSnrLiftedO_def, eveGainLiftedO_surfaceLiftR, eveSnrO_def]
+  rw [eveSnrLiftedO_def, eveGainLiftedO_surfaceLiftR C S, eveSnrO_def]
 
 /-- Feasibility predicate for the Dinkelbach convex rank-relaxed subproblem `(24)`, collecting
 constraints `(11c)`–`(11e)`, `(13)`–`(15)`, `(22)`–`(23)`, `(24c)`–`(24d)`, and slack

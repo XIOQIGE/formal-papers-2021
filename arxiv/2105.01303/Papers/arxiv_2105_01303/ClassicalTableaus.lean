@@ -48,18 +48,17 @@ Dietrich, Tom Bertalan, Danimir T. Doncevic, Manuel Dahmen, Ioannis G. Kevrekidi
 ## Source correspondence
 
 - `results.tex`:
-  - ``, ``, ``
-    (`results.tex:477–500`): `finiteStepTunedRKNN`, `finiteStepTunedRKNN_scaledSqLoss_at_tenth`,
+  - Figures 9a–9b (`results.tex:477–500`): `finiteStepTunedRKNN`,
+    `finiteStepTunedRKNN_scaledSqLoss_at_tenth`,
     `finiteStepTunedRKNN_taylorOrderRegularizer_pos`, `finiteStepTunedRKNN_mse_vs_taylor_tradeoff`.
-  - `` (`results.tex:521–545`): `rk3Tableau1`, `rk3Tableau2`, `rk3Tableau3`,
+  - Table 1 (`results.tex:521–545`): `rk3Tableau1`, `rk3Tableau2`, `rk3Tableau3`,
     `exists_rknnWeights_rk3Tableau2`, `exists_rknnWeights_rk3Tableau3`,
     `not_exists_rknnWeights_rk3Tableau1`.
 - `supplementary_materials.tex`:
-  - SM3 ``, ``, ``
-    (`supplementary_materials.tex:66–105`): `not_isBigO_finiteStepTunedRKNN_pow_four`,
+  - SM3 (`supplementary_materials.tex:66–105`): `not_isBigO_finiteStepTunedRKNN_pow_four`,
     `eventually_one_lt_scaledSqLoss_finiteStepTunedRKNN`,
     `finiteStepTunedRKNN_mse_vs_taylor_tradeoff`.
-  - SM4 ``, `` (`supplementary_materials.tex:107–146`):
+  - SM4 (`supplementary_materials.tex:107–146`):
     `rk3Tableau1_isOrderThree`, `rk3Tableau2_isOrderThree`, `rk3Tableau3_isOrderThree`,
     `rk3_tableaus_pairwise_ne`, `rk3_tableaus_explicitStep_linearMap_eq`,
     `one_fourth_lt_abs_sub_rk3Tableau1_weight_zero`.
@@ -69,7 +68,7 @@ Dietrich, Tom Bertalan, Danimir T. Doncevic, Manuel Dahmen, Ioannis G. Kevrekidi
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_01303
 
@@ -96,14 +95,14 @@ lemma rk3Tableau1_def :
     rk3Tableau1 =
       ⟨Matrix.of fun i j ↦
           match i.1, j.1 with | 1, 0 => 2 / 3 | 2, 0 => -1 / 2 | 2, 1 => 1 / 2 | _, _ => 0,
-        ![-1 / 4, 3 / 4, 1 / 2], ![0, 2 / 3, 0]⟩ := rfl
+        ![-1 / 4, 3 / 4, 1 / 2], ![0, 2 / 3, 0]⟩ := by rfl
 @[simp, grind =] lemma rk3Tableau1_matrix_apply (i j : Fin 3) :
     rk3Tableau1.matrix i j =
-      match i.1, j.1 with | 1, 0 => 2 / 3 | 2, 0 => -1 / 2 | 2, 1 => 1 / 2 | _, _ => 0 := rfl
+      match i.1, j.1 with | 1, 0 => 2 / 3 | 2, 0 => -1 / 2 | 2, 1 => 1 / 2 | _, _ => 0 := by rfl
 @[simp, grind =] lemma rk3Tableau1_weights_apply (i : Fin 3) :
-    rk3Tableau1.weights i = ![-1 / 4, 3 / 4, 1 / 2] i := rfl
+    rk3Tableau1.weights i = ![-1 / 4, 3 / 4, 1 / 2] i := by rfl
 @[simp, grind =] lemma rk3Tableau1_nodes_apply (i : Fin 3) :
-    rk3Tableau1.nodes i = ![0, 2 / 3, 0] i := rfl
+    rk3Tableau1.nodes i = ![0, 2 / 3, 0] i := by rfl
 
 /-- Classical 3-stage, 3rd-order explicit Runge–Kutta Butcher tableau with subdiagonal coefficients
 `(2/3; 1/6, 1/2)`, positive quadrature weights `(1/4, 1/4, 1/2)`, and nodes `(0, 2/3, 2/3)`. -/
@@ -117,20 +116,20 @@ lemma rk3Tableau2_def :
     rk3Tableau2 =
       ⟨Matrix.of fun i j ↦
           match i.1, j.1 with | 1, 0 => 2 / 3 | 2, 0 => 1 / 6 | 2, 1 => 1 / 2 | _, _ => 0,
-        ![1 / 4, 1 / 4, 1 / 2], ![0, 2 / 3, 2 / 3]⟩ := rfl
+        ![1 / 4, 1 / 4, 1 / 2], ![0, 2 / 3, 2 / 3]⟩ := by rfl
 @[simp, grind =] lemma rk3Tableau2_matrix_apply (i j : Fin 3) :
     rk3Tableau2.matrix i j =
-      match i.1, j.1 with | 1, 0 => 2 / 3 | 2, 0 => 1 / 6 | 2, 1 => 1 / 2 | _, _ => 0 := rfl
+      match i.1, j.1 with | 1, 0 => 2 / 3 | 2, 0 => 1 / 6 | 2, 1 => 1 / 2 | _, _ => 0 := by rfl
 @[simp, grind =] lemma rk3Tableau2_weights_apply (i : Fin 3) :
-    rk3Tableau2.weights i = ![1 / 4, 1 / 4, 1 / 2] i := rfl
+    rk3Tableau2.weights i = ![1 / 4, 1 / 4, 1 / 2] i := by rfl
 @[simp, grind =] lemma rk3Tableau2_nodes_apply (i : Fin 3) :
-    rk3Tableau2.nodes i = ![0, 2 / 3, 2 / 3] i := rfl
+    rk3Tableau2.nodes i = ![0, 2 / 3, 2 / 3] i := by rfl
 
 /-- Classical 3-stage, 3rd-order explicit Runge–Kutta Butcher tableau coinciding with Kutta's
 Simpson-rule tableau `kuttaRK3Tableau`. -/
 noncomputable def rk3Tableau3 : ButcherTableau 3 := kuttaRK3Tableau
 
-lemma rk3Tableau3_def : rk3Tableau3 = kuttaRK3Tableau := rfl
+lemma rk3Tableau3_def : rk3Tableau3 = kuttaRK3Tableau := by rfl
 
 /-- `rk3Tableau1` is strictly lower triangular (`IsExplicit`). -/
 theorem rk3Tableau1_isExplicit : rk3Tableau1.IsExplicit := by
@@ -290,7 +289,7 @@ unregularized RK-NN step match `exp (-h)` identically at the fixed step size `h 
 noncomputable def finiteStepTunedCoeff : ℝ := 300 * (Real.exp (-1 / 10) - 9 / 10)
 
 lemma finiteStepTunedCoeff_def :
-    finiteStepTunedCoeff = 300 * (Real.exp (-1 / 10) - 9 / 10) := rfl
+    finiteStepTunedCoeff = 300 * (Real.exp (-1 / 10) - 9 / 10) := by rfl
 
 /-- Explicit 3-stage `RKNNWeights 3` parameter tuned to achieve exact zero prediction error at
 `h_* = 1 / 10` on the benchmark decay ODE `y' = -y`, `y(0) = 1` without Taylor-order
@@ -301,9 +300,9 @@ noncomputable def finiteStepTunedRKNN : RKNNWeights 3 where
 
 lemma finiteStepTunedRKNN_def :
     finiteStepTunedRKNN =
-      ⟨fun i j ↦ if i.1 = 2 ∧ j.1.1 = 1 then finiteStepTunedCoeff else 0, 0⟩ := rfl
+      ⟨fun i j ↦ if i.1 = 2 ∧ j.1.1 = 1 then finiteStepTunedCoeff else 0, 0⟩ := by rfl
 @[simp, grind =] lemma finiteStepTunedRKNN_logits_apply (i : Fin 3) :
-    finiteStepTunedRKNN.logits i = 0 := rfl
+    finiteStepTunedRKNN.logits i = 0 := by rfl
 /-- Each readout weight of `finiteStepTunedRKNN` equals `1 / 3`. -/
 @[grind =] lemma finiteStepTunedRKNN_readoutWeights_apply (i : Fin 3) :
     finiteStepTunedRKNN.readoutWeights i = 1 / 3 := by

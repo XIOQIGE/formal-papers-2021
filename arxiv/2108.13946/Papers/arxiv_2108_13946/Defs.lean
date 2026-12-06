@@ -1,20 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Ved Prakash Gupta, Lav Kumar Singh, "On
-   strong Arens irregularity of projective tensor product of Hilbert-Schmidt space",
-   arXiv:2108.13946, https://arxiv.org/abs/2108.13946. Original paper copyright (c) 2022 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
   Authors: Ved Prakash Gupta, Lav Kumar Singh
   Title: On strong Arens irregularity of projective tensor product of Hilbert-Schmidt space
-  Source: arXiv:2108.13946 (https://arxiv.org/abs/2108.13946);
+  Source: arXiv:2108.13946v2 (https://arxiv.org/abs/2108.13946v2);
     Houston J. Mathematics 48 (2) (2022), 337-351
   Copyright: Copyright (c) 2021-2022 Ved Prakash Gupta, Lav Kumar Singh (retained under CC BY 4.0)
   Source license: Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -23,6 +12,7 @@ Source paper attribution (adapted work):
     (provided without warranties per Section 5, Disclaimer of Warranties)
   Adaptation notice: This Lean 4 file is an AI-generated formalization adapted from the source.
   Non-endorsement: No endorsement by the original authors or publisher is implied.
+  See README.md.
 -/
 
 public import PaperLib.Analysis.BanachAlgebra.ArensRegularity
@@ -36,7 +26,7 @@ import TauCeti.Analysis.Normed.Module.TensorProduct.Series
 
 This module establishes the core objects and Section 3.1 identifications of Ved Prakash Gupta and
 Lav Kumar Singh, *"On strong Arens irregularity of projective tensor product of Hilbert-Schmidt
-space"* (`arXiv:2108.13946`, Houston J. Mathematics 48 (2) (2022), 337–351):
+space"* (`arXiv:2108.13946v2`, Houston J. Mathematics 48 (2) (2022), 337–351):
 
 - For any separable infinite-dimensional complex Hilbert space `H` equipped with an orthonormal
   basis `e : HilbertBasis ℕ ℂ H`, the Hilbert–Schmidt Banach $*$-algebra
@@ -67,7 +57,7 @@ matrix-unit relations `e_{ij} e_{kl} = δ_{j,k} e_{il}` and Lemma 3.3 matrix ent
 identically without conjugation.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -202,7 +192,7 @@ theorem vartheta_apply_pureTensor (f : HSAlgebra H →L[ℂ] StrongDual ℂ (HSA
 /-- **Remark 3.2(1)**: Matrix entries
 $u_{ij,kl} := \theta(u)(e_{kl})(e_{ij})$ associated to $u \in \mathcal{K} \otimes^\gamma
 \mathcal{K}$. -/
-def matrixEntry (e : HilbertBasis ℕ ℂ H) (u : ProjectiveHSSquare H) (i j k l : ℕ) : ℂ :=
+@[expose] def matrixEntry (e : HilbertBasis ℕ ℂ H) (u : ProjectiveHSSquare H) (i j k l : ℕ) : ℂ :=
   ((theta H u).toContinuousLinearMap (matrixUnit e k l)).toStrongDual (matrixUnit e i j)
 
 theorem matrixEntry_def (e : HilbertBasis ℕ ℂ H) (u : ProjectiveHSSquare H) (i j k l : ℕ) :

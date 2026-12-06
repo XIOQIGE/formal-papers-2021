@@ -88,7 +88,7 @@ theorem fullNashProduct_eq_prod (I : BudgetInstance n m R) (A : BundleAllocation
 
 theorem mem_posAgents_iff (I : BudgetInstance n m R) {A : BundleAllocation n m} {i : Fin n} :
     i ∈ I.posAgents A ↔ 0 < I.bundleVal (A.bundle i) := by
-  simp only [posAgents, AdditiveValuation.mem_posAgents, toAdditiveValuation_bundleVal]
+  rw [posAgents, I.toAdditiveValuation.mem_posAgents, I.toAdditiveValuation_bundleVal]
 
 theorem nashProduct_eq_fullNashProduct (I : BudgetInstance n m R) {A : BundleAllocation n m}
     (hpos : ∀ i : Fin n, 0 < I.bundleVal (A.bundle i)) :
@@ -136,6 +136,49 @@ theorem isBudgetMaxNashWelfare_of_pos_fullNashProduct (I : BudgetInstance n m R)
       (I.mem_posAgents_iff).1 (hposB ▸ Finset.mem_univ i)
     rw [I.nashProduct_eq_fullNashProduct hallB, I.nashProduct_eq_fullNashProduct hall_pos]
     exact hmax B hB
+
+/-- Whenever an instance admits a budget-feasible allocation with strictly positive full Nash
+product, `IsBudgetMaxNashWelfare` coincides exactly with maximizing `fullNashProduct`. -/
+theorem isBudgetMaxNashWelfare_iff_fullNashProduct_of_exists_pos (I : BudgetInstance n m R)
+    (hexpos : ∃ B : BundleAllocation n m, I.IsBudgetFeasible B ∧ 0 < I.fullNashProduct B)
+    (A : BundleAllocation n m) :
+    I.IsBudgetMaxNashWelfare A ↔
+      I.IsBudgetFeasible A ∧
+        ∀ B : BundleAllocation n m, I.IsBudgetFeasible B →
+          I.fullNashProduct B ≤ I.fullNashProduct A := by
+  obtain ⟨B₀, hB₀feas, hB₀pos⟩ := hexpos
+  have hallB₀ : ∀ i : Fin n, 0 < I.bundleVal (B₀.bundle i) := fun i => by
+    by_contra hle; push Not at hle
+    have h0 : I.fullNashProduct B₀ = 0 :=
+      Finset.prod_eq_zero (Finset.mem_univ i) (le_antisymm hle (I.bundleVal_nonneg _))
+    linarith
+  have hposB₀ : I.posAgents B₀ = Finset.univ :=
+    Finset.ext fun i => by simp [I.mem_posAgents_iff, hallB₀ i]
+  constructor
+  · rintro ⟨hfeasA, hmaxCard, hmaxProd⟩
+    have hcard_ge : n ≤ (I.posAgents A).card := by
+      have h := hmaxCard B₀ hB₀feas
+      simpa only [hposB₀, Finset.card_univ, Fintype.card_fin] using h
+    have hposA : I.posAgents A = Finset.univ :=
+      Finset.eq_univ_of_card _
+        (le_antisymm (Finset.card_le_univ _) (by simpa only [Fintype.card_fin] using hcard_ge))
+    have hallA : ∀ i : Fin n, 0 < I.bundleVal (A.bundle i) :=
+      fun i => (I.mem_posAgents_iff).1 (hposA ▸ Finset.mem_univ i)
+    refine ⟨hfeasA, fun B hB => ?_⟩
+    by_cases hallB : ∀ i : Fin n, 0 < I.bundleVal (B.bundle i)
+    · have hposB : I.posAgents B = Finset.univ :=
+        Finset.ext fun i => by simp [I.mem_posAgents_iff, hallB i]
+      rw [← I.nashProduct_eq_fullNashProduct hallB, ← I.nashProduct_eq_fullNashProduct hallA]
+      exact hmaxProd B hB (by rw [hposB, hposA])
+    · push Not at hallB
+      obtain ⟨i, hi⟩ := hallB
+      have hB0 : I.fullNashProduct B = 0 :=
+        Finset.prod_eq_zero (Finset.mem_univ i) (le_antisymm hi (I.bundleVal_nonneg _))
+      rw [hB0, fullNashProduct]
+      exact Finset.prod_nonneg fun k _ => I.bundleVal_nonneg _
+  · rintro ⟨hfeasA, hmax⟩
+    exact I.isBudgetMaxNashWelfare_of_pos_fullNashProduct hfeasA
+      (hB₀pos.trans_le (hmax B₀ hB₀feas)) hmax
 
 /-- Helper constructing a `BundleAllocation n m` from a function `f : Fin m → Fin (n + 1)` where
 value `n` denotes the charity. -/
@@ -1071,8 +1114,93 @@ theorem fullNashProduct_max_isAlmostEF1 (I : BudgetInstance n m ℝ) {A : Bundle
   I.isBudgetMaxNashWelfare_isAlmostEF1 hκ hbound
     (I.isBudgetMaxNashWelfare_of_pos_fullNashProduct hfeas hpos hmax)
 
+/-- Whenever some budget-feasible allocation achieves strictly positive full Nash product, any
+budget-feasible maximizer of `fullNashProduct` is `(1 - 4 · κ ^ (-1/4))`-EF1. -/
+theorem fullNashProduct_max_of_exists_pos_isAlmostEF1 (I : BudgetInstance n m ℝ)
+    {A : BundleAllocation n m} {κ : ℝ} (hκ : 0 < κ)
+    (hbound : ∀ (i : Fin n) (g : Fin m), I.size g ≤ I.budget i / κ)
+    (hfeas : I.IsBudgetFeasible A)
+    (hexpos : ∃ B : BundleAllocation n m, I.IsBudgetFeasible B ∧ 0 < I.fullNashProduct B)
+    (hmax : ∀ B : BundleAllocation n m, I.IsBudgetFeasible B →
+      I.fullNashProduct B ≤ I.fullNashProduct A) :
+    I.IsAlphaEF1 (1 - 4 * κ ^ (-(1 / 4 : ℝ))) A :=
+  let ⟨B, hBfeas, hBpos⟩ := hexpos
+  I.fullNashProduct_max_isAlmostEF1 hκ hbound hfeas (hBpos.trans_le (hmax B hBfeas)) hmax
+
 end LargeBudgetNSW
 
 end BudgetInstance
+
+/-- When `m < n` (`arXiv:2106.14446`, lines 858–860), every budget-feasible allocation has
+`fullNashProduct = 0`, so maximizing `fullNashProduct` alone admits `BundleAllocation.empty` and
+fails `(1 - 4 · κ ^ (-1/4))`-EF1; this motivates standard two-stage lexicographic maximization
+(`BudgetInstance.IsBudgetMaxNashWelfare`). -/
+theorem empty_fullNashProduct_max_not_almostEF1 :
+    let I : BudgetInstance 3 2 ℝ := {
+      size := ![1, 1]
+      value := ![1, 1]
+      budget := ![1000, 1000, 1000]
+      size_pos := fun g => by fin_cases g <;> norm_num
+      value_nonneg := fun g => by fin_cases g <;> norm_num
+      budget_pos := fun i => by fin_cases i <;> norm_num }
+    (∀ (i : Fin 3) (g : Fin 2), I.size g ≤ I.budget i / 1000) ∧
+      I.IsBudgetFeasible BundleAllocation.empty ∧
+      (∀ B : BundleAllocation 3 2, I.IsBudgetFeasible B →
+        I.fullNashProduct B ≤ I.fullNashProduct BundleAllocation.empty) ∧
+      ¬ I.IsAlphaEF1 (1 - 4 * (1000 : ℝ) ^ (-(1 / 4 : ℝ))) BundleAllocation.empty := by
+  let I : BudgetInstance 3 2 ℝ := {
+    size := ![1, 1]
+    value := ![1, 1]
+    budget := ![1000, 1000, 1000]
+    size_pos := fun g => by fin_cases g <;> norm_num
+    value_nonneg := fun g => by fin_cases g <;> norm_num
+    budget_pos := fun i => by fin_cases i <;> norm_num }
+  refine ⟨fun i g => ?_, I.isBudgetFeasible_empty, fun B _ => ?_, fun hEF1 => ?_⟩
+  · fin_cases i <;> fin_cases g <;> norm_num [I]
+  · have hprod0 : I.fullNashProduct BundleAllocation.empty = 0 :=
+      Finset.prod_eq_zero (Finset.mem_univ (0 : Fin 3)) (by simp [BudgetInstance.bundleVal_empty])
+    rw [hprod0]
+    have hzero : ∃ k : Fin 3, B.bundle k = ∅ := by
+      by_contra hall
+      push Not at hall
+      have hcard1 : ∀ k : Fin 3, 1 ≤ (B.bundle k).card := fun k => Finset.card_pos.2 (hall k)
+      have hdisj : (Finset.univ.biUnion B.bundle).card = ∑ k : Fin 3, (B.bundle k).card :=
+        Finset.card_biUnion fun x _ y _ hxy => B.pairwiseDisjoint hxy
+      have hle2 : (Finset.univ.biUnion B.bundle).card ≤ 2 :=
+        (Finset.card_le_univ _).trans_eq (Fintype.card_fin 2)
+      have hge3 : 3 ≤ ∑ k : Fin 3, (B.bundle k).card := by
+        simpa using Finset.sum_le_sum (s := (Finset.univ : Finset (Fin 3))) fun k _ => hcard1 k
+      omega
+    obtain ⟨k, hk⟩ := hzero
+    exact (Finset.prod_eq_zero (Finset.mem_univ k)
+      (by rw [hk, BudgetInstance.bundleVal_empty])).le
+  · have hsT : I.bundleSize Finset.univ ≤ I.budget 0 := by
+      simp [BudgetInstance.bundleSize_eq_sum, I, Fin.sum_univ_two]; norm_num
+    obtain ⟨e, _, hle⟩ := hEF1 0 none (by simp) Finset.univ
+      (by simp [bundlePlus_none]) hsT ⟨(0 : Fin 2), Finset.mem_univ _⟩
+    have hval0 : I.bundleVal ((BundleAllocation.empty : BundleAllocation 3 2).bundle 0) = 0 := by
+      simp [BudgetInstance.bundleVal_empty]
+    have hval_er : I.bundleVal ((Finset.univ : Finset (Fin 2)).erase e) = 1 := by
+      fin_cases e <;> simp [BudgetInstance.bundleVal_eq_sum, I]
+    have hk_gt : (4 : ℝ) < (1000 : ℝ) ^ (1 / 4 : ℝ) := by
+      have hpos4 : (0 : ℝ) ≤ 4 := by norm_num
+      have hlt : (4 : ℝ) ^ (4 : ℝ) < (1000 : ℝ) ^ (1 : ℝ) := by norm_num
+      have hpow : ((4 : ℝ) ^ (4 : ℝ)) ^ (1 / 4 : ℝ) < ((1000 : ℝ) ^ (1 : ℝ)) ^ (1 / 4 : ℝ) :=
+        Real.rpow_lt_rpow (by norm_num) hlt (by norm_num)
+      rwa [← Real.rpow_mul hpos4, show (4 : ℝ) * (1 / 4 : ℝ) = 1 by norm_num, Real.rpow_one,
+        Real.rpow_one] at hpow
+    have hcoeff_pos : 0 < 1 - 4 * (1000 : ℝ) ^ (-(1 / 4 : ℝ)) := by
+      rw [Real.rpow_neg (by norm_num), ← div_eq_mul_inv]
+      have hdiv : 4 / (1000 : ℝ) ^ (1 / 4 : ℝ) < 1 :=
+        (div_lt_one (Real.rpow_pos_of_pos (by norm_num) _)).2 hk_gt
+      linarith
+    have hle' : (1 - 4 * (1000 : ℝ) ^ (-(1 / 4 : ℝ))) *
+        I.bundleVal ((Finset.univ : Finset (Fin 2)).erase e) ≤
+        I.bundleVal ((BundleAllocation.empty : BundleAllocation 3 2).bundle 0) := hle
+    rw [hval0, hval_er, mul_one] at hle'
+    linarith
+
+attribute [nolint defsWithUnderscore] BudgetInstance.posAgents BudgetInstance.nashProduct
+  BudgetInstance.fullNashProduct BudgetInstance.IsBudgetMaxNashWelfare BudgetInstance.minValRemoval
 
 end Papers.arxiv_2106_14446

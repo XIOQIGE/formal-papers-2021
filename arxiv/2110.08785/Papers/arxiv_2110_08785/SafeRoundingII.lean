@@ -74,10 +74,10 @@ noncomputable def fpMulAdd (fmt : FloatFormat) (mode : MulAddMode) (rm : Roundin
   | .fma => fmt.fpFMA rm p v acc
 
 @[simp] theorem fpMulAdd_separate (fmt : FloatFormat) (rm : RoundingMode) (p v acc : ExtVal) :
-    fmt.fpMulAdd .separate rm p v acc = fmt.fpAdd rm acc (fmt.fpMul rm p v) := (rfl)
+    fmt.fpMulAdd .separate rm p v acc = fmt.fpAdd rm acc (fmt.fpMul rm p v) := by rfl
 
 @[simp] theorem fpMulAdd_fma (fmt : FloatFormat) (rm : RoundingMode) (p v acc : ExtVal) :
-    fmt.fpMulAdd .fma rm p v acc = fmt.fpFMA rm p v acc := (rfl)
+    fmt.fpMulAdd .fma rm p v acc = fmt.fpFMA rm p v acc := by rfl
 
 theorem fpMulAdd_nonneg_rtn (fmt : FloatFormat) (mode : MulAddMode) {p v acc : ExtVal}
     (hp : .fin 0 ≤ p) (hv : .fin 0 ≤ v) (hacc : .fin 0 ≤ acc) :
@@ -206,7 +206,7 @@ theorem fpExpect_eq_foldl {S : Type*} [Fintype S] (fmt : FloatFormat) (mode : Mu
     (rm : RoundingMode) (suppList : List S) (μ : RatDist S) (v : S → ExtVal) :
     fpExpect fmt mode rm suppList μ v =
       suppList.foldl (fun acc s => fmt.fpMulAdd mode rm (fmt.loadProb rm (μ s)) (v s) acc)
-        (.fin 0) := (rfl)
+        (.fin 0) := by rfl
 
 theorem fpExpect_nonneg_rtn {S : Type*} [Fintype S] (fmt : FloatFormat) (mode : MulAddMode)
     (suppList : List S) (μ : RatDist S) {v : S → ExtVal} (hv : ∀ s, .fin 0 ≤ v s) :
@@ -498,6 +498,7 @@ theorem fpTransBellman_of_singleton (fmt : FloatFormat) (mode : MulAddMode) (rm 
     (suppOrder : RatDist S → List S) (M : MDP S) (opt : OptDir) (v : S → ExtVal) {s : S}
     {μ : RatDist S} (hμ : M.trans s = {μ}) :
     M.fpTransBellman fmt mode rm suppOrder opt v s = fpExpect fmt mode rm (suppOrder μ) μ v := by
+  let _ := (fmt.prec, suppOrder, M.init)
   cases opt <;> simp [fpTransBellman, hμ]
 
 theorem exists_trans_eq_fpTransBellman (fmt : FloatFormat) (mode : MulAddMode) (rm : RoundingMode)
@@ -572,10 +573,10 @@ noncomputable def srInitUpper (M : MDP S) (G : Finset S) (opt : OptDir) (s : S) 
   .fin (M.iiInitUpper G opt s)
 
 theorem srInitLower_apply (M : MDP S) (G : Finset S) (opt : OptDir) (s : S) :
-    M.srInitLower G opt s = .fin (M.iiInitLower G opt s) := (rfl)
+    M.srInitLower G opt s = .fin (M.iiInitLower G opt s) := by rfl
 
 theorem srInitUpper_apply (M : MDP S) (G : Finset S) (opt : OptDir) (s : S) :
-    M.srInitUpper G opt s = .fin (M.iiInitUpper G opt s) := (rfl)
+    M.srInitUpper G opt s = .fin (M.iiInitUpper G opt s) := by rfl
 
 /-- Single-state safely-rounded lower update operator (`alg:SII:Lower`). -/
 noncomputable def srLowerOp (fmt : FloatFormat) (mode : MulAddMode)
@@ -590,7 +591,7 @@ theorem srLowerOp_of_mem_zero (fmt : FloatFormat) (mode : MulAddMode)
     (v : S → ExtVal) {s : S} (hs : s ∈ M.probZeroStates G opt) :
     M.srLowerOp fmt mode suppOrder G opt v s = v s := by
   classical
-  unfold srLowerOp
+  let _ := (fmt.prec, suppOrder); unfold srLowerOp
   have hmem : s ∈ M.probZeroStates G opt ∪ M.probOneStates G opt := Finset.mem_union_left _ hs
   simp only [hmem, ↓reduceIte]
 
@@ -599,7 +600,7 @@ theorem srLowerOp_of_mem_one (fmt : FloatFormat) (mode : MulAddMode)
     (v : S → ExtVal) {s : S} (hs : s ∈ M.probOneStates G opt) :
     M.srLowerOp fmt mode suppOrder G opt v s = v s := by
   classical
-  unfold srLowerOp
+  let _ := (fmt.prec, suppOrder); unfold srLowerOp
   have hmem : s ∈ M.probZeroStates G opt ∪ M.probOneStates G opt := Finset.mem_union_right _ hs
   simp only [hmem, ↓reduceIte]
 
@@ -631,7 +632,7 @@ theorem srUpperOp_of_mem_zero (fmt : FloatFormat) (mode : MulAddMode) (clamp : B
     (v : S → ExtVal) {s : S} (hs : s ∈ M.probZeroStates G opt) :
     M.srUpperOp fmt mode clamp suppOrder G opt v s = v s := by
   classical
-  unfold srUpperOp
+  let _ := (fmt.prec, suppOrder); unfold srUpperOp
   have hmem : s ∈ M.probZeroStates G opt ∪ M.probOneStates G opt := Finset.mem_union_left _ hs
   simp only [hmem, ↓reduceIte]
 
@@ -640,7 +641,7 @@ theorem srUpperOp_of_mem_one (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bo
     (v : S → ExtVal) {s : S} (hs : s ∈ M.probOneStates G opt) :
     M.srUpperOp fmt mode clamp suppOrder G opt v s = v s := by
   classical
-  unfold srUpperOp
+  let _ := (fmt.prec, suppOrder); unfold srUpperOp
   have hmem : s ∈ M.probZeroStates G opt ∪ M.probOneStates G opt := Finset.mem_union_right _ hs
   simp only [hmem, ↓reduceIte]
 
@@ -884,19 +885,21 @@ noncomputable def srSII (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
 theorem srSII_zero_lower (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
     (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
     (order : List S) (s : S) :
-    (M.srSII fmt mode clamp suppOrder G opt order 0).lower s = .fin (M.iiInitLower G opt s) := (rfl)
+    (M.srSII fmt mode clamp suppOrder G opt order 0).lower s = .fin (M.iiInitLower G opt s) :=
+  by rfl
 
 theorem srSII_zero_upper (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
     (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
     (order : List S) (s : S) :
-    (M.srSII fmt mode clamp suppOrder G opt order 0).upper s = .fin (M.iiInitUpper G opt s) := (rfl)
+    (M.srSII fmt mode clamp suppOrder G opt order 0).upper s = .fin (M.iiInitUpper G opt s) :=
+  by rfl
 
 theorem srSII_succ_lower (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
     (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
     (order : List S) (k : ℕ) :
     (M.srSII fmt mode clamp suppOrder G opt order (k + 1)).lower =
       (order.foldl (srUpdateVec (M.srLowerOp fmt mode suppOrder G opt))
-        ((M.srSII fmt mode clamp suppOrder G opt order k).lower, false)).1 := (rfl)
+        ((M.srSII fmt mode clamp suppOrder G opt order k).lower, false)).1 := by rfl
 
 theorem srSII_succ_upper (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
     (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
@@ -905,7 +908,7 @@ theorem srSII_succ_upper (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
       (order.foldl (srUpdateVec (M.srUpperOp fmt mode clamp suppOrder G opt))
         ((M.srSII fmt mode clamp suppOrder G opt order k).upper,
           (order.foldl (srUpdateVec (M.srLowerOp fmt mode suppOrder G opt))
-            ((M.srSII fmt mode clamp suppOrder G opt order k).lower, false)).2)).1 := (rfl)
+            ((M.srSII fmt mode clamp suppOrder G opt order k).lower, false)).2)).1 := by rfl
 
 theorem srSII_succ_chg (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
     (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
@@ -914,7 +917,7 @@ theorem srSII_succ_chg (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
       (order.foldl (srUpdateVec (M.srUpperOp fmt mode clamp suppOrder G opt))
         ((M.srSII fmt mode clamp suppOrder G opt order k).upper,
           (order.foldl (srUpdateVec (M.srLowerOp fmt mode suppOrder G opt))
-            ((M.srSII fmt mode clamp suppOrder G opt order k).lower, false)).2)).2 := (rfl)
+            ((M.srSII fmt mode clamp suppOrder G opt order k).lower, false)).2)).2 := by rfl
 
 omit [Fintype S] in
 theorem foldl_srUpdateVec_or (op : (S → ExtVal) → S → ExtVal) (order : List S)
@@ -1025,29 +1028,297 @@ theorem srSII_eq_srIII (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
     rw [srSII, srIII, ih]
     exact M.srSIIStep_eq_srIIIStep fmt mode clamp suppOrder G opt order _
 
-/-! ### `fesetround` Call Counts (`main.tex:603-609`) -/
+/-! ### Instrumented `fesetround` Traces and Call Counts (`main.tex:603-609`) -/
 
-/-- Number of `fesetround` calls executed by `SR-III` over `m` sweeps on `n` states
-(`main.tex:603-604`): 2 switches per state per sweep. -/
-def srIIIFesetroundCalls (n m : ℕ) : ℕ :=
-  m * (2 * n)
+/-- Rounding-mode-parameterized lower update operator for the instrumented x87/SSE model. -/
+noncomputable def srLowerOpRM (fmt : FloatFormat) (mode : MulAddMode)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
+    (rm : RoundingMode) (v : S → ExtVal) (s : S) : ExtVal := by
+  classical
+  exact if s ∈ M.probZeroStates G opt ∪ M.probOneStates G opt then v s
+    else M.fpTransBellman fmt mode rm suppOrder opt v s
 
-/-- Number of `fesetround` calls executed by `SR-SII` over `m` sweeps (`main.tex:608-609`):
-2 switches per sweep, independent of the number of states. -/
-def srSIIFesetroundCalls (m : ℕ) : ℕ :=
-  2 * m
+/-- Rounding-mode-parameterized upper update operator for the instrumented x87/SSE model. -/
+noncomputable def srUpperOpRM (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
+    (rm : RoundingMode) (v : S → ExtVal) (s : S) : ExtVal := by
+  classical
+  exact if s ∈ M.probZeroStates G opt ∪ M.probOneStates G opt then v s
+    else
+      let raw := M.fpTransBellman fmt mode rm suppOrder opt v s
+      if clamp then min (.fin 1) raw else raw
 
-theorem srIII_fesetround_calls (n m : ℕ) :
-    srIIIFesetroundCalls n m = 2 * n * m := by
-  unfold srIIIFesetroundCalls; ring
+theorem srLowerOpRM_rtn (fmt : FloatFormat) (mode : MulAddMode)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir) :
+    M.srLowerOpRM fmt mode suppOrder G opt .rtn = M.srLowerOp fmt mode suppOrder G opt :=
+  by rfl
 
-theorem srSII_fesetround_calls (m : ℕ) :
-    srSIIFesetroundCalls m = 2 * m := (rfl)
+theorem srUpperOpRM_rtp (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir) :
+    M.srUpperOpRM fmt mode clamp suppOrder G opt .rtp =
+      M.srUpperOp fmt mode clamp suppOrder G opt := by rfl
 
-theorem srSII_fesetround_le_srIII {n : ℕ} (hn : 1 ≤ n) (m : ℕ) :
-    srSIIFesetroundCalls m ≤ srIIIFesetroundCalls n m := by
-  rw [srSII_fesetround_calls, srIII_fesetround_calls]
-  have : 2 * m ≤ 2 * m * n := Nat.le_mul_of_pos_right _ (by omega)
+/-- Instrumented x87/SSE execution state tracking the active hardware rounding mode `curRM` and
+the chronological log `fesetroundLog` of `fesetround` calls (`main.tex:580, 588, 603-609`). -/
+@[ext]
+structure SRHWState (S : Type*) extends SRState S where
+  /-- Active hardware rounding mode in the x87/SSE control register. -/
+  curRM : RoundingMode
+  /-- Chronological trace of rounding modes passed to `fesetround`. -/
+  fesetroundLog : List RoundingMode
+
+/-- Hardware `fesetround(rm)` call: sets `curRM := rm` and appends `rm` to `fesetroundLog`. -/
+def hwFesetround (rm : RoundingMode) (hw : SRHWState S) : SRHWState S :=
+  { hw with curRM := rm, fesetroundLog := hw.fesetroundLog ++ [rm] }
+
+/-- Initial instrumented hardware state before sweep `0`. -/
+noncomputable def srInitHWState (M : MDP S) (G : Finset S) (opt : OptDir)
+    (initRM : RoundingMode := .rne) : SRHWState S :=
+  ⟨M.srInitState G opt, initRM, []⟩
+
+/-- Single-state lower update executing under the active hardware rounding mode `hw.curRM`. -/
+noncomputable def srHWUpdateLower (fmt : FloatFormat) (mode : MulAddMode)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
+    (hw : SRHWState S) (s : S) : SRHWState S :=
+  let lres := srUpdateVec (M.srLowerOpRM fmt mode suppOrder G opt hw.curRM) (hw.lower, hw.chg) s
+  { hw with lower := lres.1, chg := lres.2 }
+
+/-- Single-state upper update executing under the active hardware rounding mode `hw.curRM`. -/
+noncomputable def srHWUpdateUpper (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
+    (hw : SRHWState S) (s : S) : SRHWState S :=
+  let ures := srUpdateVec (M.srUpperOpRM fmt mode clamp suppOrder G opt hw.curRM)
+    (hw.upper, hw.chg) s
+  { hw with upper := ures.1, chg := ures.2 }
+
+/-- Instrumented `SR-III` sweep calling `fesetround` before every per-state lower and upper
+update (`main.tex:603-604`). -/
+noncomputable def srIIIHWStep (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
+    (order : List S) (hw : SRHWState S) : SRHWState S :=
+  order.foldl (fun acc s =>
+    let acc₁ := M.srHWUpdateLower fmt mode suppOrder G opt (hwFesetround .rtn acc) s
+    M.srHWUpdateUpper fmt mode clamp suppOrder G opt (hwFesetround .rtp acc₁) s)
+    { hw with chg := false }
+
+/-- Instrumented `SR-SII` sweep calling `fesetround` once before the lower sweep and once before
+the upper sweep (`alg:SII`, `main.tex:580, 588, 606-609`). -/
+noncomputable def srSIIHWStep (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
+    (order : List S) (hw : SRHWState S) : SRHWState S :=
+  let hw₁ := order.foldl (M.srHWUpdateLower fmt mode suppOrder G opt)
+    (hwFesetround .rtn { hw with chg := false })
+  order.foldl (M.srHWUpdateUpper fmt mode clamp suppOrder G opt) (hwFesetround .rtp hw₁)
+
+/-- `m`-th iterate of instrumented `SR-III`. -/
+noncomputable def srIIIHW (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
+    (order : List S) (initRM : RoundingMode := .rne) : ℕ → SRHWState S
+  | 0 => M.srInitHWState G opt initRM
+  | m + 1 => M.srIIIHWStep fmt mode clamp suppOrder G opt order
+      (M.srIIIHW fmt mode clamp suppOrder G opt order initRM m)
+
+/-- `m`-th iterate of instrumented `SR-SII`. -/
+noncomputable def srSIIHW (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
+    (order : List S) (initRM : RoundingMode := .rne) : ℕ → SRHWState S
+  | 0 => M.srInitHWState G opt initRM
+  | m + 1 => M.srSIIHWStep fmt mode clamp suppOrder G opt order
+      (M.srSIIHW fmt mode clamp suppOrder G opt order initRM m)
+
+private theorem srIIIHWStep_foldl (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
+    (l : List S) (hw : SRHWState S) :
+    let res := l.foldl (fun acc s =>
+      let acc₁ := M.srHWUpdateLower fmt mode suppOrder G opt (hwFesetround .rtn acc) s
+      M.srHWUpdateUpper fmt mode clamp suppOrder G opt (hwFesetround .rtp acc₁) s) hw
+    res.toSRState = l.foldl (fun acc s =>
+      let lres := srUpdateVec (M.srLowerOp fmt mode suppOrder G opt) (acc.lower, acc.chg) s
+      let ures := srUpdateVec (M.srUpperOp fmt mode clamp suppOrder G opt) (acc.upper, lres.2) s
+      ⟨lres.1, ures.1, ures.2⟩) hw.toSRState ∧
+    res.fesetroundLog.length = hw.fesetroundLog.length + 2 * l.length := by
+  induction l generalizing hw with
+  | nil => simp
+  | cons s rest ih =>
+    simp only [List.foldl_cons, List.length_cons]
+    let acc₁ := M.srHWUpdateLower fmt mode suppOrder G opt (hwFesetround .rtn hw) s
+    let acc₂ := M.srHWUpdateUpper fmt mode clamp suppOrder G opt (hwFesetround .rtp acc₁) s
+    have hstate : acc₂.toSRState =
+        let lres := srUpdateVec (M.srLowerOp fmt mode suppOrder G opt) (hw.lower, hw.chg) s
+        let ures := srUpdateVec (M.srUpperOp fmt mode clamp suppOrder G opt) (hw.upper, lres.2) s
+        ⟨lres.1, ures.1, ures.2⟩ := rfl
+    have hlen : acc₂.fesetroundLog.length = hw.fesetroundLog.length + 2 := by
+      simp [acc₂, acc₁, srHWUpdateUpper, srHWUpdateLower, hwFesetround]
+    obtain ⟨h1, h2⟩ := ih acc₂
+    exact ⟨by simpa [hstate] using h1, by rw [h2, hlen]; ring⟩
+
+/-- One instrumented `SR-III` sweep reproduces `srIIIStep` and executes `2 * order.length`
+`fesetround` calls (`main.tex:603-604`). -/
+theorem srIIIHWStep_spec (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
+    (order : List S) (hw : SRHWState S) :
+    (M.srIIIHWStep fmt mode clamp suppOrder G opt order hw).toSRState =
+      M.srIIIStep fmt mode clamp suppOrder G opt order hw.toSRState ∧
+    (M.srIIIHWStep fmt mode clamp suppOrder G opt order hw).fesetroundLog.length =
+      hw.fesetroundLog.length + 2 * order.length :=
+  M.srIIIHWStep_foldl fmt mode clamp suppOrder G opt order { hw with chg := false }
+
+private theorem foldl_srHWUpdateLower (fmt : FloatFormat) (mode : MulAddMode)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
+    (l : List S) (hw : SRHWState S) (hrm : hw.curRM = .rtn) :
+    let res := l.foldl (M.srHWUpdateLower fmt mode suppOrder G opt) hw
+    (res.lower, res.chg) =
+      l.foldl (srUpdateVec (M.srLowerOp fmt mode suppOrder G opt)) (hw.lower, hw.chg) ∧
+    res.upper = hw.upper ∧ res.curRM = .rtn ∧ res.fesetroundLog = hw.fesetroundLog := by
+  induction l generalizing hw with
+  | nil => simp [hrm]
+  | cons s rest ih =>
+    simp only [List.foldl_cons]
+    have hstep : M.srHWUpdateLower fmt mode suppOrder G opt hw s =
+        { hw with
+          lower := (srUpdateVec (M.srLowerOp fmt mode suppOrder G opt) (hw.lower, hw.chg) s).1
+          chg := (srUpdateVec (M.srLowerOp fmt mode suppOrder G opt) (hw.lower, hw.chg) s).2 } := by
+      simp [srHWUpdateLower, hrm, srLowerOpRM_rtn]
+    rw [hstep]; exact ih _ hrm
+
+private theorem foldl_srHWUpdateUpper (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
+    (l : List S) (hw : SRHWState S) (hrm : hw.curRM = .rtp) :
+    let res := l.foldl (M.srHWUpdateUpper fmt mode clamp suppOrder G opt) hw
+    (res.upper, res.chg) =
+      l.foldl (srUpdateVec (M.srUpperOp fmt mode clamp suppOrder G opt)) (hw.upper, hw.chg) ∧
+    res.lower = hw.lower ∧ res.curRM = .rtp ∧ res.fesetroundLog = hw.fesetroundLog := by
+  induction l generalizing hw with
+  | nil => simp [hrm]
+  | cons s rest ih =>
+    simp only [List.foldl_cons]
+    have hstep : M.srHWUpdateUpper fmt mode clamp suppOrder G opt hw s =
+        { hw with
+          upper := (srUpdateVec (M.srUpperOp fmt mode clamp suppOrder G opt)
+            (hw.upper, hw.chg) s).1
+          chg := (srUpdateVec (M.srUpperOp fmt mode clamp suppOrder G opt)
+            (hw.upper, hw.chg) s).2 } := by
+      simp [srHWUpdateUpper, hrm, srUpperOpRM_rtp]
+    rw [hstep]; exact ih _ hrm
+
+/-- One instrumented `SR-SII` sweep reproduces `srSIIStep` and executes exactly `2` `fesetround`
+calls regardless of the number of states (`alg:SII`, `main.tex:580, 588, 606-609`). -/
+theorem srSIIHWStep_spec (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
+    (order : List S) (hw : SRHWState S) :
+    (M.srSIIHWStep fmt mode clamp suppOrder G opt order hw).toSRState =
+      M.srSIIStep fmt mode clamp suppOrder G opt order hw.toSRState ∧
+    (M.srSIIHWStep fmt mode clamp suppOrder G opt order hw).fesetroundLog.length =
+      hw.fesetroundLog.length + 2 := by
+  dsimp only [srSIIHWStep]
+  set hw₀ := hwFesetround .rtn { hw with chg := false }
+  set hw₁ := order.foldl (M.srHWUpdateLower fmt mode suppOrder G opt) hw₀
+  obtain ⟨hl1, hl2, _, hl4⟩ := M.foldl_srHWUpdateLower fmt mode suppOrder G opt order hw₀ rfl
+  obtain ⟨hu1, hu2, _, hu4⟩ := M.foldl_srHWUpdateUpper fmt mode clamp suppOrder G opt order
+    (hwFesetround .rtp hw₁) rfl
+  have hL : (hw₁.lower, hw₁.chg) =
+      order.foldl (srUpdateVec (M.srLowerOp fmt mode suppOrder G opt)) (hw.lower, false) := hl1
+  have hup1 : hw₁.upper = hw.upper := hl2
+  have hlen1 : hw₁.fesetroundLog.length = hw.fesetroundLog.length + 1 := by
+    change (order.foldl _ hw₀).fesetroundLog.length = _
+    rw [hl4]; simp [hw₀, hwFesetround]
+  have hU :
+      ((order.foldl (M.srHWUpdateUpper fmt mode clamp suppOrder G opt)
+          (hwFesetround .rtp hw₁)).upper,
+        (order.foldl (M.srHWUpdateUpper fmt mode clamp suppOrder G opt)
+          (hwFesetround .rtp hw₁)).chg) =
+        order.foldl (srUpdateVec (M.srUpperOp fmt mode clamp suppOrder G opt))
+          (hw.upper, (order.foldl (srUpdateVec (M.srLowerOp fmt mode suppOrder G opt))
+            (hw.lower, false)).2) := by
+    rw [hu1]
+    change order.foldl _ (hw₁.upper, hw₁.chg) = _
+    rw [hup1, ← congrArg Prod.snd hL]
+  refine ⟨SRState.ext ?_ (congrArg Prod.fst hU) (congrArg Prod.snd hU), ?_⟩
+  · rw [hu2]; exact congrArg Prod.fst hL
+  · rw [hu4]; simp [hwFesetround, hlen1]
+
+/-- Instrumented `SR-III` computes the exact same iterates as `M.srIII` (`main.tex:603-604`). -/
+theorem srIIIHW_toSRState (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
+    (order : List S) (initRM : RoundingMode) (m : ℕ) :
+    (M.srIIIHW fmt mode clamp suppOrder G opt order initRM m).toSRState =
+      M.srIII fmt mode clamp suppOrder G opt order m := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    rw [srIIIHW, srIII, (M.srIIIHWStep_spec fmt mode clamp suppOrder G opt order _).1, ih]
+
+/-- Instrumented `SR-SII` computes the exact same iterates as `M.srSII` (`alg:SII`,
+`main.tex:606-609`). -/
+theorem srSIIHW_toSRState (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
+    (order : List S) (initRM : RoundingMode) (m : ℕ) :
+    (M.srSIIHW fmt mode clamp suppOrder G opt order initRM m).toSRState =
+      M.srSII fmt mode clamp suppOrder G opt order m := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    rw [srSIIHW, srSII, (M.srSIIHWStep_spec fmt mode clamp suppOrder G opt order _).1, ih]
+
+/-- Number of `fesetround` calls executed by `SR-III` over `m` sweeps along `order`
+(`main.tex:603-604`). -/
+noncomputable def srIIIFesetroundCalls (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
+    (order : List S) (m : ℕ) : ℕ :=
+  (M.srIIIHW fmt mode clamp suppOrder G opt order .rne m).fesetroundLog.length
+
+/-- Number of `fesetround` calls executed by `SR-SII` over `m` sweeps along `order`
+(`main.tex:608-609`). -/
+noncomputable def srSIIFesetroundCalls (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
+    (order : List S) (m : ℕ) : ℕ :=
+  (M.srSIIHW fmt mode clamp suppOrder G opt order .rne m).fesetroundLog.length
+
+/-- `SR-III` executes `2 * order.length * m` calls to `fesetround` over `m` sweeps
+(`main.tex:603-604`). -/
+theorem srIII_fesetround_calls (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
+    (order : List S) (m : ℕ) :
+    M.srIIIFesetroundCalls fmt mode clamp suppOrder G opt order m = 2 * order.length * m := by
+  unfold srIIIFesetroundCalls
+  induction m with
+  | zero => simp [srIIIHW, srInitHWState]
+  | succ m ih =>
+    rw [srIIIHW, (M.srIIIHWStep_spec fmt mode clamp suppOrder G opt order _).2, ih]; ring
+
+/-- For any duplicate-free full traversal of an `n`-state MDP (`n = Fintype.card S`), `SR-III`
+executes `2 * n * m` calls to `fesetround` over `m` sweeps (`main.tex:603-604`). -/
+theorem srIII_fesetround_calls_full (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
+    {order : List S} (hnodup : order.Nodup) (hfull : ∀ s : S, s ∈ order) (m : ℕ) :
+    M.srIIIFesetroundCalls fmt mode clamp suppOrder G opt order m =
+      2 * Fintype.card S * m := by
+  classical
+  have hlen : order.length = Fintype.card S := by
+    rw [← List.toFinset_card_of_nodup hnodup]
+    congr 1; ext s; simp [hfull s]
+  rw [M.srIII_fesetround_calls fmt mode clamp suppOrder G opt order m, hlen]
+
+/-- `SR-SII` executes `2 * m` calls to `fesetround` over `m` sweeps, independent of the number of
+states (`main.tex:608-609`). -/
+theorem srSII_fesetround_calls (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
+    (order : List S) (m : ℕ) :
+    M.srSIIFesetroundCalls fmt mode clamp suppOrder G opt order m = 2 * m := by
+  unfold srSIIFesetroundCalls
+  induction m with
+  | zero => simp [srSIIHW, srInitHWState]
+  | succ m ih =>
+    rw [srSIIHW, (M.srSIIHWStep_spec fmt mode clamp suppOrder G opt order _).2, ih]; ring
+
+theorem srSII_fesetround_le_srIII (fmt : FloatFormat) (mode : MulAddMode) (clamp : Bool)
+    (suppOrder : RatDist S → List S) (M : MDP S) (G : Finset S) (opt : OptDir)
+    {order : List S} (horder : 1 ≤ order.length) (m : ℕ) :
+    M.srSIIFesetroundCalls fmt mode clamp suppOrder G opt order m ≤
+      M.srIIIFesetroundCalls fmt mode clamp suppOrder G opt order m := by
+  rw [M.srSII_fesetround_calls fmt mode clamp suppOrder G opt order m,
+    M.srIII_fesetround_calls fmt mode clamp suppOrder G opt order m]
+  have h1 : 2 * m ≤ 2 * m * order.length := Nat.le_mul_of_pos_right _ (by omega)
   linarith
 
 /-! ### Soundness of Upward-Rounded Stopping Condition and `SR-SII`/`SR-III` Invariants -/
@@ -1061,7 +1332,7 @@ def srEpsStop (fmt : FloatFormat) (l u : ExtVal) (ε : ℚ) : Prop :=
   srRelError fmt l u ≤ .fin ε
 
 theorem srEpsStop_iff (fmt : FloatFormat) (l u : ExtVal) (ε : ℚ) :
-    srEpsStop fmt l u ε ↔ fmt.fpDiv .rtp (fmt.fpSub .rtp u l) l ≤ .fin ε := (Iff.rfl)
+    srEpsStop fmt l u ε ↔ fmt.fpDiv .rtp (fmt.fpSub .rtp u l) l ≤ .fin ε := by rfl
 
 /-- Upward rounding of `(u - l) / l ≤ ε` guarantees exact `iiStopCond` (`main.tex:550`). -/
 theorem srEpsStop_sound (fmt : FloatFormat) {l u ε : ℚ} (hl : 0 ≤ l) (hε : 0 ≤ ε)

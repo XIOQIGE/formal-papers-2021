@@ -12,18 +12,19 @@ module
 
 public import Papers.arxiv_2110_08141.Model
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Combinatorics.SimpleGraph.Paths
-public import Mathlib.Data.Finset.Card
-public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Algebra.Order.BigOperators.Group.List
+import Mathlib.Combinatorics.SimpleGraph.Paths
+import Mathlib.Data.Finset.Card
+import Mathlib.Order.ConditionallyCompleteLattice.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
 # Connected Optimal Solutions and Elementary-Path Big-$M$ Bounds
 
-This module formalizes Propositions 1 and 2 of `arXiv:2110.08141`
-(`\label{pro:connectivity_opt}` and `\label{pro:path_big_M}`), establishing:
+This module formalizes Propositions 1 and 2 of `arXiv:2110.08141`, establishing:
 
 1. **Connectivity of Optimal DC OTS Solutions**
    (`DCOTSNetwork.exists_connected_feasible_of_feasible`, `DCOTSNetwork.exists_connected_optimal`):
@@ -44,8 +45,8 @@ This module formalizes Propositions 1 and 2 of `arXiv:2110.08141`
 ## Source correspondence
 
 - `OTS_paper.tex` (`arXiv:2110.08141`, Section 2):
-  - Proposition 1 (`\label{pro:connectivity_opt}`, lines 150--152).
-  - Proposition 2 (`\label{pro:path_big_M}`, lines 157--163).
+  - Proposition 1 (lines 150--152).
+  - Proposition 2 (lines 157--163).
   - Longest-path big-$M$ validity remark (line 166).
 -/
 
@@ -53,7 +54,7 @@ namespace Papers.arxiv_2110_08141
 
 open Finset SimpleGraph
 
-@[expose] public section
+public section
 
 section ConnectedOptimal
 
@@ -229,11 +230,10 @@ private lemma exists_connected_feasible_aux [DecidableEq N] [Fintype E]
         ih _ hlt (shiftAngleAndSwitchOn net st e₀) rfl hfeas1
       exact ⟨st'', hfeas'', hpow'', hflow'', hconn''⟩
 
-/-- **Proposition 1 (`\label{pro:connectivity_opt}`, feasibility form)**: on a connected power
-network with nonnegative thermal flow limits, any feasible DC OTS state can be modified (by
-switching on inter-component branches and shifting phase angles on disconnected components) into a
-feasible state with the exact same generation dispatch and branch flows whose switched-on branches
-form a connected graph. -/
+/-- **Proposition 1 (feasibility form)**: on a connected power network with nonnegative thermal
+flow limits, any feasible DC OTS state can be modified (by switching on inter-component branches
+and shifting phase angles on disconnected components) into a feasible state with the exact same
+generation dispatch and branch flows whose switched-on branches form a connected graph. -/
 theorem DCOTSNetwork.exists_connected_feasible_of_feasible [DecidableEq N] [Fintype E]
     (net : DCOTSNetwork N E) (hconn : net.baseGraph.Connected) [Nonempty N]
     (hcap : ∀ e : E, 0 ≤ net.flowLimit e)
@@ -267,12 +267,12 @@ variable {N : Type u} {E : Type v}
 
 /-- Starting bus of an oriented branch step `(e, dir)`: `net.src e` when `dir = true` and
 `net.dst e` when `dir = false`. -/
-def DCOTSNetwork.stepSrc (net : DCOTSNetwork N E) (s : E × Bool) : N :=
+@[expose] def DCOTSNetwork.stepSrc (net : DCOTSNetwork N E) (s : E × Bool) : N :=
   if s.2 then net.src s.1 else net.dst s.1
 
 /-- Ending bus of an oriented branch step `(e, dir)`: `net.dst e` when `dir = true` and
 `net.src e` when `dir = false`. -/
-def DCOTSNetwork.stepDst (net : DCOTSNetwork N E) (s : E × Bool) : N :=
+@[expose] def DCOTSNetwork.stepDst (net : DCOTSNetwork N E) (s : E × Bool) : N :=
   if s.2 then net.dst s.1 else net.src s.1
 
 lemma DCOTSNetwork.stepSrc_true (net : DCOTSNetwork N E) (e : E) :
@@ -293,22 +293,20 @@ lemma DCOTSNetwork.stepDst_false (net : DCOTSNetwork N E) (e : E) :
 
 /-- Inductive consistency condition that a list of oriented branch traversals connects bus `i` to
 bus `j`. -/
-def DCOTSNetwork.IsWalkSteps (net : DCOTSNetwork N E) : N → N → List (E × Bool) → Prop
+@[expose] def DCOTSNetwork.IsWalkSteps (net : DCOTSNetwork N E) : N → N → List (E × Bool) → Prop
   | i, j, [] => i = j
   | i, j, s :: ss => net.stepSrc s = i ∧ net.IsWalkSteps (net.stepDst s) j ss
 
 lemma DCOTSNetwork.isWalkSteps_nil (net : DCOTSNetwork N E) (i j : N) :
-    net.IsWalkSteps i j [] ↔ i = j :=
-  Iff.rfl
+    net.IsWalkSteps i j [] ↔ i = j := by rfl
 
 lemma DCOTSNetwork.isWalkSteps_cons (net : DCOTSNetwork N E) (i j : N)
     (s : E × Bool) (ss : List (E × Bool)) :
     net.IsWalkSteps i j (s :: ss) ↔
-      net.stepSrc s = i ∧ net.IsWalkSteps (net.stepDst s) j ss :=
-  Iff.rfl
+      net.stepSrc s = i ∧ net.IsWalkSteps (net.stepDst s) j ss := by rfl
 
 /-- Sequence of buses visited along a list of oriented steps starting from bus `i`. -/
-def DCOTSNetwork.walkVertices (net : DCOTSNetwork N E) (i : N) : List (E × Bool) → List N
+@[expose] def DCOTSNetwork.walkVertices (net : DCOTSNetwork N E) (i : N) : List (E × Bool) → List N
   | [] => [i]
   | s :: ss => i :: net.walkVertices (net.stepDst s) ss
 
@@ -324,9 +322,9 @@ lemma DCOTSNetwork.walkVertices_cons (net : DCOTSNetwork N E) (i : N)
 lemma DCOTSNetwork.walkVertices_length (net : DCOTSNetwork N E) (i : N) (steps : List (E × Bool)) :
     (net.walkVertices i steps).length = steps.length + 1 := by
   induction steps generalizing i with
-  | nil => rfl
+  | nil => rw [net.walkVertices_nil]; rfl
   | cons s ss ih =>
-    simp [DCOTSNetwork.walkVertices, ih]
+    rw [net.walkVertices_cons, List.length_cons, ih (net.stepDst s), List.length_cons]
 
 /-- An oriented path from bus `i` to bus `j` in a directed power network `net`. -/
 structure NetworkPath (net : DCOTSNetwork N E) (i j : N) where
@@ -336,7 +334,8 @@ structure NetworkPath (net : DCOTSNetwork N E) (i j : N) where
   isWalk : net.IsWalkSteps i j steps
 
 /-- Sequence of buses visited by `P : NetworkPath net i j`. -/
-def NetworkPath.vertices {net : DCOTSNetwork N E} {i j : N} (P : NetworkPath net i j) : List N :=
+@[expose] def NetworkPath.vertices {net : DCOTSNetwork N E} {i j : N} (P : NetworkPath net i j) :
+    List N :=
   net.walkVertices i P.steps
 
 lemma NetworkPath.vertices_def {net : DCOTSNetwork N E} {i j : N} (P : NetworkPath net i j) :
@@ -344,27 +343,26 @@ lemma NetworkPath.vertices_def {net : DCOTSNetwork N E} {i j : N} (P : NetworkPa
   rfl
 
 /-- A path `P` is elementary (simple) if it visits no bus more than once. -/
-def NetworkPath.IsElementary {net : DCOTSNetwork N E} {i j : N} (P : NetworkPath net i j) : Prop :=
+@[expose] def NetworkPath.IsElementary {net : DCOTSNetwork N E} {i j : N}
+    (P : NetworkPath net i j) : Prop :=
   P.vertices.Nodup
 
 lemma NetworkPath.isElementary_iff {net : DCOTSNetwork N E} {i j : N} (P : NetworkPath net i j) :
-    P.IsElementary ↔ P.vertices.Nodup :=
-  Iff.rfl
+    P.IsElementary ↔ P.vertices.Nodup := by rfl
 
 /-- A path `P` is on service in state `st` if every branch traversed by `P` is switched on
 ($x_e = 1$). -/
-def NetworkPath.IsOnService {net : DCOTSNetwork N E} {i j : N}
+@[expose] def NetworkPath.IsOnService {net : DCOTSNetwork N E} {i j : N}
     (P : NetworkPath net i j) (st : DCOTSState N E) : Prop :=
   ∀ s ∈ P.steps, st.switch s.1 = 1
 
 lemma NetworkPath.isOnService_iff {net : DCOTSNetwork N E} {i j : N}
     (P : NetworkPath net i j) (st : DCOTSState N E) :
-    P.IsOnService st ↔ ∀ s ∈ P.steps, st.switch s.1 = 1 :=
-  Iff.rfl
+    P.IsOnService st ↔ ∀ s ∈ P.steps, st.switch s.1 = 1 := by rfl
 
 /-- Path weight $\sum_{(u,v) \in P} \frac{\bar{f}_{uv}}{B_{uv}}$ defined in Section 2 of
 `arXiv:2110.08141`. -/
-noncomputable def DCOTSNetwork.pathWeight (net : DCOTSNetwork N E) {i j : N}
+@[expose] noncomputable def DCOTSNetwork.pathWeight (net : DCOTSNetwork N E) {i j : N}
     (P : NetworkPath net i j) : ℝ :=
   (P.steps.map (fun s ↦ net.flowLimit s.1 / net.susceptance s.1)).sum
 
@@ -456,7 +454,8 @@ theorem DCOTSNetwork.validBigM_of_onService_path [DecidableEq N] [Fintype E]
   rcases hfeas.2.2.2.2 e₀ with hx0 | hx1
   · rw [net.linearizedKirchhoffAt_iff_of_switch_zero M st hx0 (hfeas.2.2.1 e₀)]
     rw [abs_mul, abs_of_nonneg hb₀, hM]
-    exact mul_le_mul_of_nonneg_left (net.angle_diff_le_pathWeight hfeas hon hb_pos) hb₀
+    exact mul_le_mul_of_nonneg_left
+      (net.angle_diff_le_pathWeight (P := P) hfeas hon hb_pos) hb₀
   · exact (net.linearizedKirchhoffAt_iff_of_switch_one M st hx1).mpr (hfeas.2.1 e₀)
 
 /-- Converting a walk in `net.activeGraph st` into an on-service `NetworkPath` with the exact same
@@ -575,13 +574,17 @@ theorem DCOTSNetwork.longestPathBigM_preserves_optimal [DecidableEq N] [Fintype 
 /-- Canonical topological longest-elementary-path weight between `net.src e` and `net.dst e`:
 $\sup \{ \sum_{(u,v) \in P} \bar{f}_{uv} / B_{uv} : P \text{ elementary path from }
 \mathrm{src}(e) \text{ to } \mathrm{dst}(e) \}$. -/
-noncomputable def DCOTSNetwork.longestPathWeight (net : DCOTSNetwork N E) (e : E) : ℝ :=
+@[expose] noncomputable def DCOTSNetwork.longestPathWeight (net : DCOTSNetwork N E) (e : E) : ℝ :=
   sSup { w : ℝ | ∃ P : NetworkPath net (net.src e) (net.dst e),
     P.IsElementary ∧ w = net.pathWeight P }
 
 /-- Canonical longest-path big-$M$ parameter $M_e^{\mathrm{LP}} = B_e \cdot W_e^{\mathrm{LP}}$. -/
-noncomputable def DCOTSNetwork.longestPathBigM (net : DCOTSNetwork N E) (e : E) : ℝ :=
+@[expose] noncomputable def DCOTSNetwork.longestPathBigM (net : DCOTSNetwork N E) (e : E) : ℝ :=
   net.susceptance e * net.longestPathWeight e
+
+lemma DCOTSNetwork.longestPathBigM_def (net : DCOTSNetwork N E) (e : E) :
+    net.longestPathBigM e = net.susceptance e * net.longestPathWeight e :=
+  rfl
 
 /-- On a finite network with nonnegative flow limits and positive susceptances, the weight of every
 elementary path between the endpoints of `e` is bounded above by `net.longestPathWeight e`. -/
@@ -655,6 +658,63 @@ theorem DCOTSNetwork.longestPathBigM_preserves_optimal_canonical
   net.longestPathBigM_preserves_optimal hconn hcap hb_pos
     (net.pathWeight_le_longestPathWeight hcap hb_pos)
     (fun _ ↦ rfl) hopt
+
+private lemma bddAbove_connected_angleDiff [DecidableEq N] [Finite N] [Fintype E]
+    (net : DCOTSNetwork N E)
+    (hcap : ∀ e : E, 0 ≤ net.flowLimit e)
+    (hb_pos : ∀ e : E, 0 < net.susceptance e)
+    (e : E) :
+    BddAbove { δ : ℝ | ∃ st : DCOTSState N E, net.IsFeasible st ∧ net.IsConnectedSolution st ∧
+      δ = |st.angle (net.src e) - st.angle (net.dst e)| } := by
+  refine ⟨net.longestPathWeight e, ?_⟩
+  rintro δ ⟨st, hfeas, hconn, rfl⟩
+  obtain ⟨P, helem, hon⟩ := net.exists_elementary_onService_path hconn (net.src e) (net.dst e)
+  exact (net.angle_diff_le_pathWeight hfeas hon (fun s _ ↦ hb_pos s.1)).trans
+    (net.pathWeight_le_longestPathWeight hcap hb_pos e P helem)
+
+/-- The theoretical minimum big-$M$ vector `net.optBigM` is valid on all connected feasible
+DC OTS solutions. -/
+theorem DCOTSNetwork.optBigM_isValidBigMOn_connected [DecidableEq N] [Finite N] [Fintype E]
+    (net : DCOTSNetwork N E)
+    (hcap : ∀ e : E, 0 ≤ net.flowLimit e)
+    (hb_pos : ∀ e : E, 0 < net.susceptance e) :
+    net.IsValidBigMOn
+      { st : DCOTSState N E | net.IsFeasible st ∧ net.IsConnectedSolution st }
+      net.optBigM := by
+  rintro st ⟨hfeas, hconn⟩
+  refine net.isLinearizedFeasible_of_isFeasible net.optBigM hfeas fun e _ ↦ ?_
+  rw [abs_mul, abs_of_pos (hb_pos e), DCOTSNetwork.optBigM_def]
+  refine mul_le_mul_of_nonneg_left ?_ (hb_pos e).le
+  exact le_csSup (bddAbove_connected_angleDiff net hcap hb_pos e) ⟨st, hfeas, hconn, rfl⟩
+
+/-- On a finite network with nonnegative capacities and positive susceptances, the theoretical
+minimum big-$M$ value `net.optBigM e` never exceeds the longest-path big-$M$ value
+`net.longestPathBigM e`. -/
+theorem DCOTSNetwork.optBigM_le_longestPathBigM [DecidableEq N] [Finite N] [Fintype E]
+    (net : DCOTSNetwork N E)
+    (hcap : ∀ e : E, 0 ≤ net.flowLimit e)
+    (hb_pos : ∀ e : E, 0 < net.susceptance e)
+    (e : E) :
+    net.optBigM e ≤ net.longestPathBigM e := by
+  rw [DCOTSNetwork.optBigM_def, DCOTSNetwork.longestPathBigM_def]
+  refine mul_le_mul_of_nonneg_left ?_ (hb_pos e).le
+  set S : Set ℝ :=
+    { δ : ℝ | ∃ st : DCOTSState N E, net.IsFeasible st ∧ net.IsConnectedSolution st ∧
+      δ = |st.angle (net.src e) - st.angle (net.dst e)| }
+  by_cases hne : S.Nonempty
+  · refine csSup_le hne ?_
+    rintro δ ⟨st, hfeas, hconn, rfl⟩
+    obtain ⟨P, helem, hon⟩ := net.exists_elementary_onService_path hconn (net.src e) (net.dst e)
+    exact (net.angle_diff_le_pathWeight hfeas hon (fun s _ ↦ hb_pos s.1)).trans
+      (net.pathWeight_le_longestPathWeight hcap hb_pos e P helem)
+  · rw [Set.not_nonempty_iff_eq_empty.mp hne, Real.sSup_empty]
+    refine Real.sSup_nonneg ?_
+    rintro w ⟨P, _, rfl⟩
+    rw [DCOTSNetwork.pathWeight_def]
+    refine List.sum_nonneg ?_
+    intro x hx
+    rcases List.mem_map.mp hx with ⟨s, _, rfl⟩
+    exact div_nonneg (hcap s.1) (hb_pos s.1).le
 
 end ElementaryPathBigM
 

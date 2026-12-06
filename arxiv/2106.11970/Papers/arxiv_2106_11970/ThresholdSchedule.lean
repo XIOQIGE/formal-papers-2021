@@ -45,7 +45,7 @@ schedule for Kong–Sun–Shang–Liu–Liu (`arXiv:2106.11970v1`).
 ## Source correspondence
 
 Corresponds to `ELISTA_ICMLworkshop.tex` (`arXiv:2106.11970v1`):
-* `` and Definition 2 (GLISTA threshold-scaling schedule):
+* `Eq. (7)` (`ELISTA_ICMLworkshop.tex:395`) and Definition 2 of GLISTA (threshold-scaling schedule):
   `offSupportOrderStat`, `glistaScalingFactor`, `glistaHalfStepScaling`, `glistaFullStepScaling`,
   `IsElistaThresholdSchedule`, and `exists_elistaThresholdSchedule`.
 -/
@@ -63,6 +63,7 @@ section ThresholdSchedule
 variable {m n : Type*} [Fintype n]
 
 /-- Smallest nonnegative threshold leaving at most `k` off-support coordinates with `|u i| > τ`. -/
+@[nolint defsWithUnderscore]
 def offSupportOrderStat (u xStar : n → ℝ) (k : ℕ) : ℝ := by
   classical
   exact sInf {τ : ℝ | 0 ≤ τ ∧ (Finset.univ.filter fun i : n ↦ xStar i = 0 ∧ τ < |u i|).card ≤ k}
@@ -167,6 +168,7 @@ lemma offSupportOrderStat_eq_zero_of_offSupport_zero {u xStar : n → ℝ}
   exact Nat.zero_le k
 
 /-- Pre-activation vector for the ELISTA half-step at layer `t` on noiseless observation. -/
+@[nolint defsWithUnderscore]
 def elistaMidPreAct [Fintype m] (A : Matrix m n ℝ) (W : ℕ → Matrix n m ℝ)
     (α₁ α₂ θ₁ θ₂ : ℕ → ℝ) (x₀ : n → ℝ) (t : ℕ) (xStar : n → ℝ) : n → ℝ :=
   let x := elistaSeq A W α₁ α₂ θ₁ θ₂ (noiselessObservation A xStar) x₀ t
@@ -187,6 +189,7 @@ lemma elistaMidSeq_eq_softThreshold_preAct [Fintype m] (A : Matrix m n ℝ) (W :
   rw [elistaMidSeq_def, elistaMidStep_def, elistaMidPreAct_def]
 
 /-- Pre-activation vector for the ELISTA full step at layer `t` on noiseless observation. -/
+@[nolint defsWithUnderscore]
 def elistaFullPreAct [Fintype m] (A : Matrix m n ℝ) (W : ℕ → Matrix n m ℝ)
     (α₁ α₂ θ₁ θ₂ : ℕ → ℝ) (x₀ : n → ℝ) (t : ℕ) (xStar : n → ℝ) : n → ℝ :=
   let x := elistaSeq A W α₁ α₂ θ₁ θ₂ (noiselessObservation A xStar) x₀ t
@@ -210,6 +213,7 @@ lemma elistaSeq_succ_eq_softThreshold_preAct [Fintype m] (A : Matrix m n ℝ) (W
 
 /-- Worst-case threshold-scaling ratio of `offSupportOrderStat` to
 `α * A.generalizedMutualCoherence * supErrorL1 B s est` over `boundedSparseSet B s`. -/
+@[nolint defsWithUnderscore]
 def glistaScalingFactor [Fintype m] (A : Matrix m n ℝ) (B : ℝ) (s k : ℕ) (α : ℝ)
     (est preAct : (n → ℝ) → n → ℝ) : ℝ :=
   let denom := α * A.generalizedMutualCoherence * supErrorL1 B s est
@@ -234,12 +238,16 @@ lemma glistaScalingFactor_nonneg [Fintype m] (A : Matrix m n ℝ) (B : ℝ) (s k
   dsimp only
   split_ifs with h0
   · exact le_rfl
-  · by_cases hbdd : BddAbove (insert (0 : ℝ)
-        {r : ℝ | ∃ xStar ∈ boundedSparseSet B s,
-          r = offSupportOrderStat (preAct xStar) xStar k /
-            (α * A.generalizedMutualCoherence * supErrorL1 B s est)})
-    · exact le_csSup hbdd (Set.mem_insert 0 _)
-    · rw [Real.sSup_of_not_bddAbove hbdd]
+  · by_cases hdenom : 0 ≤ α * A.generalizedMutualCoherence * supErrorL1 B s est
+    · refine Real.sSup_nonneg ?_
+      rintro r (rfl | ⟨xStar, _, rfl⟩)
+      · exact le_rfl
+      · exact div_nonneg (offSupportOrderStat_nonneg _ _ _) hdenom
+    · refine le_csSup ⟨0, ?_⟩ (Set.mem_insert 0 _)
+      rintro r (rfl | ⟨xStar, _, rfl⟩)
+      · exact le_rfl
+      · exact div_nonpos_of_nonneg_of_nonpos
+          (offSupportOrderStat_nonneg _ _ _) (le_of_not_ge hdenom)
 
 /-- Uniform upper bound on `glistaScalingFactor` from an order-statistic bound on
 `boundedSparseSet B s`. -/
@@ -314,6 +322,7 @@ lemma mul_glistaScalingFactor_le [Fintype m] {A : Matrix m n ℝ} {B : ℝ} {s k
       _ = U := div_mul_cancel₀ U h0
 
 /-- Half-step threshold-scaling factor for ELISTA at layer `t` and budget `k`. -/
+@[nolint defsWithUnderscore]
 def glistaHalfStepScaling [Fintype m] (A : Matrix m n ℝ) (W : ℕ → Matrix n m ℝ)
     (α₁ α₂ θ₁ θ₂ : ℕ → ℝ) (B : ℝ) (s : ℕ) (x₀ : n → ℝ) (t k : ℕ) : ℝ :=
   glistaScalingFactor A B s k (α₁ t)
@@ -334,6 +343,7 @@ lemma glistaHalfStepScaling_nonneg [Fintype m] (A : Matrix m n ℝ) (W : ℕ →
   glistaScalingFactor_nonneg A B s k (α₁ t) _ _
 
 /-- Full-step threshold-scaling factor for ELISTA at layer `t` and budget `k`. -/
+@[nolint defsWithUnderscore]
 def glistaFullStepScaling [Fintype m] (A : Matrix m n ℝ) (W : ℕ → Matrix n m ℝ)
     (α₁ α₂ θ₁ θ₂ : ℕ → ℝ) (B : ℝ) (s : ℕ) (x₀ : n → ℝ) (t k : ℕ) : ℝ :=
   glistaScalingFactor A B s k (α₂ t)
@@ -355,6 +365,7 @@ lemma glistaFullStepScaling_nonneg [Fintype m] (A : Matrix m n ℝ) (W : ℕ →
 
 /-- Non-circular ELISTA threshold schedule driven by `glistaHalfStepScaling`,
 `glistaFullStepScaling`, and `A.generalizedMutualCoherence`. -/
+@[nolint defsWithUnderscore]
 def IsElistaThresholdSchedule [Fintype m] (A : Matrix m n ℝ) (W : ℕ → Matrix n m ℝ)
     (α₁ α₂ θ₁ θ₂ : ℕ → ℝ) (k₁ k₂ : ℕ → ℕ) (B : ℝ) (s : ℕ) (x₀ : n → ℝ) : Prop :=
   (∀ t : ℕ, 0 < k₁ t ∧ k₁ t < s ∧ 0 < k₂ t ∧ k₂ t < s) ∧

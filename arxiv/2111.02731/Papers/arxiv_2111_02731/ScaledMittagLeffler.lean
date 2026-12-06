@@ -56,7 +56,7 @@ $\alpha$-diversity limit.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -72,12 +72,12 @@ section PositiveAlphaStable
 /-- Density $f_\alpha$ of a positive $\alpha$-stable random variable $X_\alpha$ normalized by
 $\mathbb{E}[e^{-u X_\alpha}] = e^{-u^\alpha}$ for $u \ge 0$ and $\alpha \in (0, 1)$, realized via
 `ProbabilityTheory.stableSubDensity (2 * α) 1`. -/
-def posStableDensity (α y : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def posStableDensity (α y : ℝ) : ℝ :=
   stableSubDensity (2 * α) 1 y
 
 /-- Borel probability law of a positive $\alpha$-stable random variable $X_\alpha$ for
 $\alpha \in (0, 1)$. -/
-def posStableMeasure (α : ℝ) : Measure ℝ :=
+@[expose, nolint defsWithUnderscore] def posStableMeasure (α : ℝ) : Measure ℝ :=
   stableSubMeasure (2 * α) 1
 
 /-- Definitional unfolding of `posStableDensity`. -/
@@ -584,6 +584,7 @@ section ScaledMittagLeffler
 for $\alpha \in (0, 1)$ and $\theta > -\alpha$ on $(0, \infty)$, extended by $0$ on $(-\infty, 0]$:
 $$f_{S_{\alpha,\theta}}(s) = \frac{\Gamma(\theta + 1)}{\alpha \Gamma(\theta / \alpha + 1)}
   s^{(\theta - 1)/\alpha - 1} f_\alpha(s^{-1/\alpha}).$$ -/
+@[expose, nolint defsWithUnderscore]
 def scaledMittagLefflerPDFReal (α θ s : ℝ) : ℝ :=
   if 0 < s then
     (Real.Gamma (θ + 1) / (α * Real.Gamma (θ / α + 1))) *
@@ -591,6 +592,7 @@ def scaledMittagLefflerPDFReal (α θ s : ℝ) : ℝ :=
   else 0
 
 /-- Borel probability measure of the scaled Mittag-Leffler distribution $S_{\alpha,\theta}$. -/
+@[expose, nolint defsWithUnderscore]
 def scaledMittagLefflerMeasure (α θ : ℝ) : Measure ℝ :=
   volume.withDensity (fun s ↦ ENNReal.ofReal (scaledMittagLefflerPDFReal α θ s))
 
@@ -963,7 +965,7 @@ section RandomizedScaleMixture
 /-- Probability law of $\bar{X}_{\alpha,\theta,n} \stackrel{d}{=}
 G_{\theta+n, 1}^\alpha S_{\alpha,\theta}$ where $G_{\theta+n,1}$ and $S_{\alpha,\theta}$ are
 independent. -/
-def barXMeasure (α θ : ℝ) (n : ℕ) : Measure ℝ :=
+@[expose, nolint defsWithUnderscore] def barXMeasure (α θ : ℝ) (n : ℕ) : Measure ℝ :=
   ((gammaMeasure (θ + (n : ℝ)) 1).prod (scaledMittagLefflerMeasure α θ)).map
     (fun p : ℝ × ℝ ↦ p.1 ^ α * p.2)
 
@@ -972,7 +974,7 @@ def barXMeasure (α θ : ℝ) (n : ℕ) : Measure ℝ :=
 $$f_{\bar{X}_{\alpha,\theta,n}}(z) = \frac{\Gamma(\theta + 1)}{\alpha \Gamma(\theta + n)
   \Gamma(\theta / \alpha + 1)} z^{(\theta + n)/\alpha - 1}
   \int_0^\infty y^n e^{-y z^{1/\alpha}} f_\alpha(y)\,dy.$$ -/
-def barXPDFReal (α θ : ℝ) (n : ℕ) (z : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def barXPDFReal (α θ : ℝ) (n : ℕ) (z : ℝ) : ℝ :=
   if 0 < z then
     (Real.Gamma (θ + 1) / (α * Real.Gamma (θ + (n : ℝ)) * Real.Gamma (θ / α + 1))) *
       z ^ ((θ + (n : ℝ)) / α - 1) *

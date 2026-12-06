@@ -80,7 +80,7 @@ $\Gamma$ or observation matrix $C$.
    `riccatiVecH` use `1 : Matrix κ κ ℝ` and run down to $i = 0$.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real
 open scoped Matrix RealInnerProductSpace
@@ -111,12 +111,12 @@ private lemma euclidean_norm_sq_eq_dotProduct {n : Type*} [Fintype n] (x : Eucli
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   ring
 
-private lemma posSemidef_transpose_mul_self_real {m n : Type*} [Fintype m] [Finite n]
+private lemma posSemidef_transpose_mul_self_real {m n : Type*} [Fintype m]
     (M : Matrix m n ℝ) : (Mᵀ * M).PosSemidef := by
   rw [← Matrix.conjTranspose_eq_transpose_of_trivial]
   exact Matrix.posSemidef_conjTranspose_mul_self M
 
-private lemma isSymm_transpose_mul_self_real {m n : Type*} [Fintype m] [Finite n]
+private lemma isSymm_transpose_mul_self_real {m n : Type*} [Fintype m]
     (M : Matrix m n ℝ) : (Mᵀ * M).IsSymm :=
   (posSemidef_transpose_mul_self_real M).isHermitian.isSymm
 
@@ -162,8 +162,9 @@ variable {ι κ ο : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [Decidabl
 /-- One-step affine controlled Euler–Maruyama / pseudo-linear state update
 $\tilde{Z}_{i+1} = A_i \tilde{Z}_i + \Delta r_i + \sqrt{\Delta}\,\Gamma_i u_i$ on
 `EuclideanSpace ℝ ι`. -/
-noncomputable def affineControlStep (Δ : ℝ) (A : Matrix ι ι ℝ) (r : EuclideanSpace ℝ ι)
-    (Γ : Matrix ι κ ℝ) (z : EuclideanSpace ℝ ι) (u : EuclideanSpace ℝ κ) : EuclideanSpace ℝ ι :=
+@[expose] noncomputable def affineControlStep (Δ : ℝ) (A : Matrix ι ι ℝ)
+    (r : EuclideanSpace ℝ ι) (Γ : Matrix ι κ ℝ) (z : EuclideanSpace ℝ ι)
+    (u : EuclideanSpace ℝ κ) : EuclideanSpace ℝ ι :=
   A.toEuclideanLin z + Δ • r + Real.sqrt Δ • Γ.toEuclideanLin u
 
 /-- Definitional formula for `affineControlStep`. -/
@@ -182,7 +183,7 @@ lemma ofLp_affineControlStep (Δ : ℝ) (A : Matrix ι ι ℝ) (r : EuclideanSpa
 
 /-- Discrete-time controlled trajectory $\tilde{Z}_i(Z_0, u)$ starting at $\tilde{Z}_0 = z_0$ and
 evolving via `affineControlStep` at each step $i$. -/
-noncomputable def affineControlRollout (Δ : ℝ) (A : ℕ → Matrix ι ι ℝ)
+@[expose] noncomputable def affineControlRollout (Δ : ℝ) (A : ℕ → Matrix ι ι ℝ)
     (r : ℕ → EuclideanSpace ℝ ι) (Γ : ℕ → Matrix ι κ ℝ) (z₀ : EuclideanSpace ℝ ι)
     (u : ℕ → EuclideanSpace ℝ κ) : ℕ → EuclideanSpace ℝ ι
   | 0 => z₀
@@ -224,7 +225,7 @@ theorem affineControlRollout_congr {Δ : ℝ} {A : ℕ → Matrix ι ι ℝ} {r 
 
 /-- Unregularized trajectory-fitting tracking cost
 $\sum_{i=0}^n \|C \tilde{Z}_i(z_0, u) - Y_i\|_2^2$. -/
-noncomputable def unregularizedTrackingCost (Δ : ℝ) (A : ℕ → Matrix ι ι ℝ)
+@[expose] noncomputable def unregularizedTrackingCost (Δ : ℝ) (A : ℕ → Matrix ι ι ℝ)
     (r : ℕ → EuclideanSpace ℝ ι) (Γ : ℕ → Matrix ι κ ℝ) (C : Matrix ο ι ℝ)
     (Y : ℕ → EuclideanSpace ℝ ο) (n : ℕ) (z₀ : EuclideanSpace ℝ ι)
     (u : ℕ → EuclideanSpace ℝ κ) : ℝ :=
@@ -313,7 +314,7 @@ theorem neg_two_div_mul_sum_log_multivariateGaussianPDFReal (w : ℝ) (n : ℕ)
 /-- Tikhonov-regularized deterministic optimal control cost
 $C_w(u \mid Y; z_0) = \sum_{i=0}^{n-1} (\|C \tilde{Z}_i - Y_i\|_2^2 + \frac{1}{w}\|u_i\|_2^2) +
 \|C \tilde{Z}_n - Y_n\|_2^2$. -/
-noncomputable def tikhonovControlCost (w Δ : ℝ) (A : ℕ → Matrix ι ι ℝ)
+@[expose] noncomputable def tikhonovControlCost (w Δ : ℝ) (A : ℕ → Matrix ι ι ℝ)
     (r : ℕ → EuclideanSpace ℝ ι) (Γ : ℕ → Matrix ι κ ℝ) (C : Matrix ο ι ℝ)
     (Y : ℕ → EuclideanSpace ℝ ο) (n : ℕ) (z₀ : EuclideanSpace ℝ ι)
     (u : ℕ → EuclideanSpace ℝ κ) : ℝ :=
@@ -348,7 +349,7 @@ theorem tikhonovControlCost_eq_unregularizedTrackingCost_add (w Δ : ℝ) (A : �
 
 /-- Literal truncated control cost starting the stage sum at $i = 1$ (`Finset.Ico 1 n`), recorded
 to formalize the summation-range discrepancy at $i = 0$. -/
-noncomputable def truncatedTikhonovControlCost (w Δ : ℝ) (A : ℕ → Matrix ι ι ℝ)
+@[expose] noncomputable def truncatedTikhonovControlCost (w Δ : ℝ) (A : ℕ → Matrix ι ι ℝ)
     (r : ℕ → EuclideanSpace ℝ ι) (Γ : ℕ → Matrix ι κ ℝ) (C : Matrix ο ι ℝ)
     (Y : ℕ → EuclideanSpace ℝ ο) (n : ℕ) (z₀ : EuclideanSpace ℝ ι)
     (u : ℕ → EuclideanSpace ℝ κ) : ℝ :=
@@ -401,7 +402,7 @@ section ExtendedRiccati
 
 /-- Extended transition matrix $\overline{A}_i = \begin{pmatrix} A_i & \Delta r_i \\ 0 & 1
 \end{pmatrix}$ on `ι ⊕ Unit`. -/
-def extTransMat {ι : Type*} (Δ : ℝ) (A : Matrix ι ι ℝ) (r : EuclideanSpace ℝ ι) :
+@[expose] def extTransMat {ι : Type*} (Δ : ℝ) (A : Matrix ι ι ℝ) (r : EuclideanSpace ℝ ι) :
     Matrix (ι ⊕ Unit) (ι ⊕ Unit) ℝ :=
   Matrix.fromBlocks A (Matrix.replicateCol Unit (Δ • r.ofLp)) 0 1
 
@@ -411,7 +412,7 @@ theorem extTransMat_def {ι : Type*} (Δ : ℝ) (A : Matrix ι ι ℝ) (r : Eucl
 
 /-- Extended stage cost matrix $Q_i = \begin{pmatrix} C^\top C & -C^\top Y_i \\ -Y_i^\top C &
 \|Y_i\|_2^2 \end{pmatrix}$ on `ι ⊕ Unit`. -/
-noncomputable def extStageCostMat {ι ο : Type*} [Fintype ο] (C : Matrix ο ι ℝ)
+@[expose] noncomputable def extStageCostMat {ι ο : Type*} [Fintype ο] (C : Matrix ο ι ℝ)
     (y : EuclideanSpace ℝ ο) : Matrix (ι ⊕ Unit) (ι ⊕ Unit) ℝ :=
   Matrix.fromBlocks (Cᵀ * C) (Matrix.replicateCol Unit (-(Cᵀ *ᵥ y.ofLp)))
     (Matrix.replicateRow Unit (-(Cᵀ *ᵥ y.ofLp))) (Matrix.of fun _ _ ↦ ‖y‖ ^ 2)
@@ -425,7 +426,7 @@ theorem extStageCostMat_def {ι ο : Type*} [Fintype ο] (C : Matrix ο ι ℝ)
 
 /-- Extended diffusion / control input matrix $\boldsymbol{\Gamma}_i = \begin{pmatrix}
 \sqrt{\Delta}\,\Gamma_i \\ 0 \end{pmatrix}$ on `ι ⊕ Unit`. -/
-noncomputable def extDiffMat {ι κ : Type*} (Δ : ℝ) (Γ : Matrix ι κ ℝ) :
+@[expose] noncomputable def extDiffMat {ι κ : Type*} (Δ : ℝ) (Γ : Matrix ι κ ℝ) :
     Matrix (ι ⊕ Unit) κ ℝ :=
   Matrix.fromRows (Real.sqrt Δ • Γ) 0
 
@@ -434,7 +435,8 @@ theorem extDiffMat_def {ι κ : Type*} (Δ : ℝ) (Γ : Matrix ι κ ℝ) :
     extDiffMat Δ Γ = Matrix.fromRows (Real.sqrt Δ • Γ) 0 := rfl
 
 /-- Control penalty matrix $P_i = \frac{1}{w} I_{d_U}$ on `κ`. -/
-noncomputable def controlPenaltyMat {κ : Type*} [DecidableEq κ] (w : ℝ) : Matrix κ κ ℝ :=
+@[expose] noncomputable def controlPenaltyMat {κ : Type*} [DecidableEq κ] (w : ℝ) :
+    Matrix κ κ ℝ :=
   (1 / w) • (1 : Matrix κ κ ℝ)
 
 /-- Definitional formula for `controlPenaltyMat`. -/
@@ -442,7 +444,7 @@ theorem controlPenaltyMat_def {κ : Type*} [DecidableEq κ] (w : ℝ) :
     (controlPenaltyMat w : Matrix κ κ ℝ) = (1 / w) • (1 : Matrix κ κ ℝ) := rfl
 
 /-- Extended state vector $(z^\top, 1)^\top \in \mathbb{R}^{\iota \oplus \mathrm{Unit}}$. -/
-def extStateVec {ι : Type*} (z : EuclideanSpace ℝ ι) : ι ⊕ Unit → ℝ :=
+@[expose] def extStateVec {ι : Type*} (z : EuclideanSpace ℝ ι) : ι ⊕ Unit → ℝ :=
   Sum.elim z.ofLp (fun _ ↦ 1)
 
 /-- Definitional formula for `extStateVec`. -/
@@ -463,13 +465,13 @@ private lemma extStageCostMat_eq_transpose_mul {ι ο : Type*} [Fintype ο]
   · simp [extStageCostMat, Matrix.mul_apply, euclidean_norm_sq_eq_dotProduct, dotProduct]
 
 /-- Symmetry of `extStageCostMat C y`. -/
-theorem isSymm_extStageCostMat {ι ο : Type*} [Finite ι] [Fintype ο] (C : Matrix ο ι ℝ)
+theorem isSymm_extStageCostMat {ι ο : Type*} [Fintype ο] (C : Matrix ο ι ℝ)
     (y : EuclideanSpace ℝ ο) : (extStageCostMat C y).IsSymm := by
   rw [extStageCostMat_eq_transpose_mul]
   exact isSymm_transpose_mul_self_real _
 
 /-- Positive semidefiniteness of `extStageCostMat C y`. -/
-theorem posSemidef_extStageCostMat {ι ο : Type*} [Finite ι] [Fintype ο] (C : Matrix ο ι ℝ)
+theorem posSemidef_extStageCostMat {ι ο : Type*} [Fintype ο] (C : Matrix ο ι ℝ)
     (y : EuclideanSpace ℝ ο) : (extStageCostMat C y).PosSemidef := by
   rw [extStageCostMat_eq_transpose_mul]
   exact posSemidef_transpose_mul_self_real _
@@ -519,8 +521,8 @@ variable {ι κ ο : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ] [Fintype 
 /-- Inverse control-Hessian matrix
 $G(E_{i+1}) = \left(\frac{1}{w} I_{d_U} + \Delta\,\Gamma_i^\top E_{i+1} \Gamma_i\right)^{-1}$ on
 `κ`. -/
-noncomputable def riccatiGainInv (w Δ : ℝ) (Γ : Matrix ι κ ℝ) (E_next : Matrix ι ι ℝ) :
-    Matrix κ κ ℝ :=
+@[expose] noncomputable def riccatiGainInv (w Δ : ℝ) (Γ : Matrix ι κ ℝ)
+    (E_next : Matrix ι ι ℝ) : Matrix κ κ ℝ :=
   ((1 / w) • (1 : Matrix κ κ ℝ) + Δ • (Γᵀ * E_next * Γ))⁻¹
 
 /-- Definitional formula for `riccatiGainInv`. -/
@@ -1059,9 +1061,9 @@ variable {ι κ ο : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ] [Fintype 
 
 /-- Closed-loop Riccati feedback control map
 $-\sqrt{\Delta}\,G(E_{i+1})\,\Gamma_i^\top (E_{i+1}(A_i z + \Delta r_i) + h_{i+1})$. -/
-noncomputable def optimalControlFeedback (w Δ : ℝ) (A : Matrix ι ι ℝ) (r : EuclideanSpace ℝ ι)
-    (Γ : Matrix ι κ ℝ) (E_next : Matrix ι ι ℝ) (h_next : EuclideanSpace ℝ ι)
-    (z : EuclideanSpace ℝ ι) : EuclideanSpace ℝ κ :=
+@[expose] noncomputable def optimalControlFeedback (w Δ : ℝ) (A : Matrix ι ι ℝ)
+    (r : EuclideanSpace ℝ ι) (Γ : Matrix ι κ ℝ) (E_next : Matrix ι ι ℝ)
+    (h_next : EuclideanSpace ℝ ι) (z : EuclideanSpace ℝ ι) : EuclideanSpace ℝ κ :=
   WithLp.toLp 2 (-(Real.sqrt Δ •
     (riccatiGainInv w Δ Γ E_next *ᵥ
       (Γᵀ *ᵥ (E_next *ᵥ (A *ᵥ z.ofLp + Δ • r.ofLp) + h_next.ofLp)))))
@@ -1081,7 +1083,7 @@ variable [DecidableEq ι]
 
 /-- Closed-loop optimal state predictor $\overline{Z}_{z_0}$ for fixed initial condition $z_0$,
 evolving under `optimalControlFeedback` for $i < n$ and zero control for $i \ge n$. -/
-noncomputable def statePredictorFixedInit (w Δ : ℝ) (A : ℕ → Matrix ι ι ℝ)
+@[expose] noncomputable def statePredictorFixedInit (w Δ : ℝ) (A : ℕ → Matrix ι ι ℝ)
     (r : ℕ → EuclideanSpace ℝ ι) (Γ : ℕ → Matrix ι κ ℝ) (C : Matrix ο ι ℝ)
     (Y : ℕ → EuclideanSpace ℝ ο) (n : ℕ) (z₀ : EuclideanSpace ℝ ι) : ℕ → EuclideanSpace ℝ ι
   | 0 => z₀
@@ -1130,7 +1132,7 @@ lemma statePredictorFixedInit_succ (w Δ : ℝ) (A : ℕ → Matrix ι ι ℝ)
 
 /-- Closed-loop Riccati optimal control sequence $\overline{u}_{z_0}$ for fixed initial condition
 $z_0$ (equal to $0$ for $i \ge n$). -/
-noncomputable def optimalControlFixedInit (w Δ : ℝ) (A : ℕ → Matrix ι ι ℝ)
+@[expose] noncomputable def optimalControlFixedInit (w Δ : ℝ) (A : ℕ → Matrix ι ι ℝ)
     (r : ℕ → EuclideanSpace ℝ ι) (Γ : ℕ → Matrix ι κ ℝ) (C : Matrix ο ι ℝ)
     (Y : ℕ → EuclideanSpace ℝ ο) (n : ℕ) (z₀ : EuclideanSpace ℝ ι) (i : ℕ) :
     EuclideanSpace ℝ κ :=

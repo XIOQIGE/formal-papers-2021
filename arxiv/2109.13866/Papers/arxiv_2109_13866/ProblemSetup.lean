@@ -81,11 +81,11 @@ Michael M. Zavlanos, "Asynchronous Zeroth-Order Distributed Optimization with Re
   `norm_sq_eq_sum_adjoint_blockEmbed`, `blockGradProj`, `norm_blockGradProj`,
   `norm_sq_eq_sum_blockGradProj`, `inner_blockGradProj_right`,
   `inner_eq_inner_blockGradProj_of_mem_range`.
-* Assumption 1 (``) and quadratic smoothness equivalence
-  (``): `IsSmoothLipschitzBoundedBelow`,
+* Assumption 1 (`root.tex`, lines 143–153) and quadratic smoothness equivalence
+  (Eq. (6)): `IsSmoothLipschitzBoundedBelow`,
   `abs_sub_sub_inner_le_of_assumption`, `hasLipschitzGrad_iff_abs_sub_sub_inner_le`.
-* Definition 1 (``), residual-feedback estimator (`\eqref{residual}`), update rule
-  (`\eqref{updating_rule}`), and Algorithm 1 (``): `AsyncSampleSpace`, `stepMeasure`,
+* Definition 1 (`root.tex`, lines 200–203), residual-feedback estimator (Eq. (10)), update rule
+  (Eq. (11)), and Algorithm 1 (`root.tex`, lines 281–295): `AsyncSampleSpace`, `stepMeasure`,
   `asyncMeasure`, `selectedAgent`, `samplePerturb`, `asyncState`, `asyncIterate`, `asyncPrevQuery`,
   `asyncGradEst`, and `memLp_two_asyncIterate_and_prevQuery`.
 
@@ -94,7 +94,7 @@ Michael M. Zavlanos, "Asynchronous Zeroth-Order Distributed Optimization with Re
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -119,6 +119,7 @@ abbrev UniformBlockEuclidean (N d : ℕ) : Type :=
 
 /-- Canonical isometric embedding of the `i`-th local Euclidean block `ℝ^{n i}` into
 `BlockEuclidean N n`, placing zeros in all blocks `j ≠ i`. -/
+@[expose]
 noncomputable def blockEmbed {N : ℕ} {n : Fin N → ℕ} (i : Fin N) :
     EuclideanSpace ℝ (Fin (n i)) →ₗᵢ[ℝ] BlockEuclidean N n where
   toLinearMap :=
@@ -190,6 +191,7 @@ theorem norm_sq_eq_sum_adjoint_blockEmbed {N : ℕ} {n : Fin N → ℕ} :
 
 /-- Orthogonal projection onto the `i`-th coordinate block in `BlockEuclidean N n`, zeroing out
 all coordinates outside block `i` (representing `\nabla_i f(x)` in the ambient space). -/
+@[expose]
 noncomputable def blockGradProj {N : ℕ} {n : Fin N → ℕ} (i : Fin N)
     (v : BlockEuclidean N n) : BlockEuclidean N n :=
   blockEmbed i ((blockEmbed i).adjoint v)
@@ -316,6 +318,7 @@ section SmoothnessAssumption
 /-- Standing regularity assumptions on the objective `f : E → ℝ` with gradient `gradf : E → E`:
 `0 ≤ L₀`, global `L₀`-Lipschitz continuity of `f`, global `L₁`-Lipschitz continuity of `gradf`
 (`TauCeti.HasLipschitzGrad L₁ f gradf`), and global lower boundedness `fStar ≤ f x`. -/
+@[expose]
 def IsSmoothLipschitzBoundedBelow {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (L₀ L₁ fStar : ℝ) (f : E → ℝ) (gradf : E → E) : Prop :=
   0 ≤ L₀ ∧ (∀ x y : E, |f x - f y| ≤ L₀ * ‖x - y‖) ∧
@@ -474,6 +477,7 @@ abbrev AsyncSampleSpace (N : ℕ) (n : Fin N → ℕ) : Type :=
 
 /-- Single-step product measure
 `p.toMeasure ⊗ Measure.pi (fun i ↦ stdGaussian (EuclideanSpace ℝ (Fin (n i))))`. -/
+@[expose]
 noncomputable def stepMeasure {N : ℕ} (p : PMF (Fin N)) (n : Fin N → ℕ) :
     Measure (Fin N × ((i : Fin N) → EuclideanSpace ℝ (Fin (n i)))) :=
   p.toMeasure.prod
@@ -487,6 +491,7 @@ theorem stepMeasure_def {N : ℕ} (p : PMF (Fin N)) (n : Fin N → ℕ) :
           ProbabilityTheory.stdGaussian (EuclideanSpace ℝ (Fin (n i)))) := rfl
 
 /-- Canonical infinite-product probability measure on `AsyncSampleSpace N n`. -/
+@[expose]
 noncomputable def asyncMeasure {N : ℕ} (p : PMF (Fin N)) (n : Fin N → ℕ) :
     Measure (AsyncSampleSpace N n) :=
   Measure.infinitePi (fun _ : ℕ ↦ stepMeasure p n)
@@ -516,6 +521,7 @@ theorem isProbabilityMeasure_asyncMeasure {N : ℕ} (p : PMF (Fin N)) (n : Fin N
   inferInstance
 
 /-- Active agent index `i_t : Fin N` selected at iteration `t`. -/
+@[expose]
 def selectedAgent {N : ℕ} {n : Fin N → ℕ} (t : ℕ) (ω : AsyncSampleSpace N n) : Fin N :=
   (ω t).1
 
@@ -524,12 +530,14 @@ theorem selectedAgent_def {N : ℕ} {n : Fin N → ℕ} (t : ℕ) (ω : AsyncSam
     selectedAgent t ω = (ω t).1 := rfl
 
 /-- Block perturbation tuple `((i : Fin N) → ℝ^{n i})` sampled at iteration `t`. -/
+@[expose]
 def samplePerturbAll {N : ℕ} {n : Fin N → ℕ} (t : ℕ) (ω : AsyncSampleSpace N n) :
     (i : Fin N) → EuclideanSpace ℝ (Fin (n i)) :=
   (ω t).2
 
 /-- Local Gaussian perturbation `u_{t, i} : EuclideanSpace ℝ (Fin (n i))` for agent `i` at
 iteration `t`. -/
+@[expose]
 def samplePerturb {N : ℕ} {n : Fin N → ℕ} (t : ℕ) (ω : AsyncSampleSpace N n) (i : Fin N) :
     EuclideanSpace ℝ (Fin (n i)) :=
   (ω t).2 i
@@ -627,6 +635,7 @@ theorem indepFun_selectedAgent_samplePerturb {N : ℕ} {n : Fin N → ℕ}
 /-- Joint state `(x_t, y_t)` of Algorithm 1 at iteration `t`, where `x_t` is the joint decision
 vector in `BlockEuclidean N n` and `y_t i` is the most recent queried point
 `x_{t - M} + μ_i • blockEmbed i u_{t - M}` for agent `i` (initialized to `x₀` at `t = 0`). -/
+@[expose]
 noncomputable def asyncState {N : ℕ} {n : Fin N → ℕ} (f : BlockEuclidean N n → ℝ)
     (μ α : Fin N → ℝ) (x₀ : BlockEuclidean N n) :
     ℕ → AsyncSampleSpace N n → BlockEuclidean N n × (Fin N → BlockEuclidean N n)
@@ -640,6 +649,7 @@ noncomputable def asyncState {N : ℕ} {n : Fin N → ℕ} (f : BlockEuclidean N
     (st.1 - α i • g, Function.update st.2 i q)
 
 /-- Joint decision iterate `x_t` produced by Algorithm 1 at time `t`. -/
+@[expose]
 noncomputable def asyncIterate {N : ℕ} {n : Fin N → ℕ} (f : BlockEuclidean N n → ℝ)
     (μ α : Fin N → ℝ) (x₀ : BlockEuclidean N n) (t : ℕ)
     (ω : AsyncSampleSpace N n) : BlockEuclidean N n :=
@@ -653,6 +663,7 @@ theorem asyncIterate_def {N : ℕ} {n : Fin N → ℕ} (f : BlockEuclidean N n �
 
 /-- Stored previous query vector `y_{t, i} = x_{t - M} + μ_i • blockEmbed i u_{t - M}` for
 agent `i` at time `t`. -/
+@[expose]
 noncomputable def asyncPrevQuery {N : ℕ} {n : Fin N → ℕ} (f : BlockEuclidean N n → ℝ)
     (μ α : Fin N → ℝ) (x₀ : BlockEuclidean N n) (t : ℕ)
     (ω : AsyncSampleSpace N n) : Fin N → BlockEuclidean N n :=
@@ -666,6 +677,7 @@ theorem asyncPrevQuery_def {N : ℕ} {n : Fin N → ℕ} (f : BlockEuclidean N n
 
 /-- Asynchronous residual-feedback zeroth-order gradient estimator `G_{μ_i}(x_t)` for agent `i`
 at time `t`. -/
+@[expose]
 noncomputable def asyncGradEst {N : ℕ} {n : Fin N → ℕ} (f : BlockEuclidean N n → ℝ)
     (μ α : Fin N → ℝ) (x₀ : BlockEuclidean N n) (i : Fin N) (t : ℕ)
     (ω : AsyncSampleSpace N n) : BlockEuclidean N n :=

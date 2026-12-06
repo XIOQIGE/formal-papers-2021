@@ -17,12 +17,12 @@ import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 /-!
 # Klee Admissibility, Fatou Completeness, and Fixed-Point Theorems for Modular Spaces
 
-This module connects Section 3 (`Papers/arxiv-2112.00349/Admissibility.lean`) and Section 4
-(`Papers/arxiv-2112.00349/ModularAdmissibility.lean`) of Maciej Ciesielski and Grzegorz Lewicki,
+This module connects Section 3 (`Papers/arxiv_2112_00349/Admissibility.lean`) and Section 4
+(`Papers/arxiv_2112_00349/ModularAdmissibility.lean`) of Maciej Ciesielski and Grzegorz Lewicki,
 *"Admissibility of Frechet spaces"* (`arXiv:2112.00349v1`), under standard Lean axioms:
 
-1. Combining Theorem 4.7 (`\label{final}`) with Theorem 3.4 (`\label{thm1}`) and Theorems 3.5–3.6
-   (`\label{fixpoint}`, `\label{fixpoint2}`), every modular space
+1. Combining Theorem 4.7 (`main.tex:871-886`) with Theorem 3.4 (`main.tex:622-656`) and
+   Theorems 3.5–3.6 (`main.tex:658-691`), every modular space
    `(modularSubmodule ρ, |·|_f)` whose semimodulars satisfy `IsModularAdmissible` over a
    $\sigma$-finite measure space `(T, μ)` with Banach codomain `W` is Klee admissible
    (`IsAdmissibleSpace`) and satisfies the Schauder–Klee fixed-point theorems for compact continuous
@@ -40,49 +40,49 @@ This module connects Section 3 (`Papers/arxiv-2112.00349/Admissibility.lean`) an
 
 ## Main declarations
 
-* `Papers.«arxiv-2112.00349».isAdmissibleSpace_generatedFNorm`,
-  `Papers.«arxiv-2112.00349».isAdmissibleSpace_generatedFNormTwo`,
-  `Papers.«arxiv-2112.00349».isAdmissibleSpace_generatedSNorm`,
-  `Papers.«arxiv-2112.00349».isAdmissibleSpace_generatedSNormTwo`: Theorem 4.7 (`\label{final}`)
+* `Papers.arxiv_2112_00349.isAdmissibleSpace_generatedFNorm`,
+  `Papers.arxiv_2112_00349.isAdmissibleSpace_generatedFNormTwo`,
+  `Papers.arxiv_2112_00349.isAdmissibleSpace_generatedSNorm`,
+  `Papers.arxiv_2112_00349.isAdmissibleSpace_generatedSNormTwo`: Theorem 4.7 (`main.tex:871-886`)
   yielding `IsAdmissibleSpace` directly on `(modularSubmodule ρ, |·|_f)`.
-* `Papers.«arxiv-2112.00349».exists_fixedPoint_generatedFNorm`,
-  `Papers.«arxiv-2112.00349».exists_fixedPoint_generatedSNorm`,
-  `Papers.«arxiv-2112.00349».exists_fixedPoint_retract_generatedFNorm`,
-  `Papers.«arxiv-2112.00349».exists_fixedPoint_retract_generatedSNorm`: fixed-point corollaries on
+* `Papers.arxiv_2112_00349.exists_fixedPoint_generatedFNorm`,
+  `Papers.arxiv_2112_00349.exists_fixedPoint_generatedSNorm`,
+  `Papers.arxiv_2112_00349.exists_fixedPoint_retract_generatedFNorm`,
+  `Papers.arxiv_2112_00349.exists_fixedPoint_retract_generatedSNorm`: fixed-point corollaries on
   modular spaces and their continuous retracts.
-* `Papers.«arxiv-2112.00349».exists_subseq_ae_tendsto_of_cauchySeq_fNorm`,
-  `Papers.«arxiv-2112.00349».IsSequentialFatou`,
-  `Papers.«arxiv-2112.00349».isFrechetFSpace_generatedFNorm_of_fatou`,
-  `Papers.«arxiv-2112.00349».isFrechetFSpace_generatedSNorm_of_fatou`: completeness of generated
+* `Papers.arxiv_2112_00349.exists_subseq_ae_tendsto_of_cauchySeq_fNorm`,
+  `Papers.arxiv_2112_00349.IsSequentialFatou`,
+  `Papers.arxiv_2112_00349.isFrechetFSpace_generatedFNorm_of_fatou`,
+  `Papers.arxiv_2112_00349.isFrechetFSpace_generatedSNorm_of_fatou`: completeness of generated
   modular $F$-spaces under sequential Fatou lower semicontinuity.
-* `Papers.«arxiv-2112.00349».isSequentialFatou_orliczSemimodular`,
-  `Papers.«arxiv-2112.00349».isModularAdmissible_orliczPow`,
-  `Papers.«arxiv-2112.00349».isAdmissibleSpace_orliczPow`,
-  `Papers.«arxiv-2112.00349».exists_fixedPoint_orliczPow`,
-  `Papers.«arxiv-2112.00349».isAdmissibleSpace_expOrlicz_seq`,
-  `Papers.«arxiv-2112.00349».exists_fixedPoint_expOrlicz_seq`: Remark 4.8 unconditional
+* `Papers.arxiv_2112_00349.isSequentialFatou_orliczSemimodular`,
+  `Papers.arxiv_2112_00349.isModularAdmissible_orliczPow`,
+  `Papers.arxiv_2112_00349.isAdmissibleSpace_orliczPow`,
+  `Papers.arxiv_2112_00349.exists_fixedPoint_orliczPow`,
+  `Papers.arxiv_2112_00349.isAdmissibleSpace_expOrlicz_seq`,
+  `Papers.arxiv_2112_00349.exists_fixedPoint_expOrlicz_seq`: Remark 4.8 unconditional
   instantiations on $L^p(T, \mu; W)$ ($0 < p \le 1$) and $\ell_{\exp}(\mathbb{N}; W)$.
 
 ## Source correspondence
 
-* Section 4, Theorem 4.7 (`\label{final}`, lines 871–886) + Section 3, Theorems 3.4–3.6
-  (`\label{thm1}`, `\label{fixpoint}`, `\label{fixpoint2}`) ->
+* Section 4, Theorem 4.7 (`main.tex:871-886`) + Section 3, Theorems 3.4–3.6
+  (`main.tex:622-691`) ->
   `isAdmissibleSpace_generatedFNorm`, `isAdmissibleSpace_generatedFNormTwo`,
   `isAdmissibleSpace_generatedSNorm`, `isAdmissibleSpace_generatedSNormTwo`,
   `exists_fixedPoint_generatedFNorm`, `exists_fixedPoint_generatedSNorm`,
   `exists_fixedPoint_retract_generatedFNorm`, `exists_fixedPoint_retract_generatedSNorm`
-* Section 4, Remark 4.8 (`\label{examples}`, lines 887–892) ->
+* Section 4, Remark 4.8 (`main.tex:887-892`) ->
   `isModularAdmissible_orliczPow`, `isAdmissibleSpace_orliczPow`,
   `exists_fixedPoint_orliczPow`, `isAdmissibleSpace_expOrlicz_seq`,
   `exists_fixedPoint_expOrlicz_seq`
 
 ## Formalization notes
 
-None in this module (see `Papers/arxiv-2112.00349/ModularSpaces.lean`,
-`Papers/arxiv-2112.00349/Examples.lean`, and `README.md#formalization-notes`).
+None in this module (see `Papers/arxiv_2112_00349/ModularSpaces.lean`,
+`Papers/arxiv_2112_00349/Examples.lean`, and `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology ENNReal NNReal
@@ -91,9 +91,9 @@ namespace Papers.arxiv_2112_00349
 
 /-! ### Modular Space Admissibility and Fixed-Point Corollaries -/
 
-/-- Theorem 4.7 (`\label{final}`, generated $F$-norm Klee admissibility): If every `ρ i` satisfies
-`IsModularAdmissible 𝕜 μ W (ρ i)` over a $\sigma$-finite measure space `(T, μ)` with Banach
-codomain `W`, then `WithFNorm (generatedFNorm ρ f hf)` is Klee admissible. -/
+/-- Theorem 4.7 (`main.tex:871-886`, generated $F$-norm Klee admissibility): If every `ρ i`
+satisfies `IsModularAdmissible 𝕜 μ W (ρ i)` over a $\sigma$-finite measure space `(T, μ)` with
+Banach codomain `W`, then `WithFNorm (generatedFNorm ρ f hf)` is Klee admissible. -/
 theorem isAdmissibleSpace_generatedFNorm {𝕜 T W : Type*} [RCLike 𝕜] [MeasurableSpace T]
     {μ : Measure T} [SigmaFinite μ] [NormedAddCommGroup W] [NormedSpace 𝕜 W] [CompleteSpace W]
     {m : ℕ} [NeZero m] (ρ : Fin m → Semimodular 𝕜 (T →ₘ[μ] W))
@@ -112,7 +112,7 @@ theorem isAdmissibleSpace_generatedFNormTwo {𝕜 T W : Type*} [RCLike 𝕜] [Me
   let _ : NormedSpace ℝ W := NormedSpace.restrictScalars ℝ 𝕜 W
   exact isAdmissibleSpace_of_isFAdmissible (isFAdmissible_generatedFNormTwo ρ hρ f hf)
 
-/-- Theorem 4.7 (`\label{final}`, generated $s$-norm Klee admissibility): Under Theorem 4.4 and
+/-- Theorem 4.7 (`main.tex:871-886`, generated $s$-norm Klee admissibility): Under Theorem 4.4 and
 modular admissibility of each `ρ i`, `WithFNorm ((generatedSNorm s hs0 ρ hρ_cvx hf).toFNorm hs0)`
 is Klee admissible. -/
 theorem isAdmissibleSpace_generatedSNorm {𝕜 T W : Type*} [RCLike 𝕜] [MeasurableSpace T]
@@ -348,7 +348,7 @@ theorem isSequentialFatou_def {𝕜 T W : Type*} [RCLike 𝕜] [MeasurableSpace 
     IsSequentialFatou ρ =
       ∀ (fn : ℕ → T →ₘ[μ] W) (f : T →ₘ[μ] W),
         (∀ᵐ t ∂μ, Tendsto (fun n ↦ fn n t) atTop (𝓝 (f t))) →
-        ρ f ≤ liminf (fun n ↦ ρ (fn n)) atTop :=
+        ρ f ≤ liminf (fun n ↦ ρ (fn n)) atTop := by
   rfl
 
 @[simp, grind =]
@@ -357,8 +357,8 @@ theorem isSequentialFatou_iff {𝕜 T W : Type*} [RCLike 𝕜] [MeasurableSpace 
     IsSequentialFatou ρ ↔
       ∀ (fn : ℕ → T →ₘ[μ] W) (f : T →ₘ[μ] W),
         (∀ᵐ t ∂μ, Tendsto (fun n ↦ fn n t) atTop (𝓝 (f t))) →
-        ρ f ≤ liminf (fun n ↦ ρ (fn n)) atTop :=
-  Iff.rfl
+        ρ f ≤ liminf (fun n ↦ ρ (fn n)) atTop := by
+  exact Iff.rfl
 
 private theorem cauchy_modular_of_cauchy_generatedFNorm {𝕜 T W : Type*} [RCLike 𝕜]
     [MeasurableSpace T] {μ : Measure T} [NormedAddCommGroup W] [NormedSpace 𝕜 W]

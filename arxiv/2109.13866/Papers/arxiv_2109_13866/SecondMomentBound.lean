@@ -43,14 +43,14 @@ discounted recursive second-moment inequality (Section 3 Lemma 4).
 
 ## Source correspondence
 
-Formalizes Section 3 Lemma 4 (``, `\eqref{equation_lemma_4_recursive}`)
+Formalizes Section 3 Lemma 4 (`root.tex`, lines 313–325; Eq. (12))
 of Yi Shen, Yan Zhang, Scott Nivison, Zachary I. Bell, and Michael M. Zavlanos, "Asynchronous
 Zeroth-Order Distributed Optimization with Residual Feedback" (`arXiv:2109.13866v1`,
 `root.tex`, lines 313–582):
 
 * Minimum activation rate and total estimator second moment: `pMin`, `expectedSqNormGradEst`,
   `integral_norm_sq_selected_gradEst_eq`, `expectedSqNormGradEst_zero_le`.
-* Lemma 4 (``): `lemma_4_second_moments_agent`,
+* Lemma 4 (`root.tex`, lines 313–325): `lemma_4_second_moments_agent`,
   `lemma_4_second_moments`.
 
 ## Formalization Notes
@@ -58,7 +58,7 @@ Zeroth-Order Distributed Optimization with Residual Feedback" (`arXiv:2109.13866
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -120,6 +120,7 @@ private lemma measurable_asyncGradEst_pair {N d : ℕ}
     (hf.comp ((measurable_pi_apply i).comp (measurable_snd.comp hst)))).div_const (μ i)).smul hemb
 
 /-- Minimum agent activation probability `pMin p = min_i (p i).toReal` for `p : PMF (Fin N)`. -/
+@[expose]
 noncomputable def pMin {N : ℕ} (p : PMF (Fin N)) : ℝ :=
   if h : (Finset.univ : Finset (Fin N)).Nonempty then
     Finset.univ.inf' h (fun i ↦ (p i).toReal)
@@ -163,6 +164,7 @@ private lemma sum_pmf_toReal {N : ℕ} (p : PMF (Fin N)) :
 
 /-- Total expected squared norm of the asynchronous gradient estimator at iteration `k`:
 `𝔼[‖G_{μ̃}(x_k)‖²] = ∑ i, (p i).toReal * 𝔼[‖G_{μ_i}(x_k)‖²]`. -/
+@[expose]
 noncomputable def expectedSqNormGradEst {N d : ℕ} (f : UniformBlockEuclidean N d → ℝ)
     (μ α : Fin N → ℝ) (x₀ : UniformBlockEuclidean N d) (p : PMF (Fin N)) (k : ℕ) : ℝ :=
   ∑ i : Fin N,

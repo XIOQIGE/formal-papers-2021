@@ -15,15 +15,14 @@ public import Papers.arxiv_2104_04047.Indistinguishability
 import Mathlib.Data.Nat.Choose.Bounds
 
 /-!
-# Asymptotic Counterexample to Literal Scenario 1 Heterogeneity (``)
+# Asymptotic Counterexample to Literal Scenario 1 Heterogeneity (Eq. (5))
 
 This module proves `scenario1_global_vs_local_heterogeneity_counterexample`, showing that replacing
-`|S|^{(m)} / |S|` with the printed global normalization `N^{(m)} / N` in Scenario 1 equation
-`` (`main.tex:228`) admits valid model sequences
-satisfying all standing assumptions of Section 2 (`SparsityCondition`,
-`IndistinguishabilityCondition`, `n = O(N^{1/2 - δ})`, ``, and printed
-``) that violate the local inequality at `main.tex:570` and the cardinality lower
-bound of Lemma 4.3 (``, `main.tex:556–575`).
+`|S|^{(m)} / |S|` with the printed global normalization `N^{(m)} / N` in Scenario 1 Equation (5)
+(`main.tex:228`) admits valid model sequences satisfying all standing assumptions of Section 2
+(`SparsityCondition`, `IndistinguishabilityCondition`, `n = O(N^{1/2 - δ})`, Eq. (6), and
+printed Eq. (5)) that violate the local inequality at `main.tex:570` and the cardinality lower
+bound of Lemma 4.3 (`main.tex:556–575`).
 -/
 
 public section
@@ -780,14 +779,14 @@ private lemma sc_local_violation (c : Scenario1CexpCtx) :
     exact (by linarith [hMr] : (1 / 8 : ℝ) < (c.M k : ℝ) / 192).trans_le hgeo
 
 /-- **Asymptotic counterexample refuting the literal global $N^{(m)} / N$ normalization in
-Scenario 1 `` (`main.tex:228`)**:
+Scenario 1 Eq. (5) (`main.tex:228`)**:
 there exist a 3-uniform asymptotic model sequence `(N, n, p, ρ, δ, γ)` (`m = 3`, `δ = 1 / 8`,
 `γ k = 1 / (k + 20)`, `M k = k + 1000`, `N k = (M k)^16`, `n k = (M k)^6`, with `S₀ k` of size
 `n k` and `D₀ k ⊆ S₀ k` of size `(M k)^2`) satisfying:
 1. All standing assumptions: `0 < p < 1`, `1 < ρ`, `SparsityCondition`,
-   `IndistinguishabilityCondition (1 / 4)`, `n ≤ N^{1/2 - δ}`, ``, AND the printed
-   global heterogeneity bound `` (`(|D|^{(3)} N / (N^{(3)} |D|)) (μ_D / μ_S) ≤ δ`);
-2. Yet at every large `k` (hence violating `Scenario1` & Lemma 4.3 `main.tex:570` / ``),
+   `IndistinguishabilityCondition (1 / 4)`, `n ≤ N^{1/2 - δ}`, Eq. (6), AND the printed
+   global heterogeneity bound Eq. (5) (`(|D|^{(3)} N / (N^{(3)} |D|)) (μ_D / μ_S) ≤ δ`);
+2. Yet at every large `k` (hence violating `Scenario1` & Lemma 4.3, `main.tex:556–575`),
    `D₀ k ∈ denseSignalSubsets` with `(D₀ k).card < n k / (N k / n k)^(γ k)` and the local
    heterogeneity ratio `(|D₀|^{(3)} |S₀| / (|S₀|^{(3)} |D₀|)) (μ_{D₀} / μ_{S₀})` strictly
    exceeds `δ`. -/

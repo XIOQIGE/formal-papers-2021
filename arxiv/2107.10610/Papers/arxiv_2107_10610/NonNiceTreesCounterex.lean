@@ -694,7 +694,7 @@ end ValidityRegime
 section UniversalTheta
 
 /-- **Universal sharp order of magnitude for trees (sharp repair of Theorem 1.2,
-``, `main.tex:206–209`)**: for every finite tree `T` and every `t ≥ 2`,
+`main.tex:206–209`)**: for every finite tree `T` and every `t ≥ 2`,
 `ex(n, T, K_{2, t}) = Θ(n ^ (alpha2 T ∅ / 2))`. -/
 theorem generalizedExtremalNumber_isTree_isTheta_alpha2 {W : Type*} [Fintype W]
     (T : SimpleGraph W) (hT : T.IsTree) {t : ℕ} (ht : 2 ≤ t) :

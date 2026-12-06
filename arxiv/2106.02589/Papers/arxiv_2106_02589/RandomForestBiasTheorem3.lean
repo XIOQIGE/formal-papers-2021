@@ -15,7 +15,7 @@ public import Papers.arxiv_2106_02589.RandomForestBiasBounds
 /-!
 # Theorem 3: Centered Random Forest Bias for Two Uniform Clusters (`arXiv:2106.02589`)
 
-Formalization of Theorem 3 (`theorem: rf_uniform`) for two `1/2`-width uniform clusters on
+Formalization of Theorem 3 (`main.tex:400--413`) for two `1/2`-width uniform clusters on
 `[0, 1/2]^p` and `[1, 3/2]^p` (and contiguous `[0, 1/2]^p` and `[1/2, 1]^p`):
 
 * `twoClusterA`, `twoClusterB`, `twoContigA`, `twoContigB` with disjointness and width lemmas.
@@ -30,7 +30,7 @@ Formalization of Theorem 3 (`theorem: rf_uniform`) for two `1/2`-width uniform c
 * `theorem3_rf_uniform`: unified Theorem 3 including convergence to `0` under `p_n * log k_n → ∞`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -39,26 +39,32 @@ open scoped BigOperators ENNReal NNReal unitInterval
 
 namespace Papers.arxiv_2106_02589
 
+open scoped Papers.arxiv_2106_02589
+
 /-! ### Section 1: Theorem 3 (Two Uniform Clusters on `[0, 1/2]^p` and `[1, 3/2]^p`) -/
 
 section Theorem3
 
 /-- Left endpoints `![0, 1]` for the two-cluster uniform model of Theorem 3. -/
+@[nolint defsWithUnderscore]
 def twoClusterA : Fin 2 → ℝ := ![0, 1]
 
 /-- Right endpoints `![1/2, 3/2]` for the two-cluster uniform model of Theorem 3. -/
+@[nolint defsWithUnderscore]
 def twoClusterB : Fin 2 → ℝ := ![1 / 2, 3 / 2]
 
 /-- Left endpoints `![0, 1/2]` for contiguous `1/2`-width clusters spanning `[0, 1]`. -/
+@[nolint defsWithUnderscore]
 def twoContigA : Fin 2 → ℝ := ![0, 1 / 2]
 
 /-- Right endpoints `![1/2, 1]` for contiguous `1/2`-width clusters spanning `[0, 1]`. -/
+@[nolint defsWithUnderscore]
 def twoContigB : Fin 2 → ℝ := ![1 / 2, 1]
 
-lemma twoClusterA_def : twoClusterA = ![0, 1] := rfl
-lemma twoClusterB_def : twoClusterB = ![1 / 2, 3 / 2] := rfl
-lemma twoContigA_def : twoContigA = ![0, 1 / 2] := rfl
-lemma twoContigB_def : twoContigB = ![1 / 2, 1] := rfl
+lemma twoClusterA_def : twoClusterA = ![0, 1] := by rfl
+lemma twoClusterB_def : twoClusterB = ![1 / 2, 3 / 2] := by rfl
+lemma twoContigA_def : twoContigA = ![0, 1 / 2] := by rfl
+lemma twoContigB_def : twoContigB = ![1 / 2, 1] := by rfl
 
 lemma twoCluster_width (t : Fin 2) : twoClusterB t - twoClusterA t = 1 / 2 := by
   fin_cases t <;> norm_num [twoClusterA_def, twoClusterB_def]
@@ -141,7 +147,7 @@ theorem theorem3_cell_cauchy_schwarz {Ω : Type*} [MeasurableSpace Ω] {P : Meas
   rw [hnm2]
   ring
 
-/-- **Theorem 3(i), Ensemble leading + diagonal squared bias (`theorem: rf_uniform`)**: under
+/-- **Theorem 3(i), Ensemble leading + diagonal squared bias (`main.tex:400--413`)**: under
 `k_n / n → 0`, `rfNonemptySquaredBias` for `rfUnifEnsembleWeight` on `[0, 1/2]^p` and `[1, 3/2]^p`
 is bounded by `(S.card / 8) * (1 + ε n) * k_n ^ logb 2 (1 - 3 * p_n / 4)` with `ε n → 0`. -/
 theorem theorem3_rf_uniform_ensemble_nonempty {p : ℕ} {k_n p_n : ℕ → ℝ}
@@ -202,7 +208,7 @@ theorem theorem3_rf_uniform_ensemble_nonempty {p : ℕ} {k_n p_n : ℕ → ℝ}
             gcongr
       _ = ((S.card : ℝ) / 8) * (1 + ε n) * k_n n ^ Real.logb 2 (1 - 3 * p_n n / 4) := by ring
 
-/-- **Theorem 3(i), Ensemble full squared bias (`theorem: rf_uniform`)**: under
+/-- **Theorem 3(i), Ensemble full squared bias (`main.tex:400--413`)**: under
 `k_n * Real.log k_n / n → 0`, `rfSquaredBias` for `rfUnifEnsembleWeight` on `[0, 1/2]^p` and
 `[1, 3/2]^p` is bounded by `(S.card / 8) * (1 + ε n) * k_n ^ logb 2 (1 - 3 * p_n / 4)`. -/
 theorem theorem3_rf_uniform_ensemble_full {p : ℕ} {k_n p_n : ℕ → ℝ}
@@ -263,7 +269,7 @@ theorem theorem3_rf_uniform_ensemble_full {p : ℕ} {k_n p_n : ℕ → ℝ}
             gcongr
       _ = ((S.card : ℝ) / 8) * (1 + ε n) * k_n n ^ Real.logb 2 (1 - 3 * p_n n / 4) := by ring
 
-/-- **Theorem 3(ii), Merged leading + diagonal squared bias (`theorem: rf_uniform`)**: under
+/-- **Theorem 3(ii), Merged leading + diagonal squared bias (`main.tex:400--413`)**: under
 `k_n / n → 0`, `rfNonemptySquaredBias` for `rfClusterMergedWeight` on `[0, 1/2]^p` and `[1, 3/2]^p`
 is bounded by `(S.card / 4) * (1 + ε n) * k_n ^ logb 2 (1 - 3 * p_n / 4)`. -/
 theorem theorem3_rf_uniform_merged_nonempty {p : ℕ} {k_n p_n : ℕ → ℝ}
@@ -293,7 +299,7 @@ theorem theorem3_rf_uniform_merged_nonempty {p : ℕ} {k_n p_n : ℕ → ℝ}
   rcases hbase with ⟨ε, hε_lim, hε_nn, hbd⟩
   refine ⟨ε, hε_lim, hε_nn, fun n hn ↦ (hbd n hn).trans_eq (by ring)⟩
 
-/-- **Theorem 3(ii), Merged full squared bias (`theorem: rf_uniform`)**: under
+/-- **Theorem 3(ii), Merged full squared bias (`main.tex:400--413`)**: under
 `k_n * Real.log k_n / n → 0`, `rfSquaredBias` for `rfClusterMergedWeight` on `[0, 1/2]^p` and
 `[1, 3/2]^p` is bounded by `(S.card / 4) * (1 + ε n) * k_n ^ logb 2 (1 - 3 * p_n / 4)`. -/
 theorem theorem3_rf_uniform_merged_full {p : ℕ} {k_n p_n : ℕ → ℝ}
@@ -426,7 +432,7 @@ private lemma tendsto_bias_zero_of_rate_bound {f : ℕ → ℝ} {C : ℝ} (_hC :
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hupp
     (Eventually.of_forall hf0) ((eventually_ge_atTop (2 : ℕ)).mono hbd)
 
-/-- **Unified Theorem 3 (`theorem: rf_uniform`)**: for `K = 2` clusters on `[0, 1/2]^p` and
+/-- **Unified Theorem 3 (`main.tex:400--413`)**: for `K = 2` clusters on `[0, 1/2]^p` and
 `[1, 3/2]^p`, packages (i) Ensemble `(S/8)` and (ii) Merged `(S/4)` leading+diagonal bounds under
 `k_n / n → 0`, full squared bias bounds under `k_n * Real.log k_n / n → 0`, and convergence to
 `0` whenever `p_n * Real.log k_n → ∞`. -/

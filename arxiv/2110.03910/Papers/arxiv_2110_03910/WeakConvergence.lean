@@ -11,6 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2110_03910.Preliminaries
 public import Papers.arxiv_2110_03910.Algorithm
 
 /-!
@@ -32,7 +33,7 @@ Rafat, 2021).
 ## Source correspondence
 
 - `ASVAO-Template.tex` (`arXiv:2110.03910`), Section 3:
-  - Theorem 3.1 (`\label{x}`, lines 245–269): `theorem_3_1_general`, `theorem_3_1`,
+  - Theorem 3.1 (lines 245–269): `theorem_3_1_general`, `theorem_3_1`,
     `theorem_3_1_of_cocoercive` (with `(D3)`–`(D4)` proved in `inertialModS_d3_d4_hold`).
   - Theorem 3.2 (lines 425–427): `theorem_3_2_general`, `theorem_3_2`,
     `theorem_3_2_of_cocoercive`.

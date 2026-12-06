@@ -63,7 +63,7 @@ sampling model (EP-SM).
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Nat
 open Finset Polynomial
@@ -75,7 +75,7 @@ namespace Papers.arxiv_2111_02731
 /-- Charalambides's generalized factorial coefficient
 `C(n, j; α) = (1 / j!) * ∑ i ∈ range (j + 1), C(j, i) * (-1)^i * (-i * α)_(n)`,
 where `(x)_(n) = (ascPochhammer ℝ n).eval x` is the ascending factorial. -/
-noncomputable def genFactCoeff (n j : ℕ) (α : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def genFactCoeff (n j : ℕ) (α : ℝ) : ℝ :=
   ((j ! : ℝ)⁻¹) * ∑ i ∈ Finset.range (j + 1),
     (Nat.choose j i : ℝ) * (-1 : ℝ) ^ i * (ascPochhammer ℝ n).eval (-(i : ℝ) * α)
 

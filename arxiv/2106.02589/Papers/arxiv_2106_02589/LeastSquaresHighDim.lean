@@ -12,12 +12,13 @@ module
 
 public import Papers.arxiv_2106_02589.LeastSquaresHighDimTheorem1Helpers
 
+import Papers.arxiv_2106_02589.LeastSquaresHighDimLemmas
 import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # High-Dimensional OLS Comparison (`arXiv:2106.02589`, Section 2.2)
 
-Formalizes Theorem 1 (``) of Section 2.2 / Appendix A.2 of
+Formalizes Theorem 1 (`main.tex:228--234`) of Section 2.2 / Appendix A.2 of
 `arXiv:2106.02589` across the entire high-dimensional regime `γ ∈ [0, 1 / 2)`, under standard Lean
 axioms:
 
@@ -33,11 +34,10 @@ cluster means `μ_{k,t}`, so no uniform bound on `‖μ_{k,t}‖` is needed in t
 
 ## Source correspondence
 
-* `main.tex` (lines 228--234, 467--598):
-  Theorem 1 (``).
+* `main.tex` (lines 228--234, 467--598): Theorem 1.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -244,28 +244,34 @@ theorem highdim_variance_ratio_tendsto {p : ℕ → ℕ} {m : ℕ → Fin 2 → 
         simpa only [mul_zero] using hpm t
       have h0 : TendstoInProbSeq P (fun k ω ↦ (p k : ℝ)⁻¹ * (SZ_t t k ω)⁻¹.trace) 1 := by
         dsimp only [SZ_t]
-        exact tendsto_prob_normTrace_inv_stdGaussian_zero hp (hm t) hpm0 (fun k ↦ hZ_law k t)
+        exact (tendstoInProbSeq_def _ _ _).mpr
+          (tendsto_prob_normTrace_inv_stdGaussian_zero hp (hm t) hpm0 (fun k ↦ hZ_law k t))
       simpa only [mul_zero, sub_zero, inv_one] using h0
     · dsimp only [SZ_t]
-      exact tendsto_prob_normTrace_inv_stdGaussian_pos (mul_pos (hlam_pos t) hγ_pos)
-        (hlam_lt t) hp (hm t) (hpm t) (fun k ↦ hZ_law k t)
+      exact (tendstoInProbSeq_def _ _ _).mpr
+        (tendsto_prob_normTrace_inv_stdGaussian_pos (mul_pos (hlam_pos t) hγ_pos)
+          (hlam_lt t) hp (hm t) (hpm t) (fun k ↦ hZ_law k t))
   have htr_Z_M :
       TendstoInProbSeq P (fun k ω ↦ (p k : ℝ)⁻¹ * (SZ_M k ω)⁻¹.trace) (1 - γ)⁻¹ := by
     rcases eq_or_lt_of_le hγ.1 with rfl | hγ_pos
     · have h0 : TendstoInProbSeq P (fun k ω ↦ (p k : ℝ)⁻¹ * (SZ_M k ω)⁻¹.trace) 1 := by
         dsimp only [SZ_M]
-        exact tendsto_prob_normTrace_inv_stdGaussian_zero hp hn_tend hpn' hZM_law
+        exact (tendstoInProbSeq_def _ _ _).mpr
+          (tendsto_prob_normTrace_inv_stdGaussian_zero hp hn_tend hpn' hZM_law)
       simpa only [sub_zero, inv_one] using h0
     · dsimp only [SZ_M]
-      exact tendsto_prob_normTrace_inv_stdGaussian_pos hγ_pos hγ1 hp hn_tend hpn' hZM_law
+      exact (tendstoInProbSeq_def _ _ _).mpr
+        (tendsto_prob_normTrace_inv_stdGaussian_pos hγ_pos hγ1 hp hn_tend hpn' hZM_law)
   have htr_X_t : ∀ t : Fin 2,
       TendstoInProbSeq P (fun k ω ↦ (p k : ℝ)⁻¹ * (SX_t t k ω)⁻¹.trace) (1 - lam t * γ)⁻¹ :=
-    fun t ↦ tendsto_prob_normTrace_inv_shifted_sub hp (hSX_symm t) (hSZ_symm t) (hrank_t t)
-      hc_pos (hSX_ray t) (hSZ_ray t) (htr_Z_t t)
+    fun t ↦ (tendstoInProbSeq_def _ _ _).mpr
+      (tendsto_prob_normTrace_inv_shifted_sub hp (hSX_symm t) (hSZ_symm t) (hrank_t t)
+        hc_pos (hSX_ray t) (hSZ_ray t) ((tendstoInProbSeq_def _ _ _).mp (htr_Z_t t)))
   have htr_X_M :
       TendstoInProbSeq P (fun k ω ↦ (p k : ℝ)⁻¹ * (SX_M k ω)⁻¹.trace) (1 - γ)⁻¹ :=
-    tendsto_prob_normTrace_inv_shifted_sub hp hSX_M_symm hSZ_M_symm hrank_M hc_pos
-      hSX_M_ray hSZ_M_ray htr_Z_M
+    (tendstoInProbSeq_def _ _ _).mpr
+      (tendsto_prob_normTrace_inv_shifted_sub hp hSX_M_symm hSZ_M_symm hrank_M hc_pos
+        hSX_M_ray hSZ_M_ray ((tendstoInProbSeq_def _ _ _).mp htr_Z_M))
   let Q_t : Fin 2 → ∀ k, Ω k → ℝ := fun t k ω ↦
     (p k : ℝ)⁻¹ * (xStar k ω ⬝ᵥ ((SX_t t k ω)⁻¹ *ᵥ xStar k ω))
   let Q_M : ∀ k, Ω k → ℝ := fun k ω ↦
@@ -291,7 +297,9 @@ theorem highdim_variance_ratio_tendsto {p : ℕ → ℕ} {m : ℕ → Fin 2 → 
       (hSX_isSymm t) hind_t hc_pos (hSX_ray t)
     have hdiff : TendstoInProbSeq P (fun k ω ↦
         (p k : ℝ)⁻¹ * (xStar k ω ⬝ᵥ ((SX_t t k ω)⁻¹ *ᵥ xStar k ω)) -
-          (p k : ℝ)⁻¹ * (SX_t t k ω)⁻¹.trace) 0 := fun ε hε ↦ by
+          (p k : ℝ)⁻¹ * (SX_t t k ω)⁻¹.trace) 0 := by
+      rw [tendstoInProbSeq_def]
+      intro ε hε
       simpa only [sub_zero] using hdiff' ε hε
     have hsum := tendstoInProbSeq_add hdiff (htr_X_t t)
     rw [zero_add] at hsum
@@ -321,7 +329,9 @@ theorem highdim_variance_ratio_tendsto {p : ℕ → ℕ} {m : ℕ → Fin 2 → 
       hSX_M_isSymm hind_M hc_pos hSX_M_ray
     have hdiff : TendstoInProbSeq P (fun k ω ↦
         (p k : ℝ)⁻¹ * (xStar k ω ⬝ᵥ ((SX_M k ω)⁻¹ *ᵥ xStar k ω)) -
-          (p k : ℝ)⁻¹ * (SX_M k ω)⁻¹.trace) 0 := fun ε hε ↦ by
+          (p k : ℝ)⁻¹ * (SX_M k ω)⁻¹.trace) 0 := by
+      rw [tendstoInProbSeq_def]
+      intro ε hε
       simpa only [sub_zero] using hdiff' ε hε
     have hsum := tendstoInProbSeq_add hdiff htr_X_M
     rw [zero_add] at hsum

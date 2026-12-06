@@ -1,20 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Ved Prakash Gupta, Lav Kumar Singh, "On
-   strong Arens irregularity of projective tensor product of Hilbert-Schmidt space",
-   arXiv:2108.13946, https://arxiv.org/abs/2108.13946. Original paper copyright (c) 2022 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
   Authors: Ved Prakash Gupta, Lav Kumar Singh
   Title: On strong Arens irregularity of projective tensor product of Hilbert-Schmidt space
-  Source: arXiv:2108.13946 (https://arxiv.org/abs/2108.13946);
+  Source: arXiv:2108.13946v2 (https://arxiv.org/abs/2108.13946v2);
     Houston J. Mathematics 48 (2) (2022), 337-351
   Copyright: Copyright (c) 2021-2022 Ved Prakash Gupta, Lav Kumar Singh (retained under CC BY 4.0)
   Source license: Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -23,6 +12,7 @@ Source paper attribution (adapted work):
     (provided without warranties per Section 5, Disclaimer of Warranties)
   Adaptation notice: This Lean 4 file is an AI-generated formalization adapted from the source.
   Non-endorsement: No endorsement by the original authors or publisher is implied.
+  See README.md.
 -/
 
 public import Mathlib.Analysis.Normed.Lp.ProdLp
@@ -34,7 +24,7 @@ public import Papers.arxiv_2108_13946.MainTheorem
 
 This module formalizes Section 3.3.1 (*"The predual of $B(\ell^2)$"*) and Remark 3.11 of Ved
 Prakash Gupta and Lav Kumar Singh, *"On strong Arens irregularity of
-projective tensor product of Hilbert-Schmidt space"* (`arXiv:2108.13946`, Houston J. Mathematics
+projective tensor product of Hilbert-Schmidt space"* (`arXiv:2108.13946v2`, Houston J. Mathematics
 48 (2) (2022), 337–351), under standard Lean axioms:
 
 1. **Banach algebra structure on $\mathcal{K}^* = \mathrm{StrongDual}\;\mathbb{C}\;\mathcal{K}$
@@ -351,7 +341,7 @@ section PredualDef
 /-- The predual $S_1(\mathcal{H}) = \mathrm{TraceClassOp}\;\mathbb{C}\;H\;H$ of $B(\mathcal{H})$
 equipped with the Banach algebra structure transported from
 $\mathcal{K}^* \otimes^\gamma \mathcal{K}$ along `predualEquivDualHSTensorHS e`
-(Section 3.3.1 of `arXiv:2108.13946`). -/
+(Section 3.3.1 of `arXiv:2108.13946v2`). -/
 @[ext]
 structure PredualTraceClassAlgebra
     (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -466,7 +456,7 @@ section PredualMain
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- **Section 3.3.1 of `arXiv:2108.13946`**: Canonical $\mathbb{C}$-linear isometric algebra
+/-- **Section 3.3.1 of `arXiv:2108.13946v2`**: Canonical $\mathbb{C}$-linear isometric algebra
 isomorphism $A = \mathcal{K} \otimes^\gamma \mathcal{K} \simeqₗᵢ[\mathbb{C}] S_1(\mathcal{H})$
 between `ProjectiveHSSquare H` and `PredualTraceClassAlgebra H e`. -/
 @[expose] def projectiveHSSquareEquivPredualTraceClass (e : HilbertBasis ℕ ℂ H) :
@@ -487,7 +477,7 @@ between `ProjectiveHSSquare H` and `PredualTraceClassAlgebra H e`. -/
     (hsEquivDualHS e) (LinearIsometryEquiv.refl ℂ (HSAlgebra H))
     (hsEquivDualHS_mul e) (fun _ _ ↦ rfl) u v
 
-/-- **Section 3.3.1 of `arXiv:2108.13946`**: With the induced Banach algebra multiplication,
+/-- **Section 3.3.1 of `arXiv:2108.13946v2`**: With the induced Banach algebra multiplication,
 the predual `PredualTraceClassAlgebra H e` of $B(\mathcal{H})$ is **not** Arens regular. -/
 theorem not_isArensRegular_predualTraceClass (e : HilbertBasis ℕ ℂ H) :
     ¬ IsArensRegular ℂ (PredualTraceClassAlgebra H e) := by
@@ -496,7 +486,7 @@ theorem not_isArensRegular_predualTraceClass (e : HilbertBasis ℕ ℂ H) :
     (projectiveHSSquareEquivPredualTraceClass_mul e)]
   exact not_isArensRegular_projectiveHSSquare e
 
-/-- **Section 3.3.1 of `arXiv:2108.13946`**: `PredualTraceClassAlgebra H e` is strongly Arens
+/-- **Section 3.3.1 of `arXiv:2108.13946v2`**: `PredualTraceClassAlgebra H e` is strongly Arens
 irregular if and only if `ProjectiveHSSquare H` is strongly Arens irregular. -/
 theorem isStronglyArensIrregular_predualTraceClass_iff (e : HilbertBasis ℕ ℂ H) :
     IsStronglyArensIrregular ℂ (PredualTraceClassAlgebra H e) ↔
@@ -505,7 +495,7 @@ theorem isStronglyArensIrregular_predualTraceClass_iff (e : HilbertBasis ℕ ℂ
     (projectiveHSSquareEquivPredualTraceClass e).toContinuousLinearEquiv
     (projectiveHSSquareEquivPredualTraceClass_mul e)).symm
 
-/-- **Section 3.3.1 of `arXiv:2108.13946` (Headline Predual Result)**: With the Banach algebra
+/-- **Section 3.3.1 of `arXiv:2108.13946v2` (Headline Predual Result)**: With the Banach algebra
 structure induced via $S_1(\mathcal{H}) \cong \mathcal{H}^* \otimes^\gamma \mathcal{H} \cong
 \mathcal{K}^* \otimes^\gamma \mathcal{K} \cong \mathcal{K} \otimes^\gamma \mathcal{K}$, the
 predual `PredualTraceClassAlgebra H e` of $B(\mathcal{H})$ is neither Arens regular nor

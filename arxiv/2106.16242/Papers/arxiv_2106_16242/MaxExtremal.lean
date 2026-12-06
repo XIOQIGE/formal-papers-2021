@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: José Arbelo, Ashley Armbruster, Jieqi Di,
-   Nicholas Hanson, Nathan Shank, "On proportional network connectivity", arXiv:2106.16242 (v1),
+   Adapted (AI-generated Lean 4 formalization) from: Ashley Armbruster, Jieqi Di,
+   Nicholas Hanson, Nathan Shank, "On proportional network connectivity", arXiv:2106.16242 (v2),
    https://arxiv.org/abs/2106.16242. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,8 +14,6 @@ public import Mathlib.Algebra.Order.Floor.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.Data.Nat.Choose.Basic
 public import Papers.arxiv_2106_16242.Defs
-public import Papers.arxiv_2106_16242.GeneralClasses
-public import Papers.arxiv_2106_16242.MinExtremal
 
 import Mathlib.Algebra.Order.Floor.Semiring
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
@@ -24,12 +22,14 @@ import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2106_16242.GeneralClasses
+import Papers.arxiv_2106_16242.MinExtremal
 
 /-!
 # Maximum Extremal Proportional Network Connectivity over $G(n, m)$
 
-Formalizes Sections 4.3.1–4.3.2 of José Arbelo, Ashley Armbruster, Jieqi Di, Nicholas Hanson, and
-Nathan Shank, *On proportional network connectivity* (`arXiv:2106.16242v1`), establishing basic
+Formalizes Sections 4.3.1–4.3.2 of Ashley Armbruster, Jieqi Di, Nicholas Hanson, and Nathan
+Shank, *On proportional network connectivity* (`arXiv:2106.16242v2`), establishing basic
 properties and tail formulas for `covMax` and `coeMax` over $G(n, m)$ together with the
 near-complete graph example $K_n - \{e_1, e_2\}$.
 
@@ -57,15 +57,15 @@ near-complete graph example $K_n - \{e_1, e_2\}$.
 
 ## Source correspondence
 
-- `NetworkConnectivity.tex` (`arXiv:2106.16242v1`),
-  Sections 4.3.1–4.3.2 (lines 480–540).
+- `NetworkConnectivity.tex` (`arXiv:2106.16242v2`),
+  Sections 4.3.1–4.3.2 (lines 479–540).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_16242
 

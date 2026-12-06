@@ -26,24 +26,32 @@ This module formalizes Section 2 of M. Mania and R. Tevzadze, *"Martingale Trans
 Brownian Motion with Application to Functional Equations"* (`arXiv:2108.06694v1`):
 
 1. **Exponential-combination characterization
-   (`martingale_div_integral_and_ae_isRightContinuous_iff`, `martingale_div_integral_iff_ae_eq`)**:
-   For a measurable strictly positive function `f : ℝ → ℝ`, integrability of `f(W_t)` together
-   with the martingale property (and almost-sure right continuity) of `f(W_t) / E[f(W_t)]`
-   characterizes `f(x) = a * exp (lam * x) + b * exp (-lam * x)` (pointwise everywhere under
-   almost-sure right continuity, and Lebesgue almost everywhere without path regularity) for
-   constants `a ≥ 0`, `b ≥ 0` with `a + b ≠ 0` and `lam : ℝ`. Part (b) holds for any
-   `IsFilteredPreBrownianReal ℱ W P` without requiring path continuity.
+   (`martingale_div_integral_and_ae_isRightContinuous_iff`,
+   `ae_eq_exp_comb_of_martingale_div_integral`,
+   `martingale_div_integral_iff_ae_eq_of_complete`, `martingale_div_integral_iff_ae_eq`)**:
+   For a Lebesgue measurable (`AEMeasurable f volume`) strictly positive function `f : ℝ → ℝ`,
+   integrability of `f(W_t)` together with the martingale property (and almost-sure right
+   continuity) of `f(W_t) / E[f(W_t)]` characterizes
+   `f(x) = a * exp (lam * x) + b * exp (-lam * x)` (pointwise everywhere under almost-sure right
+   continuity, and Lebesgue almost everywhere without path regularity) for constants `a ≥ 0`,
+   `b ≥ 0` with `a + b ≠ 0` and `lam : ℝ`. The `a.e.` forward direction holds unconditionally for
+   any `IsFilteredPreBrownianReal ℱ W P`, the full `a.e.` equivalence holds under Lebesgue
+   measurability whenever `ℱ` is `P`-complete (`martingale_div_integral_iff_ae_eq_of_complete`),
+   and on unaugmented filtrations the `a.e.` equivalence holds under Borel measurability
+   (`martingale_div_integral_iff_ae_eq`).
 2. **Quadratic characterization (`martingale_sub_integral_and_ae_isRightContinuous_iff`,
+   `ae_eq_quadratic_of_martingale_sub_integral`, `martingale_sub_integral_iff_ae_eq_of_complete`,
    `martingale_sub_integral_iff_ae_eq`)**:
-   For a measurable function `f : ℝ → ℝ` with `f(W_t)` integrable for all `t : ℝ≥0`, the
-   martingale property (and almost-sure right continuity) of `f(W_t) - E[f(W_t)]` characterizes
-   quadratic polynomials `a * x ^ 2 + b * x + c` (pointwise everywhere under almost-sure right
-   continuity, and Lebesgue almost everywhere without path regularity). Part (b) holds for any
-   `IsFilteredPreBrownianReal ℱ W P`.
+   For a Lebesgue measurable (`AEMeasurable f volume`) function `f : ℝ → ℝ` with `f(W_t)`
+   integrable for all `t : ℝ≥0`, the martingale property (and almost-sure right continuity) of
+   `f(W_t) - E[f(W_t)]` characterizes quadratic polynomials `a * x ^ 2 + b * x + c` (pointwise
+   everywhere under almost-sure right continuity, and Lebesgue almost everywhere without path
+   regularity), with both complete-filtration Lebesgue-measurable and unaugmented Borel-measurable
+   `a.e.` equivalences.
 3. **Affine martingale corollary (`eq_affine_of_martingale_and_ae_isRightContinuous`,
    `ae_eq_affine_of_martingale`)**:
    If `f(W_t)` itself is a right-continuous martingale (without any prior measurability assumption
-   on `f`), then `f(x) = b * x + c` everywhere; if `f` is Lebesgue-measurable (`AEMeasurable f
+   on `f`), then `f(x) = b * x + c` everywhere; if `f` is Lebesgue measurable (`AEMeasurable f
    volume`) and `f(W_t)` is a martingale relative to `IsFilteredPreBrownianReal ℱ W P`, then
    `f(x) = b * x + c` Lebesgue almost everywhere.
 4. **Sharpness counterexample and standard Wiener space witnesses**:
@@ -54,26 +62,34 @@ Brownian Motion with Application to Functional Equations"* (`arXiv:2108.06694v1`
 
 ## Main declarations
 
-* `Papers.«arxiv-2108.06694».martingale_div_integral_and_ae_isRightContinuous_iff`,
-  `Papers.«arxiv-2108.06694».martingale_div_integral_iff_ae_eq`,
-  `Papers.«arxiv-2108.06694».martingale_sub_integral_and_ae_isRightContinuous_iff`,
-  `Papers.«arxiv-2108.06694».martingale_sub_integral_iff_ae_eq`,
-  `Papers.«arxiv-2108.06694».eq_affine_of_martingale_and_ae_isRightContinuous`,
-  `Papers.«arxiv-2108.06694».ae_eq_affine_of_martingale`.
-* `Papers.«arxiv-2108.06694».exists_martingale_div_integral_not_mul_ne_zero`
-* `Papers.«arxiv-2108.06694».martingale_div_integral_cosh_gluedWienerProcess`
-* `Papers.«arxiv-2108.06694».martingale_sub_integral_quadratic_gluedWienerProcess`
-* `Papers.«arxiv-2108.06694».martingale_affine_gluedWienerProcess`
-* `Papers.«arxiv-2108.06694».exists_gluedWiener_martingale_transformation_witnesses`
+* `Papers.arxiv_2108_06694.martingale_div_integral_and_ae_isRightContinuous_iff`,
+  `Papers.arxiv_2108_06694.ae_eq_exp_comb_of_martingale_div_integral`,
+  `Papers.arxiv_2108_06694.martingale_div_integral_iff_ae_eq_of_complete`,
+  `Papers.arxiv_2108_06694.martingale_div_integral_iff_ae_eq`,
+  `Papers.arxiv_2108_06694.martingale_sub_integral_and_ae_isRightContinuous_iff`,
+  `Papers.arxiv_2108_06694.ae_eq_quadratic_of_martingale_sub_integral`,
+  `Papers.arxiv_2108_06694.martingale_sub_integral_iff_ae_eq_of_complete`,
+  `Papers.arxiv_2108_06694.martingale_sub_integral_iff_ae_eq`,
+  `Papers.arxiv_2108_06694.eq_affine_of_martingale_and_ae_isRightContinuous`,
+  `Papers.arxiv_2108_06694.ae_eq_affine_of_martingale`.
+* `Papers.arxiv_2108_06694.exists_martingale_div_integral_not_mul_ne_zero`
+* `Papers.arxiv_2108_06694.martingale_div_integral_cosh_gluedWienerProcess`
+* `Papers.arxiv_2108_06694.martingale_sub_integral_quadratic_gluedWienerProcess`
+* `Papers.arxiv_2108_06694.martingale_affine_gluedWienerProcess`
+* `Papers.arxiv_2108_06694.exists_gluedWiener_martingale_transformation_witnesses`
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2108.06694v1`), Section 2:
   * Theorem 1(a)–(b) (Eqs. (4)–(10)):
     `martingale_div_integral_and_ae_isRightContinuous_iff`,
+    `ae_eq_exp_comb_of_martingale_div_integral`,
+    `martingale_div_integral_iff_ae_eq_of_complete`,
     `martingale_div_integral_iff_ae_eq`.
   * Theorem 2(a)–(b) (Eqs. (11)–(19)):
     `martingale_sub_integral_and_ae_isRightContinuous_iff`,
+    `ae_eq_quadratic_of_martingale_sub_integral`,
+    `martingale_sub_integral_iff_ae_eq_of_complete`,
     `martingale_sub_integral_iff_ae_eq`.
   * Corollary 1(a)–(b) (Eq. (20)):
     `eq_affine_of_martingale_and_ae_isRightContinuous`,
@@ -87,12 +103,12 @@ Brownian Motion with Application to Functional Equations"* (`arXiv:2108.06694v1`
   strictly positive and `f(W_t) / E[f(W_t)]` is a continuous martingale even when `a * b = 0`;
   for example, `f(x) = e^x` (`a = 1, b = 0, \lambda = 1`) yields a continuous martingale while
   failing `a * b \neq 0` both everywhere and Lebesgue almost everywhere
-  (`Papers.«arxiv-2108.06694».exists_martingale_div_integral_not_mul_ne_zero`). Both parts of
+  (`Papers.arxiv_2108_06694.exists_martingale_div_integral_not_mul_ne_zero`). Both parts of
   Theorem 1 hold as exact equivalences with the repaired condition `a + b \neq 0`.
 * In Corollary 1 (line 448), the prose reference to "Theorem 1" refers to Theorem 2.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -106,6 +122,41 @@ section Helpers
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ}
   {W : ℝ≥0 → Ω → ℝ}
+
+private lemma stronglyMeasurable_of_ae_eq_of_complete {m₀ : MeasurableSpace Ω}
+    (hm₀ : ∀ s : Set Ω, P s = 0 → MeasurableSet[m₀] s)
+    {h g : Ω → ℝ} (h_ae : h =ᵐ[P] g) (hg : Measurable[m₀] g) :
+    StronglyMeasurable[m₀] h := by
+  refine Measurable.stronglyMeasurable fun s hs ↦ ?_
+  let N : Set Ω := {ω | h ω ≠ g ω}
+  have hN : P N = 0 := ae_iff.mp h_ae
+  have h1 : MeasurableSet[m₀] (N ∩ (h ⁻¹' s \ g ⁻¹' s)) :=
+    hm₀ _ (measure_mono_null Set.inter_subset_left hN)
+  have h2 : MeasurableSet[m₀] (N ∩ (g ⁻¹' s \ h ⁻¹' s)) :=
+    hm₀ _ (measure_mono_null Set.inter_subset_left hN)
+  have heq : h ⁻¹' s = (g ⁻¹' s \ (N ∩ (g ⁻¹' s \ h ⁻¹' s))) ∪ (N ∩ (h ⁻¹' s \ g ⁻¹' s)) := by
+    ext ω
+    by_cases hω : h ω = g ω
+    · simp [N, hω]
+    · by_cases h1s : h ω ∈ s <;> by_cases h2s : g ω ∈ s <;> simp [N, hω, h1s, h2s]
+  rw [heq]
+  exact ((hg hs).diff h2).union h1
+
+private lemma stronglyMeasurable_comp_eval_of_complete
+    (hWF : IsFilteredPreBrownianReal ℱ W P)
+    (hℱ : ∀ (t : ℝ≥0) (s : Set Ω), P s = 0 → MeasurableSet[ℱ t] s)
+    {f : ℝ → ℝ} (hf : AEMeasurable f volume) (t : ℝ≥0) :
+    StronglyMeasurable[ℱ t] (fun ω ↦ f (W t ω)) := by
+  by_cases ht : t = 0
+  · subst ht
+    have hae : (fun ω ↦ f (W 0 ω)) =ᵐ[P] fun _ ↦ f 0 :=
+      hWF.eval_zero_ae_eq_zero.mono fun ω hω ↦ by simp [hω]
+    exact stronglyMeasurable_of_ae_eq_of_complete (hℱ 0) hae measurable_const
+  · have hae : (fun ω ↦ f (W t ω)) =ᵐ[P] fun ω ↦ (hf.mk f) (W t ω) :=
+      ae_eq_comp_eval_of_ae_eq_volume hWF.toIsPreBrownianReal (pos_iff_ne_zero.mpr ht)
+        hf.ae_eq_mk
+    exact stronglyMeasurable_of_ae_eq_of_complete (hℱ t) hae
+      (hf.measurable_mk.comp (hWF.adapted t))
 
 private lemma integrable_comp_eval_zero (hW : IsPreBrownianReal W P) (f : ℝ → ℝ) :
     Integrable (fun ω ↦ f (W 0 ω)) P := by
@@ -123,20 +174,24 @@ private lemma integral_comp_eval_zero (hW : IsPreBrownianReal W P) (f : ℝ → 
   rw [integral_congr_ae hae, integral_const, probReal_univ, one_smul]
 
 private lemma continuousAt_integral_comp_eval (hW : IsPreBrownianReal W P)
-    {f : ℝ → ℝ} (hf : Measurable f) (hInt : ∀ t : ℝ≥0, Integrable (fun ω ↦ f (W t ω)) P)
+    {f : ℝ → ℝ} (hf : AEMeasurable f volume) (hInt : ∀ t : ℝ≥0, Integrable (fun ω ↦ f (W t ω)) P)
     {t₀ : ℝ≥0} (ht₀ : 0 < t₀) :
     ContinuousAt (fun t : ℝ≥0 ↦ ∫ ω, f (W t ω) ∂P) t₀ := by
+  let f₀ : ℝ → ℝ := hf.mk f
+  have hf₀_meas : Measurable f₀ := hf.measurable_mk
   let T : ℝ≥0 := t₀ + 1
   have hT : 0 < T := lt_of_lt_of_le ht₀ le_self_add
-  have hIntT : Integrable f (gaussianReal 0 T) :=
-    integrable_gaussianReal_of_integrable_comp_eval hW hf (hInt T)
+  have hIntT_f₀ : Integrable (fun ω ↦ f₀ (W T ω)) P :=
+    (hInt T).congr (ae_eq_comp_eval_of_ae_eq_volume hW hT hf.ae_eq_mk)
+  have hIntT : Integrable f₀ (gaussianReal 0 T) :=
+    integrable_gaussianReal_of_integrable_comp_eval hW hf₀_meas hIntT_f₀
   have ht₀_lt : (t₀ : ℝ) < (T : ℝ) := by
     change (t₀ : ℝ) < (t₀ : ℝ) + 1; linarith
   have hr₀_pos : 0 < (T : ℝ) - (t₀ : ℝ) := sub_pos.mpr ht₀_lt
   have hr₀_lt : (T : ℝ) - (t₀ : ℝ) < (T : ℝ) := sub_lt_self _ (NNReal.coe_pos.mpr ht₀)
-  have hdiff := differentiableAt_backwardHeatConv_time hT hf hIntT hr₀_pos hr₀_lt 0
-  let ψ : ℝ → ℝ := fun r ↦ backwardHeatConv f ((T : ℝ) - r) 0
-  let φ : ℝ≥0 → ℝ := fun t ↦ backwardHeatConv f ((T : ℝ) - ((T : ℝ) - (t : ℝ))) 0
+  have hdiff := differentiableAt_backwardHeatConv_time hT hf₀_meas hIntT hr₀_pos hr₀_lt 0
+  let ψ : ℝ → ℝ := fun r ↦ backwardHeatConv f₀ ((T : ℝ) - r) 0
+  let φ : ℝ≥0 → ℝ := fun t ↦ backwardHeatConv f₀ ((T : ℝ) - ((T : ℝ) - (t : ℝ))) 0
   have hcomp : φ = ψ ∘ fun t : ℝ≥0 ↦ (T : ℝ) - (t : ℝ) := rfl
   have hsub_cont : Continuous (fun t : ℝ≥0 ↦ (T : ℝ) - (t : ℝ)) :=
     continuous_const.sub NNReal.continuous_coe
@@ -149,41 +204,64 @@ private lemma continuousAt_integral_comp_eval (hW : IsPreBrownianReal W P)
   refine hφ_cont.congr_of_eventuallyEq ?_
   filter_upwards [hIoo] with t ht
   have ht_ne : t ≠ 0 := ht.1.ne'
-  have hlaw : ∫ ω, f (W t ω) ∂P = ∫ y : ℝ, f y ∂(gaussianReal 0 t) :=
-    (hW.hasLaw_eval t).integral_comp hf.aestronglyMeasurable
-  rw [hlaw, integral_gaussianReal_eq_integral_smul ht_ne]
+  have hint_eq : ∫ ω, f (W t ω) ∂P = ∫ ω, f₀ (W t ω) ∂P :=
+    integral_congr_ae (ae_eq_comp_eval_of_ae_eq_volume hW ht.1 hf.ae_eq_mk)
+  have hlaw : ∫ ω, f₀ (W t ω) ∂P = ∫ y : ℝ, f₀ y ∂(gaussianReal 0 t) :=
+    (hW.hasLaw_eval t).integral_comp hf₀_meas.aestronglyMeasurable
+  rw [hint_eq, hlaw, integral_gaussianReal_eq_integral_smul ht_ne]
   simp only [φ, backwardHeatConv_apply, smul_eq_mul, sub_sub_cancel, Real.toNNReal_coe]
 
 private lemma condExp_comp_eval_eq_of_martingale_div (hWF : IsFilteredPreBrownianReal ℱ W P)
-    {f : ℝ → ℝ} (hf : Measurable f) (hf_pos : ∀ x : ℝ, 0 < f x)
+    {f : ℝ → ℝ} (hf : AEMeasurable f volume) (hf_pos : ∀ x : ℝ, 0 < f x)
     (hInt : ∀ t : ℝ≥0, Integrable (fun ω ↦ f (W t ω)) P)
     (hM : Martingale (fun t ω ↦ f (W t ω) / ∫ ω', f (W t ω') ∂P) ℱ P)
-    {t T : ℝ≥0} (htT : t < T) :
-    (fun ω ↦ f (W t ω)) =ᵐ[P]
+    {t T : ℝ≥0} (ht : 0 < t) (htT : t < T) :
+    let f₀ : ℝ → ℝ := fun x ↦ if 0 < hf.mk f x then hf.mk f x else 1
+    (fun ω ↦ f₀ (W t ω)) =ᵐ[P]
       fun ω ↦ ((∫ ω', f (W t ω') ∂P) / (∫ ω', f (W T ω') ∂P)) *
-        backwardHeatConv f ((T : ℝ) - t) (W t ω) := by
+        backwardHeatConv f₀ ((T : ℝ) - t) (W t ω) := by
+  intro f₀
+  have hf₀_meas : Measurable f₀ :=
+    Measurable.ite (measurableSet_lt measurable_const hf.measurable_mk)
+      hf.measurable_mk measurable_const
+  have hae_f₀ : f =ᵐ[volume] f₀ := hf.ae_eq_mk.mono fun x hx ↦ by
+    dsimp only [f₀]
+    split_ifs with hlt
+    · exact hx
+    · exact absurd (hx ▸ hf_pos x) hlt
+  have hT_pos : 0 < T := lt_trans ht htT
+  have hae_Pt : (fun ω ↦ f (W t ω)) =ᵐ[P] fun ω ↦ f₀ (W t ω) :=
+    ae_eq_comp_eval_of_ae_eq_volume hWF.toIsPreBrownianReal ht hae_f₀
+  have hae_PT : (fun ω ↦ f (W T ω)) =ᵐ[P] fun ω ↦ f₀ (W T ω) :=
+    ae_eq_comp_eval_of_ae_eq_volume hWF.toIsPreBrownianReal hT_pos hae_f₀
+  have hInt₀_T : Integrable (fun ω ↦ f₀ (W T ω)) P := (hInt T).congr hae_PT
   let g : ℝ≥0 → ℝ := fun s ↦ ∫ ω', f (W s ω') ∂P
   have hg_pos : ∀ s : ℝ≥0, 0 < g s := fun s ↦
     integral_comp_eval_pos hWF.toIsPreBrownianReal hf_pos (hInt s)
   have hce := hM.condExp_ae_eq htT.le
-  have hpull : P[fun ω ↦ f (W T ω) / g T | ℱ t] =ᵐ[P]
-      (g T)⁻¹ • P[fun ω ↦ f (W T ω) | ℱ t] := by
-    have hfun : (fun ω ↦ f (W T ω) / g T) = (g T)⁻¹ • (fun ω ↦ f (W T ω)) := by
-      ext ω; simp [div_eq_inv_mul]
-    rw [hfun]
-    exact condExp_smul (g T)⁻¹ (fun ω ↦ f (W T ω)) (ℱ t)
-  have hmark := condExp_comp_eval_ae_eq_backwardHeatConv hWF hf htT (hInt T)
-  filter_upwards [hce, hpull, hmark] with ω h1 h2 h3
+  have hcongr_T : P[fun ω ↦ f (W T ω) / g T | ℱ t] =ᵐ[P]
+      P[fun ω ↦ (g T)⁻¹ * f₀ (W T ω) | ℱ t] := by
+    refine condExp_congr_ae ?_
+    filter_upwards [hae_PT] with ω hω
+    rw [hω, div_eq_inv_mul]
+  have hpull : P[fun ω ↦ (g T)⁻¹ * f₀ (W T ω) | ℱ t] =ᵐ[P]
+      (g T)⁻¹ • P[fun ω ↦ f₀ (W T ω) | ℱ t] :=
+    condExp_smul (g T)⁻¹ (fun ω ↦ f₀ (W T ω)) (ℱ t)
+  have hmark := condExp_comp_eval_ae_eq_backwardHeatConv hWF hf₀_meas htT hInt₀_T
+  filter_upwards [hae_Pt, hce, hcongr_T, hpull, hmark] with ω hωt h1 hcongr h2 h3
   change P[fun ω' ↦ f (W T ω') / g T | ℱ t] ω = f (W t ω) / g t at h1
-  change P[fun ω' ↦ f (W T ω') / g T | ℱ t] ω = (g T)⁻¹ * P[fun ω' ↦ f (W T ω') | ℱ t] ω at h2
-  change P[fun ω' ↦ f (W T ω') | ℱ t] ω = backwardHeatConv f ((T : ℝ) - t) (W t ω) at h3
-  have hdiv : f (W t ω) / g t = (g T)⁻¹ * backwardHeatConv f ((T : ℝ) - t) (W t ω) := by
-    rw [← h1, h2, h3]
+  change P[fun ω' ↦ f (W T ω') / g T | ℱ t] ω =
+    P[fun ω' ↦ (g T)⁻¹ * f₀ (W T ω') | ℱ t] ω at hcongr
+  change P[fun ω' ↦ (g T)⁻¹ * f₀ (W T ω') | ℱ t] ω =
+    (g T)⁻¹ * P[fun ω' ↦ f₀ (W T ω') | ℱ t] ω at h2
+  change P[fun ω' ↦ f₀ (W T ω') | ℱ t] ω = backwardHeatConv f₀ ((T : ℝ) - t) (W t ω) at h3
+  have hdiv : f₀ (W t ω) / g t = (g T)⁻¹ * backwardHeatConv f₀ ((T : ℝ) - t) (W t ω) := by
+    rw [← hωt, ← h1, hcongr, h2, h3]
   have hgt_ne : g t ≠ 0 := (hg_pos t).ne'
   calc
-    f (W t ω) = (f (W t ω) / g t) * g t := by field_simp [hgt_ne]
-    _ = ((g T)⁻¹ * backwardHeatConv f ((T : ℝ) - t) (W t ω)) * g t := by rw [hdiv]
-    _ = (g t / g T) * backwardHeatConv f ((T : ℝ) - t) (W t ω) := by ring
+    f₀ (W t ω) = (f₀ (W t ω) / g t) * g t := by field_simp [hgt_ne]
+    _ = ((g T)⁻¹ * backwardHeatConv f₀ ((T : ℝ) - t) (W t ω)) * g t := by rw [hdiv]
+    _ = (g t / g T) * backwardHeatConv f₀ ((T : ℝ) - t) (W t ω) := by ring
 
 private lemma exists_exp_comb_of_martingale_div_integral_of_continuous
     (hWF : IsFilteredPreBrownianReal ℱ W P)
@@ -206,7 +284,27 @@ private lemma exists_exp_comb_of_martingale_div_integral_of_continuous
     have hs'_coe : (s' : ℝ) = s := Real.coe_toNNReal s hs.1.le
     have hs'_lt : s' < 2 := by
       rw [← NNReal.coe_lt_coe, hs'_coe]; exact hs.2
-    have hae := condExp_comp_eval_eq_of_martingale_div hWF hf_meas hf_pos hInt hM hs'_lt
+    have hae₀ := condExp_comp_eval_eq_of_martingale_div hWF (hf_meas.aemeasurable (μ := volume))
+      hf_pos hInt hM hs'_pos hs'_lt
+    let f₀ : ℝ → ℝ := fun x ↦
+      if 0 < (hf_meas.aemeasurable (μ := volume)).mk f x then
+        (hf_meas.aemeasurable (μ := volume)).mk f x
+      else 1
+    have hae_f₀ : f =ᵐ[volume] f₀ :=
+      (hf_meas.aemeasurable (μ := volume)).ae_eq_mk.mono fun y hy ↦ by
+        dsimp only [f₀]
+        split_ifs with hlt
+        · exact hy
+        · exact absurd (hy ▸ hf_pos y) hlt
+    have hconv_eq : backwardHeatConv f₀ ((2 : ℝ) - s') = backwardHeatConv f ((2 : ℝ) - s') := by
+      ext y; simp only [backwardHeatConv_apply]
+      exact integral_congr_ae (hae_f₀.mono fun z hz ↦ by dsimp only; rw [hz])
+    have hae : (fun ω ↦ f (W s' ω)) =ᵐ[P]
+        fun ω ↦ (g s' / g 2) * backwardHeatConv f ((2 : ℝ) - s') (W s' ω) := by
+      filter_upwards [hae₀, ae_eq_comp_eval_of_ae_eq_volume hWF.toIsPreBrownianReal hs'_pos hae_f₀]
+        with ω hω₁ hω₂
+      simp only [NNReal.coe_ofNat] at hω₁
+      exact (hω₂.trans (by simpa only [f₀, g] using hω₁)).trans (by rw [hconv_eq])
     have hcont_rhs : Continuous (fun y ↦ (g s' / g 2) * backwardHeatConv f ((2 : ℝ) - s') y) :=
       continuous_const.mul (continuous_backwardHeatConv_space hT_pos hf_meas hInt2
         (NNReal.coe_pos.mpr hs'_pos) (hs'_coe ▸ hs.2))
@@ -293,7 +391,8 @@ private lemma exists_exp_comb_of_martingale_div_integral_of_continuous
   exact ⟨a, ha, b, hb, √c, hab ▸ (hf_pos 0).ne', hfeq⟩
 
 private lemma martingale_div_integral_of_exp_comb (hWF : IsFilteredPreBrownianReal ℱ W P)
-    {f : ℝ → ℝ} (hf : Measurable f) (hf_pos : ∀ x : ℝ, 0 < f x)
+    {f : ℝ → ℝ} (hSm : ∀ t : ℝ≥0, StronglyMeasurable[ℱ t] (fun ω ↦ f (W t ω)))
+    (hf_pos : ∀ x : ℝ, 0 < f x)
     {a b lam : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b ≠ 0)
     (hae_eq : f =ᵐ[volume] fun x ↦ a * Real.exp (lam * x) + b * Real.exp (-lam * x)) :
     (∀ t : ℝ≥0, Integrable (fun ω ↦ f (W t ω)) P) ∧
@@ -351,7 +450,7 @@ private lemma martingale_div_integral_of_exp_comb (hWF : IsFilteredPreBrownianRe
     field_simp [hab_pos.ne', hpos]
   have hM_f : Martingale (fun t ω ↦ f (W t ω) / ∫ ω', f (W t ω') ∂P) ℱ P := by
     refine hM_q.congr (fun t ↦ ?_) fun t ↦ ?_
-    · exact ((hf.comp (hWF.adapted t)).div_const _).stronglyMeasurable
+    · exact ((hSm t).measurable.div_const _).stronglyMeasurable
     · by_cases ht : t = 0
       · subst ht
         have hf0_ne : f 0 ≠ 0 := (hf_pos 0).ne'
@@ -374,26 +473,42 @@ private lemma martingale_div_integral_of_exp_comb (hWF : IsFilteredPreBrownianRe
   exact ⟨hf_int, hM_f⟩
 
 private lemma condExp_comp_eval_sub_eq_of_martingale_sub (hWF : IsFilteredPreBrownianReal ℱ W P)
-    {f : ℝ → ℝ} (hf : Measurable f) (hInt : ∀ t : ℝ≥0, Integrable (fun ω ↦ f (W t ω)) P)
+    {f : ℝ → ℝ} (hf : AEMeasurable f volume) (hInt : ∀ t : ℝ≥0, Integrable (fun ω ↦ f (W t ω)) P)
     (hM : Martingale (fun t ω ↦ f (W t ω) - ∫ ω', f (W t ω') ∂P) ℱ P)
-    {t T : ℝ≥0} (htT : t < T) :
-    (fun ω ↦ f (W t ω)) =ᵐ[P]
-      fun ω ↦ backwardHeatConv f ((T : ℝ) - t) (W t ω) -
+    {t T : ℝ≥0} (ht : 0 < t) (htT : t < T) :
+    let f₀ : ℝ → ℝ := hf.mk f
+    (fun ω ↦ f₀ (W t ω)) =ᵐ[P]
+      fun ω ↦ backwardHeatConv f₀ ((T : ℝ) - t) (W t ω) -
         (∫ ω', f (W T ω') ∂P) + (∫ ω', f (W t ω') ∂P) := by
+  intro f₀
   have := hWF.isGaussianProcess.isProbabilityMeasure
+  have hf₀_meas : Measurable f₀ := hf.measurable_mk
+  have hT_pos : 0 < T := lt_trans ht htT
+  have hae_Pt : (fun ω ↦ f (W t ω)) =ᵐ[P] fun ω ↦ f₀ (W t ω) :=
+    ae_eq_comp_eval_of_ae_eq_volume hWF.toIsPreBrownianReal ht hf.ae_eq_mk
+  have hae_PT : (fun ω ↦ f (W T ω)) =ᵐ[P] fun ω ↦ f₀ (W T ω) :=
+    ae_eq_comp_eval_of_ae_eq_volume hWF.toIsPreBrownianReal hT_pos hf.ae_eq_mk
+  have hInt₀_T : Integrable (fun ω ↦ f₀ (W T ω)) P := (hInt T).congr hae_PT
   let g : ℝ≥0 → ℝ := fun s ↦ ∫ ω', f (W s ω') ∂P
   have hce := hM.condExp_ae_eq htT.le
-  have hlin : P[fun ω ↦ f (W T ω) - g T | ℱ t] =ᵐ[P]
-      P[fun ω ↦ f (W T ω) | ℱ t] - fun _ ↦ g T := by
-    have hsub := MeasureTheory.condExp_sub (hInt T) (integrable_const (g T)) (ℱ t)
+  have hcongr_T : P[fun ω ↦ f (W T ω) - g T | ℱ t] =ᵐ[P]
+      P[fun ω ↦ f₀ (W T ω) - g T | ℱ t] := by
+    refine condExp_congr_ae ?_
+    filter_upwards [hae_PT] with ω hω
+    rw [hω]
+  have hlin : P[fun ω ↦ f₀ (W T ω) - g T | ℱ t] =ᵐ[P]
+      P[fun ω ↦ f₀ (W T ω) | ℱ t] - fun _ ↦ g T := by
+    have hsub := MeasureTheory.condExp_sub hInt₀_T (integrable_const (g T)) (ℱ t)
     simpa only [Pi.sub_def, condExp_const (ℱ.le t) (g T)] using hsub
-  have hmark := condExp_comp_eval_ae_eq_backwardHeatConv hWF hf htT (hInt T)
-  filter_upwards [hce, hlin, hmark] with ω h1 h2 h3
+  have hmark := condExp_comp_eval_ae_eq_backwardHeatConv hWF hf₀_meas htT hInt₀_T
+  filter_upwards [hae_Pt, hce, hcongr_T, hlin, hmark] with ω hωt h1 hcongr h2 h3
   change P[fun ω' ↦ f (W T ω') - g T | ℱ t] ω = f (W t ω) - g t at h1
-  change P[fun ω' ↦ f (W T ω') - g T | ℱ t] ω = P[fun ω' ↦ f (W T ω') | ℱ t] ω - g T at h2
-  change P[fun ω' ↦ f (W T ω') | ℱ t] ω = backwardHeatConv f ((T : ℝ) - t) (W t ω) at h3
-  have hdiff : f (W t ω) - g t = backwardHeatConv f ((T : ℝ) - t) (W t ω) - g T := by
-    rw [← h1, h2, h3]
+  change P[fun ω' ↦ f (W T ω') - g T | ℱ t] ω =
+    P[fun ω' ↦ f₀ (W T ω') - g T | ℱ t] ω at hcongr
+  change P[fun ω' ↦ f₀ (W T ω') - g T | ℱ t] ω = P[fun ω' ↦ f₀ (W T ω') | ℱ t] ω - g T at h2
+  change P[fun ω' ↦ f₀ (W T ω') | ℱ t] ω = backwardHeatConv f₀ ((T : ℝ) - t) (W t ω) at h3
+  have hdiff : f₀ (W t ω) - g t = backwardHeatConv f₀ ((T : ℝ) - t) (W t ω) - g T := by
+    rw [← hωt, ← h1, hcongr, h2, h3]
   linarith
 
 private lemma exists_quadratic_of_martingale_sub_integral_of_continuous
@@ -416,7 +531,20 @@ private lemma exists_quadratic_of_martingale_sub_integral_of_continuous
     have hs'_coe : (s' : ℝ) = s := Real.coe_toNNReal s hs.1.le
     have hs'_lt : s' < 2 := by
       rw [← NNReal.coe_lt_coe, hs'_coe]; exact hs.2
-    have hae := condExp_comp_eval_sub_eq_of_martingale_sub hWF hf_meas hInt hM hs'_lt
+    have haem : AEMeasurable f volume := hf_meas.aemeasurable (μ := volume)
+    have hae₀ := condExp_comp_eval_sub_eq_of_martingale_sub hWF haem hInt hM
+      hs'_pos hs'_lt
+    have hconv_eq : backwardHeatConv (haem.mk f) ((2 : ℝ) - s') =
+        backwardHeatConv f ((2 : ℝ) - s') := by
+      ext y; simp only [backwardHeatConv_apply]
+      exact integral_congr_ae (haem.ae_eq_mk.mono fun z hz ↦ by
+        dsimp only; rw [hz])
+    have hae : (fun ω ↦ f (W s' ω)) =ᵐ[P]
+        fun ω ↦ backwardHeatConv f ((2 : ℝ) - s') (W s' ω) - g 2 + g s' := by
+      filter_upwards [hae₀, ae_eq_comp_eval_of_ae_eq_volume hWF.toIsPreBrownianReal hs'_pos
+        haem.ae_eq_mk] with ω hω₁ hω₂
+      simp only [NNReal.coe_ofNat] at hω₁
+      exact (hω₂.trans (by simpa only [g] using hω₁)).trans (by rw [hconv_eq])
     have hcont_rhs : Continuous (fun y ↦ backwardHeatConv f ((2 : ℝ) - s') y - g 2 + g s') :=
       ((continuous_backwardHeatConv_space hT_pos hf_meas hInt2
         (NNReal.coe_pos.mpr hs'_pos) (hs'_coe ▸ hs.2)).sub continuous_const).add continuous_const
@@ -495,7 +623,7 @@ private lemma integral_quadratic_comp_eval (hWF : IsFilteredPreBrownianReal ℱ 
   ring
 
 private lemma martingale_sub_integral_of_quadratic (hWF : IsFilteredPreBrownianReal ℱ W P)
-    {f : ℝ → ℝ} (hf : Measurable f) {a b c : ℝ}
+    {f : ℝ → ℝ} (hSm : ∀ t : ℝ≥0, StronglyMeasurable[ℱ t] (fun ω ↦ f (W t ω))) {a b c : ℝ}
     (hae_eq : f =ᵐ[volume] fun x ↦ a * x ^ 2 + b * x + c) :
     Martingale (fun t ω ↦ f (W t ω) - ∫ ω', f (W t ω') ∂P) ℱ P := by
   have := hWF.isGaussianProcess.isProbabilityMeasure
@@ -509,7 +637,7 @@ private lemma martingale_sub_integral_of_quadratic (hWF : IsFilteredPreBrownianR
         integral_quadratic_comp_eval hWF a b c t]
       ring
   refine hM_q.congr (fun t ↦ ?_) fun t ↦ ?_
-  · exact ((hf.comp (hWF.adapted t)).sub_const _).stronglyMeasurable
+  · exact ((hSm t).measurable.sub_const _).stronglyMeasurable
   · by_cases ht : t = 0
     · subst ht
       have hf0_eq : (fun ω ↦ f (W 0 ω) - ∫ ω', f (W 0 ω') ∂P) =ᵐ[P] fun _ ↦ (0 : ℝ) := by
@@ -535,14 +663,91 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {ℱ : Filtrat
   {W : ℝ≥0 → Ω → ℝ}
 
 /-- **Exponential-combination characterization of multiplicative Brownian martingale
+transformations (`a.e.` forward direction)**: for a filtered pre-Brownian motion `W` relative to
+`ℱ` under `P` and a Lebesgue measurable (`AEMeasurable f volume`) strictly positive function
+`f : ℝ → ℝ`, if `f(W_t)` is integrable for every `t : ℝ≥0` and `t ↦ f(W_t) / E[f(W_t)]` is an
+`ℱ`-martingale, then `f =ᵐ[volume] fun x ↦ a * exp (lam * x) + b * exp (-lam * x)` for constants
+`a ≥ 0`, `b ≥ 0`, `lam : ℝ` with `a + b ≠ 0`. -/
+theorem ae_eq_exp_comb_of_martingale_div_integral (hWF : IsFilteredPreBrownianReal ℱ W P)
+    {f : ℝ → ℝ} (hf : AEMeasurable f volume) (hf_pos : ∀ x : ℝ, 0 < f x)
+    (hInt : ∀ t : ℝ≥0, Integrable (fun ω ↦ f (W t ω)) P)
+    (hM : Martingale (fun t ω ↦ f (W t ω) / ∫ ω', f (W t ω') ∂P) ℱ P) :
+    ∃ a ≥ (0 : ℝ), ∃ b ≥ (0 : ℝ), ∃ lam : ℝ, a + b ≠ 0 ∧
+      f =ᵐ[volume] fun x ↦ a * Real.exp (lam * x) + b * Real.exp (-lam * x) := by
+  have := hWF.isGaussianProcess.isProbabilityMeasure
+  let f₀ : ℝ → ℝ := fun x ↦ if 0 < hf.mk f x then hf.mk f x else 1
+  have hf₀_meas : Measurable f₀ :=
+    Measurable.ite (measurableSet_lt measurable_const hf.measurable_mk)
+      hf.measurable_mk measurable_const
+  have hf₀_pos : ∀ x : ℝ, 0 < f₀ x := fun x ↦ by
+    dsimp only [f₀]; split_ifs with h
+    · exact h
+    · exact zero_lt_one
+  have hae_f₀ : f =ᵐ[volume] f₀ := by
+    refine hf.ae_eq_mk.mono fun x hx ↦ ?_
+    dsimp only [f₀]
+    split_ifs with hlt
+    · exact hx
+    · exact absurd (hx ▸ hf_pos x) hlt
+  let g : ℝ≥0 → ℝ := fun s ↦ ∫ ω', f (W s ω') ∂P
+  have hg_pos : ∀ s : ℝ≥0, 0 < g s := fun s ↦
+    integral_comp_eval_pos hWF.toIsPreBrownianReal hf_pos (hInt s)
+  have hT_pos : (0 : ℝ≥0) < 2 := by norm_num
+  have hInt₀_2 : Integrable (fun ω ↦ f₀ (W 2 ω)) P :=
+    (hInt 2).congr (ae_eq_comp_eval_of_ae_eq_volume hWF.toIsPreBrownianReal (by norm_num) hae_f₀)
+  have hInt2 : Integrable f₀ (gaussianReal 0 2) :=
+    integrable_gaussianReal_of_integrable_comp_eval hWF.toIsPreBrownianReal hf₀_meas hInt₀_2
+  let f' : ℝ → ℝ := fun x ↦ (g 1 / g 2) * backwardHeatConv f₀ ((2 : ℝ) - 1) x
+  have hf'_cont : Continuous f' :=
+    continuous_const.mul (continuous_backwardHeatConv_space hT_pos hf₀_meas hInt2 zero_lt_one
+      (by norm_num))
+  have hf'_pos : ∀ x : ℝ, 0 < f' x := fun x ↦
+    mul_pos (div_pos (hg_pos 1) (hg_pos 2))
+      (backwardHeatConv_pos hT_pos hf₀_meas hInt2 hf₀_pos zero_lt_one (by norm_num) x)
+  have hae_P1 := condExp_comp_eval_eq_of_martingale_div hWF hf hf_pos hInt hM zero_lt_one
+    (by norm_num : (1 : ℝ≥0) < 2)
+  have hae_vol₀ : f₀ =ᵐ[volume] f' :=
+    ae_eq_volume_of_ae_eq_comp_eval hWF.toIsPreBrownianReal zero_lt_one hf₀_meas
+      hf'_cont.measurable hae_P1
+  have hae_vol : f =ᵐ[volume] f' := hae_f₀.trans hae_vol₀
+  have hf'_int : ∀ t : ℝ≥0, Integrable (fun ω ↦ f' (W t ω)) P := fun t ↦ by
+    by_cases ht : t = 0
+    · subst ht; exact integrable_comp_eval_zero hWF.toIsPreBrownianReal f'
+    · exact (hInt t).congr
+        (ae_eq_comp_eval_of_ae_eq_volume hWF.toIsPreBrownianReal (pos_iff_ne_zero.mpr ht) hae_vol)
+  have hM' : Martingale (fun t ω ↦ f' (W t ω) / ∫ ω', f' (W t ω') ∂P) ℱ P := by
+    refine hM.congr (fun t ↦ ?_) fun t ↦ ?_
+    · exact ((hf'_cont.measurable.comp (hWF.adapted t)).div_const _).stronglyMeasurable
+    · by_cases ht : t = 0
+      · subst ht
+        have hf0_eq : (fun ω ↦ f (W 0 ω) / ∫ ω', f (W 0 ω') ∂P) =ᵐ[P] fun _ ↦ (1 : ℝ) := by
+          rw [integral_comp_eval_zero hWF.toIsPreBrownianReal f]
+          filter_upwards [hWF.eval_zero_ae_eq_zero] with ω hω
+          simp [hω, div_self (hf_pos 0).ne']
+        have hf'0_eq : (fun ω ↦ f' (W 0 ω) / ∫ ω', f' (W 0 ω') ∂P) =ᵐ[P] fun _ ↦ (1 : ℝ) := by
+          rw [integral_comp_eval_zero hWF.toIsPreBrownianReal f']
+          filter_upwards [hWF.eval_zero_ae_eq_zero] with ω hω
+          simp [hω, div_self (hf'_pos 0).ne']
+        exact hf0_eq.trans hf'0_eq.symm
+      · have hae_t : (fun ω ↦ f (W t ω)) =ᵐ[P] fun ω ↦ f' (W t ω) :=
+          ae_eq_comp_eval_of_ae_eq_volume hWF.toIsPreBrownianReal
+            (pos_iff_ne_zero.mpr ht) hae_vol
+        rw [integral_congr_ae hae_t]
+        filter_upwards [hae_t] with ω hω
+        rw [hω]
+  obtain ⟨a, ha, b, hb, lam, hab, hf'eq⟩ :=
+    exists_exp_comb_of_martingale_div_integral_of_continuous hWF hf'_cont hf'_pos hf'_int hM'
+  exact ⟨a, ha, b, hb, lam, hab, hae_vol.trans (Eventually.of_forall hf'eq)⟩
+
+/-- **Exponential-combination characterization of multiplicative Brownian martingale
 transformations (right-continuous version)**: for a Brownian motion `W` relative to `ℱ` under `P`
-and a Borel measurable strictly positive function `f : ℝ → ℝ`, `f(W_t)` is integrable for every
-`t : ℝ≥0` and `t ↦ f(W_t) / E[f(W_t)]` is a `P`-almost surely right-continuous `ℱ`-martingale if
-and only if `f x = a * exp (lam * x) + b * exp (-lam * x)` everywhere for constants `a ≥ 0`,
-`b ≥ 0`, `lam : ℝ` with `a + b ≠ 0`. -/
+and a Lebesgue measurable (`AEMeasurable f volume`) strictly positive function `f : ℝ → ℝ`, `f(W_t)`
+is integrable for every `t : ℝ≥0` and `t ↦ f(W_t) / E[f(W_t)]` is a `P`-almost surely
+right-continuous `ℱ`-martingale if and only if `f x = a * exp (lam * x) + b * exp (-lam * x)`
+everywhere for constants `a ≥ 0`, `b ≥ 0`, `lam : ℝ` with `a + b ≠ 0`. -/
 theorem martingale_div_integral_and_ae_isRightContinuous_iff
     (hW : IsBrownianReal W P) (hWF : IsFilteredPreBrownianReal ℱ W P)
-    {f : ℝ → ℝ} (hf : Measurable f) (hf_pos : ∀ x : ℝ, 0 < f x) :
+    {f : ℝ → ℝ} (hf : AEMeasurable f volume) (hf_pos : ∀ x : ℝ, 0 < f x) :
     ((∀ t : ℝ≥0, Integrable (fun ω ↦ f (W t ω)) P) ∧
       Martingale (fun t ω ↦ f (W t ω) / ∫ ω', f (W t ω') ∂P) ℱ P ∧
       (∀ᵐ ω ∂P, IsRightContinuous (fun t : ℝ≥0 ↦ f (W t ω) / ∫ ω', f (W t ω') ∂P))) ↔
@@ -562,30 +767,22 @@ theorem martingale_div_integral_and_ae_isRightContinuous_iff
       refine hmul.congr (fun s _ ↦ ?_) ?_
       · simp only [Pi.mul_apply]; rw [div_mul_cancel₀ _ (hg_pos s).ne']
       · simp only [Pi.mul_apply]; rw [div_mul_cancel₀ _ (hg_pos t).ne']
-    have hT_pos : (0 : ℝ≥0) < 2 := by norm_num
-    have hInt2 : Integrable f (gaussianReal 0 2) :=
-      integrable_gaussianReal_of_integrable_comp_eval hWF.toIsPreBrownianReal hf (hInt 2)
-    have hae_P := condExp_comp_eval_eq_of_martingale_div hWF hf hf_pos hInt hM
-      (by norm_num : (1 : ℝ≥0) < 2)
-    have hcont_rhs : Continuous (fun y ↦ (g 1 / g 2) * backwardHeatConv f ((2 : ℝ) - 1) y) :=
-      continuous_const.mul (continuous_backwardHeatConv_space hT_pos hf hInt2 zero_lt_one
-        (by norm_num))
-    have hae_vol := ae_eq_volume_of_ae_eq_comp_eval hWF.toIsPreBrownianReal zero_lt_one hf
-      hcont_rhs.measurable hae_P
-    have hf_eq_u1 : ∀ x : ℝ, f x = (g 1 / g 2) * backwardHeatConv f ((2 : ℝ) - 1) x :=
-      eq_of_ae_eq_of_ae_rightContinuous_comp_pos hW hcont_rhs hae_vol hf_rc
-    have hf_cont : Continuous f := by
-      rw [show f = fun x ↦ (g 1 / g 2) * backwardHeatConv f ((2 : ℝ) - 1) x from funext hf_eq_u1]
-      exact hcont_rhs
-    exact exists_exp_comb_of_martingale_div_integral_of_continuous hWF hf_cont hf_pos hInt hM
+    obtain ⟨a, ha, b, hb, lam, hab, hae_vol⟩ :=
+      ae_eq_exp_comb_of_martingale_div_integral hWF hf hf_pos hInt hM
+    have hcont_rhs : Continuous (fun x : ℝ ↦ a * Real.exp (lam * x) + b * Real.exp (-lam * x)) :=
+      by fun_prop
+    exact ⟨a, ha, b, hb, lam, hab,
+      eq_of_ae_eq_of_ae_rightContinuous_comp_pos hW hcont_rhs hae_vol hf_rc⟩
   · rintro ⟨a, ha, b, hb, lam, hab, hfeq⟩
-    have hae_eq : f =ᵐ[volume] fun x ↦ a * Real.exp (lam * x) + b * Real.exp (-lam * x) :=
-      Eventually.of_forall hfeq
-    obtain ⟨hInt, hM⟩ := martingale_div_integral_of_exp_comb hWF hf hf_pos ha hb hab hae_eq
-    refine ⟨hInt, hM, ?_⟩
     have hf_cont : Continuous f := by
       rw [show f = fun x ↦ a * Real.exp (lam * x) + b * Real.exp (-lam * x) from funext hfeq]
       fun_prop
+    have hae_eq : f =ᵐ[volume] fun x ↦ a * Real.exp (lam * x) + b * Real.exp (-lam * x) :=
+      Eventually.of_forall hfeq
+    obtain ⟨hInt, hM⟩ := martingale_div_integral_of_exp_comb hWF
+      (fun t ↦ (hf_cont.measurable.comp (hWF.adapted t)).stronglyMeasurable)
+      hf_pos ha hb hab hae_eq
+    refine ⟨hInt, hM, ?_⟩
     have hg_cont : Continuous (fun t : ℝ≥0 ↦ ∫ ω', f (W t ω') ∂P) := by
       have hg_eq : (fun t : ℝ≥0 ↦ ∫ ω', f (W t ω') ∂P) =
           fun t : ℝ≥0 ↦ (a + b) * Real.exp (lam ^ 2 * (t : ℝ) / 2) := by
@@ -614,9 +811,32 @@ theorem martingale_div_integral_and_ae_isRightContinuous_iff
     exact ((hf_cont.comp hω_cont).div hg_cont hg_ne).isRightContinuous
 
 /-- **Exponential-combination characterization of multiplicative Brownian martingale
-transformations (`a.e.` version)**: for a filtered pre-Brownian motion `W` relative to `ℱ` under
-`P` and a Borel measurable strictly positive function `f : ℝ → ℝ`, `f(W_t)` is integrable for every
-`t : ℝ≥0` and `t ↦ f(W_t) / E[f(W_t)]` is an `ℱ`-martingale if and only if
+transformations (`a.e.` version on a complete filtration)**: if every `P`-null set is
+`ℱ t`-measurable for all `t : ℝ≥0`, `W` is a filtered pre-Brownian motion relative to `ℱ` under `P`,
+and `f : ℝ → ℝ` is Lebesgue measurable (`AEMeasurable f volume`) and strictly positive, then
+`f(W_t)` is integrable for every `t : ℝ≥0` and `t ↦ f(W_t) / E[f(W_t)]` is an `ℱ`-martingale if
+and only if `f =ᵐ[volume] fun x ↦ a * exp (lam * x) + b * exp (-lam * x)` for constants `a ≥ 0`,
+`b ≥ 0`, `lam : ℝ` with `a + b ≠ 0`. -/
+theorem martingale_div_integral_iff_ae_eq_of_complete
+    (hWF : IsFilteredPreBrownianReal ℱ W P)
+    (hℱ : ∀ (t : ℝ≥0) (s : Set Ω), P s = 0 → MeasurableSet[ℱ t] s)
+    {f : ℝ → ℝ} (hf : AEMeasurable f volume) (hf_pos : ∀ x : ℝ, 0 < f x) :
+    ((∀ t : ℝ≥0, Integrable (fun ω ↦ f (W t ω)) P) ∧
+      Martingale (fun t ω ↦ f (W t ω) / ∫ ω', f (W t ω') ∂P) ℱ P) ↔
+    ∃ a ≥ (0 : ℝ), ∃ b ≥ (0 : ℝ), ∃ lam : ℝ, a + b ≠ 0 ∧
+      f =ᵐ[volume] fun x ↦ a * Real.exp (lam * x) + b * Real.exp (-lam * x) := by
+  constructor
+  · rintro ⟨hInt, hM⟩
+    exact ae_eq_exp_comb_of_martingale_div_integral hWF hf hf_pos hInt hM
+  · rintro ⟨a, ha, b, hb, lam, hab, hae_eq⟩
+    exact martingale_div_integral_of_exp_comb hWF
+      (stronglyMeasurable_comp_eval_of_complete hWF hℱ hf) hf_pos ha hb hab hae_eq
+
+/-- **Exponential-combination characterization of multiplicative Brownian martingale
+transformations (`a.e.` version on an arbitrary filtration)**: for a filtered pre-Brownian motion
+`W` relative to `ℱ` under `P` (not necessarily augmented with `P`-null sets) and a Borel
+measurable strictly positive function `f : ℝ → ℝ`, `f(W_t)` is integrable for every `t : ℝ≥0` and
+`t ↦ f(W_t) / E[f(W_t)]` is an `ℱ`-martingale if and only if
 `f =ᵐ[volume] fun x ↦ a * exp (lam * x) + b * exp (-lam * x)` for constants `a ≥ 0`, `b ≥ 0`,
 `lam : ℝ` with `a + b ≠ 0`. -/
 theorem martingale_div_integral_iff_ae_eq (hWF : IsFilteredPreBrownianReal ℱ W P)
@@ -627,64 +847,79 @@ theorem martingale_div_integral_iff_ae_eq (hWF : IsFilteredPreBrownianReal ℱ W
       f =ᵐ[volume] fun x ↦ a * Real.exp (lam * x) + b * Real.exp (-lam * x) := by
   constructor
   · rintro ⟨hInt, hM⟩
-    have := hWF.isGaussianProcess.isProbabilityMeasure
-    let g : ℝ≥0 → ℝ := fun s ↦ ∫ ω', f (W s ω') ∂P
-    have hg_pos : ∀ s : ℝ≥0, 0 < g s := fun s ↦
-      integral_comp_eval_pos hWF.toIsPreBrownianReal hf_pos (hInt s)
-    have hT_pos : (0 : ℝ≥0) < 2 := by norm_num
-    have hInt2 : Integrable f (gaussianReal 0 2) :=
-      integrable_gaussianReal_of_integrable_comp_eval hWF.toIsPreBrownianReal hf (hInt 2)
-    let f' : ℝ → ℝ := fun x ↦ (g 1 / g 2) * backwardHeatConv f ((2 : ℝ) - 1) x
-    have hf'_cont : Continuous f' :=
-      continuous_const.mul (continuous_backwardHeatConv_space hT_pos hf hInt2 zero_lt_one
-        (by norm_num))
-    have hf'_pos : ∀ x : ℝ, 0 < f' x := fun x ↦
-      mul_pos (div_pos (hg_pos 1) (hg_pos 2))
-        (backwardHeatConv_pos hT_pos hf hInt2 hf_pos zero_lt_one (by norm_num) x)
-    have hae_P1 := condExp_comp_eval_eq_of_martingale_div hWF hf hf_pos hInt hM
-      (by norm_num : (1 : ℝ≥0) < 2)
-    have hae_vol : f =ᵐ[volume] f' :=
-      ae_eq_volume_of_ae_eq_comp_eval hWF.toIsPreBrownianReal zero_lt_one hf hf'_cont.measurable
-        hae_P1
-    have hf'_int : ∀ t : ℝ≥0, Integrable (fun ω ↦ f' (W t ω)) P := fun t ↦ by
-      by_cases ht : t = 0
-      · subst ht; exact integrable_comp_eval_zero hWF.toIsPreBrownianReal f'
-      · exact (hInt t).congr
-          (ae_eq_comp_eval_of_ae_eq_volume hWF.toIsPreBrownianReal (pos_iff_ne_zero.mpr ht) hae_vol)
-    have hM' : Martingale (fun t ω ↦ f' (W t ω) / ∫ ω', f' (W t ω') ∂P) ℱ P := by
-      refine hM.congr (fun t ↦ ?_) fun t ↦ ?_
-      · exact ((hf'_cont.measurable.comp (hWF.adapted t)).div_const _).stronglyMeasurable
-      · by_cases ht : t = 0
-        · subst ht
-          have hf0_eq : (fun ω ↦ f (W 0 ω) / ∫ ω', f (W 0 ω') ∂P) =ᵐ[P] fun _ ↦ (1 : ℝ) := by
-            rw [integral_comp_eval_zero hWF.toIsPreBrownianReal f]
-            filter_upwards [hWF.eval_zero_ae_eq_zero] with ω hω
-            simp [hω, div_self (hf_pos 0).ne']
-          have hf'0_eq : (fun ω ↦ f' (W 0 ω) / ∫ ω', f' (W 0 ω') ∂P) =ᵐ[P] fun _ ↦ (1 : ℝ) := by
-            rw [integral_comp_eval_zero hWF.toIsPreBrownianReal f']
-            filter_upwards [hWF.eval_zero_ae_eq_zero] with ω hω
-            simp [hω, div_self (hf'_pos 0).ne']
-          exact hf0_eq.trans hf'0_eq.symm
-        · have hae_t : (fun ω ↦ f (W t ω)) =ᵐ[P] fun ω ↦ f' (W t ω) :=
-            ae_eq_comp_eval_of_ae_eq_volume hWF.toIsPreBrownianReal
-              (pos_iff_ne_zero.mpr ht) hae_vol
-          rw [integral_congr_ae hae_t]
-          filter_upwards [hae_t] with ω hω
-          rw [hω]
-    obtain ⟨a, ha, b, hb, lam, hab, hf'eq⟩ :=
-      exists_exp_comb_of_martingale_div_integral_of_continuous hWF hf'_cont hf'_pos hf'_int hM'
-    exact ⟨a, ha, b, hb, lam, hab, hae_vol.trans (Eventually.of_forall hf'eq)⟩
+    exact ae_eq_exp_comb_of_martingale_div_integral hWF hf.aemeasurable hf_pos hInt hM
   · rintro ⟨a, ha, b, hb, lam, hab, hae_eq⟩
-    exact martingale_div_integral_of_exp_comb hWF hf hf_pos ha hb hab hae_eq
+    exact martingale_div_integral_of_exp_comb hWF
+      (fun t ↦ (hf.comp (hWF.adapted t)).stronglyMeasurable) hf_pos ha hb hab hae_eq
+
+/-- **Quadratic characterization of additive centered Brownian martingale transformations (`a.e.`
+forward direction)**: for a filtered pre-Brownian motion `W` relative to `ℱ` under `P` and a
+Lebesgue measurable (`AEMeasurable f volume`) function `f : ℝ → ℝ` with `f(W_t)` integrable for all
+`t : ℝ≥0`, if `t ↦ f(W_t) - E[f(W_t)]` is an `ℱ`-martingale, then
+`f =ᵐ[volume] fun x ↦ a * x ^ 2 + b * x + c` for constants `a, b, c : ℝ`. -/
+theorem ae_eq_quadratic_of_martingale_sub_integral (hWF : IsFilteredPreBrownianReal ℱ W P)
+    {f : ℝ → ℝ} (hf : AEMeasurable f volume) (hInt : ∀ t : ℝ≥0, Integrable (fun ω ↦ f (W t ω)) P)
+    (hM : Martingale (fun t ω ↦ f (W t ω) - ∫ ω', f (W t ω') ∂P) ℱ P) :
+    ∃ a b c : ℝ, f =ᵐ[volume] fun x ↦ a * x ^ 2 + b * x + c := by
+  have := hWF.isGaussianProcess.isProbabilityMeasure
+  let f₀ : ℝ → ℝ := hf.mk f
+  have hf₀_meas : Measurable f₀ := hf.measurable_mk
+  have hae_f₀ : f =ᵐ[volume] f₀ := hf.ae_eq_mk
+  let g : ℝ≥0 → ℝ := fun s ↦ ∫ ω', f (W s ω') ∂P
+  have hT_pos : (0 : ℝ≥0) < 2 := by norm_num
+  have hInt₀_2 : Integrable (fun ω ↦ f₀ (W 2 ω)) P :=
+    (hInt 2).congr (ae_eq_comp_eval_of_ae_eq_volume hWF.toIsPreBrownianReal (by norm_num) hae_f₀)
+  have hInt2 : Integrable f₀ (gaussianReal 0 2) :=
+    integrable_gaussianReal_of_integrable_comp_eval hWF.toIsPreBrownianReal hf₀_meas hInt₀_2
+  let f' : ℝ → ℝ := fun x ↦ backwardHeatConv f₀ ((2 : ℝ) - 1) x - g 2 + g 1
+  have hf'_cont : Continuous f' :=
+    ((continuous_backwardHeatConv_space hT_pos hf₀_meas hInt2 zero_lt_one
+      (by norm_num)).sub continuous_const).add continuous_const
+  have hae_P1 := condExp_comp_eval_sub_eq_of_martingale_sub hWF hf hInt hM zero_lt_one
+    (by norm_num : (1 : ℝ≥0) < 2)
+  have hae_vol₀ : f₀ =ᵐ[volume] f' :=
+    ae_eq_volume_of_ae_eq_comp_eval hWF.toIsPreBrownianReal zero_lt_one hf₀_meas
+      hf'_cont.measurable hae_P1
+  have hae_vol : f =ᵐ[volume] f' := hae_f₀.trans hae_vol₀
+  have hf'_int : ∀ t : ℝ≥0, Integrable (fun ω ↦ f' (W t ω)) P := fun t ↦ by
+    by_cases ht : t = 0
+    · subst ht; exact integrable_comp_eval_zero hWF.toIsPreBrownianReal f'
+    · exact (hInt t).congr
+        (ae_eq_comp_eval_of_ae_eq_volume hWF.toIsPreBrownianReal (pos_iff_ne_zero.mpr ht) hae_vol)
+  have hM' : Martingale (fun t ω ↦ f' (W t ω) - ∫ ω', f' (W t ω') ∂P) ℱ P := by
+    refine hM.congr (fun t ↦ ?_) fun t ↦ ?_
+    · exact ((hf'_cont.measurable.comp (hWF.adapted t)).sub_const _).stronglyMeasurable
+    · by_cases ht : t = 0
+      · subst ht
+        have hf0_eq : (fun ω ↦ f (W 0 ω) - ∫ ω', f (W 0 ω') ∂P) =ᵐ[P] fun _ ↦ (0 : ℝ) := by
+          rw [integral_comp_eval_zero hWF.toIsPreBrownianReal f]
+          filter_upwards [hWF.eval_zero_ae_eq_zero] with ω hω
+          simp [hω]
+        have hf'0_eq : (fun ω ↦ f' (W 0 ω) - ∫ ω', f' (W 0 ω') ∂P) =ᵐ[P] fun _ ↦ (0 : ℝ) := by
+          rw [integral_comp_eval_zero hWF.toIsPreBrownianReal f']
+          filter_upwards [hWF.eval_zero_ae_eq_zero] with ω hω
+          simp [hω]
+        exact hf0_eq.trans hf'0_eq.symm
+      · have hae_t : (fun ω ↦ f (W t ω)) =ᵐ[P] fun ω ↦ f' (W t ω) :=
+          ae_eq_comp_eval_of_ae_eq_volume hWF.toIsPreBrownianReal
+            (pos_iff_ne_zero.mpr ht) hae_vol
+        rw [integral_congr_ae hae_t]
+        filter_upwards [hae_t] with ω hω
+        rw [hω]
+  obtain ⟨a, b, c, hf'eq⟩ :=
+    exists_quadratic_of_martingale_sub_integral_of_continuous hWF hf'_cont hf'_int hM'
+  exact ⟨a, b, c, hae_vol.trans (Eventually.of_forall hf'eq)⟩
 
 /-- **Quadratic characterization of additive centered Brownian martingale transformations
-(right-continuous version)**: for a Brownian motion `W` relative to `ℱ` under `P` and a Borel
-measurable function `f : ℝ → ℝ` with `f(W_t)` integrable for all `t : ℝ≥0`, the process
-`t ↦ f(W_t) - E[f(W_t)]` is a `P`-almost surely right-continuous `ℱ`-martingale if and only if
-`f x = a * x ^ 2 + b * x + c` everywhere for constants `a, b, c : ℝ`. -/
+(right-continuous version)**: for a Brownian motion `W` relative to `ℱ` under `P` and a Lebesgue
+measurable (`AEMeasurable f volume`) function `f : ℝ → ℝ` with `f(W_t)` integrable for all
+`t : ℝ≥0`, the process `t ↦ f(W_t) - E[f(W_t)]` is a `P`-almost surely right-continuous
+`ℱ`-martingale if and only if `f x = a * x ^ 2 + b * x + c` everywhere for constants
+`a, b, c : ℝ`. -/
 theorem martingale_sub_integral_and_ae_isRightContinuous_iff
     (hW : IsBrownianReal W P) (hWF : IsFilteredPreBrownianReal ℱ W P)
-    {f : ℝ → ℝ} (hf : Measurable f) (hInt : ∀ t : ℝ≥0, Integrable (fun ω ↦ f (W t ω)) P) :
+    {f : ℝ → ℝ} (hf : AEMeasurable f volume)
+    (hInt : ∀ t : ℝ≥0, Integrable (fun ω ↦ f (W t ω)) P) :
     (Martingale (fun t ω ↦ f (W t ω) - ∫ ω', f (W t ω') ∂P) ℱ P ∧
       (∀ᵐ ω ∂P, IsRightContinuous (fun t : ℝ≥0 ↦ f (W t ω) - ∫ ω', f (W t ω') ∂P))) ↔
     ∃ a b c : ℝ, ∀ x : ℝ, f x = a * x ^ 2 + b * x + c := by
@@ -700,28 +935,16 @@ theorem martingale_sub_integral_and_ae_isRightContinuous_iff
       refine hadd.congr (fun s _ ↦ ?_) ?_
       · simp only [Pi.add_apply]; ring
       · simp only [Pi.add_apply]; ring
-    have hT_pos : (0 : ℝ≥0) < 2 := by norm_num
-    have hInt2 : Integrable f (gaussianReal 0 2) :=
-      integrable_gaussianReal_of_integrable_comp_eval hWF.toIsPreBrownianReal hf (hInt 2)
-    have hae_P := condExp_comp_eval_sub_eq_of_martingale_sub hWF hf hInt hM
-      (by norm_num : (1 : ℝ≥0) < 2)
-    have hcont_rhs : Continuous (fun y ↦ backwardHeatConv f ((2 : ℝ) - 1) y - g 2 + g 1) :=
-      ((continuous_backwardHeatConv_space hT_pos hf hInt2 zero_lt_one
-        (by norm_num)).sub continuous_const).add continuous_const
-    have hae_vol := ae_eq_volume_of_ae_eq_comp_eval hWF.toIsPreBrownianReal zero_lt_one hf
-      hcont_rhs.measurable hae_P
-    have hf_eq_u1 : ∀ x : ℝ, f x = backwardHeatConv f ((2 : ℝ) - 1) x - g 2 + g 1 :=
-      eq_of_ae_eq_of_ae_rightContinuous_comp_pos hW hcont_rhs hae_vol hf_rc
-    have hf_cont : Continuous f := by
-      rw [show f = fun x ↦ backwardHeatConv f ((2 : ℝ) - 1) x - g 2 + g 1 from funext hf_eq_u1]
-      exact hcont_rhs
-    exact exists_quadratic_of_martingale_sub_integral_of_continuous hWF hf_cont hInt hM
+    obtain ⟨a, b, c, hae_vol⟩ := ae_eq_quadratic_of_martingale_sub_integral hWF hf hInt hM
+    have hcont_rhs : Continuous (fun x : ℝ ↦ a * x ^ 2 + b * x + c) := by fun_prop
+    exact ⟨a, b, c, eq_of_ae_eq_of_ae_rightContinuous_comp_pos hW hcont_rhs hae_vol hf_rc⟩
   · rintro ⟨a, b, c, hfeq⟩
-    have hae_eq : f =ᵐ[volume] fun x ↦ a * x ^ 2 + b * x + c := Eventually.of_forall hfeq
-    refine ⟨martingale_sub_integral_of_quadratic hWF hf hae_eq, ?_⟩
     have hf_cont : Continuous f := by
       rw [show f = fun x ↦ a * x ^ 2 + b * x + c from funext hfeq]
       fun_prop
+    have hae_eq : f =ᵐ[volume] fun x ↦ a * x ^ 2 + b * x + c := Eventually.of_forall hfeq
+    refine ⟨martingale_sub_integral_of_quadratic hWF
+      (fun t ↦ (hf_cont.measurable.comp (hWF.adapted t)).stronglyMeasurable) hae_eq, ?_⟩
     have hg_cont : Continuous (fun t : ℝ≥0 ↦ ∫ ω', f (W t ω') ∂P) := by
       have hg_eq : (fun t : ℝ≥0 ↦ ∫ ω', f (W t ω') ∂P) = fun t : ℝ≥0 ↦ a * (t : ℝ) + c := by
         ext t
@@ -733,60 +956,38 @@ theorem martingale_sub_integral_and_ae_isRightContinuous_iff
     exact ((hf_cont.comp hω_cont).sub hg_cont).isRightContinuous
 
 /-- **Quadratic characterization of additive centered Brownian martingale transformations (`a.e.`
-version)**: for a filtered pre-Brownian motion `W` relative to `ℱ` under `P` and a Borel
-measurable function `f : ℝ → ℝ` with `f(W_t)` integrable for all `t : ℝ≥0`, the process
+version on a complete filtration)**: if every `P`-null set is `ℱ t`-measurable for all `t : ℝ≥0`,
+`W` is a filtered pre-Brownian motion relative to `ℱ` under `P`, and `f : ℝ → ℝ` is Lebesgue
+measurable (`AEMeasurable f volume`) with `f(W_t)` integrable for all `t : ℝ≥0`, then
 `t ↦ f(W_t) - E[f(W_t)]` is an `ℱ`-martingale if and only if
 `f =ᵐ[volume] fun x ↦ a * x ^ 2 + b * x + c` for constants `a, b, c : ℝ`. -/
+theorem martingale_sub_integral_iff_ae_eq_of_complete
+    (hWF : IsFilteredPreBrownianReal ℱ W P)
+    (hℱ : ∀ (t : ℝ≥0) (s : Set Ω), P s = 0 → MeasurableSet[ℱ t] s)
+    {f : ℝ → ℝ} (hf : AEMeasurable f volume)
+    (hInt : ∀ t : ℝ≥0, Integrable (fun ω ↦ f (W t ω)) P) :
+    Martingale (fun t ω ↦ f (W t ω) - ∫ ω', f (W t ω') ∂P) ℱ P ↔
+    ∃ a b c : ℝ, f =ᵐ[volume] fun x ↦ a * x ^ 2 + b * x + c := by
+  constructor
+  · exact ae_eq_quadratic_of_martingale_sub_integral hWF hf hInt
+  · rintro ⟨a, b, c, hae_eq⟩
+    exact martingale_sub_integral_of_quadratic hWF
+      (stronglyMeasurable_comp_eval_of_complete hWF hℱ hf) hae_eq
+
+/-- **Quadratic characterization of additive centered Brownian martingale transformations (`a.e.`
+version on an arbitrary filtration)**: for a filtered pre-Brownian motion `W` relative to `ℱ` under
+`P` (not necessarily augmented with `P`-null sets) and a Borel measurable function `f : ℝ → ℝ` with
+`f(W_t)` integrable for all `t : ℝ≥0`, the process `t ↦ f(W_t) - E[f(W_t)]` is an `ℱ`-martingale
+if and only if `f =ᵐ[volume] fun x ↦ a * x ^ 2 + b * x + c` for constants `a, b, c : ℝ`. -/
 theorem martingale_sub_integral_iff_ae_eq (hWF : IsFilteredPreBrownianReal ℱ W P)
     {f : ℝ → ℝ} (hf : Measurable f) (hInt : ∀ t : ℝ≥0, Integrable (fun ω ↦ f (W t ω)) P) :
     Martingale (fun t ω ↦ f (W t ω) - ∫ ω', f (W t ω') ∂P) ℱ P ↔
     ∃ a b c : ℝ, f =ᵐ[volume] fun x ↦ a * x ^ 2 + b * x + c := by
   constructor
-  · intro hM
-    have := hWF.isGaussianProcess.isProbabilityMeasure
-    let g : ℝ≥0 → ℝ := fun s ↦ ∫ ω', f (W s ω') ∂P
-    have hT_pos : (0 : ℝ≥0) < 2 := by norm_num
-    have hInt2 : Integrable f (gaussianReal 0 2) :=
-      integrable_gaussianReal_of_integrable_comp_eval hWF.toIsPreBrownianReal hf (hInt 2)
-    let f' : ℝ → ℝ := fun x ↦ backwardHeatConv f ((2 : ℝ) - 1) x - g 2 + g 1
-    have hf'_cont : Continuous f' :=
-      ((continuous_backwardHeatConv_space hT_pos hf hInt2 zero_lt_one
-        (by norm_num)).sub continuous_const).add continuous_const
-    have hae_P1 := condExp_comp_eval_sub_eq_of_martingale_sub hWF hf hInt hM
-      (by norm_num : (1 : ℝ≥0) < 2)
-    have hae_vol : f =ᵐ[volume] f' :=
-      ae_eq_volume_of_ae_eq_comp_eval hWF.toIsPreBrownianReal zero_lt_one hf hf'_cont.measurable
-        hae_P1
-    have hf'_int : ∀ t : ℝ≥0, Integrable (fun ω ↦ f' (W t ω)) P := fun t ↦ by
-      by_cases ht : t = 0
-      · subst ht; exact integrable_comp_eval_zero hWF.toIsPreBrownianReal f'
-      · exact (hInt t).congr
-          (ae_eq_comp_eval_of_ae_eq_volume hWF.toIsPreBrownianReal (pos_iff_ne_zero.mpr ht) hae_vol)
-    have hM' : Martingale (fun t ω ↦ f' (W t ω) - ∫ ω', f' (W t ω') ∂P) ℱ P := by
-      refine hM.congr (fun t ↦ ?_) fun t ↦ ?_
-      · exact ((hf'_cont.measurable.comp (hWF.adapted t)).sub_const _).stronglyMeasurable
-      · by_cases ht : t = 0
-        · subst ht
-          have hf0_eq : (fun ω ↦ f (W 0 ω) - ∫ ω', f (W 0 ω') ∂P) =ᵐ[P] fun _ ↦ (0 : ℝ) := by
-            rw [integral_comp_eval_zero hWF.toIsPreBrownianReal f]
-            filter_upwards [hWF.eval_zero_ae_eq_zero] with ω hω
-            simp [hω]
-          have hf'0_eq : (fun ω ↦ f' (W 0 ω) - ∫ ω', f' (W 0 ω') ∂P) =ᵐ[P] fun _ ↦ (0 : ℝ) := by
-            rw [integral_comp_eval_zero hWF.toIsPreBrownianReal f']
-            filter_upwards [hWF.eval_zero_ae_eq_zero] with ω hω
-            simp [hω]
-          exact hf0_eq.trans hf'0_eq.symm
-        · have hae_t : (fun ω ↦ f (W t ω)) =ᵐ[P] fun ω ↦ f' (W t ω) :=
-            ae_eq_comp_eval_of_ae_eq_volume hWF.toIsPreBrownianReal
-              (pos_iff_ne_zero.mpr ht) hae_vol
-          rw [integral_congr_ae hae_t]
-          filter_upwards [hae_t] with ω hω
-          rw [hω]
-    obtain ⟨a, b, c, hf'eq⟩ :=
-      exists_quadratic_of_martingale_sub_integral_of_continuous hWF hf'_cont hf'_int hM'
-    exact ⟨a, b, c, hae_vol.trans (Eventually.of_forall hf'eq)⟩
+  · exact ae_eq_quadratic_of_martingale_sub_integral hWF hf.aemeasurable hInt
   · rintro ⟨a, b, c, hae_eq⟩
-    exact martingale_sub_integral_of_quadratic hWF hf hae_eq
+    exact martingale_sub_integral_of_quadratic hWF
+      (fun t ↦ (hf.comp (hWF.adapted t)).stronglyMeasurable) hae_eq
 
 /-- **Affine characterization of right-continuous Brownian martingale transformations**: if `W` is
 a Brownian motion relative to `ℱ` under `P` and `t ↦ f(W_t)` is a `P`-almost surely
@@ -816,7 +1017,7 @@ theorem eq_affine_of_martingale_and_ae_isRightContinuous
       at hsub
     simpa only [hg_const] using hsub
   obtain ⟨a, b, c, hfeq⟩ :=
-    (martingale_sub_integral_and_ae_isRightContinuous_iff hW hWF hf_meas hInt).mp
+    (martingale_sub_integral_and_ae_isRightContinuous_iff hW hWF hf_meas.aemeasurable hInt).mp
       ⟨hM_sub, hrc_sub⟩
   have h1_eq : ∫ ω', f (W 1 ω') ∂P = a * ((1 : ℝ≥0) : ℝ) + c := by
     simp_rw [hfeq]; exact integral_quadratic_comp_eval hWF a b c 1
@@ -928,7 +1129,7 @@ theorem exists_martingale_div_integral_not_mul_ne_zero :
   obtain ⟨hInt, hM, hrc⟩ :=
     (martingale_div_integral_and_ae_isRightContinuous_iff
       isBrownianReal_gluedWienerProcess isFilteredPreBrownianReal_gluedWienerProcess
-      hf_meas hf_pos).mpr hrep
+      hf_meas.aemeasurable hf_pos).mpr hrep
   have hno_ae : ¬ (∃ a ≥ (0 : ℝ), ∃ b ≥ (0 : ℝ), ∃ lam : ℝ, a * b ≠ 0 ∧
       f =ᵐ[volume] fun x ↦ a * Real.exp (lam * x) + b * Real.exp (-lam * x)) := by
     rintro ⟨a, _, b, _, lam, hab_ne, hae⟩
@@ -1002,7 +1203,7 @@ theorem martingale_div_integral_cosh_gluedWienerProcess :
       rw [Real.cosh_eq, neg_mul]; ring⟩
   exact (martingale_div_integral_and_ae_isRightContinuous_iff
     isBrownianReal_gluedWienerProcess isFilteredPreBrownianReal_gluedWienerProcess
-    hf_meas hf_pos).mpr hrep
+    hf_meas.aemeasurable hf_pos).mpr hrep
 
 /-- Positive intended-domain witness on standard Wiener space: `f x = 3 * x ^ 2 - 5 * x + 1`
 yields an integrable, almost-surely right-continuous `gluedWienerNaturalFiltration`-martingale
@@ -1030,7 +1231,7 @@ theorem martingale_sub_integral_quadratic_gluedWienerProcess :
   obtain ⟨hM, hrc⟩ :=
     (martingale_sub_integral_and_ae_isRightContinuous_iff
       isBrownianReal_gluedWienerProcess isFilteredPreBrownianReal_gluedWienerProcess
-      hf_meas hInt).mpr ⟨3, -5, 1, fun x ↦ by dsimp only [f]; ring⟩
+      hf_meas.aemeasurable hInt).mpr ⟨3, -5, 1, fun x ↦ by dsimp only [f]; ring⟩
   exact ⟨hInt, hM, hrc⟩
 
 /-- Positive intended-domain witness on standard Wiener space: `f x = 2 * x + 7` yields an
@@ -1058,9 +1259,9 @@ theorem martingale_affine_gluedWienerProcess :
   exact ⟨hM, hrc⟩
 
 /-- Combined `[Nontrivial]` domain-authentic witness on `ℕ → C(unitInterval, ℝ)` under
-`stdWienerInfinitePi`: exhibits a filtered standard Brownian motion satisfying all hypotheses and
-conclusions of the exponential, quadratic, and affine martingale transformation characterizations
-simultaneously. -/
+`stdWienerInfinitePi`: exhibits a filtered standard Brownian motion simultaneously realizing
+all hypotheses and conclusions of the exponential, quadratic, and affine martingale transformation
+characterizations. -/
 theorem exists_gluedWiener_martingale_transformation_witnesses :
     ∃ (Ω : Type) (_ : Nontrivial Ω) (mΩ : MeasurableSpace Ω)
       (P : @Measure Ω mΩ) (_ : @IsProbabilityMeasure Ω mΩ P)

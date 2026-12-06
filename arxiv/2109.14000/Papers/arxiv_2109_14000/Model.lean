@@ -29,18 +29,20 @@ Gibbs, and Philip E. Paré, *"The Impact of Vaccine Hesitancy on Epidemic Spread
 
 ## Main declarations
 
-* `vaccineHesitance`: vaccine hesitance $\kappa^{-1}$ from vaccine confidence
-  $\kappa$.
-* `Papers.arxiv_2109_14000.kappaBar`: effective vaccination ceiling
+* `Papers.arxiv_2109_14000.«sirs-v».vaccineHesitance`: vaccine hesitance $\kappa^{-1}$ from vaccine
+  confidence $\kappa$.
+* `Papers.arxiv_2109_14000.«sirs-v».kappaBar`: effective vaccination ceiling
   $\underline{\kappa} := \min\{1, \kappa\}$.
-* `Papers.arxiv_2109_14000.mkState`, `Papers.arxiv_2109_14000.sirsvField`: state constructor and
-  right-hand side of the grouped SIRS-$V_\kappa$ ODE system on `EuclideanSpace ℝ (Fin 4)`.
-* `admissibleSimplex`, `isCompact_admissibleSimplex`,
+* `Papers.arxiv_2109_14000.«sirs-v».mkState`, `Papers.arxiv_2109_14000.«sirs-v».sirsvField`: state
+  constructor and right-hand side of the grouped SIRS-$V_\kappa$ ODE system on
+  `EuclideanSpace ℝ (Fin 4)`.
+* `Papers.arxiv_2109_14000.«sirs-v».admissibleSimplex`, `isCompact_admissibleSimplex`,
   `Papers.arxiv_2109_14000.convex_admissibleSimplex`: the population-preserving simplex
   $\mathcal{S}$ with $V \in [0, \underline{\kappa}]$.
-* `Papers.arxiv_2109_14000.sirsvClamp`, `Papers.arxiv_2109_14000.sirsvCutoffField`,
+* `Papers.arxiv_2109_14000.«sirs-v».sirsvClamp`,
+  `Papers.arxiv_2109_14000.«sirs-v».sirsvCutoffField`,
   `Papers.arxiv_2109_14000.exists_lipschitzWith_sirsvCutoffField`,
-  `Papers.arxiv_2109_14000.sirsvFlow`: globally Lipschitz cutoff extension agreeing with
+  `Papers.arxiv_2109_14000.«sirs-v».sirsvFlow`: globally Lipschitz cutoff extension agreeing with
   `sirsvField` on $\mathcal{S}$ and its global flow.
 
 ## Source correspondence
@@ -64,10 +66,16 @@ namespace Papers.arxiv_2109_14000
 
 /-! ### Vaccine hesitance and effective vaccination ceiling -/
 
+namespace «sirs-v»
+
 /-- **Vaccine hesitance**: defined as $\kappa^{-1}$, where $\kappa$ is the vaccine confidence
 level. -/
 @[expose]
 noncomputable def vaccineHesitance (κ : ℝ) : ℝ := κ⁻¹
+
+end «sirs-v»
+
+open «sirs-v»
 
 theorem vaccineHesitance_def (κ : ℝ) : vaccineHesitance κ = κ⁻¹ := rfl
 
@@ -81,10 +89,14 @@ theorem vaccineHesitance_pos {κ : ℝ} (hκ : 0 < κ) : 0 < vaccineHesitance κ
 theorem vaccineHesitance_mul_self {κ : ℝ} (hκ : κ ≠ 0) : vaccineHesitance κ * κ = 1 :=
   inv_mul_cancel₀ hκ
 
+namespace «sirs-v»
+
 /-- Effective upper bound $\underline{\kappa} := \min\{1, \kappa\}$ on the vaccinated fraction in
 $\mathcal{S}$. -/
 @[expose]
 def kappaBar (κ : ℝ) : ℝ := min 1 κ
+
+end «sirs-v»
 
 theorem kappaBar_def (κ : ℝ) : kappaBar κ = min 1 κ := rfl
 
@@ -106,10 +118,14 @@ theorem kappaBar_eq_one {κ : ℝ} (hκ : 1 ≤ κ) : kappaBar κ = 1 :=
 
 /-! ### State space and SIRS-V_κ vector field -/
 
+namespace «sirs-v»
+
 /-- Constructs a 4-compartment epidemic state $(S, I, R, V) \in \mathbb{R}^4$. -/
 @[expose]
 def mkState (S I R V : ℝ) : EuclideanSpace ℝ (Fin 4) :=
   WithLp.toLp 2 ![S, I, R, V]
+
+end «sirs-v»
 
 @[simp]
 theorem mkState_apply_zero (S I R V : ℝ) : mkState S I R V 0 = S := rfl
@@ -130,6 +146,8 @@ theorem state_ext {x y : EuclideanSpace ℝ (Fin 4)}
   ext i
   fin_cases i <;> assumption
 
+namespace «sirs-v»
+
 /-- Right-hand side vector field of the grouped SIRS-$V_\kappa$ ODE system on
 `EuclideanSpace ℝ (Fin 4)`, with coordinates $(S, I, R, V)$ indexed by `0, 1, 2, 3`. -/
 @[expose]
@@ -141,6 +159,8 @@ noncomputable def sirsvField (β γ ρ κ ω : ℝ) (z : EuclideanSpace ℝ (Fin
     γ * z 1 - ω * z 2 - ρ * (1 - z 3 / κ) * z 2,
     ρ * (1 - z 3 / κ) * (z 0 + z 2)
   ]
+
+end «sirs-v»
 
 theorem sirsvField_def (β γ ρ κ ω : ℝ) (z : EuclideanSpace ℝ (Fin 4)) :
     sirsvField β γ ρ κ ω z = WithLp.toLp 2 ![
@@ -177,12 +197,16 @@ theorem sirsvField_sum_eq_zero (β γ ρ κ ω : ℝ) (z : EuclideanSpace ℝ (F
 
 /-! ### Admissible state simplex S -/
 
+namespace «sirs-v»
+
 /-- The admissible state simplex $\mathcal{S}$ of the grouped SIRS-$V_\kappa$ model:
 $S, I, R \in [0, 1]$, $V \in [0, \underline{\kappa}]$, and $S + I + R + V = 1$. -/
 @[expose]
 def admissibleSimplex (κ : ℝ) : Set (EuclideanSpace ℝ (Fin 4)) :=
   {z | z 0 ∈ Icc 0 1 ∧ z 1 ∈ Icc 0 1 ∧ z 2 ∈ Icc 0 1 ∧
     z 3 ∈ Icc 0 (kappaBar κ) ∧ z 0 + z 1 + z 2 + z 3 = 1}
+
+end «sirs-v»
 
 theorem admissibleSimplex_def (κ : ℝ) :
     admissibleSimplex κ =
@@ -321,6 +345,8 @@ theorem hasDerivAt_of_coords {z : ℝ → EuclideanSpace ℝ (Fin 4)} {f : Fin 4
 
 /-! ### Globally Lipschitz cutoff extension and global flow -/
 
+namespace «sirs-v»
+
 /-- Coordinatewise projection onto the box $[0, 1]^3 \times [0, \underline{\kappa}]$. -/
 @[expose]
 def sirsvClamp (κ : ℝ) (z : EuclideanSpace ℝ (Fin 4)) : EuclideanSpace ℝ (Fin 4) :=
@@ -330,6 +356,8 @@ def sirsvClamp (κ : ℝ) (z : EuclideanSpace ℝ (Fin 4)) : EuclideanSpace ℝ 
     max 0 (min 1 (z 2)),
     max 0 (min (kappaBar κ) (z 3))
   ]
+
+end «sirs-v»
 
 @[simp]
 theorem sirsvClamp_apply_zero (κ : ℝ) (z : EuclideanSpace ℝ (Fin 4)) :
@@ -358,12 +386,16 @@ theorem sirsvClamp_eq_self {κ : ℝ} {z : EuclideanSpace ℝ (Fin 4)}
   · simp [min_eq_right h2.2, max_eq_right h2.1]
   · simp [min_eq_right h3.2, max_eq_right h3.1]
 
+namespace «sirs-v»
+
 /-- Globally Lipschitz cutoff extension of `sirsvField` obtained by precomposing with
 `sirsvClamp κ`. -/
 @[expose]
 noncomputable def sirsvCutoffField (β γ ρ κ ω : ℝ) (z : EuclideanSpace ℝ (Fin 4)) :
     EuclideanSpace ℝ (Fin 4) :=
   sirsvField β γ ρ κ ω (sirsvClamp κ z)
+
+end «sirs-v»
 
 theorem sirsvCutoffField_def (β γ ρ κ ω : ℝ) (z : EuclideanSpace ℝ (Fin 4)) :
     sirsvCutoffField β γ ρ κ ω z = sirsvField β γ ρ κ ω (sirsvClamp κ z) := rfl
@@ -562,6 +594,8 @@ theorem exists_lipschitzWith_sirsvCutoffField {β γ ρ κ ω : ℝ}
     exact mul_le_mul_of_nonneg_right this (norm_nonneg _)
   exact (norm_le_sum_abs (F x - F y)).trans (hsum.trans hle)
 
+namespace «sirs-v»
+
 /-- Global flow on `EuclideanSpace ℝ (Fin 4)` generated by the globally Lipschitz cutoff field
 `sirsvCutoffField`. -/
 noncomputable def sirsvFlow {β γ ρ κ ω : ℝ}
@@ -569,6 +603,8 @@ noncomputable def sirsvFlow {β γ ρ κ ω : ℝ}
     Flow ℝ (EuclideanSpace ℝ (Fin 4)) :=
   TauCeti.flowOfLipschitz (sirsvCutoffField β γ ρ κ ω)
     (exists_lipschitzWith_sirsvCutoffField hβ hγ hρ hκ hω).choose_spec
+
+end «sirs-v»
 
 /-- Independence of `sirsvFlow` from the choice of Lipschitz constant for `sirsvCutoffField`. -/
 theorem sirsvFlow_eq_flowOfLipschitz {β γ ρ κ ω : ℝ}

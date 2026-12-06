@@ -65,7 +65,7 @@ See `README.md#formalization-notes` for:
    Theorem 1.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2109_10666
 
@@ -95,7 +95,7 @@ def stackUncertainty {T : ℕ} (w : Fin T → Fin n_x → ℝ) (v : Fin T → Fi
 lemma stackUncertainty_def {T : ℕ} (w : Fin T → Fin n_x → ℝ) (v : Fin T → Fin n_y → ℝ)
     (x₀ : Fin n_x → ℝ) :
     stackUncertainty w v x₀ = Sum.elim (stackVec w) (Sum.elim (stackVec v) x₀) :=
-  rfl
+  by rfl
 
 /-- Block-diagonal constraint matrix
 $\mathrm{diag}(I_T \otimes H_{\mathcal{W}},\; I_T \otimes H_{\mathcal{V}},\; H_{\mathcal{X}_0})$
@@ -113,7 +113,7 @@ lemma uncertaintyMatrix_def (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V 
       Matrix.fromBlocks
         (blockDiagRepeat (κ := Fin T) sys.procNoiseMat) 0
         0 (Matrix.fromBlocks (blockDiagRepeat (κ := Fin T) sys.measNoiseMat) 0 0 sys.initMat) :=
-  rfl
+  by rfl
 
 /-- Stacked right-hand side vector
 $[\mathbb{1}_T \otimes h_{\mathcal{W}};\; \mathbb{1}_T \otimes h_{\mathcal{V}};\;
@@ -128,7 +128,7 @@ lemma uncertaintyRhs_def (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U
     uncertaintyRhs sys T =
       Sum.elim (stackRepeat (Fin T) sys.procNoiseRhs)
         (Sum.elim (stackRepeat (Fin T) sys.measNoiseRhs) sys.initRhs) :=
-  rfl
+  by rfl
 
 /-- Membership in the joint uncertainty polyhedron is equivalent to
 $w_t \in \mathcal{W}$, $v_t \in \mathcal{V}$, and $x_0 \in \mathcal{X}_0$. -/
@@ -203,7 +203,7 @@ lemma Pzw_def (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) {T : 
         (disturbanceToeplitzMatrix T sys.A +
           inputToeplitzMatrix T sys.A sys.B * Q * outputLiftMatrix T sys.C *
             disturbanceToeplitzMatrix T sys.A) :=
-  rfl
+  by rfl
 
 /-- Submatrix $P_{z v} = \bar{D} S Q$ mapping measurement noise $v$ to outputs $z$. -/
 def Pzv (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) {T : ℕ}
@@ -215,7 +215,7 @@ def Pzv (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) {T : ℕ}
 lemma Pzv_def (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) {T : ℕ}
     (Q : Matrix (Fin T × Fin n_u) (Fin T × Fin n_y) ℝ) :
     Pzv sys Q = perfLiftMatrix T sys.D * (inputToeplitzMatrix T sys.A sys.B * Q) :=
-  rfl
+  by rfl
 
 /-- Submatrix $P_{z x_0} = \bar{D}(I + S Q \bar{C}) J$ mapping initial state $x_0$ to outputs $z$.
 -/
@@ -233,7 +233,7 @@ lemma Pzx0_def (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) {T :
       perfLiftMatrix T sys.D *
         ((1 + inputToeplitzMatrix T sys.A sys.B * Q * outputLiftMatrix T sys.C) *
           statePropMatrix T sys.A) :=
-  rfl
+  by rfl
 
 /-- Submatrix $P_{u w} = Q \bar{C} H$ mapping process noise $w$ to inputs $u$. -/
 def Puw (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) {T : ℕ}
@@ -245,7 +245,7 @@ def Puw (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) {T : ℕ}
 lemma Puw_def (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) {T : ℕ}
     (Q : Matrix (Fin T × Fin n_u) (Fin T × Fin n_y) ℝ) :
     Puw sys Q = Q * outputLiftMatrix T sys.C * disturbanceToeplitzMatrix T sys.A :=
-  rfl
+  by rfl
 
 /-- Submatrix $P_{u v} = Q$ mapping measurement noise $v$ to inputs $u$. -/
 def Puv {T : ℕ} (Q : Matrix (Fin T × Fin n_u) (Fin T × Fin n_y) ℝ) :
@@ -255,7 +255,7 @@ def Puv {T : ℕ} (Q : Matrix (Fin T × Fin n_u) (Fin T × Fin n_y) ℝ) :
 /-- Definitional unfolding of `Puv`. -/
 lemma Puv_def {T : ℕ} (Q : Matrix (Fin T × Fin n_u) (Fin T × Fin n_y) ℝ) :
     Puv Q = Q :=
-  rfl
+  by rfl
 
 /-- Submatrix $P_{u x_0} = Q \bar{C} J$ mapping initial state $x_0$ to inputs $u$. -/
 def Pux0 (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) {T : ℕ}
@@ -267,7 +267,7 @@ def Pux0 (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) {T : ℕ}
 lemma Pux0_def (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) {T : ℕ}
     (Q : Matrix (Fin T × Fin n_u) (Fin T × Fin n_y) ℝ) :
     Pux0 sys Q = Q * outputLiftMatrix T sys.C * statePropMatrix T sys.A :=
-  rfl
+  by rfl
 
 /-- Nominal performance output vector $\tilde{z} = \bar{D} S r + \bar{d}$. -/
 def zTilde (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) {T : ℕ}
@@ -281,13 +281,13 @@ lemma zTilde_def (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) {T
     zTilde sys r =
       perfLiftMatrix T sys.D *ᵥ (inputToeplitzMatrix T sys.A sys.B *ᵥ r) +
         stackRepeat (Fin (T + 1)) sys.d :=
-  rfl
+  by rfl
 
 /-- Nominal input vector $\tilde{u} = r$. -/
 def uTilde {T : ℕ} (r : Fin T × Fin n_u → ℝ) : Fin T × Fin n_u → ℝ := r
 
 /-- Definitional unfolding of `uTilde`. -/
-lemma uTilde_def {T : ℕ} (r : Fin T × Fin n_u → ℝ) : uTilde r = r := rfl
+lemma uTilde_def {T : ℕ} (r : Fin T × Fin n_u → ℝ) : uTilde r = r := by rfl
 
 /-- Combined performance disturbance map $P_{z,:} = [P_{z w} \;\; P_{z v} \;\; P_{z x_0}]$. -/
 def PzAll (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) {T : ℕ}
@@ -301,14 +301,14 @@ lemma PzAll_def (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) {T 
     (Q : Matrix (Fin T × Fin n_u) (Fin T × Fin n_y) ℝ) :
     PzAll sys Q =
       Matrix.of fun r c ↦ Sum.elim (Pzw sys Q r) (Sum.elim (Pzv sys Q r) (Pzx0 sys Q r)) c :=
-  rfl
+  by rfl
 
 /-- Evaluation of `PzAll` on the `x₀`-block (`Sum.inr (Sum.inr j)`). -/
 @[simp, grind =]
 lemma PzAll_apply_x0 (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) {T : ℕ}
     (Q : Matrix (Fin T × Fin n_u) (Fin T × Fin n_y) ℝ) (r : Fin (T + 1) × Fin n_z) (j : Fin n_x) :
     PzAll sys Q r (Sum.inr (Sum.inr j)) = Pzx0 sys Q r j :=
-  rfl
+  by rfl
 
 /-- Combined input disturbance map $P_{u,:} = [P_{u w} \;\; P_{u v} \;\; P_{u x_0}]$. -/
 def PuAll (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) {T : ℕ}
@@ -322,7 +322,7 @@ lemma PuAll_def (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) {T 
     (Q : Matrix (Fin T × Fin n_u) (Fin T × Fin n_y) ℝ) :
     PuAll sys Q =
       Matrix.of fun r c ↦ Sum.elim (Puw sys Q r) (Sum.elim (Puv Q r) (Pux0 sys Q r)) c :=
-  rfl
+  by rfl
 
 /-- Affine disturbance expression for the stacked performance output trajectory $z$ under
 full-observation closed-loop feedback in Q-coordinates. -/
@@ -436,7 +436,7 @@ lemma satisfiesSafetyDual_def
       Λ *ᵥ uncertaintyRhs sys T ≤
         stackRepeat (Fin (T + 1)) sys.safetyRhs -
           blockDiagRepeat (κ := Fin (T + 1)) sys.safetyMat *ᵥ zTilde sys r) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma satisfiesSafetyDual_iff
@@ -473,7 +473,7 @@ lemma satisfiesInputDual_def
       Γ * uncertaintyMatrix sys T = blockDiagRepeat (κ := Fin T) sys.inputMat * PuAll sys Q ∧
       Γ *ᵥ uncertaintyRhs sys T ≤
         stackRepeat (Fin T) sys.inputRhs - blockDiagRepeat (κ := Fin T) sys.inputMat *ᵥ uTilde r) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma satisfiesInputDual_iff
@@ -622,7 +622,7 @@ lemma measCompatibilityQ_def {T : ℕ} (σ_m : Fin T → ℝ)
     (Q : Matrix (Fin T × Fin n_u) (Fin T × Fin n_y) ℝ) :
     MeasCompatibilityQ σ_m Q =
       ∀ τ : Fin T, σ_m τ = 0 → ∀ (t : Fin T) (i : Fin n_u) (j : Fin n_y), Q (t, i) (τ, j) = 0 :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma measCompatibilityQ_iff {T : ℕ} {σ_m : Fin T → ℝ}
@@ -658,7 +658,7 @@ lemma ctrlCompatibilityQ_def {T : ℕ} (σ_c : Fin T → ℝ)
         else
           (∀ (i : Fin n_u) (q : Fin T × Fin n_y), Q (t, i) q = 0) ∧
           (∀ i : Fin n_u, r (t, i) = 0) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma ctrlCompatibilityQ_iff {T : ℕ} {σ_c : Fin T → ℝ}
@@ -880,7 +880,7 @@ variable {n_x n_u n_y n_z m_X m_W m_V m_U m_Z : ℕ}
 
 /-- A tuple `(σ_m, σ_c, Q, r, Λ, Γ)` is a feasible solution to the mixed-integer linear program in
 Q-coordinates. -/
-def IsMilpSolution
+@[expose] def IsMilpSolution
     (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) (T N_m N_c : ℕ)
     (σ_m σ_c : Fin T → ℝ)
     (Q : Matrix (Fin T × Fin n_u) (Fin T × Fin n_y) ℝ) (r : Fin T × Fin n_u → ℝ)
@@ -907,7 +907,7 @@ lemma isMilpSolution_def
       SatisfiesInputDual sys Q r Γ ∧
       MeasCompatibilityQ σ_m Q ∧
       CtrlCompatibilityQ σ_c Q r) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma isMilpSolution_iff
@@ -927,7 +927,7 @@ lemma isMilpSolution_iff
 
 /-- Feasibility of the Q-parameterized mixed-integer linear program on horizon `T` with budgets
 `(N_m, N_c)`. -/
-def MilpFeasible
+@[expose] def MilpFeasible
     (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) (T N_m N_c : ℕ) : Prop :=
   ∃ (σ_m σ_c : Fin T → ℝ)
     (Q : Matrix (Fin T × Fin n_u) (Fin T × Fin n_y) ℝ) (r : Fin T × Fin n_u → ℝ)
@@ -944,7 +944,7 @@ lemma milpFeasible_def
         (Λ : Matrix (Fin (T + 1) × Fin m_Z) (UncertaintyRowIdx T m_W m_V m_X) ℝ)
         (Γ : Matrix (Fin T × Fin m_U) (UncertaintyRowIdx T m_W m_V m_X) ℝ),
           IsMilpSolution sys T N_m N_c σ_m σ_c Q r Λ Γ :=
-  rfl
+  by rfl
 
 lemma milpFeasible_iff
     {sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z} {T N_m N_c : ℕ} :

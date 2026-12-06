@@ -77,6 +77,9 @@ control value sets (CVS) in `EuclideanSpace ℝ (Fin m)` and admissible feedback
   `Papers.arxiv_2112_02451.isGauge_weightedL1Gauge`,
   `Papers.arxiv_2112_02451.isCompact_cvsSublevel_weightedL1Gauge`,
   `Papers.arxiv_2112_02451.cvsSublevel_weightedL1Gauge_eq_convexHull_signedAxes`,
+  `Papers.arxiv_2112_02451.extremePoints_cvsSublevel_weightedL1Gauge_eq`,
+  `Papers.arxiv_2112_02451.card_signedAxes_eq_two_mul`,
+  `Papers.arxiv_2112_02451.erratum_weightedL1_vertex_count_counterexample`,
   `Papers.arxiv_2112_02451.quadEllipsoidFun`, `Papers.arxiv_2112_02451.ellipsoidGauge`,
   `Papers.arxiv_2112_02451.not_isPositivelyHomogeneous_quadEllipsoidFun_one`,
   `Papers.arxiv_2112_02451.cvsSublevel_ellipsoidGauge_eq`,
@@ -104,6 +107,7 @@ Corresponds to `main.tex` (`arXiv:2112.02451v2`):
   `frontier_cvsSublevel_eq`, `zero_mem_interior_cvsSublevel`.
 - Section 2.1, lines 129–156: `weightedL1Gauge`, `quadEllipsoidFun`, `ellipsoidGauge`,
   `polyhedralMaxFun`, `cvsSublevel_weightedL1Gauge_eq_convexHull_signedAxes`,
+  `extremePoints_cvsSublevel_weightedL1Gauge_eq`, `card_signedAxes_eq_two_mul`,
   `isCompact_cvsSublevel_polyhedralMaxFun_iff`, `exists_polyhedralMaxFun_of_isPolytope`.
 - Section 2.2, lines 194–208: `hyperbox`, `hyperboxDirRadius`, `hyperboxGauge`,
   `isGauge_hyperboxGauge`, `cvsSublevel_hyperboxGauge_eq`.
@@ -115,6 +119,11 @@ Corresponds to `main.tex` (`arXiv:2112.02451v2`):
 ## Formalization Notes
 
 In `arXiv:2112.02451v2`, Section 2.1 (lines 129–145):
+- **Weighted `ℓ¹` cross-polytope vertex count**: line 145 describes `U_{φ₁}` as having `2ᵐ`
+  vertices; in fact its extreme points are precisely the `2m` signed scaled coordinate-axis
+  vectors `±(lᵢ)⁻¹ eᵢ` (`extremePoints_cvsSublevel_weightedL1Gauge_eq`,
+  `card_signedAxes_eq_two_mul`), which equals `6 ≠ 2³ = 8` already in dimension `m = 3`
+  (`erratum_weightedL1_vertex_count_counterexample`).
 - **Quadratic ellipsoid homogeneity**: line 132 lists `φ₂(u) = uᵀ Q u` (`Q` positive definite) as an
   instance of the Section 1–3 gauge framework (`φ` positively homogeneous of degree `1`, so that
   `(φ(u))⁻¹ u ∈ ∂U_φ` whenever `φ(u) ≥ 1`, lines 83 and 291–293). Because `uᵀ Q u` is homogeneous
@@ -134,7 +143,7 @@ In `arXiv:2112.02451v2`, Section 2.1 (lines 129–145):
   (`isCompact_cvsSublevel_polyhedralMaxFun_iff`, `isGauge_polyhedralMaxFun`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2112_02451
 
@@ -150,13 +159,13 @@ def cvsSublevel {m : ℕ} (φ : EuclideanSpace ℝ (Fin m) → ℝ) : Set (Eucli
 
 /-- Definitional expansion of `cvsSublevel`. -/
 theorem cvsSublevel_def {m : ℕ} (φ : EuclideanSpace ℝ (Fin m) → ℝ) :
-    cvsSublevel φ = {u | φ u ≤ 1} := rfl
+    cvsSublevel φ = {u | φ u ≤ 1} := by rfl
 
 /-- Membership characterization for `cvsSublevel`. -/
 @[simp, grind =]
 theorem mem_cvsSublevel_iff {m : ℕ} {φ : EuclideanSpace ℝ (Fin m) → ℝ}
     {u : EuclideanSpace ℝ (Fin m)} :
-    u ∈ cvsSublevel φ ↔ φ u ≤ 1 := Iff.rfl
+    u ∈ cvsSublevel φ ↔ φ u ≤ 1 := by exact Iff.rfl
 
 /-- The set of admissible continuous state-feedback controls
 `u : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)` taking values in a control value set
@@ -167,13 +176,13 @@ def admissibleControls {m : ℕ} (U : Set (EuclideanSpace ℝ (Fin m))) (n : ℕ
 
 /-- Definitional expansion of `admissibleControls`. -/
 theorem admissibleControls_def {m : ℕ} (U : Set (EuclideanSpace ℝ (Fin m))) (n : ℕ) :
-    admissibleControls U n = {u | Continuous u ∧ ∀ x, u x ∈ U} := rfl
+    admissibleControls U n = {u | Continuous u ∧ ∀ x, u x ∈ U} := by rfl
 
 /-- Membership characterization for `admissibleControls`. -/
 @[simp, grind =]
 theorem mem_admissibleControls_iff {m n : ℕ} {U : Set (EuclideanSpace ℝ (Fin m))}
     {u : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)} :
-    u ∈ admissibleControls U n ↔ Continuous u ∧ ∀ x, u x ∈ U := Iff.rfl
+    u ∈ admissibleControls U n ↔ Continuous u ∧ ∀ x, u x ∈ U := by exact Iff.rfl
 
 /-- Inclusion of control value sets induces inclusion of admissible feedback control spaces. -/
 theorem admissibleControls_mono {m n : ℕ} {U₁ U₂ : Set (EuclideanSpace ℝ (Fin m))}
@@ -348,7 +357,7 @@ noncomputable def gaugeNormalize {m : ℕ} (φ : EuclideanSpace ℝ (Fin m) → 
 /-- Definitional expansion of `gaugeNormalize`. -/
 theorem gaugeNormalize_def {m : ℕ} (φ : EuclideanSpace ℝ (Fin m) → ℝ)
     (u : EuclideanSpace ℝ (Fin m)) :
-    gaugeNormalize φ u = if φ u ≤ 1 then u else (φ u)⁻¹ • u := rfl
+    gaugeNormalize φ u = if φ u ≤ 1 then u else (φ u)⁻¹ • u := by rfl
 
 /-- On `{u | φ u ≤ 1}`, `gaugeNormalize φ` acts as the identity. -/
 theorem gaugeNormalize_of_le_one {m : ℕ} {φ : EuclideanSpace ℝ (Fin m) → ℝ}
@@ -432,7 +441,7 @@ theorem comp_gaugeNormalize_mem_admissibleControls {m n : ℕ}
     (fun x ↦ gaugeNormalize φ (u x)) ∈ admissibleControls (cvsSublevel φ) n :=
   ⟨(continuous_gaugeNormalize hφ).comp hu, fun x ↦ gaugeNormalize_mem_cvsSublevel hφ (u x)⟩
 
-/-! ### 3. Concrete CVS Families, Polytopic Representation, and Errata Counterexamples -/
+/-! ### 3. Concrete CVS Families, Polytopic Representation, and Discrepancy Counterexamples -/
 
 /-! #### 3.1 Weighted `ℓ¹` cross-polytope gauge -/
 
@@ -442,12 +451,12 @@ def weightedL1Gauge {m : ℕ} (L : Fin m → ℝ) (u : EuclideanSpace ℝ (Fin m
 
 /-- Definitional expansion of `weightedL1Gauge`. -/
 theorem weightedL1Gauge_def {m : ℕ} (L : Fin m → ℝ) (u : EuclideanSpace ℝ (Fin m)) :
-    weightedL1Gauge L u = ∑ i, L i * |u i| := rfl
+    weightedL1Gauge L u = ∑ i, L i * |u i| := by rfl
 
 /-- Pointwise evaluation formula for `weightedL1Gauge`. -/
 @[simp, grind =]
 theorem weightedL1Gauge_apply {m : ℕ} (L : Fin m → ℝ) (u : EuclideanSpace ℝ (Fin m)) :
-    weightedL1Gauge L u = ∑ i, L i * |u i| := rfl
+    weightedL1Gauge L u = ∑ i, L i * |u i| := by rfl
 
 /-- Evenness `weightedL1Gauge L (-u) = weightedL1Gauge L u`. -/
 @[grind =]
@@ -591,7 +600,151 @@ theorem isPolytope_cvsSublevel_weightedL1Gauge {m : ℕ} {L : Fin m → ℝ} (hL
       Set.mem_ofPred_eq, f]
     exact ⟨fun ⟨p, hp⟩ ↦ ⟨p.1, p.2, hp.symm⟩, fun ⟨i, s, hv⟩ ↦ ⟨(i, s), hv.symm⟩⟩
 
-/-! #### 3.2 Quadratic ellipsoid function, Erratum 1a counterexample, and square-root gauge -/
+/-- For positive weights `L i > 0`, the extreme points of `cvsSublevel (weightedL1Gauge L)` are
+precisely the `2m` signed scaled coordinate-axis vectors `±(L i)⁻¹ • EuclideanSpace.single i 1`.
+-/
+theorem extremePoints_cvsSublevel_weightedL1Gauge_eq {m : ℕ} [NeZero m]
+    {L : Fin m → ℝ} (hL : ∀ i, 0 < L i) :
+    (cvsSublevel (weightedL1Gauge L)).extremePoints ℝ =
+      {v : EuclideanSpace ℝ (Fin m) | ∃ (i : Fin m) (s : Bool),
+        v = (if s then (L i)⁻¹ else -(L i)⁻¹) • EuclideanSpace.single i 1} := by
+  refine Subset.antisymm ?_ ?_
+  · rw [cvsSublevel_weightedL1Gauge_eq_convexHull_signedAxes hL]
+    exact extremePoints_convexHull_subset
+  · rintro v ⟨i, s, rfl⟩
+    let v₀ : EuclideanSpace ℝ (Fin m) :=
+      (if s then (L i)⁻¹ else -(L i)⁻¹) • EuclideanSpace.single i 1
+    have hv₀_mem : v₀ ∈ cvsSublevel (weightedL1Gauge L) := by
+      rw [mem_cvsSublevel_iff, weightedL1Gauge_apply]
+      have hterm : ∀ j : Fin m, L j * |v₀ j| = if j = i then 1 else 0 := fun j ↦ by
+        by_cases hji : j = i
+        · subst hji
+          cases s <;> simp [v₀, abs_of_pos (inv_pos.mpr (hL j)), mul_inv_cancel₀ (hL j).ne']
+        · cases s <;> simp [v₀, hji]
+      simp_rw [hterm]
+      simp
+    rw [mem_extremePoints]
+    refine ⟨hv₀_mem, fun x₁ hx₁ x₂ hx₂ hv_seg ↦ ?_⟩
+    obtain ⟨a, b, ha, hb, hab, hcomb⟩ := hv_seg
+    have hle_inv : ∀ x ∈ cvsSublevel (weightedL1Gauge L), |x i| ≤ (L i)⁻¹ := fun x hx ↦ by
+      have hterm_le : L i * |x i| ≤ 1 :=
+        (Finset.single_le_sum (fun j _ ↦ mul_nonneg (hL j).le (abs_nonneg _))
+          (Finset.mem_univ i)).trans hx
+      calc |x i| = (L i)⁻¹ * (L i * |x i|) := by field_simp [(hL i).ne']
+        _ ≤ (L i)⁻¹ * 1 := mul_le_mul_of_nonneg_left hterm_le (inv_nonneg.mpr (hL i).le)
+        _ = (L i)⁻¹ := mul_one _
+    have hx₁_abs := hle_inv x₁ hx₁
+    have hx₂_abs := hle_inv x₂ hx₂
+    rw [abs_le] at hx₁_abs hx₂_abs
+    have hi_comb : a * x₁ i + b * x₂ i = v₀ i := by
+      have hc := congrArg (fun z : EuclideanSpace ℝ (Fin m) ↦ z i) hcomb
+      change (a • x₁ + b • x₂) i = v₀ i at hc
+      simpa [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] using hc
+    have hi_eq : x₁ i = v₀ i ∧ x₂ i = v₀ i := by
+      cases s
+      · have hv_val : v₀ i = -(L i)⁻¹ := by simp [v₀]
+        rw [hv_val] at hi_comb ⊢
+        constructor <;> nlinarith
+      · have hv_val : v₀ i = (L i)⁻¹ := by simp [v₀]
+        rw [hv_val] at hi_comb ⊢
+        constructor <;> nlinarith
+    have hcoord_zero : ∀ x ∈ cvsSublevel (weightedL1Gauge L),
+        |x i| = (L i)⁻¹ → ∀ j ≠ i, x j = 0 := fun x hx hxi j hji ↦ by
+      have hsum_ge : L i * |x i| + L j * |x j| ≤ weightedL1Gauge L x := by
+        rw [weightedL1Gauge_apply]
+        have hsub : ({i, j} : Finset (Fin m)) ⊆ Finset.univ := Finset.subset_univ _
+        have hle : ∑ k ∈ ({i, j} : Finset (Fin m)), L k * |x k| ≤ ∑ k : Fin m, L k * |x k| :=
+          Finset.sum_le_sum_of_subset_of_nonneg hsub
+            (fun k _ _ ↦ mul_nonneg (hL k).le (abs_nonneg _))
+        rwa [Finset.sum_pair hji.symm] at hle
+      have h1 : L i * |x i| = 1 := by rw [hxi, mul_inv_cancel₀ (hL i).ne']
+      have hmem : weightedL1Gauge L x ≤ 1 := hx
+      have hj_le : L j * |x j| ≤ 0 := by linarith
+      have hj_nn : 0 ≤ L j * |x j| := mul_nonneg (hL j).le (abs_nonneg _)
+      have hmul0 : L j * |x j| = 0 := le_antisymm hj_le hj_nn
+      exact abs_eq_zero.mp ((mul_eq_zero.mp hmul0).resolve_left (hL j).ne')
+    have hxi_abs : |v₀ i| = (L i)⁻¹ := by
+      cases s <;> simp [v₀, abs_of_pos (inv_pos.mpr (hL i))]
+    have hx₁_eq : x₁ = v₀ := by
+      ext j
+      by_cases hji : j = i
+      · subst hji; exact hi_eq.1
+      · have hvj : v₀ j = 0 := by cases s <;> simp [v₀, hji]
+        rw [hvj]
+        exact hcoord_zero x₁ hx₁ (by rw [hi_eq.1, hxi_abs]) j hji
+    have hx₂_eq : x₂ = v₀ := by
+      ext j
+      by_cases hji : j = i
+      · subst hji; exact hi_eq.2
+      · have hvj : v₀ j = 0 := by cases s <;> simp [v₀, hji]
+        rw [hvj]
+        exact hcoord_zero x₂ hx₂ (by rw [hi_eq.2, hxi_abs]) j hji
+    exact ⟨hx₁_eq, hx₂_eq⟩
+
+/-- For `m : ℕ` and positive weights `L i > 0`, the signed scaled coordinate-axis vertices
+`±(L i)⁻¹ • EuclideanSpace.single i 1` form a `Finset` of cardinality `2 * m` whose underlying
+set equals `(cvsSublevel (weightedL1Gauge L)).extremePoints ℝ` (when `m ≥ 1`). -/
+theorem card_signedAxes_eq_two_mul {m : ℕ} {L : Fin m → ℝ} (hL : ∀ i, 0 < L i) :
+    ∃ S : Finset (EuclideanSpace ℝ (Fin m)),
+      S.card = 2 * m ∧
+      (S : Set (EuclideanSpace ℝ (Fin m))) =
+        {v : EuclideanSpace ℝ (Fin m) | ∃ (i : Fin m) (s : Bool),
+          v = (if s then (L i)⁻¹ else -(L i)⁻¹) • EuclideanSpace.single i 1} := by
+  classical
+  let f : Fin m × Bool → EuclideanSpace ℝ (Fin m) :=
+    fun p ↦ (if p.2 then (L p.1)⁻¹ else -(L p.1)⁻¹) • EuclideanSpace.single p.1 1
+  have hf_inj : Function.Injective f := by
+    rintro ⟨i₁, s₁⟩ ⟨i₂, s₂⟩ hEq
+    have hcoord := congrArg (fun z : EuclideanSpace ℝ (Fin m) ↦ z i₁) hEq
+    have hleft : f (i₁, s₁) i₁ = if s₁ then (L i₁)⁻¹ else -(L i₁)⁻¹ := by
+      cases s₁ <;> simp [f]
+    have hright_ne : ∀ (hne : i₁ ≠ i₂), f (i₂, s₂) i₁ = 0 := fun hne ↦ by
+      cases s₂ <;> simp [f, hne]
+    have hi : i₁ = i₂ := by
+      by_contra hne
+      have hcoord' : (if s₁ then (L i₁)⁻¹ else -(L i₁)⁻¹) = 0 := by
+        simpa [hleft, hright_ne hne] using hcoord
+      cases s₁ <;> simp [(inv_pos.mpr (hL i₁)).ne'] at hcoord'
+    subst hi
+    have hs : s₁ = s₂ := by
+      have hright_eq : f (i₁, s₂) i₁ = if s₂ then (L i₁)⁻¹ else -(L i₁)⁻¹ := by
+        cases s₂ <;> simp [f]
+      have hcoord' : (if s₁ then (L i₁)⁻¹ else -(L i₁)⁻¹) =
+          (if s₂ then (L i₁)⁻¹ else -(L i₁)⁻¹) := by
+        simpa [hleft, hright_eq] using hcoord
+      cases s₁ <;> cases s₂
+      · rfl
+      · simp at hcoord'; linarith [inv_pos.mpr (hL i₁)]
+      · simp at hcoord'; linarith [inv_pos.mpr (hL i₁)]
+      · rfl
+    exact Prod.ext rfl hs
+  refine ⟨Finset.univ.image f, ?_, ?_⟩
+  · rw [Finset.card_image_of_injective _ hf_inj, Finset.card_univ, Fintype.card_prod,
+      Fintype.card_fin, Fintype.card_bool, mul_comm]
+  · ext v
+    simp only [Finset.coe_image, Set.mem_image, Finset.mem_coe, Finset.mem_univ, true_and,
+      Set.mem_ofPred_eq, f]
+    exact ⟨fun ⟨p, hp⟩ ↦ ⟨p.1, p.2, hp.symm⟩, fun ⟨i, s, hv⟩ ↦ ⟨(i, s), hv.symm⟩⟩
+
+/-- Counterexample in `EuclideanSpace ℝ (Fin 3)` (`L = ![1, 1, 1]`): the unit cross-polytope
+`cvsSublevel (weightedL1Gauge L)` is the convex hull of its extreme points, which has exact
+cardinality `2 * 3 = 6 ≠ 2 ^ 3 = 8`. -/
+theorem erratum_weightedL1_vertex_count_counterexample :
+    let L : Fin 3 → ℝ := ![1, 1, 1]
+    ∃ S : Finset (EuclideanSpace ℝ (Fin 3)),
+      (S : Set (EuclideanSpace ℝ (Fin 3))) =
+        (cvsSublevel (weightedL1Gauge L)).extremePoints ℝ ∧
+      convexHull ℝ (S : Set (EuclideanSpace ℝ (Fin 3))) = cvsSublevel (weightedL1Gauge L) ∧
+      S.card = 6 ∧ S.card ≠ 2 ^ 3 := by
+  intro L
+  have hL : ∀ i, 0 < L i := fun i ↦ by fin_cases i <;> simp [L]
+  obtain ⟨S, hcard, hS_eq⟩ := card_signedAxes_eq_two_mul hL
+  refine ⟨S, ?_, ?_, hcard, ?_⟩
+  · rw [hS_eq, extremePoints_cvsSublevel_weightedL1Gauge_eq hL]
+  · rw [hS_eq, cvsSublevel_weightedL1Gauge_eq_convexHull_signedAxes hL]
+  · rw [hcard]; norm_num
+
+/-! #### 3.2 Quadratic ellipsoid function, Discrepancy 1a counterexample, and square-root gauge -/
 
 /-- Positive-definite quadratic form `φ₂(u) = uᵀ Q u` on `EuclideanSpace ℝ (Fin m)`. -/
 def quadEllipsoidFun {m : ℕ} (Q : Matrix (Fin m) (Fin m) ℝ)
@@ -601,13 +754,13 @@ def quadEllipsoidFun {m : ℕ} (Q : Matrix (Fin m) (Fin m) ℝ)
 /-- Definitional expansion of `quadEllipsoidFun`. -/
 theorem quadEllipsoidFun_def {m : ℕ} (Q : Matrix (Fin m) (Fin m) ℝ)
     (u : EuclideanSpace ℝ (Fin m)) :
-    quadEllipsoidFun Q u = dotProduct u.ofLp (Q *ᵥ u.ofLp) := rfl
+    quadEllipsoidFun Q u = dotProduct u.ofLp (Q *ᵥ u.ofLp) := by rfl
 
 /-- Pointwise evaluation formula for `quadEllipsoidFun`. -/
 @[simp, grind =]
 theorem quadEllipsoidFun_apply {m : ℕ} (Q : Matrix (Fin m) (Fin m) ℝ)
     (u : EuclideanSpace ℝ (Fin m)) :
-    quadEllipsoidFun Q u = dotProduct u.ofLp (Q *ᵥ u.ofLp) := rfl
+    quadEllipsoidFun Q u = dotProduct u.ofLp (Q *ᵥ u.ofLp) := by rfl
 
 /-- The square-root ellipsoid gauge `√(uᵀ Q u)` on `EuclideanSpace ℝ (Fin m)`. -/
 noncomputable def ellipsoidGauge {m : ℕ} (Q : Matrix (Fin m) (Fin m) ℝ)
@@ -617,13 +770,13 @@ noncomputable def ellipsoidGauge {m : ℕ} (Q : Matrix (Fin m) (Fin m) ℝ)
 /-- Definitional expansion of `ellipsoidGauge`. -/
 theorem ellipsoidGauge_def {m : ℕ} (Q : Matrix (Fin m) (Fin m) ℝ)
     (u : EuclideanSpace ℝ (Fin m)) :
-    ellipsoidGauge Q u = Real.sqrt (quadEllipsoidFun Q u) := rfl
+    ellipsoidGauge Q u = Real.sqrt (quadEllipsoidFun Q u) := by rfl
 
 /-- Pointwise evaluation formula for `ellipsoidGauge`. -/
 @[simp, grind =]
 theorem ellipsoidGauge_apply {m : ℕ} (Q : Matrix (Fin m) (Fin m) ℝ)
     (u : EuclideanSpace ℝ (Fin m)) :
-    ellipsoidGauge Q u = Real.sqrt (quadEllipsoidFun Q u) := rfl
+    ellipsoidGauge Q u = Real.sqrt (quadEllipsoidFun Q u) := by rfl
 
 /-- Evenness `quadEllipsoidFun Q (-u) = quadEllipsoidFun Q u`. -/
 @[grind =]
@@ -768,7 +921,7 @@ theorem not_isPositivelyHomogeneous_quadEllipsoidFun_one :
     rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 1 / 4)] at hsq
     norm_num at hsq
 
-/-! #### 3.3 Piecewise-linear polyhedral maximum, Erratum 1b, and polytope duality -/
+/-! #### 3.3 Piecewise-linear polyhedral maximum, Discrepancy 1b, and polytope duality -/
 
 /-- Piecewise-linear polyhedral maximum `φ₃(u) = max_{i : Fin k} ⟪v i, u⟫` on
 `EuclideanSpace ℝ (Fin m)` for a nonempty family of vectors `v : Fin k → EuclideanSpace ℝ (Fin m)`.
@@ -780,7 +933,7 @@ noncomputable def polyhedralMaxFun {m k : ℕ} [NeZero k]
 /-- Definitional expansion of `polyhedralMaxFun`. -/
 theorem polyhedralMaxFun_def {m k : ℕ} [NeZero k]
     (v : Fin k → EuclideanSpace ℝ (Fin m)) (u : EuclideanSpace ℝ (Fin m)) :
-    polyhedralMaxFun v u = Finset.univ.sup' Finset.univ_nonempty (fun i ↦ ⟪v i, u⟫) := rfl
+    polyhedralMaxFun v u = Finset.univ.sup' Finset.univ_nonempty (fun i ↦ ⟪v i, u⟫) := by rfl
 
 /-- Upper-bound characterization `polyhedralMaxFun v u ≤ c ↔ ∀ i, ⟪v i, u⟫ ≤ c`. -/
 @[simp, grind =]
@@ -1064,12 +1217,12 @@ def hyperbox {m : ℕ} (rNeg rPos : Fin m → ℝ) : Set (EuclideanSpace ℝ (Fi
 
 /-- Definitional expansion of `hyperbox`. -/
 theorem hyperbox_def {m : ℕ} (rNeg rPos : Fin m → ℝ) :
-    hyperbox rNeg rPos = {u | ∀ i, -rNeg i ≤ u i ∧ u i ≤ rPos i} := rfl
+    hyperbox rNeg rPos = {u | ∀ i, -rNeg i ≤ u i ∧ u i ≤ rPos i} := by rfl
 
 /-- Membership characterization for `hyperbox`. -/
 @[simp, grind =]
 theorem mem_hyperbox_iff {m : ℕ} {rNeg rPos : Fin m → ℝ} {u : EuclideanSpace ℝ (Fin m)} :
-    u ∈ hyperbox rNeg rPos ↔ ∀ i, -rNeg i ≤ u i ∧ u i ≤ rPos i := Iff.rfl
+    u ∈ hyperbox rNeg rPos ↔ ∀ i, -rNeg i ≤ u i ∧ u i ≤ rPos i := by exact Iff.rfl
 
 /-- Directional coordinate semi-radius `rᵢ(b)` of `hyperbox rNeg rPos`, equal to `rPos i` for
 `0 ≤ b` and `rNeg i` for `b < 0`. -/
@@ -1078,7 +1231,7 @@ noncomputable def hyperboxDirRadius {m : ℕ} (rNeg rPos : Fin m → ℝ) (i : F
 
 /-- Definitional expansion of `hyperboxDirRadius`. -/
 theorem hyperboxDirRadius_def {m : ℕ} (rNeg rPos : Fin m → ℝ) (i : Fin m) (b : ℝ) :
-    hyperboxDirRadius rNeg rPos i b = if 0 ≤ b then rPos i else rNeg i := rfl
+    hyperboxDirRadius rNeg rPos i b = if 0 ≤ b then rPos i else rNeg i := by rfl
 
 /-- Evaluation of `hyperboxDirRadius` on nonnegative scalars `0 ≤ b`. -/
 theorem hyperboxDirRadius_of_nonneg {m : ℕ} (rNeg rPos : Fin m → ℝ) (i : Fin m) {b : ℝ}
@@ -1098,7 +1251,7 @@ noncomputable def hyperboxGauge {m : ℕ} (rNeg rPos : Fin m → ℝ)
 /-- Definitional expansion of `hyperboxGauge`. -/
 theorem hyperboxGauge_def {m : ℕ} (rNeg rPos : Fin m → ℝ) (u : EuclideanSpace ℝ (Fin m)) :
     hyperboxGauge rNeg rPos u =
-      Finset.univ.fold max 0 (fun i ↦ |u i| / hyperboxDirRadius rNeg rPos i (u i)) := rfl
+      Finset.univ.fold max 0 (fun i ↦ |u i| / hyperboxDirRadius rNeg rPos i (u i)) := by rfl
 
 private lemma finset_fold_max_zero_le_iff {ι : Type*} (s : Finset ι) (f : ι → ℝ) (c : ℝ) :
     s.fold max 0 f ≤ c ↔ 0 ≤ c ∧ ∀ i ∈ s, f i ≤ c := by
@@ -1260,7 +1413,7 @@ noncomputable def hyperboxMaxGauge {m : ℕ} (rNeg rPos : Fin m → ℝ)
 /-- Definitional expansion of `hyperboxMaxGauge`. -/
 theorem hyperboxMaxGauge_def {m : ℕ} (rNeg rPos : Fin m → ℝ)
     (φ : EuclideanSpace ℝ (Fin m) → ℝ) :
-    hyperboxMaxGauge rNeg rPos φ = sSup (φ '' hyperbox rNeg rPos) := rfl
+    hyperboxMaxGauge rNeg rPos φ = sSup (φ '' hyperbox rNeg rPos) := by rfl
 
 /-- Under `rNeg i > 0`, `rPos i > 0`, and `Convex.IsGauge φ`, `φ` attains its maximum
 `hyperboxMaxGauge rNeg rPos φ` at a point of `hyperbox rNeg rPos`. -/

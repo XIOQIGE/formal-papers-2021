@@ -12,15 +12,15 @@ endorsement by the original authors is implied. See README.md. -/
 public import Papers.arxiv_2112_13007.EffectiveRadiusBounds
 
 /-!
-# Counterexample to the Drift Exponent in `Proposition \ref{prop-bnd-I}(ii)`
+# Counterexample to the Drift Exponent in Proposition 2.2(ii)
 
 This module provides a formal counterexample (`not_prop_bnd_I_two_exp_in_dim_three`) showing that
-the `a^{-2} \vee 1` exponent stated in `Proposition \ref{prop-bnd-I}(ii)` (`main.tex` line 624)
+the `a^{-2} \vee 1` exponent stated in Proposition 2.2(ii) (`main.tex` line 624)
 cannot hold uniformly in `a > 0` and `N ≥ 1` in dimension `d = 3`: taking `N = M^2` and
 `a = (2 M)^{-1}` yields `I_1 ≥ (1 / 54) M^9`, whereas `C (a^{-2} \vee 1) N^3 = 4 C M^8`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -73,7 +73,7 @@ private lemma exists_tail_const :
         field_simp [hM_pos.ne']
         ring
 
-/-- Formal counterexample to the `a^{-2} \vee 1` exponent in `Proposition \ref{prop-bnd-I}(ii)`
+/-- Formal counterexample to the `a^{-2} \vee 1` exponent in Proposition 2.2(ii)
 (`main.tex` line 624) in dimension `d = 3`: for `N = M^2` and `a = (2 M)^{-1}` (`M ≥ 1`),
 `driftCollisionEnergy 3 N 1 1 a ≥ (1 / 54) * M^9`, whereas `C * 1 * ((a⁻¹)^2 ∨ 1) * N^3 =
 4 C M^8`. -/

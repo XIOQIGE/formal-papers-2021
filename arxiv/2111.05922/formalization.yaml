@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2111.05922"
+  description: "Lean 4 formalization of \"Exact-WKB analysis for SUSY and quantum deformed potentials: Quantum mechanics with Grassmann fields and Wess-Zumino terms\" (arXiv:2111.05922)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Exact-WKB analysis for SUSY and quantum deformed potentials: Quantum mechanics with Grassmann fields and Wess-Zumino terms"
+    authors:
+      - "Syo Kamata"
+      - "Tatsuhiro Misumi"
+      - "Naohisa Sueishi"
+      - "Mithat Ünsal"
+    id: "https://arxiv.org/abs/2111.05922"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2111.05922"
+    source_category: "arxiv"
+    arxiv: "2111.05922"
+    arxiv_version: "v4"
+    submitted_date: "2021-11-10"
+    updated_date: "2023-04-20"
+    doi: "10.1103/PhysRevD.107.045019"
+    venue: "PhysRevD.107.045019 (2023)"
+    note: "source_tarball_sha256=a4fb26fa948c743a9d3c282d8f5db7876749a0806d86d502ea8e6937ce36f3a3"
+
+classification:
+  arxiv:
+    - "hep-th"
+    - "math-ph"
+    - "math.MP"
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

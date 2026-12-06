@@ -12,10 +12,10 @@ module
 -/
 
 public import Papers.arxiv_2109_14002.StochasticLinearTikhonov
-public import Papers.arxiv_2109_14002.KroneckerLayer
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Probability.IdentDistrib
 
+import Papers.arxiv_2109_14002.KroneckerLayer
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.Calculus.FDeriv.Prod
@@ -39,7 +39,7 @@ Separable Deep Neural Networks* (`arXiv:2109.14002`):
    `batchLSGradThetaCLM`, `varProBatchDirection`)**: equal-sized epoch averaging, expectation
    unbiasedness of `batchLSObj` and its partial `W`-derivative from `IdentDistrib` + `MemLp`, joint
    `(W, θ)` Fréchet differentiability, and explicit residual-transpose backpropagation formula
-   (note: `\label{eq:p_approx}` line 238 in the source TeX places `ᵀ` inside on `F` rather than
+   (note: Eq. (2.14) line 238 in the source TeX places `ᵀ` inside on `F` rather than
    outside `(W F - c)ᵀ`, whereas `fderiv_batchLSObj_theta_apply_eq_dotProduct` captures the
    dimensionally consistent `(W F - c)ᵀ W D_θ F δθ` form).
    Population differentiation under the expectation (`D_θ E = E D_θ`) and the concrete `Fin 2`
@@ -72,17 +72,17 @@ Separable Deep Neural Networks* (`arXiv:2109.14002`):
 ## Source correspondence
 
 Corresponds to `slimTrain_arXiv.tex`:
-- `\label{eq:Varpro_grad}` & line 190 convexity remark: `hasFDerivAt_reducedBatchObj`,
+- Eq. (2.11) & line 190 convexity remark: `hasFDerivAt_reducedBatchObj`,
   `fderiv_weights_eq_zero_of_isMin_weights`, `hasFDerivAt_batchLSObj_uncurry`.
-- `\label{eq:unbiasedVarPro}`: `integral_fderiv_comp_implicit_eq_zero`,
+- Eq. (2.12): `integral_fderiv_comp_implicit_eq_zero`,
   `integral_fderiv_reducedBatchObj_eq`, `integral_inner_residual_eq_fderiv_weights`,
   `integral_fderiv_batchLSObj_weights_eq`,
   `integral_fderiv_batchLSObj_weights_optimalLinearWeights_eq_zero`.
-- `\label{eq:batchObjFctn}`, line 199, line 205 & `\label{eq:direction}`: `batchLSObj`,
+- Eq. (2.8), line 199, Eq. (2.10) & Eq. (2.13): `batchLSObj`,
   `reducedBatchLSObj`, `varProSAUpdate`, `avg_partition_batchLSObj_eq_empiricalFullLSObj`,
   `integral_batchLSObj_eq_separableLSObj`, `varProBatchDirection`,
   `integral_inner_varProBatchDirection_eq`.
-- `\label{eq:p_approx}`: `hasFDerivAt_batchLSObj_theta`,
+- Eq. (2.14): `hasFDerivAt_batchLSObj_theta`,
   `fderiv_batchLSObj_theta_apply_eq_dotProduct`.
 
 ## Formalization Notes

@@ -15,20 +15,20 @@ import PaperLib.Geometry.Convex.Polytope.MakaiVolume
 /-!
 # Starshaped Volume Formula for Bier Spheres
 
-Formalization of Section 2 (``, lines 282–324) of `arXiv:2108.00618v1`
+Formalization of Section 2 (Eq. (12)–(14), lines 282–324) of `arXiv:2108.00618v1`
 (`bier_fans-3.tex`) under standard Lean axioms:
 
-- **Facet count & directional boundary counts** (``):
+- **Facet count & directional boundary counts** (Eq. (14)):
   `bierFacetCount_eq_sum_boundaryCount`.
-- **Simplex base volume & starshaped body volume formula** (``,
-  ``): `simplexBaseVol_pos`,
+- **Simplex base volume & starshaped body volume formula** (Eq. (12),
+  Eq. (13)): `simplexBaseVol_pos`,
   `volumeReal_cone_bierSimplex_eq_simplexBaseVol`, `volumeReal_starBody_eq_mul_bierFacetCount`,
   `volumeReal_starBody_eq`.
 
 ## Source correspondence
 
 Source file: `bier_fans-3.tex` (`arXiv:2108.00618v1`).
-- ``, ``, `` (`bier_fans-3.tex:282-324`).
+- Eq. (12), Eq. (13), Eq. (14) (`bier_fans-3.tex:282-324`).
 
 ## Formalization Notes
 

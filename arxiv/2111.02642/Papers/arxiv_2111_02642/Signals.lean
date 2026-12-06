@@ -105,7 +105,7 @@ theorem eveChannelI_def (C : StarRisChannel M N) (S : StarRisSurface N) :
 /-- Elementwise sum expansion of `eveChannelI`. -/
 theorem eveChannelI_eq_sum (C : StarRisChannel M N) (S : StarRisSurface N) :
     eveChannelI C S = ∑ n : Fin N, star (C.hE n) * (S.vecT n * C.hI n) := by
-  simp [eveChannelI_def, dotProduct, StarRisSurface.matT_mulVec]
+  simp [eveChannelI_def C S, dotProduct, StarRisSurface.matT_mulVec]
 
 /-- Effective STAR-RIS-assisted wiretap channel coefficient
 $\mathbf{h}_{\mathrm{E},\mathrm{S}}^H \bm{\Theta}^{\mathrm{r}} \mathbf{h}_{\mathrm{O},\mathrm{S}}
@@ -120,7 +120,7 @@ theorem eveChannelO_def (C : StarRisChannel M N) (S : StarRisSurface N) :
 /-- Elementwise sum expansion of `eveChannelO`. -/
 theorem eveChannelO_eq_sum (C : StarRisChannel M N) (S : StarRisSurface N) :
     eveChannelO C S = ∑ n : Fin N, star (C.hE n) * (S.vecR n * C.hO n) := by
-  simp [eveChannelO_def, dotProduct, StarRisSurface.matR_mulVec]
+  simp [eveChannelO_def C S, dotProduct, StarRisSurface.matR_mulVec]
 
 /-- Base-station received signal vector
 $\mathbf{x}_{\mathrm{B}} = (\mathbf{G}^H \bm{\Theta}^{\mathrm{t}}
@@ -158,7 +158,7 @@ theorem bsCombinedSignal_eq (C : StarRisChannel M N) (S : StarRisSurface N)
       (star w.vec ⬝ᵥ effChannelI C S) * (Real.sqrt pI : ℂ) * sI +
         (star w.vec ⬝ᵥ effChannelO C S) * (Real.sqrt pO : ℂ) * sO +
         star w.vec ⬝ᵥ nB := by
-  rw [bsCombinedSignal_def, bsReceivedSignal_def]
+  rw [bsCombinedSignal_def C S w, bsReceivedSignal_def C S]
   simp only [dotProduct_add, dotProduct_smul, smul_eq_mul]
   ring
 
@@ -190,7 +190,7 @@ theorem legGainI_def (C : StarRisChannel M N) (S : StarRisSurface N) (w : Receiv
 /-- Nonnegativity of `legGainI`. -/
 @[simp] theorem legGainI_nonneg (C : StarRisChannel M N) (S : StarRisSurface N)
     (w : ReceiveBeamformer M) : 0 ≤ legGainI C S w := by
-  rw [legGainI_def]
+  rw [legGainI_def C S w]
   exact sq_nonneg _
 
 /-- Legitimate effective channel gain $|\mathbf{w}^H \mathbf{G}^H \bm{\Theta}^{\mathrm{r}}
@@ -205,7 +205,7 @@ theorem legGainO_def (C : StarRisChannel M N) (S : StarRisSurface N) (w : Receiv
 /-- Nonnegativity of `legGainO`. -/
 @[simp] theorem legGainO_nonneg (C : StarRisChannel M N) (S : StarRisSurface N)
     (w : ReceiveBeamformer M) : 0 ≤ legGainO C S w := by
-  rw [legGainO_def]
+  rw [legGainO_def C S w]
   exact sq_nonneg _
 
 private lemma norm_dotProduct_sq_le {K : ℕ} (u v : Fin K → ℂ) :
@@ -283,7 +283,7 @@ theorem eveGainI_def (C : StarRisChannel M N) (S : StarRisSurface N) :
 /-- Nonnegativity of `eveGainI`. -/
 @[simp] theorem eveGainI_nonneg (C : StarRisChannel M N) (S : StarRisSurface N) :
     0 ≤ eveGainI C S := by
-  rw [eveGainI_def]
+  rw [eveGainI_def C S]
   exact sq_nonneg _
 
 /-- Wiretap effective channel gain $|\mathbf{h}_{\mathrm{E},\mathrm{S}}^H \bm{\Theta}^{\mathrm{r}}
@@ -297,7 +297,7 @@ theorem eveGainO_def (C : StarRisChannel M N) (S : StarRisSurface N) :
 /-- Nonnegativity of `eveGainO`. -/
 @[simp] theorem eveGainO_nonneg (C : StarRisChannel M N) (S : StarRisSurface N) :
     0 ≤ eveGainO C S := by
-  rw [eveGainO_def]
+  rw [eveGainO_def C S]
   exact sq_nonneg _
 
 /-! ### Legitimate SINRs and worst-case eavesdropper SNRs -/
@@ -319,20 +319,20 @@ theorem sinrI_eq (C : StarRisChannel M N) (S : StarRisSurface N) (w : ReceiveBea
     (order : SicOrder) (pI pO : ℝ) :
     sinrI C S w order pI pO =
       (pI * legGainI C S w) / (order.uI * pO * legGainO C S w + C.noiseVar) := by
-  rw [sinrI_def, w.sum_normSq_vec, mul_one]
+  rw [sinrI_def C S w order pI pO, w.sum_normSq_vec, mul_one]
 
 /-- Indoor-user SINR when the indoor user is decoded first ($u_{\mathrm{I}} = 1$). -/
 @[simp] theorem sinrI_indoorFirst (C : StarRisChannel M N) (S : StarRisSurface N)
     (w : ReceiveBeamformer M) (pI pO : ℝ) :
     sinrI C S w .indoorFirst pI pO =
       (pI * legGainI C S w) / (pO * legGainO C S w + C.noiseVar) := by
-  rw [sinrI_eq, SicOrder.uI_indoorFirst, one_mul]
+  rw [sinrI_eq C S w .indoorFirst pI pO, SicOrder.uI_indoorFirst, one_mul]
 
 /-- Indoor-user SNR when the outdoor user is decoded first ($u_{\mathrm{I}} = 0$). -/
 @[simp] theorem sinrI_outdoorFirst (C : StarRisChannel M N) (S : StarRisSurface N)
     (w : ReceiveBeamformer M) (pI pO : ℝ) :
     sinrI C S w .outdoorFirst pI pO = (pI * legGainI C S w) / C.noiseVar := by
-  rw [sinrI_eq, SicOrder.uI_outdoorFirst, zero_mul, zero_mul, zero_add]
+  rw [sinrI_eq C S w .outdoorFirst pI pO, SicOrder.uI_outdoorFirst, zero_mul, zero_mul, zero_add]
 
 /-- Nonnegativity of `sinrI` for nonnegative transmit powers
 $P_{\mathrm{I}}, P_{\mathrm{O}} \ge 0$. -/
@@ -361,20 +361,20 @@ theorem sinrO_eq (C : StarRisChannel M N) (S : StarRisSurface N) (w : ReceiveBea
     (order : SicOrder) (pI pO : ℝ) :
     sinrO C S w order pI pO =
       (pO * legGainO C S w) / (order.uO * pI * legGainI C S w + C.noiseVar) := by
-  rw [sinrO_def, w.sum_normSq_vec, mul_one]
+  rw [sinrO_def C S w order pI pO, w.sum_normSq_vec, mul_one]
 
 /-- Outdoor-user SNR when the indoor user is decoded first ($u_{\mathrm{O}} = 0$). -/
 @[simp] theorem sinrO_indoorFirst (C : StarRisChannel M N) (S : StarRisSurface N)
     (w : ReceiveBeamformer M) (pI pO : ℝ) :
     sinrO C S w .indoorFirst pI pO = (pO * legGainO C S w) / C.noiseVar := by
-  rw [sinrO_eq, SicOrder.uO_indoorFirst, zero_mul, zero_mul, zero_add]
+  rw [sinrO_eq C S w .indoorFirst pI pO, SicOrder.uO_indoorFirst, zero_mul, zero_mul, zero_add]
 
 /-- Outdoor-user SINR when the outdoor user is decoded first ($u_{\mathrm{O}} = 1$). -/
 @[simp] theorem sinrO_outdoorFirst (C : StarRisChannel M N) (S : StarRisSurface N)
     (w : ReceiveBeamformer M) (pI pO : ℝ) :
     sinrO C S w .outdoorFirst pI pO =
       (pO * legGainO C S w) / (pI * legGainI C S w + C.noiseVar) := by
-  rw [sinrO_eq, SicOrder.uO_outdoorFirst, one_mul]
+  rw [sinrO_eq C S w .outdoorFirst pI pO, SicOrder.uO_outdoorFirst, one_mul]
 
 /-- Nonnegativity of `sinrO` for nonnegative transmit powers
 $P_{\mathrm{I}}, P_{\mathrm{O}} \ge 0$. -/
@@ -416,17 +416,17 @@ theorem eveSnrO_nonneg (C : StarRisChannel M N) (S : StarRisSurface N) {pO : ℝ
 
 @[simp] theorem sinrI_zero_left (C : StarRisChannel M N) (S : StarRisSurface N)
     (w : ReceiveBeamformer M) (order : SicOrder) (pO : ℝ) :
-    sinrI C S w order 0 pO = 0 := by simp [sinrI_eq]
+    sinrI C S w order 0 pO = 0 := by simp [sinrI_eq C S w order 0 pO]
 
 @[simp] theorem sinrO_zero_right (C : StarRisChannel M N) (S : StarRisSurface N)
     (w : ReceiveBeamformer M) (order : SicOrder) (pI : ℝ) :
-    sinrO C S w order pI 0 = 0 := by simp [sinrO_eq]
+    sinrO C S w order pI 0 = 0 := by simp [sinrO_eq C S w order pI 0]
 
 @[simp] theorem eveSnrI_zero (C : StarRisChannel M N) (S : StarRisSurface N) :
-    eveSnrI C S 0 = 0 := by simp [eveSnrI_def]
+    eveSnrI C S 0 = 0 := by simp [eveSnrI_def C S 0]
 
 @[simp] theorem eveSnrO_zero (C : StarRisChannel M N) (S : StarRisSurface N) :
-    eveSnrO C S 0 = 0 := by simp [eveSnrO_def]
+    eveSnrO C S 0 = 0 := by simp [eveSnrO_def C S 0]
 
 end SignalModel
 
@@ -548,7 +548,7 @@ theorem secrecyCapacityI_def (C : StarRisChannel M N) (S : StarRisSurface N)
 @[simp] theorem secrecyCapacityI_nonneg (C : StarRisChannel M N) (S : StarRisSurface N)
     (w : ReceiveBeamformer M) (order : SicOrder) (pI pO : ℝ) :
     0 ≤ secrecyCapacityI C S w order pI pO := by
-  rw [secrecyCapacityI_def]
+  rw [secrecyCapacityI_def C S w order pI pO]
   exact secrecyCapacity_nonneg _ _
 
 /-- Achievable secrecy capacity
@@ -567,7 +567,7 @@ theorem secrecyCapacityO_def (C : StarRisChannel M N) (S : StarRisSurface N)
 @[simp] theorem secrecyCapacityO_nonneg (C : StarRisChannel M N) (S : StarRisSurface N)
     (w : ReceiveBeamformer M) (order : SicOrder) (pI pO : ℝ) :
     0 ≤ secrecyCapacityO C S w order pI pO := by
-  rw [secrecyCapacityO_def]
+  rw [secrecyCapacityO_def C S w order pI pO]
   exact secrecyCapacity_nonneg _ _
 
 /-- Minimum secrecy capacity $\min(R_{\mathrm{s},\mathrm{I}}, R_{\mathrm{s},\mathrm{O}})$ across
@@ -594,20 +594,20 @@ theorem minSecrecyCapacity_def (C : StarRisChannel M N) (S : StarRisSurface N)
 theorem minSecrecyCapacity_le_I (C : StarRisChannel M N) (S : StarRisSurface N)
     (w : ReceiveBeamformer M) (order : SicOrder) (pI pO : ℝ) :
     minSecrecyCapacity C S w order pI pO ≤ secrecyCapacityI C S w order pI pO := by
-  rw [minSecrecyCapacity_def]
+  rw [minSecrecyCapacity_def C S w order pI pO]
   exact min_le_left _ _
 
 /-- Upper bound `minSecrecyCapacity ≤ secrecyCapacityO`. -/
 theorem minSecrecyCapacity_le_O (C : StarRisChannel M N) (S : StarRisSurface N)
     (w : ReceiveBeamformer M) (order : SicOrder) (pI pO : ℝ) :
     minSecrecyCapacity C S w order pI pO ≤ secrecyCapacityO C S w order pI pO := by
-  rw [minSecrecyCapacity_def]
+  rw [minSecrecyCapacity_def C S w order pI pO]
   exact min_le_right _ _
 
 @[simp] theorem minSecrecyCapacity_zero_powers (C : StarRisChannel M N) (S : StarRisSurface N)
     (w : ReceiveBeamformer M) (order : SicOrder) :
     minSecrecyCapacity C S w order 0 0 = 0 := by
-  simp [minSecrecyCapacity_def, secrecyCapacityI_def, secrecyCapacityO_def]
+  simp [minSecrecyCapacity_def C S w order 0 0, secrecyCapacityI_def, secrecyCapacityO_def]
 
 end SecrecyRates
 

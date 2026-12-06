@@ -11,6 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2103_11553.BestMatchMetric
+public import Mathlib.Analysis.Asymptotics.Defs
+import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -41,9 +43,14 @@ Yue Wang, *Two Metrics on Rooted Unordered Trees with Labels* (`arXiv:2103.11553
 - `Papers.arxiv_2103_11553.bsmDP_comm`, `Papers.arxiv_2103_11553.bsmDP_nonneg`,
   `Papers.arxiv_2103_11553.bsmDP_eq_zero_iff_semiEquiv`,
   `Papers.arxiv_2103_11553.bsmDP_congr_left`, `Papers.arxiv_2103_11553.bsmDP_congr`,
-  `Papers.arxiv_2103_11553.PartiallyOrderedCompleteTree.dBMStar`: verification of semimetric
-  criteria (B1)–(B3), plus specialization to unlocked trees (`bsmDP_ofUnordered_eq_bmDP`) and
-  fully ordered trees (`bsmDP_ofOrdered_eq_orderedDist`).
+  `Papers.arxiv_2103_11553.PartiallyOrderedCompleteTree.dBMStar`,
+  `Papers.arxiv_2103_11553.LockedBinaryTree`, `Papers.arxiv_2103_11553.completeLockedTree`,
+  `Papers.arxiv_2103_11553.PartiallyOrderedTree`, `Papers.arxiv_2103_11553.bsmDP_complete_eq_of_ge`,
+  `Papers.arxiv_2103_11553.PartiallyOrderedTree.dBMStar`,
+  `Papers.arxiv_2103_11553.bsmDPSteps_isBigO`, `Papers.arxiv_2103_11553.bsmSpace_isBigO`:
+  verification of semimetric criteria (B1)–(B3), specialization to unlocked and ordered trees,
+  completion-depth invariance (Algorithm 3 Step 2), and `\mathcal{O}(n^2)` time / `\mathcal{O}(n)`
+  space complexity.
 
 ## Source correspondence
 
@@ -53,14 +60,16 @@ Yue Wang, *Two Metrics on Rooted Unordered Trees with Labels* (`arXiv:2103.11553
     `semiEquiv_of_lockedEquiv`, `semiEquiv_congr`, `semiEquiv_not_transitive`,
     `no_metric_for_semiEquiv`, `bsmDP`, `dBMStar`, `dBMStar_eq_bsmDP`, `bsmDP_comm`,
     `bsmDP_nonneg`, `bsmDP_eq_zero_iff_semiEquiv`, `bsmDP_congr_left`,
-    `PartiallyOrderedCompleteTree.dBMStar`.
+    `PartiallyOrderedCompleteTree.dBMStar`, `LockedBinaryTree`, `completeLockedTree`,
+    `PartiallyOrderedTree`, `bsmDP_complete_eq_of_ge`, `PartiallyOrderedTree.dBMStar`,
+    `bsmDPSteps_isBigO`, `bsmSpace_isBigO`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_11553
 
@@ -83,7 +92,7 @@ inductive LockedCompleteTree (β : Type u) : ℕ → Type u where
 namespace LockedCompleteTree
 
 /-- Erase all lock marks to obtain the underlying ordered `CompleteBinaryTree β m`. -/
-def eraseLocks : ∀ {m : ℕ}, LockedCompleteTree β m → CompleteBinaryTree β m
+@[expose] def eraseLocks : ∀ {m : ℕ}, LockedCompleteTree β m → CompleteBinaryTree β m
   | 0, .leaf x => .leaf x
   | _ + 1, .node x _ l r => .node x (eraseLocks l) (eraseLocks r)
 
@@ -96,7 +105,7 @@ theorem eraseLocks_node {m : ℕ} (x : β) (lck : Bool) (l r : LockedCompleteTre
     (node x lck l r).eraseLocks = CompleteBinaryTree.node x l.eraseLocks r.eraseLocks := rfl
 
 /-- Embed an unordered tree as a locked tree with all vertices unlocked (`locked = false`). -/
-def ofUnordered : ∀ {m : ℕ}, CompleteBinaryTree β m → LockedCompleteTree β m
+@[expose] def ofUnordered : ∀ {m : ℕ}, CompleteBinaryTree β m → LockedCompleteTree β m
   | 0, .leaf x => .leaf x
   | _ + 1, .node x l r => .node x false (ofUnordered l) (ofUnordered r)
 
@@ -110,7 +119,7 @@ theorem ofUnordered_node {m : ℕ} (x : β) (l r : CompleteBinaryTree β m) :
       node x false (ofUnordered l) (ofUnordered r) := rfl
 
 /-- Embed an ordered tree as a locked tree with all internal vertices locked (`locked = true`). -/
-def ofOrdered : ∀ {m : ℕ}, CompleteBinaryTree β m → LockedCompleteTree β m
+@[expose] def ofOrdered : ∀ {m : ℕ}, CompleteBinaryTree β m → LockedCompleteTree β m
   | 0, .leaf x => .leaf x
   | _ + 1, .node x l r => .node x true (ofOrdered l) (ofOrdered r)
 
@@ -157,7 +166,7 @@ variable {β : Type u}
 /-- Lock-preserving equivalence `T_1^* \sim T_2^*`: one tree can be transformed into the other by
 switching subtrees only at unlocked (`locked = false`) vertices, preserving both labels and lock
 marks. -/
-def LockedEquiv : ∀ {m : ℕ}, LockedCompleteTree β m → LockedCompleteTree β m → Prop
+@[expose] def LockedEquiv : ∀ {m : ℕ}, LockedCompleteTree β m → LockedCompleteTree β m → Prop
   | 0, .leaf x, .leaf y => x = y
   | _ + 1, .node x lck₁ l₁ r₁, .node y lck₂ l₂ r₂ =>
       x = y ∧ lck₁ = lck₂ ∧
@@ -221,7 +230,7 @@ theorem lockedEquiv_equivalence (β : Type u) (m : ℕ) :
   trans := lockedEquiv_trans
 
 /-- Setoid of lock-preserving equivalence `T_1^* \sim T_2^*` on locked `m`-level trees. -/
-def lockedEquivSetoid (β : Type u) (m : ℕ) : Setoid (LockedCompleteTree β m) where
+@[expose] def lockedEquivSetoid (β : Type u) (m : ℕ) : Setoid (LockedCompleteTree β m) where
   r := LockedEquiv
   iseqv := lockedEquiv_equivalence β m
 
@@ -232,7 +241,7 @@ abbrev PartiallyOrderedCompleteTree (β : Type u) (m : ℕ) : Type u :=
 
 /-- Reduction `T^* \to T`: `T^*` can be transformed into the ordered tree `T` by switching
 subtrees only at unlocked vertices (ignoring lock marks). -/
-def ReducesTo : ∀ {m : ℕ}, LockedCompleteTree β m → CompleteBinaryTree β m → Prop
+@[expose] def ReducesTo : ∀ {m : ℕ}, LockedCompleteTree β m → CompleteBinaryTree β m → Prop
   | 0, .leaf x, .leaf y => x = y
   | _ + 1, .node x lck l₁ r₁, .node y l₂ r₂ =>
       x = y ∧ ((ReducesTo l₁ l₂ ∧ ReducesTo r₁ r₂) ∨
@@ -311,7 +320,7 @@ theorem reducesTo_iff_exists_lockedEquiv :
 
 /-- Semi-equivalence `T_1^* \approx T_2^*`: there exists an ordered tree `T` without lock marks
 such that `T_1^* \to T` and `T_2^* \to T`. Reflexive and symmetric, but not transitive. -/
-def SemiEquiv {m : ℕ} (t₁ t₂ : LockedCompleteTree β m) : Prop :=
+@[expose] def SemiEquiv {m : ℕ} (t₁ t₂ : LockedCompleteTree β m) : Prop :=
   ∃ u : CompleteBinaryTree β m, ReducesTo t₁ u ∧ ReducesTo t₂ u
 
 theorem semiEquiv_refl {m : ℕ} (t : LockedCompleteTree β m) : SemiEquiv t t :=
@@ -407,7 +416,7 @@ variable {β : Type u}
 
 /-- Dynamic programming algorithm (Algorithm 3) computing the best-match semimetric
 `\mathrm{D_{BM}^*}(T_1^*, T_2^*)`: switches subtrees unless both roots carry lock marks. -/
-def bsmDP [Dist β] (w : ℕ → ℝ) :
+@[expose] def bsmDP [Dist β] (w : ℕ → ℝ) :
     ∀ {m : ℕ}, LockedCompleteTree β m → LockedCompleteTree β m → ℝ
   | 0, .leaf x, .leaf y => w 0 * dist x y
   | _ + 1, .node x lck₁ l₁ r₁, .node y lck₂ l₂ r₂ =>
@@ -646,7 +655,7 @@ namespace PartiallyOrderedCompleteTree
 
 /-- Best-match semimetric `\mathrm{D_{BM}^*}` descended to the quotient space `\mathcal{P}` of
 partially ordered labeled trees. -/
-def dBMStar [Dist β] (w : ℕ → ℝ) {m : ℕ} :
+@[expose] def dBMStar [Dist β] (w : ℕ → ℝ) {m : ℕ} :
     PartiallyOrderedCompleteTree β m → PartiallyOrderedCompleteTree β m → ℝ :=
   Quotient.lift₂ (bsmDP w) (fun _ _ _ _ h₁ h₂ ↦ bsmDP_congr w h₁ h₂)
 
@@ -656,8 +665,658 @@ theorem dBMStar_mk [Dist β] (w : ℕ → ℝ) {m : ℕ} (t₁ t₂ : LockedComp
         (Quotient.mk (lockedEquivSetoid β m) t₂) =
       bsmDP w t₁ t₂ := rfl
 
+/-- Semi-equivalence `\approx` descended to the quotient space `\mathcal{P}` of partially ordered
+trees. -/
+def SemiEquiv {m : ℕ} :
+    PartiallyOrderedCompleteTree β m → PartiallyOrderedCompleteTree β m → Prop :=
+  Quotient.lift₂ Papers.arxiv_2103_11553.SemiEquiv
+    (fun _ _ _ _ h₁ h₂ ↦ propext ⟨semiEquiv_congr h₁ h₂,
+      semiEquiv_congr (lockedEquiv_symm h₁) (lockedEquiv_symm h₂)⟩)
+
+@[simp, grind =]
+theorem semiEquiv_mk {m : ℕ} (t₁ t₂ : LockedCompleteTree β m) :
+    SemiEquiv (Quotient.mk (lockedEquivSetoid β m) t₁)
+        (Quotient.mk (lockedEquivSetoid β m) t₂) ↔
+      Papers.arxiv_2103_11553.SemiEquiv t₁ t₂ := Iff.rfl
+
+/-- Criterion (B1) on the quotient space `\mathcal{P}`: symmetry. -/
+theorem dBMStar_comm [PseudoMetricSpace β] (w : ℕ → ℝ) {m : ℕ}
+    (q₁ q₂ : PartiallyOrderedCompleteTree β m) :
+    dBMStar w q₁ q₂ = dBMStar w q₂ q₁ :=
+  Quotient.inductionOn₂ q₁ q₂ fun t₁ t₂ ↦ bsmDP_comm w t₁ t₂
+
+/-- Criterion (B2a) on the quotient space `\mathcal{P}`: non-negativity. -/
+theorem dBMStar_nonneg [PseudoMetricSpace β] {m : ℕ} {w : ℕ → ℝ} (hw : IsPosWeight w)
+    (q₁ q₂ : PartiallyOrderedCompleteTree β m) :
+    0 ≤ dBMStar w q₁ q₂ :=
+  Quotient.inductionOn₂ q₁ q₂ fun t₁ t₂ ↦ bsmDP_nonneg hw t₁ t₂
+
+/-- Criterion (B2b) on the quotient space `\mathcal{P}`: zero distance iff semi-equivalent. -/
+theorem dBMStar_eq_zero_iff [MetricSpace β] {m : ℕ} {w : ℕ → ℝ} (hw : IsPosWeight w)
+    (q₁ q₂ : PartiallyOrderedCompleteTree β m) :
+    dBMStar w q₁ q₂ = 0 ↔ SemiEquiv q₁ q₂ :=
+  Quotient.inductionOn₂ q₁ q₂ fun t₁ t₂ ↦ bsmDP_eq_zero_iff_semiEquiv hw t₁ t₂
+
 end PartiallyOrderedCompleteTree
 
 end SemimetricProperties
+
+/-! ### 5. Uncompleted Locked Trees, Completion-Depth Invariance, and Space P (Alg. 3 Step 2) -/
+
+section UncompletedLockedTrees
+
+/-- An uncompleted rooted ordered binary tree with labels in `α` where internal vertices may
+carry lock marks (`true` = locked / ordered vertex, `false` = unlocked / unordered vertex). -/
+inductive LockedBinaryTree (α : Type u) : Type u where
+  | nil : LockedBinaryTree α
+  | node (val : α) (locked : Bool) (left right : LockedBinaryTree α) : LockedBinaryTree α
+  deriving DecidableEq, Repr
+
+/-- Effective lock mark of a vertex: leaves (`.nil, .nil`) have no children to order (`false`),
+while non-leaf vertices preserve their lock mark `lck`. -/
+@[expose] def effectiveLocked {α : Type u} (lck : Bool) :
+    LockedBinaryTree α → LockedBinaryTree α → Bool
+  | .nil, .nil => false
+  | _, _ => lck
+
+/-- Edge depth of an uncompleted locked binary tree. -/
+@[expose] def lockedEdgeDepth {α : Type u} : LockedBinaryTree α → ℕ
+  | .nil => 0
+  | .node _ _ .nil .nil => 0
+  | .node _ _ l r => max (lockedEdgeDepth l) (lockedEdgeDepth r) + 1
+
+@[simp, grind =]
+theorem lockedEdgeDepth_nil {α : Type u} : lockedEdgeDepth (.nil : LockedBinaryTree α) = 0 := rfl
+
+@[simp, grind =]
+theorem lockedEdgeDepth_singleton {α : Type u} (a : α) (lck : Bool) :
+    lockedEdgeDepth (LockedBinaryTree.node a lck .nil .nil) = 0 := rfl
+
+theorem lockedEdgeDepth_left_le {α : Type u} {a : α} {lck : Bool}
+    {l r : LockedBinaryTree α} {m : ℕ}
+    (h : lockedEdgeDepth (.node a lck l r) ≤ m + 1) : lockedEdgeDepth l ≤ m := by
+  cases l with
+  | nil => exact Nat.zero_le m
+  | node lv llck ll lr =>
+    have hd : lockedEdgeDepth (.node a lck (.node lv llck ll lr) r) =
+        max (lockedEdgeDepth (.node lv llck ll lr)) (lockedEdgeDepth r) + 1 := rfl
+    rw [hd] at h
+    exact le_trans (Nat.le_max_left _ _) (Nat.succ_le_succ_iff.mp h)
+
+theorem lockedEdgeDepth_right_le {α : Type u} {a : α} {lck : Bool}
+    {l r : LockedBinaryTree α} {m : ℕ}
+    (h : lockedEdgeDepth (.node a lck l r) ≤ m + 1) : lockedEdgeDepth r ≤ m := by
+  cases r with
+  | nil => exact Nat.zero_le m
+  | node rv rlck rl rr =>
+    cases l with
+    | nil =>
+      have hd : lockedEdgeDepth (.node a lck .nil (.node rv rlck rl rr)) =
+          max 0 (lockedEdgeDepth (.node rv rlck rl rr)) + 1 := rfl
+      rw [hd] at h
+      exact le_trans (Nat.le_max_right _ _) (Nat.succ_le_succ_iff.mp h)
+    | node lv llck ll lr =>
+      have hd : lockedEdgeDepth (.node a lck (.node lv llck ll lr) (.node rv rlck rl rr)) =
+          max (lockedEdgeDepth (.node lv llck ll lr))
+            (lockedEdgeDepth (.node rv rlck rl rr)) + 1 := rfl
+      rw [hd] at h
+      exact le_trans (Nat.le_max_right _ _) (Nat.succ_le_succ_iff.mp h)
+
+/-- Level-`m` completion `\bar{T}^*(m)` of an uncompleted locked binary tree (Algorithm 3 Step 2),
+padding missing vertices with unlocked null (`none`) vertices. -/
+@[expose] def completeLockedTree {α : Type u} :
+    LockedBinaryTree α → ∀ m : ℕ, LockedCompleteTree (Option α) m
+  | .nil, 0 => .leaf none
+  | .nil, m + 1 => .node none false (completeLockedTree .nil m) (completeLockedTree .nil m)
+  | .node a _ _ _, 0 => .leaf (some a)
+  | .node a lck l r, m + 1 =>
+      .node (some a) (effectiveLocked lck l r) (completeLockedTree l m) (completeLockedTree r m)
+
+@[simp, grind =]
+theorem completeLockedTree_nil {α : Type u} (m : ℕ) :
+    completeLockedTree (.nil : LockedBinaryTree α) m =
+      LockedCompleteTree.ofUnordered (CompleteBinaryTree.constTree none m) := by
+  induction m with
+  | zero => rfl
+  | succ m ih => simp [completeLockedTree, ih]
+
+@[simp, grind =]
+theorem completeLockedTree_node_zero {α : Type u} (a : α) (lck : Bool)
+    (l r : LockedBinaryTree α) :
+    completeLockedTree (.node a lck l r) 0 = .leaf (some a) := rfl
+
+@[simp, grind =]
+theorem completeLockedTree_node_succ {α : Type u} (a : α) (lck : Bool)
+    (l r : LockedBinaryTree α) (m : ℕ) :
+    completeLockedTree (.node a lck l r) (m + 1) =
+      .node (some a) (effectiveLocked lck l r)
+        (completeLockedTree l m) (completeLockedTree r m) := rfl
+
+theorem completeLockedTree_eq_of_lockedEdgeDepth_zero {α : Type u} :
+    ∀ {t : LockedBinaryTree α} (_h : lockedEdgeDepth t = 0) (m : ℕ),
+      ∃ x lck, completeLockedTree t 0 = .leaf x ∧
+        completeLockedTree t (m + 1) =
+          .node x lck
+            (LockedCompleteTree.ofUnordered (CompleteBinaryTree.constTree none m))
+            (LockedCompleteTree.ofUnordered (CompleteBinaryTree.constTree none m))
+  | .nil, _, m => ⟨none, false, rfl, by simp⟩
+  | .node a lck .nil .nil, _, m => ⟨some a, false, rfl, by simp [effectiveLocked]⟩
+  | .node a lck (.node _ _ _ _) _, h, _ => by simp [lockedEdgeDepth] at h
+  | .node a lck .nil (.node _ _ _ _), h, _ => by simp [lockedEdgeDepth] at h
+
+/-- Lock-preserving equivalence `T_1^* \sim T_2^*` on uncompleted `LockedBinaryTree α`. -/
+@[expose] def OrderedLockedEquiv {α : Type u} : LockedBinaryTree α → LockedBinaryTree α → Prop
+  | .nil, .nil => True
+  | .nil, .node _ _ _ _ => False
+  | .node _ _ _ _, .nil => False
+  | .node a lck₁ l₁ r₁, .node b lck₂ l₂ r₂ =>
+      a = b ∧ effectiveLocked lck₁ l₁ r₁ = effectiveLocked lck₂ l₂ r₂ ∧
+        ((OrderedLockedEquiv l₁ l₂ ∧ OrderedLockedEquiv r₁ r₂) ∨
+          (effectiveLocked lck₁ l₁ r₁ = false ∧
+            OrderedLockedEquiv l₁ r₂ ∧ OrderedLockedEquiv r₁ l₂))
+
+/-- Uncompleted locked trees of edge depth `≤ m` are lock-preserving equivalent iff their
+level-`m` completions are `LockedEquiv`. -/
+theorem orderedLockedEquiv_iff_lockedEquiv_complete {α : Type u} :
+    ∀ {m : ℕ} {t₁ t₂ : LockedBinaryTree α},
+      lockedEdgeDepth t₁ ≤ m → lockedEdgeDepth t₂ ≤ m →
+      (OrderedLockedEquiv t₁ t₂ ↔
+        LockedEquiv (completeLockedTree t₁ m) (completeLockedTree t₂ m))
+  | 0, .nil, .nil, _, _ => by simp [OrderedLockedEquiv, lockedEquiv_refl]
+  | 0, .nil, .node _ _ _ _, _, _ => by simp [OrderedLockedEquiv]
+  | 0, .node _ _ _ _, .nil, _, _ => by simp [OrderedLockedEquiv]
+  | 0, .node a lck₁ l₁ r₁, .node b lck₂ l₂ r₂, h₁, h₂ => by
+    have hd₁ : lockedEdgeDepth (.node a lck₁ l₁ r₁) = 0 := Nat.eq_zero_of_le_zero h₁
+    have hd₂ : lockedEdgeDepth (.node b lck₂ l₂ r₂) = 0 := Nat.eq_zero_of_le_zero h₂
+    cases l₁ <;> cases r₁ <;> cases l₂ <;> cases r₂ <;>
+      simp [lockedEdgeDepth] at hd₁ hd₂ ⊢
+    simp [OrderedLockedEquiv, effectiveLocked]
+  | m + 1, .nil, .nil, _, _ => by simp [OrderedLockedEquiv, lockedEquiv_refl]
+  | m + 1, .nil, .node _ _ _ _, _, _ => by simp [OrderedLockedEquiv]
+  | m + 1, .node _ _ _ _, .nil, _, _ => by simp [OrderedLockedEquiv]
+  | m + 1, .node a lck₁ l₁ r₁, .node b lck₂ l₂ r₂, h₁, h₂ => by
+    have hl₁ := lockedEdgeDepth_left_le h₁
+    have hr₁ := lockedEdgeDepth_right_le h₁
+    have hl₂ := lockedEdgeDepth_left_le h₂
+    have hr₂ := lockedEdgeDepth_right_le h₂
+    simp only [OrderedLockedEquiv, completeLockedTree_node_succ, lockedEquiv_node,
+      Option.some.injEq]
+    rw [orderedLockedEquiv_iff_lockedEquiv_complete hl₁ hl₂,
+      orderedLockedEquiv_iff_lockedEquiv_complete hr₁ hr₂,
+      orderedLockedEquiv_iff_lockedEquiv_complete hl₁ hr₂,
+      orderedLockedEquiv_iff_lockedEquiv_complete hr₁ hl₂]
+
+theorem orderedLockedEquiv_refl {α : Type u} (t : LockedBinaryTree α) :
+    OrderedLockedEquiv t t :=
+  (orderedLockedEquiv_iff_lockedEquiv_complete le_rfl le_rfl).mpr (lockedEquiv_refl _)
+
+theorem orderedLockedEquiv_symm {α : Type u} {t₁ t₂ : LockedBinaryTree α}
+    (h : OrderedLockedEquiv t₁ t₂) : OrderedLockedEquiv t₂ t₁ := by
+  have h₁ := orderedLockedEquiv_iff_lockedEquiv_complete
+    (Nat.le_max_left (lockedEdgeDepth t₁) (lockedEdgeDepth t₂))
+    (Nat.le_max_right (lockedEdgeDepth t₁) (lockedEdgeDepth t₂))
+  have h₂ := orderedLockedEquiv_iff_lockedEquiv_complete
+    (Nat.le_max_right (lockedEdgeDepth t₁) (lockedEdgeDepth t₂))
+    (Nat.le_max_left (lockedEdgeDepth t₁) (lockedEdgeDepth t₂))
+  exact h₂.mpr (lockedEquiv_symm (h₁.mp h))
+
+theorem orderedLockedEquiv_trans {α : Type u} {t₁ t₂ t₃ : LockedBinaryTree α}
+    (h₁₂ : OrderedLockedEquiv t₁ t₂) (h₂₃ : OrderedLockedEquiv t₂ t₃) :
+    OrderedLockedEquiv t₁ t₃ := by
+  let m := max (lockedEdgeDepth t₁) (max (lockedEdgeDepth t₂) (lockedEdgeDepth t₃))
+  have hm₁ : lockedEdgeDepth t₁ ≤ m := le_max_left _ _
+  have hm₂ : lockedEdgeDepth t₂ ≤ m := le_trans (le_max_left _ _) (le_max_right _ _)
+  have hm₃ : lockedEdgeDepth t₃ ≤ m := le_trans (le_max_right _ _) (le_max_right _ _)
+  have hA := (orderedLockedEquiv_iff_lockedEquiv_complete hm₁ hm₂).mp h₁₂
+  have hB := (orderedLockedEquiv_iff_lockedEquiv_complete hm₂ hm₃).mp h₂₃
+  exact (orderedLockedEquiv_iff_lockedEquiv_complete hm₁ hm₃).mpr (lockedEquiv_trans hA hB)
+
+theorem orderedLockedEquiv_equivalence (α : Type u) :
+    Equivalence (OrderedLockedEquiv (α := α)) where
+  refl := orderedLockedEquiv_refl
+  symm := orderedLockedEquiv_symm
+  trans := orderedLockedEquiv_trans
+
+/-- Setoid of lock-preserving equivalence `T_1^* \sim T_2^*` on uncompleted
+`LockedBinaryTree α`. -/
+@[expose] def orderedLockedEquivSetoid (α : Type u) : Setoid (LockedBinaryTree α) where
+  r := OrderedLockedEquiv
+  iseqv := orderedLockedEquiv_equivalence α
+
+/-- The depth-independent space `\mathcal{P}` of rooted partially ordered labeled binary trees
+of arbitrary depth. -/
+abbrev PartiallyOrderedTree (α : Type u) : Type u :=
+  Quotient (orderedLockedEquivSetoid α)
+
+/-- Uncompleted reduction `T^* \to T` to an ordered `BinaryTree α`. -/
+def OrderedReducesTo {α : Type u} : LockedBinaryTree α → BinaryTree α → Prop
+  | .nil, .nil => True
+  | .nil, .node _ _ _ => False
+  | .node _ _ _ _, .nil => False
+  | .node a lck l₁ r₁, .node b l₂ r₂ =>
+      a = b ∧ ((OrderedReducesTo l₁ l₂ ∧ OrderedReducesTo r₁ r₂) ∨
+        (effectiveLocked lck l₁ r₁ = false ∧
+          OrderedReducesTo l₁ r₂ ∧ OrderedReducesTo r₁ l₂))
+
+theorem orderedReducesTo_edgeDepth_le {α : Type u} :
+    ∀ {t : LockedBinaryTree α} {u : BinaryTree α},
+      OrderedReducesTo t u → edgeDepth u ≤ lockedEdgeDepth t
+  | .nil, .nil, _ => le_rfl
+  | .node _ _ .nil .nil, .node _ .nil .nil, _ => le_rfl
+  | .node _ _ .nil .nil, .node _ (.node _ _ _) _, h => by simp [OrderedReducesTo] at h
+  | .node _ _ .nil .nil, .node _ .nil (.node _ _ _), h => by simp [OrderedReducesTo] at h
+  | .node a lck l₁ r₁, .node b l₂ r₂, h => by
+    have h₁ : edgeDepth l₂ ≤ lockedEdgeDepth l₁ ∧ edgeDepth r₂ ≤ lockedEdgeDepth r₁ ∨
+        edgeDepth l₂ ≤ lockedEdgeDepth r₁ ∧ edgeDepth r₂ ≤ lockedEdgeDepth l₁ := by
+      rcases h.2 with ⟨hl, hr⟩ | ⟨_, hl, hr⟩
+      · exact Or.inl ⟨orderedReducesTo_edgeDepth_le hl, orderedReducesTo_edgeDepth_le hr⟩
+      · exact Or.inr ⟨orderedReducesTo_edgeDepth_le hr, orderedReducesTo_edgeDepth_le hl⟩
+    have hmax : max (edgeDepth l₂) (edgeDepth r₂) ≤
+        max (lockedEdgeDepth l₁) (lockedEdgeDepth r₁) := by
+      rcases h₁ with ⟨hA, hB⟩ | ⟨hA, hB⟩ <;> omega
+    have hu_le : edgeDepth (.node b l₂ r₂) ≤ max (edgeDepth l₂) (edgeDepth r₂) + 1 := by
+      cases l₂ with
+      | nil =>
+        cases r₂ with
+        | nil => exact Nat.zero_le _
+        | node _ _ _ =>
+          rw [edgeDepth_node_right_ne_nil b .nil (by simp)]
+      | node _ _ _ =>
+        rw [edgeDepth_node_left_ne_nil b (by simp) r₂]
+    have ht_eq : ∀ (hnon : l₁ ≠ .nil ∨ r₁ ≠ .nil),
+        lockedEdgeDepth (.node a lck l₁ r₁) =
+          max (lockedEdgeDepth l₁) (lockedEdgeDepth r₁) + 1 := by
+      intro hnon
+      cases l₁ <;> cases r₁ <;> simp [lockedEdgeDepth] at hnon ⊢
+    by_cases hnon : l₁ ≠ .nil ∨ r₁ ≠ .nil
+    · rw [ht_eq hnon]
+      omega
+    · have hl1 : l₁ = .nil := by tauto
+      have hr1 : r₁ = .nil := by tauto
+      subst hl1; subst hr1
+      cases l₂ <;> cases r₂ <;> simp [OrderedReducesTo] at h ⊢
+
+theorem orderedReducesTo_iff_reducesTo_complete {α : Type u} :
+    ∀ {m : ℕ} {t : LockedBinaryTree α} {u : BinaryTree α},
+      lockedEdgeDepth t ≤ m → edgeDepth u ≤ m →
+      (OrderedReducesTo t u ↔ ReducesTo (completeLockedTree t m) (completeTree u m))
+  | 0, .nil, .nil, _, _ => by simp [OrderedReducesTo, reducesTo_leaf]
+  | 0, .nil, .node _ _ _, _, _ => by simp [OrderedReducesTo]
+  | 0, .node _ _ _ _, .nil, _, _ => by simp [OrderedReducesTo]
+  | 0, .node a lck l₁ r₁, .node b l₂ r₂, h₁, h₂ => by
+    have hd₁ : lockedEdgeDepth (.node a lck l₁ r₁) = 0 := Nat.eq_zero_of_le_zero h₁
+    have hd₂ : edgeDepth (.node b l₂ r₂) = 0 := Nat.eq_zero_of_le_zero h₂
+    cases l₁ <;> cases r₁ <;> simp [lockedEdgeDepth] at hd₁
+    cases l₂ with
+    | node _ _ _ =>
+      rw [edgeDepth_node_left_ne_nil b (by simp) r₂] at hd₂
+      omega
+    | nil =>
+      cases r₂ with
+      | node _ _ _ =>
+        rw [edgeDepth_node_right_ne_nil b .nil (by simp)] at hd₂
+        omega
+      | nil => simp [OrderedReducesTo]
+  | m + 1, .nil, .nil, _, _ => by
+    simp only [OrderedReducesTo, completeLockedTree_nil, completeTree_nil]
+    simpa [LockedCompleteTree.ofUnordered] using
+      reducesTo_eraseLocks
+        (LockedCompleteTree.ofUnordered (CompleteBinaryTree.constTree none (m + 1)))
+  | m + 1, .nil, .node _ _ _, _, _ => by simp [OrderedReducesTo]
+  | m + 1, .node _ _ _ _, .nil, _, _ => by simp [OrderedReducesTo]
+  | m + 1, .node a lck l₁ r₁, .node b l₂ r₂, h₁, h₂ => by
+    have hl₁ := lockedEdgeDepth_left_le h₁
+    have hr₁ := lockedEdgeDepth_right_le h₁
+    have hl₂ := edgeDepth_left_le h₂
+    have hr₂ := edgeDepth_right_le h₂
+    simp only [OrderedReducesTo, completeLockedTree_node_succ, completeTree_node_succ,
+      reducesTo_node, Option.some.injEq]
+    rw [orderedReducesTo_iff_reducesTo_complete hl₁ hl₂,
+      orderedReducesTo_iff_reducesTo_complete hr₁ hr₂,
+      orderedReducesTo_iff_reducesTo_complete hl₁ hr₂,
+      orderedReducesTo_iff_reducesTo_complete hr₁ hl₂]
+
+private def extractBinaryTree {α : Type u} :
+    ∀ {m : ℕ}, CompleteBinaryTree (Option α) m → BinaryTree α
+  | 0, .leaf none => .nil
+  | 0, .leaf (some a) => .node a .nil .nil
+  | _ + 1, .node none _ _ => .nil
+  | _ + 1, .node (some a) l r => .node a (extractBinaryTree l) (extractBinaryTree r)
+
+private theorem orderedReducesTo_extractBinaryTree_of_reducesTo {α : Type u} :
+    ∀ {m : ℕ} {t : LockedBinaryTree α} {u : CompleteBinaryTree (Option α) m},
+      lockedEdgeDepth t ≤ m → ReducesTo (completeLockedTree t m) u →
+      OrderedReducesTo t (extractBinaryTree u)
+  | 0, .nil, .leaf none, _, _ => trivial
+  | 0, .nil, .leaf (some _), _, h => by simp [reducesTo_leaf] at h
+  | 0, .node a lck l₁ r₁, .leaf none, _, h => by simp [reducesTo_leaf] at h
+  | 0, .node a lck l₁ r₁, .leaf (some b), ht, h => by
+    have hd : lockedEdgeDepth (.node a lck l₁ r₁) = 0 := Nat.eq_zero_of_le_zero ht
+    cases l₁ <;> cases r₁ <;> simp [lockedEdgeDepth] at hd
+    simp only [completeLockedTree_node_zero, reducesTo_leaf, Option.some.injEq] at h
+    simp [extractBinaryTree, OrderedReducesTo, h]
+  | m + 1, .nil, .node none _ _, _, _ => trivial
+  | m + 1, .nil, .node (some _) _ _, _, h => by
+    simp [completeLockedTree_nil, reducesTo_node] at h
+  | m + 1, .node _ _ _ _, .node none _ _, _, h => by
+    simp [completeLockedTree_node_succ, reducesTo_node] at h
+  | m + 1, .node a lck l₁ r₁, .node (some b) l₂ r₂, ht, h => by
+    have hl₁ := lockedEdgeDepth_left_le ht
+    have hr₁ := lockedEdgeDepth_right_le ht
+    simp only [completeLockedTree_node_succ, reducesTo_node, Option.some.injEq] at h
+    rcases h with ⟨rfl, ⟨hL, hR⟩ | ⟨hlck, hL, hR⟩⟩
+    · exact ⟨rfl, Or.inl
+        ⟨orderedReducesTo_extractBinaryTree_of_reducesTo hl₁ hL,
+          orderedReducesTo_extractBinaryTree_of_reducesTo hr₁ hR⟩⟩
+    · exact ⟨rfl, Or.inr ⟨hlck,
+        orderedReducesTo_extractBinaryTree_of_reducesTo hl₁ hL,
+        orderedReducesTo_extractBinaryTree_of_reducesTo hr₁ hR⟩⟩
+
+/-- Uncompleted semi-equivalence `T_1^* \approx T_2^*` on `LockedBinaryTree α`. -/
+def OrderedSemiEquiv {α : Type u} (t₁ t₂ : LockedBinaryTree α) : Prop :=
+  ∃ u : BinaryTree α, OrderedReducesTo t₁ u ∧ OrderedReducesTo t₂ u
+
+/-- Uncompleted locked trees of edge depth `≤ m` are semi-equivalent iff their level-`m`
+completions are `SemiEquiv`. -/
+theorem orderedSemiEquiv_iff_semiEquiv_complete {α : Type u} {m : ℕ}
+    {t₁ t₂ : LockedBinaryTree α}
+    (h₁ : lockedEdgeDepth t₁ ≤ m) (h₂ : lockedEdgeDepth t₂ ≤ m) :
+    OrderedSemiEquiv t₁ t₂ ↔
+      SemiEquiv (completeLockedTree t₁ m) (completeLockedTree t₂ m) := by
+  constructor
+  · rintro ⟨u, hu₁, hu₂⟩
+    have hdu : edgeDepth u ≤ m := le_trans (orderedReducesTo_edgeDepth_le hu₁) h₁
+    exact ⟨completeTree u m,
+      (orderedReducesTo_iff_reducesTo_complete h₁ hdu).mp hu₁,
+      (orderedReducesTo_iff_reducesTo_complete h₂ hdu).mp hu₂⟩
+  · rintro ⟨U, hU₁, hU₂⟩
+    exact ⟨extractBinaryTree U,
+      orderedReducesTo_extractBinaryTree_of_reducesTo h₁ hU₁,
+      orderedReducesTo_extractBinaryTree_of_reducesTo h₂ hU₂⟩
+
+/-- Completing two locked trees of edge depth `≤ m` to level `m + 1` instead of level `m` leaves
+`\mathrm{D_{BM}^*}` unchanged (Algorithm 3 Step 2). -/
+theorem bsmDP_complete_succ {α : Type u} [PseudoMetricSpace (Option α)] :
+    ∀ {m : ℕ} (w : ℕ → ℝ) {t₁ t₂ : LockedBinaryTree α},
+      lockedEdgeDepth t₁ ≤ m → lockedEdgeDepth t₂ ≤ m →
+      bsmDP w (completeLockedTree t₁ (m + 1)) (completeLockedTree t₂ (m + 1)) =
+        bsmDP w (completeLockedTree t₁ m) (completeLockedTree t₂ m)
+  | 0, w, t₁, t₂, h₁, h₂ => by
+    have hd₁ : lockedEdgeDepth t₁ = 0 := Nat.eq_zero_of_le_zero h₁
+    have hd₂ : lockedEdgeDepth t₂ = 0 := Nat.eq_zero_of_le_zero h₂
+    obtain ⟨x₁, lck₁, h0₁, h1₁⟩ := completeLockedTree_eq_of_lockedEdgeDepth_zero hd₁ 0
+    obtain ⟨x₂, lck₂, h0₂, h1₂⟩ := completeLockedTree_eq_of_lockedEdgeDepth_zero hd₂ 0
+    rw [h0₁, h0₂, h1₁, h1₂]
+    simp [bsmDP, dist_self]
+  | m + 1, w, t₁, t₂, h₁, h₂ => by
+    cases t₁ with
+    | nil =>
+      cases t₂ with
+      | nil =>
+        simp only [completeLockedTree_nil, bsmDP_ofUnordered_eq_bmDP]
+        exact bmDP_constTree_self w none (m + 2) |>.trans
+          (bmDP_constTree_self w none (m + 1)).symm
+      | node b lck₂ l₂ r₂ =>
+        have hl₂ := lockedEdgeDepth_left_le h₂
+        have hr₂ := lockedEdgeDepth_right_le h₂
+        change bsmDP w
+            (.node none false (completeLockedTree .nil (m + 1))
+              (completeLockedTree .nil (m + 1)))
+            (.node (some b) (effectiveLocked lck₂ l₂ r₂)
+              (completeLockedTree l₂ (m + 1)) (completeLockedTree r₂ (m + 1))) =
+          bsmDP w
+            (.node none false (completeLockedTree .nil m) (completeLockedTree .nil m))
+            (.node (some b) (effectiveLocked lck₂ l₂ r₂)
+              (completeLockedTree l₂ m) (completeLockedTree r₂ m))
+        simp only [bsmDP_node, Bool.false_and, Bool.false_eq_true, ↓reduceIte]
+        rw [bsmDP_complete_succ (fun d ↦ w (d + 1)) (t₁ := .nil) (Nat.zero_le m) hl₂,
+          bsmDP_complete_succ (fun d ↦ w (d + 1)) (t₁ := .nil) (Nat.zero_le m) hr₂]
+    | node a lck₁ l₁ r₁ =>
+      have hl₁ := lockedEdgeDepth_left_le h₁
+      have hr₁ := lockedEdgeDepth_right_le h₁
+      cases t₂ with
+      | nil =>
+        change bsmDP w
+            (.node (some a) (effectiveLocked lck₁ l₁ r₁)
+              (completeLockedTree l₁ (m + 1)) (completeLockedTree r₁ (m + 1)))
+            (.node none false (completeLockedTree .nil (m + 1))
+              (completeLockedTree .nil (m + 1))) =
+          bsmDP w
+            (.node (some a) (effectiveLocked lck₁ l₁ r₁)
+              (completeLockedTree l₁ m) (completeLockedTree r₁ m))
+            (.node none false (completeLockedTree .nil m) (completeLockedTree .nil m))
+        simp only [bsmDP_node, Bool.and_false, Bool.false_eq_true, ↓reduceIte]
+        rw [bsmDP_complete_succ (fun d ↦ w (d + 1)) (t₂ := .nil) hl₁ (Nat.zero_le m),
+          bsmDP_complete_succ (fun d ↦ w (d + 1)) (t₂ := .nil) hr₁ (Nat.zero_le m)]
+      | node b lck₂ l₂ r₂ =>
+        have hl₂ := lockedEdgeDepth_left_le h₂
+        have hr₂ := lockedEdgeDepth_right_le h₂
+        simp only [completeLockedTree_node_succ, bsmDP_node]
+        rw [bsmDP_complete_succ (fun d ↦ w (d + 1)) hl₁ hl₂,
+          bsmDP_complete_succ (fun d ↦ w (d + 1)) hr₁ hr₂,
+          bsmDP_complete_succ (fun d ↦ w (d + 1)) hl₁ hr₂,
+          bsmDP_complete_succ (fun d ↦ w (d + 1)) hr₁ hl₂]
+
+/-- Independence of `\mathrm{D_{BM}^*}(T_1^*, T_2^*)` from the completion depth
+`m ≥ max (lockedEdgeDepth T_1^*) (lockedEdgeDepth T_2^*)`. -/
+theorem bsmDP_complete_eq_of_ge {α : Type u} [PseudoMetricSpace (Option α)] (w : ℕ → ℝ)
+    {t₁ t₂ : LockedBinaryTree α} {m₁ m₂ : ℕ}
+    (hm₁ : max (lockedEdgeDepth t₁) (lockedEdgeDepth t₂) ≤ m₁)
+    (hm₂ : max (lockedEdgeDepth t₁) (lockedEdgeDepth t₂) ≤ m₂) :
+    bsmDP w (completeLockedTree t₁ m₁) (completeLockedTree t₂ m₁) =
+      bsmDP w (completeLockedTree t₁ m₂) (completeLockedTree t₂ m₂) := by
+  have aux : ∀ {m k : ℕ}, lockedEdgeDepth t₁ ≤ m → lockedEdgeDepth t₂ ≤ m →
+      bsmDP w (completeLockedTree t₁ (m + k)) (completeLockedTree t₂ (m + k)) =
+        bsmDP w (completeLockedTree t₁ m) (completeLockedTree t₂ m) := by
+    intro m k h₁ h₂
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+      rw [← Nat.add_assoc,
+        bsmDP_complete_succ w (le_trans h₁ (Nat.le_add_right m k))
+          (le_trans h₂ (Nat.le_add_right m k))]
+      exact ih
+  let m₀ := max (lockedEdgeDepth t₁) (lockedEdgeDepth t₂)
+  have h₁ : lockedEdgeDepth t₁ ≤ m₀ := Nat.le_max_left _ _
+  have h₂ : lockedEdgeDepth t₂ ≤ m₀ := Nat.le_max_right _ _
+  obtain ⟨k₁, rfl⟩ := Nat.exists_eq_add_of_le hm₁
+  obtain ⟨k₂, rfl⟩ := Nat.exists_eq_add_of_le hm₂
+  rw [aux h₁ h₂, aux h₁ h₂]
+
+/-- Depth-independent best-match semimetric `\mathrm{D_{BM}^*}(T_1^*, T_2^*)` on uncompleted
+locked trees, evaluated at canonical completion depth
+`max (lockedEdgeDepth T_1^*) (lockedEdgeDepth T_2^*)`. -/
+def dBMStarUnordered {α : Type u} [Dist (Option α)] (w : ℕ → ℝ)
+    (t₁ t₂ : LockedBinaryTree α) : ℝ :=
+  bsmDP w (completeLockedTree t₁ (max (lockedEdgeDepth t₁) (lockedEdgeDepth t₂)))
+    (completeLockedTree t₂ (max (lockedEdgeDepth t₁) (lockedEdgeDepth t₂)))
+
+theorem dBMStarUnordered_eq_bsmDP {α : Type u} [PseudoMetricSpace (Option α)] (w : ℕ → ℝ)
+    {t₁ t₂ : LockedBinaryTree α} {m : ℕ}
+    (hm : max (lockedEdgeDepth t₁) (lockedEdgeDepth t₂) ≤ m) :
+    dBMStarUnordered w t₁ t₂ =
+      bsmDP w (completeLockedTree t₁ m) (completeLockedTree t₂ m) :=
+  bsmDP_complete_eq_of_ge w le_rfl hm
+
+theorem dBMStarUnordered_comm {α : Type u} [PseudoMetricSpace (Option α)] (w : ℕ → ℝ)
+    (t₁ t₂ : LockedBinaryTree α) :
+    dBMStarUnordered w t₁ t₂ = dBMStarUnordered w t₂ t₁ := by
+  unfold dBMStarUnordered
+  rw [max_comm (lockedEdgeDepth t₁) (lockedEdgeDepth t₂)]
+  exact bsmDP_comm w _ _
+
+theorem dBMStarUnordered_nonneg {α : Type u} [PseudoMetricSpace (Option α)] {w : ℕ → ℝ}
+    (hw : IsPosWeight w) (t₁ t₂ : LockedBinaryTree α) :
+    0 ≤ dBMStarUnordered w t₁ t₂ :=
+  bsmDP_nonneg hw _ _
+
+theorem dBMStarUnordered_congr {α : Type u} [PseudoMetricSpace (Option α)] (w : ℕ → ℝ)
+    {t₁ t₁' t₂ t₂' : LockedBinaryTree α}
+    (h₁ : OrderedLockedEquiv t₁ t₁') (h₂ : OrderedLockedEquiv t₂ t₂') :
+    dBMStarUnordered w t₁ t₂ = dBMStarUnordered w t₁' t₂' := by
+  let m := max (max (lockedEdgeDepth t₁) (lockedEdgeDepth t₂))
+    (max (lockedEdgeDepth t₁') (lockedEdgeDepth t₂'))
+  have hm₁ : max (lockedEdgeDepth t₁) (lockedEdgeDepth t₂) ≤ m := le_max_left _ _
+  have hm₂ : max (lockedEdgeDepth t₁') (lockedEdgeDepth t₂') ≤ m := le_max_right _ _
+  rw [dBMStarUnordered_eq_bsmDP w hm₁, dBMStarUnordered_eq_bsmDP w hm₂]
+  have he₁ : LockedEquiv (completeLockedTree t₁ m) (completeLockedTree t₁' m) :=
+    (orderedLockedEquiv_iff_lockedEquiv_complete
+      (le_trans (le_max_left _ _) hm₁) (le_trans (le_max_left _ _) hm₂)).mp h₁
+  have he₂ : LockedEquiv (completeLockedTree t₂ m) (completeLockedTree t₂' m) :=
+    (orderedLockedEquiv_iff_lockedEquiv_complete
+      (le_trans (le_max_right _ _) hm₁) (le_trans (le_max_right _ _) hm₂)).mp h₂
+  exact bsmDP_congr w he₁ he₂
+
+theorem dBMStarUnordered_congr_left {α : Type u} [PseudoMetricSpace (Option α)] (w : ℕ → ℝ)
+    {t₁ t₂ : LockedBinaryTree α} (h : OrderedLockedEquiv t₁ t₂) (t₃ : LockedBinaryTree α) :
+    dBMStarUnordered w t₁ t₃ = dBMStarUnordered w t₂ t₃ :=
+  dBMStarUnordered_congr w h (orderedLockedEquiv_refl t₃)
+
+theorem dBMStarUnordered_eq_zero_iff {α : Type u} [MetricSpace (Option α)] {w : ℕ → ℝ}
+    (hw : IsPosWeight w) (t₁ t₂ : LockedBinaryTree α) :
+    dBMStarUnordered w t₁ t₂ = 0 ↔ OrderedSemiEquiv t₁ t₂ := by
+  rw [dBMStarUnordered, bsmDP_eq_zero_iff_semiEquiv hw]
+  exact (orderedSemiEquiv_iff_semiEquiv_complete (le_max_left _ _) (le_max_right _ _)).symm
+
+namespace PartiallyOrderedTree
+
+/-- Best-match semimetric `\mathrm{D_{BM}^*}` on the depth-independent space `\mathcal{P}` of
+partially ordered labeled trees. -/
+@[expose] def dBMStar {α : Type u} [PseudoMetricSpace (Option α)] (w : ℕ → ℝ) :
+    PartiallyOrderedTree α → PartiallyOrderedTree α → ℝ :=
+  Quotient.lift₂ (dBMStarUnordered w)
+    (fun _ _ _ _ h₁ h₂ ↦ dBMStarUnordered_congr w h₁ h₂)
+
+@[simp, grind =]
+theorem dBMStar_mk {α : Type u} [PseudoMetricSpace (Option α)] (w : ℕ → ℝ)
+    (t₁ t₂ : LockedBinaryTree α) :
+    dBMStar w (Quotient.mk (orderedLockedEquivSetoid α) t₁)
+        (Quotient.mk (orderedLockedEquivSetoid α) t₂) =
+      dBMStarUnordered w t₁ t₂ := rfl
+
+/-- Criterion (B1) on the depth-independent space `\mathcal{P}`: symmetry. -/
+theorem dBMStar_comm {α : Type u} [PseudoMetricSpace (Option α)] (w : ℕ → ℝ)
+    (q₁ q₂ : PartiallyOrderedTree α) :
+    dBMStar w q₁ q₂ = dBMStar w q₂ q₁ :=
+  Quotient.inductionOn₂ q₁ q₂ fun t₁ t₂ ↦ dBMStarUnordered_comm w t₁ t₂
+
+/-- Criterion (B2a) on the depth-independent space `\mathcal{P}`: non-negativity. -/
+theorem dBMStar_nonneg {α : Type u} [PseudoMetricSpace (Option α)] {w : ℕ → ℝ}
+    (hw : IsPosWeight w) (q₁ q₂ : PartiallyOrderedTree α) :
+    0 ≤ dBMStar w q₁ q₂ :=
+  Quotient.inductionOn₂ q₁ q₂ fun t₁ t₂ ↦ dBMStarUnordered_nonneg hw t₁ t₂
+
+theorem orderedSemiEquiv_congr {α : Type u} {t₁ t₁' t₂ t₂' : LockedBinaryTree α}
+    (h₁ : OrderedLockedEquiv t₁ t₁') (h₂ : OrderedLockedEquiv t₂ t₂')
+    (h₁₂ : OrderedSemiEquiv t₁ t₂) : OrderedSemiEquiv t₁' t₂' := by
+  let m := max (max (lockedEdgeDepth t₁) (lockedEdgeDepth t₂))
+    (max (lockedEdgeDepth t₁') (lockedEdgeDepth t₂'))
+  have hm₁ : lockedEdgeDepth t₁ ≤ m := le_trans (le_max_left _ _) (le_max_left _ _)
+  have hm₂ : lockedEdgeDepth t₂ ≤ m := le_trans (le_max_right _ _) (le_max_left _ _)
+  have hm₁' : lockedEdgeDepth t₁' ≤ m := le_trans (le_max_left _ _) (le_max_right _ _)
+  have hm₂' : lockedEdgeDepth t₂' ≤ m := le_trans (le_max_right _ _) (le_max_right _ _)
+  have hs := (orderedSemiEquiv_iff_semiEquiv_complete hm₁ hm₂).mp h₁₂
+  have he₁ := (orderedLockedEquiv_iff_lockedEquiv_complete hm₁ hm₁').mp h₁
+  have he₂ := (orderedLockedEquiv_iff_lockedEquiv_complete hm₂ hm₂').mp h₂
+  exact (orderedSemiEquiv_iff_semiEquiv_complete hm₁' hm₂').mpr (semiEquiv_congr he₁ he₂ hs)
+
+/-- Semi-equivalence `\approx` descended to the depth-independent space `\mathcal{P}`. -/
+def SemiEquiv {α : Type u} : PartiallyOrderedTree α → PartiallyOrderedTree α → Prop :=
+  Quotient.lift₂ OrderedSemiEquiv
+    (fun _ _ _ _ h₁ h₂ ↦ propext ⟨orderedSemiEquiv_congr h₁ h₂,
+      orderedSemiEquiv_congr (orderedLockedEquiv_symm h₁) (orderedLockedEquiv_symm h₂)⟩)
+
+@[simp, grind =]
+theorem semiEquiv_mk {α : Type u} (t₁ t₂ : LockedBinaryTree α) :
+    SemiEquiv (Quotient.mk (orderedLockedEquivSetoid α) t₁)
+        (Quotient.mk (orderedLockedEquivSetoid α) t₂) ↔
+      OrderedSemiEquiv t₁ t₂ := Iff.rfl
+
+/-- Criterion (B2b) on the depth-independent space `\mathcal{P}`: zero distance iff
+semi-equivalent. -/
+theorem dBMStar_eq_zero_iff {α : Type u} [MetricSpace (Option α)] {w : ℕ → ℝ}
+    (hw : IsPosWeight w) (q₁ q₂ : PartiallyOrderedTree α) :
+    dBMStar w q₁ q₂ = 0 ↔ SemiEquiv q₁ q₂ :=
+  Quotient.inductionOn₂ q₁ q₂ fun t₁ t₂ ↦ dBMStarUnordered_eq_zero_iff hw t₁ t₂
+
+end PartiallyOrderedTree
+
+end UncompletedLockedTrees
+
+/-! ### 6. Computational Complexity of D_BM* (Section 6) -/
+
+section SemimetricComplexity
+
+/-- Step counter attached to Algorithm 3 (`bsmDP`): matches `binaryBmSteps m` in time. -/
+@[expose] def bsmDPSteps {β : Type u} :
+    ∀ {m : ℕ}, LockedCompleteTree β m → LockedCompleteTree β m → ℕ
+  | 0, .leaf _, .leaf _ => 1
+  | _ + 1, .node _ _ l₁ r₁, .node _ _ l₂ r₂ =>
+      4 + bsmDPSteps l₁ l₂ + bsmDPSteps r₁ r₂ + bsmDPSteps l₁ r₂ + bsmDPSteps r₁ l₂
+
+theorem bsmDPSteps_eq_binaryBmSteps {β : Type u} :
+    ∀ {m : ℕ} (t₁ t₂ : LockedCompleteTree β m), bsmDPSteps t₁ t₂ = binaryBmSteps m
+  | 0, .leaf _, .leaf _ => rfl
+  | _ + 1, .node _ _ l₁ r₁, .node _ _ l₂ r₂ => by
+    simp only [bsmDPSteps, binaryBmSteps_succ,
+      bsmDPSteps_eq_binaryBmSteps l₁ l₂, bsmDPSteps_eq_binaryBmSteps r₁ r₂,
+      bsmDPSteps_eq_binaryBmSteps l₁ r₂, bsmDPSteps_eq_binaryBmSteps r₁ l₂]
+    omega
+
+/-- Asymptotic `\mathcal{O}(n^2)` time complexity for `\mathrm{D_{BM}^*}` directly on any family
+of `m`-level locked trees in terms of tree size `n = 2^(m + 1) - 1`. -/
+theorem bsmDPSteps_isBigO {β : Type u} (t₁ t₂ : ∀ m : ℕ, LockedCompleteTree β m) :
+    (fun m : ℕ ↦ (bsmDPSteps (t₁ m) (t₂ m) : ℝ)) =O[Filter.atTop]
+      (fun m : ℕ ↦ (completeTreeSize m : ℝ) ^ 2) := by
+  simp_rw [bsmDPSteps_eq_binaryBmSteps]
+  exact binaryBmSteps_isBigO
+
+/-- Total space `2n + (m + 1)` for `\mathrm{D_{BM}^*}` (two locked trees plus recursion stack of
+depth `m + 1`). -/
+@[expose] def bsmSpace (m : ℕ) : ℕ := 2 * completeTreeSize m + (m + 1)
+
+/-- Asymptotic `\mathcal{O}(n)` space complexity for `\mathrm{D_{BM}^*}`. -/
+theorem bsmSpace_isBigO :
+    (fun m : ℕ ↦ (bsmSpace m : ℝ)) =O[Filter.atTop]
+      (fun m : ℕ ↦ (completeTreeSize m : ℝ)) :=
+  binaryBmSpace_isBigO
+
+end SemimetricComplexity
+
+attribute [nolint defsWithUnderscore]
+  LockedCompleteTree.eraseLocks
+  LockedCompleteTree.instInhabited
+  LockedCompleteTree.ofOrdered
+  LockedCompleteTree.ofUnordered
+  LockedEquiv
+  OrderedLockedEquiv
+  OrderedReducesTo
+  OrderedSemiEquiv
+  PartiallyOrderedCompleteTree
+  PartiallyOrderedCompleteTree.SemiEquiv
+  PartiallyOrderedCompleteTree.dBMStar
+  PartiallyOrderedTree
+  PartiallyOrderedTree.SemiEquiv
+  PartiallyOrderedTree.dBMStar
+  ReducesTo
+  SemiEquiv
+  bsmDP
+  bsmDPSteps
+  bsmSpace
+  completeLockedTree
+  dBMStar
+  dBMStarUnordered
+  effectiveLocked
+  instDecidableEqLockedBinaryTree
+  instDecidableEqLockedBinaryTree.decEq
+  instDecidableEqLockedCompleteTree
+  instDecidableEqLockedCompleteTree.decEq
+  instReprLockedBinaryTree
+  instReprLockedBinaryTree.repr
+  instReprLockedCompleteTree
+  instReprLockedCompleteTree.repr
+  lockedEdgeDepth
+  lockedEquivSetoid
+  orderedLockedEquivSetoid
 
 end Papers.arxiv_2103_11553

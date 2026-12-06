@@ -11,7 +11,7 @@ module
 -/
 
 public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Analysis.RCLike.Basic
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 
 import Mathlib.Tactic.Linarith
@@ -34,8 +34,8 @@ subproblem on a finite directed power network $D = (N, E)$.
 - `DCOTSNetwork.IsLinearizedFeasible`, `DCOTSNetwork.IsValidBigM`, `DCOTSNetwork.optBigM`:
   big-$M$ linearized Kirchhoff constraints, valid big-$M$ vectors, and the theoretical
   minimum big-$M$ parameter $M_e^{\mathrm{opt}}$.
-- `DCOTSNetwork.IsCardFeasible`, `DCOTSNetwork.IsCardOptimal`: cardinality-constrained DC OTS
-  with at most $L$ switched-off branches and monotonicity in $L$.
+- `DCOTSNetwork.IsCardFeasible`, `DCOTSNetwork.IsCardFeasible.mono_budget`: cardinality-constrained
+  DC OTS with at most $L$ switched-off branches and monotonicity in $L$.
 - `DCOTSNetwork.baseGraph`, `DCOTSNetwork.activeGraph`, `DCOTSNetwork.IsConnectedSolution`:
   underlying and active undirected network connectivity.
 - `DCOPFState`, `DCOTSNetwork.IsOPFFeasible`, `DCOTSNetwork.opfToOTSState`: DC OPF subproblem
@@ -44,10 +44,10 @@ subproblem on a finite directed power network $D = (N, E)$.
 ## Source correspondence
 
 - `OTS_paper.tex` (`arXiv:2110.08141`):
-  - DC OTS formulation (`\label{eq:DC_OTS}`, `\label{eq:DC_OTS_obj}`--`\label{eq:x_bin}`).
-  - Big-$M$ linearized Kirchhoff constraints.
+  - DC OTS formulation (Section 2, Eq. (2.1a)--(2.1g)).
+  - Big-$M$ linearized Kirchhoff constraints (Eq. (2.2)).
   - Theoretical minimum big-$M$ (`M_{ij}^{opt}`, Section 2).
-  - DC OPF formulation.
+  - DC OPF formulation (Section 3.1, Eq. (3.1a)--(3.1e)).
   - Cardinality-constrained DC OTS ($\sum_{(i,j) \in E} (1 - x_{ij}) \leq L$, Section 4.3).
 
 ## Formalization Notes
@@ -59,7 +59,7 @@ namespace Papers.arxiv_2110_08141
 
 open Finset
 
-@[expose] public section
+public section
 
 section CoreTypes
 
@@ -113,7 +113,7 @@ structure DCOPFState (N : Type u) (E : Type v) where
   angle : N → ℝ
 
 /-- Integrality condition $x_e \in \{0, 1\}$ for all branches $e \in E$. -/
-def isBinarySwitch {E : Type v} (x : E → ℝ) : Prop :=
+@[expose] def isBinarySwitch {E : Type v} (x : E → ℝ) : Prop :=
   ∀ e : E, x e = 0 ∨ x e = 1
 
 lemma isBinarySwitch_def {E : Type v} (x : E → ℝ) :
@@ -130,7 +130,7 @@ variable {N : Type u} {E : Type v}
 
 /-- Nonlinear switching DC Kirchhoff law on branch $e$:
 $f_e = B_e (\theta_{\mathrm{src}(e)} - \theta_{\mathrm{dst}(e)}) x_e$. -/
-def DCOTSNetwork.switchingKirchhoffAt (net : DCOTSNetwork N E)
+@[expose] def DCOTSNetwork.switchingKirchhoffAt (net : DCOTSNetwork N E)
     (st : DCOTSState N E) (e : E) : Prop :=
   st.flow e = net.susceptance e * (st.angle (net.src e) - st.angle (net.dst e)) * st.switch e
 
@@ -142,7 +142,8 @@ lemma DCOTSNetwork.switchingKirchhoffAt_def (net : DCOTSNetwork N E)
   rfl
 
 /-- Thermal power flow limit on branch $e$: $-\bar{f}_e x_e \leq f_e \leq \bar{f}_e x_e$. -/
-def DCOTSNetwork.flowLimitAt (net : DCOTSNetwork N E) (st : DCOTSState N E) (e : E) : Prop :=
+@[expose] def DCOTSNetwork.flowLimitAt (net : DCOTSNetwork N E) (st : DCOTSState N E)
+    (e : E) : Prop :=
   -net.flowLimit e * st.switch e ≤ st.flow e ∧ st.flow e ≤ net.flowLimit e * st.switch e
 
 lemma DCOTSNetwork.flowLimitAt_def (net : DCOTSNetwork N E) (st : DCOTSState N E) (e : E) :
@@ -152,7 +153,8 @@ lemma DCOTSNetwork.flowLimitAt_def (net : DCOTSNetwork N E) (st : DCOTSState N E
 
 /-- Active power generation bounds at generator bus $i \in G$:
 $p_i^{\min} \leq p_i \leq p_i^{\max}$. -/
-def DCOTSNetwork.genLimitAt (net : DCOTSNetwork N E) (st : DCOTSState N E) (i : N) : Prop :=
+@[expose] def DCOTSNetwork.genLimitAt (net : DCOTSNetwork N E) (st : DCOTSState N E)
+    (i : N) : Prop :=
   net.genMin i ≤ st.power i ∧ st.power i ≤ net.genMax i
 
 lemma DCOTSNetwork.genLimitAt_def (net : DCOTSNetwork N E) (st : DCOTSState N E) (i : N) :
@@ -162,7 +164,7 @@ lemma DCOTSNetwork.genLimitAt_def (net : DCOTSNetwork N E) (st : DCOTSState N E)
 /-- Big-$M$ linearized Kirchhoff constraint on branch $e$:
 $-(1 - x_e) M_e \leq f_e - B_e (\theta_{\mathrm{src}(e)} - \theta_{\mathrm{dst}(e)})
 \leq (1 - x_e) M_e$. -/
-def DCOTSNetwork.linearizedKirchhoffAt (net : DCOTSNetwork N E) (M : E → ℝ)
+@[expose] def DCOTSNetwork.linearizedKirchhoffAt (net : DCOTSNetwork N E) (M : E → ℝ)
     (st : DCOTSState N E) (e : E) : Prop :=
   -(1 - st.switch e) * M e ≤
     st.flow e - net.susceptance e * (st.angle (net.src e) - st.angle (net.dst e)) ∧
@@ -207,7 +209,7 @@ theorem DCOTSNetwork.linearizedKirchhoffAt_iff_of_switch_zero (net : DCOTSNetwor
   constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by linarith, by linarith⟩
 
 /-- Underlying undirected simple graph of the power network $(N, E)$. -/
-def DCOTSNetwork.baseGraph (net : DCOTSNetwork N E) : SimpleGraph N where
+@[expose] def DCOTSNetwork.baseGraph (net : DCOTSNetwork N E) : SimpleGraph N where
   Adj u v := u ≠ v ∧ ∃ e : E,
     (net.src e = u ∧ net.dst e = v) ∨ (net.src e = v ∧ net.dst e = u)
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.imp fun _ he ↦ he.symm⟩⟩
@@ -215,11 +217,11 @@ def DCOTSNetwork.baseGraph (net : DCOTSNetwork N E) : SimpleGraph N where
 
 lemma DCOTSNetwork.baseGraph_adj_iff (net : DCOTSNetwork N E) (u v : N) :
     net.baseGraph.Adj u v ↔
-      u ≠ v ∧ ∃ e : E, (net.src e = u ∧ net.dst e = v) ∨ (net.src e = v ∧ net.dst e = u) :=
-  Iff.rfl
+      u ≠ v ∧ ∃ e : E, (net.src e = u ∧ net.dst e = v) ∨ (net.src e = v ∧ net.dst e = u) := by rfl
 
 /-- Undirected simple graph formed by the branches switched on ($x_e = 1$) in state `st`. -/
-def DCOTSNetwork.activeGraph (net : DCOTSNetwork N E) (st : DCOTSState N E) : SimpleGraph N where
+@[expose] def DCOTSNetwork.activeGraph (net : DCOTSNetwork N E) (st : DCOTSState N E) :
+    SimpleGraph N where
   Adj u v := u ≠ v ∧ ∃ e : E, st.switch e = 1 ∧
     ((net.src e = u ∧ net.dst e = v) ∨ (net.src e = v ∧ net.dst e = u))
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.imp fun _ ⟨hx, he⟩ ↦ ⟨hx, he.symm⟩⟩⟩
@@ -228,8 +230,7 @@ def DCOTSNetwork.activeGraph (net : DCOTSNetwork N E) (st : DCOTSState N E) : Si
 lemma DCOTSNetwork.activeGraph_adj_iff (net : DCOTSNetwork N E) (st : DCOTSState N E) (u v : N) :
     (net.activeGraph st).Adj u v ↔
       u ≠ v ∧ ∃ e : E, st.switch e = 1 ∧
-        ((net.src e = u ∧ net.dst e = v) ∨ (net.src e = v ∧ net.dst e = u)) :=
-  Iff.rfl
+        ((net.src e = u ∧ net.dst e = v) ∨ (net.src e = v ∧ net.dst e = u)) := by rfl
 
 /-- The active graph of any switching configuration is a subgraph of the underlying network. -/
 theorem DCOTSNetwork.activeGraph_le_baseGraph (net : DCOTSNetwork N E) (st : DCOTSState N E) :
@@ -238,15 +239,15 @@ theorem DCOTSNetwork.activeGraph_le_baseGraph (net : DCOTSNetwork N E) (st : DCO
   exact ⟨hne, e, he⟩
 
 /-- Predicate stating that the lines switched on in `st` form a connected network. -/
-def DCOTSNetwork.IsConnectedSolution (net : DCOTSNetwork N E) (st : DCOTSState N E) : Prop :=
+@[expose] def DCOTSNetwork.IsConnectedSolution (net : DCOTSNetwork N E) (st : DCOTSState N E) :
+    Prop :=
   (net.activeGraph st).Connected
 
 lemma DCOTSNetwork.isConnectedSolution_iff (net : DCOTSNetwork N E) (st : DCOTSState N E) :
-    net.IsConnectedSolution st ↔ (net.activeGraph st).Connected :=
-  Iff.rfl
+    net.IsConnectedSolution st ↔ (net.activeGraph st).Connected := by rfl
 
 /-- Embedding a DC OPF state $(p, f, \theta)$ into DC OTS by switching all lines on ($x_e = 1$). -/
-def DCOTSNetwork.opfToOTSState (_net : DCOTSNetwork N E) (opf : DCOPFState N E) :
+@[expose] def DCOTSNetwork.opfToOTSState (_net : DCOTSNetwork N E) (opf : DCOPFState N E) :
     DCOTSState N E where
   power := opf.power
   flow := opf.flow
@@ -270,7 +271,7 @@ lemma DCOTSNetwork.opfToOTSState_switch (net : DCOTSNetwork N E) (opf : DCOPFSta
     (net.opfToOTSState opf).switch = fun _ ↦ 1 := rfl
 
 /-- Total power generation cost $\sum_{i \in G} p_i c_i$. -/
-def DCOTSNetwork.objective (net : DCOTSNetwork N E) (p : N → ℝ) : ℝ :=
+@[expose] def DCOTSNetwork.objective (net : DCOTSNetwork N E) (p : N → ℝ) : ℝ :=
   ∑ i ∈ net.generators, p i * net.cost i
 
 lemma DCOTSNetwork.objective_def (net : DCOTSNetwork N E) (p : N → ℝ) :
@@ -287,7 +288,7 @@ variable {N : Type u} {E : Type v} [DecidableEq N] [Fintype E]
 
 /-- Net active power flow entering bus $i$: $\sum_{e : \mathrm{dst}(e) = i} f_e -
 \sum_{e : \mathrm{src}(e) = i} f_e$. -/
-def netInflow (net : DCOTSNetwork N E) (f : E → ℝ) (i : N) : ℝ :=
+@[expose] def netInflow (net : DCOTSNetwork N E) (f : E → ℝ) (i : N) : ℝ :=
   (∑ e ∈ univ.filter (fun e ↦ net.dst e = i), f e) -
     (∑ e ∈ univ.filter (fun e ↦ net.src e = i), f e)
 
@@ -299,7 +300,8 @@ lemma netInflow_def (net : DCOTSNetwork N E) (f : E → ℝ) (i : N) :
 
 /-- Nodal power balance at bus $i$ in DC OTS: net inflow equals $d_i$ when $i \notin G$, and
 net inflow plus $p_i$ equals $d_i$ when $i \in G$. -/
-def DCOTSNetwork.powerBalanceAt (net : DCOTSNetwork N E) (st : DCOTSState N E) (i : N) : Prop :=
+@[expose] def DCOTSNetwork.powerBalanceAt (net : DCOTSNetwork N E) (st : DCOTSState N E) (i : N) :
+    Prop :=
   if i ∈ net.generators then
     netInflow net st.flow i + st.power i = net.demand i
   else
@@ -308,15 +310,15 @@ def DCOTSNetwork.powerBalanceAt (net : DCOTSNetwork N E) (st : DCOTSState N E) (
 lemma DCOTSNetwork.powerBalanceAt_of_mem (net : DCOTSNetwork N E) (st : DCOTSState N E)
     {i : N} (hi : i ∈ net.generators) :
     net.powerBalanceAt st i ↔ netInflow net st.flow i + st.power i = net.demand i := by
-  simp [DCOTSNetwork.powerBalanceAt, hi]
+  simp [DCOTSNetwork.powerBalanceAt, show i ∈ net.generators from hi]
 
 lemma DCOTSNetwork.powerBalanceAt_of_notMem (net : DCOTSNetwork N E) (st : DCOTSState N E)
     {i : N} (hi : i ∉ net.generators) :
     net.powerBalanceAt st i ↔ netInflow net st.flow i = net.demand i := by
-  simp [DCOTSNetwork.powerBalanceAt, hi]
+  simp [DCOTSNetwork.powerBalanceAt, show i ∉ net.generators from hi]
 
 /-- Feasibility of a state $(p, f, \theta, x)$ for the nonlinear DC OTS problem. -/
-def DCOTSNetwork.IsFeasible (net : DCOTSNetwork N E) (st : DCOTSState N E) : Prop :=
+@[expose] def DCOTSNetwork.IsFeasible (net : DCOTSNetwork N E) (st : DCOTSState N E) : Prop :=
   (∀ i : N, net.powerBalanceAt st i) ∧
   (∀ e : E, net.switchingKirchhoffAt st e) ∧
   (∀ e : E, net.flowLimitAt st e) ∧
@@ -329,11 +331,10 @@ lemma DCOTSNetwork.isFeasible_iff (net : DCOTSNetwork N E) (st : DCOTSState N E)
       (∀ e : E, net.switchingKirchhoffAt st e) ∧
       (∀ e : E, net.flowLimitAt st e) ∧
       (∀ i ∈ net.generators, net.genLimitAt st i) ∧
-      isBinarySwitch st.switch :=
-  Iff.rfl
+      isBinarySwitch st.switch := by rfl
 
 /-- Global optimality of a feasible DC OTS state $(p, f, \theta, x)$. -/
-def DCOTSNetwork.IsOptimal (net : DCOTSNetwork N E) (st : DCOTSState N E) : Prop :=
+@[expose] def DCOTSNetwork.IsOptimal (net : DCOTSNetwork N E) (st : DCOTSState N E) : Prop :=
   net.IsFeasible st ∧
     ∀ st' : DCOTSState N E, net.IsFeasible st' → net.objective st.power ≤ net.objective st'.power
 
@@ -341,11 +342,10 @@ lemma DCOTSNetwork.isOptimal_iff (net : DCOTSNetwork N E) (st : DCOTSState N E) 
     net.IsOptimal st ↔
       net.IsFeasible st ∧
         ∀ st' : DCOTSState N E, net.IsFeasible st' →
-          net.objective st.power ≤ net.objective st'.power :=
-  Iff.rfl
+          net.objective st.power ≤ net.objective st'.power := by rfl
 
 /-- Feasibility of a state $(p, f, \theta, x)$ for the big-$M$ linearized DC OTS MILP. -/
-def DCOTSNetwork.IsLinearizedFeasible (net : DCOTSNetwork N E) (M : E → ℝ)
+@[expose] def DCOTSNetwork.IsLinearizedFeasible (net : DCOTSNetwork N E) (M : E → ℝ)
     (st : DCOTSState N E) : Prop :=
   (∀ i : N, net.powerBalanceAt st i) ∧
   (∀ e : E, net.linearizedKirchhoffAt M st e) ∧
@@ -360,26 +360,34 @@ lemma DCOTSNetwork.isLinearizedFeasible_iff (net : DCOTSNetwork N E) (M : E → 
       (∀ e : E, net.linearizedKirchhoffAt M st e) ∧
       (∀ e : E, net.flowLimitAt st e) ∧
       (∀ i ∈ net.generators, net.genLimitAt st i) ∧
-      isBinarySwitch st.switch :=
-  Iff.rfl
+      isBinarySwitch st.switch := by rfl
 
 /-- A big-$M$ vector $M : E \to \mathbb{R}$ is valid on a subset $S$ of feasible DC OTS
 solutions if every state in $S$ satisfies the linearized DC OTS formulation with $M$. -/
-def DCOTSNetwork.IsValidBigMOn (net : DCOTSNetwork N E) (S : Set (DCOTSState N E))
+@[expose] def DCOTSNetwork.IsValidBigMOn (net : DCOTSNetwork N E) (S : Set (DCOTSState N E))
     (M : E → ℝ) : Prop :=
   ∀ st ∈ S, net.IsLinearizedFeasible M st
 
 /-- A big-$M$ vector $M : E \to \mathbb{R}$ is globally valid for DC OTS if it does not cut off
 any feasible solution of DC OTS. -/
-def DCOTSNetwork.IsValidBigM (net : DCOTSNetwork N E) (M : E → ℝ) : Prop :=
+@[expose] def DCOTSNetwork.IsValidBigM (net : DCOTSNetwork N E) (M : E → ℝ) : Prop :=
   ∀ st : DCOTSState N E, net.IsFeasible st → net.IsLinearizedFeasible M st
 
-/-- Theoretically smallest big-$M$ value $M_e^{\mathrm{opt}} = B_e \cdot \sup_{x \in F}
-|\theta_{\mathrm{src}(e)} - \theta_{\mathrm{dst}(e)}|$ over the DC OTS feasible set $F$. -/
-noncomputable def DCOTSNetwork.optBigM (net : DCOTSNetwork N E) (e : E) : ℝ :=
+/-- Theoretically smallest big-$M$ value
+$M_e^{\mathrm{opt}} = B_e \cdot \sup_{x \in F_{\mathrm{conn}}} |\theta_{\mathrm{src}(e)} -
+\theta_{\mathrm{dst}(e)}|$ over the connected DC OTS feasible set $F_{\mathrm{conn}}$
+(incorporating the Section 2 standing connectivity assumption). -/
+@[expose] noncomputable def DCOTSNetwork.optBigM (net : DCOTSNetwork N E) (e : E) : ℝ :=
   net.susceptance e *
-    sSup { δ : ℝ | ∃ st : DCOTSState N E, net.IsFeasible st ∧
+    sSup { δ : ℝ | ∃ st : DCOTSState N E, net.IsFeasible st ∧ net.IsConnectedSolution st ∧
       δ = |st.angle (net.src e) - st.angle (net.dst e)| }
+
+lemma DCOTSNetwork.optBigM_def (net : DCOTSNetwork N E) (e : E) :
+    net.optBigM e =
+      net.susceptance e *
+        sSup { δ : ℝ | ∃ st : DCOTSState N E, net.IsFeasible st ∧ net.IsConnectedSolution st ∧
+          δ = |st.angle (net.src e) - st.angle (net.dst e)| } :=
+  rfl
 
 /-- A big-$M$ vector $M$ is valid for any feasible DC OTS state satisfying
 $|B_e (\theta_{\mathrm{src}(e)} - \theta_{\mathrm{dst}(e)})| \leq M_e$ on every switched-off
@@ -397,12 +405,12 @@ theorem DCOTSNetwork.isLinearizedFeasible_of_isFeasible (net : DCOTSNetwork N E)
 
 /-- Cardinality-constrained DC OTS feasibility: DC OTS feasibility together with the switching
 budget $\sum_{e \in E} (1 - x_e) \leq L$. -/
-def DCOTSNetwork.IsCardFeasible (net : DCOTSNetwork N E) (L : ℝ) (st : DCOTSState N E) : Prop :=
+@[expose] def DCOTSNetwork.IsCardFeasible (net : DCOTSNetwork N E) (L : ℝ) (st : DCOTSState N E) :
+    Prop :=
   net.IsFeasible st ∧ (∑ e : E, (1 - st.switch e)) ≤ L
 
 lemma DCOTSNetwork.isCardFeasible_iff (net : DCOTSNetwork N E) (L : ℝ) (st : DCOTSState N E) :
-    net.IsCardFeasible L st ↔ net.IsFeasible st ∧ (∑ e : E, (1 - st.switch e)) ≤ L :=
-  Iff.rfl
+    net.IsCardFeasible L st ↔ net.IsFeasible st ∧ (∑ e : E, (1 - st.switch e)) ≤ L := by rfl
 
 /-- Increasing the switching cardinality budget $L$ enlarges the feasible region of
 cardinality-constrained DC OTS. -/
@@ -413,7 +421,7 @@ theorem DCOTSNetwork.IsCardFeasible.mono_budget {net : DCOTSNetwork N E} {L₁ L
 
 /-- Feasibility of $(p, f, \theta)$ for the DC Optimal Power Flow (DC OPF) problem on $(N, E)$,
 corresponding to fixing $x_e = 1$ for every branch $e \in E$ (with $p_i = 0$ outside $G$). -/
-def DCOTSNetwork.IsOPFFeasible (net : DCOTSNetwork N E) (opf : DCOPFState N E) : Prop :=
+@[expose] def DCOTSNetwork.IsOPFFeasible (net : DCOTSNetwork N E) (opf : DCOPFState N E) : Prop :=
   (∀ i : N, netInflow net opf.flow i + opf.power i = net.demand i) ∧
   (∀ i ∉ net.generators, opf.power i = 0) ∧
   (∀ e : E, opf.flow e = net.susceptance e * (opf.angle (net.src e) - opf.angle (net.dst e))) ∧
@@ -427,8 +435,7 @@ lemma DCOTSNetwork.isOPFFeasible_iff (net : DCOTSNetwork N E) (opf : DCOPFState 
       (∀ e : E, opf.flow e =
         net.susceptance e * (opf.angle (net.src e) - opf.angle (net.dst e))) ∧
       (∀ e : E, -net.flowLimit e ≤ opf.flow e ∧ opf.flow e ≤ net.flowLimit e) ∧
-      (∀ i ∈ net.generators, net.genMin i ≤ opf.power i ∧ opf.power i ≤ net.genMax i) :=
-  Iff.rfl
+      (∀ i ∈ net.generators, net.genMin i ≤ opf.power i ∧ opf.power i ≤ net.genMax i) := by rfl
 
 /-- Any feasible DC OPF solution yields a feasible DC OTS solution with all branches on service
 and the exact same objective value. -/

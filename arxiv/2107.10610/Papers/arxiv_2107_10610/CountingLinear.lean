@@ -10,8 +10,10 @@ module
    README.md.
 -/
 
-public import Papers.arxiv_2107_10610.Defs
+public import Mathlib.Combinatorics.SimpleGraph.CompleteMultipartite
+public import Mathlib.Combinatorics.SimpleGraph.Copy
 
+import Papers.arxiv_2107_10610.Defs
 import Mathlib.Data.Fintype.CardEmbedding
 import Mathlib.Data.Fintype.Perm
 import Mathlib.Data.Nat.Choose.Basic
@@ -33,7 +35,7 @@ Formalizes the linear regime $\mathrm{ex}(n, K_{2, t}, K_{2, r}^{p, q})$ for $K_
   neighbors for both $t = 2$ and $t \ge 3$.
 * `generalizedExtremalNumber_k2t_k2rPendant_bounds`,
   `generalizedExtremalNumber_k2t_k2rPendant_isBigO`,
-  `generalizedExtremalNumber_k2t_k2rPendant_eq_of_dvd`: Proposition 3.1 (``) for
+  `generalizedExtremalNumber_k2t_k2rPendant_eq_of_dvd`: Proposition 3.1 (`main.tex:383-386`) for
   $2 \le t$, $1 \le r \le t < p + q + r$.
 * `hubFiveK4` and `claim32_repair`: counterexample to Claim 3.2 (`main.tex:400-402`) and sharp
   repair; `r = 0` counterexample to Proposition 3.1 (`K_{2, 0}^{2, 1}`); and the `n = 14` benchmark

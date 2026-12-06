@@ -10,6 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Data.Set.Defs
+
 /-!
 # Constructive Logic, Primitives, and Axioms for Euclidean Plane Geometry
 
@@ -111,10 +113,24 @@ abbrev Segment (Point : Type u) : Type u :=
 on segment lengths (`ab > cd`) and an atomic ternary plane orientation (`Left(a, bc)`)
 (`main.tex`, Section `sec:relations`). -/
 class ConstructiveGeoSpace (Point : Type u) where
-  /-- Atomic quaternary strict greater-than relation on segment lengths (`ab > cd`). -/
-  segGt : Point → Point → Point → Point → Prop
-  /-- Atomic ternary plane orientation relation (`Left(a, bc)`). -/
-  left : Point → Point → Point → Prop
+  /-- Atomic quaternary strict greater-than relation set on segment lengths (`ab > cd`). -/
+  segGtSet : Set (Point × Point × Point × Point)
+  /-- Atomic ternary plane orientation relation set (`Left(a, bc)`). -/
+  leftSet : Set (Point × Point × Point)
+
+namespace ConstructiveGeoSpace
+
+/-- Atomic quaternary strict greater-than relation on segment lengths (`ab > cd`). -/
+@[expose] def segGt {Point : Type u} [ConstructiveGeoSpace Point]
+    (a b c d : Point) : Prop :=
+  (a, b, c, d) ∈ ConstructiveGeoSpace.segGtSet
+
+/-- Atomic ternary plane orientation relation (`Left(a, bc)`). -/
+@[expose] def left {Point : Type u} [ConstructiveGeoSpace Point]
+    (a b c : Point) : Prop :=
+  (a, b, c) ∈ ConstructiveGeoSpace.leftSet
+
+end ConstructiveGeoSpace
 
 section Relations
 
@@ -232,6 +248,7 @@ end Relations
 
 /-! ### Section 4: Construction Postulates and Axioms -/
 
+open ConstructiveGeoSpace in
 /-- Constructive Euclidean plane geometry satisfying the universally quantified Axioms U1–U13
 and Construction Postulates C1–C5 (`main.tex`, Section `sec:axioms`). -/
 class ConstructiveEuclideanPlane (Point : Type u) extends ConstructiveGeoSpace Point where

@@ -1,4 +1,4 @@
-# Formalization of `arXiv:2106.07991`: Value-Function-Based Interior-Point Method for Non-Convex Bi-Level Optimization
+# Formalization of `arXiv:2106.07991v1`: Value-Function-Based Interior-Point Method for Non-Convex Bi-Level Optimization
 
 ## Formalization Notes
 

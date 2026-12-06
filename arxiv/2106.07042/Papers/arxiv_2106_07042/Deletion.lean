@@ -32,8 +32,8 @@ single-edge deletion energy variation bounds) of Cardoso, Del-Vecchio, Portugal,
 2. Single-edge deletion energy variation bounds `|E(H) - E(H - e)| ≤ 2 |e| - 2` on `Hypergraph`
    (`Hypergraph.deleteEdge`) and `MultiHypergraph` (`MultiHypergraph.deleteEdges`).
 
-See `Papers.arxiv_2106_07042.DeletionWitnesses` for Section 5 Part 2 (Example 5.3
-`\label{ExAresta}` spectral proofs of all three edge-deletion phenomena).
+See `Papers.arxiv_2106_07042.DeletionWitnesses` for Section 5 Part 2 (Example 5.3 spectral proofs
+of all three edge-deletion phenomena).
 
 ## Main declarations
 
@@ -57,12 +57,12 @@ See `Papers.arxiv_2106_07042.DeletionWitnesses` for Section 5 Part 2 (Example 5.
 
 ## Source correspondence
 
-`Energia_hipergrafos.tex`, `\label{deletion}` (lines 406–467):
+`Energia_hipergrafos.tex`, Section 5 (lines 406–467):
 - Vertex deletion (lines 409–423): `MultiHypergraph.deleteVertex`, `Hypergraph.deleteVertexMulti`,
   `Hypergraph.shrinkDeleteVertex`, `MultiHypergraph.interlaces_deleteVertex`,
   `MultiHypergraph.deleteVertex_energy_le`, `Hypergraph.deleteVertexMulti_energy_le`,
   `Hypergraph.shrinkDeleteVertex_energy_le`.
-- `\label{lem:energy-subgrafo}` (lines 430–433): provided directly by `Matrix.nuclearNorm_add_le`
+- Lemma 11 (lines 430–433): provided directly by `Matrix.nuclearNorm_add_le`
   and `Matrix.abs_nuclearNorm_sub_nuclearNorm_le` (`PaperLib.Analysis.Matrix.NuclearNorm`) via
   `Hypergraph.energy_eq_nuclearNorm_adjMatrix` and
   `MultiHypergraph.energy_eq_nuclearNorm_adjMatrix`.
@@ -75,7 +75,7 @@ See `Papers.arxiv_2106_07042.DeletionWitnesses` for Section 5 Part 2 (Example 5.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_07042
 
@@ -93,6 +93,7 @@ variable {V E : Type*}
 
 /-- Delete a vertex `v : V` from a multi-hypergraph `M`, removing `v` from `M.verts` and from
 `M.inc e` for every `e ∈ M.edges` while retaining all hyperedge indices with multiplicity. -/
+@[expose]
 noncomputable def deleteVertex (M : MultiHypergraph V E) (v : V) : MultiHypergraph V E where
   verts := @Finset.filter V (· ≠ v) (Classical.decPred _) M.verts
   edges := M.edges
@@ -150,7 +151,7 @@ theorem deleteVertex_setDegree_pair (M : MultiHypergraph V E) {v u w : V}
   deleteVertex_setDegree_of_notMem M (by simp [hu.symm, hw.symm])
 
 /-- Canonical equivalence between `(deleteVertex M v).verts` and `{u : M.verts // (u : V) ≠ v}`. -/
-def deleteVertexVertsEquiv (M : MultiHypergraph V E) (v : V) :
+@[expose] def deleteVertexVertsEquiv (M : MultiHypergraph V E) (v : V) :
     (deleteVertex M v).verts ≃ {u : M.verts // (u : V) ≠ v} :=
   ⟨fun u ↦ ⟨⟨u.1, (mem_deleteVertex_verts_iff.mp u.2).1⟩, (mem_deleteVertex_verts_iff.mp u.2).2⟩,
     fun u ↦ ⟨u.1.1, mem_deleteVertex_verts_iff.mpr ⟨u.1.2, u.2⟩⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
@@ -163,7 +164,7 @@ lemma deleteVertexVertsEquiv_def (M : MultiHypergraph V E) (v : V) :
         fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
 
 /-- Canonical subtype inclusion `(deleteVertex M v).verts ↪ M.verts`. -/
-def deleteVertexSubmatrixEmb (M : MultiHypergraph V E) (v : V) :
+@[expose] def deleteVertexSubmatrixEmb (M : MultiHypergraph V E) (v : V) :
     (deleteVertex M v).verts ↪ M.verts :=
   ⟨fun u ↦ ⟨u.1, (mem_deleteVertex_verts_iff.mp u.2).1⟩, fun _ _ h ↦ Subtype.ext (Subtype.mk.inj h)⟩
 
@@ -253,7 +254,7 @@ variable {V : Type*}
 
 /-- Canonical multi-hypergraph vertex deletion `H - v` for a finite hypergraph `H`
 (`hV : V(H).Finite`), retaining shrunk hyperedges and parallel multi-edges with multiplicity. -/
-noncomputable def deleteVertexMulti (H : Hypergraph V) (hV : V(H).Finite) (v : V) :
+@[expose] noncomputable def deleteVertexMulti (H : Hypergraph V) (hV : V(H).Finite) (v : V) :
     MultiHypergraph V (Set V) :=
   MultiHypergraph.deleteVertex (toMultiHypergraph H hV) v
 
@@ -293,7 +294,7 @@ theorem deleteVertexMulti_energy_le {H : Hypergraph V} (hV : V(H).Finite) (v : V
   exact MultiHypergraph.deleteVertex_energy_le (toMultiHypergraph H hV) v
 
 /-- Set-based vertex deletion `H - v` (`V = V(H) \ {v}`, `E = (· \ {v}) '' E(H)`). -/
-def shrinkDeleteVertex (H : Hypergraph V) (v : V) : Hypergraph V where
+@[expose] def shrinkDeleteVertex (H : Hypergraph V) (v : V) : Hypergraph V where
   vertexSet := V(H) \ {v}
   edgeSet := (· \ {v}) '' E(H)
   subset_vertexSet_of_mem_edgeSet' := by

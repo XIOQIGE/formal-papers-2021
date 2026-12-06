@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viet Anh Nguyen, Soroosh Shafiee, Damir
-   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v1),
+   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v3),
    https://arxiv.org/abs/2112.09959. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,16 +18,16 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 import TauCeti.MeasureTheory.Constructions.Pi
 
 /-!
-# Constructive Counterexample Witnesses for Errata 3–4 (`arXiv:2112.09959v1`)
+# Constructive Counterexample Witnesses for Errata 3–4 (`arXiv:2112.09959v3`)
 
 Machine-checked counterexamples on canonical carriers witnessing the finite-sample concentration
-errata in Section 3 and Appendix B of `arXiv:2112.09959v1` (Errata 1–2 live in
+errata in Section 3 and Appendix B of `arXiv:2112.09959v3` (Errata 1–2 live in
 `ErrataWitnessesStructural.lean`; Errata 5–9 live in `ErrataWitnessesRisk.lean`):
 
-3. **`errata3_lemma5_proxy_bound_false`**: Lemma 5 (`lemma:sample-mean`, `arxiv.tex:1403–1420`)
+3. **`errata3_lemma5_proxy_bound_false`**: Lemma 5 (`lemma:sample-mean`, `arxiv.tex:1701–1725`)
    fails with the claimed bound `C ≤ σ / √‖S‖` when `λ_min(S) < ‖S‖`.
 4. **`errata4_lemma6_uncentered_bound_false_large_mu`**: uncentered Lemma 6 (`lemma:sample-cov`,
-   `arxiv.tex:1443–1450`) cannot hold with universal constants independent of `‖μ‖`.
+   `arxiv.tex:1741–1761`) cannot hold with universal constants independent of `‖μ‖`.
 -/
 
 public section
@@ -52,7 +52,7 @@ private lemma pi1_eval0_real_le {α : Type*} [MeasurableSpace α] (P : Measure �
         rw [Measure.real, Measure.real, Measure.map_apply hp.measurable hBm]
     _ = P.real B := by rw [hp.map_eq]
 
-/-! ### Erratum 3: Lemma 5 whitening variance proxy (`arxiv.tex:1403–1420`) -/
+/-! ### Erratum 3: Lemma 5 whitening variance proxy (`arxiv.tex:1701–1725`) -/
 
 private lemma nu1_mgf_le (t : ℝ) :
     (4999 / 5000 : ℝ) + (1 / 5000 : ℝ) * Real.cosh (4 * t) ≤ Real.exp (t ^ 2 / 2) := by
@@ -403,7 +403,7 @@ private lemma errata3P_good_lt :
     _ = (4999 / 5000 : ℝ) ^ 400 := by rw [hzero_prob, hsupp_zero, add_zero]
     _ < 1 - 1 / 20 := (hpow.trans_eq hexp_mul).trans_lt (hinv.trans_lt (by norm_num))
 
-/-- **Erratum 3 (`lemma:sample-mean`, `arxiv.tex:1403–1420`)**:
+/-- **Erratum 3 (`lemma:sample-mean`, `arxiv.tex:1701–1725`)**:
 There exist `n ≥ 1`, a distribution `P ∈ M2 n` that is `σSq`-sub-Gaussian (`σSq = 1`) with mean
 `0` and positive definite covariance `S` satisfying `‖S‖ = 1`, such that for `N = 1` and
 `η = 1 / 20 ∈ (0, 1]`, EVERY `C ≤ √(σSq / ‖S‖)` violates Lemma 5's concentration inequality
@@ -451,9 +451,9 @@ theorem errata3_lemma5_proxy_bound_false :
   exact (pi1_eval0_real_le errata3P
     (isOpen_lt continuous_norm continuous_const).measurableSet hsub_ev).trans_lt errata3P_good_lt
 
-/-! ### Erratum 4: Uncentered Lemma 6 fails for large `‖μ‖` (`arxiv.tex:1443–1450`) -/
+/-! ### Erratum 4: Uncentered Lemma 6 fails for large `‖μ‖` (`arxiv.tex:1741–1761`) -/
 
-/-- **Erratum 4 (`lemma:sample-cov`, `arxiv.tex:1443–1450`)**:
+/-- **Erratum 4 (`lemma:sample-cov`, `arxiv.tex:1741–1761`)**:
 For every triple of universal constants `(C₁, C₂, C₃)` with `0 < C₁`, `1 ≤ C₂`, and `0 < C₃`,
 there exists a `σSq`-sub-Gaussian distribution `P` (with `σSq = 1`, `n = 1`, `N = 1`, and
 mean `‖μ‖ = R + 1`) violating the paper's uncentered sample second-moment bound at `η = 1 / 2`. -/

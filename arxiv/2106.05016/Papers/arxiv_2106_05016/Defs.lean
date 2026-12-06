@@ -19,6 +19,7 @@ public import TauCeti.Probability.Distributions.Exponential.Basic
 public import TauCeti.Probability.Distributions.Zipf.Finite
 
 import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Analysis.Convex.SpecificFunctions.Pow
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
@@ -51,9 +52,10 @@ standard axioms.
 * `maxSlotDist`, `IsTrajectoryFeasible`: per-slot travel bound $\delta_d = V_{\max} \delta_t$,
   step displacement constraint $\|\mathbf{q}_n - \mathbf{q}_{n-1}\| \le \delta_d$, and boundary
   conditions $\mathbf{q}_0 = \mathbf{q}_{\mathrm{I}}$, $\mathbf{q}_N = \mathbf{q}_{\mathrm{F}}$.
-* `uavGuSqDist`, `uavGuDist`: squared and Euclidean 3D distance
-  $d_{2k}^n = \sqrt{H_u^2 + \|\mathbf{q}_n - \mathbf{w}_k\|^2}$ between the UAV at altitude $H_u$
-  and ground user $k$.
+* `uavGuSqDist`, `uavGuDist`, `convexOn_uavGuSqDist`, `concaveOn_rpow_two_div`: squared and
+  Euclidean 3D distance $d_{2k}^n = \sqrt{H_u^2 + \|\mathbf{q}_n - \mathbf{w}_k\|^2}$ between the
+  UAV at altitude $H_u$ and ground user $k$, convexity in $\mathbf{q}_n$, and concavity of
+  $\nu \mapsto \nu^{2/\alpha}$ on $[0, \infty)$ for $\alpha \ge 2$.
 * `backhaulChannelCoeff`, `satelliteOrbitalVelocity`: LoS satellite-to-UAV channel coefficient
   $h_{1k}^n = \beta_0 (d_{1k}^n)^{-\alpha}$ and circular orbital speed
   $v_s = \sqrt{G M / (R_e + H_s)}$.
@@ -88,46 +90,45 @@ standard axioms.
 
 ## Source correspondence
 
-* Eq. `\label{eq:Zipf}` ($P_{k,f}$ and normalization):
+* Eq. (1) ($P_{k,f}$ and normalization):
   `zipfNormalizer`, `zipfProb`, `sum_zipfProb_eq_one`
-* Eq. `\label{eq:15}` ($\sum_{f \in \mathcal{F}} \eta_f \le S$):
+* Eq. (2) ($\sum_{f \in \mathcal{F}} \eta_f \le S$):
   `IsCacheCapacityFeasible`
-* Eq. `\label{eq:1}` ($\|\mathbf{q}_n - \mathbf{q}_{n-1}\| \le \delta_d = V_{\max}\delta_t$):
+* Eq. (3) ($\|\mathbf{q}_n - \mathbf{q}_{n-1}\| \le \delta_d = V_{\max}\delta_t$):
   `maxSlotDist`, `IsTrajectoryFeasible`
-* Eq. `\label{eq:2}` ($\mathbf{q}_0 = \mathbf{q}_{\mathrm{I}},
-  \mathbf{q}_N = \mathbf{q}_{\mathrm{F}}$): `IsTrajectoryFeasible`
-* Eq. `\label{eq:3}` ($d_{2k}^n = \sqrt{H_u^2 + \|\mathbf{q}_n - \mathbf{w}_k\|^2}$):
-  `uavGuSqDist`, `uavGuDist`
+* Eq. (4) ($\mathbf{q}_0 = \mathbf{q}_{\mathrm{I}}, \mathbf{q}_N = \mathbf{q}_{\mathrm{F}}$):
+  `IsTrajectoryFeasible`
+* Eq. (5) ($d_{2k}^n = \sqrt{H_u^2 + \|\mathbf{q}_n - \mathbf{w}_k\|^2}$):
+  `uavGuSqDist`, `uavGuDist`, `convexOn_uavGuSqDist`
 * Section II-B ($h_{1k}^n = \beta_0 (d_{1k}^n)^{-\alpha}$):
   `backhaulChannelCoeff`
-* Eq. `\label{eq:sat_vel}` ($v_s = \sqrt{GM/(R_e + H_s)}$):
+* Eq. (6) ($v_s = \sqrt{GM/(R_e + H_s)}$):
   `satelliteOrbitalVelocity`
-* Eq. `\label{eq:4}` ($h_{2k}^n = \sqrt{\beta_{2k}^n}\tilde{h}_{2k}^n$):
+* Eq. (7) ($h_{2k}^n = \sqrt{\beta_{2k}^n}\tilde{h}_{2k}^n$):
   `accessChannelCoeff`
-* Eq. `\label{eq:5}`
-  ($\beta_{2k}^n = \beta_0 / (H_u^2 + \|\mathbf{q}_n - \mathbf{w}_k\|^2)^{\alpha/2}$):
+* Eq. (8) ($\beta_{2k}^n = \beta_0 / (H_u^2 + \|\mathbf{q}_n - \mathbf{w}_k\|^2)^{\alpha/2}$):
   `largeScaleFading`, `largeScaleFading_eq_mul_rpow_uavGuDist`
-* Eq. `\label{eq:6}` (Rician small-scale fading $\tilde{h}_{2k}^n$):
+* Eq. (9) (Rician small-scale fading $\tilde{h}_{2k}^n$):
   `ricianSmallScaleFading`, `ricianPowerWeights_sum_eq_one`
-* Eq. `\label{eq:7}` ($y_{ik}^n = \sqrt{p_{ik}^n} h_{ik}^n x_{ik}^n + n_0$):
+* Eq. (10) ($y_{ik}^n = \sqrt{p_{ik}^n} h_{ik}^n x_{ik}^n + n_0$):
   `receivedSignal`
-* Eq. `\label{eq:8}` ($r_{1k}^n = B_{1k} \log_2(1 + \Gamma_{1k}^n)$):
+* Eq. (11) ($r_{1k}^n = B_{1k} \log_2(1 + \Gamma_{1k}^n)$):
   `backhaulSnr`, `backhaulPathLossSnr`, `backhaulRate`
-* Eq. `\label{eq:9}` ($r_{2k}^n = b_{2k}^n B_{2k} \log_2(1 + \Gamma_{2k}^n)$):
+* Eq. (12) ($r_{2k}^n = b_{2k}^n B_{2k} \log_2(1 + \Gamma_{2k}^n)$):
   `accessSnr`, `accessRate`
-* Eq. `\label{eq:10}` ($\mathbb{E}[r_{2k}^n]$):
+* Eq. (13) ($\mathbb{E}[r_{2k}^n]$):
   `expSnrRateParam`, `expectedAccessRate`
-* Lemma 1 `\label{lemma:1}`, Eq. `\label{eq:Lemma1_2}` ($\bar{r}_{2k}^n \le \mathbb{E}[r_{2k}^n]$):
+* Lemma 1, Eq. (14) ($\bar{r}_{2k}^n \le \mathbb{E}[r_{2k}^n]$):
   `accessRateLowerBound`, `accessRateLowerBound_le_expectedAccessRate`
-* Eq. `\label{eq:A5}` (Jensen's inequality for $\log_2(1 + e^u)$):
+* Eq. (15) (Jensen's inequality for $\log_2(1 + e^u)$):
   `logTwoOneAddExp`, `convexOn_logTwoOneAddExp`, `jensen_logTwoOneAddExp_expMeasure`
-* Eq. `\label{eq:A6}` ($\mathbb{E}_Z[\ln Z] = -\ln \lambda_Z - E$):
+* Eq. (16) ($\mathbb{E}_Z[\ln Z] = -\ln \lambda_Z - E$):
   `expectedLogSnr`, `expectedLogSnr_eq`, `exp_expectedLogSnr_expSnrRateParam`
-* Eq. `\label{eq:12}`, `\label{eq:13}` (bandwidth allocation constraints):
+* Eqs. (17)–(18) (bandwidth allocation constraints):
   `IsBandwidthAllocationFeasible`
-* Eq. `\label{eq:Throughput}` (cumulative user throughput $\Upsilon_{2k}$):
+* Eq. (19) (cumulative user throughput $\Upsilon_{2k}$):
   `slotWindowSum`, `userThroughput`
-* Problem $\mathcal{P}_1$ `\label{eq:P1}` (`\label{eq:P1:a}`–`\label{eq:P1:i}`):
+* Problem $\mathcal{P}_1$, Eqs. (20a)–(20i):
   `minUserThroughput`, `IsBackhaulDelivered`, `P1DecisionVars`, `IsP1Feasible`
 -/
 
@@ -339,6 +340,40 @@ theorem sq_altitude_le_uavGuSqDist (H_u : ℝ) (q_n w_k : EuclideanPlane) :
 theorem sq_horiz_le_uavGuSqDist (H_u : ℝ) (q_n w_k : EuclideanPlane) :
     ‖q_n - w_k‖ ^ 2 ≤ uavGuSqDist H_u q_n w_k :=
   le_add_of_nonneg_left (sq_nonneg H_u)
+
+/-- For fixed UAV altitude $H_u$ and ground user location $\mathbf{w}_k$, the squared 3D distance
+$\mathbf{q}_n \mapsto H_u^2 + \|\mathbf{q}_n - \mathbf{w}_k\|^2$ is convex on $\mathbb{R}^2$. -/
+theorem convexOn_uavGuSqDist (H_u : ℝ) (w_k : EuclideanPlane) :
+    ConvexOn ℝ Set.univ (fun q_n : EuclideanPlane ↦ uavGuSqDist H_u q_n w_k) := by
+  refine ⟨convex_univ, fun x _ y _ a b ha hb hab ↦ ?_⟩
+  have hsub : a • x + b • y - w_k = a • (x - w_k) + b • (y - w_k) := by
+    calc a • x + b • y - w_k = a • x + b • y - (a + b) • w_k := by rw [hab, one_smul]
+      _ = a • (x - w_k) + b • (y - w_k) := by rw [add_smul, smul_sub, smul_sub]; abel
+  have hnorm : ‖a • x + b • y - w_k‖ ≤ a * ‖x - w_k‖ + b * ‖y - w_k‖ := by
+    rw [hsub]
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_smul, norm_smul, Real.norm_of_nonneg ha, Real.norm_of_nonneg hb]
+  have h0 : 0 ≤ a * ‖x - w_k‖ + b * ‖y - w_k‖ :=
+    add_nonneg (mul_nonneg ha (norm_nonneg _)) (mul_nonneg hb (norm_nonneg _))
+  have hsq : ‖a • x + b • y - w_k‖ ^ 2 ≤ (a * ‖x - w_k‖ + b * ‖y - w_k‖) ^ 2 :=
+    sq_le_sq' (by linarith [norm_nonneg (a • x + b • y - w_k), h0]) hnorm
+  have hquad : (a * ‖x - w_k‖ + b * ‖y - w_k‖) ^ 2 ≤ a * ‖x - w_k‖ ^ 2 + b * ‖y - w_k‖ ^ 2 := by
+    obtain rfl : a = 1 - b := eq_sub_of_add_eq hab
+    have hnn : 0 ≤ (1 - b) * b * (‖x - w_k‖ - ‖y - w_k‖) ^ 2 :=
+      mul_nonneg (mul_nonneg ha hb) (sq_nonneg _)
+    linarith [show (1 - b) * ‖x - w_k‖ ^ 2 + b * ‖y - w_k‖ ^ 2 -
+        ((1 - b) * ‖x - w_k‖ + b * ‖y - w_k‖) ^ 2 =
+        (1 - b) * b * (‖x - w_k‖ - ‖y - w_k‖) ^ 2 by ring]
+  have hH : H_u ^ 2 = a * H_u ^ 2 + b * H_u ^ 2 := by
+    calc H_u ^ 2 = (a + b) * H_u ^ 2 := by rw [hab, one_mul]
+      _ = a * H_u ^ 2 + b * H_u ^ 2 := by ring
+  simp only [uavGuSqDist_def, smul_eq_mul]
+  linarith [hsq.trans hquad]
+
+/-- For $\alpha \ge 2$, $\nu \mapsto \nu^{2/\alpha}$ is concave on $[0, \infty)$. -/
+theorem concaveOn_rpow_two_div {α : ℝ} (hα : 2 ≤ α) :
+    ConcaveOn ℝ (Set.Ici (0 : ℝ)) (fun ν : ℝ ↦ ν ^ (2 / α)) :=
+  Real.concaveOn_rpow (div_nonneg zero_le_two (by linarith)) ((div_le_one (by linarith)).mpr hα)
 
 /-- Euclidean 3D distance $d_{2k}^n = \sqrt{H_u^2 + \|\mathbf{q}_n - \mathbf{w}_k\|^2}$ between the
 UAV and ground user $k$. -/

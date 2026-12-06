@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Intended-Domain Witness and Erratum Counterexample for `arXiv:2106.07991`
 
-1. **Intended-domain non-vacuity witness** (Section 6.1, Eq. `\eqref{non-convexExperiment}`):
+1. **Intended-domain non-vacuity witness** (Section 6.1, Eq. (30), `BIM0611.tex:537–539`):
    instantiates the bi-level optimization problem
    $$\min_{x \in [-\pi, \pi],\, y \in \mathbb{R}} \|x - a\|^2 + \|y - a\|^2
      \quad\text{s.t.}\quad y \in \arg\min_{y \in \mathbb{R}} \sin(x + y),$$
@@ -33,7 +33,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
    on the compact set $\mathcal{X} = [-1, 1]$ satisfying every hypothesis of Assumption 1,
    Proposition 2, and Theorem 1—with $F$
    locally uniformly level-bounded in $y$ and $\mathcal{S}(x) \ne \emptyset$ everywhere—for
-   which the unconstrained barrier value function $\varphi_k(x)$ of Eq. `\eqref{BVFIM}` diverges
+   which the unconstrained barrier value function $\varphi_k(x)$ of Eq. (13) diverges
    to $-\infty$ along $x_k \to 0$, refuting $\varphi_k + \delta_{\mathcal{X}} \xrightarrow{e}
    \varphi + \delta_{\mathcal{X}}$ and $\inf_{\mathcal{X}} \varphi_k \to \inf_{\mathcal{X}} \varphi$
    unless the slack constraint $f^*_{\mu_k}(x) - f(x, y) \le 1$ (or local uniform lower boundedness
@@ -61,17 +61,20 @@ section IntendedDomainWitness
 
 /-- Upper-level objective $F(x, y) = \|x - a\|^2 + \|y - a\|^2$ from Section 6.1 on
 $\mathbb{R}^1 \times \mathbb{R}^1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def toyUpperObj (a : ℝ)
     (p : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) : ℝ :=
   ‖p.1 - WithLp.toLp 2 ![a]‖ ^ 2 + ‖p.2 - WithLp.toLp 2 ![a]‖ ^ 2
 
 /-- Lower-level non-convex objective $f(x, y) = \sin(x + y)$ from Section 6.1 on $\mathbb{R}^1
 \times \mathbb{R}^1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def toyLowerObj
     (p : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) : ℝ :=
   Real.sin (p.1 0 + p.2 0)
 
 /-- Compact upper-level constraint set $\mathcal{X} = [-\pi, \pi] \subset \mathbb{R}^1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def toyConstraintSet : Set (EuclideanSpace ℝ (Fin 1)) :=
   Metric.closedBall 0 Real.pi
 
@@ -243,6 +246,7 @@ section ErratumCounterexample
 /-- Smooth upper-level objective $F(x, y) = \ln(1 + \ln(1 + y^2))$ on
 $\mathbb{R}^1 \times \mathbb{R}^1$: $C^\infty$, nonnegative, and level-bounded in $y$
 uniformly in $x$. -/
+@[nolint defsWithUnderscore]
 noncomputable def erratumUpperObj
     (p : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) : ℝ :=
   Real.log (1 + Real.log (1 + (p.2 0) ^ 2))
@@ -250,16 +254,19 @@ noncomputable def erratumUpperObj
 /-- Smooth polynomial lower-level objective $f(x, y) = x^4 y^4 - 2 x y^2$ on
 $\mathbb{R}^1 \times \mathbb{R}^1$: $C^\infty$ with $\mathcal{S}(x) \ne \emptyset$ for all
 $x \in \mathbb{R}^1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def erratumLowerObj
     (p : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) : ℝ :=
   (p.1 0) ^ 4 * (p.2 0) ^ 4 - 2 * (p.1 0) * (p.2 0) ^ 2
 
 /-- Compact upper-level constraint set $\mathcal{X} = [-1, 1] \subset \mathbb{R}^1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def erratumConstraintSet : Set (EuclideanSpace ℝ (Fin 1)) :=
   Metric.closedBall 0 1
 
 /-- Explicit positive parameter sequence $(\mu_{k,1}, \mu_{k,2}, \theta_k, \tau_k)$ satisfying
 all hypotheses of Theorem 1. -/
+@[nolint defsWithUnderscore]
 noncomputable def erratumParamSeq : BVFIParameterSeq where
   μ₁ k := 1 / ((k : ℝ) + 1)
   μ₂ k := 1 / ((k : ℝ) + 1)

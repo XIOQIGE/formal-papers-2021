@@ -86,24 +86,24 @@ from Sections 3.2–3.3 and 4.1–4.3 of Jonas Nicodemus, Jonas Kneifl, Jörg Fe
 
 Corresponds to `NicKFU21.tex` (`arXiv:2109.10793v1`):
 
-- Section 3.2 (``, lines 308–346): flat Euclidean weight vector
+- Section 3.2 (*Physics-Informed Neural Networks*, lines 308–346): flat Euclidean weight vector
   $\boldsymbol{\omega} \in \mathbb{R}^p$ (`affineLayerOfWeights`, `chainOfWeights`,
   `packPinnInput`, `tanhPinnFlow`), time partial derivative (`surrogateTimeDeriv`), DAE residual
   $\widehat{\boldsymbol{F}}$ (`pinnResidual`), mean-squared data, physics, and combined losses
   (`pinnDataLossVal`, `pinnPhysLossVal`, `pinnCombinedLoss`), implicit residual scaling
   (`sum_sq_norm_sqrt_smul_pinnResidual_div_eq`), and Grönwall flow approximation bound
   (`norm_surrogate_sub_flowOfLipschitz_le`, `eq_elapsedFlow_of_zero_pinnResidual`).
-- Section 3.3 (``, line 370) and Section 4.2
-  (``, lines 400–418): iterative self-loop rollout
+- Section 3.3 (*PINN-based MPC*, line 370) and Section 4.2
+  (*PINN in self-loop prediction*, lines 400–418): iterative self-loop rollout
   (`selfLoopRollout`), discrete Grönwall error accumulation (`norm_selfLoopRollout_sub_le`,
   `norm_selfLoopRollout_sub_le_of_one`, `norm_selfLoopRollout_sub_le_of_ne_one`), and 20-step
   sharpness witness (`exists_selfLoop_error_accumulation_sharp`).
-- Section 4.1 (``, lines 382–394): 4-layer
+- Section 4.1 (*Network topology and training*, lines 382–394): 4-layer
   width-64 $\tanh$ MLP topology (`mlpChainTemplate`, `section4PinnTemplate`,
   `paramCount_section4PinnTemplate`), ODE-free $t = 0$ initial-value data targets
   (`elapsedFlow_dataTarget_of_time_zero`), and $C^\infty$ smoothness of the combined loss in the
   weights (`contDiff_pinnCombinedLoss_tanhPinnFlow`).
-- Section 4.3 (``, line 466): joint-angle mean absolute
+- Section 4.3 (*PINN in closed-loop*, line 466): joint-angle mean absolute
   error (`jointAngleMAE`).
 
 ## Formalization Notes
@@ -111,9 +111,9 @@ Corresponds to `NicKFU21.tex` (`arXiv:2109.10793v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
-open Filter Function Set
+open Filter Function Set PaperLib
 open scoped NNReal Topology
 
 namespace Papers.arxiv_2109_10793
@@ -125,7 +125,7 @@ section WeightParameterization
 /-- Constructs a `NeuralNetwork.AffineLayer m n` from a flat parameter vector
 `θ : Fin (n * (m + 1)) → ℝ`, indexing weights at `(i, j.castSucc)` and biases at
 `(i, Fin.last m)` via `finProdFinEquiv`. -/
-def affineLayerOfWeights {m n : ℕ} (θ : Fin (n * (m + 1)) → ℝ) :
+@[expose] def affineLayerOfWeights {m n : ℕ} (θ : Fin (n * (m + 1)) → ℝ) :
     NeuralNetwork.AffineLayer m n where
   weight := Matrix.of fun i j ↦ θ (finProdFinEquiv (i, j.castSucc))
   bias i := θ (finProdFinEquiv (i, Fin.last m))
@@ -185,7 +185,7 @@ theorem contDiff_eval_affineLayerOfWeights {m n : ℕ} :
 
 /-- Parameterizes all networks sharing the layer architecture `c₀ : NeuralNetwork.ANNChain m n`
 by a flat Euclidean weight vector `ω ∈ EuclideanSpace ℝ (Fin c₀.paramCount)`. -/
-def chainOfWeights :
+@[expose] def chainOfWeights :
     {m n : ℕ} → (c₀ : NeuralNetwork.ANNChain m n) →
       EuclideanSpace ℝ (Fin c₀.paramCount) → NeuralNetwork.ANNChain m n
   | _, _, .single _, ω => .single (affineLayerOfWeights ω.ofLp)
@@ -387,7 +387,7 @@ theorem contDiff_realize_chainOfWeights_tanh {m n : ℕ} (c₀ : NeuralNetwork.A
 
 /-- Packs time `t ∈ ℝ`, initial state `x₀ ∈ ℝ^n`, and zero-hold control `u ∈ ℝ^m` into a flat
 input vector in `Fin (1 + n + m) → ℝ`. -/
-def packPinnInput {n m : ℕ} (t : ℝ) (x₀ : EuclideanSpace ℝ (Fin n))
+@[expose] def packPinnInput {n m : ℕ} (t : ℝ) (x₀ : EuclideanSpace ℝ (Fin n))
     (u : EuclideanSpace ℝ (Fin m)) : Fin (1 + n + m) → ℝ :=
   Fin.append (Fin.append (fun _ : Fin 1 ↦ t) x₀.ofLp) u.ofLp
 
@@ -448,7 +448,7 @@ theorem contDiff_packPinnInput {n m : ℕ} :
 /-- Concrete `Real.tanh`-activated PINN surrogate flow
 `\widehat{φ}(t, x₀, u, ω) : ℝ^n` parameterized by `c₀ : NeuralNetwork.ANNChain (1 + n + m) n`
 and flat weight vector `ω ∈ EuclideanSpace ℝ (Fin c₀.paramCount)`. -/
-noncomputable def tanhPinnFlow {n m : ℕ} (c₀ : NeuralNetwork.ANNChain (1 + n + m) n)
+@[expose] noncomputable def tanhPinnFlow {n m : ℕ} (c₀ : NeuralNetwork.ANNChain (1 + n + m) n)
     (t : ℝ) (x₀ : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m))
     (ω : EuclideanSpace ℝ (Fin c₀.paramCount)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 ((chainOfWeights c₀ ω).realize Real.tanh (packPinnInput t x₀ u))
@@ -492,7 +492,7 @@ theorem contDiff_tanhPinnFlow {n m : ℕ} (c₀ : NeuralNetwork.ANNChain (1 + n 
 
 /-- Uniform-width multilayer perceptron chain template with input dimension `dIn`, `k` hidden
 layers of width `width`, and output dimension `dOut` (initialized at zero weights). -/
-def mlpChainTemplate (dIn width : ℕ) : ℕ → (dOut : ℕ) → NeuralNetwork.ANNChain dIn dOut
+@[expose] def mlpChainTemplate (dIn width : ℕ) : ℕ → (dOut : ℕ) → NeuralNetwork.ANNChain dIn dOut
   | 0, _ => .single ⟨0, 0⟩
   | k + 1, dOut => .cons (k := width) ⟨0, 0⟩ (mlpChainTemplate width width k dOut)
 
@@ -528,7 +528,7 @@ theorem hasPosDims_mlpChainTemplate {dIn width k dOut : ℕ}
 
 /-- Concrete 4-layer (`3` hidden layers of `64` neurons each, `7` inputs, `4` outputs) MLP
 topology from Section 4.1 of `arXiv:2109.10793v1`. -/
-def section4PinnTemplate : NeuralNetwork.ANNChain 7 4 :=
+@[expose] def section4PinnTemplate : NeuralNetwork.ANNChain 7 4 :=
   mlpChainTemplate 7 section4HiddenWidth 3 4
 
 /-- Definitional unfolding of `section4PinnTemplate`. -/
@@ -561,7 +561,7 @@ section ResidualsAndLosses
 variable {n m : ℕ} {W : Type*}
 
 /-- Partial derivative with respect to time `t` of a surrogate flow `φHat` at `(t, x₀, u, ω)`. -/
-noncomputable def surrogateTimeDeriv
+@[expose] noncomputable def surrogateTimeDeriv
     (φHat : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → W →
       EuclideanSpace ℝ (Fin n))
     (t : ℝ) (x₀ : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)) (ω : W) :
@@ -627,7 +627,7 @@ variable (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → Eucl
 /-- Physics-informed DAE residual
 `\widehat{F}(t, x₀, u, ω) = F(\widehat{φ}(t, x₀, u, ω), ∂ₜ \widehat{φ}(t, x₀, u, ω), u)`
 obtained by substituting the surrogate flow and its time derivative into `daeResidual f`. -/
-noncomputable def pinnResidual : EuclideanSpace ℝ (Fin n) :=
+@[expose] noncomputable def pinnResidual : EuclideanSpace ℝ (Fin n) :=
   daeResidual f (φHat t x₀ u ω) (surrogateTimeDeriv φHat t x₀ u ω) u
 
 /-- Definitional expansion of `pinnResidual`. -/
@@ -686,7 +686,7 @@ variable {ι_d : Type*} [Fintype ι_d]
 /-- Mean-squared supervised data loss `L_data(ω)` over a finite data set `(pts_d, targets)`,
 defined as `NeuralNetwork.dataLoss` evaluated on the surrogate flow at weights `ω`. On an empty
 index set `IsEmpty ι_d`, real division totalizes this loss to `0`. -/
-noncomputable def pinnDataLossVal : ℝ :=
+@[expose] noncomputable def pinnDataLossVal : ℝ :=
   NeuralNetwork.dataLoss pts_d targets (fun p ↦ φHat p.1 p.2.1 p.2.2 ω)
 
 /-- Definitional expansion of `pinnDataLossVal`. -/
@@ -723,7 +723,7 @@ variable {ι_p : Type*} [Fintype ι_p]
 /-- Mean-squared physics collocation loss `L_phys(ω)` of `pinnResidual` over a finite set of
 collocation points `pts_p`. On an empty index set `IsEmpty ι_p`, real division totalizes this loss
 to `0`. -/
-noncomputable def pinnPhysLossVal : ℝ :=
+@[expose] noncomputable def pinnPhysLossVal : ℝ :=
   (∑ i : ι_p, ‖pinnResidual f φHat (pts_p i).1 (pts_p i).2.1 (pts_p i).2.2 ω‖ ^ 2) /
     (Fintype.card ι_p : ℝ)
 
@@ -780,7 +780,7 @@ variable {ι_d ι_p : Type*} [Fintype ι_d] [Fintype ι_p]
   (pts_p : ι_p → ℝ × EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m))
 
 /-- Combined PINN training loss `L(ω) = L_data(ω) + L_phys(ω)`. -/
-noncomputable def pinnCombinedLoss (ω : W) : ℝ :=
+@[expose] noncomputable def pinnCombinedLoss (ω : W) : ℝ :=
   pinnDataLossVal φHat pts_d targets ω + pinnPhysLossVal f φHat pts_p ω
 
 /-- Definitional expansion of `pinnCombinedLoss`. -/
@@ -1081,7 +1081,7 @@ variable
 /-- Iterative open-loop self-loop rollout `k ↦ \widehat{x}_k` feeding each PINN prediction
 `\widehat{φ}(τ, \widehat{x}_k, u_k, ω)` back as initial condition for the next sampling interval.
 -/
-def selfLoopRollout : ℕ → EuclideanSpace ℝ (Fin n) :=
+@[expose] def selfLoopRollout : ℕ → EuclideanSpace ℝ (Fin n) :=
   Dynamics.stateRollout (fun _ x u ↦ φHat τ x u ω) x₀ uSeq
 
 /-- Definitional expansion of `selfLoopRollout`. -/
@@ -1225,7 +1225,7 @@ variable {ι : Type*} [Fintype ι] (coord : Fin 2)
 between reference states `xTrue` and predicted/MPC states `xPred` in `EuclideanSpace ℝ (Fin 4)`,
 defined via `NeuralNetwork.meanAbsError`. On an empty index set `IsEmpty ι`, real division
 totalizes this metric to `0`. -/
-noncomputable def jointAngleMAE (xTrue xPred : ι → EuclideanSpace ℝ (Fin 4)) : ℝ :=
+@[expose] noncomputable def jointAngleMAE (xTrue xPred : ι → EuclideanSpace ℝ (Fin 4)) : ℝ :=
   NeuralNetwork.meanAbsError
     (fun i ↦ (xTrue i).ofLp (Fin.castAdd 2 coord))
     (fun i ↦ (xPred i).ofLp (Fin.castAdd 2 coord))

@@ -11,12 +11,13 @@ module
    implied. See README.md.
 -/
 
+public import PaperLib.Optimization.Conic.YakubovichSLemma
 public import Papers.arxiv_2108_08517.BilateralQuadratic
 
 /-!
 # Interval-Bounded Generalized Trust-Region Subproblem `(bGTRS)`
 
-Formalizes Example 4.1 (`\label{eq:bGTRS}`, lines 844–871) of Mengmeng Song
+Formalizes Example 1 (`SOC3.tex`, lines 844–871) of Mengmeng Song
 and Yong Xia, *"Polyak's convexity theorem, Yuan's lemma and S-lemma: extensions and
 applications"* (`arXiv:2108.08517v1`):
 
@@ -44,26 +45,35 @@ applications"* (`arXiv:2108.08517v1`):
   `isHbgtrsGlobalMin_iff`, `hbgtrsMat`, `hbgtrsMat_def`, `hbgtrsUnitMat`, `hbgtrsUnitMat_def`:
   `(bGTRS)` and `(HbGTRS)` definitions.
 - `image_hbgtrsObj_eq_image_bgtrsQuad`, `image_hqpb_hbgtrs_eq_image_hbgtrsObj`,
-  `hbgtrsVal_eq_bgtrsVal`, `isHbgtrsGlobalMin_iff_sq_eq_one_and_isBgtrsGlobalMin`: optimal value
-  equality and global minimizer correspondence.
+  `hbgtrsVal_eq_bgtrsVal`, `isHbgtrsGlobalMin_iff_sq_eq_one_and_isBgtrsGlobalMin`,
+  `exists_bgtrsGlobalMin_not_hbgtrsGlobalMin_of_sq_ne_one`: optimal value equality, global
+  minimizer correspondence, and necessity of the `tStar ^ 2 = 1` feasibility guard.
 - `hbgtrs_satisfies_hqpb_assumptions`, `bgtrsVal_eq_hqpbDualVal`, `bgtrs_strong_duality_real`:
   `(HQPB)` assumption verification and strong duality for `(bGTRS)`.
 
 ## Source correspondence
 
 Section 4 of `SOC3.tex` (lines 844–871):
-- Example 4.1: `bgtrsQuad`, `bgtrsFeasibleSet`,
+- Example 1 (`(bGTRS)` and `(HbGTRS)`): `bgtrsQuad`, `bgtrsFeasibleSet`,
   `bgtrsVal`, `IsBgtrsGlobalMin`, `hbgtrsObj`, `hbgtrsFeasibleSet`, `hbgtrsVal`,
   `IsHbgtrsGlobalMin`, `hbgtrsVal_eq_bgtrsVal`,
-  `isHbgtrsGlobalMin_iff_sq_eq_one_and_isBgtrsGlobalMin`, `hbgtrs_satisfies_hqpb_assumptions`,
+  `isHbgtrsGlobalMin_iff_sq_eq_one_and_isBgtrsGlobalMin`,
+  `exists_bgtrsGlobalMin_not_hbgtrsGlobalMin_of_sq_ne_one`, `hbgtrs_satisfies_hqpb_assumptions`,
   `bgtrsVal_eq_hqpbDualVal`, `bgtrs_strong_duality_real`.
 
 ## Formalization Notes
 
-None.
+- In `isHbgtrsGlobalMin_iff_sq_eq_one_and_isBgtrsGlobalMin` (`SOC3.tex` line 862), the equivalence
+  between `(xStar, tStar)` solving `(HbGTRS)` and `tStar • xStar` solving `(bGTRS)` explicitly
+  includes `tStar ^ 2 = 1` on the right-hand side, since `(xStar, tStar)` is infeasible for
+  `(HbGTRS)` whenever `tStar ^ 2 ≠ 1` (witnessed by
+  `exists_bgtrsGlobalMin_not_hbgtrsGlobalMin_of_sq_ne_one`).
+- Extended-real strong duality `bgtrsVal_eq_hqpbDualVal` holds unconditionally in `EReal`, whereas
+  real-valued strong duality `bgtrs_strong_duality_real` explicitly takes `BddBelow` because
+  `(bGTRS)` can be unbounded below even when `A₀, A₁` admit a positive definite linear combination.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2108_08517
 
@@ -76,17 +86,19 @@ section BGTRS
 
 /-- Inhomogeneous constant-free quadratic function `x ⬝ᵥ A *ᵥ x + 2 * (a ⬝ᵥ x)` appearing in
 `(bGTRS)`. -/
+@[nolint defsWithUnderscore]
 def bgtrsQuad {n : Type*} [Fintype n] (A : Matrix n n ℝ) (a : n → ℝ) (x : n → ℝ) : ℝ :=
   x ⬝ᵥ A *ᵥ x + 2 * (a ⬝ᵥ x)
 
 lemma bgtrsQuad_def {n : Type*} [Fintype n] (A : Matrix n n ℝ) (a : n → ℝ) :
-    bgtrsQuad A a = fun x ↦ x ⬝ᵥ A *ᵥ x + 2 * (a ⬝ᵥ x) := rfl
+    bgtrsQuad A a = fun x ↦ x ⬝ᵥ A *ᵥ x + 2 * (a ⬝ᵥ x) := by rfl
 
 @[simp, grind =]
 lemma bgtrsQuad_apply {n : Type*} [Fintype n] (A : Matrix n n ℝ) (a : n → ℝ) (x : n → ℝ) :
-    bgtrsQuad A a x = x ⬝ᵥ A *ᵥ x + 2 * (a ⬝ᵥ x) := rfl
+    bgtrsQuad A a x = x ⬝ᵥ A *ᵥ x + 2 * (a ⬝ᵥ x) := by rfl
 
 /-- Feasible set `{x | m ≤ bgtrsQuad A₁ a₁ x ≤ M}` of `(bGTRS)`. -/
+@[nolint defsWithUnderscore]
 def bgtrsFeasibleSet {n : Type*} [Fintype n] (A₁ : Matrix n n ℝ) (a₁ : n → ℝ) (m M : ℝ) :
     Set (n → ℝ) :=
   {x : n → ℝ | m ≤ bgtrsQuad A₁ a₁ x ∧ bgtrsQuad A₁ a₁ x ≤ M}
@@ -94,14 +106,15 @@ def bgtrsFeasibleSet {n : Type*} [Fintype n] (A₁ : Matrix n n ℝ) (a₁ : n �
 lemma bgtrsFeasibleSet_def {n : Type*} [Fintype n] (A₁ : Matrix n n ℝ) (a₁ : n → ℝ)
     (m M : ℝ) :
     bgtrsFeasibleSet A₁ a₁ m M =
-      {x : n → ℝ | m ≤ bgtrsQuad A₁ a₁ x ∧ bgtrsQuad A₁ a₁ x ≤ M} := rfl
+      {x : n → ℝ | m ≤ bgtrsQuad A₁ a₁ x ∧ bgtrsQuad A₁ a₁ x ≤ M} := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_bgtrsFeasibleSet_iff {n : Type*} [Fintype n] {A₁ : Matrix n n ℝ} {a₁ : n → ℝ}
     {m M : ℝ} {x : n → ℝ} :
     x ∈ bgtrsFeasibleSet A₁ a₁ m M ↔ m ≤ bgtrsQuad A₁ a₁ x ∧ bgtrsQuad A₁ a₁ x ≤ M := Iff.rfl
 
 /-- Extended-real optimal value of `(bGTRS)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bgtrsVal {n : Type*} [Fintype n] (A₀ A₁ : Matrix n n ℝ) (a₀ a₁ : n → ℝ)
     (m M : ℝ) : EReal :=
   sInf ((fun x : n → ℝ ↦ ((bgtrsQuad A₀ a₀ x : ℝ) : EReal)) '' bgtrsFeasibleSet A₁ a₁ m M)
@@ -109,9 +122,10 @@ noncomputable def bgtrsVal {n : Type*} [Fintype n] (A₀ A₁ : Matrix n n ℝ) 
 lemma bgtrsVal_def {n : Type*} [Fintype n] (A₀ A₁ : Matrix n n ℝ) (a₀ a₁ : n → ℝ) (m M : ℝ) :
     bgtrsVal A₀ A₁ a₀ a₁ m M =
       sInf ((fun x : n → ℝ ↦ ((bgtrsQuad A₀ a₀ x : ℝ) : EReal)) ''
-        bgtrsFeasibleSet A₁ a₁ m M) := rfl
+        bgtrsFeasibleSet A₁ a₁ m M) := by rfl
 
 /-- Global minimizer predicate for `(bGTRS)`. -/
+@[nolint defsWithUnderscore]
 def IsBgtrsGlobalMin {n : Type*} [Fintype n] (A₀ A₁ : Matrix n n ℝ) (a₀ a₁ : n → ℝ)
     (m M : ℝ) (xStar : n → ℝ) : Prop :=
   xStar ∈ bgtrsFeasibleSet A₁ a₁ m M ∧
@@ -121,9 +135,9 @@ lemma isBgtrsGlobalMin_def {n : Type*} [Fintype n] (A₀ A₁ : Matrix n n ℝ) 
     (m M : ℝ) (xStar : n → ℝ) :
     IsBgtrsGlobalMin A₀ A₁ a₀ a₁ m M xStar =
       (xStar ∈ bgtrsFeasibleSet A₁ a₁ m M ∧
-        ∀ x ∈ bgtrsFeasibleSet A₁ a₁ m M, bgtrsQuad A₀ a₀ xStar ≤ bgtrsQuad A₀ a₀ x) := rfl
+        ∀ x ∈ bgtrsFeasibleSet A₁ a₁ m M, bgtrsQuad A₀ a₀ xStar ≤ bgtrsQuad A₀ a₀ x) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isBgtrsGlobalMin_iff {n : Type*} [Fintype n] {A₀ A₁ : Matrix n n ℝ} {a₀ a₁ : n → ℝ}
     {m M : ℝ} {xStar : n → ℝ} :
     IsBgtrsGlobalMin A₀ A₁ a₀ a₁ m M xStar ↔
@@ -131,19 +145,21 @@ lemma isBgtrsGlobalMin_iff {n : Type*} [Fintype n] {A₀ A₁ : Matrix n n ℝ} 
         ∀ x ∈ bgtrsFeasibleSet A₁ a₁ m M, bgtrsQuad A₀ a₀ xStar ≤ bgtrsQuad A₀ a₀ x := Iff.rfl
 
 /-- Homogenized quadratic form `x ⬝ᵥ A *ᵥ x + 2 * (a ⬝ᵥ x) * t` of `(HbGTRS)` on `(n → ℝ) × ℝ`. -/
+@[nolint defsWithUnderscore]
 def hbgtrsObj {n : Type*} [Fintype n] (A : Matrix n n ℝ) (a : n → ℝ) (p : (n → ℝ) × ℝ) : ℝ :=
   p.1 ⬝ᵥ A *ᵥ p.1 + 2 * (a ⬝ᵥ p.1) * p.2
 
 lemma hbgtrsObj_def {n : Type*} [Fintype n] (A : Matrix n n ℝ) (a : n → ℝ) :
-    hbgtrsObj A a = fun p : (n → ℝ) × ℝ ↦ p.1 ⬝ᵥ A *ᵥ p.1 + 2 * (a ⬝ᵥ p.1) * p.2 := rfl
+    hbgtrsObj A a = fun p : (n → ℝ) × ℝ ↦ p.1 ⬝ᵥ A *ᵥ p.1 + 2 * (a ⬝ᵥ p.1) * p.2 := by rfl
 
 @[simp, grind =]
 lemma hbgtrsObj_apply {n : Type*} [Fintype n] (A : Matrix n n ℝ) (a : n → ℝ)
     (p : (n → ℝ) × ℝ) :
-    hbgtrsObj A a p = p.1 ⬝ᵥ A *ᵥ p.1 + 2 * (a ⬝ᵥ p.1) * p.2 := rfl
+    hbgtrsObj A a p = p.1 ⬝ᵥ A *ᵥ p.1 + 2 * (a ⬝ᵥ p.1) * p.2 := by rfl
 
 /-- Feasible set `{(x, t) | m ≤ x ⬝ᵥ A₁ *ᵥ x + 2 * (a₁ ⬝ᵥ x) * t ≤ M ∧ t ^ 2 = 1}` of
 `(HbGTRS)`. -/
+@[nolint defsWithUnderscore]
 def hbgtrsFeasibleSet {n : Type*} [Fintype n] (A₁ : Matrix n n ℝ) (a₁ : n → ℝ) (m M : ℝ) :
     Set ((n → ℝ) × ℝ) :=
   {p : (n → ℝ) × ℝ | m ≤ hbgtrsObj A₁ a₁ p ∧ hbgtrsObj A₁ a₁ p ≤ M ∧ p.2 ^ 2 = 1}
@@ -151,15 +167,16 @@ def hbgtrsFeasibleSet {n : Type*} [Fintype n] (A₁ : Matrix n n ℝ) (a₁ : n 
 lemma hbgtrsFeasibleSet_def {n : Type*} [Fintype n] (A₁ : Matrix n n ℝ) (a₁ : n → ℝ)
     (m M : ℝ) :
     hbgtrsFeasibleSet A₁ a₁ m M =
-      {p : (n → ℝ) × ℝ | m ≤ hbgtrsObj A₁ a₁ p ∧ hbgtrsObj A₁ a₁ p ≤ M ∧ p.2 ^ 2 = 1} := rfl
+      {p : (n → ℝ) × ℝ | m ≤ hbgtrsObj A₁ a₁ p ∧ hbgtrsObj A₁ a₁ p ≤ M ∧ p.2 ^ 2 = 1} := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_hbgtrsFeasibleSet_iff {n : Type*} [Fintype n] {A₁ : Matrix n n ℝ} {a₁ : n → ℝ}
     {m M : ℝ} {p : (n → ℝ) × ℝ} :
     p ∈ hbgtrsFeasibleSet A₁ a₁ m M ↔
       m ≤ hbgtrsObj A₁ a₁ p ∧ hbgtrsObj A₁ a₁ p ≤ M ∧ p.2 ^ 2 = 1 := Iff.rfl
 
 /-- Extended-real optimal value of `(HbGTRS)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hbgtrsVal {n : Type*} [Fintype n] (A₀ A₁ : Matrix n n ℝ) (a₀ a₁ : n → ℝ)
     (m M : ℝ) : EReal :=
   sInf ((fun p : (n → ℝ) × ℝ ↦ ((hbgtrsObj A₀ a₀ p : ℝ) : EReal)) ''
@@ -169,9 +186,10 @@ lemma hbgtrsVal_def {n : Type*} [Fintype n] (A₀ A₁ : Matrix n n ℝ) (a₀ a
     (m M : ℝ) :
     hbgtrsVal A₀ A₁ a₀ a₁ m M =
       sInf ((fun p : (n → ℝ) × ℝ ↦ ((hbgtrsObj A₀ a₀ p : ℝ) : EReal)) ''
-        hbgtrsFeasibleSet A₁ a₁ m M) := rfl
+        hbgtrsFeasibleSet A₁ a₁ m M) := by rfl
 
 /-- Global minimizer predicate for `(HbGTRS)` at `(xStar, tStar)`. -/
+@[nolint defsWithUnderscore]
 def IsHbgtrsGlobalMin {n : Type*} [Fintype n] (A₀ A₁ : Matrix n n ℝ) (a₀ a₁ : n → ℝ)
     (m M : ℝ) (xStar : n → ℝ) (tStar : ℝ) : Prop :=
   (xStar, tStar) ∈ hbgtrsFeasibleSet A₁ a₁ m M ∧
@@ -182,9 +200,9 @@ lemma isHbgtrsGlobalMin_def {n : Type*} [Fintype n] (A₀ A₁ : Matrix n n ℝ)
     IsHbgtrsGlobalMin A₀ A₁ a₀ a₁ m M xStar tStar =
       ((xStar, tStar) ∈ hbgtrsFeasibleSet A₁ a₁ m M ∧
         ∀ p ∈ hbgtrsFeasibleSet A₁ a₁ m M,
-          hbgtrsObj A₀ a₀ (xStar, tStar) ≤ hbgtrsObj A₀ a₀ p) := rfl
+          hbgtrsObj A₀ a₀ (xStar, tStar) ≤ hbgtrsObj A₀ a₀ p) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isHbgtrsGlobalMin_iff {n : Type*} [Fintype n] {A₀ A₁ : Matrix n n ℝ} {a₀ a₁ : n → ℝ}
     {m M : ℝ} {xStar : n → ℝ} {tStar : ℝ} :
     IsHbgtrsGlobalMin A₀ A₁ a₀ a₁ m M xStar tStar ↔
@@ -194,19 +212,21 @@ lemma isHbgtrsGlobalMin_iff {n : Type*} [Fintype n] {A₀ A₁ : Matrix n n ℝ}
 
 /-- Homogenized `(n ⊕ Unit)` block matrix `Matrix.homogQuadMatrix A a 0` representing
 `x ⬝ᵥ A *ᵥ x + 2 * (a ⬝ᵥ x) * t` in `(HbGTRS)`. -/
+@[nolint defsWithUnderscore]
 def hbgtrsMat {n : Type*} (A : Matrix n n ℝ) (a : n → ℝ) : Matrix (n ⊕ Unit) (n ⊕ Unit) ℝ :=
   Matrix.homogQuadMatrix A a 0
 
 lemma hbgtrsMat_def {n : Type*} (A : Matrix n n ℝ) (a : n → ℝ) :
-    hbgtrsMat A a = Matrix.homogQuadMatrix A a 0 := rfl
+    hbgtrsMat A a = Matrix.homogQuadMatrix A a 0 := by rfl
 
 /-- Homogenizing coordinate matrix `Matrix.homogQuadMatrix 0 0 1` representing `t ^ 2` on
 `n ⊕ Unit`. -/
+@[nolint defsWithUnderscore]
 def hbgtrsUnitMat (n : Type*) : Matrix (n ⊕ Unit) (n ⊕ Unit) ℝ :=
   Matrix.homogQuadMatrix (0 : Matrix n n ℝ) 0 1
 
 lemma hbgtrsUnitMat_def (n : Type*) :
-    hbgtrsUnitMat n = Matrix.homogQuadMatrix (0 : Matrix n n ℝ) 0 1 := rfl
+    hbgtrsUnitMat n = Matrix.homogQuadMatrix (0 : Matrix n n ℝ) 0 1 := by rfl
 
 private lemma bgtrsQuad_smul_of_sq_eq_one {n : Type*} [Fintype n] (A : Matrix n n ℝ) (a : n → ℝ)
     (x : n → ℝ) {t : ℝ} (ht : t ^ 2 = 1) :
@@ -251,7 +271,9 @@ theorem image_hqpb_hbgtrs_eq_image_hbgtrsObj {n : Type*} [Fintype n]
         hqpbFeasibleSet (hbgtrsMat A₁ a₁) (hbgtrsUnitMat n) m M 1 1 =
       hbgtrsObj A₀ a₀ '' hbgtrsFeasibleSet A₁ a₁ m M := by
   ext v; constructor
-  · rintro ⟨z, ⟨hm, hM, ht1, ht2⟩, rfl⟩
+  · rintro ⟨z, hz, rfl⟩
+    rw [mem_hqpbFeasibleSet_iff] at hz
+    rcases hz with ⟨hm, hM, ht1, ht2⟩
     change z ⬝ᵥ hbgtrsMat A₀ a₀ *ᵥ z ∈ _
     rw [dotProduct_hbgtrsMat_mulVec] at hm hM ⊢
     rw [dotProduct_hbgtrsUnitMat_mulVec] at ht1 ht2
@@ -260,7 +282,7 @@ theorem image_hqpb_hbgtrs_eq_image_hbgtrsObj {n : Type*} [Fintype n]
     let z : n ⊕ Unit → ℝ := Sum.elim x (fun _ : Unit ↦ t)
     have hzx : z ∘ Sum.inl = x := rfl
     have hzt : z (Sum.inr ()) = t := rfl
-    refine ⟨z, ⟨?_, ?_, ?_, ?_⟩, ?_⟩
+    refine ⟨z, mem_hqpbFeasibleSet_iff.mpr ⟨?_, ?_, ?_, ?_⟩, ?_⟩
     · rwa [dotProduct_hbgtrsMat_mulVec, hzx, hzt]
     · rwa [dotProduct_hbgtrsMat_mulVec, hzx, hzt]
     · rw [dotProduct_hbgtrsUnitMat_mulVec, hzt, ht]
@@ -304,6 +326,28 @@ theorem isHbgtrsGlobalMin_iff_sq_eq_one_and_isBgtrsGlobalMin {n : Type*} [Fintyp
         ← bgtrsQuad_smul_of_sq_eq_one A₀ a₀ x hxt]
       exact hopt (t • x) ⟨by rwa [bgtrsQuad_smul_of_sq_eq_one A₁ a₁ x hxt],
         by rwa [bgtrsQuad_smul_of_sq_eq_one A₁ a₁ x hxt]⟩
+
+/-- **Necessity of `tStar ^ 2 = 1` in `isHbgtrsGlobalMin_iff_sq_eq_one_and_isBgtrsGlobalMin`**:
+`tStar • xStar` can be a global minimizer of `(bGTRS)` while `(xStar, tStar)` fails to be a global
+minimizer (or even feasible) for `(HbGTRS)` when `tStar ^ 2 ≠ 1`. -/
+theorem exists_bgtrsGlobalMin_not_hbgtrsGlobalMin_of_sq_ne_one :
+    ∃ (A₀ A₁ : Matrix (Fin 1) (Fin 1) ℝ) (a₀ a₁ : Fin 1 → ℝ)
+      (m M : ℝ) (xStar : Fin 1 → ℝ) (tStar : ℝ),
+      m < M ∧
+      IsBgtrsGlobalMin A₀ A₁ a₀ a₁ m M (tStar • xStar) ∧
+      ¬ IsHbgtrsGlobalMin A₀ A₁ a₀ a₁ m M xStar tStar := by
+  refine ⟨(1 : Matrix (Fin 1) (Fin 1) ℝ), (1 : Matrix (Fin 1) (Fin 1) ℝ), 0, 0,
+    0, 1, 0, 2, by norm_num, ?_, ?_⟩
+  · refine ⟨⟨?_, ?_⟩, fun x _ ↦ ?_⟩
+    · simp only [smul_zero, bgtrsQuad_apply, mulVec_zero, dotProduct_zero, mul_zero, add_zero,
+        le_refl]
+    · simp only [smul_zero, bgtrsQuad_apply, mulVec_zero, dotProduct_zero, mul_zero, add_zero,
+        zero_le_one]
+    · simp only [smul_zero, bgtrsQuad_apply, mulVec_zero, dotProduct_zero, zero_dotProduct,
+        mul_zero, add_zero, one_mulVec]
+      exact Finset.sum_nonneg fun i _ ↦ mul_self_nonneg (x i)
+  · rintro ⟨⟨_, _, ht⟩, -⟩
+    norm_num at ht
 
 /-- Verification that `(HbGTRS)` satisfies every `(HQPB)` hypothesis whenever
 `2 ≤ Fintype.card n`, `A₀` and `A₁` are symmetric with a positive definite linear combination

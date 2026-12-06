@@ -84,7 +84,7 @@ surface stresslet kernel on each boundary.
 ## Source correspondence
 
 * `Higher_regularization_revised.tex`:
-  - Section 4 (`\label{sec:numerical_experiments}`, Eq. (16a), `\label{Sphere}`):
+  - Section 4 (Eq. (16a), unit sphere):
     `Papers.«arxiv-2108.13330».unitSphereLevelSet`,
     `Papers.«arxiv-2108.13330».unitSphereLevelSet_eq_sum_sq`,
     `Papers.«arxiv-2108.13330».unitSphereDomain`,
@@ -93,7 +93,7 @@ surface stresslet kernel on each boundary.
     `Papers.«arxiv-2108.13330».gradient_unitSphereLevelSet_ne_zero`,
     `Papers.«arxiv-2108.13330».isBoundedCkHolderDomain_unitSphereDomain`,
     `Papers.«arxiv-2108.13330».domainOutwardUnitNormal_unitSphereDomain`.
-  - Section 4 (`\label{sec:numerical_experiments}`, Eq. (16b), `\label{Ellipsoid}`):
+  - Section 4 (Eq. (16b), ellipsoid):
     `Papers.«arxiv-2108.13330».ellipsoidLevelSet`,
     `Papers.«arxiv-2108.13330».ellipsoidDomain`,
     `Papers.«arxiv-2108.13330».standardEllipsoidLevelSet`,
@@ -106,7 +106,7 @@ surface stresslet kernel on each boundary.
     `Papers.«arxiv-2108.13330».domainOutwardUnitNormal_ellipsoidDomain`,
     `Papers.«arxiv-2108.13330».isBoundedCkHolderDomain_standardEllipsoidDomain`,
     `Papers.«arxiv-2108.13330».domainOutwardUnitNormal_standardEllipsoidDomain`.
-  - Section 4 (`\label{sec:numerical_experiments}`, Eq. (16c), `\label{Molecule}`):
+  - Section 4 (Eq. (16c), four-atom molecular surface):
     `Papers.«arxiv-2108.13330».moleculeCenter`,
     `Papers.«arxiv-2108.13330».moleculeLevelSet`,
     `Papers.«arxiv-2108.13330».moleculeDomain`,
@@ -148,7 +148,7 @@ private lemma hasFDerivAt_coord3 (i : Fin 3) (x : EuclideanSpace ℝ (Fin 3)) :
       (EuclideanSpace.proj i : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ) x :=
   ((EuclideanSpace.proj i : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ)).hasFDerivAt
 
-/-! ### Section 1: Unit Sphere (`\label{Sphere}`, Eq. (16a)) -/
+/-! ### Section 1: Unit Sphere (Section 4, Eq. (16a)) -/
 
 /-- Level-set defining function `φ(x) = ‖x‖ ^ 2 - 1` for the unit sphere in `ℝ³`. -/
 def unitSphereLevelSet (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
@@ -246,7 +246,7 @@ theorem domainOutwardUnitNormal_unitSphereDomain {x : EuclideanSpace ℝ (Fin 3)
     gradient_unitSphereLevelSet, norm_smul, Real.norm_of_nonneg zero_le_two, hnorm, mul_one,
     smul_smul, inv_mul_cancel₀ two_ne_zero, one_smul]
 
-/-! ### Section 2: Ellipsoid (`\label{Ellipsoid}`, Eq. (16b)) -/
+/-! ### Section 2: Ellipsoid (Section 4, Eq. (16b)) -/
 
 /-- Level-set defining function `φ(x) = (x₁ / a) ^ 2 + (x₂ / b) ^ 2 + (x₃ / c) ^ 2 - 1`
 for an axis-aligned ellipsoid in `ℝ³` with semi-axes `a, b, c`. -/
@@ -271,6 +271,10 @@ theorem ellipsoidLevelSet_zero (a b c : ℝ) : ellipsoidLevelSet a b c 0 = -1 :=
 /-- Open ellipsoid interior `{x ∈ ℝ³ | ellipsoidLevelSet a b c x < 0}`. -/
 def ellipsoidDomain (a b c : ℝ) : Set (EuclideanSpace ℝ (Fin 3)) :=
   {x | ellipsoidLevelSet a b c x < 0}
+
+/-- Defining formula for `ellipsoidDomain`. -/
+theorem ellipsoidDomain_def (a b c : ℝ) :
+    ellipsoidDomain a b c = {x | ellipsoidLevelSet a b c x < 0} := (rfl)
 
 /-- Benchmark ellipsoid level-set function with `a = 1`, `b = 0.6 = 3 / 5`, `c = 0.4 = 2 / 5`. -/
 def standardEllipsoidLevelSet : EuclideanSpace ℝ (Fin 3) → ℝ :=
@@ -459,7 +463,7 @@ theorem domainOutwardUnitNormal_standardEllipsoidDomain {x : EuclideanSpace ℝ 
       ‖∇ standardEllipsoidLevelSet x‖⁻¹ • ∇ standardEllipsoidLevelSet x :=
   domainOutwardUnitNormal_ellipsoidDomain one_pos (by norm_num) (by norm_num) hx
 
-/-! ### Section 3: Four-Atom Molecular Surface (`\label{Molecule}`, Eq. (16c)) -/
+/-! ### Section 3: Four-Atom Molecular Surface (Section 4, Eq. (16c)) -/
 
 /-- The four regular tetrahedral atomic centers in `ℝ³`:
 - `0 ↦ (√3 / 3, 0, -√6 / 12)`,

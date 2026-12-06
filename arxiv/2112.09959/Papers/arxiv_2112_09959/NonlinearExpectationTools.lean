@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viet Anh Nguyen, Soroosh Shafiee, Damir
-   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v1),
+   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v3),
    https://arxiv.org/abs/2112.09959. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,8 +18,8 @@ public import PaperLib.Optimization.Conic.YakubovichSLemma
 # Moment-Matrix, Quadratic-Majorant, and Weak-Duality Tools for Nonlinear Gelbrich Risk
 
 Shared definitions and weak-duality / second-moment-matrix helpers supporting Section 5
-(`sec:nonlinearportfolio`, `arxiv.tex:752–891, 1731–1893`) of Nguyen, Shafiee, Filipović, and
-Kuhn, *"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.09959v1`), proved under standard
+(`sec:nonlinearportfolio`, `arxiv.tex:864–1020, 2040–2366`) of Nguyen, Shafiee, Filipović, and
+Kuhn, *"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.09959v3`), proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -34,7 +34,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- `theorem:WC-exp` (`arxiv.tex:755–769`): `ellUpperDualSet`, `expDualSet`,
+- `theorem:WC-exp` (`arxiv.tex:867–881`): `ellUpperDualSet`, `expDualSet`,
   `weak_duality_expectation`.
 
 ## Formalization Notes
@@ -56,8 +56,9 @@ section NonlinearExpectationTools
 variable {n : ℕ}
 
 /-- Set `𝒴` of symmetric quadratic majorants `(y₀, y, Y)` dominating `ℓ` pointwise
-(`theorem:WC-exp`, `arxiv.tex:768`). -/
-@[expose] def ellUpperDualSet (ℓ : EuclideanSpace ℝ (Fin n) → ℝ) :
+(`theorem:WC-exp`, `arxiv.tex:880`). -/
+@[expose]
+def ellUpperDualSet (ℓ : EuclideanSpace ℝ (Fin n) → ℝ) :
     Set (ℝ × EuclideanSpace ℝ (Fin n) × Matrix (Fin n) (Fin n) ℝ) :=
   {p | p.2.2.IsSymm ∧ ∀ ξ, ℓ ξ ≤ p.1 + 2 * ⟪p.2.1, ξ⟫ + ⟪ξ, p.2.2.toEuclideanLin ξ⟫}
 
@@ -68,7 +69,7 @@ lemma ellUpperDualSet_def (ℓ : EuclideanSpace ℝ (Fin n) → ℝ) :
   rfl
 
 /-- Membership characterization for `ellUpperDualSet`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_ellUpperDualSet_iff {ℓ : EuclideanSpace ℝ (Fin n) → ℝ}
     {y₀ : ℝ} {y : EuclideanSpace ℝ (Fin n)} {Y : Matrix (Fin n) (Fin n) ℝ} :
     (y₀, y, Y) ∈ ellUpperDualSet ℓ ↔
@@ -76,7 +77,7 @@ lemma mem_ellUpperDualSet_iff {ℓ : EuclideanSpace ℝ (Fin n) → ℝ}
   Iff.rfl
 
 /-- Set of dual SDP objective values for worst-case expectation over `G_ρ(μHat, SHat)`
-(`theorem:WC-exp`, `arxiv.tex:758–766`). -/
+(`theorem:WC-exp`, `arxiv.tex:870–878`). -/
 def expDualSet (ρ : ℝ) (μHat : EuclideanSpace ℝ (Fin n))
     (SHat : Matrix (Fin n) (Fin n) ℝ) (ℓ : EuclideanSpace ℝ (Fin n) → ℝ) : Set ℝ :=
   {val : ℝ | ∃ (γ z y₀ : ℝ) (y : EuclideanSpace ℝ (Fin n)) (Y Z : Matrix (Fin n) (Fin n) ℝ),

@@ -29,7 +29,7 @@ with its exact equality characterization.
 
 ## Main declarations
 
-- **Zagreb energy lower bound, errata disproof & sharp repairs**:
+- **Zagreb energy lower bound, disproof & sharp repairs**:
   `Hypergraph.sqrt_two_mul_coRank_sub_one_sq_div_order_mul_zagrebIndex_le_energy`,
   `Hypergraph.not_forall_energy_eq_sqrt_two_mul_coRank_sub_one_sq_div_order_mul_zagrebIndex_iff`,
   `Hypergraph.energy_eq_sqrt_two_mul_coRank_sub_one_sq_div_order_mul_zagrebIndex_iff`,
@@ -51,14 +51,14 @@ with its exact equality characterization.
 
 ## Source correspondence
 
-`Energia_hipergrafos.tex`, `\label{bounds}` (lines 834–881):
-- `\label{cota-inf2}` (lines 834–846):
+`Energia_hipergrafos.tex`, Section 7 (lines 834–881):
+- Theorem 27 (lines 834–846):
   `Hypergraph.sqrt_two_mul_coRank_sub_one_sq_div_order_mul_zagrebIndex_le_energy`,
   `Hypergraph.not_forall_energy_eq_sqrt_two_mul_coRank_sub_one_sq_div_order_mul_zagrebIndex_iff`,
   `Hypergraph.energy_eq_sqrt_two_mul_coRank_sub_one_sq_div_order_mul_zagrebIndex_iff`,
   `Hypergraph.sqrt_two_mul_coRank_sub_one_sq_div_order_sub_one_mul_zagrebIndex_le_energy`,
   `Hypergraph.energy_eq_sqrt_two_mul_coRank_sub_one_sq_div_order_sub_one_mul_zagrebIndex_iff`.
-- `\label{obs-cota2}` (lines 850–866): `Hypergraph.avgDegreeLowerBound`,
+- Remark 7.2 (lines 850–866): `Hypergraph.avgDegreeLowerBound`,
   `Hypergraph.zagrebLowerBound`,
   `Hypergraph.avgDegreeLowerBound_le_zagrebLowerBound_of_div_ge`,
   `Hypergraph.zagrebLowerBound_le_avgDegreeLowerBound_of_div_le`,
@@ -66,13 +66,13 @@ with its exact equality characterization.
   `Hypergraph.IsRegularOfDegree.avgDegreeLowerBound_lt_zagrebLowerBound`,
   `Hypergraph.IsRegularOfDegree.zagrebLowerBound_lt_avgDegreeLowerBound`,
   `Hypergraph.lowerBounds_comparison_three_uniform_benchmarks`.
-- `\label{cota-inf3}` (lines 869–881):
+- Theorem 28 (lines 869–881):
   `Hypergraph.sqrt_two_mul_order_div_order_sub_one_mul_maxEigenvalue_sq_le_energy`,
   `Hypergraph.energy_eq_sqrt_two_mul_order_div_order_sub_one_mul_maxEigenvalue_sq_iff`.
 
 ## Formalization Notes
 
-- **`\label{cota-inf2}` equality characterization (lines 837 & 843–845)**: In line 843, the proof
+- **Theorem 27 equality characterization (lines 837 & 843–845)**: In line 843, the proof
   bounds the off-diagonal row sum of `n - 1` pair degrees `∑_{j ≠ i} d({i, j})^2` from below by
   `(1 / n) (∑_{j ≠ i} d({i, j}))^2` instead of `(1 / (n - 1)) (∑_{j ≠ i} d({i, j}))^2` (implicitly
   including the zero diagonal entry `d(i, i) = 0` in the `n`-term Cauchy–Schwarz inequality).
@@ -85,7 +85,7 @@ with its exact equality characterization.
   exactly.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_07042
 
@@ -95,7 +95,7 @@ namespace Hypergraph
 
 open _root_.Hypergraph
 
-/-! ### 1. Second Energy Lower Bound (Zagreb Index), Errata Disproof & Sharp Repairs -/
+/-! ### 1. Second Energy Lower Bound (Zagreb Index), Disproof & Sharp Repairs -/
 
 private lemma lagrange_sum_sq_sub {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
     ∑ i ∈ s, ∑ j ∈ s, (f i - f j) ^ 2 =
@@ -383,7 +383,7 @@ variable {V : Type*}
 
 /-- The first parameter-based energy lower bound
 `b(H) = √(2 n (s - 1) d(H))`. -/
-noncomputable def avgDegreeLowerBound (H : Hypergraph V) : ℝ :=
+@[expose] noncomputable def avgDegreeLowerBound (H : Hypergraph V) : ℝ :=
   Real.sqrt (2 * (H.order : ℝ) * ((coRank H : ℝ) - 1) * avgDegree H)
 
 /-- Definitional unfolding of `Hypergraph.avgDegreeLowerBound`. -/
@@ -393,7 +393,7 @@ lemma avgDegreeLowerBound_def (H : Hypergraph V) :
 
 /-- The second parameter-based energy lower bound
 `B(H) = √(2 (s - 1)^2 / n * Z(H))`. -/
-noncomputable def zagrebLowerBound (H : Hypergraph V) : ℝ :=
+@[expose] noncomputable def zagrebLowerBound (H : Hypergraph V) : ℝ :=
   Real.sqrt (2 * ((coRank H : ℝ) - 1) ^ 2 / (H.order : ℝ) * (zagrebIndex H : ℝ))
 
 /-- Definitional unfolding of `Hypergraph.zagrebLowerBound`. -/
@@ -761,7 +761,7 @@ section ComparisonBenchmarks
 /-- Cyclic `3`-uniform, `3`-regular hypergraph on `Fin 6` with `6` consecutive `3`-subsets
 `{i, i + 1, i + 2}`, realizing the critical equality regime `d = 3 = 6 / (3 - 1) = n / (s - 1)`
 where `avgDegreeLowerBound = zagrebLowerBound = 6`. -/
-def cyclicThreeRegularSix : Hypergraph (Fin 6) where
+@[expose] def cyclicThreeRegularSix : Hypergraph (Fin 6) where
   vertexSet := Set.univ
   edgeSet := {{0, 1, 2}, {1, 2, 3}, {2, 3, 4}, {3, 4, 5}, {4, 5, 0}, {5, 0, 1}}
   subset_vertexSet_of_mem_edgeSet' _ _ := Set.subset_univ _

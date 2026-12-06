@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aya Bernstine, Yehonatan Mizrahi,
-   "Efficiently Enumerating Scaled Copies of Point Set Patterns", arXiv:2112.14980,
+   "Efficiently Enumerating Scaled Copies of Point Set Patterns", arXiv:2112.14980v1,
    https://arxiv.org/abs/2112.14980. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Axis-Parallel Square Enumeration on the Word RAM (`O(n √n)` Time, `O(n)` Space)
 
 This module proves Intro Theorem 1 (`main.tex:82–84`) and Theorem 2.2 (`main.tex:180–182`) of
-Bernstine and Mizrahi (`arXiv:2112.14980`): every finite planar point set `P` of `n` distinct
+Bernstine and Mizrahi (`arXiv:2112.14980v1`): every finite planar point set `P` of `n` distinct
 integer points admits a deterministic Word-RAM `StreamingEnumerator` that enumerates all
 axis-parallel full-dimensional squares determined by `P` with zero duplicates in `O(n √n)`
 time and `O(n)` space.

@@ -35,6 +35,8 @@ This module formalizes:
   Algorithm 1 (`BudgetInstance.computeHalfEF1`) cannot achieve better than `1/2`-EF1 in general.
 * **Non-degenerate joint-hypothesis witnesses**: explicit multi-agent, multi-item instances
   verifying joint satisfiability of the hypotheses of Theorems 4.4, 5.1, 5.2, 6.1, and 6.2.
+* **Section 5.2 tie-breaking counterexample**: explicit 2-agent, 6-item instance showing
+  inconsistent equal-density item tie-breaking between Phases 1 and 2 of Algorithm 4 can fail EF1.
 
 ## Main definitions
 
@@ -42,6 +44,7 @@ This module formalizes:
 * `Papers.arxiv_2106_14446.BudgetInstance.densityGreedyAlg`: Section 3 density-greedy algorithm.
 * `Papers.arxiv_2106_14446.warmUpInstance2`: Table 2.
 * `Papers.arxiv_2106_14446.tightApproxInstance`: Table 3.
+* `Papers.arxiv_2106_14446.twoAgentsInconsistentCounterexample`: Section 5.2 tie-breaking instance.
 
 ## Main results
 
@@ -53,6 +56,8 @@ This module formalizes:
   Table 3 for every `α > 1/2`.
 * `Papers.arxiv_2106_14446.witness_thm44_thm61`, `witness_thm51`, `witness_thm52`,
   `witness_thm62`: non-degenerate joint-hypothesis non-vacuity witnesses.
+* `Papers.arxiv_2106_14446.twoAgentsInconsistentTieBreak_not_ef1`: inconsistent item tie-breaking
+  counterexample for Algorithm 4.
 -/
 
 public section
@@ -66,7 +71,7 @@ open Cslib.GameTheory.FairDivision.Indivisible
 /-- **Table 1** of `arXiv:2106.14446`:
 2 agents with `B₁ = B₂ = 1`, 100 items where item 0 has `(v, s) = (1, 1)` and items `1..99` have
 `(v, s) = (1/2, 1/10)`. -/
-def warmUpInstance1 : BudgetInstance 2 100 ℚ where
+@[nolint defsWithUnderscore] def warmUpInstance1 : BudgetInstance 2 100 ℚ where
   size g := if g.val = 0 then 1 else (1 / 10 : ℚ)
   value g := if g.val = 0 then 1 else (1 / 2 : ℚ)
   budget := ![1, 1]
@@ -194,7 +199,7 @@ variable {n m : ℕ} {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing 
 /-- Loop of the Section 3 density-greedy algorithm (`main.tex`, Lines 272–280):
 repeatedly pick a minimum-value active agent `i ∈ active`, allocate the densest fitting unallocated
 item to `i`, or finalize `i` (remove from `active`) when no unallocated item fits `B_i`. -/
-def densityGreedyLoop (I : BudgetInstance n m R) :
+@[nolint defsWithUnderscore] def densityGreedyLoop (I : BudgetInstance n m R) :
     ℕ → BundleAllocation n m → Finset (Fin n) → BundleAllocation n m
   | 0, alloc, _ => alloc
   | fuel + 1, alloc, active =>
@@ -1058,4 +1063,436 @@ theorem witness_thm62 :
     I.fullNashProduct_max_isAlmostEF1 (κ := 625) (by norm_num) hbound hfeasA
       (by rw [hnpA]; norm_num) hmax⟩
 
+/-! ### Inconsistent Equal-Density Item Tie-Breaking Counterexample for Algorithm 4 -/
+
+/-- Explicit 2-agent, 6-item counterexample (`B = (2, 2)`, `s = (1/10, 19/10, 1, 1/2, 1/2, 6/5)`,
+`v = (9/5, 19/10, 1, 1/2, 1/2, 6/5)`) showing that inconsistent equal-density item tie-breaking
+between Phase 1 and Phase 2 of repaired Algorithm 4 can violate EF1. -/
+@[nolint defsWithUnderscore] def twoAgentsInconsistentCounterexample : BudgetInstance 2 6 ℚ where
+  size := ![1 / 10, 19 / 10, 1, 1 / 2, 1 / 2, 6 / 5]
+  value := ![9 / 5, 19 / 10, 1, 1 / 2, 1 / 2, 6 / 5]
+  budget := ![2, 2]
+  size_pos g := by fin_cases g <;> norm_num
+  value_nonneg g := by fin_cases g <;> norm_num
+  budget_pos i := by fin_cases i <;> norm_num
+
+/-- Strict total order on 6 items used for Phase 1 in `twoAgentsInconsistentTieBreak_not_ef1`. -/
+@[expose, nolint defsWithUnderscore] def rank1Lt (x y : Fin 6) : Prop :=
+  (![0, 4, 1, 2, 3, 5] : Fin 6 → ℕ) x < (![0, 4, 1, 2, 3, 5] : Fin 6 → ℕ) y
+
+@[nolint defsWithUnderscore] instance instDecidableRelRank1Lt : DecidableRel rank1Lt :=
+  fun _ _ => inferInstanceAs (Decidable (_ < _))
+
+/-- Strict total order on 6 items used for Phase 2 in `twoAgentsInconsistentTieBreak_not_ef1`. -/
+@[expose, nolint defsWithUnderscore] def rank2Lt (x y : Fin 6) : Prop :=
+  (![4, 5, 3, 1, 2, 0] : Fin 6 → ℕ) x < (![4, 5, 3, 1, 2, 0] : Fin 6 → ℕ) y
+
+@[nolint defsWithUnderscore] instance instDecidableRelRank2Lt : DecidableRel rank2Lt :=
+  fun _ _ => inferInstanceAs (Decidable (_ < _))
+
+private theorem rank1Lt_sto : IsStrictTotalOrder (Fin 6) rank1Lt :=
+  { irrefl := fun _ => Nat.lt_irrefl _
+    trans := fun _ _ _ => Nat.lt_trans
+    trichotomous := fun a b => by fin_cases a <;> fin_cases b <;> dsimp <;> simp [rank1Lt] }
+
+private theorem rank2Lt_sto : IsStrictTotalOrder (Fin 6) rank2Lt :=
+  { irrefl := fun _ => Nat.lt_irrefl _
+    trans := fun _ _ _ => Nat.lt_trans
+    trichotomous := fun a b => by fin_cases a <;> fin_cases b <;> dsimp <;> simp [rank2Lt] }
+
+private theorem cex_densestItemBy {n m : ℕ} {J : BudgetInstance n m ℚ} {lt : Fin m → Fin m → Prop}
+    [DecidableRel lt] [IsStrictTotalOrder (Fin m) lt] (U : Finset (Fin m)) (hU : U.Nonempty)
+    (g₀ : Fin m) (hg₀ : g₀ ∈ U)
+    (hopt : ∀ g ∈ U, g ≠ g₀ →
+      J.density g < J.density g₀ ∨ (J.density g = J.density g₀ ∧ lt g₀ g)) :
+    J.densestItemBy lt U hU = g₀ := by
+  set g := J.densestItemBy lt U hU
+  by_contra hne
+  rcases hopt g (J.densestItemBy_mem lt U hU) hne with hlt | ⟨hEq, hord⟩
+  · exact not_lt_of_ge (J.density_le_densestItemBy lt hU hg₀) hlt
+  · exact irrefl_of lt g (trans_of lt (J.densestItemBy_lt_of_density_eq lt hU hg₀ hEq.symm
+      (Ne.symm hne)) hord)
+
+private theorem inconsistent_phase1_bundles :
+    let I := twoAgentsInconsistentCounterexample
+    let A₁ := I.phase1Instance.uniformBudgetAlgWith I.phase1Instance.minValAgent
+      (fun _ _ U hU => I.phase1Instance.densestItemBy rank1Lt U hU) (I.budget 0)
+    A₁.bundle 0 = {0, 1} ∧ A₁.bundle 1 = {2, 3, 4} := by
+  let I := twoAgentsInconsistentCounterexample
+  have _ : IsStrictTotalOrder (Fin 6) rank1Lt := rank1Lt_sto
+  have hs0 : I.size 0 = 1 / 10 := rfl
+  have hs1 : I.size 1 = 19 / 10 := rfl
+  have hs2 : I.size 2 = 1 := rfl
+  have hs3 : I.size 3 = 1 / 2 := rfl
+  have hs4 : I.size 4 = 1 / 2 := rfl
+  have hs5 : I.size 5 = 6 / 5 := rfl
+  have hv0 : I.value 0 = 9 / 5 := rfl
+  have hv1 : I.value 1 = 19 / 10 := rfl
+  have hv2 : I.value 2 = 1 := rfl
+  have hv3 : I.value 3 = 1 / 2 := rfl
+  have hv4 : I.value 4 = 1 / 2 := rfl
+  have hv5 : I.value 5 = 6 / 5 := rfl
+  have hB0 : I.budget 0 = 2 := rfl
+  let P1 := I.phase1Instance
+  let pickItem1 : (alloc : BundleAllocation 2 6) → Fin 2 → (U : Finset (Fin 6)) →
+      U.Nonempty → Fin 6 := fun _ _ U hU => P1.densestItemBy rank1Lt U hU
+  have hP1_d : ∀ g, P1.density g = I.density g := fun g => I.phase1_density g
+  have hP1_s : ∀ S, P1.bundleSize S = I.bundleSize S := fun S => I.phase1_bundleSize S
+  have hP1_v : ∀ S, P1.bundleVal S = I.bundleVal S := fun S => I.phase1_bundleVal S
+  have hden0 : I.density 0 = 18 := by simp [BudgetInstance.density_eq_div, hv0, hs0]; norm_num
+  have hden1 : I.density 1 = 1 := by simp [BudgetInstance.density_eq_div, hv1, hs1]
+  have hden2 : I.density 2 = 1 := by simp [BudgetInstance.density_eq_div, hv2, hs2]
+  have hden3 : I.density 3 = 1 := by simp [BudgetInstance.density_eq_div, hv3, hs3]
+  have hden4 : I.density 4 = 1 := by simp [BudgetInstance.density_eq_div, hv4, hs4]
+  have hden5 : I.density 5 = 1 := by simp [BudgetInstance.density_eq_div, hv5, hs5]
+  have hmin1 : ∀ (A : BundleAllocation 2 6) (i₀ : Fin 2),
+      (∀ k : Fin 2, k ≠ i₀ →
+        P1.bundleVal (A.bundle i₀) < P1.bundleVal (A.bundle k) ∨
+        (P1.bundleVal (A.bundle i₀) = P1.bundleVal (A.bundle k) ∧ i₀ ≤ k)) →
+      P1.minValAgent A Finset.univ ⟨0, Finset.mem_univ 0⟩ = i₀ := by
+    intro A i₀ hopt
+    set j := P1.minValAgent A Finset.univ ⟨0, Finset.mem_univ 0⟩
+    by_contra hne
+    rcases hopt j hne with hlt | ⟨hEq, hidx⟩
+    · exact not_lt_of_ge (P1.minValAgent_le_bundleVal A ⟨0, Finset.mem_univ 0⟩
+        (Finset.mem_univ i₀)) hlt
+    · exact hne (le_antisymm (P1.minValAgent_le_of_eq A ⟨0, Finset.mem_univ 0⟩
+        (Finset.mem_univ i₀) hEq) hidx)
+  let A_0 : BundleAllocation 2 6 := BundleAllocation.empty
+  have hm0 : (0 : Fin 6) ∉ A_0.allocatedGoods := by simp [A_0]
+  let A_1 := A_0.giveGood 0 0 hm0
+  have hm2 : (2 : Fin 6) ∉ A_1.allocatedGoods := by simp [A_1, A_0]
+  let A_2 := A_1.giveGood 1 2 hm2
+  have hm3 : (3 : Fin 6) ∉ A_2.allocatedGoods := by simp [A_2, A_1, A_0]
+  let A_3 := A_2.giveGood 1 3 hm3
+  have hm4 : (4 : Fin 6) ∉ A_3.allocatedGoods := by simp [A_3, A_2, A_1, A_0]
+  let A_4 := A_3.giveGood 1 4 hm4
+  have hm1 : (1 : Fin 6) ∉ A_4.allocatedGoods := by simp [A_4, A_3, A_2, A_1, A_0]
+  let A_5 := A_4.giveGood 0 1 hm1
+  have hA5_0 : A_5.bundle 0 = {0, 1} := by
+    ext x; simp [A_5, A_4, A_3, A_2, A_1, A_0, BundleAllocation.giveGood]; tauto
+  have hA5_1 : A_5.bundle 1 = {2, 3, 4} := by
+    ext x; simp [A_5, A_4, A_3, A_2, A_1, A_0, BundleAllocation.giveGood]; tauto
+  have hstep5 : (P1.uniformBudgetLoopWith P1.minValAgent pickItem1 2 (by omega) 1 A_5).ret =
+      A_5 := by
+    refine P1.uniformBudgetLoopWith_step_none pickItem1 2 (by omega) 0 A_5 1 ?_ ?_
+    · refine hmin1 A_5 1 fun k hk => ?_
+      fin_cases k <;> dsimp at hk ⊢
+      · left; rw [hP1_v, hP1_v, hA5_0, hA5_1]
+        simp [BudgetInstance.bundleVal_eq_sum, hv0, hv1, hv2, hv3, hv4]; norm_num
+      · exact absurd rfl hk
+    · rw [Finset.filter_eq_empty_iff]
+      intro g hg
+      have hg5 : g = 5 := by
+        by_contra hne
+        apply mem_charity_iff.1 hg
+        refine BundleAllocation.mem_allocatedGoods.2 ?_
+        fin_cases g <;> dsimp <;> first
+          | (refine ⟨0, ?_⟩; rw [hA5_0]; simp [Fin.ext_iff]; done)
+          | (refine ⟨1, ?_⟩; rw [hA5_1]; simp [Fin.ext_iff]; done)
+          | exact absurd rfl hne
+      rw [hg5, hP1_s, hA5_1]
+      simp [BudgetInstance.bundleSize_eq_sum, hs2, hs3, hs4, hs5]; norm_num
+  have hstep4 : (P1.uniformBudgetLoopWith P1.minValAgent pickItem1 2 (by omega) 2 A_4).ret =
+      A_5 := by
+    have h40 : A_4.bundle 0 = {0} := by
+      ext x; simp [A_4, A_3, A_2, A_1, A_0, BundleAllocation.giveGood]
+    have h41 : A_4.bundle 1 = {2, 3, 4} := by
+      ext x; simp [A_4, A_3, A_2, A_1, A_0, BundleAllocation.giveGood]; tauto
+    rw [P1.uniformBudgetLoopWith_step_some 2 (by omega) 1 A_4 0 {1, 5} 1
+      (hmin1 A_4 0 fun k hk => by
+        fin_cases k <;> dsimp at hk ⊢
+        · exact absurd rfl hk
+        · left; rw [hP1_v, hP1_v, h40, h41]
+          simp [BudgetInstance.bundleVal_eq_sum, hv0, hv2, hv3, hv4]; norm_num)
+      (by
+        ext g
+        simp only [Finset.mem_filter, mem_charity_iff, BundleAllocation.mem_allocatedGoods,
+          Fin.exists_fin_two, h40, h41, hP1_s, Finset.mem_insert, Finset.mem_singleton]
+        fin_cases g <;> dsimp <;>
+          simp [BudgetInstance.bundleSize_eq_sum, hs0, hs1, hs5] <;> norm_num)
+      ⟨1, by simp⟩
+      (cex_densestItemBy {1, 5} ⟨1, by simp⟩ 1 (by simp) fun g hg hne => by
+        rcases Finset.mem_insert.1 hg with rfl | hg'
+        · exact absurd rfl hne
+        · rw [Finset.mem_singleton.1 hg']; right
+          exact ⟨by simp [hP1_d, hden1, hden5], by simp [rank1Lt]⟩)
+      (by simp) hm1]
+    exact hstep5
+  have hstep3 : (P1.uniformBudgetLoopWith P1.minValAgent pickItem1 2 (by omega) 3 A_3).ret =
+      A_5 := by
+    have h30 : A_3.bundle 0 = {0} := by ext x; simp [A_3, A_2, A_1, A_0, BundleAllocation.giveGood]
+    have h31 : A_3.bundle 1 = {2, 3} := by
+      ext x; simp [A_3, A_2, A_1, A_0, BundleAllocation.giveGood]; tauto
+    rw [P1.uniformBudgetLoopWith_step_some 2 (by omega) 2 A_3 1 {4} 4
+      (hmin1 A_3 1 fun k hk => by
+        fin_cases k <;> dsimp at hk ⊢
+        · left; rw [hP1_v, hP1_v, h30, h31]
+          simp [BudgetInstance.bundleVal_eq_sum, hv0, hv2, hv3]; norm_num
+        · exact absurd rfl hk)
+      (by
+        ext g
+        simp only [Finset.mem_filter, mem_charity_iff, BundleAllocation.mem_allocatedGoods,
+          Fin.exists_fin_two, h30, h31, hP1_s, Finset.mem_singleton]
+        fin_cases g <;> dsimp <;>
+          simp [BudgetInstance.bundleSize_eq_sum, hs1, hs2, hs3, hs4, hs5] <;> norm_num)
+      ⟨4, by simp⟩
+      (cex_densestItemBy {4} ⟨4, by simp⟩ 4 (by simp) fun g hg hne =>
+        absurd (Finset.mem_singleton.1 hg) hne)
+      (by simp) hm4]
+    exact hstep4
+  have hstep2 : (P1.uniformBudgetLoopWith P1.minValAgent pickItem1 2 (by omega) 4 A_2).ret =
+      A_5 := by
+    have h20 : A_2.bundle 0 = {0} := by ext x; simp [A_2, A_1, A_0, BundleAllocation.giveGood]
+    have h21 : A_2.bundle 1 = {2} := by ext x; simp [A_2, A_1, A_0, BundleAllocation.giveGood]
+    rw [P1.uniformBudgetLoopWith_step_some 2 (by omega) 3 A_2 1 {3, 4} 3
+      (hmin1 A_2 1 fun k hk => by
+        fin_cases k <;> dsimp at hk ⊢
+        · left; rw [hP1_v, hP1_v, h20, h21]
+          simp [BudgetInstance.bundleVal_eq_sum, hv0, hv2]; norm_num
+        · exact absurd rfl hk)
+      (by
+        ext g
+        simp only [Finset.mem_filter, mem_charity_iff, BundleAllocation.mem_allocatedGoods,
+          Fin.exists_fin_two, h20, h21, hP1_s, Finset.mem_insert, Finset.mem_singleton]
+        fin_cases g <;> dsimp <;>
+          simp [BudgetInstance.bundleSize_eq_sum, hs1, hs2, hs3, hs4, hs5] <;> norm_num)
+      ⟨3, by simp⟩
+      (cex_densestItemBy {3, 4} ⟨3, by simp⟩ 3 (by simp) fun g hg hne => by
+        rcases Finset.mem_insert.1 hg with rfl | hg'
+        · exact absurd rfl hne
+        · rw [Finset.mem_singleton.1 hg']; right
+          exact ⟨by simp [hP1_d, hden3, hden4], by simp [rank1Lt]⟩)
+      (by simp) hm3]
+    exact hstep3
+  have hstep1 : (P1.uniformBudgetLoopWith P1.minValAgent pickItem1 2 (by omega) 5 A_1).ret =
+      A_5 := by
+    have h10 : A_1.bundle 0 = {0} := by ext x; simp [A_1, A_0, BundleAllocation.giveGood]
+    have h11 : A_1.bundle 1 = ∅ := by ext x; simp [A_1, A_0, BundleAllocation.giveGood]
+    rw [P1.uniformBudgetLoopWith_step_some 2 (by omega) 4 A_1 1 {1, 2, 3, 4, 5} 2
+      (hmin1 A_1 1 fun k hk => by
+        fin_cases k <;> dsimp at hk ⊢
+        · left; rw [hP1_v, hP1_v, h10, h11]
+          simp [BudgetInstance.bundleVal_eq_sum, hv0]
+        · exact absurd rfl hk)
+      (by
+        ext g
+        simp only [Finset.mem_filter, mem_charity_iff, BundleAllocation.mem_allocatedGoods,
+          Fin.exists_fin_two, h10, h11, hP1_s, Finset.mem_insert, Finset.mem_singleton]
+        fin_cases g <;> dsimp <;>
+          simp [BudgetInstance.bundleSize_eq_sum, hs1, hs2, hs3, hs4, hs5] <;> norm_num)
+      ⟨2, by simp⟩
+      (cex_densestItemBy {1, 2, 3, 4, 5} ⟨2, by simp⟩ 2 (by simp) fun g hg hne => by
+        fin_cases g <;> dsimp at hg hne ⊢ <;> first
+          | (simp at hg; done)
+          | exact absurd rfl hne
+          | exact Or.inr ⟨by simp [hP1_d, hden1, hden2, hden3, hden4, hden5],
+              by simp [rank1Lt]⟩)
+      (by simp) hm2]
+    exact hstep2
+  have hPhase1 : P1.uniformBudgetAlgWith P1.minValAgent pickItem1 2 = A_5 := by
+    rw [BudgetInstance.uniformBudgetAlgWith_eq_loop (hn := by omega)]
+    rw [P1.uniformBudgetLoopWith_step_some 2 (by omega) 5 A_0 0 Finset.univ 0
+      (hmin1 A_0 0 fun k hk => by
+        fin_cases k <;> dsimp at hk ⊢
+        · exact absurd rfl hk
+        · right; exact ⟨rfl, Fin.zero_le 1⟩)
+      (by
+        ext g
+        simp only [Finset.mem_filter, charity_empty, Finset.mem_univ, true_and,
+          BundleAllocation.empty_bundle, hP1_s, A_0]
+        fin_cases g <;> dsimp <;>
+          simp [BudgetInstance.bundleSize_eq_sum, hs0, hs1, hs2, hs3, hs4, hs5] <;> norm_num)
+      ⟨0, Finset.mem_univ 0⟩
+      (cex_densestItemBy Finset.univ ⟨0, Finset.mem_univ 0⟩ 0 (Finset.mem_univ 0) fun g _ hne => by
+        fin_cases g <;> dsimp at hne ⊢ <;> first
+          | exact absurd rfl hne
+          | exact Or.inl (by simp [hP1_d, hden0, hden1, hden2, hden3, hden4, hden5]))
+      (Finset.mem_univ 0) hm0]
+    exact hstep1
+  dsimp only; rw [hB0, show P1.uniformBudgetAlgWith P1.minValAgent pickItem1 2 = A_5 from hPhase1]
+  exact ⟨hA5_0, hA5_1⟩
+
+private theorem inconsistent_phase2_bundle :
+    let I := twoAgentsInconsistentCounterexample
+    ((I.phase2Instance {0, 1}).uniformBudgetAlgWith (fun _ _ _ => 0)
+      (fun _ _ U hU => (I.phase2Instance {0, 1}).densestItemBy rank2Lt U hU)
+      (I.budget 1)).bundle 0 = {5, 3} := by
+  let I := twoAgentsInconsistentCounterexample
+  have _ : IsStrictTotalOrder (Fin 6) rank2Lt := rank2Lt_sto
+  have hs2 : I.size 2 = 1 := rfl
+  have hs3 : I.size 3 = 1 / 2 := rfl
+  have hs4 : I.size 4 = 1 / 2 := rfl
+  have hs5 : I.size 5 = 6 / 5 := rfl
+  have hv2 : I.value 2 = 1 := rfl
+  have hv3 : I.value 3 = 1 / 2 := rfl
+  have hv4 : I.value 4 = 1 / 2 := rfl
+  have hv5 : I.value 5 = 6 / 5 := rfl
+  have hB1 : I.budget 1 = 2 := rfl
+  have hden2 : I.density 2 = 1 := by simp [BudgetInstance.density_eq_div, hv2, hs2]
+  have hden3 : I.density 3 = 1 := by simp [BudgetInstance.density_eq_div, hv3, hs3]
+  have hden4 : I.density 4 = 1 := by simp [BudgetInstance.density_eq_div, hv4, hs4]
+  have hden5 : I.density 5 = 1 := by simp [BudgetInstance.density_eq_div, hv5, hs5]
+  let P2 := I.phase2Instance {0, 1}
+  let pickItem2 : (alloc : BundleAllocation 1 6) → Fin 1 → (U : Finset (Fin 6)) →
+      U.Nonempty → Fin 6 := fun _ _ U hU => P2.densestItemBy rank2Lt U hU
+  have hP2_d : ∀ g, g ∉ ({0, 1} : Finset (Fin 6)) → P2.density g = I.density g :=
+    fun _ hg => I.phase2_density_of_notMem hg
+  have hP2_s0 : P2.size 0 = 3 := by rw [I.phase2_size_of_mem (by decide), hB1]; norm_num
+  have hP2_s1 : P2.size 1 = 3 := by rw [I.phase2_size_of_mem (by decide), hB1]; norm_num
+  have hP2_s2 : P2.size 2 = 1 := by rw [I.phase2_size_of_notMem (by decide), hs2]
+  have hP2_s3 : P2.size 3 = 1 / 2 := by rw [I.phase2_size_of_notMem (by decide), hs3]
+  have hP2_s4 : P2.size 4 = 1 / 2 := by rw [I.phase2_size_of_notMem (by decide), hs4]
+  have hP2_s5 : P2.size 5 = 6 / 5 := by rw [I.phase2_size_of_notMem (by decide), hs5]
+  let B_0 : BundleAllocation 1 6 := BundleAllocation.empty
+  have hb5 : (5 : Fin 6) ∉ B_0.allocatedGoods := by simp [B_0]
+  let B_1 := B_0.giveGood 0 5 hb5
+  have hb3 : (3 : Fin 6) ∉ B_1.allocatedGoods := by simp [B_1, B_0]
+  let B_2 := B_1.giveGood 0 3 hb3
+  have hB2_0 : B_2.bundle 0 = {5, 3} := by
+    ext x
+    simp only [B_2, B_1, B_0, BundleAllocation.giveGood_bundle_self,
+      BundleAllocation.empty_bundle, Finset.mem_insert, Finset.mem_singleton,
+      Finset.notMem_empty, or_false]
+    exact or_comm
+  have hbstep2 : (P2.uniformBudgetLoopWith (fun _ _ _ => 0) pickItem2 2 (by omega) 4 B_2).ret =
+      B_2 := by
+    refine P2.uniformBudgetLoopWith_step_none pickItem2 2 (by omega) 3 B_2 0 rfl ?_
+    rw [Finset.filter_eq_empty_iff]
+    intro g hg
+    have hg53 : g ≠ 5 ∧ g ≠ 3 := by
+      have hn : ¬ ∃ k : Fin 1, g ∈ B_2.bundle k := fun hmem =>
+        mem_charity_iff.1 hg (BundleAllocation.mem_allocatedGoods.2 hmem)
+      exact ⟨fun hEq => hn ⟨0, by rw [hB2_0, hEq]; exact Finset.mem_insert_self _ _⟩,
+        fun hEq => hn ⟨0, by rw [hB2_0, hEq]; decide⟩⟩
+    rw [hB2_0]
+    fin_cases g <;> dsimp at hg53 ⊢ <;>
+      first
+      | exact absurd rfl hg53.2
+      | exact absurd rfl hg53.1
+      | (rw [P2.bundleSize_insert (by decide), P2.bundleSize_insert (by decide),
+            P2.bundleSize_singleton, hP2_s3, hP2_s5]
+         simp only [hP2_s0, hP2_s1, hP2_s2, hP2_s4]
+         norm_num)
+  have hbstep1 : (P2.uniformBudgetLoopWith (fun _ _ _ => 0) pickItem2 2 (by omega) 5 B_1).ret =
+      B_2 := by
+    have h10 : B_1.bundle 0 = {5} := by ext x; simp [B_1, B_0, BundleAllocation.giveGood]
+    rw [P2.uniformBudgetLoopWith_step_some 2 (by omega) 4 B_1 0 {3, 4} 3 rfl
+      (by
+        ext g
+        simp only [Finset.mem_filter, mem_charity_iff, BundleAllocation.mem_allocatedGoods,
+          Fin.exists_fin_one, h10, Finset.mem_insert, Finset.mem_singleton]
+        fin_cases g <;> dsimp <;>
+          first
+          | (norm_num; done)
+          | (rw [P2.bundleSize_insert (by decide), P2.bundleSize_singleton, hP2_s5]
+             simp only [hP2_s0, hP2_s1, hP2_s2, hP2_s3, hP2_s4]
+             norm_num))
+      ⟨3, by simp⟩
+      (cex_densestItemBy {3, 4} ⟨3, by simp⟩ 3 (by simp) fun g hg hne => by
+        rcases Finset.mem_insert.1 hg with rfl | hg'
+        · exact absurd rfl hne
+        · rw [Finset.mem_singleton.1 hg']; right
+          exact ⟨by simp [hP2_d 3 (by decide), hP2_d 4 (by decide), hden3, hden4],
+            by simp [rank2Lt]⟩)
+      (by simp) hb3]
+    exact hbstep2
+  have hPhase2 : P2.uniformBudgetAlgWith (fun _ _ _ => 0) pickItem2 2 = B_2 := by
+    rw [BudgetInstance.uniformBudgetAlgWith_eq_loop (hn := by omega)]
+    rw [P2.uniformBudgetLoopWith_step_some 2 (by omega) 5 B_0 0 {2, 3, 4, 5} 5 rfl
+      (by
+        ext g
+        simp only [Finset.mem_filter, charity_empty, Finset.mem_univ, true_and,
+          BundleAllocation.empty_bundle, B_0, Finset.mem_insert, Finset.mem_singleton]
+        fin_cases g <;> dsimp <;>
+          (rw [P2.bundleSize_singleton]
+           simp only [hP2_s0, hP2_s1, hP2_s2, hP2_s3, hP2_s4, hP2_s5]
+           norm_num))
+      ⟨5, by simp⟩
+      (cex_densestItemBy {2, 3, 4, 5} ⟨5, by simp⟩ 5 (by simp) fun g hg hne => by
+        fin_cases g <;> dsimp at hg hne ⊢ <;> first
+          | (simp at hg; done)
+          | exact absurd rfl hne
+          | exact Or.inr ⟨by simp [hP2_d 2 (by decide), hP2_d 3 (by decide),
+              hP2_d 4 (by decide), hP2_d 5 (by decide), hden2, hden3, hden4, hden5],
+              by simp [rank2Lt]⟩)
+      (by simp) hb5]
+    exact hbstep1
+  dsimp only; rw [hB1, show P2.uniformBudgetAlgWith (fun _ _ _ => 0) pickItem2 2 = B_2 from hPhase2]
+  exact hB2_0
+
+/-- **Inconsistent Tie-Breaking Disproof (Algorithm 4)**:
+On `twoAgentsInconsistentCounterexample` (`B₁ = B₂ = 2`), Phase 1 with `densestItemBy rank1Lt`
+gives `X'₁ = {0, 1}` (`v = 37/10`) and `X'₂ = {2, 3, 4}` (`v = 2`), so `X₁ = {0, 1}`.
+Running Phase 2 with a different tie-breaker `densestItemBy rank2Lt` yields `X₂ = {5, 3}`
+(`v = 17/10`), and agent 1 envies `{0, 1}` (`s = 2 ≤ B₂`) even after removing any single item
+(`18/10, 19/10 > 17/10`). -/
+theorem twoAgentsInconsistentTieBreak_not_ef1 :
+    let I := twoAgentsInconsistentCounterexample
+    let A₁ := I.phase1Instance.uniformBudgetAlgWith I.phase1Instance.minValAgent
+      (fun _ _ U hU => I.phase1Instance.densestItemBy rank1Lt U hU) (I.budget 0)
+    let X₁ :=
+      if I.bundleVal (A₁.bundle 1) < I.bundleVal (A₁.bundle 0) ∨
+        (I.bundleVal (A₁.bundle 0) = I.bundleVal (A₁.bundle 1) ∧
+          I.bundleSize (A₁.bundle 0) ≤ I.bundleSize (A₁.bundle 1)) then
+        A₁.bundle 0
+      else
+        A₁.bundle 1
+    let X₂ := ((I.phase2Instance X₁).uniformBudgetAlgWith (fun _ _ _ => 0)
+      (fun _ _ U hU => (I.phase2Instance X₁).densestItemBy rank2Lt U hU) (I.budget 1)).bundle 0
+    I.budget 0 ≤ I.budget 1 ∧
+      ∀ hdisj : Disjoint X₁ X₂, ¬ I.IsEF1 (BudgetInstance.mkTwoAgentAlloc X₁ X₂ hdisj) := by
+  let I := twoAgentsInconsistentCounterexample
+  have hs0 : I.size 0 = 1 / 10 := rfl
+  have hs1 : I.size 1 = 19 / 10 := rfl
+  have hv0 : I.value 0 = 9 / 5 := rfl
+  have hv1 : I.value 1 = 19 / 10 := rfl
+  have hv2 : I.value 2 = 1 := rfl
+  have hv3 : I.value 3 = 1 / 2 := rfl
+  have hv4 : I.value 4 = 1 / 2 := rfl
+  have hv5 : I.value 5 = 6 / 5 := rfl
+  have hB1 : I.budget 1 = 2 := rfl
+  let A₁ := I.phase1Instance.uniformBudgetAlgWith I.phase1Instance.minValAgent
+    (fun _ _ U hU => I.phase1Instance.densestItemBy rank1Lt U hU) (I.budget 0)
+  let X₁ := if I.bundleVal (A₁.bundle 1) < I.bundleVal (A₁.bundle 0) ∨
+      (I.bundleVal (A₁.bundle 0) = I.bundleVal (A₁.bundle 1) ∧
+        I.bundleSize (A₁.bundle 0) ≤ I.bundleSize (A₁.bundle 1)) then
+    A₁.bundle 0 else A₁.bundle 1
+  let X₂ := ((I.phase2Instance X₁).uniformBudgetAlgWith (fun _ _ _ => 0)
+    (fun _ _ U hU => (I.phase2Instance X₁).densestItemBy rank2Lt U hU) (I.budget 1)).bundle 0
+  obtain ⟨hA5_0, hA5_1⟩ := inconsistent_phase1_bundles
+  have hX1_eq : X₁ = ({0, 1} : Finset (Fin 6)) := by
+    change (if I.bundleVal (A₁.bundle 1) < _ ∨ _ then _ else _) = _
+    rw [show A₁.bundle 0 = {0, 1} from hA5_0, show A₁.bundle 1 = {2, 3, 4} from hA5_1]
+    have hvA : I.bundleVal ({0, 1} : Finset (Fin 6)) = 37 / 10 := by
+      rw [BudgetInstance.bundleVal_eq_sum, Finset.sum_pair (by decide), hv0, hv1]; norm_num
+    have hvB : I.bundleVal ({2, 3, 4} : Finset (Fin 6)) = 2 := by
+      rw [BudgetInstance.bundleVal_eq_sum, Finset.sum_insert (by decide),
+        Finset.sum_pair (by decide), hv2, hv3, hv4]; norm_num
+    rw [hvA, hvB, ite_eq_left (by norm_num)]
+  have hX2_eq : X₂ = ({5, 3} : Finset (Fin 6)) := by
+    dsimp only [X₂]; rw [hX1_eq]; exact inconsistent_phase2_bundle
+  refine ⟨by decide, fun hdisj hEF1 => ?_⟩
+  change I.IsEF1 (BudgetInstance.mkTwoAgentAlloc X₁ X₂ hdisj) at hEF1
+  have hsT : I.bundleSize ({0, 1} : Finset (Fin 6)) ≤ I.budget 1 := by
+    rw [hB1]; simp [BudgetInstance.bundleSize_eq_sum, hs0, hs1]; norm_num
+  have hsubT : ({0, 1} : Finset (Fin 6)) ⊆
+      bundlePlus (BudgetInstance.mkTwoAgentAlloc X₁ X₂ hdisj) (some 0) := by
+    rw [bundlePlus_some, BudgetInstance.mkTwoAgentAlloc_bundle_zero, hX1_eq]
+  obtain ⟨e, heT, hle⟩ := hEF1 1 (some 0) (by decide) {0, 1} hsubT hsT ⟨(0 : Fin 6), by simp⟩
+  have hval2 : I.bundleVal ((BudgetInstance.mkTwoAgentAlloc X₁ X₂ hdisj).bundle 1) = 17 / 10 := by
+    rw [show (BudgetInstance.mkTwoAgentAlloc X₁ X₂ hdisj).bundle 1 = X₂ from rfl, hX2_eq]
+    simp [BudgetInstance.bundleVal_eq_sum, hv3, hv5]; norm_num
+  rw [hval2, one_mul] at hle
+  rcases Finset.mem_insert.1 heT with rfl | he1
+  · have : I.bundleVal (({0, 1} : Finset (Fin 6)).erase 0) = 19 / 10 := by
+      rw [show ({0, 1} : Finset (Fin 6)).erase 0 = {1} by decide]
+      simp [BudgetInstance.bundleVal_eq_sum, hv1]
+    linarith
+  · rw [Finset.mem_singleton.1 he1, show ({0, 1} : Finset (Fin 6)).erase 1 = {0} by decide] at hle
+    have : I.bundleVal {0} = 9 / 5 := by simp [BudgetInstance.bundleVal_eq_sum, hv0]
+    linarith
+
+attribute [nolint defsWithUnderscore] warmUpInstance2 tightApproxInstance
+  BudgetInstance.densityGreedyAlg
 end Papers.arxiv_2106_14446

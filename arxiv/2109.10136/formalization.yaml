@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2109.10136"
+  description: "Lean 4 formalization of \"Linear independence of odd zeta values using Siegel's lemma\" (arXiv:2109.10136)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Linear independence of odd zeta values using Siegel's lemma"
+    authors:
+      - "Stéphane Fischler"
+    id: "https://arxiv.org/abs/2109.10136"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2109.10136"
+    source_category: "arxiv"
+    arxiv: "2109.10136"
+    arxiv_version: "v3"
+    submitted_date: "2025-11-27"
+    updated_date: "2025-12-01"
+    note: "source_tarball_sha256=2cfff62772a54a67e3cc44140cda791dbb768283d88bd725f820c183800cd5d3"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

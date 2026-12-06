@@ -11,7 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2110_03910.Preliminaries
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Topology.MetricSpace.Lipschitz
+
+import Papers.arxiv_2110_03910.Preliminaries
 
 /-!
 # Inertial Modified S-Iteration Algorithm and Step Estimates
@@ -37,9 +40,8 @@ redundant boundedness conditions `(D3)` and `(D4)` for `arXiv:2110.03910` (Husai
 ## Source correspondence
 
 - `ASVAO-Template.tex` (`arXiv:2110.03910`), Section 3:
-  - Algorithm (3.1) (`\label{3.1}`, lines 246–255): `inertialModSSeq`, `inertialModSW`,
-    `inertialModSY`.
-  - Theorem 3.1 (`\label{x}`, lines 257–262, 278–327): `norm_inertialModSSeq_succ_sub_le`,
+  - Algorithm (3.1) (lines 246–255): `inertialModSSeq`, `inertialModSW`, `inertialModSY`.
+  - Theorem 3.1 (lines 257–262, 278–327): `norm_inertialModSSeq_succ_sub_le`,
     `inertialModS_bounded_sub`, `norm_inertialModSSeq_sq_step`, `inertialModS_delta_summable`,
     `inertialModS_d3_d4_hold`.
 

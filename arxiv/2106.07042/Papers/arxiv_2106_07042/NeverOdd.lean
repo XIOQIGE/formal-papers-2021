@@ -55,26 +55,24 @@ radical obstructions for `Hypergraph.energy`.
 
 ## Source correspondence
 
-`Energia_hipergrafos.tex`, `\label{odd}` (ll. 293–399):
-`\mathcal{H} \oplus \mathcal{G}` & sum example (`boxProd`, `twoEdgeThreeGraph`,
-`singleEdgeThreeGraph`, ll. 299–316); `\label{prop:sum}` (ll. 318–329); `S_{\mathcal{H}}(e)`,
-`\mathcal{H} \otimes \mathcal{G}` & product example (`orderedEdges`, `orderedProd`, ll. 331–358);
-`\label{prop:prod}` (ll. 360–372); `\label{lem}` & `\label{obs}` (in `Energy` and `Defs`,
-ll. 374–382); `\label{teo:even}` (ll. 384–389); `\label{teo:neverodd}` (ll. 392–398).
+`Energia_hipergrafos.tex`, Section 4 (ll. 293–399):
+`H ⊕ G` & sum example (`boxProd`, `twoEdgeThreeGraph`, `singleEdgeThreeGraph`, ll. 299–316);
+Proposition 5 (ll. 318–329); `S_H(e)`, `H ⊗ G` & product example (`orderedEdges`, `orderedProd`,
+ll. 331–358); Proposition 6 (ll. 360–372); Lemma 7 & Remark 4.5 (in `Energy` and `Defs`,
+ll. 374–382); Theorem 8 (ll. 384–389); Theorem 9 (ll. 392–398).
 
 ## Formalization Notes
 
-1. **`\label{prop:sum}` (ll. 318–322)**: distinct `(\mu', \lambda')` share `\mu + \lambda`, giving
-   multiplicity `\ge m_1 m_2` (`not_forall_boxProd_rootMultiplicity_eq_mul`).
-2. **`\label{prop:prod}` (ll. 360–365)**: fixing two pairs in `k`-edges leaves `(k - 2)!` maps, so
-   `A(\mathcal{G} \otimes \mathcal{H}) = (k - 2)! (A(\mathcal{G}) \otimes_K A(\mathcal{H}))` with
-   roots `(k - 2)! \mu_i \lambda_j`; unscaled `\mu \lambda` fails at `k = 4`
-   (`not_forall_orderedProd_eval_charpoly_mul_eq_zero`) and exact `m_1 m_2` fails at `k = 2`
-   (`not_forall_orderedProd_two_rootMultiplicity_eq_mul`). Both `\label{teo:even}` and
-   `\label{teo:neverodd}` hold unconditionally via `IsIntegral ℤ` closure under sums and powers.
+1. **Proposition 5 (ll. 318–322)**: distinct `(μ', λ')` share `μ + λ`, giving multiplicity
+   `≥ m_1 m_2` (`not_forall_boxProd_rootMultiplicity_eq_mul`).
+2. **Proposition 6 (ll. 360–365)**: fixing two pairs in `k`-edges leaves `(k - 2)!` maps, so
+   `A(G ⊗ H) = (k - 2)! (A(G) ⊗_K A(H))` with roots `(k - 2)! μ_i λ_j`; unscaled `μ λ` fails at
+   `k = 4` (`not_forall_orderedProd_eval_charpoly_mul_eq_zero`) and exact `m_1 m_2` fails at
+   `k = 2` (`not_forall_orderedProd_two_rootMultiplicity_eq_mul`). Both Theorem 8 and Theorem 9
+   hold unconditionally via `IsIntegral ℤ` closure under sums and powers.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_07042
 
@@ -185,6 +183,7 @@ section BoxProdSpectrum
 variable {V W : Type*}
 
 /-- Canonical vertex-type equivalence `V(G.boxProd H) ≃ V(G) × V(H)`. -/
+@[expose]
 def boxProdVertEquiv (G : Hypergraph V) (H : Hypergraph W) : V(G.boxProd H) ≃ V(G) × V(H) :=
   ⟨fun p ↦ (⟨p.1.1, p.2.1⟩, ⟨p.1.2, p.2.2⟩), fun q ↦ ⟨(q.1.1, q.2.1), ⟨q.1.2, q.2.2⟩⟩,
     fun _ ↦ rfl, fun _ ↦ rfl⟩
@@ -437,7 +436,7 @@ section OrderedProd
 variable {V W : Type*}
 
 /-- The set `S_H(e)` of *ordered `k`-edges* of `e : Set V` (`Set.range α = e`). -/
-def orderedEdges (k : ℕ) (e : Set V) : Set (Fin k → V) := {α | Set.range α = e}
+@[expose] def orderedEdges (k : ℕ) (e : Set V) : Set (Fin k → V) := {α | Set.range α = e}
 lemma orderedEdges_def (k : ℕ) (e : Set V) : orderedEdges k e = {α | Set.range α = e} := rfl
 @[simp, grind =] theorem mem_orderedEdges_iff {k : ℕ} {e : Set V} {α : Fin k → V} :
     α ∈ orderedEdges k e ↔ Set.range α = e := Iff.rfl
@@ -458,7 +457,7 @@ theorem mem_orderedEdges_iff_injective {k : ℕ} {e : Set V} (he_fin : e.Finite)
     (Subtype.ext hij)
 
 /-- The *product* `α ⊗ β = {(α_1, β_1), …, (α_k, β_k)}` of two ordered `k`-tuples. -/
-def orderedEdgeProd {k : ℕ} (α : Fin k → V) (β : Fin k → W) : Set (V × W) :=
+@[expose] def orderedEdgeProd {k : ℕ} (α : Fin k → V) (β : Fin k → W) : Set (V × W) :=
   Set.range fun i ↦ (α i, β i)
 lemma orderedEdgeProd_def {k : ℕ} (α : Fin k → V) (β : Fin k → W) :
     orderedEdgeProd α β = Set.range fun i ↦ (α i, β i) := rfl
@@ -474,7 +473,7 @@ lemma orderedEdgeProd_def {k : ℕ} (α : Fin k → V) (β : Fin k → W) :
 
 /-- The *ordered hypergraph product* `orderedProd k H G` (`H ⊗ G`) on vertex set `V(H) ×ˢ V(G)`
 with hyperedges `orderedEdgeProd α β` (`α ∈ orderedEdges k e`, `β ∈ orderedEdges k e'`). -/
-def orderedProd (k : ℕ) (H : Hypergraph V) (G : Hypergraph W) : Hypergraph (V × W) where
+@[expose] def orderedProd (k : ℕ) (H : Hypergraph V) (G : Hypergraph W) : Hypergraph (V × W) where
   vertexSet := V(H) ×ˢ V(G)
   edgeSet := {f | ∃ e ∈ E(H), ∃ e' ∈ E(G), ∃ α ∈ orderedEdges k e, ∃ β ∈ orderedEdges k e',
     f = orderedEdgeProd α β}
@@ -506,7 +505,7 @@ theorem IsUniform.orderedProd {H : Hypergraph V} {G : Hypergraph W} {k : ℕ}
       (fun _ _ hij ↦ hα (congrArg Prod.fst hij)), Nat.card_fin]⟩
 
 /-- Canonical vertex-type equivalence `V(orderedProd k G H) ≃ V(G) × V(H)`. -/
-def orderedProdVertEquiv (k : ℕ) (G : Hypergraph V) (H : Hypergraph W) :
+@[expose] def orderedProdVertEquiv (k : ℕ) (G : Hypergraph V) (H : Hypergraph W) :
     V(orderedProd k G H) ≃ V(G) × V(H) :=
   ⟨fun p ↦ (⟨p.1.1, p.2.1⟩, ⟨p.1.2, p.2.2⟩), fun q ↦ ⟨(q.1.1, q.2.1), ⟨q.1.2, q.2.2⟩⟩,
     fun _ ↦ rfl, fun _ ↦ rfl⟩
@@ -934,13 +933,14 @@ end EnergyParityAndRadicals
 section ConcreteThreeGraphExamples
 
 /-- Two-edge `3`-uniform hypergraph on `Fin 4` with `E = {{0, 1, 2}, {1, 2, 3}}`. -/
-def twoEdgeThreeGraph : Hypergraph (Fin 4) :=
+@[expose] def twoEdgeThreeGraph : Hypergraph (Fin 4) :=
   ⟨Set.univ, {{0, 1, 2}, {1, 2, 3}}, fun _ _ ↦ Set.subset_univ _⟩
 lemma twoEdgeThreeGraph_def :
     twoEdgeThreeGraph = ⟨Set.univ, {{0, 1, 2}, {1, 2, 3}}, fun _ _ ↦ Set.subset_univ _⟩ := rfl
 @[simp] theorem twoEdgeThreeGraph_vertexSet : V(twoEdgeThreeGraph) = Set.univ := rfl
 @[simp] theorem twoEdgeThreeGraph_edgeSet : E(twoEdgeThreeGraph) = {{0, 1, 2}, {1, 2, 3}} := rfl
 /-- Single-edge `3`-uniform hypergraph on `Fin 3` with `E = {{0, 1, 2}}`. -/
+@[expose]
 def singleEdgeThreeGraph : Hypergraph (Fin 3) := ⟨Set.univ, {{0, 1, 2}}, fun _ _ _ _ ↦ trivial⟩
 lemma singleEdgeThreeGraph_def :
     singleEdgeThreeGraph = ⟨Set.univ, {{0, 1, 2}}, fun _ _ _ _ ↦ trivial⟩ := rfl

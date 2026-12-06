@@ -75,7 +75,7 @@ axioms:
   witness the $\max$ vs. $\arg\min$ discrepancy in $K(w)$ for $d_U > 2$.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real
 open scoped Matrix RealInnerProductSpace
@@ -97,7 +97,7 @@ private lemma ofLp_toEuclideanLin_local {m n : Type*} [Fintype n] [DecidableEq n
   ext i
   simp [Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct]
 
-private lemma posSemidef_transpose_mul_self_real_local {m n : Type*} [Fintype m] [Finite n]
+private lemma posSemidef_transpose_mul_self_real_local {m n : Type*} [Fintype m]
     (M : Matrix m n ℝ) : (Mᵀ * M).PosSemidef := by
   rw [← Matrix.conjTranspose_eq_transpose_of_trivial]
   exact Matrix.posSemidef_conjTranspose_mul_self M
@@ -143,7 +143,7 @@ variable {ι κ ο : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ] [Fintype 
 
 /-- Time-varying sequential left transition product $\Phi_i = A_{i-1} \cdots A_0$, with
 $\Phi_0 = I$. -/
-def tvTransitionProd [DecidableEq ι] (A : ℕ → Matrix ι ι ℝ) : ℕ → Matrix ι ι ℝ
+@[expose] def tvTransitionProd [DecidableEq ι] (A : ℕ → Matrix ι ι ℝ) : ℕ → Matrix ι ι ℝ
   | 0 => 1
   | i + 1 => A i * tvTransitionProd A i
 
@@ -280,9 +280,9 @@ theorem posDef_riccatiMatE_zero_iff [DecidableEq ι] {w Δ : ℝ} (hw : 0 < w) (
     exact (hzero_iff x).mp (by simpa only [star_trivial] using h0.symm)
 
 /-- Profiled initial state estimator $\widehat{Z}_0 = -E_0^{-1} h_0$. -/
-noncomputable def initialStateEstimator [DecidableEq ι] (w Δ : ℝ) (A : ℕ → Matrix ι ι ℝ)
-    (r : ℕ → EuclideanSpace ℝ ι) (Γ : ℕ → Matrix ι κ ℝ) (C : Matrix ο ι ℝ)
-    (Y : ℕ → EuclideanSpace ℝ ο) (n : ℕ) : EuclideanSpace ℝ ι :=
+@[expose] noncomputable def initialStateEstimator [DecidableEq ι] (w Δ : ℝ)
+    (A : ℕ → Matrix ι ι ℝ) (r : ℕ → EuclideanSpace ℝ ι) (Γ : ℕ → Matrix ι κ ℝ)
+    (C : Matrix ο ι ℝ) (Y : ℕ → EuclideanSpace ℝ ο) (n : ℕ) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 (-((riccatiMatE w Δ A Γ C n 0)⁻¹ *ᵥ (riccatiVecH w Δ A r Γ C Y n 0).ofLp))
 
 /-- Definitional formula for `initialStateEstimator`. -/
@@ -294,9 +294,9 @@ theorem initialStateEstimator_def [DecidableEq ι] (w Δ : ℝ) (A : ℕ → Mat
   rfl
 
 /-- Profiled optimal control sequence $\overline{u} := \overline{u}_{\widehat{Z}_0}$. -/
-noncomputable def optimalControlProfiled [DecidableEq ι] (w Δ : ℝ) (A : ℕ → Matrix ι ι ℝ)
-    (r : ℕ → EuclideanSpace ℝ ι) (Γ : ℕ → Matrix ι κ ℝ) (C : Matrix ο ι ℝ)
-    (Y : ℕ → EuclideanSpace ℝ ο) (n : ℕ) : ℕ → EuclideanSpace ℝ κ :=
+@[expose] noncomputable def optimalControlProfiled [DecidableEq ι] (w Δ : ℝ)
+    (A : ℕ → Matrix ι ι ℝ) (r : ℕ → EuclideanSpace ℝ ι) (Γ : ℕ → Matrix ι κ ℝ)
+    (C : Matrix ο ι ℝ) (Y : ℕ → EuclideanSpace ℝ ο) (n : ℕ) : ℕ → EuclideanSpace ℝ κ :=
   optimalControlFixedInit w Δ A r Γ C Y n (initialStateEstimator w Δ A r Γ C Y n)
 
 /-- Definitional formula for `optimalControlProfiled`. -/
@@ -307,9 +307,9 @@ theorem optimalControlProfiled_def [DecidableEq ι] (w Δ : ℝ) (A : ℕ → Ma
       optimalControlFixedInit w Δ A r Γ C Y n (initialStateEstimator w Δ A r Γ C Y n) := rfl
 
 /-- Profiled state-space predictor $\overline{Z} := \overline{Z}_{\widehat{Z}_0}$. -/
-noncomputable def statePredictorProfiled [DecidableEq ι] (w Δ : ℝ) (A : ℕ → Matrix ι ι ℝ)
-    (r : ℕ → EuclideanSpace ℝ ι) (Γ : ℕ → Matrix ι κ ℝ) (C : Matrix ο ι ℝ)
-    (Y : ℕ → EuclideanSpace ℝ ο) (n : ℕ) : ℕ → EuclideanSpace ℝ ι :=
+@[expose] noncomputable def statePredictorProfiled [DecidableEq ι] (w Δ : ℝ)
+    (A : ℕ → Matrix ι ι ℝ) (r : ℕ → EuclideanSpace ℝ ι) (Γ : ℕ → Matrix ι κ ℝ)
+    (C : Matrix ο ι ℝ) (Y : ℕ → EuclideanSpace ℝ ο) (n : ℕ) : ℕ → EuclideanSpace ℝ ι :=
   statePredictorFixedInit w Δ A r Γ C Y n (initialStateEstimator w Δ A r Γ C Y n)
 
 /-- Definitional formula for `statePredictorProfiled`. -/
@@ -740,7 +740,7 @@ section NonlinearPseudoLinear
 
 /-- Frozen discrete pseudo-linear state transition matrix $\mathbf{A}_i^l =
 I_d + \Delta\,A_{\mathrm{nl}}(\overline{Z}_i^{l-1}, t_i)$. -/
-def pseudoLinearTransMat {ι : Type*} [DecidableEq ι] (Δ : ℝ)
+@[expose] def pseudoLinearTransMat {ι : Type*} [DecidableEq ι] (Δ : ℝ)
     (A_nl : EuclideanSpace ℝ ι → ℝ → Matrix ι ι ℝ) (t : ℕ → ℝ)
     (Z_prev : ℕ → EuclideanSpace ℝ ι) (i : ℕ) : Matrix ι ι ℝ :=
   1 + Δ • A_nl (Z_prev i) (t i)
@@ -753,7 +753,7 @@ theorem pseudoLinearTransMat_def {ι : Type*} [DecidableEq ι] (Δ : ℝ)
 
 /-- Frozen discrete pseudo-linear diffusion matrix
 $\Gamma^l(t_i) = \Gamma_{\mathrm{nl}}(\overline{Z}_i^{l-1}, t_i)$. -/
-def pseudoLinearDiffMat {ι κ : Type*} (Γ_nl : EuclideanSpace ℝ ι → ℝ → Matrix ι κ ℝ)
+@[expose] def pseudoLinearDiffMat {ι κ : Type*} (Γ_nl : EuclideanSpace ℝ ι → ℝ → Matrix ι κ ℝ)
     (t : ℕ → ℝ) (Z_prev : ℕ → EuclideanSpace ℝ ι) (i : ℕ) : Matrix ι κ ℝ :=
   Γ_nl (Z_prev i) (t i)
 
@@ -770,7 +770,7 @@ variable {ι κ ο : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [Decidabl
 /-- Nonlinear iterative pseudo-linear (SDRE) state predictor sequence
 `l ↦ Z̄^l` starting at the constant trajectory `fun _ ↦ zInit` and solving the frozen LQ
 problem with fixed initial state `z₀` at each iteration `l + 1`. -/
-noncomputable def nonlinearPredictorIter (w Δ : ℝ)
+@[expose] noncomputable def nonlinearPredictorIter (w Δ : ℝ)
     (A_nl : EuclideanSpace ℝ ι → ℝ → Matrix ι ι ℝ) (r : ℕ → EuclideanSpace ℝ ι)
     (Γ_nl : EuclideanSpace ℝ ι → ℝ → Matrix ι κ ℝ) (C : Matrix ο ι ℝ)
     (Y : ℕ → EuclideanSpace ℝ ο) (t : ℕ → ℝ) (n : ℕ) (z₀ zInit : EuclideanSpace ℝ ι) :
@@ -805,7 +805,7 @@ lemma nonlinearPredictorIter_succ (w Δ : ℝ) (A_nl : EuclideanSpace ℝ ι →
 /-- Nonlinear iterative pseudo-linear optimal control sequence $\overline{u}^{l}$ (with
 $\overline{u}^0 = 0$ and $\overline{u}^{l+1}$ the LQ optimal control for the frozen coefficients
 along $\overline{Z}^l$). -/
-noncomputable def nonlinearControlIter (w Δ : ℝ)
+@[expose] noncomputable def nonlinearControlIter (w Δ : ℝ)
     (A_nl : EuclideanSpace ℝ ι → ℝ → Matrix ι ι ℝ) (r : ℕ → EuclideanSpace ℝ ι)
     (Γ_nl : EuclideanSpace ℝ ι → ℝ → Matrix ι κ ℝ) (C : Matrix ο ι ℝ)
     (Y : ℕ → EuclideanSpace ℝ ο) (t : ℕ → ℝ) (n : ℕ) (z₀ zInit : EuclideanSpace ℝ ι) :
@@ -875,7 +875,7 @@ noncomputable def nonlinearControlProfiledIter (w Δ : ℝ)
 
 /-- Stopping criterion residual $\sum_{i=0}^n \|Z^{\mathrm{curr}}_i - Z^{\mathrm{prev}}_i\|_2^2$
 for the iterative pseudo-linear algorithm. -/
-noncomputable def nonlinearIterResidual {ι' : Type*} [Fintype ι']
+@[expose] noncomputable def nonlinearIterResidual {ι' : Type*} [Fintype ι']
     (Z_curr Z_prev : ℕ → EuclideanSpace ℝ ι') (n : ℕ) : ℝ :=
   ∑ i ∈ Finset.range (n + 1), ‖Z_curr i - Z_prev i‖ ^ 2
 
@@ -952,7 +952,7 @@ section WeightSelectionAndSummary
 /-- Likelihood-based hyperparameter selection criterion
 $K(w) = \prod_{i=0}^{n-1} (\|\overline{u}_{w,i}\|_2^2)^{d_U / 2 - 1}
 \exp(-\|\overline{u}_{w,i}\|_2^2 / 2)$. -/
-noncomputable def weightSelectionCriterion {κ : Type*} [Fintype κ] (n : ℕ)
+@[expose] noncomputable def weightSelectionCriterion {κ : Type*} [Fintype κ] (n : ℕ)
     (u_w : ℕ → EuclideanSpace ℝ κ) : ℝ :=
   ∏ i ∈ Finset.range n,
     (‖u_w i‖ ^ 2) ^ ((Fintype.card κ : ℝ) / 2 - 1) * Real.exp (-‖u_w i‖ ^ 2 / 2)
@@ -1112,7 +1112,7 @@ middle contrast `H_mB` if:
    `Ψ_set`, and
 3. (Outer) `w_hat ∈ W` maximizes `w ↦ weightSelectionCriterion n (u_inner w (ψ_est w))` on `W`
    with `ψ_hat = ψ_est w_hat`, `Z_hat = Z_inner w_hat ψ_hat`, and `u_hat = u_inner w_hat ψ_hat`. -/
-def IsNestedEstimatorTriple {Ψ ι κ ο : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
+@[expose] def IsNestedEstimatorTriple {Ψ ι κ ο : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
     [DecidableEq κ] [Fintype ο] (Δ : ℝ) (A : Ψ → ℕ → Matrix ι ι ℝ)
     (r : Ψ → ℕ → EuclideanSpace ℝ ι) (Γ : Ψ → ℕ → Matrix ι κ ℝ) (C : Matrix ο ι ℝ)
     (Y : ℕ → EuclideanSpace ℝ ο) (n : ℕ) (H_mB : Ψ → (ℕ → EuclideanSpace ℝ ι) → ℝ)

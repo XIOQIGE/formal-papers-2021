@@ -52,10 +52,10 @@ proofs of the sharp positive-axis and general Bernstein-type origin bounds in `a
 ## Source correspondence
 
 - `main.tex` (`arXiv:2110.10730v1`, Section 2):
-  - Proof of Lemma 1.1 (`\label{lem:1}`, `\label{eq:1}`, lines 394–400): outer Fejér–Riesz
+  - Proof of Lemma 1.1 (Eq. (1.2), lines 394–400): outer Fejér–Riesz
     factorization `Polynomial.exists_outer_fejerRiesz_conjReverse` and extremal polynomial
     $P_n(z) = (z^n - 1) / 2$ (`Polynomial.fejerRiesz_extremal_X_pow_sub_one`).
-  - Proof of Remark 1 (`\label{eq:b1}`, lines 416–421): Blaschke zero-free open-disk reduction
+  - Proof of Remark 1 (Eq. (1.5), lines 416–421): Blaschke zero-free open-disk reduction
     `Polynomial.exists_diskFree_preserve_circle_and_secondDeriv_one` (with concrete cubic witness
     `Polynomial.diskFree_secondDeriv_one_cubic_witness`), Rahman–Schmeisser Corollary 14.2.8 on
     $|z| \le 1$ (`Polynomial.norm_eval_derivative_add_polar_le_of_norm_le_one`), and its $z = 1$
@@ -66,7 +66,7 @@ proofs of the sharp positive-axis and general Bernstein-type origin bounds in `a
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

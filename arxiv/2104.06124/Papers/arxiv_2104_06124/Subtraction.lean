@@ -48,6 +48,7 @@ namespace Papers.arxiv_2104_06124
 /-! ### 1. Shifted Geometric Mean Definitions, Continuity, and Supremum Measurability -/
 
 /-- Location-shifted geometric mean `θ + ∏_{j < N} (x_j - θ) ^ (1 / N)` on branch `k`. -/
+@[nolint defsWithUnderscore]
 def shiftedGeometricMean (k : ℤ) (N : ℕ) (x : ℕ → ℝ) (θ : ℝ) : ℂ :=
   (θ : ℂ) + ∏ j ∈ Finset.range N, cauchyBranchPow k ((x j - θ : ℝ) : ℂ) ((N : ℝ)⁻¹)
 /-- Unapplied function definition of `shiftedGeometricMean`. -/
@@ -60,6 +61,7 @@ theorem shiftedGeometricMean_def (k : ℤ) (N : ℕ) (x : ℕ → ℝ) :
       (θ : ℂ) + ∏ j ∈ Finset.range N, cauchyBranchPow k ((x j - θ : ℝ) : ℂ) ((N : ℝ)⁻¹) := by rfl
 
 /-- Imaginary-shifted geometric mean `θ - iε + ∏_{j < N} (x_j - θ + iε) ^ (1 / N)`. -/
+@[nolint defsWithUnderscore]
 def shiftedImGeometricMean (k : ℤ) (N : ℕ) (x : ℕ → ℝ) (θ ε : ℝ) : ℂ :=
   (θ : ℂ) - (ε : ℂ) * Complex.I + ∏ j ∈ Finset.range N,
     cauchyBranchPow k (((x j - θ : ℝ) : ℂ) + (ε : ℂ) * Complex.I) ((N : ℝ)⁻¹)

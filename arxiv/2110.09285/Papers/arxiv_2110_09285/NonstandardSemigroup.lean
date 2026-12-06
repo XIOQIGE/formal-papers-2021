@@ -59,6 +59,7 @@ product structure in $\mathrm{IP}^*$ sets"* (`arXiv:2110.09285v1`), under standa
   `Papers.arxiv_2110_09285.starSubtypeEquiv`, `Papers.arxiv_2110_09285.starMapSubset`,
   `Papers.arxiv_2110_09285.constMulHom`, `Papers.arxiv_2110_09285.transfer_boundedFormula`,
   `Papers.arxiv_2110_09285.transfer_formula`,
+  `Papers.arxiv_2110_09285.exists_mem_starSet_iff`,
   `Papers.arxiv_2110_09285.starLift_add_starDiag_mem_iff_mem_starSet`.
 - **Compact $u$-semigroups & quotient $\beta S$**:
   `Papers.arxiv_2110_09285.generatedUltrafilter_sets_eq`,
@@ -67,6 +68,8 @@ product structure in $\mathrm{IP}^*$ sets"* (`arXiv:2110.09285v1`), under standa
   `Papers.arxiv_2110_09285.IsAddCompactUSemigroup`,
   `Papers.arxiv_2110_09285.isAddCompactUSemigroup_of_isSaturatedUltrapower`,
   `Papers.arxiv_2110_09285.IsAddCompactUSemigroup.uQuotientHomeomorph`,
+  `Papers.arxiv_2110_09285.IsAddCompactUSemigroup.uQuotientMap_add`,
+  `Papers.arxiv_2110_09285.IsAddCompactUSemigroup.mk_add_mk_iff`,
   `Papers.arxiv_2110_09285.IsAddCompactUSemigroup.uQuotientAddEquiv`,
   `Papers.arxiv_2110_09285.IsAddCompactUSemigroup.exists_isAddUIdempotent`,
   `Papers.arxiv_2110_09285.IsAddCompactUSemigroup.isIPStar_iff_forall_isAddUIdempotent`.
@@ -675,13 +678,92 @@ theorem IsMulCompactUSemigroup.uQuotientHomeomorph_apply [Semigroup S] {U : Ultr
     h.uQuotientHomeomorph q = U.uQuotientMap S q.ofTopology :=
   (rfl)
 
-/-- Induced semigroup structure on the quotient ${}^* S / {\sim}$ of a compact $u$-semigroup. -/
+@[to_additive]
+private noncomputable def quotientMul [Semigroup S] {U : Ultrafilter I}
+    (h : IsMulCompactUSemigroup U S) :
+    Quotient (U.uEquivSetoid S) → Quotient (U.uEquivSetoid S) → Quotient (U.uEquivSetoid S) :=
+  Quotient.lift₂
+    (fun α β ↦ @Quotient.mk _ (U.uEquivSetoid S)
+      (Classical.choose (((isMulCompactUSemigroup_iff U).mp h).2.1 α β)))
+    (fun α₁ β₁ α₂ β₂ hα hβ ↦ Quotient.sound <| (Ultrafilter.uEquivSetoid_rel U).mpr <|
+      (Ultrafilter.uEquiv_iff U).mpr <| by
+        have h₁ := (Ultrafilter.uEquiv₂_iff U U).mp
+          (Classical.choose_spec (((isMulCompactUSemigroup_iff U).mp h).2.1 α₁ β₁))
+        have h₂ := (Ultrafilter.uEquiv₂_iff U U).mp
+          (Classical.choose_spec (((isMulCompactUSemigroup_iff U).mp h).2.1 α₂ β₂))
+        rw [Ultrafilter.generatedUltrafilter₂_starLift,
+          Ultrafilter.generatedUltrafilter₂_starLift_mul_starDiag] at h₁ h₂
+        have hα' := (Ultrafilter.uEquiv_iff U).mp ((Ultrafilter.uEquivSetoid_rel U).mp hα)
+        have hβ' := (Ultrafilter.uEquiv_iff U).mp ((Ultrafilter.uEquivSetoid_rel U).mp hβ)
+        exact h₁.trans ((congrArg₂ (· * ·) hα' hβ').trans h₂.symm))
+
+@[to_additive]
+private lemma uQuotientMap_quotientMul [Semigroup S] {U : Ultrafilter I}
+    (h : IsMulCompactUSemigroup U S) (q₁ q₂ : Quotient (U.uEquivSetoid S)) :
+    U.uQuotientMap S (quotientMul h q₁ q₂) = U.uQuotientMap S q₁ * U.uQuotientMap S q₂ := by
+  induction q₁ using Quotient.inductionOn with
+  | h α =>
+    induction q₂ using Quotient.inductionOn with
+    | h β =>
+      dsimp only [quotientMul]
+      rw [Quotient.lift₂_mk, U.uQuotientMap_mk, U.uQuotientMap_mk, U.uQuotientMap_mk]
+      have hγ := (Ultrafilter.uEquiv₂_iff U U).mp
+        (Classical.choose_spec (((isMulCompactUSemigroup_iff U).mp h).2.1 α β))
+      rwa [Ultrafilter.generatedUltrafilter₂_starLift,
+        Ultrafilter.generatedUltrafilter₂_starLift_mul_starDiag] at hγ
+
+/-- Induced semigroup structure on the quotient ${}^* S / {\sim}$ of a compact $u$-semigroup,
+defined directly from the compact $u$-semigroup product axiom
+$\gamma \sim \alpha \cdot {}^*\beta$. -/
 @[to_additive (attr := instance_reducible)
   /-- Induced additive semigroup structure on the quotient ${}^* S / {\sim}$ of an additive
-  compact $u$-semigroup. -/]
+  compact $u$-semigroup, defined directly from the additive compact $u$-semigroup sum axiom
+  $\gamma \sim \alpha + {}^*\beta$. -/]
 noncomputable def IsMulCompactUSemigroup.quotientSemigroup [Semigroup S] {U : Ultrafilter I}
-    (h : IsMulCompactUSemigroup U S) : Semigroup (Quotient (U.uEquivSetoid S)) :=
-  (Equiv.ofBijective (U.uQuotientMap S) h.uQuotientMap_bijective).semigroup
+    (h : IsMulCompactUSemigroup U S) : Semigroup (Quotient (U.uEquivSetoid S)) where
+  mul := quotientMul h
+  mul_assoc q₁ q₂ q₃ := by
+    apply U.uQuotientMap_injective S
+    change U.uQuotientMap S (quotientMul h (quotientMul h q₁ q₂) q₃) =
+      U.uQuotientMap S (quotientMul h q₁ (quotientMul h q₂ q₃))
+    simp only [uQuotientMap_quotientMul, mul_assoc]
+
+/-- Compatibility of `Ultrafilter.uQuotientMap` with the induced semigroup operation on
+${}^* S / {\sim}$. -/
+@[to_additive
+  /-- Compatibility of `Ultrafilter.uQuotientMap` with the induced additive semigroup operation on
+  ${}^* S / {\sim}$. -/]
+theorem IsMulCompactUSemigroup.uQuotientMap_mul [Semigroup S] {U : Ultrafilter I}
+    (h : IsMulCompactUSemigroup U S) (q₁ q₂ : Quotient (U.uEquivSetoid S)) :
+    let _inst : Mul (Quotient (U.uEquivSetoid S)) := h.quotientSemigroup.toMul
+    U.uQuotientMap S (q₁ * q₂) = U.uQuotientMap S q₁ * U.uQuotientMap S q₂ :=
+  uQuotientMap_quotientMul h q₁ q₂
+
+/-- Characterization of the quotient semigroup product on ${}^* S / {\sim}$ via the compact
+$u$-semigroup relation $\gamma \sim \alpha \cdot {}^*\beta$. -/
+@[to_additive
+  /-- Characterization of the quotient additive semigroup sum on ${}^* S / {\sim}$ via the
+  additive compact $u$-semigroup relation $\gamma \sim \alpha + {}^*\beta$. -/]
+theorem IsMulCompactUSemigroup.mk_mul_mk_iff [Semigroup S] {U : Ultrafilter I}
+    (h : IsMulCompactUSemigroup U S) (α β γ : Germ (U : Filter I) S) :
+    let _inst : Mul (Quotient (U.uEquivSetoid S)) := h.quotientSemigroup.toMul
+    @Quotient.mk _ (U.uEquivSetoid S) α * @Quotient.mk _ (U.uEquivSetoid S) β =
+      @Quotient.mk _ (U.uEquivSetoid S) γ ↔
+      Ultrafilter.UEquiv₂ U U (Ultrafilter.starLift U U γ)
+        (Ultrafilter.starLift U U α * Ultrafilter.starDiag U U β) := by
+  let _inst : Mul (Quotient (U.uEquivSetoid S)) := h.quotientSemigroup.toMul
+  constructor
+  · intro heq
+    have hmap := congrArg (U.uQuotientMap S) heq
+    rw [h.uQuotientMap_mul, U.uQuotientMap_mk, U.uQuotientMap_mk, U.uQuotientMap_mk] at hmap
+    rw [Ultrafilter.uEquiv₂_iff, Ultrafilter.generatedUltrafilter₂_starLift,
+      Ultrafilter.generatedUltrafilter₂_starLift_mul_starDiag, ← hmap]
+  · intro heq
+    apply U.uQuotientMap_injective S
+    rw [h.uQuotientMap_mul, U.uQuotientMap_mk, U.uQuotientMap_mk, U.uQuotientMap_mk]
+    have hmap := (Ultrafilter.uEquiv₂_iff U U).mp heq
+    rwa [Ultrafilter.generatedUltrafilter₂_starLift,
+      Ultrafilter.generatedUltrafilter₂_starLift_mul_starDiag, eq_comm] at hmap
 
 /-- Algebraic isomorphism between the induced semigroup on ${}^* S / {\sim}$ and
 $(\beta S, \cdot)$. -/
@@ -693,8 +775,8 @@ noncomputable def IsMulCompactUSemigroup.uQuotientMulEquiv [Semigroup S] {U : Ul
     @MulEquiv (Quotient (U.uEquivSetoid S)) (Ultrafilter S) h.quotientSemigroup.toMul _ :=
   let inst : Semigroup (Quotient (U.uEquivSetoid S)) := h.quotientSemigroup
   @MulEquiv.mk (Quotient (U.uEquivSetoid S)) (Ultrafilter S) inst.toMul _
-    (Equiv.ofBijective (U.uQuotientMap S) h.uQuotientMap_bijective) fun _ _ ↦
-      (Equiv.ofBijective (U.uQuotientMap S) h.uQuotientMap_bijective).apply_symm_apply _
+    (Equiv.ofBijective (U.uQuotientMap S) h.uQuotientMap_bijective)
+    (fun q₁ q₂ ↦ h.uQuotientMap_mul q₁ q₂)
 
 /-- Existence of a $u$-idempotent in any nonempty compact $u$-semigroup. -/
 @[to_additive

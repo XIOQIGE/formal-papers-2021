@@ -60,26 +60,29 @@ and Far-field Attention* (`arXiv:2108.02347v1`), under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2108.02347v1`):
-- `main.tex:399-405` (``): Section 3.1 banded near-field attention properties
+- `main.tex:399-405` (`Eq. (3)`): Section 3.1 banded near-field attention properties
   and `(2k + 1) N` sparsity bound.
-- `main.tex:410-440` (``, ``,
-  ``, ``,
-  ``, ``):
+- `main.tex:410-440` (`Eq. (4)`, `Eq. (5)`,
+  `Eq. (6)`, `Eq. (7)`,
+  `Eq. (8)`, `Eq. (9)`):
   Section 3.2.1 low-rank regrouping, kernel linearization, multi-kernel far-field attention, and
   causal masking.
-- `main.tex:443-448` (``, ``) and `main.tex:1196-1222`
+- `main.tex:443-448` (`Proposition 1`, `Eq. (10)`) and `main.tex:1196-1222`
   (Appendix B proof): `featureMatrix`, `multiKernelMatrix_eq_featureMatrix_mul_transpose`,
   `rank_multiKernelMatrix_of_linearIndependent`,
   `rank_multiKernelMatrix_eq_iff_linearIndependent`.
 - `main.tex:452` (Feature map selection): `fmmFeature₁_pos`, `fmmFeature₂_pos`,
   `abs_fmmFeature₃_lt_one`, `contDiff_one_elu`, `ae_linearIndependent_fmmFeatureFamily`,
   `ae_rank_multiKernelMatrix_fmmFeatureFamily`.
-- `main.tex:455-461` (``) and `main.tex:1225`:
+- `main.tex:455-461` (`Eq. (11)`) and `main.tex:1225`:
   `sigmoidBlendedAttention_eq_smul_add`, `sigmoidBlendedAttention_zero_one`.
 
 ## Formalization Notes
 
-None in this module.
+See `README.md#formalization-notes` (Note 4) for the sharp explicit `3 ≤ N` sequence-length
+hypothesis required by `ae_linearIndependent_fmmFeatureFamily` and
+`ae_rank_multiKernelMatrix_fmmFeatureFamily` (and disproved for `N < 3` by
+`not_linearIndependent_fmmFeatureFamily_of_lt_three`).
 -/
 
 public section

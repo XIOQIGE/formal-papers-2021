@@ -11,8 +11,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2110_03910.StrongConvergence
+public import Papers.arxiv_2110_03910.Preliminaries
+public import Papers.arxiv_2110_03910.Algorithm
 public import Mathlib.Analysis.InnerProductSpace.l2Space
+
+import Papers.arxiv_2110_03910.StrongConvergence
 
 /-!
 # Numerical Example and Infinite-Dimensional Non-Vacuity Witness
@@ -41,9 +44,9 @@ convergence theorems (`arXiv:2110.03910`, Husain and Rafat, 2021).
 ## Source correspondence
 
 - `ASVAO-Template.tex` (`arXiv:2110.03910`), Section 4:
-  - Example 1 (`\label{4.1}`, lines 499–510): `exampleS`, `exampleU`, `exampleV`, `exampleA`,
+  - Example 1 (lines 499–510): `exampleS`, `exampleU`, `exampleV`, `exampleA`,
     `exampleJ'`, `exampleSeq`, `example_4_1_tendsto_one`.
-  - Table 1 (`\label{table:nonline}`, lines 511–541): `example_4_1_table_discrepancy`.
+  - Table 1 (lines 511–541): `example_4_1_table_discrepancy`.
 
 ## Formalization Notes
 
@@ -394,7 +397,7 @@ of operators, convex normal cone maximal monotone maps, step sizes, and inertial
 jointly satisfy every hypothesis (and conclusion) of `theorem_3_1_of_cocoercive`,
 `theorem_3_2_of_cocoercive`, `theorem_3_3_of_cocoercive`, and `theorem_3_4_of_cocoercive`. -/
 theorem joint_nonvacuity_l2 :
-    let H := lp (fun _ : ℕ ↦ ℝ) 2
+    (let H := lp (fun _ : ℕ ↦ ℝ) 2
     let v : H := lp.single (2 : ℝ≥0∞) 0 (1 : ℝ)
     let B : H → Set H := VariationalAnalysis.convexNormalCone (Metric.closedBall 0 1)
     let g : H → H := fun x ↦ x - v
@@ -420,7 +423,7 @@ theorem joint_nonvacuity_l2 :
         S (splitResolventOp g B g B A 1 (1 / 2)) ∧
       IsSemicompactOn Set.univ S ∧
       Tendsto (inertialModSSeq S (splitResolventOp g B g B A 1 (1 / 2)) θ α β 0 ((2 : ℝ) • v))
-        atTop (𝓝 v) := by
+        atTop (𝓝 v)) := by
   intro H v B g A S θ α β
   have hv_norm : ‖v‖ = 1 := by
     dsimp only [v]

@@ -13,8 +13,8 @@ module
 
 public import PaperLib.Statistics.HighDimensional.MatrixRegression
 public import PaperLib.Probability.Moments.SecondMomentMatrix
-public import Mathlib.Analysis.Matrix.PosDef
 
+import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Probability.Moments.Variance
 
 /-!
@@ -54,13 +54,13 @@ Newman, Chung, Chung, and Ruthotto (`arXiv:2109.14002`):
 ## Source correspondence
 
 Corresponds to `slimTrain_arXiv.tex`:
-- Section 1 (`\label{eq:separableDNN}`, lines 118–121) & Section 2 (`\label{eq:objFull}`, lines
+- Section 1 (Eq. (1.1), lines 118–121) & Section 2 (Eq. (2.1), lines
   132–147): `separableDNN`, `generalSeparableObj`,
   `separableLSObj`, `separableLSObj_eq_generalSeparableObj`, `separableLSObj_nonneg`.
-- Section 2.1 (`\label{eq:optW}`, lines 152–168): `IsAlternatingMinStep`,
+- Section 2.1 (Eq. (2.3), lines 152–168): `IsAlternatingMinStep`,
   `monotone_descent_of_isAlternatingMinStep`, `IsBlockCoordDescentStep`,
   `monotone_descent_of_isBlockCoordDescentStep`, `exists_isAlternatingMinStep_and_not`.
-- Appendix A (`\label{sec:stochlinearTik}`, line 659): `popGram_eq_secondMomentMatrix`,
+- Appendix A (line 659): `popGram_eq_secondMomentMatrix`,
   `covMatrix_map_add_outer_eq_popGram`, `posSemidef_popGram`,
   `integral_dotProduct_mulVec_eq_trace_covMatrix_add`.
 

@@ -36,9 +36,10 @@ the monotonicity / strict monotonicity of the BPR-based rail link performance fu
 
 ## Main declarations
 
-- `PairwiseLinkSystem`, `fullCost`, `dieselElectricSystem`: partitioned arc set
-  `A = A₁ ⊔ A₂ ⊔ A₃` with bijection `A₁ ≃ A₂` and its specialization to parallel
-  diesel-electric link pairs.
+- `PairwiseLinkSystem`, `fullCost`, `dieselElectricSystem`,
+  `dieselElectricWithSeparableSystem`: partitioned arc set `A = A₁ ⊔ A₂ ⊔ A₃` with bijection
+  `A₁ ≃ A₂` and specializations to parallel diesel-electric link pairs (with or without
+  additional separable links `S`).
 - `hasDerivAt_dieselCost_electric`, `hasDerivAt_electricCost_diesel`: cross-partial
   derivatives `∂c_D/∂x_E = (c')'(x_D + x_E) = ∂c_E/∂x_D` via the chain rule.
 - `dieselElectricJacobian`, `dieselElectricJacobian_isSymm`: symmetry of the full cost
@@ -53,12 +54,11 @@ the monotonicity / strict monotonicity of the BPR-based rail link performance fu
 
 ## Source correspondence
 
-`Revised_manuscript_v1.tex` (`arXiv:2110.03832`), Sections
-2.3, 4.2, and 5.
+`Revised_manuscript_v1.tex` (`arXiv:2110.03832v1`), Sections 2.3, 4.2, and 5.
 
 ## Formalization Notes
 
-None in this module (see `README.md#formalization-notes`).
+See `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -96,7 +96,7 @@ theorem fullCost_inl_inl {I A₁ A₂ A₃ : Type*} (sys : PairwiseLinkSystem I 
     fullCost sys x (sys.partition.symm (.inl (.inl i))) =
       sys.cost₁ i (x (sys.partition.symm (.inl (.inl i))))
         (x (sys.partition.symm (.inl (.inr (sys.pairEquiv i))))) := by
-  simp [fullCost]
+  simp [fullCost, sys.partition.apply_symm_apply]
 
 @[simp]
 theorem fullCost_inl_inr {I A₁ A₂ A₃ : Type*} (sys : PairwiseLinkSystem I A₁ A₂ A₃)
@@ -104,14 +104,14 @@ theorem fullCost_inl_inr {I A₁ A₂ A₃ : Type*} (sys : PairwiseLinkSystem I 
     fullCost sys x (sys.partition.symm (.inl (.inr j))) =
       sys.cost₂ j (x (sys.partition.symm (.inl (.inr j))))
         (x (sys.partition.symm (.inl (.inl (sys.pairEquiv.symm j))))) := by
-  simp [fullCost]
+  simp [fullCost, sys.partition.apply_symm_apply]
 
 @[simp]
 theorem fullCost_inr {I A₁ A₂ A₃ : Type*} (sys : PairwiseLinkSystem I A₁ A₂ A₃)
     (x : I → ℝ) (k : A₃) :
     fullCost sys x (sys.partition.symm (.inr k)) =
       sys.cost₃ k (x (sys.partition.symm (.inr k))) := by
-  simp [fullCost]
+  simp [fullCost, sys.partition.apply_symm_apply]
 
 /-- Equivalence splitting `SplitLink A = A × SublinkMode` into `(A ⊕ A) ⊕ Empty`. -/
 def splitLinkPartitionEquiv (A : Type*) : SplitLink A ≃ (A ⊕ A) ⊕ Empty where
@@ -172,6 +172,82 @@ theorem fullCost_dieselElectricSystem_electric {A : Type*}
       electricSublinkCost (cShared i) (cElec i)
         (x (electricLink i)) (x (dieselLink i)) := by
   simp [fullCost, dieselElectricSystem, splitLinkPartitionEquiv]
+
+/-- Equivalence splitting `SplitLink A ⊕ S` into `(A ⊕ A) ⊕ S`, modeling parallel
+diesel-electric link pairs together with separable links `S` (e.g., mode-switching links). -/
+def splitLinkSeparablePartitionEquiv (A S : Type*) : SplitLink A ⊕ S ≃ (A ⊕ A) ⊕ S where
+  toFun
+    | .inl (i, .diesel) => .inl (.inl i)
+    | .inl (i, .electric) => .inl (.inr i)
+    | .inr k => .inr k
+  invFun
+    | .inl (.inl i) => .inl (i, .diesel)
+    | .inl (.inr i) => .inl (i, .electric)
+    | .inr k => .inr k
+  left_inv := by
+    rintro (⟨i, _ | _⟩ | k) <;> rfl
+  right_inv := by
+    rintro ((i | i) | k) <;> rfl
+
+/-- Generalization of `dieselElectricSystem` supporting arbitrary separable links `k : S`
+in `A₃` (e.g., yard mode-switching links) alongside coupled parallel diesel-electric pairs. -/
+def dieselElectricWithSeparableSystem {A S : Type*}
+    (cShared cDiesel cElec : A → ℝ → ℝ) (cSep : S → ℝ → ℝ) :
+    PairwiseLinkSystem (SplitLink A ⊕ S) A A S where
+  partition := splitLinkSeparablePartitionEquiv A S
+  pairEquiv := Equiv.refl A
+  cost₁ i xD xE := dieselSublinkCost (cShared i) (cDiesel i) xD xE
+  cost₂ i xE xD := electricSublinkCost (cShared i) (cElec i) xE xD
+  cost₃ k xk := cSep k xk
+
+@[simp]
+theorem dieselElectricWithSeparableSystem_pairEquiv {A S : Type*}
+    (cShared cDiesel cElec : A → ℝ → ℝ) (cSep : S → ℝ → ℝ) :
+    (dieselElectricWithSeparableSystem cShared cDiesel cElec cSep).pairEquiv =
+      Equiv.refl A := by rfl
+
+@[simp]
+theorem dieselElectricWithSeparableSystem_cost₁ {A S : Type*}
+    (cShared cDiesel cElec : A → ℝ → ℝ) (cSep : S → ℝ → ℝ) (i : A) (xD xE : ℝ) :
+    (dieselElectricWithSeparableSystem cShared cDiesel cElec cSep).cost₁ i xD xE =
+      dieselSublinkCost (cShared i) (cDiesel i) xD xE := by rfl
+
+@[simp]
+theorem dieselElectricWithSeparableSystem_cost₂ {A S : Type*}
+    (cShared cDiesel cElec : A → ℝ → ℝ) (cSep : S → ℝ → ℝ) (i : A) (xE xD : ℝ) :
+    (dieselElectricWithSeparableSystem cShared cDiesel cElec cSep).cost₂ i xE xD =
+      electricSublinkCost (cShared i) (cElec i) xE xD := by rfl
+
+@[simp]
+theorem dieselElectricWithSeparableSystem_cost₃ {A S : Type*}
+    (cShared cDiesel cElec : A → ℝ → ℝ) (cSep : S → ℝ → ℝ) (k : S) (xk : ℝ) :
+    (dieselElectricWithSeparableSystem cShared cDiesel cElec cSep).cost₃ k xk =
+      cSep k xk := by rfl
+
+theorem fullCost_dieselElectricWithSeparableSystem_diesel {A S : Type*}
+    (cShared cDiesel cElec : A → ℝ → ℝ) (cSep : S → ℝ → ℝ)
+    (x : SplitLink A ⊕ S → ℝ) (i : A) :
+    fullCost (dieselElectricWithSeparableSystem cShared cDiesel cElec cSep)
+        x (.inl (dieselLink i)) =
+      dieselSublinkCost (cShared i) (cDiesel i)
+        (x (.inl (dieselLink i))) (x (.inl (electricLink i))) := by
+  simp [fullCost, dieselElectricWithSeparableSystem, splitLinkSeparablePartitionEquiv]
+
+theorem fullCost_dieselElectricWithSeparableSystem_electric {A S : Type*}
+    (cShared cDiesel cElec : A → ℝ → ℝ) (cSep : S → ℝ → ℝ)
+    (x : SplitLink A ⊕ S → ℝ) (i : A) :
+    fullCost (dieselElectricWithSeparableSystem cShared cDiesel cElec cSep)
+        x (.inl (electricLink i)) =
+      electricSublinkCost (cShared i) (cElec i)
+        (x (.inl (electricLink i))) (x (.inl (dieselLink i))) := by
+  simp [fullCost, dieselElectricWithSeparableSystem, splitLinkSeparablePartitionEquiv]
+
+theorem fullCost_dieselElectricWithSeparableSystem_sep {A S : Type*}
+    (cShared cDiesel cElec : A → ℝ → ℝ) (cSep : S → ℝ → ℝ)
+    (x : SplitLink A ⊕ S → ℝ) (k : S) :
+    fullCost (dieselElectricWithSeparableSystem cShared cDiesel cElec cSep) x (.inr k) =
+      cSep k (x (.inr k)) := by
+  simp [fullCost, dieselElectricWithSeparableSystem, splitLinkSeparablePartitionEquiv]
 
 /-- Cross-partial derivative of the diesel sub-link cost with respect to electric flow
 equals `(c'_i)'(x_{Di} + x_{Ei})` by the chain rule. -/

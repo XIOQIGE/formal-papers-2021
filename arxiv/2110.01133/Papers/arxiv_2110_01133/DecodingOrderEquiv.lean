@@ -57,21 +57,21 @@ via transitive tournaments on `Fin K`:
 
 Read against `IEEEtran.tex` (`arXiv:2110.01133v1`):
 
-* Section IV-A (`\label{equ: newproblem}`–`\label{equ: SICnew}`): `alphaDigraph`,
+* Section IV-A (Problem (24), `IEEEtran.tex:634–645`): `alphaDigraph`,
   `isTournament_and_isTrans_alphaDigraph`, `alpha_mul_le_of_isBinaryOrder`.
-* Appendix B, Lemma 3: `rowSum`, `lemma01_rowSum_abs_diff_ge_one`.
-* Appendix B, Lemma 4: `rowSumNat`, `rowSumNat_cast_eq_rowSum`,
+* Appendix B, Lemma 3 (`IEEEtran.tex:1143–1145`): `rowSum`, `lemma01_rowSum_abs_diff_ge_one`.
+* Appendix B, Lemma 4 (`IEEEtran.tex:1180–1185`): `rowSumNat`, `rowSumNat_cast_eq_rowSum`,
   `rowSumNat_lt`, `orderIndex`, `orderIndex_injective`, `orderIndexPerm`,
   `lemma02_alpha_eq_one_iff_orderIndex_lt`, `lemma02_alpha_eq_zero_iff_orderIndex_le`,
   `alpha_orderIndexPerm_symm`.
-* Proposition 1 (`\label{lem:lemma3}` and Appendix B): `interferenceBinary_eq_orderIndex_sum`,
+* Proposition 1 (`IEEEtran.tex:663–669` and Appendix B): `interferenceBinary_eq_orderIndex_sum`,
   `prop1_qos_iff_orderIndex_qos`.
-* Proposition 2 (`\label{lem:lemma4}` and Appendix C `\label{appendix:lemma3}`):
+* Proposition 2 (`IEEEtran.tex:676–680` and Appendix C, `IEEEtran.tex:1243–1295`):
   `dist3D_gap_eq_of_isBinaryOrder`, `isDistSorted_orderIndexPerm_symm`,
   `sinr_orderIndexPerm_symm_eq_sinrBinary`, `prop2_P3_to_P2`.
-* Proposition 3 (`\label{lem:lemma5}` and Appendix D `\label{appendix:lemma5}`):
+* Proposition 3 (`IEEEtran.tex:684–692` and Appendix D, `IEEEtran.tex:1297–1351`):
   `alphaOfPerm`, `isBinaryOrder_alphaOfPerm`, `sinrBinary_alphaOfPerm_eq_sinr`, `prop3_P2_to_P3`.
-* Proposition 4: `prop4_feasibleObjectiveSet_eq`, `prop4_sInf_eq`,
+* Proposition 4 (`IEEEtran.tex:701–703`): `prop4_feasibleObjectiveSet_eq`, `prop4_sInf_eq`,
   `prop4_isLeast_iff`.
 -/
 

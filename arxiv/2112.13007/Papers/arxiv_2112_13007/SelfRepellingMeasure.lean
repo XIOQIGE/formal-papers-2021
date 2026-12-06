@@ -22,17 +22,17 @@ import Mathlib.MeasureTheory.Measure.WithDensity
 
 This module formalizes the local time, self-repelling Gibbs measure $Q_{N,d,D,\beta,\gamma}$,
 partition function $Z_{N,d,D,\beta,\gamma}$, and effective radius $R_N$ of Section 1.2
-(`\eqref{l-time}`--`\eqref{eq:def-Q}`, `main.tex` lines 245--292) and the deterministic
-$L^2$-expansion of local time (`\eqref{i-1-eq}`, `main.tex` lines 654--664) of Mueller and Neuman
+(`eq. (1.6)`--`eq. (1.8)`, `main.tex` lines 245--292) and the deterministic
+$L^2$-expansion of local time (eq. (3.1), `main.tex` lines 654--664) of Mueller and Neuman
 (*The Effective Radius of Self Repelling Elastic Manifolds*, `arXiv:2112.13007`):
 
-1. **Unit hypercube and local time (`\eqref{l-time}`)**: `unitBox`
+1. **Unit hypercube and local time (eq. (1.6))**: `unitBox`
    $[\mathbf{z} - \mathbf{1/2}, \mathbf{z} + \mathbf{1/2}]$, `localTime`
    $\ell_N(\mathbf{z}, \mathbf{u})$, Lebesgue volume $\mathrm{Vol}(\mathrm{unitBox}) = 1$,
    integrability, and the diagonal/off-diagonal expansion of
-   $\int_{\mathbb{R}^D} \ell_N(\mathbf{y}, \mathbf{u})^2 \, d\mathbf{y}$ (`\eqref{i-1-eq}`).
+   $\int_{\mathbb{R}^D} \ell_N(\mathbf{y}, \mathbf{u})^2 \, d\mathbf{y}$ (eq. (3.1)).
 2. **Self-repelling weight, partition function, and Gibbs measure
-   (`\eqref{z-func}`--`\eqref{eq:def-Q}`)**: `selfRepellingWeight`
+   (eq. (1.7)--eq. (1.8))**: `selfRepellingWeight`
    $\mathcal{E}_{N,d,D,\gamma}$, `partitionFunction` $Z_{N,d,D,\beta,\gamma}$, positivity
    $0 < Z_N \le 1$, and `selfRepellingMeasure` $Q_{N,d,D,\beta,\gamma}$.
 3. **Effective radius**: `effectiveRadius`
@@ -45,24 +45,24 @@ $L^2$-expansion of local time (`\eqref{i-1-eq}`, `main.tex` lines 654--664) of M
 * `Papers.arxiv_2112_13007.unitBox`, `Papers.arxiv_2112_13007.localTime`,
   `Papers.arxiv_2112_13007.integral_localTime_sq_eq`,
   `Papers.arxiv_2112_13007.integral_localTime_sq_le`: local time and its exact/upper-bound $L^2$
-  decompositions (`\eqref{l-time}`, `\eqref{i-1-eq}`).
+  decompositions (eq. (1.6), eq. (3.1)).
 * `Papers.arxiv_2112_13007.selfRepellingWeight`, `Papers.arxiv_2112_13007.partitionFunction`,
   `Papers.arxiv_2112_13007.partitionFunction_pos`,
   `Papers.arxiv_2112_13007.selfRepellingMeasure`,
   `Papers.arxiv_2112_13007.selfRepellingMeasure_apply_eq`: weakly self-avoiding Gibbs measure
-  $Q_{N,d,D,\beta,\gamma}$ (`\eqref{z-func}`, `\eqref{eq:def-Q}`).
+  $Q_{N,d,D,\beta,\gamma}$ (eq. (1.7), eq. (1.8)).
 * `Papers.arxiv_2112_13007.effectiveRadius`: effective radius $R_N$ of a discrete field.
 
 ## Source correspondence
 
-* Section 1.2 (`\eqref{l-time}`--`\eqref{eq:def-Q}`, `main.tex` lines 245--292): `unitBox`,
+* Section 1.2 (eq. (1.6)--eq. (1.8), `main.tex` lines 245--292): `unitBox`,
   `localTime`, `selfRepellingWeight`, `partitionFunction`, `selfRepellingMeasure`,
   `effectiveRadius`.
-* Section 3 (`\eqref{i-1-eq}`, `main.tex` lines 654--664): `integral_localTime_sq_eq`,
+* Section 3 (eq. (3.1), `main.tex` lines 654--664): `integral_localTime_sq_eq`,
   `integral_localTime_sq_le`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -76,7 +76,7 @@ namespace Papers.arxiv_2112_13007
 section LocalTime
 
 /-- The closed unit hypercube `[z - 1/2, z + 1/2] ⊆ ℝ^D` centered at `z`. -/
-def unitBox (D : ℕ) (z : EuclideanSpace ℝ (Fin D)) : Set (EuclideanSpace ℝ (Fin D)) :=
+@[expose] def unitBox (D : ℕ) (z : EuclideanSpace ℝ (Fin D)) : Set (EuclideanSpace ℝ (Fin D)) :=
   {y | ∀ i : Fin D, z.ofLp i - 1 / 2 ≤ y.ofLp i ∧ y.ofLp i ≤ z.ofLp i + 1 / 2}
 
 /-- Definitional unfolding of `unitBox`. -/
@@ -216,8 +216,8 @@ theorem volume_real_unitBox_inter_le_ite (D : ℕ) (u v : EuclideanSpace ℝ (Fi
       Finset.prod_eq_zero (Finset.mem_univ i₀) hzero
     linarith
 
-/-- Local time `\ell_N(z, u) = ∑_{x ∈ S_N^d} 1_{u(x) ∈ [z - 1/2, z + 1/2]}` (`\eqref{l-time}`). -/
-def localTime (d D N : ℕ) (z : EuclideanSpace ℝ (Fin D)) (u : FieldSpace d D N) : ℝ :=
+/-- Local time `\ell_N(z, u) = ∑_{x ∈ S_N^d} 1_{u(x) ∈ [z - 1/2, z + 1/2]}` (eq. (1.6)). -/
+@[expose] def localTime (d D N : ℕ) (z : EuclideanSpace ℝ (Fin D)) (u : FieldSpace d D N) : ℝ :=
   ∑ x : CubePoint d N, (unitBox D z).indicator (fun _ ↦ (1 : ℝ)) (u x)
 
 /-- Definitional unfolding of `localTime`. -/
@@ -386,7 +386,7 @@ theorem integral_localTime_eq (d D N : ℕ) (u : FieldSpace d D N) :
         volume_real_unitBox]
   simp [hterm]
 
-/-- Exact diagonal + off-diagonal expansion of `∫ z, ℓ_N(z, u)^2 dz` (`\eqref{i-1-eq}`). -/
+/-- Exact diagonal + off-diagonal expansion of `∫ z, ℓ_N(z, u)^2 dz` (eq. (3.1)). -/
 theorem integral_localTime_sq_eq (d D N : ℕ) (u : FieldSpace d D N) :
     (∫ z : EuclideanSpace ℝ (Fin D), localTime d D N z u ^ 2) =
       ((2 * N + 1) ^ d : ℝ) +
@@ -449,7 +449,7 @@ theorem integral_localTime_sq_eq (d D N : ℕ) (u : FieldSpace d D N) :
       ((measurableSet_unitBox D (u p.1)).inter (measurableSet_unitBox D (u p.2))),
       smul_eq_mul, mul_one, volume_real_unitBox_inter]
 
-/-- Off-diagonal indicator upper bound on `∫ z, ℓ_N(z, u)^2 dz` (`\eqref{i-1-eq}`). -/
+/-- Off-diagonal indicator upper bound on `∫ z, ℓ_N(z, u)^2 dz` (eq. (3.1)). -/
 theorem integral_localTime_sq_le (d D N : ℕ) (u : FieldSpace d D N) :
     (∫ z : EuclideanSpace ℝ (Fin D), localTime d D N z u ^ 2) ≤
       ((2 * N + 1) ^ d : ℝ) +
@@ -496,8 +496,8 @@ end LocalTime
 section SelfRepellingGibbs
 
 /-- Boltzmann self-repelling weight
-`ℰ_{N,d,D,γ}(u) = exp(-γ ∫ ℓ_N(y, u)^2 dy)` (`\eqref{z-func}`). -/
-def selfRepellingWeight (d D N : ℕ) (γ : ℝ) (u : FieldSpace d D N) : ℝ :=
+`ℰ_{N,d,D,γ}(u) = exp(-γ ∫ ℓ_N(y, u)^2 dy)` (eq. (1.7)). -/
+@[expose] def selfRepellingWeight (d D N : ℕ) (γ : ℝ) (u : FieldSpace d D N) : ℝ :=
   Real.exp (-γ * ∫ z : EuclideanSpace ℝ (Fin D), localTime d D N z u ^ 2)
 
 /-- Definitional unfolding of `selfRepellingWeight`. -/
@@ -533,8 +533,8 @@ theorem integrable_selfRepellingWeight {d D N : ℕ} {μ : Measure (FieldSpace d
       rw [Real.norm_of_nonneg (selfRepellingWeight_pos d D N γ u).le]
       exact selfRepellingWeight_le_one hγ u)
 
-/-- Partition function `Z_{N,d,D,β,γ} = E^{P_N}[ℰ_{N,d,D,γ}]` (`\eqref{z-func}`). -/
-def partitionFunction (d D N : ℕ) (β γ : ℝ) : ℝ :=
+/-- Partition function `Z_{N,d,D,β,γ} = E^{P_N}[ℰ_{N,d,D,γ}]` (eq. (1.7)). -/
+@[expose] def partitionFunction (d D N : ℕ) (β γ : ℝ) : ℝ :=
   ∫ u : FieldSpace d D N, selfRepellingWeight d D N γ u ∂(dgffMeasure d D N β)
 
 /-- Definitional unfolding of `partitionFunction`. -/
@@ -566,8 +566,8 @@ theorem partitionFunction_pos {d D N : ℕ} (β : ℝ) {γ : ℝ} (hγ : 0 ≤ �
   rw [hsupp, measure_univ]
   exact zero_lt_one
 
-/-- Weakly self-avoiding DGFF Gibbs measure `Q_{N,d,D,β,γ}` (`\eqref{eq:def-Q}`). -/
-def selfRepellingMeasure (d D N : ℕ) (β γ : ℝ) : Measure (FieldSpace d D N) :=
+/-- Weakly self-avoiding DGFF Gibbs measure `Q_{N,d,D,β,γ}` (eq. (1.8)). -/
+@[expose] def selfRepellingMeasure (d D N : ℕ) (β γ : ℝ) : Measure (FieldSpace d D N) :=
   (dgffMeasure d D N β).withDensity (fun u ↦
     ENNReal.ofReal ((partitionFunction d D N β γ)⁻¹ * selfRepellingWeight d D N γ u))
 
@@ -578,7 +578,7 @@ theorem selfRepellingMeasure_def (d D N : ℕ) (β γ : ℝ) :
         ENNReal.ofReal ((partitionFunction d D N β γ)⁻¹ * selfRepellingWeight d D N γ u)) :=
   rfl
 
-/-- Evaluation of `selfRepellingMeasure d D N β γ` on measurable sets (`\eqref{eq:def-Q}`). -/
+/-- Evaluation of `selfRepellingMeasure d D N β γ` on measurable sets (eq. (1.8)). -/
 theorem selfRepellingMeasure_apply_eq {d D N : ℕ} (β : ℝ) {γ : ℝ} (hγ : 0 ≤ γ)
     {A : Set (FieldSpace d D N)} (hA : MeasurableSet A) :
     selfRepellingMeasure d D N β γ A =
@@ -596,7 +596,7 @@ theorem selfRepellingMeasure_apply_eq {d D N : ℕ} (β : ℝ) {γ : ℝ} (hγ :
         (selfRepellingWeight_pos d D N γ u).le
   rw [← ofReal_integral_eq_lintegral_ofReal hint hnn, integral_const_mul]
 
-/-- Real-valued probability `Q_{N,d,D,β,γ}(A)` for measurable `A` (`\eqref{eq:def-Q}`). -/
+/-- Real-valued probability `Q_{N,d,D,β,γ}(A)` for measurable `A` (eq. (1.8)). -/
 theorem selfRepellingMeasure_real_apply_eq {d D N : ℕ} (β : ℝ) {γ : ℝ} (hγ : 0 ≤ γ)
     {A : Set (FieldSpace d D N)} (hA : MeasurableSet A) :
     (selfRepellingMeasure d D N β γ).real A =
@@ -614,7 +614,7 @@ theorem isProbabilityMeasure_selfRepellingMeasure {d D N : ℕ} (β : ℝ) {γ :
       ← partitionFunction_def, inv_mul_cancel₀ (partitionFunction_pos β hγ).ne',
       ENNReal.ofReal_one]
 
-/-- Upper bound `Q_N(A) ≤ Z_N^{-1} P_N(A)` since `0 < ℰ_N ≤ 1` (`\eqref{q-n-k}`). -/
+/-- Upper bound `Q_N(A) ≤ Z_N^{-1} P_N(A)` since `0 < ℰ_N ≤ 1` (eq. (5.1)). -/
 theorem selfRepellingMeasure_real_le_inv_mul {d D N : ℕ} (β : ℝ) {γ : ℝ} (hγ : 0 ≤ γ)
     {A : Set (FieldSpace d D N)} (hA : MeasurableSet A) :
     (selfRepellingMeasure d D N β γ).real A ≤
@@ -629,7 +629,7 @@ theorem selfRepellingMeasure_real_le_inv_mul {d D N : ℕ} (β : ℝ) {γ : ℝ}
     _ = (dgffMeasure d D N β).real A := by simp
 
 /-- Effective radius `R_N(u) = max_{w, z ∈ S_N^d} ‖u(z) - u(w)‖` (Section 1.2). -/
-def effectiveRadius (d D N : ℕ) (u : FieldSpace d D N) : ℝ :=
+@[expose] def effectiveRadius (d D N : ℕ) (u : FieldSpace d D N) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun p : CubePoint d N × CubePoint d N ↦ ‖u p.1 - u p.2‖
 
 /-- Definitional unfolding of `effectiveRadius`. -/

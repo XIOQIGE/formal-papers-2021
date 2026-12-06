@@ -28,7 +28,7 @@ import TauCeti.Analysis.Matrix.PosDef
 
 Foundational definitions and covariance identities from Kono, Yukawa, and Piotrowski, *Relaxed
 Zero-Forcing Beamformer under Temporally-Correlated Interference* (`arXiv:2109.05342v1`), Section 2
-and Section 3 (eq. (3)).
+and Section 3 (eqs. (4) and (6b)).
 
 ## Main declarations
 
@@ -45,14 +45,14 @@ and Section 3 (eq. (3)).
 Anchored to `yukawa_correctionSept11.tex`:
 - Section 2, eq. (1) and Assumption 1: `CorrelatedSignalModel`,
   `CorrelatedSignalModel.HasNonzeroCorr`, `receivedSignal`.
-- Section 3, eqs. (3) and (5): `DistortionlessSet`, `interferenceBall`, `interferenceLeakageSq`.
+- Section 3, eqs. (4) and (6b): `DistortionlessSet`, `interferenceBall`, `interferenceLeakageSq`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Set
 open scoped InnerProductSpace Matrix ComplexOrder
@@ -66,6 +66,7 @@ section ChannelMatrices
 variable {𝕜 : Type*} {N J : ℕ}
 
 /-- Interference channel matrix whose `j`-th column is the interference channel vector `hI j`. -/
+@[expose]
 def interferenceMatrix (hI : Fin J → EuclideanSpace 𝕜 (Fin N)) : Matrix (Fin N) (Fin J) 𝕜 :=
   Matrix.of fun i j => hI j i
 
@@ -76,6 +77,7 @@ theorem interferenceMatrix_apply (hI : Fin J → EuclideanSpace 𝕜 (Fin N)) (i
   rfl
 
 /-- Combined channel matrix with column `0` given by `h₀` and column `j + 1` given by `hI j`. -/
+@[expose]
 def channelMatrix (h₀ : EuclideanSpace 𝕜 (Fin N)) (hI : Fin J → EuclideanSpace 𝕜 (Fin N)) :
     Matrix (Fin N) (Fin (J + 1)) 𝕜 :=
   Matrix.of fun i => Fin.cases (h₀ i) (fun j => hI j i)
@@ -95,6 +97,7 @@ theorem channelMatrix_succ (h₀ : EuclideanSpace 𝕜 (Fin N))
   rfl
 
 /-- Combined channel matrix built from `h₀` and an arbitrary interference matrix `H_I`. -/
+@[expose]
 def augChannelMatrix (h₀ : EuclideanSpace 𝕜 (Fin N)) (H_I : Matrix (Fin N) (Fin J) 𝕜) :
     Matrix (Fin N) (Fin (J + 1)) 𝕜 :=
   Matrix.of fun i => Fin.cases (h₀ i) (fun j => H_I i j)
@@ -123,6 +126,7 @@ theorem augChannelMatrix_interferenceMatrix (h₀ : EuclideanSpace 𝕜 (Fin N))
 variable [RCLike 𝕜]
 
 /-- Distortionless response constraint set `{w | ⟪w, h₀⟫_𝕜 = 1}` for desired channel `h₀`. -/
+@[expose]
 def DistortionlessSet (h₀ : EuclideanSpace 𝕜 (Fin N)) : Set (EuclideanSpace 𝕜 (Fin N)) :=
   {w | ⟪w, h₀⟫_𝕜 = 1}
 
@@ -154,6 +158,7 @@ theorem self_mem_distortionlessSet {h₀ : EuclideanSpace 𝕜 (Fin N)} (hh₀ :
   simp
 
 /-- Closed Euclidean squared-norm ball of radius `ε` in `EuclideanSpace 𝕜 (Fin J)`. -/
+@[expose]
 def interferenceBall (J : ℕ) (ε : ℝ) : Set (EuclideanSpace 𝕜 (Fin J)) :=
   {s | ‖s‖ ^ 2 ≤ ε}
 
@@ -169,6 +174,7 @@ theorem mem_interferenceBall_iff (J : ℕ) (ε : ℝ) (s : EuclideanSpace 𝕜 (
   Iff.rfl
 
 /-- Total interference leakage power `∑ j, ‖⟪w, hI j⟫_𝕜‖ ^ 2` for beamformer `w`. -/
+@[expose]
 def interferenceLeakageSq (hI : Fin J → EuclideanSpace 𝕜 (Fin N))
     (w : EuclideanSpace 𝕜 (Fin N)) : ℝ :=
   ∑ j : Fin J, ‖⟪w, hI j⟫_𝕜‖ ^ 2
@@ -333,8 +339,8 @@ structure CorrelatedSignalModel (𝕜 : Type*) [RCLike 𝕜] (Ω : Type*) [Measu
   σnSq_pos : 0 < σnSq
   /-- Temporal cross-correlations `c_j = E[s₀*(k) s_j(k)]`. -/
   c : Fin J → 𝕜
-  /-- Interference cross-correlation matrix `C_I l j = E[s_l*(k) s_j(k)]`. -/
-  C_I : Matrix (Fin J) (Fin J) 𝕜
+  /-- Interference cross-correlation matrix `cI l j = E[s_l*(k) s_j(k)]`. -/
+  cI : Matrix (Fin J) (Fin J) 𝕜
   /-- Square-integrability of the desired signal. -/
   s₀_memLp : ∀ k, MemLp (s₀ k) 2 ℙ
   /-- Square-integrability of the interfering signals. -/
@@ -352,7 +358,7 @@ structure CorrelatedSignalModel (𝕜 : Type*) [RCLike 𝕜] (Ω : Type*) [Measu
   /-- Stationarity of desired-interference cross-correlations. -/
   s₀_sI_corr : ∀ j k, ∫ ω, star (s₀ k ω) * sI j k ω ∂ℙ = c j
   /-- Stationarity of interference cross-correlation matrix. -/
-  sI_corr : ∀ l j k, ∫ ω, star (sI l k ω) * sI j k ω ∂ℙ = C_I l j
+  sI_corr : ∀ l j k, ∫ ω, star (sI l k ω) * sI j k ω ∂ℙ = cI l j
   /-- Uncorrelatedness of desired signal and sensor noise. -/
   s₀_noise_uncorr : ∀ k i, ∫ ω, star (s₀ k ω) * noise k ω i ∂ℙ = 0
   /-- Uncorrelatedness of interfering signals and sensor noise. -/
@@ -365,21 +371,21 @@ variable {𝕜 : Type*} [RCLike 𝕜] {Ω : Type*} [MeasureSpace Ω] {N J : ℕ}
 
 /-- Standing assumption that every interfering source has nonzero temporal correlation with the
 desired source. -/
+@[expose]
 def CorrelatedSignalModel.HasNonzeroCorr (m : CorrelatedSignalModel 𝕜 Ω N J) : Prop :=
   ∀ j, m.c j ≠ 0
 
 /-- Definitional unfolding of `CorrelatedSignalModel.HasNonzeroCorr`. -/
 theorem CorrelatedSignalModel.hasNonzeroCorr_def (m : CorrelatedSignalModel 𝕜 Ω N J) :
-    m.HasNonzeroCorr ↔ ∀ j, m.c j ≠ 0 :=
-  Iff.rfl
+    m.HasNonzeroCorr ↔ ∀ j, m.c j ≠ 0 := by rfl
 
 /-- Characterization of `CorrelatedSignalModel.HasNonzeroCorr`. -/
 @[simp, grind =]
 theorem CorrelatedSignalModel.hasNonzeroCorr_iff (m : CorrelatedSignalModel 𝕜 Ω N J) :
-    m.HasNonzeroCorr ↔ ∀ j, m.c j ≠ 0 :=
-  Iff.rfl
+    m.HasNonzeroCorr ↔ ∀ j, m.c j ≠ 0 := by rfl
 
 /-- Received sensor array snapshot `y(k) = s₀(k) h₀ + ∑ j, s_j(k) h_j + n(k)` at time `k`. -/
+@[expose]
 def receivedSignal (m : CorrelatedSignalModel 𝕜 Ω N J) (k : ℕ) (ω : Ω) :
     EuclideanSpace 𝕜 (Fin N) :=
   m.s₀ k ω • m.h₀ + ∑ j, m.sI j k ω • m.hI j + m.noise k ω
@@ -398,6 +404,7 @@ theorem receivedSignal_apply (m : CorrelatedSignalModel 𝕜 Ω N J) (k : ℕ) (
 
 /-- Joint `(J + 1) × (J + 1)` source covariance matrix `E[s(k) s(k)ᴴ]`, where
 `c_j = E[s₀*(k) s_j(k)]` and `C_I l j = E[s_l*(k) s_j(k)]`. -/
+@[expose]
 def sourceCovMatrix (σ₀Sq : ℝ) (c : Fin J → 𝕜) (C_I : Matrix (Fin J) (Fin J) 𝕜) :
     Matrix (Fin (J + 1)) (Fin (J + 1)) 𝕜 :=
   Matrix.of fun a b =>
@@ -440,15 +447,16 @@ theorem sourceCovMatrix_succ_succ (σ₀Sq : ℝ) (c : Fin J → 𝕜) (C_I : Ma
   rfl
 
 /-- Received signal covariance matrix `R = σₙ² I + H S Hᴴ`. -/
+@[expose]
 def signalCovMatrix (m : CorrelatedSignalModel 𝕜 Ω N J) : Matrix (Fin N) (Fin N) 𝕜 :=
   (m.σnSq : 𝕜) • 1 +
-    channelMatrix m.h₀ m.hI * sourceCovMatrix m.σ₀Sq m.c m.C_I * (channelMatrix m.h₀ m.hI)ᴴ
+    channelMatrix m.h₀ m.hI * sourceCovMatrix m.σ₀Sq m.c m.cI * (channelMatrix m.h₀ m.hI)ᴴ
 
 /-- Definitional unfolding of `signalCovMatrix`. -/
 theorem signalCovMatrix_def (m : CorrelatedSignalModel 𝕜 Ω N J) :
     signalCovMatrix m =
       (m.σnSq : 𝕜) • 1 +
-        channelMatrix m.h₀ m.hI * sourceCovMatrix m.σ₀Sq m.c m.C_I * (channelMatrix m.h₀ m.hI)ᴴ :=
+        channelMatrix m.h₀ m.hI * sourceCovMatrix m.σ₀Sq m.c m.cI * (channelMatrix m.h₀ m.hI)ᴴ :=
   rfl
 
 private lemma integral_add_fn {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -534,7 +542,7 @@ lemma signalCovMatrix_entry_eq (m : CorrelatedSignalModel 𝕜 Ω N J) (i i' : F
         ((m.σ₀Sq : 𝕜) * m.h₀ i * star (m.h₀ i') +
           ∑ j, star (m.c j) * m.h₀ i * star (m.hI j i')) +
         ((∑ l, m.c l * m.hI l i * star (m.h₀ i')) +
-          ∑ l, ∑ j, m.C_I j l * m.hI l i * star (m.hI j i')) := by
+          ∑ l, ∑ j, m.cI j l * m.hI l i * star (m.hI j i')) := by
   rw [signalCovMatrix_def]
   simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite, mul_one,
     mul_zero, Matrix.mul_apply, Matrix.conjTranspose_apply]
@@ -543,14 +551,14 @@ lemma signalCovMatrix_entry_eq (m : CorrelatedSignalModel 𝕜 Ω N J) (i i' : F
     sourceCovMatrix_zero_succ, sourceCovMatrix_succ_zero, sourceCovMatrix_succ_succ]
   rw [add_mul, Finset.sum_mul]
   have hrow :
-      (∑ x : Fin J, (m.h₀ i * star (m.c x) + ∑ i_1 : Fin J, m.hI i_1 i * m.C_I x i_1) *
+      (∑ x : Fin J, (m.h₀ i * star (m.c x) + ∑ i_1 : Fin J, m.hI i_1 i * m.cI x i_1) *
         star (m.hI x i')) =
       (∑ j : Fin J, star (m.c j) * m.h₀ i * star (m.hI j i')) +
-        ∑ l : Fin J, ∑ j : Fin J, m.C_I j l * m.hI l i * star (m.hI j i') := by
+        ∑ l : Fin J, ∑ j : Fin J, m.cI j l * m.hI l i * star (m.hI j i') := by
     have hpt : ∀ x : Fin J,
-        (m.h₀ i * star (m.c x) + ∑ i_1 : Fin J, m.hI i_1 i * m.C_I x i_1) * star (m.hI x i') =
+        (m.h₀ i * star (m.c x) + ∑ i_1 : Fin J, m.hI i_1 i * m.cI x i_1) * star (m.hI x i') =
         star (m.c x) * m.h₀ i * star (m.hI x i') +
-          ∑ i_1 : Fin J, m.C_I x i_1 * m.hI i_1 i * star (m.hI x i') := fun x => by
+          ∑ i_1 : Fin J, m.cI x i_1 * m.hI i_1 i * star (m.hI x i') := fun x => by
       rw [add_mul, Finset.sum_mul]
       refine congrArg₂ (· + ·) (by ring) (Finset.sum_congr rfl fun _ _ => by ring)
     rw [Finset.sum_congr rfl fun x _ => hpt x, Finset.sum_add_distrib]
@@ -613,7 +621,7 @@ theorem integral_receivedSignal_mul_star_eq_signalCovMatrix
       integral_mul_const, m.s₀_sI_corr]
     ring
   have hlj : ∀ l j, ∫ ω, aI l ω * star (bI j ω) ∂ℙ =
-      m.C_I j l * m.hI l i * star (m.hI j i') := fun l j => by
+      m.cI j l * m.hI l i * star (m.hI j i') := fun l j => by
     rw [show (fun ω => aI l ω * star (bI j ω)) =
       fun ω => (star (m.sI j k ω) * m.sI l k ω) * (m.hI l i * star (m.hI j i')) from
         funext fun ω => by simp [aI, bI, star_mul]; ring,
@@ -705,21 +713,21 @@ private lemma posSemidef_of_gram_integral {M : ℕ} (A : Matrix (Fin M) (Fin M) 
     rw [hre]
     exact ofReal_nonneg_rclike (integral_nonneg fun _ => sq_nonneg _)
 
-/-- The interference cross-correlation matrix `m.C_I` is positive semidefinite. -/
+/-- The interference cross-correlation matrix `m.cI` is positive semidefinite. -/
 theorem CorrelatedSignalModel.C_I_posSemidef (m : CorrelatedSignalModel 𝕜 Ω N J) :
-    m.C_I.PosSemidef :=
-  posSemidef_of_gram_integral m.C_I (fun j => m.sI j 0) (fun j => m.sI_memLp j 0)
+    m.cI.PosSemidef :=
+  posSemidef_of_gram_integral m.cI (fun j => m.sI j 0) (fun j => m.sI_memLp j 0)
     (fun l j => (m.sI_corr l j 0).symm)
 
-/-- The joint source covariance matrix `sourceCovMatrix m.σ₀Sq m.c m.C_I` is positive
+/-- The joint source covariance matrix `sourceCovMatrix m.σ₀Sq m.c m.cI` is positive
 semidefinite. -/
 theorem sourceCovMatrix_posSemidef (m : CorrelatedSignalModel 𝕜 Ω N J) :
-    (sourceCovMatrix m.σ₀Sq m.c m.C_I).PosSemidef := by
+    (sourceCovMatrix m.σ₀Sq m.c m.cI).PosSemidef := by
   let f : Fin (J + 1) → Ω → 𝕜 :=
     Fin.cases (fun ω => star (m.s₀ 0 ω)) (fun j ω => star (m.sI j 0 ω))
   have hf : ∀ a, MemLp (f a) 2 ℙ :=
     Fin.cases (m.s₀_memLp 0).star (fun j => (m.sI_memLp j 0).star)
-  refine posSemidef_of_gram_integral (sourceCovMatrix m.σ₀Sq m.c m.C_I) f hf ?_
+  refine posSemidef_of_gram_integral (sourceCovMatrix m.σ₀Sq m.c m.cI) f hf ?_
   intro a b
   induction a using Fin.cases with
   | zero =>

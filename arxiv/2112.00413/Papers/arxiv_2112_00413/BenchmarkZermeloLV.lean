@@ -11,8 +11,11 @@ module
    Disclaimer: Provided without warranties per Section 5 of CC BY 4.0.
    Modification notice: This Lean 4 module is an AI-generated formalization adapted from the
      source preprint; no endorsement by the original authors or GERAD is implied. -/
-public import Papers.arxiv_2112_00413.BenchmarkOscillator
+public import Papers.arxiv_2112_00413.ControlReformulation
+public import Papers.arxiv_2112_00413.SmoothingAndRK4
 public import PaperLib.Analysis.ODE.LotkaVolterra
+
+import Papers.arxiv_2112_00413.BenchmarkOscillator
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -80,7 +83,7 @@ Anchored to `manuscript.tex` (`arXiv:2112.00413v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2112_00413
 
@@ -101,7 +104,7 @@ section Zermelo1
 
 /-- Continuous-time first Zermelo problem `(\mathcal{Z}_1)` parameterized over horizon `T`, river
 width `yMax`, and river stream field `s : ℝ² → ℝ²`. -/
-noncomputable def zermelo1Bolza (T yMax : ℝ)
+@[expose] noncomputable def zermelo1Bolza (T yMax : ℝ)
     (s : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) :
     BolzaControlProblem 2 2 {T} 4 2 where
   horizon := T
@@ -298,7 +301,7 @@ theorem zermelo1_uncontrolled_infeasible_of_upper_repel {T yMax : ℝ} (hT : 0 <
 /-- Explicit qualitative shore-repelling stream field `s(x, y) = (-2, (yMax / 2 - y) / 10)`
 (`s_1 < -1` exceeds motor power `u ≤ 1` in the channel while `s_2` repels from both shores toward
 `yMax / 2`). -/
-noncomputable def zermeloRepellingStream (yMax : ℝ) (p : EuclideanSpace ℝ (Fin 2)) :
+@[expose] noncomputable def zermeloRepellingStream (yMax : ℝ) (p : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-2, (yMax / 2 - p 1) / 10]
 
@@ -404,7 +407,9 @@ noncomputable def zermelo1Discrete (N : ℕ) (hN : 0 < N) (T yMax : ℝ) (hT : 0
 private lemma zermelo1_repellingStream_rk4_aux (hN : 0 < 400) (hT : 0 < (40 : ℝ)) :
     let Pd := zermelo1Discrete 400 hN 40 6 hT (zermeloRepellingStream 6)
     Pd.uncontrolledTraj 400 1 < 3 ∧
-      ∀ xVec, Pd.stateAt xVec = Pd.uncontrolledTraj → ¬ Pd.IsFeasible xVec 0 := by
+      (∀ k ≤ 400, Pd.stateAt (Pd.reducedXVec 0) k = Pd.uncontrolledTraj k) ∧
+      ¬ Pd.IsFeasible (Pd.reducedXVec 0) 0 ∧
+      ∀ xVec, ¬ Pd.IsFeasible xVec 0 := by
   dsimp only
   let P := zermelo1Bolza 40 6 (zermeloRepellingStream 6)
   set Pd := zermelo1Discrete 400 hN 40 6 hT (zermeloRepellingStream 6)
@@ -468,21 +473,28 @@ private lemma zermelo1_repellingStream_rk4_aux (hN : 0 < 400) (hT : 0 < (40 : �
     rw [hy_closed]
     have hpow : 0 < ρ ^ 400 := pow_pos hρ_bounds.1 400
     linarith
-  refine ⟨hy400, fun xVec hx hfeas ↦ ?_⟩
-  rw [DiscreteControlProblem.isFeasible_iff] at hfeas
-  have ht1 := hfeas.2.2 1
-  rw [hx] at ht1
-  have hterm : Pd.termCon = P.termCon := rk4Discretize_termCon _ _ _ _
-  rw [hterm] at ht1
-  simp only [P, zermelo1Bolza_termCon, Matrix.cons_val_one, Matrix.cons_val_fin_one] at ht1
-  linarith
+  have hstate : ∀ k ≤ 400, Pd.stateAt (Pd.reducedXVec 0) k = Pd.uncontrolledTraj k :=
+    fun k hk ↦ (Pd.stateAt_reducedXVec 0 hk).trans (Pd.reducedTraj_zero_eq_uncontrolledTraj k)
+  have hno : ∀ xVec, ¬ Pd.IsFeasible xVec 0 := by
+    intro xVec hfeas
+    have hx := (Pd.isFeasible_iff_eq_reducedXVec_and_isReducedFeasible xVec 0).mp hfeas |>.1
+    rw [DiscreteControlProblem.isFeasible_iff] at hfeas
+    have ht1 := hfeas.2.2 1
+    rw [hx, hstate 400 le_rfl] at ht1
+    have hterm : Pd.termCon = P.termCon := rk4Discretize_termCon _ _ _ _
+    rw [hterm] at ht1
+    simp only [P, zermelo1Bolza_termCon, Matrix.cons_val_one, Matrix.cons_val_fin_one] at ht1
+    linarith
+  exact ⟨hy400, hstate, hno (Pd.reducedXVec 0), hno⟩
 
 /-- In discrete RK4 on `zermeloRepellingStream 6` (`T = 40`, `N = 400`), the uncontrolled
 initialization trajectory stays strictly below `yMax / 2 = 3` (`y_N < 3 < 6`) and is infeasible. -/
 theorem zermelo1_repellingStream_rk4_uncontrolled_infeasible :
     let Pd := zermelo1Discrete 400 (by norm_num) 40 6 (by norm_num) (zermeloRepellingStream 6)
     Pd.uncontrolledTraj 400 1 < 3 ∧
-      ∀ xVec, Pd.stateAt xVec = Pd.uncontrolledTraj → ¬ Pd.IsFeasible xVec 0 :=
+      (∀ k ≤ 400, Pd.stateAt (Pd.reducedXVec 0) k = Pd.uncontrolledTraj k) ∧
+      ¬ Pd.IsFeasible (Pd.reducedXVec 0) 0 ∧
+      ∀ xVec, ¬ Pd.IsFeasible xVec 0 :=
   zermelo1_repellingStream_rk4_aux (by norm_num) (by norm_num)
 
 end Zermelo1
@@ -492,20 +504,22 @@ end Zermelo1
 section Zermelo2
 
 /-- Target `A = (-325, 0)` for the two-target Zermelo problem `zermelo2Bolza`. -/
-noncomputable def zermelo2TargetA : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![-325, 0]
+@[expose] noncomputable def zermelo2TargetA : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![-325, 0]
 
 /-- Weight vector `α = (1 / 20, 5 / 6)` for terminal target `A` in `zermelo2Bolza`. -/
-noncomputable def zermelo2WeightAlpha : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1 / 20, 5 / 6]
+@[expose] noncomputable def zermelo2WeightAlpha : EuclideanSpace ℝ (Fin 2) :=
+  WithLp.toLp 2 ![1 / 20, 5 / 6]
 
 /-- Midterm target `B = (-175, 6)` for the two-target Zermelo problem `zermelo2Bolza`. -/
-noncomputable def zermelo2TargetB : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![-175, 6]
+@[expose] noncomputable def zermelo2TargetB : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![-175, 6]
 
 /-- Weight vector `β = (1 / 20, 1 / 2)` for midterm target `B` in `zermelo2Bolza`. -/
-noncomputable def zermelo2WeightBeta : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1 / 20, 1 / 2]
+@[expose] noncomputable def zermelo2WeightBeta : EuclideanSpace ℝ (Fin 2) :=
+  WithLp.toLp 2 ![1 / 20, 1 / 2]
 
 /-- Continuous-time second Zermelo problem `(\mathcal{Z}_2)` with Mayer node set
 `Ω = {T / 2, T}` and weighted Euclidean discrete distances to `A` at `T` and `B` at `T / 2`. -/
-noncomputable def zermelo2Bolza (T yMax : ℝ)
+@[expose] noncomputable def zermelo2Bolza (T yMax : ℝ)
     (A α B β : EuclideanSpace ℝ (Fin 2))
     (s : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) :
     BolzaControlProblem 2 2 {T / 2, T} 4 1 where
@@ -642,13 +656,13 @@ end Zermelo2
 section LotkaVolterra
 
 /-- Benchmark initial condition `X₀ = (9 / 4, 17 / 4)` for `lotkaVolterraBolza`. -/
-noncomputable def lvInitX₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![9 / 4, 17 / 4]
+@[expose] noncomputable def lvInitX₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![9 / 4, 17 / 4]
 
 /-- Benchmark equilibrium `X̄ = (1, 1)` for `lotkaVolterraBolza`. -/
-noncomputable def lvEqXBar : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 1]
+@[expose] noncomputable def lvEqXBar : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 1]
 
 /-- Continuous-time truncated Lotka–Volterra stabilization problem `(\mathcal{LV})`. -/
-noncomputable def lotkaVolterraBolza (T : ℝ) (x₀ xBar α : EuclideanSpace ℝ (Fin 2)) :
+@[expose] noncomputable def lotkaVolterraBolza (T : ℝ) (x₀ xBar α : EuclideanSpace ℝ (Fin 2)) :
     BolzaControlProblem 2 1 {T} 2 1 where
   horizon := T
   x₀ := x₀

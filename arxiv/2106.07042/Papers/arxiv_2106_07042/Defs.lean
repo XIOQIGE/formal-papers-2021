@@ -53,7 +53,7 @@ Corresponds to `Energia_hipergrafos.tex`:
 - Section 7, Definition 7.1 (lines 721–723): Zagreb index `Z(H) = ∑_{v ∈ V(H)} d(v)^2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_07042
 
@@ -70,7 +70,7 @@ variable {V W : Type*}
 
 /-- The *co-rank* of a hypergraph `H`: the infimum `sInf (Set.ncard '' E(H))` of the natural
 cardinalities of its hyperedges (`0` when `E(H) = ∅`). -/
-noncomputable def coRank (H : Hypergraph V) : ℕ :=
+@[expose] noncomputable def coRank (H : Hypergraph V) : ℕ :=
   sInf (Set.ncard '' E(H))
 
 /-- Definitional unfolding of `Hypergraph.coRank`. -/
@@ -105,7 +105,7 @@ theorem IsUniform.coRank_eq {H : Hypergraph V} {r : ℕ} (hu : H.IsUniform r)
 
 /-- The *complete `k`-uniform hypergraph* on a vertex set `s : Set V`, whose hyperedges are all
 finite subsets of `s` of cardinality `k`. -/
-def completeUniformOn (s : Set V) (k : ℕ) : Hypergraph V where
+@[expose] def completeUniformOn (s : Set V) (k : ℕ) : Hypergraph V where
   vertexSet := s
   edgeSet := {e | e ⊆ s ∧ e.Finite ∧ e.ncard = k}
   subset_vertexSet_of_mem_edgeSet' _ he := he.1
@@ -122,7 +122,7 @@ theorem isUniform_completeUniformOn (s : Set V) (k : ℕ) :
     (completeUniformOn s k).IsUniform k := fun _ he ↦ ⟨he.2.1, he.2.2⟩
 
 /-- The *complete `k`-graph* `K_n^[k]` on `Fin n` (`V = Set.univ`). -/
-def completeUniform (n k : ℕ) : Hypergraph (Fin n) := completeUniformOn Set.univ k
+@[expose] def completeUniform (n k : ℕ) : Hypergraph (Fin n) := completeUniformOn Set.univ k
 lemma completeUniform_def (n k : ℕ) : completeUniform n k = completeUniformOn Set.univ k := rfl
 @[simp] theorem completeUniform_vertexSet (n k : ℕ) : V(completeUniform n k) = Set.univ := rfl
 @[simp] theorem completeUniform_order (n k : ℕ) : (completeUniform n k).order = n := by
@@ -135,6 +135,7 @@ theorem isUniform_completeUniform (n k : ℕ) :
     (completeUniform n k).IsUniform k := isUniform_completeUniformOn Set.univ k
 
 /-- A hypergraph `H` *has isolated edges* if any two distinct hyperedges in `E(H)` are disjoint. -/
+@[expose]
 def HasIsolatedEdges (H : Hypergraph V) : Prop :=
   ∀ ⦃e₁⦄, e₁ ∈ E(H) → ∀ ⦃e₂⦄, e₂ ∈ E(H) → e₁ ≠ e₂ → Disjoint e₁ e₂
 lemma hasIsolatedEdges_def (H : Hypergraph V) :
@@ -154,7 +155,7 @@ theorem HasIsolatedEdges.isLinear {H : Hypergraph V} (h : (HasIsolatedEdges H)) 
   exact False.elim ((Set.disjoint_left.mp (h he₁ he₂ hne)) hx.1 hx.2)
 
 /-- The *average degree* `d(H) = (1 / |V(H)|) ∑_{v ∈ V(H)} d(v)` of a hypergraph `H`. -/
-noncomputable def avgDegree (H : Hypergraph V) : ℝ :=
+@[expose] noncomputable def avgDegree (H : Hypergraph V) : ℝ :=
   (∑ᶠ v ∈ V(H), (H.degree v : ℝ)) / (H.order : ℝ)
 
 lemma avgDegree_def (H : Hypergraph V) :
@@ -190,7 +191,7 @@ theorem IsRegularOfDegree.avgDegree_eq {H : Hypergraph V} {d : ℕ} (hV : V(H).F
     ← Set.ncard_eq_toFinset_card V(H) hV, ← order_def, mul_div_cancel_left₀ _ hpos.ne']
 
 /-- The *Zagreb index* `Z(H) = ∑_{v ∈ V(H)} d(v)^2` of a hypergraph `H`. -/
-noncomputable def zagrebIndex (H : Hypergraph V) : ℕ := ∑ᶠ v ∈ V(H), H.degree v ^ 2
+@[expose] noncomputable def zagrebIndex (H : Hypergraph V) : ℕ := ∑ᶠ v ∈ V(H), H.degree v ^ 2
 lemma zagrebIndex_def (H : Hypergraph V) : (zagrebIndex H) = ∑ᶠ v ∈ V(H), H.degree v ^ 2 := rfl
 @[simp] theorem bot_zagrebIndex : (zagrebIndex (⊥ : Hypergraph V)) = 0 := by simp [zagrebIndex_def]
 @[simp] theorem trivialOn_zagrebIndex (s : Set V) : (zagrebIndex (trivialOn s)) = 0 := by
@@ -222,7 +223,7 @@ theorem IsRegularOfDegree.zagrebIndex_eq {H : Hypergraph V} {d : ℕ} (hV : V(H)
 
 /-- The *degree of a vertex subset* `s : Set V` in `H`: the number of hyperedges `e ∈ E(H)`
 containing all vertices of `s`. -/
-noncomputable def setDegree (H : Hypergraph V) (s : Set V) : ℕ := {e ∈ E(H) | s ⊆ e}.ncard
+@[expose] noncomputable def setDegree (H : Hypergraph V) (s : Set V) : ℕ := {e ∈ E(H) | s ⊆ e}.ncard
 lemma setDegree_def (H : Hypergraph V) (s : Set V) :
     (setDegree H) s = {e ∈ E(H) | s ⊆ e}.ncard := rfl
 @[simp] theorem bot_setDegree (s : Set V) : (setDegree (⊥ : Hypergraph V)) s = 0 := by
@@ -338,7 +339,7 @@ variable {V W : Type*}
 
 /-- The integer adjacency matrix `A_ℤ(H) : Matrix V(H) V(H) ℤ` of a hypergraph `H`, with `0` on the
 diagonal and `(H.setDegree {i, j} : ℤ)` off the diagonal. -/
-noncomputable def adjMatrixInt (H : Hypergraph V) : Matrix V(H) V(H) ℤ :=
+@[expose] noncomputable def adjMatrixInt (H : Hypergraph V) : Matrix V(H) V(H) ℤ :=
   Matrix.of fun i j ↦
     by classical exact if (i : V) = (j : V) then 0 else ((setDegree H) {(i : V), (j : V)} : ℤ)
 
@@ -349,7 +350,7 @@ lemma adjMatrixInt_def (H : Hypergraph V) :
 
 /-- The real *adjacency matrix* `A(H) : Matrix V(H) V(H) ℝ` of a hypergraph `H`, with `a_{ii} = 0`
 and `a_{ij} = d({i, j})` for `i ≠ j`. -/
-noncomputable def adjMatrix (H : Hypergraph V) : Matrix V(H) V(H) ℝ :=
+@[expose] noncomputable def adjMatrix (H : Hypergraph V) : Matrix V(H) V(H) ℝ :=
   Matrix.of fun i j ↦
     by classical exact if (i : V) = (j : V) then 0 else ((setDegree H) {(i : V), (j : V)} : ℝ)
 
@@ -406,7 +407,7 @@ theorem adjMatrix_eq_zero_of_edgeSet_eq_empty {H : Hypergraph V} (h : E(H) = ∅
   · simp [(setDegree_eq_zero_of_edgeSet_eq_empty (H := H)) h]
 
 /-- Subset coordinate sum `x(α) = ∑_{w ∈ V(H), w ∈ α} x_w` for a vector `x : V(H) → ℝ`. -/
-noncomputable def vecSum (H : Hypergraph V) (s : Set V) (x : V(H) → ℝ) : ℝ :=
+@[expose] noncomputable def vecSum (H : Hypergraph V) (s : Set V) (x : V(H) → ℝ) : ℝ :=
   ∑ᶠ w : V(H), by classical exact if (w : V) ∈ s then x w else 0
 lemma vecSum_def (H : Hypergraph V) (s : Set V) (x : V(H) → ℝ) :
     (vecSum H) s x = ∑ᶠ w : V(H), by classical exact if (w : V) ∈ s then x w else 0 := rfl
@@ -463,7 +464,7 @@ theorem mulVec_adjMatrix_apply {H : Hypergraph V} (hV : V(H).Finite) [Fintype V(
 
 /-- Monic integer characteristic polynomial `P_{A}(X) ∈ ℤ[X]` of `H.adjMatrixInt` when `V(H)` is
 finite (`1` when `V(H)` is infinite). -/
-noncomputable def charpolyInt (H : Hypergraph V) : ℤ[X] :=
+@[expose] noncomputable def charpolyInt (H : Hypergraph V) : ℤ[X] :=
   @dite _ V(H).Finite (Classical.dec _)
     (fun hV ↦ @Matrix.charpoly ℤ _ V(H) (Classical.decEq V(H)) hV.fintype (adjMatrixInt H))
     (fun _ ↦ 1)
@@ -490,7 +491,7 @@ theorem monic_charpolyInt (H : Hypergraph V) : (charpolyInt H).Monic := by
 
 /-- Monic real *characteristic polynomial* `P_A(λ) = det(λ I - A(H)) ∈ ℝ[X]` of a hypergraph `H`
 (`1` when `V(H)` is infinite). -/
-noncomputable def charpoly (H : Hypergraph V) : ℝ[X] :=
+@[expose] noncomputable def charpoly (H : Hypergraph V) : ℝ[X] :=
   @dite _ V(H).Finite (Classical.dec _)
     (fun hV ↦ @Matrix.charpoly ℝ _ V(H) (Classical.decEq V(H)) hV.fintype (adjMatrix H))
     (fun _ ↦ 1)
@@ -552,7 +553,7 @@ lemma card_vertexSet_eq_order {H : Hypergraph V} (hV : V(H).Finite) [Fintype V(H
 
 /-- Ordered real *adjacency eigenvalues* `λ_1(H) ≥ ⋯ ≥ λ_n(H)` of a hypergraph `H`, indexed by
 `Fin H.order` (`0` when `V(H)` is infinite, in which case `H.order = 0`). -/
-noncomputable def adjEigenvalues (H : Hypergraph V) : Fin H.order → ℝ :=
+@[expose] noncomputable def adjEigenvalues (H : Hypergraph V) : Fin H.order → ℝ :=
   @dite _ V(H).Finite (Classical.dec _)
     (fun hV ↦ by
       classical
@@ -716,7 +717,7 @@ theorem sum_adjEigenvalues_sq_eq {H : Hypergraph V} (hV : V(H).Finite) :
       (setDegree_pair_comm H) (w : V) (u : V), sq]
 
 /-- The *determinant* `det A(H)` of the adjacency matrix of `H` (`1` when `V(H)` is infinite). -/
-noncomputable def adjDet (H : Hypergraph V) : ℝ :=
+@[expose] noncomputable def adjDet (H : Hypergraph V) : ℝ :=
   ∏ i : Fin H.order, (adjEigenvalues H) i
 
 lemma adjDet_def (H : Hypergraph V) : (adjDet H) = ∏ i : Fin H.order, (adjEigenvalues H) i := rfl
@@ -728,7 +729,7 @@ theorem adjDet_eq_det_adjMatrix (H : Hypergraph V) [Fintype V(H)] [DecidableEq V
     (isHermitian_adjMatrix H).det_eq_prod_eigenvalues]; simp
 
 /-- The largest eigenvalue `λ_1(H)` of `A(H)` (`0` when `H.order = 0`). -/
-noncomputable def maxEigenvalue (H : Hypergraph V) : ℝ :=
+@[expose] noncomputable def maxEigenvalue (H : Hypergraph V) : ℝ :=
   if h : 0 < H.order then (adjEigenvalues H) ⟨0, h⟩ else 0
 lemma maxEigenvalue_def (H : Hypergraph V) :
     (maxEigenvalue H) = if h : 0 < H.order then (adjEigenvalues H) ⟨0, h⟩ else 0 := rfl
@@ -796,7 +797,7 @@ theorem quadForm_le_maxEigenvalue_mul_sum_sq (H : Hypergraph V) [Fintype V(H)]
 
 /-- The *spectral radius* `ρ(A(H)) = max_i |λ_i(H)|` of the adjacency matrix of `H` (`0` when
 `H.order = 0`). -/
-noncomputable def adjSpectralRadius (H : Hypergraph V) : ℝ := ‖(adjEigenvalues H)‖
+@[expose] noncomputable def adjSpectralRadius (H : Hypergraph V) : ℝ := ‖(adjEigenvalues H)‖
 lemma adjSpectralRadius_def (H : Hypergraph V) : (adjSpectralRadius H) = ‖(adjEigenvalues H)‖ := rfl
 
 /-- `H.adjSpectralRadius` is nonnegative. -/

@@ -36,23 +36,23 @@ Patil, Walthall, and Boyles (`arXiv:2110.03832`, `Revised_manuscript_v1.tex`).
 - `dieselSublinkCost`, `electricSublinkCost`, `totalSplitLinkCost_eq`: non-separable
   shared congestion cost plus separable mode-specific fuel/resistance cost.
 - `linkElectrificationCost`, `bprDelay`, `generalizedLinkCost`, `totalResistance`,
-  `requiredPower`: capital upgrade cost, BPR-type rail link delay, generalized per-ton cost
-  (`\eqref{eqn:GC1}`), train resistance (`\eqref{eqn:resistance}`), and mechanical power
-  (`\eqref{eqn:power}`).
+  `requiredPower`: capital upgrade cost (Eq. (10)), BPR-type rail link delay (Eq. (11)),
+  generalized per-ton cost (Eq. (13)), train resistance (Eq. (14)), and mechanical power
+  (Eq. (15)).
 - `IsBudgetFeasible`, `IsLowerLevelFlowFeasible`, `isBudgetFeasible_scale_iff`: bilevel
-  RNDP feasibility constraints (`\eqref{eqn:rail1}`--`\eqref{eqn:rail8}`) and equivalence
-  between scaling upgrade costs and scaling the capital budget.
+  RNDP feasibility constraints (Eqs. (1)–(9)) and equivalence between scaling upgrade costs
+  and scaling the capital budget.
 - `HasNoIntermediateYard`, `candidateCorridor_iff`: characterization of candidate
   electrification corridors via yard-pruned shortest paths.
 
 ## Source correspondence
 
-`Revised_manuscript_v1.tex` (`arXiv:2110.03832`), Sections 3,
-4, and 6.
+`Revised_manuscript_v1.tex` (`arXiv:2110.03832v1`), Sections 3, 4, and 6.
 
 ## Formalization Notes
 
-None in this module (see `README.md#formalization-notes`).
+See `README.md` (`## Formalization Notes`) for the curve-resistance constant in
+`totalResistance`.
 -/
 
 public section
@@ -187,7 +187,7 @@ theorem normalizedTerrainFactor_mem_Icc {α αMin αMax : ℝ}
   linarith [hα.2]
 
 /-- Link electrification capital cost `c_i^e` as a terrain-interpolated combination of ideal
-and worst unit rates plus link signaling replacement cost (`\label{sec:datasources}` / Sec. 4.1). -/
+and worst unit rates plus link signaling replacement cost (Section 4.1, Eq. (10)). -/
 noncomputable def linkElectrificationCost (p : ElectrificationRateParams)
     (αMin αMax l α cSignal : ℝ) : ℝ :=
   let τ := normalizedTerrainFactor α αMin αMax
@@ -228,7 +228,7 @@ theorem bprDelay_natCast (t₀ u : ℝ) (β : ℕ) (x : ℝ) :
     bprDelay t₀ u (β : ℝ) x = bprDelayNat t₀ u β x := by
   simp [bprDelay, bprDelayNat]
 
-/-- Generalized per-ton link cost (`\eqref{eqn:GC1}`) separating congestion-dependent crew/cargo
+/-- Generalized per-ton link cost (Eq. (13)) separating congestion-dependent crew/cargo
 time cost from fixed free-flow fuel/energy cost. -/
 noncomputable def generalizedLinkCost
     (t t₀ crewRate cargoRate power eta fuelCost nC mCargo : ℝ) : ℝ :=
@@ -239,7 +239,7 @@ theorem generalizedLinkCost_def
     generalizedLinkCost t t₀ crewRate cargoRate power eta fuelCost nC mCargo =
       (t * (crewRate + cargoRate) + t₀ * (power / eta) * fuelCost) / (nC * mCargo) := by rfl
 
-/-- Additive decomposition of `\eqref{eqn:GC1}` into a flow-dependent congestion cost term and
+/-- Additive decomposition of Eq. (13) into a flow-dependent congestion cost term and
 a flow-independent fuel/resistance cost term. -/
 theorem generalizedLinkCost_decomp
     (t t₀ crewRate cargoRate power eta fuelCost nC mCargo : ℝ) :
@@ -297,7 +297,7 @@ def totalTrainMass (tp : TrainUnitParams) : ℝ :=
   (tp.numLocomotives : ℝ) * tp.locomotiveMass +
     (tp.numRailcars : ℝ) * (tp.railcarTareMass + tp.cargoMassPerCar)
 
-/-- Total average train resistance `R_i` (`\eqref{eqn:resistance}`). -/
+/-- Total average train resistance `R_i` (Eq. (14)). -/
 noncomputable def totalResistance (tp : TrainUnitParams) (lp : LinkResistanceParams) : ℝ :=
   let mT := totalTrainMass tp
   (tp.bearingCoeffA * mT + tp.bearingCoeffB * tp.totalAxles +
@@ -308,12 +308,12 @@ noncomputable def totalResistance (tp : TrainUnitParams) (lp : LinkResistancePar
     0.45836 * mT * tp.gravity * Real.arcsin (15.24 / lp.curveRadius) +
     lp.brakeResistance + mT * lp.acceleration
 
-/-- Mechanical power level `P_i = R_i v_i` required along link `i` (`\eqref{eqn:power}`). -/
+/-- Mechanical power level `P_i = R_i v_i` required along link `i` (Eq. (15)). -/
 def requiredPower (resistance speed : ℝ) : ℝ :=
   resistance * speed
 
 /-- Upper-level binary decision and capital budget feasibility
-(`\eqref{eqn:rail2}`--`\eqref{eqn:rail3}`). -/
+(Eqs. (2) and (4)). -/
 def IsBudgetFeasible {A : Type*} [Fintype A] (cE : A → ℝ) (B : ℝ) (y : A → ℝ) : Prop :=
   (∀ i, y i = 0 ∨ y i = 1) ∧ ∑ i : A, cE i * y i ≤ B
 
@@ -339,7 +339,7 @@ theorem isBudgetFeasible_scale_cost_iff_div_budget {A : Type*} [Fintype A]
   exact isBudgetFeasible_scale_iff cE (B / lam) lam hlam y
 
 /-- Lower-level traffic assignment flow feasibility constraints
-(`\eqref{eqn:rail5}`--`\eqref{eqn:rail8}`): link-path flow incidence, electrification
+(Eqs. (6)–(9)): link-path flow incidence, electrification
 activation `x_{Ei} ≤ M y_i`, OD demand satisfaction, and path flow non-negativity. -/
 def IsLowerLevelFlowFeasible {V A P : Type*} [Fintype P]
     [DecidableEq (SplitLink A)]
@@ -351,7 +351,7 @@ def IsLowerLevelFlowFeasible {V A P : Type*} [Fintype P]
   (∀ r s : V, ∑ π ∈ odPaths r s, h π = net.demand r s) ∧
   (∀ π : P, 0 ≤ h π)
 
-/-- Upper-level total system operational usage cost (`\eqref{eqn:rail1}`) summed over all
+/-- Upper-level total system operational usage cost (Eq. (1)) summed over all
 physical links and their diesel/electric sub-links. -/
 def upperLevelUsageCost {A : Type*} [Fintype A]
     (cD cE : A → ℝ → ℝ → ℝ) (x : SplitLink A → ℝ) : ℝ :=
@@ -375,12 +375,12 @@ theorem walkWeight_cons {V : Type*} [Quiver V] (w : ∀ {u v : V}, (u ⟶ v) →
     walkWeight w (.cons p e) = walkWeight w p + w e := by simp [walkWeight]
 
 /-- Inductive characterization of a walk having no intermediate vertex in `yards`:
-every intermediate vertex `z ≠ u` along `u → ... → z → v` lies outside `yards`. -/
+every strictly intermediate vertex `z` along `u → ... → z → v` lies outside `yards`. -/
 def HasNoIntermediateYard {V : Type*} [Quiver V] (yards : Set V) :
     ∀ {u v : V}, Quiver.Path u v → Prop
   | _, _, .nil => True
-  | u, _, @Quiver.Path.cons _ _ _ z _ p _ =>
-      HasNoIntermediateYard yards p ∧ (z ≠ u → z ∉ yards)
+  | _, _, @Quiver.Path.cons _ _ _ z _ p _ =>
+      HasNoIntermediateYard yards p ∧ (match p with | .nil => True | .cons _ _ => z ∉ yards)
 
 /-- A walk `p` from `y₁` to `y₂` is an all-pairs shortest walk between `y₁` and `y₂`. -/
 def IsShortestWalk {V : Type*} [Quiver V] (w : ∀ {u v : V}, (u ⟶ v) → ℝ)

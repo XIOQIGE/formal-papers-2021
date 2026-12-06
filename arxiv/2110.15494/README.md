@@ -1,4 +1,4 @@
-# Extended Source Inversion for an Acoustic Transmission Inverse Problem (`arXiv:2110.15494`)
+# Extended Source Inversion for an Acoustic Transmission Inverse Problem (`arXiv:2110.15494v1`)
 
 Lean 4 (`v4.36.0`) formalization of William W. Symes, *Error bounds for extended source
 inversion applied to an acoustic transmission inverse problem*.
@@ -8,8 +8,8 @@ inversion applied to an acoustic transmission inverse problem*.
 - **Title**: *Error bounds for extended source inversion applied to an acoustic transmission inverse problem*
 - **Author(s)**: William W. Symes
 - **Copyright**: Copyright © 2022 William W. Symes (retained under CC BY 4.0).
-- **Source**: Preprint `arXiv:2110.15494` (2021), https://arxiv.org/abs/2110.15494; published in *Inverse Problems* (2022-09-14), DOI: https://doi.org/10.1088/1361-6420/ac8cac
-- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Source**: Preprint `arXiv:2110.15494v1` (2021), https://arxiv.org/abs/2110.15494; published in *Inverse Problems* (2022-09-14), DOI: https://doi.org/10.1088/1361-6420/ac8cac
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and this companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
@@ -21,7 +21,7 @@ inversion applied to an acoustic transmission inverse problem*.
 
 ## Module Architecture
 
-Root import target: `Papers.arxiv_2110_15494` ([`Papers/arxiv_2110_15494.lean`](Papers/arxiv_2110_15494/))
+Package library: `Papers_arxiv_2110_15494` ([`Papers/arxiv_2110_15494/`](Papers/arxiv_2110_15494/)), exporting leaf modules under `Papers.arxiv_2110_15494.*`.
 
 | Module | Source Coverage | Key Contents |
 | :--- | :--- | :--- |
@@ -42,14 +42,14 @@ Build and check the complete formalization from the repository root:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system Papers.arxiv_2110_15494
-lake exe axioms --module Papers.arxiv_2110_15494
+lake exe module-system Papers.arxiv_2110_15494.FWI Papers.arxiv_2110_15494.NoisySolution Papers.arxiv_2110_15494.Appendix
+lake exe axioms --module Papers.arxiv_2110_15494.FWI --module Papers.arxiv_2110_15494.NoisySolution --module Papers.arxiv_2110_15494.Appendix
 ```
 
 ## Formalization Notes
 
 Formalization target: William W. Symes, *Error bounds for extended source inversion applied to an
-acoustic transmission inverse problem*, `arXiv:2110.15494` (2021 preprint; published in *Inverse
+acoustic transmission inverse problem*, `arXiv:2110.15494v1` (2021 preprint; published in *Inverse
 Problems*, 2022-09-14, DOI `10.1088/1361-6420/ac8cac`).
 
 ### Substantive Statement and Proof Discrepancies (with Lean Counterexamples)
@@ -106,7 +106,7 @@ Problems*, 2022-09-14, DOI `10.1088/1361-6420/ac8cac`).
 6. **Noisy localization bounds and `α⁻¹` corollary (Section 5b)**:
    Both results inherit `η(1 + η)` instead of `2η` from the Rayleigh quotient bound and the
    `(λ + μ)²` denominator discrepancy from the noise-free ramp gradient lower bound. The `α⁻¹`
-   corollary additionally prints `(1 + η) / (64πr²)` in place of `3√3 / (32πr²)`. On wide slowness
+   corollary additionally prints `3√3 (1 + η) / (64πr²)` in place of `3√3 / (32πr²)`. On wide slowness
    domains with `n = (1/10) F[1000] w_*`, a stationary point exists in `[999, 1000]`, refuting both
    unguarded statements (`mnoise_symes_false`, `mnoisecor_symes_false` in `NoisyBounds.lean`).
    Repaired generally on `[m_min, m_max]` in `abs_sub_le_of_deriv_vpmObj_ramp_eq_zero_noisy` and
@@ -148,10 +148,12 @@ Problems*, 2022-09-14, DOI `10.1088/1361-6420/ac8cac`).
 
 - **Boundary regularity in the Appendix density argument (Appendix)**:
   The density argument assumes `d ∈ H¹(ℝ)` to conclude `w_α[m; d] ∈ H¹(ℝ)` from the
-  normal-equation representation (Section 4a). Because `d ∈ L²([t_min, t_max])` is extended by zero
-  outside `[t_min, t_max]` in `F[m]^T d`, preserving `H¹(ℝ)` regularity under zero-extension
-  requires vanishing boundary values, i.e., `d ∈ H_0^1((t_min, t_max))`. Formalized via
-  `TauCeti.W1p0` and its dense embedding into `L²([t_min, t_max])` in
+  normal-equation representation (Section 4a) and assumes `a ∈ C^∞(ℝ) ∩ L^∞(ℝ)`. Because
+  `d ∈ L²([t_min, t_max])` is extended by zero outside `[t_min, t_max]` in `F[m]^T d`, preserving
+  `H¹(ℝ)` regularity under zero-extension requires vanishing boundary values, i.e.,
+  `d ∈ H_0^1((t_min, t_max))`, and global `L²` differentiability in `m` uses `a ∈ C¹(ℝ) ∩ W^{1,∞}(ℝ)`
+  (`a, a' ∈ L^∞(ℝ)`, satisfied by any smooth compactly stabilized cutoff of `min(|t|, τ)`).
+  Formalized via `TauCeti.W1p0` and its dense embedding into `L²([t_min, t_max])` in
   `normalSol_mem_w1p_of_w1p0`, `deriv_vpmObj_eq_commutator_of_w1p0`, and
   `deriv_vpmObj_eq_commutator` (`Appendix.lean`).
 - **Omitted explicit `α > 0` in the VPM equivalence theorem (Section 4a) and noise-free inverse-problem sufficiency theorem (Section 5a)**:

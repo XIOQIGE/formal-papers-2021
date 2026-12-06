@@ -55,7 +55,8 @@ variable {n : ℕ}
 /-- **Definition 17 (`def:distortion-risk-measure`)**: An admissible distortion is a nondecreasing
 function `h : [0, 1] → [0, 1]` satisfying `lim_{τ ↓ 0} h(τ) = h(0) = 0` and
 `lim_{τ ↑ 1} h(τ) = h(1) = 1`. -/
-@[expose] def IsAdmissibleDistortion (h : ℝ → ℝ) : Prop :=
+@[expose]
+def IsAdmissibleDistortion (h : ℝ → ℝ) : Prop :=
   MonotoneOn h (Set.Icc (0 : ℝ) 1) ∧ h 0 = 0 ∧ h 1 = 1 ∧
     Tendsto h (𝓝[>] 0) (𝓝 0) ∧ Tendsto h (𝓝[<] 1) (𝓝 1)
 
@@ -104,7 +105,8 @@ lemma IsAdmissibleDistortion.mem_Icc {h : ℝ → ℝ} (hh : IsAdmissibleDistort
   ⟨hh.nonneg ht, hh.le_one ht⟩
 
 /-- A right-continuous admissible distortion (`arxiv.tex:783–799`). -/
-@[expose] def IsRightContinuousDistortion (h : ℝ → ℝ) : Prop :=
+@[expose]
+def IsRightContinuousDistortion (h : ℝ → ℝ) : Prop :=
   IsAdmissibleDistortion h ∧ ∀ t ∈ Set.Ico (0 : ℝ) 1, ContinuousWithinAt h (Set.Ici t) t
 
 /-- Definitional expansion of `IsRightContinuousDistortion`. -/
@@ -129,7 +131,8 @@ lemma IsRightContinuousDistortion.continuousWithinAt_Ici {h : ℝ → ℝ}
 
 /-- Canonical extension of a distortion `h` on `[0, 1]` to a cumulative distribution function on
 all of `ℝ` (equal to `0` on `(-∞, 0]` and `1` on `[1, +∞)`). -/
-@[expose] def extendDistortion01 (h : ℝ → ℝ) (t : ℝ) : ℝ :=
+@[expose]
+def extendDistortion01 (h : ℝ → ℝ) (t : ℝ) : ℝ :=
   if t ≤ 0 then 0 else if 1 ≤ t then 1 else h t
 
 /-- Definitional expansion of `extendDistortion01`. -/
@@ -232,7 +235,8 @@ theorem extendDistortion01_isCdf {h : ℝ → ℝ} (hh : IsRightContinuousDistor
 via the Choquet integral `∫₀^∞ (1 - h(F(τ))) dτ - ∫_{-∞}^0 h(F(τ)) dτ`, guarded when either tail
 integral fails to be Lebesgue integrable so totalized Bochner subtraction never splits `A - ∞` into
 `A - 0`. -/
-@[expose] def distortionRiskFamily (h : ℝ → ℝ) :
+@[expose]
+def distortionRiskFamily (h : ℝ → ℝ) :
     Measure (EuclideanSpace ℝ (Fin n)) → (EuclideanSpace ℝ (Fin n) → ℝ) → ℝ :=
   lawInvariantFamilyOfRealRisk fun ν ↦
     @ite ℝ

@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: José Arbelo, Ashley Armbruster, Jieqi Di,
-   Nicholas Hanson, Nathan Shank, "On proportional network connectivity", arXiv:2106.16242 (v1),
+   Adapted (AI-generated Lean 4 formalization) from: Ashley Armbruster, Jieqi Di,
+   Nicholas Hanson, Nathan Shank, "On proportional network connectivity", arXiv:2106.16242 (v2),
    https://arxiv.org/abs/2106.16242. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,9 +28,8 @@ import Mathlib.Data.Set.Card
 # Proportional Network Connectivity: Definitions and Basic API
 
 Formalizes the core definitions and foundational properties of component order proportion vertex
-and edge connectivity from Section 2 and the opening of Section 4 of José Arbelo, Ashley
-Armbruster, Jieqi Di, Nicholas Hanson, and Nathan Shank, *On proportional network connectivity*
-(`arXiv:2106.16242v1`).
+and edge connectivity from Section 2 and the opening of Section 4 of Ashley Armbruster, Jieqi Di,
+Nicholas Hanson, and Nathan Shank, *On proportional network connectivity* (`arXiv:2106.16242v2`).
 
 ## Main declarations
 
@@ -103,12 +102,12 @@ Armbruster, Jieqi Di, Nicholas Hanson, and Nathan Shank, *On proportional networ
 
 ## Source correspondence
 
-- `NetworkConnectivity.tex` (`arXiv:2106.16242v1`):
-  - Section 2 (lines 96–136): operating state, failure state, vertex disconnecting sets
+- `NetworkConnectivity.tex` (`arXiv:2106.16242v2`):
+  - Section 2 (lines 94–135): operating state, failure state, vertex disconnecting sets
     $\mathrm{COPVD}(G)$, component order proportion vertex connectivity $CO_v^r(G)$, edge
     disconnecting sets $\mathrm{COPED}(G)$, and component order proportion edge connectivity
     $CO_e^r(G)$.
-  - Section 4 (lines 271–291): the graph family $G(n, m)$ and extremal parameters
+  - Section 4 (lines 269–290): the graph family $G(n, m)$ and extremal parameters
     $CO_v^{r^+}(G(n, m))$, $CO_v^{r^-}(G(n, m))$, $CO_e^{r^+}(G(n, m))$, and
     $CO_e^{r^-}(G(n, m))$.
 
@@ -117,7 +116,7 @@ Armbruster, Jieqi Di, Nicholas Hanson, and Nathan Shank, *On proportional networ
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_16242
 
@@ -127,7 +126,7 @@ open SimpleGraph
 
 /-- A simple graph `H` satisfies `HasComponentOrderBound H bound` if every connected component of
 `H` has cardinality at most `bound`. -/
-def HasComponentOrderBound {W : Type*} (H : SimpleGraph W) (bound : ℝ) : Prop :=
+@[expose] def HasComponentOrderBound {W : Type*} (H : SimpleGraph W) (bound : ℝ) : Prop :=
   ∀ C : H.ConnectedComponent, (Nat.card C.supp : ℝ) ≤ bound
 
 /-- Definitional expansion of `HasComponentOrderBound`. -/
@@ -219,7 +218,7 @@ theorem hasComponentOrderBound_bot_iff {W : Type*} [Nonempty W] (bound : ℝ) :
 
 /-- A finite graph `G` is in an *operating state* at proportion `r` if at least one connected
 component of `G` has order strictly greater than `r * Fintype.card V`. -/
-def IsOperatingState {V : Type*} [Fintype V] (r : ℝ) (G : SimpleGraph V) : Prop :=
+@[expose] def IsOperatingState {V : Type*} [Fintype V] (r : ℝ) (G : SimpleGraph V) : Prop :=
   ∃ C : G.ConnectedComponent, r * Fintype.card V < Nat.card C.supp
 
 /-- Definitional expansion of `IsOperatingState`. -/
@@ -235,7 +234,7 @@ theorem isOperatingState_iff {V : Type*} [Fintype V] (r : ℝ) (G : SimpleGraph 
 
 /-- A finite graph `G` is in a *failure state* at proportion `r` if every connected component of
 `G` has order at most `r * Fintype.card V`. -/
-def IsFailureState {V : Type*} [Fintype V] (r : ℝ) (G : SimpleGraph V) : Prop :=
+@[expose] def IsFailureState {V : Type*} [Fintype V] (r : ℝ) (G : SimpleGraph V) : Prop :=
   HasComponentOrderBound G (r * Fintype.card V)
 
 /-- Definitional expansion of `IsFailureState`. -/
@@ -274,7 +273,7 @@ theorem isFailureState_iso_iff {V₁ V₂ : Type*} [Fintype V₁] [Fintype V₂]
 
 /-- A subset `S : Finset V` of vertices is a *vertex disconnecting set* of `G` at proportion `r`
 if deleting `S` leaves every connected component of order at most `r * Fintype.card V`. -/
-def IsVertexDisconnectingSet {V : Type*} [Fintype V] (r : ℝ) (G : SimpleGraph V)
+@[expose] def IsVertexDisconnectingSet {V : Type*} [Fintype V] (r : ℝ) (G : SimpleGraph V)
     (S : Finset V) : Prop :=
   HasComponentOrderBound (G.induce (Sᶜ : Set V)) (r * Fintype.card V)
 
@@ -294,7 +293,7 @@ theorem isVertexDisconnectingSet_iff {V : Type*} [Fintype V] (r : ℝ) (G : Simp
   Iff.rfl
 
 /-- The set `copvd r G` of all vertex disconnecting sets of `G` at proportion `r`. -/
-def copvd {V : Type*} [Fintype V] (r : ℝ) (G : SimpleGraph V) : Set (Finset V) :=
+@[expose] def copvd {V : Type*} [Fintype V] (r : ℝ) (G : SimpleGraph V) : Set (Finset V) :=
   {S | IsVertexDisconnectingSet r G S}
 
 /-- Definitional expansion of `copvd`. -/
@@ -310,7 +309,7 @@ theorem mem_copvd_iff {V : Type*} [Fintype V] (r : ℝ) (G : SimpleGraph V) (S :
 
 /-- The component order proportion vertex connectivity `cov r G` is the minimum cardinality of a
 vertex disconnecting set of `G` at proportion `r`. -/
-noncomputable def cov {V : Type*} [Fintype V] (r : ℝ) (G : SimpleGraph V) : ℕ :=
+@[expose] noncomputable def cov {V : Type*} [Fintype V] (r : ℝ) (G : SimpleGraph V) : ℕ :=
   sInf {k : ℕ | ∃ S : Finset V, IsVertexDisconnectingSet r G S ∧ S.card = k}
 
 /-- Definitional expansion of `cov`. -/
@@ -477,7 +476,7 @@ theorem cov_eq_zero_iff_isFailureState {V : Type*} [Fintype V] (r : ℝ) (G : Si
 /-- A subset `E' : Finset (Sym2 V)` of edges of `G` is an *edge disconnecting set* of `G` at
 proportion `r` if deleting `E'` leaves every connected component of order at most
 `r * Fintype.card V`. -/
-def IsEdgeDisconnectingSet {V : Type*} [Fintype V] (r : ℝ) (G : SimpleGraph V)
+@[expose] def IsEdgeDisconnectingSet {V : Type*} [Fintype V] (r : ℝ) (G : SimpleGraph V)
     (E' : Finset (Sym2 V)) : Prop :=
   (E' : Set (Sym2 V)) ⊆ G.edgeSet ∧
     HasComponentOrderBound (G.deleteEdges (E' : Set (Sym2 V))) (r * Fintype.card V)
@@ -500,7 +499,7 @@ theorem isEdgeDisconnectingSet_iff {V : Type*} [Fintype V] (r : ℝ) (G : Simple
   Iff.rfl
 
 /-- The set `coeds r G` of all edge disconnecting sets of `G` at proportion `r`. -/
-def coeds {V : Type*} [Fintype V] (r : ℝ) (G : SimpleGraph V) : Set (Finset (Sym2 V)) :=
+@[expose] def coeds {V : Type*} [Fintype V] (r : ℝ) (G : SimpleGraph V) : Set (Finset (Sym2 V)) :=
   {E' | IsEdgeDisconnectingSet r G E'}
 
 /-- Definitional expansion of `coeds`. -/
@@ -517,7 +516,7 @@ theorem mem_coeds_iff {V : Type*} [Fintype V] (r : ℝ) (G : SimpleGraph V)
 
 /-- The component order proportion edge connectivity `coe r G` is the minimum cardinality of an
 edge disconnecting set of `G` at proportion `r`. -/
-noncomputable def coe {V : Type*} [Fintype V] (r : ℝ) (G : SimpleGraph V) : ℕ :=
+@[expose] noncomputable def coe {V : Type*} [Fintype V] (r : ℝ) (G : SimpleGraph V) : ℕ :=
   sInf {k : ℕ | ∃ E' : Finset (Sym2 V), IsEdgeDisconnectingSet r G E' ∧ E'.card = k}
 
 /-- Definitional expansion of `coe`. -/
@@ -690,7 +689,7 @@ theorem coe_eq_zero_iff_isFailureState {V : Type*} [Fintype V] (r : ℝ) (G : Si
 /-! ### 5. Graph Classes `G(n, m)` and Extremal Connectivity Functions -/
 
 /-- The class `GraphClass n m` (denoted $G(n, m)$) of simple graphs on `Fin n` with `m` edges. -/
-noncomputable def GraphClass (n m : ℕ) : Set (SimpleGraph (Fin n)) :=
+@[expose] noncomputable def GraphClass (n m : ℕ) : Set (SimpleGraph (Fin n)) :=
   {G | let _ := Classical.decRel G.Adj; G.edgeFinset.card = m}
 
 /-- Definitional expansion of `GraphClass`. -/
@@ -716,7 +715,7 @@ theorem mem_graphClass_iff_ncard (n m : ℕ) (G : SimpleGraph (Fin n)) :
   rw [mem_graphClass_iff, SimpleGraph.edgeFinset_card, Set.fintypeCard_eq_ncard]
 
 /-- Maximum component order proportion vertex connectivity over `GraphClass n m`. -/
-noncomputable def covMax (r : ℝ) (n m : ℕ) : ℕ :=
+@[expose] noncomputable def covMax (r : ℝ) (n m : ℕ) : ℕ :=
   sSup ((cov r) '' GraphClass n m)
 
 /-- Definitional expansion of `covMax`. -/
@@ -725,7 +724,7 @@ lemma covMax_def (r : ℝ) (n m : ℕ) :
   rfl
 
 /-- Minimum component order proportion vertex connectivity over `GraphClass n m`. -/
-noncomputable def covMin (r : ℝ) (n m : ℕ) : ℕ :=
+@[expose] noncomputable def covMin (r : ℝ) (n m : ℕ) : ℕ :=
   sInf ((cov r) '' GraphClass n m)
 
 /-- Definitional expansion of `covMin`. -/
@@ -734,7 +733,7 @@ lemma covMin_def (r : ℝ) (n m : ℕ) :
   rfl
 
 /-- Maximum component order proportion edge connectivity over `GraphClass n m`. -/
-noncomputable def coeMax (r : ℝ) (n m : ℕ) : ℕ :=
+@[expose] noncomputable def coeMax (r : ℝ) (n m : ℕ) : ℕ :=
   sSup ((coe r) '' GraphClass n m)
 
 /-- Definitional expansion of `coeMax`. -/
@@ -743,7 +742,7 @@ lemma coeMax_def (r : ℝ) (n m : ℕ) :
   rfl
 
 /-- Minimum component order proportion edge connectivity over `GraphClass n m`. -/
-noncomputable def coeMin (r : ℝ) (n m : ℕ) : ℕ :=
+@[expose] noncomputable def coeMin (r : ℝ) (n m : ℕ) : ℕ :=
   sInf ((coe r) '' GraphClass n m)
 
 /-- Definitional expansion of `coeMin`. -/

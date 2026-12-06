@@ -44,14 +44,14 @@ Repelling Elastic Manifolds*, `arXiv:2112.13007`):
 
 ## Source correspondence
 
-* Section 2.2 (`\label{section-gff-density}`, `main.tex` lines 398--415): `L2FieldSpace`,
+* Section 2.2 (`main.tex` lines 398--415): `L2FieldSpace`,
   `zeroSumSubspace`, `modeSynthesisEquiv`.
-* Section 2.3 (`\label{sec-basis}`, `main.tex` lines 423--485): `eigMode1D`, `eigVal1D`, `eigMode`,
+* Section 2.3 (`main.tex` lines 423--485): `eigMode1D`, `eigVal1D`, `eigMode`,
   `eigVal`, `NonzeroMode`, `sum_eigMode_mul_eq_ite`, `sum_eigMode_dual_eq_ite`,
   `dirichletEnergy_eq_sum_eigVal`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -66,7 +66,7 @@ section Eigenbasis
 
 /-- Frequency ordering equivalence `S_N^1 = {-N, ..., N} ≃ Fin (2 * N + 1)`:
 `0 ↦ 0`, `k > 0 ↦ 2 * k - 1`, and `-k < 0 ↦ 2 * k`. -/
-def modeIndexEquivFin (N : ℕ) : {k : ℤ // k ∈ cube1D N} ≃ Fin (2 * N + 1) where
+@[expose] def modeIndexEquivFin (N : ℕ) : {k : ℤ // k ∈ cube1D N} ≃ Fin (2 * N + 1) where
   toFun k :=
     if hk0 : k.1 = 0 then ⟨0, by omega⟩
     else if hkpos : 0 < k.1 then
@@ -133,7 +133,7 @@ theorem modeIndexEquivFin_of_neg (N : ℕ) {k : {k : ℤ // k ∈ cube1D N}} (hk
   simp only [modeIndexEquivFin, Equiv.coe_fn_mk, dite_eq_right hk0, dite_eq_right hnpos]
 
 /-- Sign factor `(-1)^|k|` relating the paper's 1D cosine-sine eigenfunctions to DCT-II columns. -/
-def modeSign (N : ℕ) (k : {k : ℤ // k ∈ cube1D N}) : ℝ :=
+@[expose] def modeSign (N : ℕ) (k : {k : ℤ // k ∈ cube1D N}) : ℝ :=
   (-1 : ℝ) ^ k.1.natAbs
 
 /-- Definitional unfolding of `modeSign`. -/
@@ -150,7 +150,7 @@ theorem modeSign_mul_self (N : ℕ) (k : {k : ℤ // k ∈ cube1D N}) :
 /-- One-dimensional Neumann Laplacian eigenfunctions `ϕ_k` on `S_N^1 = {-N, ..., N}` (Section 2.3):
 `ϕ_0(n) = (2 N + 1)^(-1/2)`, `ϕ_k(n) = (N + 1/2)^(-1/2) sin((2k - 1)π n / (2N + 1))` for `k > 0`,
 and `ϕ_{-k}(n) = (N + 1/2)^(-1/2) cos(2kπ n / (2N + 1))` for `k > 0`. -/
-def eigMode1D (N : ℕ) (k n : {m : ℤ // m ∈ cube1D N}) : ℝ :=
+@[expose] def eigMode1D (N : ℕ) (k n : {m : ℤ // m ∈ cube1D N}) : ℝ :=
   if k.1 = 0 then
     Real.sqrt (1 / (2 * (N : ℝ) + 1))
   else if 0 < k.1 then
@@ -389,7 +389,7 @@ theorem sum_eigMode1D_dual_eq_ite (N : ℕ) (m n : {m : ℤ // m ∈ cube1D N}) 
     simp [hmn, hne]
 
 /-- One-dimensional Neumann Laplacian eigenvalue `λ_k` for `k ∈ S_N^1`. -/
-def eigVal1D (N : ℕ) (k : {k : ℤ // k ∈ cube1D N}) : ℝ :=
+@[expose] def eigVal1D (N : ℕ) (k : {k : ℤ // k ∈ cube1D N}) : ℝ :=
   Matrix.neumannLaplacian1DEig (2 * N + 1) (modeIndexEquivFin N k)
 
 /-- Definitional unfolding of `eigVal1D`. -/
@@ -428,7 +428,7 @@ theorem eigVal1D_pos_of_ne_zero (N : ℕ) {k : {k : ℤ // k ∈ cube1D N}} (hk 
 theorem eigVal1D_lt_four (N : ℕ) (k : {k : ℤ // k ∈ cube1D N}) : eigVal1D N k < 4 :=
   Matrix.neumannLaplacian1DEig_lt_four (2 * N + 1) (modeIndexEquivFin N k)
 
-/-- Upper bound `λ_k ≤ ((2k - 1)π / (2N + 1))^2` for `k > 0` (`\eqref{lam-0}`). -/
+/-- Upper bound `λ_k ≤ ((2k - 1)π / (2N + 1))^2` for `k > 0` (eq. (4.10)). -/
 theorem eigVal1D_le_sq_of_pos (N : ℕ) {k : {k : ℤ // k ∈ cube1D N}} (hk : 0 < k.1) :
     eigVal1D N k ≤ (((2 * (k.1 : ℝ) - 1) * Real.pi) / (2 * (N : ℝ) + 1)) ^ 2 := by
   rw [eigVal1D_def, Matrix.neumannLaplacian1DEig_def]
@@ -504,8 +504,8 @@ theorem eigVal1D_ge_four_mul_sq_div (N : ℕ) (k : {k : ℤ // k ∈ cube1D N}) 
   linarith
 
 /-- `d`-dimensional tensor-product Neumann Laplacian eigenfunction `φ_k(x) = ∏_{i=1}^d ϕ_{k_i}(x_i)`
-(`\eqref{eigen}`). -/
-def eigMode {d N : ℕ} (k x : CubePoint d N) : ℝ :=
+(eq. (2.2)). -/
+@[expose] def eigMode {d N : ℕ} (k x : CubePoint d N) : ℝ :=
   ∏ i : Fin d, eigMode1D N (k.coord i) (x.coord i)
 
 /-- Definitional unfolding of `eigMode`. -/
@@ -618,8 +618,8 @@ theorem sum_eigMode_eq_zero_of_ne_zero {d N : ℕ} {k : CubePoint d N}
     simpa only [c, eigMode_zero_left] using horth
   exact (mul_eq_zero.mp hmul).resolve_right hc_pos.ne'
 
-/-- `d`-dimensional Neumann Laplacian eigenvalue `λ_k = ∑_{i=1}^d λ_{k_i}` (`\eqref{eigen-rel}`). -/
-def eigVal {d N : ℕ} (k : CubePoint d N) : ℝ :=
+/-- `d`-dimensional Neumann Laplacian eigenvalue `λ_k = ∑_{i=1}^d λ_{k_i}` (eq. (2.3)). -/
+@[expose] def eigVal {d N : ℕ} (k : CubePoint d N) : ℝ :=
   ∑ i : Fin d, eigVal1D N (k.coord i)
 
 /-- Definitional unfolding of `eigVal`. -/
@@ -689,7 +689,7 @@ theorem eigVal_nonzeroMode_lt_four_mul {d N : ℕ} (k : NonzeroMode d N) :
     _ = 4 * (d : ℝ) := by simp [mul_comm]
 
 /-- Fourier coefficient `f̂_k = ∑_{x ∈ S_N^d} φ_k(x) • f(x) ∈ ℝ^D` of a field `f`. -/
-def modeCoeff {d D N : ℕ} (f : FieldSpace d D N) (k : CubePoint d N) :
+@[expose] def modeCoeff {d D N : ℕ} (f : FieldSpace d D N) (k : CubePoint d N) :
     EuclideanSpace ℝ (Fin D) :=
   ∑ x : CubePoint d N, eigMode k x • f x
 
@@ -1162,8 +1162,8 @@ section ZeroSumSubspace
 abbrev L2FieldSpace (d D N : ℕ) : Type :=
   PiLp 2 (fun _ : CubePoint d N ↦ EuclideanSpace ℝ (Fin D))
 
-/-- Coordinate-sum-zero subspace `V = {v ∈ V^+ : ∑_{x ∈ S_N^d} v(x) = 0}` (`\eqref{v-def}`). -/
-def zeroSumSubspace (d D N : ℕ) : Submodule ℝ (L2FieldSpace d D N) where
+/-- Coordinate-sum-zero subspace `V = {v ∈ V^+ : ∑_{x ∈ S_N^d} v(x) = 0}` (eq. (2.1)). -/
+@[expose] def zeroSumSubspace (d D N : ℕ) : Submodule ℝ (L2FieldSpace d D N) where
   carrier := {f | ∑ x : CubePoint d N, f x = 0}
   zero_mem' := by simp
   add_mem' {f g} hf hg := by
@@ -1188,8 +1188,8 @@ abbrev ModeCoordSpace (d D N : ℕ) : Type :=
   PiLp 2 (fun _ : NonzeroMode d N ↦ EuclideanSpace ℝ (Fin D))
 
 /-- Synthesize a field `u(x) = ∑_{k ∈ NonzeroMode d N} φ_k(x) • c_k` from nonzero-mode coordinates
-(`u^{(i)} = ∑_{k ∈ I \ {0}} X_k^{(i)} φ_k`, `\eqref{u-eigen}`). -/
-def modeSynthesisField {d D N : ℕ} (c : NonzeroMode d N → EuclideanSpace ℝ (Fin D)) :
+(`u^{(i)} = ∑_{k ∈ I \ {0}} X_k^{(i)} φ_k`, eq. (1.3)). -/
+@[expose] def modeSynthesisField {d D N : ℕ} (c : NonzeroMode d N → EuclideanSpace ℝ (Fin D)) :
     FieldSpace d D N :=
   fun x ↦ ∑ k : NonzeroMode d N, eigMode k.1 x • c k
 
@@ -1246,7 +1246,7 @@ theorem dirichletEnergy_modeSynthesisField {d D N : ℕ}
 
 /-- Linear isometric equivalence between nonzero-mode Fourier coordinates `ModeCoordSpace d D N`
 and the zero-sum field subspace `zeroSumSubspace d D N`. -/
-def modeSynthesisEquiv (d D N : ℕ) :
+@[expose] def modeSynthesisEquiv (d D N : ℕ) :
     ModeCoordSpace d D N ≃ₗᵢ[ℝ] zeroSumSubspace d D N where
   toFun c :=
     ⟨WithLp.toLp 2 (modeSynthesisField (WithLp.ofLp c)),

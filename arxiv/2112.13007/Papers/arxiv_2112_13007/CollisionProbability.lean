@@ -23,11 +23,11 @@ import TauCeti.MeasureTheory.Constructions.Pi
 /-!
 # Discrete Gaussian Sums and Shifted Increment Collision Probabilities
 
-This module formalizes Section 3 (`Lemma \ref{lem-cont-sum}` and the 1D/multi-dimensional
-coordinate proximity estimates `\eqref{prod}`--`\eqref{prod-1}`) of Mueller and Neuman (*The
+This module formalizes Section 3 (Lemma 3.2 and the 1D/multi-dimensional
+coordinate proximity estimates eq. (3.2)--eq. (3.3)) of Mueller and Neuman (*The
 Effective Radius of Self Repelling Elastic Manifolds*, `arXiv:2112.13007`):
 
-1. **Discrete-to-continuous Gaussian sum bound (`Lemma \ref{lem-cont-sum}`)**:
+1. **Discrete-to-continuous Gaussian sum bound (Lemma 3.2)**:
    `sum_exp_neg_sq_le_three_add_integral` and `sum_exp_neg_sq_le_three_add_sqrt`.
 2. **Shifted increment Gaussian law and independence**:
    `incrementVarNNReal`, `hasLaw_shifted_increment`, `iIndepFun_shifted_increment`, and
@@ -40,7 +40,7 @@ Effective Radius of Self Repelling Elastic Manifolds*, `arXiv:2112.13007`):
 ## Main declarations
 
 * `Papers.arxiv_2112_13007.sum_exp_neg_sq_le_three_add_integral`,
-  `Papers.arxiv_2112_13007.sum_exp_neg_sq_le_three_add_sqrt`: `Lemma \ref{lem-cont-sum}`.
+  `Papers.arxiv_2112_13007.sum_exp_neg_sq_le_three_add_sqrt`: Lemma 3.2.
 * `Papers.arxiv_2112_13007.hasLaw_shifted_increment`,
   `Papers.arxiv_2112_13007.shifted_box_prob_eq_prod`: Gaussian law and product factorization of
   shifted increment proximity probabilities.
@@ -49,11 +49,11 @@ Effective Radius of Self Repelling Elastic Manifolds*, `arXiv:2112.13007`):
 
 ## Source correspondence
 
-* Section 3 (`Lemma \ref{lem-cont-sum}`, `\eqref{prod}`--`\eqref{prod-1}`, `main.tex` lines
+* Section 3 (Lemma 3.2, eq. (3.2)--eq. (3.3), `main.tex` lines
   632--795): all declarations in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -62,7 +62,7 @@ open scoped BigOperators ENNReal NNReal RealInnerProductSpace
 
 namespace Papers.arxiv_2112_13007
 
-/-! ### 1. Discrete-to-Continuous Gaussian Sum Bound (`Lemma \ref{lem-cont-sum}`) -/
+/-! ### 1. Discrete-to-Continuous Gaussian Sum Bound (Lemma 3.2) -/
 
 section DiscreteGaussianSum
 
@@ -120,7 +120,7 @@ private lemma exp_neg_sq_le_setIntegral_Ioc_right {κ : ℝ} (hκ : 0 < κ) (c :
           have hsq : (t - c) ^ 2 ≤ ((m : ℝ) - c) ^ 2 := by nlinarith
           nlinarith
 
-/-- Discrete-to-continuous Gaussian sum comparison (`Lemma \ref{lem-cont-sum}`):
+/-- Discrete-to-continuous Gaussian sum comparison (Lemma 3.2):
 for all `N : ℕ`, `κ > 0`, `y : ℝ`, and `w ∈ S_N^1`,
 `∑_{z ∈ S_N^1} exp(-κ (z - w - y)^2) ≤ 3 + ∫_{-∞}^∞ exp(-κ (t - w - y)^2) dt`. -/
 theorem sum_exp_neg_sq_le_three_add_integral (N : ℕ) {κ : ℝ} (hκ : 0 < κ) (y : ℝ)
@@ -300,7 +300,7 @@ theorem sum_exp_neg_sq_le_three_add_integral (N : ℕ) {κ : ℝ} (hκ : 0 < κ)
     ring_nf
   linarith
 
-/-- Closed-form corollary of `Lemma \ref{lem-cont-sum}` using `∫ exp(-κ t^2) dt = √(π / κ)`. -/
+/-- Closed-form corollary of Lemma 3.2 using `∫ exp(-κ t^2) dt = √(π / κ)`. -/
 theorem sum_exp_neg_sq_le_three_add_sqrt (N : ℕ) {κ : ℝ} (hκ : 0 < κ) (y : ℝ)
     (w : {m : ℤ // m ∈ cube1D N}) :
     (∑ z : {m : ℤ // m ∈ cube1D N}, Real.exp (-κ * ((z.1 : ℝ) - (w.1 : ℝ) - y) ^ 2)) ≤
@@ -536,7 +536,7 @@ theorem iIndepFun_shifted_increment (d N : ℕ) (β a : ℝ) (z w : CubePoint d 
   rw [Measure.map_apply (measurable_modeCoordsToField d d N) (hmeas_f' i hi)]
 
 /-- Joint coordinate proximity probability under `shiftedDgffMeasure` factors into a product of
-1D Gaussian interval probabilities (`\eqref{prod}`, `\eqref{prod-1}`). -/
+1D Gaussian interval probabilities (eq. (3.2), eq. (3.3)). -/
 theorem shifted_box_prob_eq_prod {d : ℕ} (hd : 1 ≤ d) (N : ℕ) {β : ℝ} (hβ : 0 < β) (a : ℝ)
     (z w : CubePoint d N) :
     (shiftedDgffMeasure d N β a).real

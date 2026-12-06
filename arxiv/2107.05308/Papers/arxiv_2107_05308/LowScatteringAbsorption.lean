@@ -12,12 +12,12 @@ module
 -/
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Papers.arxiv_2107_05308.Foundations
 public import Papers.arxiv_2107_05308.CubeAndCuboid
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2107_05308.Foundations
 
 /-!
 # Absorption in Weakly Scattering Refractive Objects and Physical Applications
@@ -293,7 +293,7 @@ lemma lowScatteringAbsorptionApprox_apply (Tbar αa αs L₀ LS PT : ℝ) :
         αs * L₀ * PT := by rfl
 
 /-- First-order low-absorption, lower-scattering expression (Sec. S.IX unnumbered display at line
-803, labelled `\label{A1}`):
+803, labelled `(A1)`):
 $A \approx \alpha_a \langle L_0 \rangle + \alpha_s \langle L_0 \rangle P_T$. -/
 def lowScatteringAbsorptionFirstOrder (αa αs L₀ PT : ℝ) : ℝ :=
   αa * L₀ + αs * L₀ * PT

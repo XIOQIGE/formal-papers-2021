@@ -53,17 +53,16 @@ Baoqing Li, and Xiaobing Yuan):
 
 Read against `IEEEtran.tex` (`arXiv:2110.01133v1`):
 
-* `\label{equ: powergain1}`: `channelGain`, `distSq`, `dist3D`.
-* `\label{equ: temp06}`, `\label{equ: channelsort0}`: `IsChannelSorted`.
-* `\label{UNequ: tauquality}`: `lifetime`.
-* `\label{equ: threshold2}`, `\label{equ: problem33}`: `allowablePower`, `IsFeasibleP1`,
-  `IsFeasibleP2`, `isFeasibleP1_iff_isFeasibleP2`.
-* `\label{equ: problem34}`,
-  `\label{equ: problem35}`: `IsDistSorted`, `IsLinearDistSorted`, `IsFeasibleP2Lin`,
-  `isDistSorted_iff_isLinearDistSorted`, `qos_iff_linear`.
-* `\label{equ: lemma31}`, `\label{equ: problem36}`: `powerCoeff`, `barPower`, `IsFeasibleP2Loc`.
-* `\label{equ: newproblem}`, `\label{equ: SIC}`–`\label{equ: SICnew}`:
-  `IsBinaryOrder`, `sinrBinary`, `IsFeasibleP3`.
+* Eq. (1) (`IEEEtran.tex:311–313`): `channelGain`, `distSq`, `dist3D`.
+* Eq. (2)–(3) (`IEEEtran.tex:324–327`): `IsChannelSorted`.
+* Eq. (5) (`IEEEtran.tex:336–338`): `lifetime`.
+* Eq. (9) (`IEEEtran.tex:412`), Problem (11) (`IEEEtran.tex:420–428`): `allowablePower`,
+  `IsFeasibleP1`, `IsFeasibleP2`, `isFeasibleP1_iff_isFeasibleP2`.
+* Problem (12) (`IEEEtran.tex:445–452`), Problem (16) (`IEEEtran.tex:479–485`): `IsDistSorted`,
+  `IsLinearDistSorted`, `IsFeasibleP2Lin`, `isDistSorted_iff_isLinearDistSorted`, `qos_iff_linear`.
+* Lemma 1 (`IEEEtran.tex:494–499`), Problem (19) (`IEEEtran.tex:504–512`): `powerCoeff`,
+  `barPower`, `IsFeasibleP2Loc`.
+* Problem (24) (`IEEEtran.tex:634–645`): `IsBinaryOrder`, `sinrBinary`, `IsFeasibleP3`.
 
 ## Formalization Notes
 

@@ -47,14 +47,15 @@ parallel diesel-electric rail network model from Section 5 of Patil, Walthall, a
   `beckmannPotential_routeShift_deriv_eq_zero_iff`,
   `beckmannPotential_shift_isMinOn_of_monotone`: route-cost difference formula, equal-cost
   stationarity condition, and optimality of flow shifts under monotonicity.
-- `dieselElectric_hasDerivAt_beckmannPotential_shift`: specialization to parallel
-  diesel-electric rail links.
+- `dieselElectric_hasDerivAt_beckmannPotential_shift`,
+  `dieselElectricWithSeparable_hasDerivAt_beckmannPotential_shift`: specialization to parallel
+  diesel-electric rail links (and with additional separable links `S`).
 
 ## Source correspondence
 
 `Revised_manuscript_v1.tex` (`arXiv:2110.03832v1`), Section 5.
 
-## Formalization notes
+## Formalization Notes
 
 Includes counterexamples (`errata_unshifted_third_sum_deriv_ne` and
 `errata_swapped_partial_slot_counterexample`) documenting two display typos in Section 5;
@@ -585,9 +586,68 @@ theorem dieselElectric_hasDerivAt_beckmannPotential_shift {A : Type*} [Fintype A
   · intro k
     exact Empty.elim k
 
-/-- Errata counterexample 1 (`Revised_manuscript_v1.tex`, Sec. 5, unnumbered display for `F(Δx)`):
-omitting `+ Δx_k` in the upper limit of the separable `A₃` integral `∫_0^{x_k} c_k(s) ds`
-yields derivative `0` with respect to `Δx`, disagreeing with `c_k(x_k + Δx_k) I_k`. -/
+/-- Specialization of the Algorithm B flow-shift derivative theorem to parallel
+diesel-electric sub-links together with separable links `S` (Section 5). -/
+theorem dieselElectricWithSeparable_hasDerivAt_beckmannPotential_shift
+    {A S : Type*} [Fintype A] [Fintype S]
+    {cShared cDiesel cElec dcShared : A → ℝ → ℝ} {cSep : S → ℝ → ℝ}
+    (hcCd : ∀ i : A, ContDiff ℝ 1 (cShared i))
+    (hcDeriv : ∀ i : A, ∀ z : ℝ, HasDerivAt (cShared i) (dcShared i z) z)
+    (hdCont : ∀ i : A, Continuous (cDiesel i))
+    (heCd : ∀ i : A, ContDiff ℝ 1 (cElec i))
+    (hsCont : ∀ k : S, Continuous (cSep k))
+    (x dir : SplitLink A ⊕ S → ℝ) (δ₀ : ℝ) :
+    HasDerivAt
+      (fun δ ↦ beckmannPotential
+        (dieselElectricWithSeparableSystem cShared cDiesel cElec cSep)
+        (fun a ↦ x a + dir a * δ))
+      (∑ a : SplitLink A ⊕ S,
+        fullCost (dieselElectricWithSeparableSystem cShared cDiesel cElec cSep)
+          (fun b ↦ x b + dir b * δ₀) a * dir a)
+      δ₀ := by
+  refine hasDerivAt_beckmannPotential_shift
+    (dieselElectricWithSeparableSystem cShared cDiesel cElec cSep)
+    (dc₁_2 := fun i u s ↦ dcShared i (u + s))
+    (dc₂_2 := fun i s u ↦ dcShared i (u + s))
+    ?_ ?_ ?_ ?_ x dir δ₀
+  · refine ⟨?_, ?_, ?_⟩
+    · intro i u s
+      simp only [dieselElectricWithSeparableSystem_cost₁]
+      exact hasDerivAt_dieselCost_electric (hcDeriv i (u + s))
+    · intro i s u
+      simp only [dieselElectricWithSeparableSystem_cost₂]
+      exact hasDerivAt_electricCost_diesel (hcDeriv i (u + s))
+    · intro i s u
+      simp
+  · intro i
+    have hfn : (fun s ↦
+        (dieselElectricWithSeparableSystem cShared cDiesel cElec cSep).cost₁ i s 0) =
+        fun s ↦ cShared i (s + 0) + cDiesel i s := by
+      ext s
+      rw [dieselElectricWithSeparableSystem_cost₁, dieselSublinkCost_def]
+    rw [hfn]
+    exact ((hcCd i).continuous.comp (continuous_id.add continuous_const)).add (hdCont i)
+  · intro i
+    have hmap : Function.uncurry
+        ((dieselElectricWithSeparableSystem cShared cDiesel cElec cSep).cost₂ i) =
+        fun p : ℝ × ℝ ↦ cShared i (p.2 + p.1) + cElec i p.1 := by
+      ext ⟨xE, xD⟩
+      rw [Function.uncurry_apply_pair, dieselElectricWithSeparableSystem_cost₂,
+        electricSublinkCost_def]
+    rw [hmap]
+    exact ((hcCd i).comp (contDiff_snd.add contDiff_fst)).add ((heCd i).comp contDiff_fst)
+  · intro k
+    have hfn : (dieselElectricWithSeparableSystem cShared cDiesel cElec cSep).cost₃ k =
+        cSep k := by
+      ext s
+      rw [dieselElectricWithSeparableSystem_cost₃]
+    rw [hfn]
+    exact hsCont k
+
+/-- Section 5 display discrepancy counterexample 1 (`Revised_manuscript_v1.tex`, Sec. 5,
+unnumbered display for `F(Δx)`): omitting `+ Δx_k` in the upper limit of the separable `A₃`
+integral `∫_0^{x_k} c_k(s) ds` yields derivative `0` with respect to `Δx`, disagreeing with
+`c_k(x_k + Δx_k) I_k`. -/
 theorem errata_unshifted_third_sum_deriv_ne :
     let c : ℝ → ℝ := fun _ ↦ 1
     let x₀ : ℝ := 0
@@ -597,10 +657,10 @@ theorem errata_unshifted_third_sum_deriv_ne :
   rw [deriv_const]
   norm_num
 
-/-- Errata counterexample 2 (`Revised_manuscript_v1.tex`, Sec. 5, eq. after line 399):
-for `c₁(u, v) = u^2 * v` and `c₂(v, u) = (1/3) * u^3`, the Jacobian symmetry
-`∂₂c₂(v, u) = u^2 = ∂₂c₁(u, v)` holds, yet evaluating the integral with swapped arguments
-`∫_0^v ∂₂c₁(s, u) ds` gives `v^3 / 3` rather than `c₁(u, v) - c₁(u, 0) = u^2 * v`. -/
+/-- Section 5 display discrepancy counterexample 2 (`Revised_manuscript_v1.tex`, Sec. 5,
+eq. after line 399): for `c₁(u, v) = u^2 * v` and `c₂(v, u) = (1/3) * u^3`, the Jacobian
+symmetry `∂₂c₂(v, u) = u^2 = ∂₂c₁(u, v)` holds, yet evaluating the integral with swapped
+arguments `∫_0^v ∂₂c₁(s, u) ds` gives `v^3 / 3` rather than `c₁(u, v) - c₁(u, 0) = u^2 * v`. -/
 theorem errata_swapped_partial_slot_counterexample :
     let c₁ : ℝ → ℝ → ℝ := fun u v ↦ u ^ 2 * v
     let dc₁_2 : ℝ → ℝ → ℝ := fun u _ ↦ u ^ 2

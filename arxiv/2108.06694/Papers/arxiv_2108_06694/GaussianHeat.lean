@@ -31,7 +31,7 @@ M. Mania and R. Tevzadze, *"Martingale Transformations of Brownian Motion with A
 Functional Equations"* (`arXiv:2108.06694v1`):
 
 1. **Backward heat convolution and Hermite–Rodrigues spatial regularity**
-   (`Papers.«arxiv-2108.06694».backwardHeatConv`): Gaussian kernel domination against a terminal
+   (`Papers.arxiv_2108_06694.backwardHeatConv`): Gaussian kernel domination against a terminal
    `gaussianReal 0 T`-integrable boundary function, strict positivity, explicit Hermite–Rodrigues
    spatial derivatives of all orders, spatial $C^\infty$ smoothness, temporal differentiability,
    and the backward heat equation $\partial_t u + \frac{1}{2} \partial_{xx} u = 0$ (together with
@@ -51,7 +51,7 @@ Functional Equations"* (`arXiv:2108.06694v1`):
 
 ## Main declarations
 
-* `Papers.«arxiv-2108.06694».backwardHeatConv`, `backwardHeatConv_def`, `backwardHeatConv_apply`,
+* `Papers.arxiv_2108_06694.backwardHeatConv`, `backwardHeatConv_def`, `backwardHeatConv_apply`,
   `backwardHeatConv_of_nonpos`, `backwardHeatConv_comp_mul_left`,
   `integrable_gaussianPDFReal_mul_of_integrable_gaussianReal`, `backwardHeatConv_pos`,
   `integral_comp_eval_pos`, `iteratedDeriv_gaussianPDFReal_mean`,
@@ -77,8 +77,8 @@ Functional Equations"* (`arXiv:2108.06694v1`):
   `integral_comp_sub_two_mul_eq_eval`, `integral_comp_sub_two_mul_and_two_mul_sub_eq`.
 * `ae_range_eq_univ`, `measurable_of_ae_isRightContinuous_comp`,
   `eq_of_ae_eq_of_ae_rightContinuous_comp_pos`,
-  `Papers.«arxiv-2108.06694».exists_quadratic_of_deriv_deriv_eq_const`,
-  `Papers.«arxiv-2108.06694».exists_exp_comb_of_deriv_deriv_eq_mul_of_pos`.
+  `Papers.arxiv_2108_06694.exists_quadratic_of_deriv_deriv_eq_const`,
+  `Papers.arxiv_2108_06694.exists_exp_comb_of_deriv_deriv_eq_mul_of_pos`.
 
 ## Source correspondence
 
@@ -87,8 +87,8 @@ Functional Equations"* (`arXiv:2108.06694v1`):
     `condExp_comp_eval_ae_eq_backwardHeatConv`, `ae_eq_volume_of_ae_eq_comp_eval`,
     `measurable_of_ae_isRightContinuous_comp`,
     `eq_of_ae_eq_of_ae_rightContinuous_comp_pos`,
-    `Papers.«arxiv-2108.06694».exists_quadratic_of_deriv_deriv_eq_const`,
-    `Papers.«arxiv-2108.06694».exists_exp_comb_of_deriv_deriv_eq_mul_of_pos`.
+    `Papers.arxiv_2108_06694.exists_quadratic_of_deriv_deriv_eq_const`,
+    `Papers.arxiv_2108_06694.exists_exp_comb_of_deriv_deriv_eq_mul_of_pos`.
   * Section 3, Lemma 1 (Eqs. (22)–(23)):
     `hasLaw_two_mul_sub_of_le`, `hasLaw_sub_two_mul_of_le`,
     `condExp_comp_two_mul_sub_ae_eq`,
@@ -100,7 +100,7 @@ Functional Equations"* (`arXiv:2108.06694v1`):
     `backwardHeatConv_mul_heat_eq`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -120,12 +120,13 @@ noncomputable def backwardHeatConv (f : ℝ → ℝ) (r x : ℝ) : ℝ :=
 
 /-- Unfolding identity for `backwardHeatConv`. -/
 theorem backwardHeatConv_def (f : ℝ → ℝ) :
-    backwardHeatConv f = fun r x ↦ ∫ y : ℝ, gaussianPDFReal x r.toNNReal y * f y := rfl
+    backwardHeatConv f = fun r x ↦ ∫ y : ℝ, gaussianPDFReal x r.toNNReal y * f y := by
+  unfold backwardHeatConv; rfl
 
 /-- Evaluation formula for `backwardHeatConv`. -/
-@[simp, grind =]
 theorem backwardHeatConv_apply (f : ℝ → ℝ) (r x : ℝ) :
-    backwardHeatConv f r x = ∫ y : ℝ, gaussianPDFReal x r.toNNReal y * f y := rfl
+    backwardHeatConv f r x = ∫ y : ℝ, gaussianPDFReal x r.toNNReal y * f y := by
+  unfold backwardHeatConv; rfl
 
 /-- `backwardHeatConv` vanishes identically whenever `r ≤ 0`. -/
 theorem backwardHeatConv_of_nonpos {f : ℝ → ℝ} {r : ℝ} (hr : r ≤ 0) (x : ℝ) :
@@ -499,7 +500,7 @@ private lemma iteratedDeriv_backwardHeatConv_space_and_diff {T : ℝ≥0} (hT : 
     have heq : ∀ x : ℝ, iteratedDeriv 0 (fun z ↦ backwardHeatConv f ((T : ℝ) - t) z) x =
         ∫ y : ℝ,
           iteratedDeriv 0 (fun z ↦ gaussianPDFReal z (Real.toNNReal ((T : ℝ) - t)) y) x * f y :=
-      fun x ↦ by simp [iteratedDeriv_zero]
+      fun x ↦ by simp [backwardHeatConv_apply, iteratedDeriv_zero]
     refine ⟨heq, fun x ↦ ?_⟩
     rw [funext heq]
     exact (hasDerivAt_integral_iteratedDeriv_gaussianPDFReal_space hT hf hInt ht₀ htT 0

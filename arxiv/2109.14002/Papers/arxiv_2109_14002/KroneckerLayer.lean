@@ -12,7 +12,11 @@ module
 -/
 
 public import PaperLib.LinearAlgebra.Matrix.Kronecker
-public import PaperLib.Statistics.HighDimensional.MatrixRegression
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import TauCeti.Analysis.Matrix.Frobenius
+
+import PaperLib.Statistics.HighDimensional.MatrixRegression
 
 /-!
 # Kronecker-`vec` Linear Layers and Multi-Target Row Decoupling
@@ -57,14 +61,14 @@ Newman, Chung, Chung, and Ruthotto (`arXiv:2109.14002`):
 ## Source correspondence
 
 Corresponds to `slimTrain_arXiv.tex`:
-- Section 3.1 (`\label{sub:slimTik}`, lines 268–288) & Section 2.1: `vecEuclideanEquiv`,
+- Section 3.1 (lines 268–288) & Section 2.1: `vecEuclideanEquiv`,
   `sampleKroneckerMatrix`,
   `unitKronecker_mulVec_vec`, `batchFeatureMatrix`, `batchTargetMatrix`, `batchKroneckerMatrix`,
   `batchTargetVec`, `batchKroneckerMatrix_mulVec_vec`, `frobenius_norm_sq_batch_sub_eq_sum`,
   `linStochTikMatrixObj`, `linStochTikVecObj`, `linStochTikVecObj_vecEuclideanEquiv`,
   `isMinOn_linStochTikMatrixObj_iff`.
-- Section 3.3 (`\label{sec:implementation}`, line 405) & Section 4.2 (`\label{sec:surrogate}`,
-  line 538): `batchRidge_eq_sum_rowTik`, `isMinOn_batchRidge_iff_forall_row`,
+- Section 3.3 (line 405) & Section 4.2 (line 538):
+  `batchRidge_eq_sum_rowTik`, `isMinOn_batchRidge_iff_forall_row`,
   `isMinOn_rowTik_iff_normalEq`, `isMinOn_batchRidge_iff_normalEq`, `posDef_batchNormalMatrix`.
 
 ## Formalization Notes

@@ -85,7 +85,7 @@ theorem schedStepProbENN_ne_top (M : MDP S) (σ : M.Scheduler) (G : Finset S)
 
 theorem schedStepProb_nonneg (M : MDP S) (σ : M.Scheduler) (G : Finset S)
     (n : ℕ) (s : S) : 0 ≤ M.schedStepProb σ G n s :=
-  ENNReal.toReal_nonneg
+  @ENNReal.toReal_nonneg (M.schedStepProbENN σ G n s)
 
 theorem schedStepProb_le_one (M : MDP S) (σ : M.Scheduler) (G : Finset S)
     (n : ℕ) (s : S) : M.schedStepProb σ G n s ≤ 1 := by
@@ -359,27 +359,29 @@ def bellmanOp [DecidableEq S] (M : MDP S) (G : Finset S) (opt : OptDir) (v : S �
 
 theorem bellmanOp_of_mem [DecidableEq S] (M : MDP S) (G : Finset S) (opt : OptDir)
     (v : S → ℝ) {s : S} (hs : s ∈ G) : M.bellmanOp G opt v s = 1 := by
-  unfold bellmanOp
+  change (if s ∈ G then 1 else M.transBellmanOp opt v s) = 1
   simp only [hs, ↓reduceIte]
 
 theorem bellmanOp_of_notMem [DecidableEq S] (M : MDP S) (G : Finset S) (opt : OptDir)
     (v : S → ℝ) {s : S} (hs : s ∉ G) : M.bellmanOp G opt v s = M.transBellmanOp opt v s := by
-  unfold bellmanOp
+  change (if s ∈ G then 1 else M.transBellmanOp opt v s) = M.transBellmanOp opt v s
   simp only [hs, ↓reduceIte]
 
 theorem transBellmanOp_max (M : MDP S) (v : S → ℝ) (s : S) :
-    M.transBellmanOp .max v s = (M.trans s).sup' (M.trans_nonempty s) (fun μ => μ.expect v) := (rfl)
+    M.transBellmanOp .max v s = (M.trans s).sup' (M.trans_nonempty s) (fun μ => μ.expect v) :=
+  by rfl
 
 theorem transBellmanOp_min (M : MDP S) (v : S → ℝ) (s : S) :
-    M.transBellmanOp .min v s = (M.trans s).inf' (M.trans_nonempty s) (fun μ => μ.expect v) := (rfl)
+    M.transBellmanOp .min v s = (M.trans s).inf' (M.trans_nonempty s) (fun μ => μ.expect v) :=
+  by rfl
 
 theorem expect_le_transBellmanOp_max (M : MDP S) (v : S → ℝ) {s : S} {μ : RatDist S}
     (hμ : μ ∈ M.trans s) : μ.expect v ≤ M.transBellmanOp .max v s :=
-  Finset.le_sup' (f := fun ν : RatDist S => ν.expect v) hμ
+  Finset.le_sup' (s := M.trans s) (f := fun ν : RatDist S => ν.expect v) hμ
 
 theorem transBellmanOp_min_le_expect (M : MDP S) (v : S → ℝ) {s : S} {μ : RatDist S}
     (hμ : μ ∈ M.trans s) : M.transBellmanOp .min v s ≤ μ.expect v :=
-  Finset.inf'_le (f := fun ν : RatDist S => ν.expect v) hμ
+  Finset.inf'_le (s := M.trans s) (f := fun ν : RatDist S => ν.expect v) hμ
 
 theorem exists_trans_eq_transBellmanOp (M : MDP S) (opt : OptDir) (v : S → ℝ) (s : S) :
     ∃ μ ∈ M.trans s, μ.expect v = M.transBellmanOp opt v s := by
@@ -494,13 +496,13 @@ def bellmanIter [DecidableEq S] (M : MDP S) (G : Finset S) (opt : OptDir) (n : �
   (M.bellmanOp G opt)^[n] (fun _ => 0)
 
 theorem bellmanIter_zero [DecidableEq S] (M : MDP S) (G : Finset S) (opt : OptDir) (s : S) :
-    M.bellmanIter G opt 0 s = 0 := (rfl)
+    M.bellmanIter G opt 0 s = 0 := by rfl
 
 theorem bellmanIter_succ [DecidableEq S] (M : MDP S) (G : Finset S) (opt : OptDir)
     (n : ℕ) (s : S) :
     M.bellmanIter G opt (n + 1) s = M.bellmanOp G opt (M.bellmanIter G opt n) s := by
-  unfold bellmanIter
-  rw [Function.iterate_succ_apply']
+  simpa [bellmanIter] using
+    congrFun (Function.iterate_succ_apply' (M.bellmanOp G opt) n (fun _ => 0)) s
 
 theorem bellmanIter_nonneg [DecidableEq S] (M : MDP S) (G : Finset S) (opt : OptDir)
     (n : ℕ) (s : S) : 0 ≤ M.bellmanIter G opt n s := by

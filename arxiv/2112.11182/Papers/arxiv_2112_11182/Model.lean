@@ -13,7 +13,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
-public import Papers.arxiv_2112_11182.SteinerLehmus
+public import Papers.arxiv_2112_11182.ConstructiveModelPlane
 
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.Linarith
@@ -24,48 +24,31 @@ import Mathlib.Tactic.Ring
 /-!
 # Soundness Models on the Euclidean Plane and the Constructive Reals
 
-This module formalizes Section 6 of Ariel Kellison,
-*"A Machine-Checked Direct Proof of the Steiner-Lehmus Theorem"* (`arXiv:2112.11182`):
+This module completes Section 6 of Ariel Kellison,
+*"A Machine-Checked Direct Proof of the Steiner-Lehmus Theorem"* (`arXiv:2112.11182`), pairing
+the purely constructive `ConstructiveReal × ConstructiveReal` model (`ConstructiveReals`,
+`ConstructiveRealAlgebra`, `ConstructiveModel`, `ConstructiveModelPlane`) with the classical
+Euclidean plane model and comparison bridge:
 
-* `ConstructiveReal` and `crGt` (`def:consR`): Bickford's scaled regular rational Cauchy
-  representation of constructive reals with strict order `x >_ℝ y := ∃ n : ℕ, x(n) >_ℚ y(n) + 4`,
-  plus `rat_gt_decidable` verifying decidability of `>_ℚ` (`main.tex:616`).
+* `ConstructiveReal.toReal`, `ConstructiveReal.ofReal`, and `crGt_iff_toReal_gt`: comparison
+  showing Bickford's `crGt` agrees with the classical real strict order on `ℝ`.
 * `coordMatrix` and `detLeft` (`main.tex:620-626`): plane orientation interpreted as strict
   positivity of the `3 × 3` homogeneous coordinate determinant.
 * `euclideanPlaneModel`: full soundness proof that `EuclideanSpace ℝ (Fin 2)` satisfies all 18
   axioms `U1`–`U13` and `C1`–`C5` of `ConstructiveEuclideanPlane`.
-* `constructiveRealPlaneModel`: full soundness proof on `ConstructiveReal × ConstructiveReal`
-  using `crGt` for both segment length comparison and determinant orientation.
+* `constructiveRealPlaneModel` (imported from `ConstructiveModelPlane`): constructive soundness
+  proof on `ConstructiveReal × ConstructiveReal` directly over `ConstructiveReal`.
 * Concrete non-degenerate intended-domain witnesses (`steiner_lehmus_witness`,
-  `steiner_lehmus_conclusion_nontrivial`) demonstrating joint non-vacuity and nontriviality of the
-  formalized `steiner_lehmus` and `parallelogram_exists` theorems.
+  `steiner_lehmus_conclusion_nontrivial`, alongside `cr_steiner_lehmus_witness` and
+  `cr_steiner_lehmus_conclusion_nontrivial`) demonstrating joint non-vacuity and nontriviality of
+  `steiner_lehmus` and `parallelogram_exists`.
 -/
 
 public section
 
 namespace Papers.arxiv_2112_11182
 
-/-! ### Constructive Reals (`main.tex`, Section 6, `def:consR`) -/
-
-/-- A scaled regular rational Cauchy sequence representing a constructive real number in the style
-of Bickford's Nuprl reals (`main.tex:615`): `seq n` approximates `10^n * r` within error `1`. -/
-@[ext]
-structure ConstructiveReal where
-  /-- The `n`-th scaled rational approximation `x(n)`. -/
-  seq : ℕ → ℚ
-  /-- Regularity bound: `|x(m)/10^m - x(n)/10^n| ≤ 1/10^m + 1/10^n`. -/
-  regular : ∀ m n : ℕ,
-    |seq m / (10 : ℚ) ^ m - seq n / (10 : ℚ) ^ n| ≤
-      1 / (10 : ℚ) ^ m + 1 / (10 : ℚ) ^ n
-
-/-- Strict order on constructive reals (`main.tex:615`, `def:consR`):
-`x >_ℝ y := ∃ n : ℕ, x(n) >_ℚ y(n) + 4`. -/
-@[expose] def crGt (x y : ConstructiveReal) : Prop :=
-  ∃ n : ℕ, x.seq n > y.seq n + 4
-
-/-- Decidability of strict rational order `>_ℚ` (`main.tex:616`). -/
-theorem rat_gt_decidable (q₁ q₂ : ℚ) : DecidableProp (q₁ > q₂) :=
-  if h : q₁ > q₂ then Or.inl h else Or.inr h
+/-! ### Classical Comparison Bridge for `ConstructiveReal` (`main.tex`, Section 6) -/
 
 private theorem nat_le_ten_pow (n : ℕ) : (n : ℝ) ≤ (10 : ℝ) ^ n := by
   induction n with
@@ -239,17 +222,10 @@ theorem crGt_iff_toReal_gt (x y : ConstructiveReal) : crGt x y ↔ x.toReal > y.
     push_cast
     exact hreal
 
-/-- Constructive zero `0 : ConstructiveReal`. -/
-@[expose] def crZero : ConstructiveReal where
-  seq _ := 0
-  regular m n := by
-    simp only [zero_div, sub_self, abs_zero]
-    positivity
-
 theorem crZero_toReal : crZero.toReal = 0 := by
   have h : Filter.Tendsto (fun n : ℕ ↦ (crZero.seq n : ℝ) / (10 : ℝ) ^ n)
       Filter.atTop (nhds 0) := by
-    simp only [crZero, Rat.cast_zero, zero_div]
+    simp only [crZero_seq, Rat.cast_zero, zero_div]
     exact tendsto_const_nhds
   exact tendsto_nhds_unique crZero.tendsto_toReal h
 
@@ -267,8 +243,8 @@ determinant (`main.tex:620-626`). -/
 /-- Constructive geometric space structure on `EuclideanSpace ℝ (Fin 2)`. -/
 @[instance_reducible]
 def euclideanGeoSpace : ConstructiveGeoSpace (EuclideanSpace ℝ (Fin 2)) where
-  segGt a b c d := dist a b > dist c d
-  left := detLeft
+  segGtSet := {p | dist p.1 p.2.1 > dist p.2.2.1 p.2.2.2}
+  leftSet := {p | detLeft p.1 p.2.1 p.2.2}
 
 private noncomputable def mkEuc2 (x y : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (EuclideanSpace.equiv (Fin 2) ℝ).symm ![x, y]
@@ -893,160 +869,6 @@ theorem crPointToEuc_eucToCrPoint (p : EuclideanSpace ℝ (Fin 2)) :
   apply euc2_ext
   · simp [crPointToEuc, eucToCrPoint, mkEuc2_zero, ConstructiveReal.toReal_ofReal]
   · simp [crPointToEuc, eucToCrPoint, mkEuc2_one, ConstructiveReal.toReal_ofReal]
-
-/-- Constructive real Euclidean distance between two constructive real plane points. -/
-noncomputable def crDist (a b : ConstructiveReal × ConstructiveReal) : ConstructiveReal :=
-  ConstructiveReal.ofReal (dist (crPointToEuc a) (crPointToEuc b))
-
-/-- Constructive real `3 × 3` orientation determinant of three constructive real plane points. -/
-noncomputable def crDet (a b c : ConstructiveReal × ConstructiveReal) : ConstructiveReal :=
-  ConstructiveReal.ofReal (coordMatrix (crPointToEuc a) (crPointToEuc b) (crPointToEuc c)).det
-
-/-- Constructive geometric space on `ConstructiveReal × ConstructiveReal` using Bickford's
-`crGt` (`def:consR`) and determinant orientation (`main.tex:620-626`). -/
-@[instance_reducible]
-noncomputable def constructiveRealGeoSpace :
-    ConstructiveGeoSpace (ConstructiveReal × ConstructiveReal) where
-  segGt a b c d := crGt (crDist a b) (crDist c d)
-  left a b c := crGt (crDet a b c) crZero
-
-private lemma cr_segGt_iff (a b c d : ConstructiveReal × ConstructiveReal) :
-    @ConstructiveGeoSpace.segGt _ constructiveRealGeoSpace a b c d ↔
-      @ConstructiveGeoSpace.segGt _ euclideanGeoSpace
-        (crPointToEuc a) (crPointToEuc b) (crPointToEuc c) (crPointToEuc d) := by
-  change crGt (crDist a b) (crDist c d) ↔ _
-  rw [crGt_iff_toReal_gt]
-  simp only [crDist, ConstructiveReal.toReal_ofReal]
-  rfl
-
-private lemma cr_left_iff (a b c : ConstructiveReal × ConstructiveReal) :
-    @ConstructiveGeoSpace.left _ constructiveRealGeoSpace a b c ↔
-      @ConstructiveGeoSpace.left _ euclideanGeoSpace
-        (crPointToEuc a) (crPointToEuc b) (crPointToEuc c) := by
-  change crGt (crDet a b c) crZero ↔ _
-  rw [crGt_iff_toReal_gt, crZero_toReal]
-  simp only [crDet, ConstructiveReal.toReal_ofReal]
-  rfl
-
-private lemma cr_ptApart_iff (a b : ConstructiveReal × ConstructiveReal) :
-    @ptApart _ constructiveRealGeoSpace a b ↔
-      @ptApart _ euclideanGeoSpace (crPointToEuc a) (crPointToEuc b) :=
-  cr_segGt_iff a b a a
-
-private lemma cr_segGe_iff (a b c d : ConstructiveReal × ConstructiveReal) :
-    @segGe _ constructiveRealGeoSpace a b c d ↔
-      @segGe _ euclideanGeoSpace
-        (crPointToEuc a) (crPointToEuc b) (crPointToEuc c) (crPointToEuc d) :=
-  not_congr (cr_segGt_iff c d a b)
-
-private lemma cr_segCong_iff (a b c d : ConstructiveReal × ConstructiveReal) :
-    @segCong _ constructiveRealGeoSpace a b c d ↔
-      @segCong _ euclideanGeoSpace
-        (crPointToEuc a) (crPointToEuc b) (crPointToEuc c) (crPointToEuc d) :=
-  not_congr (or_congr (cr_segGt_iff a b c d) (cr_segGt_iff c d a b))
-
-private lemma cr_ptSegApart_iff (a b c : ConstructiveReal × ConstructiveReal) :
-    @ptSegApart _ constructiveRealGeoSpace a b c ↔
-      @ptSegApart _ euclideanGeoSpace (crPointToEuc a) (crPointToEuc b) (crPointToEuc c) :=
-  or_congr (cr_left_iff a b c) (cr_left_iff a c b)
-
-private lemma cr_col_iff (a b c : ConstructiveReal × ConstructiveReal) :
-    @col _ constructiveRealGeoSpace a b c ↔
-      @col _ euclideanGeoSpace (crPointToEuc a) (crPointToEuc b) (crPointToEuc c) :=
-  not_congr (cr_ptSegApart_iff a b c)
-
-private lemma cr_bet_iff (a b c : ConstructiveReal × ConstructiveReal) :
-    @bet _ constructiveRealGeoSpace a b c ↔
-      @bet _ euclideanGeoSpace (crPointToEuc a) (crPointToEuc b) (crPointToEuc c) :=
-  and_congr (cr_col_iff a b c) (and_congr (cr_segGe_iff a c a b) (cr_segGe_iff a c b c))
-
-/-- Soundness of all 18 constructive geometry axioms (`U1`–`U13`, `C1`–`C5`) on the Bickford
-constructive real plane `ConstructiveReal × ConstructiveReal` (`main.tex`, Section 6). -/
-noncomputable instance constructiveRealPlaneModel :
-    ConstructiveEuclideanPlane (ConstructiveReal × ConstructiveReal) where
-  toConstructiveGeoSpace := constructiveRealGeoSpace
-  axU1 a b c := by
-    exact (cr_segGe_iff b c a a).2
-      (euclideanPlaneModel.axU1 (crPointToEuc a) (crPointToEuc b) (crPointToEuc c))
-  axU2 a b c d h := by
-    exact (cr_segGe_iff a b c d).2
-      (euclideanPlaneModel.axU2 _ _ _ _ ((cr_segGt_iff a b c d).1 h))
-  axU3 a b c h := by
-    exact (cr_ptApart_iff b c).2
-      (euclideanPlaneModel.axU3 _ _ _ ((cr_segGt_iff b a a c).1 h))
-  axU4 a b c d e f h1 h2 := by
-    exact (cr_segGt_iff a b e f).2
-      (euclideanPlaneModel.axU4 _ _ _ _ _ _ ((cr_segGt_iff a b c d).1 h1)
-        ((cr_segGe_iff c d e f).1 h2))
-  axU5 a b c d e f h1 h2 := by
-    exact (cr_segGt_iff a b e f).2
-      (euclideanPlaneModel.axU5 _ _ _ _ _ _ ((cr_segGe_iff a b c d).1 h1)
-        ((cr_segGt_iff c d e f).1 h2))
-  axU6 a b c h1 h2 := by
-    exact (cr_segGt_iff a c a b).2
-      (euclideanPlaneModel.axU6 _ _ _ ((cr_bet_iff a b c).1 h1) ((cr_ptApart_iff b c).1 h2))
-  axU7 a b c h := by
-    exact (cr_left_iff b c a).2
-      (euclideanPlaneModel.axU7 _ _ _ ((cr_left_iff a b c).1 h))
-  axU8 a b c h := by
-    exact (cr_ptApart_iff b c).2
-      (euclideanPlaneModel.axU8 _ _ _ ((cr_left_iff a b c).1 h))
-  axU9 a b c d h1 h2 := by
-    exact (cr_bet_iff a b c).2
-      (euclideanPlaneModel.axU9 _ _ _ _ ((cr_bet_iff a b d).1 h1) ((cr_bet_iff b c d).1 h2))
-  axU10 a b c d w x y z hab h1 h2 h3 h4 h5 h6 := by
-    exact (cr_segCong_iff c d y z).2
-      (euclideanPlaneModel.axU10 _ _ _ _ _ _ _ _ ((cr_ptApart_iff a b).1 hab)
-        ((cr_bet_iff a b c).1 h1) ((cr_bet_iff w x y).1 h2)
-        ((cr_segCong_iff a b w x).1 h3) ((cr_segCong_iff b c x y).1 h4)
-        ((cr_segCong_iff a d w z).1 h5) ((cr_segCong_iff b d x z).1 h6))
-  axU11 a b c x y h1 h2 h3 h4 := by
-    exact (cr_col_iff a b c).2
-      (euclideanPlaneModel.axU11 _ _ _ _ _ ((cr_segCong_iff a x a y).1 h1)
-        ((cr_segCong_iff b x b y).1 h2) ((cr_segCong_iff c x c y).1 h3)
-        ((cr_ptApart_iff x y).1 h4))
-  axU12 a b x y z h1 h2 h3 := by
-    exact (cr_left_iff z a b).2
-      (euclideanPlaneModel.axU12 _ _ _ _ _ ((cr_left_iff x a b).1 h1)
-        ((cr_left_iff y a b).1 h2) ((cr_bet_iff x z y).1 h3))
-  axU13 a b c y h1 h2 h3 := by
-    exact (cr_ptSegApart_iff y b c).2
-      (euclideanPlaneModel.axU13 _ _ _ _ ((cr_ptSegApart_iff a b c).1 h1)
-        ((cr_ptApart_iff y b).1 h2) ((cr_col_iff y a b).1 h3))
-  axC1 a b c h := by
-    exact (euclideanPlaneModel.axC1 (crPointToEuc a) (crPointToEuc b) (crPointToEuc c)
-      ((cr_ptApart_iff a b).1 h)).imp (cr_ptApart_iff a c).2 (cr_ptApart_iff b c).2
-  axC2 a b u v h1 h2 := by
-    obtain ⟨x, hx1, hx2⟩ := euclideanPlaneModel.axC2 (crPointToEuc a) (crPointToEuc b)
-      (crPointToEuc u) (crPointToEuc v) ((cr_left_iff u a b).1 h1) ((cr_left_iff v b a).1 h2)
-    refine ⟨eucToCrPoint x, ?_, ?_⟩
-    · rw [cr_col_iff, crPointToEuc_eucToCrPoint]; exact hx1
-    · rw [cr_bet_iff, crPointToEuc_eucToCrPoint]; exact hx2
-  axC3 := by
-    obtain ⟨a, b, hab⟩ := euclideanPlaneModel.axC3
-    refine ⟨eucToCrPoint a, eucToCrPoint b, ?_⟩
-    rw [cr_ptApart_iff, crPointToEuc_eucToCrPoint, crPointToEuc_eucToCrPoint]
-    exact hab
-  axC4 a b c d hab hbet := by
-    obtain ⟨u, h1, h2, h3⟩ := euclideanPlaneModel.axC4 (crPointToEuc a) (crPointToEuc b)
-      (crPointToEuc c) (crPointToEuc d) ((cr_ptApart_iff a b).1 hab) ((cr_bet_iff c b d).1 hbet)
-    refine ⟨eucToCrPoint u, ?_, ?_, ?_⟩
-    · rw [cr_segCong_iff, crPointToEuc_eucToCrPoint]; exact h1
-    · rw [cr_bet_iff, crPointToEuc_eucToCrPoint]; exact h2
-    · intro hbd
-      rw [cr_ptApart_iff, crPointToEuc_eucToCrPoint]
-      exact h3 ((cr_ptApart_iff b d).1 hbd)
-  axC5 a b c d hac hcirc := by
-    obtain ⟨p, q, h1, h2, h3, h4⟩ := hcirc
-    obtain ⟨z, hz1, hz2, hz3⟩ := euclideanPlaneModel.axC5 (crPointToEuc a) (crPointToEuc b)
-      (crPointToEuc c) (crPointToEuc d) ((cr_ptApart_iff a c).1 hac)
-      ⟨crPointToEuc p, crPointToEuc q,
-        (cr_segCong_iff a b a p).1 h1, (cr_segGt_iff c d c p).1 h2,
-        (cr_segCong_iff c d c q).1 h3, (cr_segGt_iff a b a q).1 h4⟩
-    refine ⟨eucToCrPoint z, ?_, ?_, ?_⟩
-    · rw [cr_segCong_iff, crPointToEuc_eucToCrPoint]; exact hz1
-    · rw [cr_segCong_iff, crPointToEuc_eucToCrPoint]; exact hz2
-    · rw [cr_left_iff, crPointToEuc_eucToCrPoint]; exact hz3
 
 /-! ### Concrete Non-Degenerate Intended-Domain Witnesses -/
 

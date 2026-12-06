@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2109_10846.Defs
 public import Papers.arxiv_2109_10846.BoundedPointEvaluation
+public import Papers.arxiv_2109_10846.ProjectionCharacterization
 
 import PaperLib.Analysis.Spectral.RieszProjection.Decomposition
 import Mathlib.Analysis.Complex.RemovableSingularity
@@ -55,51 +56,54 @@ Shailesh Trivedi, *Bounded point evaluation for operators with the wandering sub
 
 ## Main declarations
 
-* `Papers.«arxiv-2109.10846».partialCyclicSpan`,
-  `Papers.«arxiv-2109.10846».cauchyDualPartialSum`,
-  `Papers.«arxiv-2109.10846».projCauchyDualPartialSum`,
-  `Papers.«arxiv-2109.10846».IsLeftInvertible.mem_bpe_iff_bddAbove_norm_proj_cauchyDualPartialSum`,
-  `Papers.«arxiv-2109.10846».IsLeftInvertible.norm_adjoint_bpeEval_eq_iSup`
-* `Papers.«arxiv-2109.10846».invLocalSpectralRadiusInf`,
-  `Papers.«arxiv-2109.10846».IsLeftInvertible.eball_invLocalSpectralRadiusInf_subset_bpe`,
-  `Papers.«arxiv-2109.10846».IsLeftInvertible.eball_inv_spectralRadius_subset_bpe`,
-  `Papers.«arxiv-2109.10846».IsLeftInvertible.hasSum_adjoint_bpeEval_apply`
-* `Papers.«arxiv-2109.10846».bpeRangeSubmodule`,
-  `Papers.«arxiv-2109.10846».orthogonal_bpeRangeSubmodule_eq_iInf_ker`,
-  `Papers.«arxiv-2109.10846».HasWanderingSubspaceProperty.bpeRangeSubmodule_orthogonal_invariant`,
-  `Papers.«arxiv-2109.10846».HasWanderingSubspaceProperty`
+* `Papers.arxiv_2109_10846.partialCyclicSpan`,
+  `Papers.arxiv_2109_10846.cauchyDualPartialSum`,
+  `Papers.arxiv_2109_10846.projCauchyDualPartialSum`,
+  `Papers.arxiv_2109_10846.IsLeftInvertible.mem_bpe_iff_bddAbove_norm_proj_cauchyDualPartialSum`,
+  `Papers.arxiv_2109_10846.IsLeftInvertible.norm_adjoint_bpeEval_eq_iSup`
+* `Papers.arxiv_2109_10846.invLocalSpectralRadiusInf`,
+  `Papers.arxiv_2109_10846.IsLeftInvertible.eball_invLocalSpectralRadiusInf_subset_bpe`,
+  `Papers.arxiv_2109_10846.IsLeftInvertible.eball_inv_spectralRadius_subset_bpe`,
+  `Papers.arxiv_2109_10846.IsLeftInvertible.hasSum_adjoint_bpeEval_apply`
+* `Papers.arxiv_2109_10846.bpeRangeSubmodule`,
+  `Papers.arxiv_2109_10846.orthogonal_bpeRangeSubmodule_eq_iInf_ker`,
+  `Papers.arxiv_2109_10846.HasWanderingSubspaceProperty.bpeRangeSubmodule_orthogonal_invariant`,
+  `Papers.arxiv_2109_10846.HasWanderingSubspaceProperty`
   `.bpeRangeSubmodule_eq_top_or_not_finiteDimensional_orthogonal`,
-  `Papers.«arxiv-2109.10846».HasWanderingSubspaceProperty`
+  `Papers.arxiv_2109_10846.HasWanderingSubspaceProperty`
   `.isCircular_restrictSubmodule_bpeRangeSubmodule_orthogonal`,
-  `Papers.«arxiv-2109.10846».HasWanderingSubspaceProperty`
+  `Papers.arxiv_2109_10846.HasWanderingSubspaceProperty`
   `.isAnalyticOperator_restrictSubmodule_bpeRangeSubmodule_orthogonal`,
-  `Papers.«arxiv-2109.10846».HasWanderingSubspaceProperty`
+  `Papers.arxiv_2109_10846.HasWanderingSubspaceProperty`
   `.starProjection_bpeRangeSubmodule_orthogonal_mem_ker_adjoint`
-* `Papers.«arxiv-2109.10846».IsCircular.spectrum_eq_closedBall_of_isAnalyticOperator`,
-  `Papers.«arxiv-2109.10846».HasWanderingSubspaceProperty`
-  `.spectrum_restrictSubmodule_bpeRangeSubmodule_orthogonal_eq_closedBall`
-* `Papers.«arxiv-2109.10846».IsLeftInvertible`
+* `Papers.arxiv_2109_10846.IsCircular.spectrum_eq_closedBall_of_isAnalyticOperator`,
+  `Papers.arxiv_2109_10846.HasWanderingSubspaceProperty`
+  `.spectrum_restrictSubmodule_bpeRangeSubmodule_orthogonal_eq_closedBall`,
+  `Papers.arxiv_2109_10846.nontrivial_bpeRangeSubmodule_orthogonal_infMultCounterexampleOp`,
+  `Papers.arxiv_2109_10846.cor2_8_nontrivial_witness`
+* `Papers.arxiv_2109_10846.IsLeftInvertible`
   `.eq_zero_of_isAnalyticOperator_of_mem_closure_range_eball`,
-  `Papers.«arxiv-2109.10846».IsLeftInvertible.iSup_range_adjoint_bpeEval_eball_eq_top`,
-  `Papers.«arxiv-2109.10846».IsLeftInvertible.bpeRangeSubmodule_eq_top`
+  `Papers.arxiv_2109_10846.IsLeftInvertible.iSup_range_adjoint_bpeEval_eball_eq_top`,
+  `Papers.arxiv_2109_10846.IsLeftInvertible.bpeRangeSubmodule_eq_top`
 
 ## Source correspondence
 
-* Theorem 2.5 (`\label{bpe-left-thm}`, `arXiv:2109.10846v1`, `main.tex`, lines 567–603):
+* Theorem 2.5 (`arXiv:2109.10846v1`, `main.tex`, lines 567–603):
   `partialCyclicSpan`, `cauchyDualPartialSum`, `projCauchyDualPartialSum`,
   `IsLeftInvertible.mem_bpe_iff_bddAbove_norm_proj_cauchyDualPartialSum`,
   `IsLeftInvertible.norm_adjoint_bpeEval_eq_iSup`.
-* Corollary 2.6 (`\label{bpe-incl-cor}`, `arXiv:2109.10846v1`, `main.tex`, lines 607–613):
+* Corollary 2.6 (`arXiv:2109.10846v1`, `main.tex`, lines 607–613):
   `invLocalSpectralRadiusInf`, `IsLeftInvertible.eball_invLocalSpectralRadiusInf_subset_bpe`,
   `IsLeftInvertible.eball_inv_spectralRadius_subset_bpe`,
   `IsLeftInvertible.hasSum_adjoint_bpeEval_apply`.
-* Proposition 2.7 (`\label{M-perp}`, `arXiv:2109.10846v1`, `main.tex`, lines 617–663):
+* Proposition 2.7 (`arXiv:2109.10846v1`, `main.tex`, lines 617–663):
   `bpeRangeSubmodule`, `orthogonal_bpeRangeSubmodule_eq_iInf_ker`, and `(i)`–`(v)`.
 * Corollary 2.8 (`arXiv:2109.10846v1`, `main.tex`, lines 667–669):
   `IsCircular.spectrum_eq_closedBall_of_isAnalyticOperator`,
   `HasWanderingSubspaceProperty`
-  `.spectrum_restrictSubmodule_bpeRangeSubmodule_orthogonal_eq_closedBall`.
-* Proposition 2.10 (`\label{prop2.10}`, `arXiv:2109.10846v1`, `main.tex`, lines 679–701):
+  `.spectrum_restrictSubmodule_bpeRangeSubmodule_orthogonal_eq_closedBall`,
+  `cor2_8_nontrivial_witness`.
+* Proposition 2.10 (`arXiv:2109.10846v1`, `main.tex`, lines 679–701):
   `IsLeftInvertible.eq_zero_of_isAnalyticOperator_of_mem_closure_range_eball`,
   `IsLeftInvertible.iSup_range_adjoint_bpeEval_eball_eq_top`,
   `IsLeftInvertible.bpeRangeSubmodule_eq_top`.
@@ -951,6 +955,55 @@ theorem
   (hT.isCircular_restrictSubmodule_bpeRangeSubmodule_orthogonal
     hcirc).spectrum_eq_closedBall_of_isAnalyticOperator
     (hT.isAnalyticOperator_restrictSubmodule_bpeRangeSubmodule_orthogonal hana)
+
+/-- For `infMultCounterexampleOp`, the orthogonal complement
+$\mathcal{M}^\perp = (\mathrm{bpeRangeSubmodule}\;T)^\perp$ is nontrivial, witnessing the
+`Nontrivial` hypothesis of Corollary 2.8 on a separable Hilbert space. -/
+theorem nontrivial_bpeRangeSubmodule_orthogonal_infMultCounterexampleOp :
+    Nontrivial ↥(bpeRangeSubmodule infMultCounterexampleOp)ᗮ := by
+  let y : lp (fun _ : ℕ × ℕ ↦ ℂ) 2 := lp.single 2 (0, 1) (1 : ℂ)
+  have hy_mem : y ∈ (bpeRangeSubmodule infMultCounterexampleOp)ᗮ := by
+    rw [orthogonal_bpeRangeSubmodule_eq_iInf_ker, Submodule.mem_iInf]
+    intro w
+    rw [Submodule.mem_iInf, LinearMap.mem_ker, coe_coe]
+    intro hw
+    have hw0 : w = 0 := by
+      by_contra hne
+      exact ne_zero_notMem_bpe_infMultCounterexampleOp hne hw
+    subst hw0
+    rw [hasWanderingSubspaceProperty_infMultCounterexampleOp
+      |>.bpeEval_zero_eq_orthogonalProjectionOnto]
+    ext1
+    change (LinearMap.ker infMultCounterexampleOp.adjoint.toLinearMap).starProjection y = 0
+    rw [Submodule.starProjection_apply_eq_zero_iff, Submodule.mem_orthogonal']
+    intro u hu
+    have hu01 : u (0, 1) = 0 := (mem_ker_infMultCounterexampleOp_adjoint_iff u).mp hu 0 0
+    rw [← inner_conj_symm]
+    simp [y, lp.inner_single_left, hu01]
+  have hy_ne : (⟨y, hy_mem⟩ : ↥(bpeRangeSubmodule infMultCounterexampleOp)ᗮ) ≠ 0 := by
+    intro h0
+    have h0' : y = 0 := congrArg Subtype.val h0
+    have hcoord := congrArg (fun f : lp (fun _ : ℕ × ℕ ↦ ℂ) 2 ↦ f (0, 1)) h0'
+    simp [y] at hcoord
+  exact ⟨⟨⟨y, hy_mem⟩, 0, hy_ne⟩⟩
+
+/-- Concrete nontrivial separable witness for Corollary 2.8 (both global and $\mathcal{M}^\perp$
+statements). -/
+theorem cor2_8_nontrivial_witness :
+    Nontrivial (lp (fun _ : ℕ × ℕ ↦ ℂ) 2) ∧
+    Nontrivial ↥(bpeRangeSubmodule infMultCounterexampleOp)ᗮ ∧
+    spectrum ℂ (restrictSubmodule infMultCounterexampleOp
+      hasWanderingSubspaceProperty_infMultCounterexampleOp.bpeRangeSubmodule_orthogonal_invariant) =
+      Metric.closedBall (0 : ℂ) (spectralRadius ℂ (restrictSubmodule infMultCounterexampleOp
+        hasWanderingSubspaceProperty_infMultCounterexampleOp.bpeRangeSubmodule_orthogonal_invariant
+        )).toReal := by
+  have : Nontrivial ↥(bpeRangeSubmodule infMultCounterexampleOp)ᗮ :=
+    nontrivial_bpeRangeSubmodule_orthogonal_infMultCounterexampleOp
+  exact ⟨infMultCounterexampleOp_nontrivial_circular_analytic_wandering.1,
+    nontrivial_bpeRangeSubmodule_orthogonal_infMultCounterexampleOp,
+    hasWanderingSubspaceProperty_infMultCounterexampleOp
+      |>.spectrum_restrictSubmodule_bpeRangeSubmodule_orthogonal_eq_closedBall
+        isCircular_infMultCounterexampleOp isAnalyticOperator_infMultCounterexampleOp⟩
 
 end CircularAnalyticSpectrum
 

@@ -77,7 +77,7 @@ first $n$ tosses, carrying the complementary tail probability $1 - \sum_{m=1}^n 
   (`sum_Icc_add_bernoulliTailMass`, `counterexample_repaired_tail`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -96,8 +96,7 @@ def bernoulliTailMass (p : ℕ → ℝ) (n : ℕ) : ℝ :=
 
 /-- Unfolding identity for `bernoulliTailMass`. -/
 theorem bernoulliTailMass_def (p : ℕ → ℝ) (n : ℕ) :
-    bernoulliTailMass p n = 1 - ∑ m ∈ Finset.Icc 1 n, p m :=
-  rfl
+    bernoulliTailMass p n = 1 - ∑ m ∈ Finset.Icc 1 n, p m := by rfl
 
 /-- At `n = 0` (no tosses), the tail probability mass is `1`. -/
 @[simp]
@@ -187,8 +186,7 @@ def origProb (m : ℕ) : ℝ :=
   (1 / 2 : ℝ) ^ m
 
 /-- Unfolding identity for `origProb`. -/
-theorem origProb_def (m : ℕ) : origProb m = (1 / 2 : ℝ) ^ m :=
-  rfl
+theorem origProb_def (m : ℕ) : origProb m = (1 / 2 : ℝ) ^ m := by rfl
 
 /-- Nonnegativity of `origProb`. -/
 theorem origProb_nonneg (m : ℕ) : 0 ≤ origProb m := by
@@ -237,7 +235,8 @@ def origBernoulliPMF (n : ℕ) : PMF (Fin (n + 1)) :=
 
 /-- Unfolding identity for `origBernoulliPMF`. -/
 theorem origBernoulliPMF_def (n : ℕ) :
-    origBernoulliPMF n = generalBernoulliPMF origProb origProb_nonneg sum_Icc_origProb_le_one n :=
+    origBernoulliPMF n =
+      generalBernoulliPMF origProb origProb_nonneg sum_Icc_origProb_le_one n := by
   rfl
 
 /-- Probability mass assigned by `origBernoulliPMF` to an outcome index `m < n`. -/
@@ -261,8 +260,7 @@ def lotteryPayoff (x : ℕ → ℝ) (n : ℕ) (m : Fin (n + 1)) : ℝ :=
 
 /-- Unfolding identity for `lotteryPayoff`. -/
 theorem lotteryPayoff_def (x : ℕ → ℝ) (n : ℕ) (m : Fin (n + 1)) :
-    lotteryPayoff x n m = if m.1 < n then x (m.1 + 1) else 0 :=
-  rfl
+    lotteryPayoff x n m = if m.1 < n then x (m.1 + 1) else 0 := by rfl
 
 /-- Payoff of `lotteryPayoff` on a winning outcome `k.castSucc`. -/
 @[simp]
@@ -283,8 +281,7 @@ def expectedUtility (u : ℝ → ℝ) (x p : ℕ → ℝ) (n : ℕ) : ℝ :=
 
 /-- Unfolding identity for `expectedUtility`. -/
 theorem expectedUtility_def (u : ℝ → ℝ) (x p : ℕ → ℝ) (n : ℕ) :
-    expectedUtility u x p n = ∑ m ∈ Finset.Icc 1 n, u (x m) * p m :=
-  rfl
+    expectedUtility u x p n = ∑ m ∈ Finset.Icc 1 n, u (x m) * p m := by rfl
 
 /-- Expected utility at `n = 0` vanishes. -/
 @[simp]
@@ -691,8 +688,7 @@ def counterexampleProb (m : ℕ) : ℝ :=
 
 /-- Unfolding identity for `counterexampleProb`. -/
 theorem counterexampleProb_def (m : ℕ) :
-    counterexampleProb m = (2 / 3 : ℝ) * (1 / 3 : ℝ) ^ (m - 1) :=
-  rfl
+    counterexampleProb m = (2 / 3 : ℝ) * (1 / 3 : ℝ) ^ (m - 1) := by rfl
 
 /-- Strict positivity of `counterexampleProb` for all `m : ℕ`. -/
 theorem counterexampleProb_pos (m : ℕ) : 0 < counterexampleProb m := by

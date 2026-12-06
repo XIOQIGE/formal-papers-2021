@@ -33,8 +33,8 @@ Poisson-Bellman identity) under any `ThresholdPolicy`, under standard Lean axiom
 
 ## Source correspondence
 
-Supports the stationary/Cesàro ergodic theorem for Section V (`\label{thm:closed}`,
-Appendix K `\label{proof:closed}`) of `AgeVSenergy.tex`
+Supports the stationary/Cesàro ergodic theorem for Section V (Theorem 1,
+Appendix K) of `AgeVSenergy.tex`
 (`arXiv:2108.06007v1`).
 
 ## Formalization Notes
@@ -338,6 +338,7 @@ private lemma tabooMass_le_geom_div (params : StatusUpdateParams) (tp : Threshol
 
 /-- Taboo potential (fundamental-matrix potential) `h_f(x) = ∑_{n=0}^∞ ∑_y {}_0 P^n(x, y) f(y)`
 associated with hitting `AoIState.init = (1, 1)`. -/
+@[expose]
 noncomputable def poissonPotential (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (μ : DeterministicPolicy) (f : AoIState → ℝ) (x : AoIState) : ℝ :=
   ∑' n : ℕ, ∑' y : AoIState, tabooIter p hp0 hp1 μ n x y * f y
@@ -345,15 +346,13 @@ noncomputable def poissonPotential (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
 theorem poissonPotential_def (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (μ : DeterministicPolicy) (f : AoIState → ℝ) (x : AoIState) :
     poissonPotential p hp0 hp1 μ f x =
-      ∑' n : ℕ, ∑' y : AoIState, tabooIter p hp0 hp1 μ n x y * f y := by
-  unfold poissonPotential; rfl
+      ∑' n : ℕ, ∑' y : AoIState, tabooIter p hp0 hp1 μ n x y * f y := rfl
 
 @[simp]
 theorem poissonPotential_apply (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (μ : DeterministicPolicy) (f : AoIState → ℝ) (x : AoIState) :
     poissonPotential p hp0 hp1 μ f x =
-      ∑' n : ℕ, ∑' y : AoIState, tabooIter p hp0 hp1 μ n x y * f y := by
-  rw [poissonPotential_def]
+      ∑' n : ℕ, ∑' y : AoIState, tabooIter p hp0 hp1 μ n x y * f y := rfl
 
 private def divModEquiv (N : ℕ) (hN : 0 < N) : ℕ × Fin N ≃ ℕ where
   toFun p := p.1 * N + p.2

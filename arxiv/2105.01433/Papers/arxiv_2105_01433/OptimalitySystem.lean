@@ -28,7 +28,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 /-!
 # PDE-Constrained Quadratic Optimization and First-Order Optimality System
 
-Formalizes Section 2 (``, ``) of Keil and Ohlberger
+Formalizes Section 2 (`paper.tex:128–196`) of Keil and Ohlberger
 (`arXiv:2105.01433v1`):
 
 1. **Box-constrained parameter set**: `boxParamSet` on `EuclideanSpace ℝ (Fin P)`, establishing
@@ -76,20 +76,19 @@ Formalizes Section 2 (``, ``) of Keil and Ohlberger
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2105.01433v1`), Section 2 (``,
-  ``):
-  - Parameter box constraints (unnumbered display after ``): `boxParamSet`,
+- `paper.tex` (`arXiv:2105.01433v1`), Section 2 (`paper.tex:128–196`):
+  - Parameter box constraints (`paper.tex:156–160`): `boxParamSet`,
     `isClosed_boxParamSet`, `convex_boxParamSet`, `isCompact_boxParamSet`.
-  - Objective `` and primal equation ``: `quadraticObjective`,
+  - Objective `Eq. (P.a)` and primal equation `Eq. (P.b)`: `quadraticObjective`,
     `IsPrimalSolution`, `existsUnique_primalSolution_of_isCoercive`,
     `differentiableAt_primalSolution_of_isCoercive`.
-  - Primal residual ``: `primalResidual`.
-  - First-order necessary optimality system ``:
+  - Primal residual `Eq. (1)`: `primalResidual`.
+  - First-order necessary optimality system `Eq. (2a)–(2c)`:
     `IsFirstOrderOptimal`, `isFirstOrderOptimal_iff_metricProj`, `adjointFDeriv`, `adjointGrad`,
     `hasFDerivAt_reducedObjective_of_adjoint`, `hasFDerivAt_reducedObjective_of_isCoercive`,
     `inner_nonneg_of_isLocalMinOn_convex`, `isFirstOrderOptimal_of_isLocalMinOn`,
     `isFirstOrderOptimal_of_isLocalMinOn_of_isCoercive`.
-  - Dual equation `` and dual residual ``:
+  - Dual equation `Eq. (3)` and dual residual `Eq. (4)`:
     `stateDerivative`, `hasFDerivAt_quadraticObjective`, `dualResidual`, `IsDualSolution`,
     `existsUnique_dualSolution_of_isCoercive`.
 
@@ -98,7 +97,7 @@ Formalizes Section 2 (``, ``) of Keil and Ohlberger
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped InnerProductSpace Topology
@@ -119,12 +118,12 @@ def boxParamSet (μa μb : EuclideanSpace ℝ (Fin P)) : Set (EuclideanSpace ℝ
 
 /-- Definitional unfolding of `boxParamSet`. -/
 lemma boxParamSet_def (μa μb : EuclideanSpace ℝ (Fin P)) :
-    boxParamSet μa μb = {μ | ∀ i : Fin P, μa i ≤ μ i ∧ μ i ≤ μb i} := rfl
+    boxParamSet μa μb = {μ | ∀ i : Fin P, μa i ≤ μ i ∧ μ i ≤ μb i} := by rfl
 
 /-- Membership characterization for `boxParamSet`. -/
 @[simp, grind =]
 lemma mem_boxParamSet_iff {μa μb μ : EuclideanSpace ℝ (Fin P)} :
-    μ ∈ boxParamSet μa μb ↔ ∀ i : Fin P, μa i ≤ μ i ∧ μ i ≤ μb i := Iff.rfl
+    μ ∈ boxParamSet μa μb ↔ ∀ i : Fin P, μa i ≤ μ i ∧ μ i ≤ μb i := by exact Iff.rfl
 
 /-- `boxParamSet μa μb` is nonempty if and only if `μa i ≤ μb i` holds componentwise. -/
 theorem boxParamSet_nonempty_iff {μa μb : EuclideanSpace ℝ (Fin P)} :
@@ -214,7 +213,7 @@ def quadraticObjective (θ : ℝ) (j : V →L[ℝ] ℝ) (k : V →L[ℝ] V →L[
 
 /-- Definitional unfolding of `quadraticObjective`. -/
 lemma quadraticObjective_def (θ : ℝ) (j : V →L[ℝ] ℝ) (k : V →L[ℝ] V →L[ℝ] ℝ) (u : V) :
-    quadraticObjective θ j k u = θ + j u + k u u := rfl
+    quadraticObjective θ j k u = θ + j u + k u u := by rfl
 
 /-- Directional state derivative $\partial_u \mathcal{J}(u, \mu) = j_\mu + 2 k_\mu(\cdot, u)$
 for symmetric `k`. -/
@@ -224,7 +223,7 @@ noncomputable def stateDerivative (j : V →L[ℝ] ℝ) (k : V →L[ℝ] V →L[
 
 /-- Definitional unfolding of `stateDerivative`. -/
 lemma stateDerivative_def (j : V →L[ℝ] ℝ) (k : V →L[ℝ] V →L[ℝ] ℝ) (u : V) :
-    stateDerivative j k u = j + (2 : ℝ) • k.flip u := rfl
+    stateDerivative j k u = j + (2 : ℝ) • k.flip u := by rfl
 
 /-- Evaluation formula `stateDerivative j k u v = j v + 2 * k v u`. -/
 @[simp, grind =]
@@ -259,12 +258,12 @@ noncomputable def primalResidual (a : V →L[ℝ] V →L[ℝ] ℝ) (l : V →L[�
 
 /-- Definitional unfolding of `primalResidual`. -/
 lemma primalResidual_def (a : V →L[ℝ] V →L[ℝ] ℝ) (l : V →L[ℝ] ℝ) (u : V) :
-    primalResidual a l u = l - a u := rfl
+    primalResidual a l u = l - a u := by rfl
 
 /-- Evaluation formula `primalResidual a l u v = l v - a u v`. -/
 @[simp, grind =]
 lemma primalResidual_apply (a : V →L[ℝ] V →L[ℝ] ℝ) (l : V →L[ℝ] ℝ) (u v : V) :
-    primalResidual a l u v = l v - a u v := rfl
+    primalResidual a l u v = l v - a u v := by rfl
 
 /-- Variational state (primal) equation $a_\mu(u, v) = l_\mu(v)$ for all $v \in V$. -/
 def IsPrimalSolution (a : V →L[ℝ] V →L[ℝ] ℝ) (l : V →L[ℝ] ℝ) (u : V) : Prop :=
@@ -272,7 +271,7 @@ def IsPrimalSolution (a : V →L[ℝ] V →L[ℝ] ℝ) (l : V →L[ℝ] ℝ) (u 
 
 /-- Definitional unfolding of `IsPrimalSolution`. -/
 lemma isPrimalSolution_def (a : V →L[ℝ] V →L[ℝ] ℝ) (l : V →L[ℝ] ℝ) (u : V) :
-    IsPrimalSolution a l u = (∀ v : V, a u v = l v) := rfl
+    IsPrimalSolution a l u = (∀ v : V, a u v = l v) := by rfl
 
 /-- `IsPrimalSolution a l u` is equivalent to vanishing of `primalResidual a l u`. -/
 @[simp, grind =]
@@ -291,7 +290,7 @@ noncomputable def dualResidual (a : V →L[ℝ] V →L[ℝ] ℝ) (j : V →L[ℝ
 /-- Definitional unfolding of `dualResidual`. -/
 lemma dualResidual_def (a : V →L[ℝ] V →L[ℝ] ℝ) (j : V →L[ℝ] ℝ)
     (k : V →L[ℝ] V →L[ℝ] ℝ) (u p : V) :
-    dualResidual a j k u p = stateDerivative j k u - a.flip p := rfl
+    dualResidual a j k u p = stateDerivative j k u - a.flip p := by rfl
 
 /-- Evaluation formula `dualResidual a j k u p q = j q + 2 * k q u - a q p`. -/
 @[simp, grind =]
@@ -309,7 +308,7 @@ def IsDualSolution (a : V →L[ℝ] V →L[ℝ] ℝ) (j : V →L[ℝ] ℝ)
 /-- Definitional unfolding of `IsDualSolution`. -/
 lemma isDualSolution_def (a : V →L[ℝ] V →L[ℝ] ℝ) (j : V →L[ℝ] ℝ)
     (k : V →L[ℝ] V →L[ℝ] ℝ) (u p : V) :
-    IsDualSolution a j k u p = (∀ q : V, a q p = j q + 2 * k q u) := rfl
+    IsDualSolution a j k u p = (∀ q : V, a q p = j q + 2 * k q u) := by rfl
 
 /-- `IsDualSolution a j k u p` is equivalent to vanishing of `dualResidual a j k u p`. -/
 @[simp, grind =]
@@ -319,7 +318,7 @@ theorem isDualSolution_iff_dualResidual_eq_zero (a : V →L[ℝ] V →L[ℝ] ℝ
   rw [isDualSolution_def, ContinuousLinearMap.ext_iff]
   exact forall_congr' fun q ↦ ⟨fun h ↦ by simp [h], fun h ↦ by simp at h; linarith⟩
 
-/-- First-order necessary optimality conditions (``) for a pair
+/-- First-order necessary optimality conditions (`Eq. (2a)–(2c)`) for a pair
 $(\bar{u}, \bar{p}) \in V \times V$ and parameter $\bar{\mu} \in \mathcal{P}$ with reduced
 objective gradient `grad : E`: primal feasibility, dual feasibility, and the variational inequality
 $\langle \mathrm{grad}, \nu - \bar{\mu} \rangle \ge 0$ for all $\nu \in \mathcal{P}$. -/
@@ -335,7 +334,7 @@ lemma isFirstOrderOptimal_def {E : Type*} [NormedAddCommGroup E] [InnerProductSp
     (Pset : Set E) (grad μBar : E) (uBar pBar : V) :
     IsFirstOrderOptimal a l j k Pset grad μBar uBar pBar =
       (IsPrimalSolution a l uBar ∧ IsDualSolution a j k uBar pBar ∧
-        μBar ∈ Pset ∧ ∀ ν ∈ Pset, ⟪grad, ν - μBar⟫_ℝ ≥ 0) := rfl
+        μBar ∈ Pset ∧ ∀ ν ∈ Pset, ⟪grad, ν - μBar⟫_ℝ ≥ 0) := by rfl
 
 /-- On a closed convex parameter set `Pset`, the variational inequality
 `∀ ν ∈ Pset, ⟪grad, ν - μBar⟫_ℝ ≥ 0` holds if and only if
@@ -476,7 +475,7 @@ lemma adjointFDeriv_def
     (Dl Dj : E →L[ℝ] V →L[ℝ] ℝ) (Dk : E →L[ℝ] V →L[ℝ] V →L[ℝ] ℝ)
     (u p : V) :
     adjointFDeriv DΘ Da Dl Dj Dk u p =
-      DΘ + ((Dj.flip u + (Dk.flip u).flip u) + (Dl.flip p - (Da.flip u).flip p)) := rfl
+      DΘ + ((Dj.flip u + (Dk.flip u).flip u) + (Dl.flip p - (Da.flip u).flip p)) := by rfl
 
 /-- Evaluation formula for `adjointFDeriv` along a parameter direction `h : E`. -/
 @[simp, grind =]
@@ -502,7 +501,7 @@ lemma adjointGrad_def [CompleteSpace E]
     (Dl Dj : E →L[ℝ] V →L[ℝ] ℝ) (Dk : E →L[ℝ] V →L[ℝ] V →L[ℝ] ℝ)
     (u p : V) :
     adjointGrad DΘ Da Dl Dj Dk u p =
-      (InnerProductSpace.toDual ℝ E).symm (adjointFDeriv DΘ Da Dl Dj Dk u p) := rfl
+      (InnerProductSpace.toDual ℝ E).symm (adjointFDeriv DΘ Da Dl Dj Dk u p) := by rfl
 
 /-- Inner product characterization of `adjointGrad`:
 $\langle \nabla_\mu \hat{\mathcal{J}}, h \rangle_E = \mathrm{adjointFDeriv}(h)$. -/
@@ -648,7 +647,7 @@ theorem inner_nonneg_of_isLocalMinOn_convex [CompleteSpace E]
     exact div_nonneg (sub_nonneg.mpr hJle) ht0.le
   exact ge_of_tendsto hslope hnonneg
 
-/-- **First-Order Necessary Optimality System (``)**: If `μBar`
+/-- **First-Order Necessary Optimality System (`Eq. (2a)–(2c)`)**: If `μBar`
 is a local minimizer of the reduced quadratic objective
 $\hat{\mathcal{J}}(\nu) = \mathcal{J}(u(\nu), \nu)$ over a convex parameter set `Pset ⊆ E`, where
 `u` solves the primal equation in a neighborhood of `μBar`, `pBar` solves the dual equation at
@@ -682,7 +681,7 @@ theorem isFirstOrderOptimal_of_isLocalMinOn [CompleteSpace E]
   exact ⟨hpr, hdu, hμ, inner_nonneg_of_isLocalMinOn_convex hconv hμ hJ_grad hmin⟩
 
 /-- **First-Order Necessary Optimality System Under Coercivity
-(``)**: Eliminates the explicit state-derivative arguments `Du`
+(`Eq. (2a)–(2c)`)**: Eliminates the explicit state-derivative arguments `Du`
 and `hu` from `isFirstOrderOptimal_of_isLocalMinOn` by deducing Fréchet differentiability of `u`
 at `μBar` from `ha_coerc : IsCoercive (a μBar)` via
 `differentiableAt_primalSolution_of_isCoercive`. -/

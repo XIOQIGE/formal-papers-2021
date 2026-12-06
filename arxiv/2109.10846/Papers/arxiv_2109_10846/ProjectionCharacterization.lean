@@ -61,16 +61,18 @@ Theorem 2.4(iii).
   `coe_infMultCounterexampleKerBasis_apply`, `infMultCounterexampleEigenvectorAt`,
   `infMultCounterexampleEigenvector`, `infMultCounterexampleEigenvectorAt_mem_ker`,
   `inner_infMultCounterexampleKerBasis_eigenvectorAt`, `infMultCounterexampleEigenvector_mem_ker`,
-  `inner_infMultCounterexampleKerBasis_eigenvector`, `one_notMem_bpe_infMultCounterexampleOp`,
-  `exists_biorthogonal_and_notMem_bpe_infMultCounterexampleOp`
+  `inner_infMultCounterexampleKerBasis_eigenvector`, `ne_zero_notMem_bpe_infMultCounterexampleOp`,
+  `one_notMem_bpe_infMultCounterexampleOp`,
+  `exists_biorthogonal_and_notMem_bpe_infMultCounterexampleOp`,
+  `isCircular_infMultCounterexampleOp`, `isAnalyticOperator_infMultCounterexampleOp`,
+  `infMultCounterexampleOp_nontrivial_circular_analytic_wandering`
 
 ## Source correspondence
 
-* Proposition 2.3 (`\label{circular symmetry}`, `arXiv:2109.10846v1`, `main.tex`, lines 495–517,
-  eq. (2.2) `\label{bpe-eq}`):
+* Proposition 2.3 (`arXiv:2109.10846v1`, `main.tex`, lines 495–517, eq. (2.2)):
   `mem_bpe_smul_iff`, `IsCircular.bpe_exp_mul_smul_eq`, `bpe_exp_mul_smul_eq`,
   `IsCircular.exp_mul_mem_bpe`.
-* Theorem 2.4 (`\label{bpe-thm}`, `arXiv:2109.10846v1`, `main.tex`, lines 521–563):
+* Theorem 2.4 (`arXiv:2109.10846v1`, `main.tex`, lines 521–563):
   `kerProjAdjointEigenspace`,
   `HasWanderingSubspaceProperty.mem_bpe_iff_bijective_kerProjAdjointEigenspace`,
   `HasWanderingSubspaceProperty.mem_bpe_iff_nonempty_equiv_kerProjAdjointEigenspace`,
@@ -79,7 +81,7 @@ Theorem 2.4(iii).
 
 ## Formalization Notes
 
-* Theorem 2.4(iii) (`\label{bpe-thm}`, `arXiv:2109.10846v1`, `main.tex`, line 526) omits the Bessel
+* Theorem 2.4(iii) (`arXiv:2109.10846v1`, `main.tex`, line 526) omits the Bessel
   bound $\sum_j |\langle h, y_j \rangle|^2 \le C \|h\|^2$ when $\dim \ker T^* = \infty$; on
   $\ell^2(\mathbb{N} \times \mathbb{N})$, `infMultCounterexampleOp` admits a biorthogonal
   sequence `infMultCounterexampleEigenvector` in $\ker(T^* - I)$ while
@@ -895,17 +897,20 @@ theorem inner_infMultCounterexampleKerBasis_eigenvector (i j : ℕ) :
       infMultCounterexampleEigenvector j⟫_ℂ = if i = j then 1 else 0 :=
   inner_infMultCounterexampleKerBasis_eigenvectorAt 1 i j
 
-/-- $1 \notin \mathrm{bpe}(\mathrm{infMultCounterexampleOp})$: although $\ker(T^* - I)$ contains
-a sequence biorthogonal to an orthonormal basis of $\ker T^*$, the Bessel bound fails and $1$ is
-not a bounded point evaluation. -/
-theorem one_notMem_bpe_infMultCounterexampleOp : (1 : ℂ) ∉ bpe infMultCounterexampleOp := by
+/-- Every nonzero $w \in \mathbb{C}$ lies outside
+$\mathrm{bpe}(\mathrm{infMultCounterexampleOp})$. -/
+theorem ne_zero_notMem_bpe_infMultCounterexampleOp {w : ℂ} (hw : w ≠ 0) :
+    w ∉ bpe infMultCounterexampleOp := by
   rw [mem_bpe_iff, isBoundedPointEvaluation_def]
-  rintro ⟨c, hc0, hc⟩; obtain ⟨k, hk⟩ := exists_nat_gt c
+  rintro ⟨c, _, hc⟩
+  have hwn : 0 < ‖w‖ := norm_pos_iff.mpr hw
+  obtain ⟨k, hk⟩ := exists_nat_gt (c / ‖w‖)
   let p : ℕ →₀ ↥(LinearMap.ker infMultCounterexampleOp.adjoint.toLinearMap) :=
-    Finsupp.single 1 (infMultCounterexampleKerBasis k); have h1 := hc p
-  have hker_norm : ‖evalKerPoly infMultCounterexampleOp 1 p‖ = 1 := by
-    simp only [p, evalKerPoly_single, one_pow, one_smul]
-    exact infMultCounterexampleKerBasis.orthonormal.1 k
+    Finsupp.single 1 (infMultCounterexampleKerBasis k)
+  have h1 := hc p
+  have hker_norm : ‖evalKerPoly infMultCounterexampleOp w p‖ = ‖w‖ := by
+    simp only [p, evalKerPoly_single, pow_one, norm_smul,
+      infMultCounterexampleKerBasis.orthonormal.1 k, mul_one]
   have hop_norm : ‖evalOpKerPoly infMultCounterexampleOp p‖ = 1 / ((k : ℝ) + 1) := by
     simp only [p, evalOpKerPoly_single, pow_one]
     have hb : (infMultCounterexampleKerBasis k : lp (fun _ : ℕ × ℕ ↦ ℂ) 2) =
@@ -914,9 +919,18 @@ theorem one_notMem_bpe_infMultCounterexampleOp : (1 : ℂ) ∉ bpe infMultCounte
       lp.norm_single (by norm_num : (0 : ENNReal) < 2), norm_one, mul_one]
     simp only [shiftGridWeight, one_div, norm_inv]
     rw [← Nat.cast_add_one, Complex.norm_natCast, Nat.cast_add_one]
-  rw [hker_norm, hop_norm] at h1; have hk_pos : (0 : ℝ) < (k : ℝ) + 1 := by positivity
+  rw [hker_norm, hop_norm] at h1
+  have hk_pos : (0 : ℝ) < (k : ℝ) + 1 := by positivity
   have hmul := (mul_le_mul_iff_left₀ hk_pos).mpr h1
-  rw [one_mul, mul_one_div, div_mul_cancel₀ _ hk_pos.ne'] at hmul; linarith
+  rw [mul_one_div, div_mul_cancel₀ _ hk_pos.ne'] at hmul
+  have hdiv : (k : ℝ) + 1 ≤ c / ‖w‖ := (le_div_iff₀ hwn).mpr (by linarith)
+  linarith
+
+/-- $1 \notin \mathrm{bpe}(\mathrm{infMultCounterexampleOp})$: although $\ker(T^* - I)$ contains
+a sequence biorthogonal to an orthonormal basis of $\ker T^*$, the Bessel bound fails and $1$ is
+not a bounded point evaluation. -/
+theorem one_notMem_bpe_infMultCounterexampleOp : (1 : ℂ) ∉ bpe infMultCounterexampleOp :=
+  ne_zero_notMem_bpe_infMultCounterexampleOp one_ne_zero
 
 /-- Combined counterexample to the literal infinite-multiplicity direction `(iii) → (i)` of
 Theorem 2.4 (`main.tex`, line 526): on the separable Hilbert space
@@ -938,6 +952,129 @@ theorem exists_biorthogonal_and_notMem_bpe_infMultCounterexampleOp :
     fun j ↦ ⟨infMultCounterexampleEigenvector j, infMultCounterexampleEigenvector_mem_ker j⟩,
     inner_infMultCounterexampleKerBasis_eigenvector⟩,
    one_notMem_bpe_infMultCounterexampleOp⟩
+
+private noncomputable def rotGridFun (θ : ℝ) (f : ℕ × ℕ → ℂ) (p : ℕ × ℕ) : ℂ :=
+  Complex.exp ((((p.2 : ℝ) * θ : ℝ) : ℂ) * Complex.I) * f p
+
+private lemma memℓp_rotGridFun (θ : ℝ) {f : ℕ × ℕ → ℂ} (hf : Memℓp f 2) :
+    Memℓp (rotGridFun θ f) 2 := by
+  rw [memℓp_gen_iff (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)] at hf ⊢
+  simp only [ENNReal.toReal_ofNat, Real.rpow_two] at hf ⊢
+  rw [summable_congr fun p ↦ ?_]
+  · exact hf
+  · rw [rotGridFun, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
+
+private noncomputable def rotGridIso (θ : ℝ) :
+    lp (fun _ : ℕ × ℕ ↦ ℂ) 2 ≃ₗᵢ[ℂ] lp (fun _ : ℕ × ℕ ↦ ℂ) 2 where
+  toFun x := ⟨rotGridFun θ x, memℓp_rotGridFun θ x.2⟩
+  invFun y := ⟨rotGridFun (-θ) y, memℓp_rotGridFun (-θ) y.2⟩
+  map_add' x y := lp.ext (funext fun p ↦ by
+    change rotGridFun θ (fun q ↦ x q + y q) p = rotGridFun θ x p + rotGridFun θ y p
+    simp [rotGridFun, mul_add])
+  map_smul' c x := lp.ext (funext fun p ↦ by
+    change rotGridFun θ (fun q ↦ c * x q) p = c * rotGridFun θ x p
+    simp only [rotGridFun]; ring)
+  left_inv x := lp.ext (funext fun p ↦ by
+    change rotGridFun (-θ) (rotGridFun θ x) p = x p
+    simp only [rotGridFun, ← mul_assoc, ← Complex.exp_add]
+    have hexp : (((p.2 : ℝ) * -θ : ℝ) : ℂ) * Complex.I +
+        (((p.2 : ℝ) * θ : ℝ) : ℂ) * Complex.I = 0 := by push_cast; ring
+    rw [hexp, Complex.exp_zero, one_mul])
+  right_inv y := lp.ext (funext fun p ↦ by
+    change rotGridFun θ (rotGridFun (-θ) y) p = y p
+    simp only [rotGridFun, ← mul_assoc, ← Complex.exp_add]
+    have hexp : (((p.2 : ℝ) * θ : ℝ) : ℂ) * Complex.I +
+        (((p.2 : ℝ) * -θ : ℝ) : ℂ) * Complex.I = 0 := by push_cast; ring
+    rw [hexp, Complex.exp_zero, one_mul])
+  norm_map' x := by
+    change ‖(⟨rotGridFun θ x, memℓp_rotGridFun θ x.2⟩ : lp (fun _ : ℕ × ℕ ↦ ℂ) 2)‖ = ‖x‖
+    have hsq : ‖(⟨rotGridFun θ x, memℓp_rotGridFun θ x.2⟩ : lp (fun _ : ℕ × ℕ ↦ ℂ) 2)‖ ^ 2 =
+        ‖x‖ ^ 2 := by
+      have h1 := lp.norm_rpow_eq_tsum (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
+        (⟨rotGridFun θ x, memℓp_rotGridFun θ x.2⟩ : lp (fun _ : ℕ × ℕ ↦ ℂ) 2)
+      have h2 := lp.norm_rpow_eq_tsum (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal) x
+      simp only [ENNReal.toReal_ofNat, Real.rpow_two] at h1 h2
+      rw [h1, h2]
+      refine tsum_congr fun p ↦ ?_
+      change ‖rotGridFun θ x p‖ ^ 2 = ‖x p‖ ^ 2
+      rw [rotGridFun, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
+    nlinarith [norm_nonneg (⟨rotGridFun θ x, memℓp_rotGridFun θ x.2⟩ :
+      lp (fun _ : ℕ × ℕ ↦ ℂ) 2), norm_nonneg x]
+
+/-- The weighted shift `infMultCounterexampleOp` is circular on
+$\ell^2(\mathbb{N} \times \mathbb{N})$. -/
+theorem isCircular_infMultCounterexampleOp : IsCircular infMultCounterexampleOp := by
+  rw [isCircular_iff]
+  intro θ
+  refine ⟨rotGridIso θ, fun x ↦ lp.ext (funext fun ⟨k, n⟩ ↦ ?_)⟩
+  cases n with
+  | zero =>
+    change rotGridFun θ (shiftGridOp x) (k, 0) =
+      Complex.exp (θ * Complex.I) * (shiftGridOp ⟨rotGridFun θ x, memℓp_rotGridFun θ x.2⟩) (k, 0)
+    simp [rotGridFun, shiftGridOp_apply, shiftGridFun]
+  | succ m =>
+    change rotGridFun θ (shiftGridOp x) (k, m + 1) =
+      Complex.exp (θ * Complex.I) *
+        (shiftGridOp ⟨rotGridFun θ x, memℓp_rotGridFun θ x.2⟩) (k, m + 1)
+    simp only [rotGridFun, shiftGridOp_apply, shiftGridFun]
+    change Complex.exp ((((m + 1 : ℕ) : ℝ) * θ : ℝ) * Complex.I) * (shiftGridWeight (k, m) *
+      x (k, m)) = Complex.exp (θ * Complex.I) * (shiftGridWeight (k, m) *
+        (Complex.exp ((((m : ℕ) : ℝ) * θ : ℝ) * Complex.I) * x (k, m)))
+    have hexp : ((((m + 1 : ℕ) : ℝ) * θ : ℝ) : ℂ) * Complex.I =
+        (θ : ℂ) * Complex.I + (((m : ℝ) * θ : ℝ) : ℂ) * Complex.I := by
+      push_cast; ring
+    rw [hexp, Complex.exp_add]; ring
+
+private lemma infMultCounterexampleOp_pow_apply_eq_zero {n m : ℕ} (h : m < n)
+    (x : lp (fun _ : ℕ × ℕ ↦ ℂ) 2) (k : ℕ) :
+    ((infMultCounterexampleOp ^ n) x) (k, m) = 0 := by
+  induction m generalizing n with
+  | zero =>
+    rcases n with _ | n
+    · omega
+    · rw [pow_succ', mul_apply_eq_comp]
+      change shiftGridFun ((infMultCounterexampleOp ^ n) x) (k, 0) = 0
+      simp [shiftGridFun]
+  | succ m ih =>
+    rcases n with _ | n
+    · omega
+    · rw [pow_succ', mul_apply_eq_comp]
+      change shiftGridFun ((infMultCounterexampleOp ^ n) x) (k, m + 1) = 0
+      simp only [shiftGridFun]
+      rw [ih (n := n) (by omega), mul_zero]
+
+/-- The weighted shift `infMultCounterexampleOp` is analytic on
+$\ell^2(\mathbb{N} \times \mathbb{N})$. -/
+theorem isAnalyticOperator_infMultCounterexampleOp :
+    IsAnalyticOperator infMultCounterexampleOp := by
+  rw [isAnalyticOperator_iff]
+  intro y hy
+  refine lp.ext (funext fun ⟨k, m⟩ ↦ ?_)
+  obtain ⟨x, hx⟩ := hy (m + 1)
+  have hcoord := congrArg (fun f : lp (fun _ : ℕ × ℕ ↦ ℂ) 2 ↦ f (k, m)) hx
+  rw [infMultCounterexampleOp_pow_apply_eq_zero (Nat.lt_succ_self m) x k] at hcoord
+  exact hcoord.symm
+
+/-- Concrete nontrivial separable witness showing `IsCircular`, `IsAnalyticOperator`, and
+`HasWanderingSubspaceProperty` are jointly inhabited by a nonzero operator. -/
+theorem infMultCounterexampleOp_nontrivial_circular_analytic_wandering :
+    Nontrivial (lp (fun _ : ℕ × ℕ ↦ ℂ) 2) ∧
+    infMultCounterexampleOp ≠ 0 ∧
+    IsCircular infMultCounterexampleOp ∧
+    IsAnalyticOperator infMultCounterexampleOp ∧
+    HasWanderingSubspaceProperty infMultCounterexampleOp := by
+  have hne0 : (lp.single 2 (0, 0) (1 : ℂ) : lp (fun _ : ℕ × ℕ ↦ ℂ) 2) ≠ 0 := by
+    intro h
+    have h0 := congrArg (fun f : lp (fun _ : ℕ × ℕ ↦ ℂ) 2 ↦ f (0, 0)) h
+    simp at h0
+  refine ⟨⟨⟨_, 0, hne0⟩⟩, ?_, isCircular_infMultCounterexampleOp,
+    isAnalyticOperator_infMultCounterexampleOp,
+    hasWanderingSubspaceProperty_infMultCounterexampleOp⟩
+  intro hop
+  have h1 := congrArg (fun f : lp (fun _ : ℕ × ℕ ↦ ℂ) 2 ↦ f (0, 1))
+    (congrArg (· (lp.single 2 (0, 0) (1 : ℂ) : lp (fun _ : ℕ × ℕ ↦ ℂ) 2)) hop)
+  rw [infMultCounterexampleOp_single] at h1
+  simp [shiftGridWeight] at h1
 
 end InfiniteMultiplicityCounterexample
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viet Anh Nguyen, Soroosh Shafiee, Damir
-   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v1),
+   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v3),
    https://arxiv.org/abs/2112.09959. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,8 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2112_09959.AmbiguitySets
-public import TauCeti.Analysis.Convex.Subdifferential
-public import TauCeti.MeasureTheory.OptimalTransport.Brenier
+import TauCeti.Analysis.Convex.Subdifferential
+import TauCeti.MeasureTheory.OptimalTransport.Brenier
 
 import Mathlib.Analysis.Normed.Lp.lpSpace
 import Mathlib.Topology.MetricSpace.HausdorffDistance
@@ -21,7 +21,7 @@ import Mathlib.Topology.MetricSpace.HausdorffDistance
 # Gelbrich–Wasserstein Equivalence and Convexity/Compactness of Moment Balls
 
 Formalization of Sections 3.1 and 3.3 and Appendix B (first part) of Nguyen, Shafiee, Filipović,
-and Kuhn, *"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.09959v1`):
+and Kuhn, *"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.09959v3`):
 
 - **Theorem 1 (`theorem:gelbrich`)**: Gelbrich lower bound `gelbrichDist ≤ wassersteinDist2`.
 - **Lemma 4 (`lemma:affine-coupling`) & Theorem 2 (`theorem:Wasserstein=Gelbrich`)**:
@@ -38,7 +38,7 @@ and Kuhn, *"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.09959v1`):
   when `SHat ≻ 0`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -481,7 +481,9 @@ theorem wassersteinDist2_affine_posSemidef_eq
 
 /-- The optimal positive semidefinite linear operator `A = S₁^(-1/2) (S₁^(1/2) S₂ S₁^(1/2))^(1/2)
 S₁^(-1/2)` from equation `(optimal-affine)`. -/
-def optimalTransportMatrix (S₁ S₂ : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+@[expose]
+def optimalTransportMatrix (S₁ S₂ : Matrix (Fin n) (Fin n) ℝ) :
+    Matrix (Fin n) (Fin n) ℝ :=
   (CFC.sqrt S₁)⁻¹ * CFC.sqrt (CFC.sqrt S₁ * S₂ * CFC.sqrt S₁) * (CFC.sqrt S₁)⁻¹
 
 lemma posSemidef_optimalTransportMatrix {S₁ : Matrix (Fin n) (Fin n) ℝ} (hS₁ : S₁.PosDef)
@@ -672,7 +674,8 @@ when `S` is the family of single-step positive semidefinite affine pushforwards 
 (`generatedPreStructuralSet P_hat`, Definition 6) and `SHat ≻ 0`, `W_ρ(P_hat)` and
 `G_ρ(μHat, SHat)` coincide. (Note: when `P_hat` is non-Gaussian with `n ≥ 2` and `S` is
 taken to be the iterated structural closure `generatedStructuralSet P_hat`, the inclusion can be
-strict; see `ErrataWitnessesStructural`.) -/
+strict; see `errata1b_generatedStructuralSet_wasserstein_strict_subset_gelbrich` in
+`ErrataWitnessesStructural`.) -/
 theorem wassersteinAmbiguitySet_eq_gelbrichAmbiguitySet_of_posDef
     {P_hat : Measure (EuclideanSpace ℝ (Fin n))} (hP : P_hat ∈ M2 n) (ρ : ℝ)
     (hSHat : (TauCeti.covMatrix P_hat).PosDef) :

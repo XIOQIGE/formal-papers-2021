@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aya Bernstine, Yehonatan Mizrahi,
-   "Efficiently Enumerating Scaled Copies of Point Set Patterns", arXiv:2112.14980,
+   "Efficiently Enumerating Scaled Copies of Point Set Patterns", arXiv:2112.14980v1,
    https://arxiv.org/abs/2112.14980. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Euclidean Geometry and Algebraic Label Characterizations for Scaled Point Set Patterns
 
 This module defines the Euclidean point-set configurations studied in Bernstine and Mizrahi
-(`arXiv:2112.14980`): axis-parallel squares, axis-parallel full-dimensional hypercubes, general
+(`arXiv:2112.14980v1`): axis-parallel squares, axis-parallel full-dimensional hypercubes, general
 positively scaled (homothetic) copies of a finite full-dimensional pattern `Q`, and their
 rational/integer coordinate embeddings into `EuclideanSpace ℝ (Fin d)`.
 
@@ -451,6 +451,105 @@ theorem IsScaledCopy.scale_rat_of_rat {d : ℕ}
   have h1 := heq₁ j
   rw [hc_eq] at h1
   linarith
+
+/-- Positive homothety (`IsScaledCopy`) is symmetric. -/
+theorem IsScaledCopy.symm {d : ℕ} {Q S : Finset (EuclideanSpace ℝ (Fin d))}
+    (h : IsScaledCopy Q S) : IsScaledCopy S Q := by
+  obtain ⟨c, t, hc, rfl⟩ := h
+  refine ⟨c⁻¹, -(c⁻¹ • t), inv_pos.mpr hc, ?_⟩
+  ext q
+  simp only [Finset.mem_image]
+  constructor
+  · intro hq
+    refine ⟨c • q + t, ⟨q, hq, rfl⟩, ?_⟩
+    rw [smul_add, smul_smul, inv_mul_cancel₀ hc.ne', one_smul, add_neg_cancel_right]
+  · rintro ⟨_, ⟨q', hq', rfl⟩, rfl⟩
+    rwa [smul_add, smul_smul, inv_mul_cancel₀ hc.ne', one_smul, add_neg_cancel_right]
+
+/-- Positive homothety (`IsScaledCopy`) is transitive. -/
+theorem IsScaledCopy.trans {d : ℕ} {Q₁ Q₂ Q₃ : Finset (EuclideanSpace ℝ (Fin d))}
+    (h₁ : IsScaledCopy Q₁ Q₂) (h₂ : IsScaledCopy Q₂ Q₃) : IsScaledCopy Q₁ Q₃ := by
+  obtain ⟨c₁, t₁, hc₁, rfl⟩ := h₁
+  obtain ⟨c₂, t₂, hc₂, rfl⟩ := h₂
+  refine ⟨c₂ * c₁, c₂ • t₁ + t₂, mul_pos hc₂ hc₁, ?_⟩
+  ext x
+  simp only [Finset.mem_image]
+  constructor
+  · rintro ⟨_, ⟨q, hq, rfl⟩, rfl⟩
+    refine ⟨q, hq, ?_⟩
+    rw [smul_add, smul_smul, add_assoc]
+  · rintro ⟨q, hq, rfl⟩
+    refine ⟨c₁ • q + t₁, ⟨q, hq, rfl⟩, ?_⟩
+    rw [smul_add, smul_smul, add_assoc]
+
+/-- Positively scaled copies have equal cardinality. -/
+theorem IsScaledCopy.card_eq {d : ℕ} {Q S : Finset (EuclideanSpace ℝ (Fin d))}
+    (h : IsScaledCopy Q S) : S.card = Q.card := by
+  obtain ⟨c, t, hc, rfl⟩ := h
+  exact Finset.card_image_of_injective Q (homothety_injective hc t)
+
+/-- Positive homothety preserves full dimensionality. -/
+theorem IsScaledCopy.isFullDimensional {d : ℕ} {Q S : Finset (EuclideanSpace ℝ (Fin d))}
+    (hQS : IsScaledCopy Q S) (hQ : IsFullDimensional Q) : IsFullDimensional S := by
+  obtain ⟨c, t, hc, rfl⟩ := hQS
+  rw [isFullDimensional_iff, eq_top_iff] at hQ ⊢
+  intro x _
+  let f : EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] EuclideanSpace ℝ (Fin d) :=
+    { toFun := fun q ↦ c • q + t
+      linear := c • LinearMap.id
+      map_vadd' := fun p v ↦ by
+        simp only [vadd_eq_add, LinearMap.smul_apply, LinearMap.id_apply, smul_add]
+        abel }
+  have hmem : c⁻¹ • x + -(c⁻¹ • t) ∈ affineSpan ℝ (Q : Set (EuclideanSpace ℝ (Fin d))) :=
+    hQ (Set.mem_univ _)
+  have hmap : f (c⁻¹ • x + -(c⁻¹ • t)) ∈
+      (affineSpan ℝ (Q : Set (EuclideanSpace ℝ (Fin d)))).map f :=
+    AffineSubspace.mem_map.mpr ⟨_, hmem, rfl⟩
+  rw [AffineSubspace.map_span] at hmap
+  have himg : f '' (Q : Set (EuclideanSpace ℝ (Fin d))) =
+      ((Q.image (fun q ↦ c • q + t) : Finset _) : Set (EuclideanSpace ℝ (Fin d))) := by
+    rw [Finset.coe_image]
+    rfl
+  rw [himg] at hmap
+  have hfx : f (c⁻¹ • x + -(c⁻¹ • t)) = x := by
+    simp [f, smul_add, smul_smul, hc.ne']
+  rwa [hfx] at hmap
+
+/-- Homothetic patterns determine the exact same scaled copies in any point set `P`. -/
+theorem scaledCopiesIn_eq_of_isScaledCopy {d : ℕ}
+    {Q₁ Q₂ P : Finset (EuclideanSpace ℝ (Fin d))}
+    (h : IsScaledCopy Q₁ Q₂) :
+    scaledCopiesIn Q₂ P = scaledCopiesIn Q₁ P := by
+  ext S
+  simp only [mem_scaledCopiesIn_iff]
+  exact ⟨fun ⟨hs, h2⟩ ↦ ⟨hs, h.trans h2⟩, fun ⟨hs, h1⟩ ↦ ⟨hs, h.symm.trans h1⟩⟩
+
+/-- A pattern `Q ⊂ ℝ ^ d` not homothetic to any rational pattern has no scaled copies in any
+integer point set `P ⊂ ℤ ^ d`. -/
+theorem scaledCopiesIn_eq_empty_of_not_rat {d : ℕ}
+    {Q : Finset (EuclideanSpace ℝ (Fin d))}
+    (hnot : ¬ ∃ Q₀ : Finset (Fin d → ℚ), IsScaledCopy (embedRatSet Q₀) Q)
+    (P : Finset (Fin d → ℤ)) :
+    scaledCopiesIn Q (embedIntSet P) = ∅ := by
+  classical
+  rw [Finset.eq_empty_iff_forall_notMem]
+  intro S hS
+  rw [mem_scaledCopiesIn_iff] at hS
+  rcases hS with ⟨hsub, hQS⟩
+  let S₀ : Finset (Fin d → ℚ) :=
+    (P.filter (fun p ↦ embedInt p ∈ S)).image (fun p i ↦ (p i : ℚ))
+  have hS_eq : embedRatSet S₀ = S := by
+    ext x
+    simp only [embedRatSet, S₀, Finset.mem_image, Finset.mem_filter]
+    constructor
+    · rintro ⟨_, ⟨p, ⟨_, hpS⟩, rfl⟩, rfl⟩
+      convert hpS using 1
+      ext i; simp [embedRat, embedInt]
+    · intro hx
+      obtain ⟨p, hpP, rfl⟩ := Finset.mem_image.mp (hsub hx)
+      refine ⟨fun i ↦ (p i : ℚ), ⟨p, ⟨hpP, hx⟩, rfl⟩, ?_⟩
+      ext i; simp [embedRat, embedInt]
+  exact hnot ⟨S₀, hS_eq ▸ hQS.symm⟩
 
 /-! ### Algebraic Label Characterizations (Sections 2 and 3) -/
 

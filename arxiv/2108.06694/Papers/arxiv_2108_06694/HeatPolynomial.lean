@@ -24,62 +24,62 @@ This module develops the polynomial and differential-equation theory of backward
 *Martingale Transformations of Brownian Motion with Application to Functional Equations*
 (`arXiv:2108.06694v1`):
 
-1. **Bivariate backward heat polynomials** (`Papers.«arxiv-2108.06694».IsHeatPolynomial`,
-   `Papers.«arxiv-2108.06694».IsHeatPolynomialOfDegreeLE`,
-   `Papers.«arxiv-2108.06694».IsHeatPolynomialOfExactDegree`): genuine bivariate polynomial
+1. **Bivariate backward heat polynomials** (`Papers.arxiv_2108_06694.IsHeatPolynomial`,
+   `Papers.arxiv_2108_06694.IsHeatPolynomialOfDegreeLE`,
+   `Papers.arxiv_2108_06694.IsHeatPolynomialOfExactDegree`): genuine bivariate polynomial
    definitions via
    `MvPolynomial (Fin 2) ℝ` solving `∂_t P + (1 / 2) ∂_{xx} P = 0`, together with unfolding APIs,
    degree monotonicity, and vector-space closure laws.
 2. **Rodrigues formula, exponential generating function, and Hermite basis decomposition**:
-   the Gaussian Rodrigues formula (`Papers.«arxiv-2108.06694».scaledHermite_eq_rodrigues_of_pos`),
-   exponential generating series (`Papers.«arxiv-2108.06694».hasSum_scaledHermite_div_factorial`),
+   the Gaussian Rodrigues formula (`Papers.arxiv_2108_06694.scaledHermite_eq_rodrigues_of_pos`),
+   exponential generating series (`Papers.arxiv_2108_06694.hasSum_scaledHermite_div_factorial`),
    exact-degree heat-polynomial membership and linear independence of `scaledHermite`,
    backward-heat vanishing-derivative characterization on `(0, ∞) × ℝ`
-   (`Papers.«arxiv-2108.06694».eq_sum_scaledHermite_of_backwardHeat_of_iteratedDeriv_eq_zero`),
+   (`Papers.arxiv_2108_06694.eq_sum_scaledHermite_of_backwardHeat_of_iteratedDeriv_eq_zero`),
    basis decomposition
-   (`Papers.«arxiv-2108.06694».isHeatPolynomialOfDegreeLE_iff_exists_sum_scaledHermite`),
-   degree-`2` classification (`Papers.«arxiv-2108.06694».isHeatPolynomialOfDegreeLE_two_iff`),
+   (`Papers.arxiv_2108_06694.isHeatPolynomialOfDegreeLE_iff_exists_sum_scaledHermite`),
+   degree-`2` classification (`Papers.arxiv_2108_06694.isHeatPolynomialOfDegreeLE_two_iff`),
    exact-degree-`2` counterexample
-   (`Papers.«arxiv-2108.06694».not_exists_isHeatPolynomialOfExactDegree_two_eq_id`),
+   (`Papers.arxiv_2108_06694.not_exists_isHeatPolynomialOfExactDegree_two_eq_id`),
    and the degree-`3` explicit expansion
-   (`Papers.«arxiv-2108.06694».heatPolynomial_degree_three_example`).
+   (`Papers.arxiv_2108_06694.heatPolynomial_degree_three_example`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2108.06694».IsHeatPolynomial`,
-  `Papers.«arxiv-2108.06694».IsHeatPolynomialOfDegreeLE`,
-  `Papers.«arxiv-2108.06694».IsHeatPolynomialOfExactDegree`.
-* `Papers.«arxiv-2108.06694».scaledHermite_eq_rodrigues_of_pos`,
-  `Papers.«arxiv-2108.06694».hasSum_scaledHermite_div_factorial`,
-  `Papers.«arxiv-2108.06694».tsum_scaledHermite_div_factorial`.
-* `Papers.«arxiv-2108.06694».isHeatPolynomialOfExactDegree_scaledHermite`,
-  `Papers.«arxiv-2108.06694».isHeatPolynomialOfDegreeLE_scaledHermite`,
-  `Papers.«arxiv-2108.06694».isHeatPolynomial_scaledHermite`,
-  `Papers.«arxiv-2108.06694».linearIndependent_scaledHermite`.
-* `Papers.«arxiv-2108.06694».eq_sum_scaledHermite_of_backwardHeat_of_iteratedDeriv_eq_zero`,
+* `Papers.arxiv_2108_06694.IsHeatPolynomial`,
+  `Papers.arxiv_2108_06694.IsHeatPolynomialOfDegreeLE`,
+  `Papers.arxiv_2108_06694.IsHeatPolynomialOfExactDegree`.
+* `Papers.arxiv_2108_06694.scaledHermite_eq_rodrigues_of_pos`,
+  `Papers.arxiv_2108_06694.hasSum_scaledHermite_div_factorial`,
+  `Papers.arxiv_2108_06694.tsum_scaledHermite_div_factorial`.
+* `Papers.arxiv_2108_06694.isHeatPolynomialOfExactDegree_scaledHermite`,
+  `Papers.arxiv_2108_06694.isHeatPolynomialOfDegreeLE_scaledHermite`,
+  `Papers.arxiv_2108_06694.isHeatPolynomial_scaledHermite`,
+  `Papers.arxiv_2108_06694.linearIndependent_scaledHermite`.
+* `Papers.arxiv_2108_06694.eq_sum_scaledHermite_of_backwardHeat_of_iteratedDeriv_eq_zero`,
   `exists_isHeatPolynomialOfDegreeLE_of_backwardHeat_of_iteratedDeriv_eq_zero`,
-  `Papers.«arxiv-2108.06694».isHeatPolynomialOfDegreeLE_iff_exists_sum_scaledHermite`,
-  `Papers.«arxiv-2108.06694».isHeatPolynomialOfDegreeLE_two_iff`,
-  `Papers.«arxiv-2108.06694».not_exists_isHeatPolynomialOfExactDegree_two_eq_id`,
-  `Papers.«arxiv-2108.06694».heatPolynomial_degree_three_example`.
+  `Papers.arxiv_2108_06694.isHeatPolynomialOfDegreeLE_iff_exists_sum_scaledHermite`,
+  `Papers.arxiv_2108_06694.isHeatPolynomialOfDegreeLE_two_iff`,
+  `Papers.arxiv_2108_06694.not_exists_isHeatPolynomialOfExactDegree_two_eq_id`,
+  `Papers.arxiv_2108_06694.heatPolynomial_degree_three_example`.
 
 ## Source correspondence
 
 * Section 4 (Theorem 5, Eq. (45); Corollary 2, Eq. (47); Remark 4):
-  `Papers.«arxiv-2108.06694».IsHeatPolynomial`,
-  `Papers.«arxiv-2108.06694».IsHeatPolynomialOfDegreeLE`,
-  `Papers.«arxiv-2108.06694».IsHeatPolynomialOfExactDegree`,
-  `Papers.«arxiv-2108.06694».isHeatPolynomialOfDegreeLE_iff_exists_sum_scaledHermite`,
-  `Papers.«arxiv-2108.06694».isHeatPolynomialOfDegreeLE_two_iff`,
-  `Papers.«arxiv-2108.06694».not_exists_isHeatPolynomialOfExactDegree_two_eq_id`,
-  `Papers.«arxiv-2108.06694».eq_sum_scaledHermite_of_backwardHeat_of_iteratedDeriv_eq_zero`.
+  `Papers.arxiv_2108_06694.IsHeatPolynomial`,
+  `Papers.arxiv_2108_06694.IsHeatPolynomialOfDegreeLE`,
+  `Papers.arxiv_2108_06694.IsHeatPolynomialOfExactDegree`,
+  `Papers.arxiv_2108_06694.isHeatPolynomialOfDegreeLE_iff_exists_sum_scaledHermite`,
+  `Papers.arxiv_2108_06694.isHeatPolynomialOfDegreeLE_two_iff`,
+  `Papers.arxiv_2108_06694.not_exists_isHeatPolynomialOfExactDegree_two_eq_id`,
+  `Papers.arxiv_2108_06694.eq_sum_scaledHermite_of_backwardHeat_of_iteratedDeriv_eq_zero`.
 * Appendix (`H_k(t, x)` Rodrigues formula, generating function, heat-polynomial basis, and `n = 3`
   example):
-  `Papers.«arxiv-2108.06694».scaledHermite_eq_rodrigues_of_pos`,
-  `Papers.«arxiv-2108.06694».hasSum_scaledHermite_div_factorial`,
-  `Papers.«arxiv-2108.06694».linearIndependent_scaledHermite`,
-  `Papers.«arxiv-2108.06694».isHeatPolynomialOfDegreeLE_iff_exists_sum_scaledHermite`,
-  `Papers.«arxiv-2108.06694».heatPolynomial_degree_three_example`.
+  `Papers.arxiv_2108_06694.scaledHermite_eq_rodrigues_of_pos`,
+  `Papers.arxiv_2108_06694.hasSum_scaledHermite_div_factorial`,
+  `Papers.arxiv_2108_06694.linearIndependent_scaledHermite`,
+  `Papers.arxiv_2108_06694.isHeatPolynomialOfDegreeLE_iff_exists_sum_scaledHermite`,
+  `Papers.arxiv_2108_06694.heatPolynomial_degree_three_example`.
 
 ## Formalization notes
 
@@ -88,10 +88,10 @@ This module develops the polynomial and differential-equation theory of backward
   $\sum_{k=0}^n C_k H_k(t, x)$: for example, `f(t, x) = x` satisfies the quadratic-variation bound
   for every `n ≥ 1` (in particular `n = 2`), whereas no heat polynomial `P` of exact total degree
   `2` satisfies `x = P(t, x) + c(t)`
-  (`Papers.«arxiv-2108.06694».not_exists_isHeatPolynomialOfExactDegree_two_eq_id`).
+  (`Papers.arxiv_2108_06694.not_exists_isHeatPolynomialOfExactDegree_two_eq_id`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -112,14 +112,14 @@ def IsHeatPolynomial (P : ℝ → ℝ → ℝ) : Prop :=
   (∃ p : MvPolynomial (Fin 2) ℝ, ∀ t x : ℝ, P t x = MvPolynomial.eval ![t, x] p) ∧
     ∀ t x : ℝ, deriv (fun s ↦ P s x) t + (1 / 2 : ℝ) * deriv (deriv (fun y ↦ P t y)) x = 0
 
-/-- Definitional unfolding lemma for `Papers.«arxiv-2108.06694».IsHeatPolynomial`. -/
+/-- Definitional unfolding lemma for `Papers.arxiv_2108_06694.IsHeatPolynomial`. -/
 theorem isHeatPolynomial_def (P : ℝ → ℝ → ℝ) :
     IsHeatPolynomial P =
       ((∃ p : MvPolynomial (Fin 2) ℝ, ∀ t x : ℝ, P t x = MvPolynomial.eval ![t, x] p) ∧
         ∀ t x : ℝ, deriv (fun s ↦ P s x) t + (1 / 2 : ℝ) * deriv (deriv (fun y ↦ P t y)) x = 0) :=
-  rfl
+  by unfold IsHeatPolynomial; rfl
 
-@[simp, grind =]
+/-- Characterization lemma for `Papers.arxiv_2108_06694.IsHeatPolynomial`. -/
 theorem isHeatPolynomial_iff {P : ℝ → ℝ → ℝ} :
     IsHeatPolynomial P ↔
       (∃ p : MvPolynomial (Fin 2) ℝ, ∀ t x : ℝ, P t x = MvPolynomial.eval ![t, x] p) ∧
@@ -134,15 +134,15 @@ def IsHeatPolynomialOfDegreeLE (n : ℕ) (P : ℝ → ℝ → ℝ) : Prop :=
     ∀ t x : ℝ, P t x = MvPolynomial.eval ![t, x] p) ∧
     ∀ t x : ℝ, deriv (fun s ↦ P s x) t + (1 / 2 : ℝ) * deriv (deriv (fun y ↦ P t y)) x = 0
 
-/-- Definitional unfolding lemma for `Papers.«arxiv-2108.06694».IsHeatPolynomialOfDegreeLE`. -/
+/-- Definitional unfolding lemma for `Papers.arxiv_2108_06694.IsHeatPolynomialOfDegreeLE`. -/
 theorem isHeatPolynomialOfDegreeLE_def (n : ℕ) (P : ℝ → ℝ → ℝ) :
     IsHeatPolynomialOfDegreeLE n P =
       ((∃ p : MvPolynomial (Fin 2) ℝ, p.totalDegree ≤ n ∧
         ∀ t x : ℝ, P t x = MvPolynomial.eval ![t, x] p) ∧
         ∀ t x : ℝ, deriv (fun s ↦ P s x) t + (1 / 2 : ℝ) * deriv (deriv (fun y ↦ P t y)) x = 0) :=
-  rfl
+  by unfold IsHeatPolynomialOfDegreeLE; rfl
 
-@[simp, grind =]
+/-- Characterization lemma for `Papers.arxiv_2108_06694.IsHeatPolynomialOfDegreeLE`. -/
 theorem isHeatPolynomialOfDegreeLE_iff {n : ℕ} {P : ℝ → ℝ → ℝ} :
     IsHeatPolynomialOfDegreeLE n P ↔
       (∃ p : MvPolynomial (Fin 2) ℝ, p.totalDegree ≤ n ∧
@@ -158,15 +158,15 @@ def IsHeatPolynomialOfExactDegree (n : ℕ) (P : ℝ → ℝ → ℝ) : Prop :=
     ∀ t x : ℝ, P t x = MvPolynomial.eval ![t, x] p) ∧
     ∀ t x : ℝ, deriv (fun s ↦ P s x) t + (1 / 2 : ℝ) * deriv (deriv (fun y ↦ P t y)) x = 0
 
-/-- Definitional unfolding lemma for `Papers.«arxiv-2108.06694».IsHeatPolynomialOfExactDegree`. -/
+/-- Definitional unfolding lemma for `Papers.arxiv_2108_06694.IsHeatPolynomialOfExactDegree`. -/
 theorem isHeatPolynomialOfExactDegree_def (n : ℕ) (P : ℝ → ℝ → ℝ) :
     IsHeatPolynomialOfExactDegree n P =
       ((∃ p : MvPolynomial (Fin 2) ℝ, p ≠ 0 ∧ p.totalDegree = n ∧
         ∀ t x : ℝ, P t x = MvPolynomial.eval ![t, x] p) ∧
         ∀ t x : ℝ, deriv (fun s ↦ P s x) t + (1 / 2 : ℝ) * deriv (deriv (fun y ↦ P t y)) x = 0) :=
-  rfl
+  by unfold IsHeatPolynomialOfExactDegree; rfl
 
-@[simp, grind =]
+/-- Characterization lemma for `Papers.arxiv_2108_06694.IsHeatPolynomialOfExactDegree`. -/
 theorem isHeatPolynomialOfExactDegree_iff {n : ℕ} {P : ℝ → ℝ → ℝ} :
     IsHeatPolynomialOfExactDegree n P ↔
       (∃ p : MvPolynomial (Fin 2) ℝ, p ≠ 0 ∧ p.totalDegree = n ∧
@@ -292,7 +292,7 @@ theorem isHeatPolynomialOfDegreeLE_sum {ι : Type*} (s : Finset ι) (n : ℕ)
     IsHeatPolynomialOfDegreeLE n (fun t x ↦ ∑ i ∈ s, F i t x) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simpa using isHeatPolynomialOfDegreeLE_zero n
+  | empty => simpa [isHeatPolynomialOfDegreeLE_iff] using isHeatPolynomialOfDegreeLE_zero n
   | insert a s ha ih =>
     simpa [Finset.sum_insert ha] using
       (hF a (Finset.mem_insert_self a s)).add (ih fun i hi ↦ hF i (Finset.mem_insert_of_mem hi))

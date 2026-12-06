@@ -18,7 +18,7 @@ public import PaperLib.Analysis.ConvexPolyhedronSobolev.ConvexLipschitzDomain
 # Stationary Robin Heat Equation Weak Formulation on $H^1(\Omega)$
 
 Formalizes the genuine Sobolev $H^1(\Omega)$ (`TauCeti.W1p volume Ω 2`) weak formulation of the
-parameterized stationary heat equation with Robin boundary conditions (``,
+parameterized stationary heat equation with Robin boundary conditions (`Eq. (14)`,
 Section 3.1 of Keil and Ohlberger, `arXiv:2105.01433v1`):
 $$-\nabla \cdot (\kappa_\mu \nabla u_\mu) = f_\mu \text{ in } \Omega, \qquad
   c_\mu (\kappa_\mu \nabla u_\mu \cdot n) = u_{\mathrm{out}} - u_\mu \text{ on } \partial\Omega.$$
@@ -60,7 +60,7 @@ $$a_\mu(u, v) = \int_\Omega \kappa_\mu \nabla u \cdot \nabla v \, dx +
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2105.01433v1`), Section 3.1
-  (``), `` (lines 374–381) and lines 400–402.
+  (`paper.tex:362–406`), `Eq. (14)` (lines 374–381) and lines 400–402.
 
 ## Formalization notes
 
@@ -145,7 +145,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
   {Ω : Opens (WithLp 2 (ℝ × E))} {L : ℝ≥0}
 
-/-- Continuous bilinear form of the stationary Robin heat equation (``):
+/-- Continuous bilinear form of the stationary Robin heat equation (`Eq. (14)`):
 $a_\mu(u, v) = \int_\Omega \kappa \nabla u \cdot \nabla v \, dx +
 \int_{\partial\Omega} c^{-1} \gamma(u) \gamma(v) \, ds$ on `TauCeti.W1p volume Ω 2`. -/
 noncomputable def robinHeatBilinear (hΩ : (Ω : Set (WithLp 2 (ℝ × E))).IsLipschitzDomainWith L)
@@ -188,7 +188,7 @@ theorem robinHeatBilinear_self_eq (hΩ : (Ω : Set (WithLp 2 (ℝ × E))).IsLips
         c⁻¹ * ‖TauCeti.W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top hΩ hb u‖ ^ 2 := by
   rw [robinHeatBilinear_apply hΩ hb κ c u u, real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq]
 
-/-- Integral representation of `robinHeatBilinear` matching ``. -/
+/-- Integral representation of `robinHeatBilinear` matching `Eq. (14)`. -/
 theorem robinHeatBilinear_eq_integral (hΩ : (Ω : Set (WithLp 2 (ℝ × E))).IsLipschitzDomainWith L)
     (hb : IsBounded (Ω : Set (WithLp 2 (ℝ × E)))) (κ c : ℝ) (u v : TauCeti.W1p volume Ω 2) :
     robinHeatBilinear hΩ hb κ c u v =
@@ -231,7 +231,7 @@ theorem isCoercive_robinHeatBilinear (hΩ : (Ω : Set (WithLp 2 (ℝ × E))).IsL
 /-! ### 3. Parameterized Robin Heat Right-Hand Side Functional -/
 
 /-- Continuous linear right-hand side functional of the stationary Robin heat equation
-(``):
+(`Eq. (14)`):
 $l_\mu(v) = \int_\Omega f v \, dx + \int_{\partial\Omega} c^{-1} u_{\mathrm{out}} \gamma(v) \, ds$
 on `TauCeti.W1p volume Ω 2`. -/
 noncomputable def robinHeatRhs (hΩ : (Ω : Set (WithLp 2 (ℝ × E))).IsLipschitzDomainWith L)
@@ -271,7 +271,7 @@ lemma robinHeatRhs_apply (hΩ : (Ω : Set (WithLp 2 (ℝ × E))).IsLipschitzDoma
   simp only [robinHeatRhs_def, add_apply, smul_apply, ContinuousLinearMap.comp_apply,
     smul_eq_mul, InnerProductSpace.toDual_apply_apply, TauCeti.W1p.valueL_apply]
 
-/-- Integral representation of `robinHeatRhs` matching ``:
+/-- Integral representation of `robinHeatRhs` matching `Eq. (14)`:
 $l_\mu(v) = \int_\Omega f v \, dx +
 \int_{\partial\Omega} c^{-1} u_{\mathrm{out}} \gamma(v) \, ds$. -/
 theorem robinHeatRhs_eq_integral (hΩ : (Ω : Set (WithLp 2 (ℝ × E))).IsLipschitzDomainWith L)
@@ -289,7 +289,7 @@ theorem robinHeatRhs_eq_integral (hΩ : (Ω : Set (WithLp 2 (ℝ × E))).IsLipsc
 /-! ### 4. Lax–Milgram Well-Posedness of Primal and Dual Robin Heat Problems -/
 
 /-- Existence and uniqueness of the weak primal solution $u_\mu \in H^1(\Omega)$ to the stationary
-Robin heat equation (``) when `0 < κ` and `0 < c`. -/
+Robin heat equation (`Eq. (14)`) when `0 < κ` and `0 < c`. -/
 theorem existsUnique_robinHeat_primalSolution
     (hΩ : (Ω : Set (WithLp 2 (ℝ × E))).IsLipschitzDomainWith L)
     (hb : IsBounded (Ω : Set (WithLp 2 (ℝ × E))))
@@ -519,7 +519,7 @@ private lemma ae_abs_inv_c_le_min {c : WithLp 2 (ℝ × E) → ℝ} {cMin : ℝ}
   exact inv_anti₀ hcMin (hc_min x hx)
 
 /-- Continuous bilinear form of the variable-coefficient stationary Robin heat equation
-(``):
+(`Eq. (14)`):
 $a_\mu(u, v) = \int_\Omega \kappa_\mu(x) \langle \nabla u(x), \nabla v(x) \rangle \, dx +
 \int_{\partial\Omega} c_\mu(x)^{-1} \gamma(u)(x) \gamma(v)(x) \, ds(x)$
 on `TauCeti.W1p volume Ω 2` for measurable bounded $\kappa_\mu$ and $c_\mu$. -/
@@ -547,7 +547,7 @@ noncomputable def robinHeatVarBilinear
       (TauCeti.W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top hΩ hb)
       (TauCeti.W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top hΩ hb)
 
-/-- Integral evaluation of `robinHeatVarBilinear` matching ``. -/
+/-- Integral evaluation of `robinHeatVarBilinear` matching `Eq. (14)`. -/
 @[simp, grind =]
 lemma robinHeatVarBilinear_apply
     (hΩ : (Ω : Set (WithLp 2 (ℝ × E))).IsLipschitzDomainWith L)
@@ -657,7 +657,7 @@ theorem isCoercive_robinHeatVarBilinear
         rw [robinHeatVarBilinear_apply]; exact add_le_add hΩ_le hbd_le
 
 /-- Continuous linear right-hand side functional of the variable-coefficient stationary Robin
-heat equation (``):
+heat equation (`Eq. (14)`):
 $l_\mu(v) = \int_\Omega f(x) v(x) \, dx +
 \int_{\partial\Omega} c_\mu(x)^{-1} u_{\mathrm{out}}(x) \gamma(v)(x) \, ds(x)$
 on `TauCeti.W1p volume Ω 2`. -/
@@ -679,7 +679,7 @@ noncomputable def robinHeatVarRhs
         (ae_abs_inv_c_le_min hc_min hcMin) uOut).comp
       (TauCeti.W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top hΩ hb)
 
-/-- Integral evaluation of `robinHeatVarRhs` matching ``. -/
+/-- Integral evaluation of `robinHeatVarRhs` matching `Eq. (14)`. -/
 @[simp, grind =]
 lemma robinHeatVarRhs_apply
     (hΩ : (Ω : Set (WithLp 2 (ℝ × E))).IsLipschitzDomainWith L)
@@ -704,7 +704,7 @@ lemma robinHeatVarRhs_apply
   dsimp only; rw [RCLike.inner_apply, conj_trivial]; ring
 
 /-- Existence and uniqueness of the weak primal solution $u_\mu \in H^1(\Omega)$ to the
-variable-coefficient stationary Robin heat equation (``). -/
+variable-coefficient stationary Robin heat equation (`Eq. (14)`). -/
 theorem existsUnique_robinHeatVar_primalSolution
     (hΩ : (Ω : Set (WithLp 2 (ℝ × E))).IsLipschitzDomainWith L)
     (hb : IsBounded (Ω : Set (WithLp 2 (ℝ × E))))

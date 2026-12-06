@@ -18,7 +18,7 @@ import Mathlib.Data.Nat.Choose.Bounds
 # Theorem 3.1 Boundary Counterexample ($m = 4$)
 
 This module proves `Papers.arxiv_2104_04047.thm3_literal_counterexample_m4`, showing that
-Theorem 3.1 (``, `main.tex:387–391`) fails literally
+Theorem 3.1 (`main.tex:387–391`) fails literally
 without uniform signal separation `1 + c ≤ ρ_{k, S}` ($c > 0$): at $m = 4$, $M_k = k + 10000$,
 $n_k = M_k^2$, $N_k = M_k^4$, $W_{k, i} \equiv 1 / 2$, $\delta_4 = 0$, and $\rho_{k, S} = 1 +
 1 / n_k$, all literal hypotheses of Theorem 3.1 hold for every $\epsilon \in (0, 1)$, yet under

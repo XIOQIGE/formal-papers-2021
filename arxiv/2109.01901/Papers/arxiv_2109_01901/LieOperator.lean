@@ -43,8 +43,7 @@ Formalizes Section 2 of Chin and Cator (`arXiv:2109.01901v1`):
 - `flowT`, `flowVF`, `flowVB`, `flowVBF`
 
 ## Source correspondence
-- `ManyborRevisedFinal.tex`, Section 2 (`\label{om}`, Eqs.
-  `\label{em}`--`\label{ceul}`).
+- `ManyborRevisedFinal.tex`, Section 2, Eqs. (2.1)–(2.22).
 
 ## Formalization Notes
 - Eq. (2.18) (`ManyborRevisedFinal.tex:415-416`) writes $V_B \mathbf{v} = \mathcal{C}\mathbf{v}$
@@ -64,6 +63,7 @@ section VelocityUpdates
 
 /-- Generalized magnetic velocity rotation $\mathbf{v}_B^\phi(\mathbf{r}, \mathbf{v}, \Delta t)$
 using effective angle map $\phi(\omega(\mathbf{r})\Delta t)$ (Section 3). -/
+@[nolint defsWithUnderscore]
 noncomputable def vBGen (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (ϕ : ℝ → ℝ) (r v : EuclideanSpace ℝ (Fin 3)) (dt : ℝ) : EuclideanSpace ℝ (Fin 3) :=
@@ -71,6 +71,7 @@ noncomputable def vBGen (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
 
 /-- Exact fixed-position magnetic velocity rotation $\mathbf{v}_B(\mathbf{r}, \mathbf{v}, \Delta t)$
 (Eq. (2.15)). -/
+@[nolint defsWithUnderscore]
 noncomputable def vB (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (r v : EuclideanSpace ℝ (Fin 3)) (dt : ℝ) : EuclideanSpace ℝ (Fin 3) :=
@@ -78,6 +79,7 @@ noncomputable def vB (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
 
 /-- Exact fixed-position electromagnetic drift/acceleration update
 $\mathbf{v}_F(\mathbf{r}, \Delta t)$ (Eq. (2.16)). -/
+@[nolint defsWithUnderscore]
 noncomputable def vF (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (r : EuclideanSpace ℝ (Fin 3)) (dt : ℝ) : EuclideanSpace ℝ (Fin 3) :=
@@ -259,12 +261,14 @@ section LieOperators
 
 /-- Kinetic Lie operator $T W(\mathbf{r}, \mathbf{v}) = \mathbf{v} \cdot \nabla_{\mathbf{r}} W$
 (Eq. (2.3)). -/
+@[nolint defsWithUnderscore]
 noncomputable def lieT (W : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) → ℝ)
     (r v : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   fderiv ℝ (fun r' ↦ W (r', v)) r v
 
 /-- Electric-force Lie operator $V_F W(\mathbf{r}, \mathbf{v}) = \mathbf{a}(\mathbf{r}) \cdot
 \nabla_{\mathbf{v}} W$ (Eq. (2.4)). -/
+@[nolint defsWithUnderscore]
 noncomputable def lieVF (a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (W : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) → ℝ)
     (r v : EuclideanSpace ℝ (Fin 3)) : ℝ :=
@@ -273,6 +277,7 @@ noncomputable def lieVF (a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (
 /-- Magnetic Lie operator $V_B W(\mathbf{r}, \mathbf{v}) =
 \omega(\mathbf{r})(\hat{\mathbf{B}}(\mathbf{r}) \times \mathbf{v}) \cdot \nabla_{\mathbf{v}} W$
 (Eq. (2.4)). -/
+@[nolint defsWithUnderscore]
 noncomputable def lieVB (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (W : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) → ℝ)
@@ -280,6 +285,7 @@ noncomputable def lieVB (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
   fderiv ℝ (fun v' ↦ W (r, v')) v (ω r • cross3 (bHat r) v)
 
 /-- Combined Lorentz Lie operator $V_{BF} W = V_B W + V_F W$ (Eq. (2.4)). -/
+@[nolint defsWithUnderscore]
 noncomputable def lieVBF (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (W : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) → ℝ)
@@ -425,12 +431,14 @@ section FlowMaps
 
 /-- Position translation map $\exp(\Delta t T)(\mathbf{r}, \mathbf{v}) =
 (\mathbf{r} + \Delta t\,\mathbf{v}, \mathbf{v})$ (Eq. (2.7)). -/
+@[nolint defsWithUnderscore]
 def flowT (dt : ℝ) (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) :=
   (z.1 + dt • z.2, z.2)
 
 /-- Electric-force translation map $\exp(\Delta t V_F)(\mathbf{r}, \mathbf{v}) =
 (\mathbf{r}, \mathbf{v} + \Delta t\,\mathbf{a}(\mathbf{r}))$ (Eq. (2.8)). -/
+@[nolint defsWithUnderscore]
 def flowVF (a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) (dt : ℝ)
     (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) :=
@@ -438,6 +446,7 @@ def flowVF (a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) (dt :
 
 /-- Magnetic rotation flow $\exp(\Delta t V_B^\phi)(\mathbf{r}, \mathbf{v}) =
 (\mathbf{r}, \mathbf{v}_B^\phi(\mathbf{r}, \mathbf{v}, \Delta t))$ (Eq. (2.13)). -/
+@[nolint defsWithUnderscore]
 noncomputable def flowVB (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (ϕ : ℝ → ℝ) (dt : ℝ)
@@ -448,6 +457,7 @@ noncomputable def flowVB (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
 /-- Combined Lorentz flow $\exp(\Delta t V_{BF})(\mathbf{r}, \mathbf{v}) =
 (\mathbf{r}, \mathbf{v}_B(\mathbf{r}, \mathbf{v}, \Delta t) +
 \mathbf{v}_F(\mathbf{r}, \Delta t))$ (Eq. (2.14)). -/
+@[nolint defsWithUnderscore]
 noncomputable def flowVBF (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) (dt : ℝ)
     (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :

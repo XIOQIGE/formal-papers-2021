@@ -442,8 +442,10 @@ theorem gmeeHOSolComplex_solves_gmeeHOComplex {s α ω ζ C₁ C₂ : ℂ} {t : 
       (1 / α) * ((C₂ * a * Complex.exp (a * (τ : ℂ)) + b * Complex.exp (b * (τ : ℂ))) /
         (C₁ + C₂ * Complex.exp (a * (τ : ℂ)) + Complex.exp (b * (τ : ℂ)))) :=
     funext (gmeeHOSolComplex_eq_exp_pair hs)
-  rw [hq]
-  exact exp_pair_logDeriv_solves_gmeeComplex hα hu0 ha hb
+  rw [hq, gmeeHOComplexResidual_apply]
+  have hres := exp_pair_logDeriv_solves_gmeeComplex hα hu0 ha hb
+  rw [gmeeComplexResidual_apply] at hres
+  exact hres
 
 /-- Parameter specialization `C₂ = 1`, `α = 2 ω`, `ζ = ω η`, `C₁ = -s / A` reduces
 `gmeeHOSolComplex` to the real closed-form solution `gmeeHOSol`. -/
@@ -665,6 +667,7 @@ theorem hoSol_solves_ho (s C ω η t : ℝ) :
     hoResidual ω (hoSol s C ω η) t = 0 := by
   have h1 : ∀ τ : ℝ, HasDerivAt (hoSol s C ω η)
       (C * (-ω * η * Real.sin (ω * τ) + s * ω * Real.cos (ω * τ))) τ := fun τ ↦ by
+    rw [hoSol_def]
     refine ((((hasDerivAt_rcos_linear ω τ).const_mul η).add
       ((hasDerivAt_rsin_linear ω τ).const_mul s)).const_mul C).congr_deriv ?_
     ring
@@ -755,8 +758,10 @@ theorem gmeeDHOSolComplex_solves_gmeeDHOComplex {α ω ζ β C₁ C₂ : ℂ} {t
       (1 / α) * ((C₂ * a * Complex.exp (a * (τ : ℂ)) + b * Complex.exp (b * (τ : ℂ))) /
         (C₁ + C₂ * Complex.exp (a * (τ : ℂ)) + Complex.exp (b * (τ : ℂ)))) :=
     funext (gmeeDHOSolComplex_eq_exp_pair α ζ β C₁ C₂)
-  rw [hq]
-  exact exp_pair_logDeriv_solves_gmeeComplex hα hu0 ha hb
+  rw [hq, gmeeDHOComplexResidual_apply]
+  have hres := exp_pair_logDeriv_solves_gmeeComplex hα hu0 ha hb
+  rw [gmeeComplexResidual_apply] at hres
+  exact hres
 
 /-- Parameter specialization `C₂ = 1`, `α = ζ = ω η`, `β = dhoCharRoot ω η`, `C₁ = -2 / A`
 reduces `gmeeDHOSolComplex` to `gmeeDHOSolComplexMod`. -/
@@ -846,7 +851,8 @@ theorem gmeeDHOSol_solves_gmeeDHO {A ω η t : ℝ}
     gmeeDHOResidual (ω * η) ω (ω * η) (gmeeDHOSol A ω η) t = 0 := by
   by_cases hA : A = 0
   · subst hA
-    have hzero : gmeeDHOSol 0 ω η = fun _ : ℝ ↦ 0 := by funext τ; simp [gmeeDHOSol_apply]
+    have hzero : gmeeDHOSol 0 ω η = fun _ : ℝ ↦ 0 := by
+      funext τ; simp [gmeeDHOSol_apply, gmeeDHOSolComplexMod_apply]
     rw [hzero]; simp [gmeeDHOResidual_apply]
   · let β : ℂ := dhoCharRoot ω η
     let ζ : ℂ := (ω : ℂ) * (η : ℂ)

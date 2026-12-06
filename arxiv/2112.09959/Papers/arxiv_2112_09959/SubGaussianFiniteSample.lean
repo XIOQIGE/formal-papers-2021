@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viet Anh Nguyen, Soroosh Shafiee, Damir
-   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v1),
+   Filipović, Daniel Kuhn, "Mean-Covariance Robust Risk Measurement", arXiv:2112.09959 (v3),
    https://arxiv.org/abs/2112.09959. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2112_09959.WassersteinEquivalence
-public import PaperLib.Analysis.Matrix.RayleighBound
+import PaperLib.Analysis.Matrix.RayleighBound
 public import PaperLib.Probability.Concentration.SubgaussianQuadraticForm.SubgaussianTail
 
 import Mathlib.Analysis.Matrix.PosDef
@@ -24,18 +24,18 @@ import TauCeti.Analysis.Matrix.Spectrum
 
 Formalization of Section 3.2 (`definition:sub-Gaussian`, `theorem:finite-sample`, and Appendix B
 Schmitt matrix square-root Lipschitz bound) of Nguyen, Shafiee, Filipović, and Kuhn,
-*"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.09959v1`), proved under standard Lean
+*"Mean-Covariance Robust Risk Measurement"* (`arXiv:2112.09959v3`), proved under standard Lean
 axioms:
 
 - **Definition 10 (`definition:sub-Gaussian`)**: `IsSubGaussianDist`, `_def`, `_iff`, and
   equivalence with `ProbabilityTheory.HasSubgaussianVectorMGF`.
 - **Matrix square-root perturbation (`frobenius_sqrt_sub_sqrt_le`)**: exact `1 / √(λ_min(B))`
-  Schmitt bound repairing the missing square root in `arxiv.tex:1371–1372, 1398`.
+  Schmitt bound repairing the missing square root in `arxiv.tex:1668–1672, 1696`.
 - **Theorem 4 (`theorem:finite-sample`, repaired)**: non-asymptotic high-probability Gelbrich
   distance guarantee for general estimators `(μHat, MHat)` with `MHat - μHat μHatᵀ ⪰ 0`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -53,6 +53,7 @@ variable {n : ℕ}
 /-- **Definition 10 (`definition:sub-Gaussian`)**: A probability distribution `P ∈ M2 n` is
 sub-Gaussian with variance proxy `σSq ≥ 0` if `exp ⟪z, ξ - E_P[ξ]⟫` is `P`-integrable for all
 `z ∈ ℝ^n` and `E_P[exp ⟪z, ξ - E_P[ξ]⟫] ≤ exp((1/2) * ‖z‖² * σSq)`. -/
+@[expose]
 def IsSubGaussianDist (σSq : ℝ) (P : Measure (EuclideanSpace ℝ (Fin n))) : Prop :=
   P ∈ M2 n ∧ 0 ≤ σSq ∧ ∀ z : EuclideanSpace ℝ (Fin n),
     Integrable (fun x ↦ Real.exp ⟪z, x - ∫ y, y ∂P⟫) P ∧
@@ -67,7 +68,7 @@ lemma isSubGaussianDist_def (σSq : ℝ) (P : Measure (EuclideanSpace ℝ (Fin n
   rfl
 
 /-- Characterization of `IsSubGaussianDist`. -/
-@[simp, grind =]
+@[grind =]
 lemma isSubGaussianDist_iff {σSq : ℝ} {P : Measure (EuclideanSpace ℝ (Fin n))} :
     IsSubGaussianDist σSq P ↔
       P ∈ M2 n ∧ 0 ≤ σSq ∧ ∀ z : EuclideanSpace ℝ (Fin n),
@@ -162,6 +163,7 @@ open scoped Matrix.Norms.L2Operator
 variable {n : ℕ}
 
 /-- Explicit Frobenius norm `√(∑ i j, A i j ^ 2)` on real matrices. -/
+@[expose]
 def frobeniusNorm {l m : Type*} [Fintype l] [Fintype m] (A : Matrix l m ℝ) : ℝ :=
   Real.sqrt (∑ i : l, ∑ j : m, A i j ^ 2)
 

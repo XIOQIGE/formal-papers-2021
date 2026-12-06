@@ -46,7 +46,7 @@ Anchored to `yukawa_correctionSept11.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Set
 open scoped InnerProductSpace Matrix ComplexOrder ENNReal
@@ -56,6 +56,7 @@ namespace Papers.arxiv_2109_05342
 section RealizationAndWitnesses
 
 /-- Uniform probability mass function on `Fin M → Bool`. -/
+@[expose]
 noncomputable def uniformBoolPMF (M : ℕ) : PMF (Fin M → Bool) :=
   ⟨fun _ : Fin M → Bool => (Fintype.card (Fin M → Bool) : ℝ≥0∞)⁻¹, by
     convert hasSum_fintype (fun _ : Fin M → Bool => (Fintype.card (Fin M → Bool) : ℝ≥0∞)⁻¹)
@@ -64,7 +65,7 @@ noncomputable def uniformBoolPMF (M : ℕ) : PMF (Fin M → Bool) :=
         (ENNReal.natCast_ne_top _)]⟩
 
 /-- Canonical finite probability `MeasureSpace` induced by `uniformBoolPMF M`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def boolMeasureSpace (M : ℕ) : MeasureSpace (Fin M → Bool) :=
   ⟨(uniformBoolPMF M).toMeasure⟩
 
@@ -182,7 +183,7 @@ theorem exists_correlatedSignalModel_two (𝕜 : Type*) [RCLike 𝕜] {N : ℕ}
     ∃ m : CorrelatedSignalModel 𝕜 (Fin (2 + 2 * N) → Bool) N 1,
       IsProbabilityMeasure (ℙ : Measure (Fin (2 + 2 * N) → Bool)) ∧
       m.h₀ = h₀ ∧ m.hI 0 = h₁ ∧ m.σ₀Sq = σ₀Sq ∧ m.σnSq = σnSq ∧
-      m.c 0 = c₁ ∧ m.C_I = Matrix.of ![![(σ₁Sq : 𝕜)]] := by
+      m.c 0 = c₁ ∧ m.cI = Matrix.of ![![(σ₁Sq : 𝕜)]] := by
   let Ω := Fin (2 + 2 * N) → Bool
   have hprob : IsProbabilityMeasure (ℙ : Measure Ω) :=
     PMF.toMeasure.isProbabilityMeasure _
@@ -232,7 +233,7 @@ theorem exists_correlatedSignalModel_two (𝕜 : Type*) [RCLike 𝕜] {N : ℕ}
     σnSq := σnSq
     σnSq_pos := hσn
     c := fun _ => c₁
-    C_I := Matrix.of ![![(σ₁Sq : 𝕜)]]
+    cI := Matrix.of ![![(σ₁Sq : 𝕜)]]
     s₀_memLp := fun _ => memLp_of_fintype_uniform _
     sI_memLp := fun _ _ => memLp_of_fintype_uniform _
     noise_memLp := fun _ => memLp_of_fintype_uniform _
@@ -409,7 +410,7 @@ theorem exists_correlatedSignalModel_finTwo_real :
         IsProbabilityMeasure (ℙ : Measure (Fin (2 + 2 * 2) → Bool)) ∧
         m.h₀ = h₀ ∧ m.hI 0 = h₁ ∧ m.HasNonzeroCorr ∧
         (signalCovMatrix m).PosDef ∧
-        (distortionlessMseMatrix m.σnSq m.hI m.C_I).PosDef ∧
+        (distortionlessMseMatrix m.σnSq m.hI m.cI).PosDef ∧
         0 < epsMvdr (signalCovMatrix m) m.h₀ (interferenceMatrix m.hI) := by
   refine ⟨⟨0, 1, by decide⟩, ?_⟩
   let h₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, 1]
@@ -429,13 +430,13 @@ theorem exists_correlatedSignalModel_finTwo_real :
   have hcorr : m.HasNonzeroCorr := fun j => by
     fin_cases j; change m.c 0 ≠ 0; rw [hmc]; norm_num
   have hR : (signalCovMatrix m).PosDef := signalCovMatrix_posDef m
-  have hRtilde : (distortionlessMseMatrix m.σnSq m.hI m.C_I).PosDef :=
+  have hRtilde : (distortionlessMseMatrix m.σnSq m.hI m.cI).PosDef :=
     distortionlessMseMatrix_posDef m
   have heps : 0 < epsMvdr (signalCovMatrix m) m.h₀ (interferenceMatrix m.hI) := by
     have hsub : m.hI = fun _ : Fin 1 => h₁ := funext fun j => by fin_cases j; exact hmI
     rw [hm₀, hsub]
     refine epsMvdr_pos_of_finTwo hR rfl rfl (by simp [h₁]) ?_
-    have hC00 : m.C_I 0 0 = 1 := by simp [hmC]
+    have hC00 : m.cI 0 0 = 1 := by simp [hmC]
     have hR00 : signalCovMatrix m 0 0 = 7 / 4 := by
       rw [signalCovMatrix_entry_eq, hm₀, hsub]
       simp only [Fin.sum_univ_one, h₀, h₁, hC00, hσn, RCLike.ofReal_one, Matrix.cons_val_zero,
@@ -467,7 +468,7 @@ theorem exists_correlatedSignalModel_finTwo_complex :
         IsProbabilityMeasure (ℙ : Measure (Fin (2 + 2 * 2) → Bool)) ∧
         m.h₀ = h₀ ∧ m.hI 0 = h₁ ∧ m.HasNonzeroCorr ∧
         (signalCovMatrix m).PosDef ∧
-        (distortionlessMseMatrix m.σnSq m.hI m.C_I).PosDef ∧
+        (distortionlessMseMatrix m.σnSq m.hI m.cI).PosDef ∧
         0 < epsMvdr (signalCovMatrix m) m.h₀ (interferenceMatrix m.hI) := by
   refine ⟨⟨0, 1, by decide⟩, ?_⟩
   let h₀ : EuclideanSpace ℂ (Fin 2) := WithLp.toLp 2 ![0, 1]
@@ -500,11 +501,11 @@ theorem exists_correlatedSignalModel_finTwo_complex :
     fin_cases j; change m.c 0 ≠ 0; rw [hmc]; intro h0
     have him := congrArg Complex.im h0; simp [c₁] at him
   have hR : (signalCovMatrix m).PosDef := signalCovMatrix_posDef m
-  have hRtilde : (distortionlessMseMatrix m.σnSq m.hI m.C_I).PosDef :=
+  have hRtilde : (distortionlessMseMatrix m.σnSq m.hI m.cI).PosDef :=
     distortionlessMseMatrix_posDef m
   have heps : 0 < epsMvdr (signalCovMatrix m) m.h₀ (interferenceMatrix m.hI) := by
     have hsub : m.hI = fun _ : Fin 1 => h₁ := funext fun j => by fin_cases j; exact hmI
-    have hC00 : m.C_I 0 0 = 1 := by simp [hmC]
+    have hC00 : m.cI 0 0 = 1 := by simp [hmC]
     rw [hm₀, hsub]
     refine epsMvdr_pos_of_finTwo hR rfl rfl (by simp [h₁, Complex.I_ne_zero]) ?_
     have hR00 : signalCovMatrix m 0 0 = ((7 / 4 : ℝ) : ℂ) := by

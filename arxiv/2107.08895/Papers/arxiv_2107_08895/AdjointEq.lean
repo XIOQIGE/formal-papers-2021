@@ -132,7 +132,10 @@ theorem simpElasticBilin_apply (F : FilterKernel d) {p : ℝ} (hp : 0 ≤ p)
           (TauCeti.PDE.sobolevSymmStrainL u) (TauCeti.PDE.sobolevSymmStrainL v) +
         weightedHookePairing C_r.tensor (simpRespWeight D F p φ)
           (TauCeti.PDE.sobolevSymmStrainL u) (TauCeti.PDE.sobolevSymmStrainL v) := by
-  dsimp only [simpElasticBilin]; rw [weightedElasticBilin_apply]
+  dsimp only [simpElasticBilin]
+  exact weightedElasticBilin_apply D C_s C_r
+    (continuous_simpStructWeight D F hp φ).aestronglyMeasurable zero_le_one _
+    (continuous_simpRespWeight D F hp φ).aestronglyMeasurable _ u v
 
 /-- Symmetry of `simpElasticBilin`. -/
 theorem simpElasticBilin_symm (F : FilterKernel d) {p : ℝ} (hp : 0 ≤ p)
@@ -140,7 +143,7 @@ theorem simpElasticBilin_symm (F : FilterKernel d) {p : ℝ} (hp : 0 ≤ p)
     (hφ : ∀ᵐ y ∂(volume.restrict (D.dom : Set (EuclideanSpace ℝ (Fin d)))), φ y ∈ Icc 0 1)
     (u v : TauCeti.PDE.SobolevH1Vec D.dom) :
     simpElasticBilin D F hp C_s C_r hφ u v = simpElasticBilin D F hp C_s C_r hφ v u := by
-  simp only [simpElasticBilin_apply]
+  simp only [simpElasticBilin_apply D F hp C_s C_r hφ]
   rw [weightedHookePairing_comm (Elasticity.isHookeTensor_iff.mp C_s.isHooke).2,
     weightedHookePairing_comm (Elasticity.isHookeTensor_iff.mp C_r.isHooke).2]
 

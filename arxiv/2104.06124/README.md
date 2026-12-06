@@ -4,11 +4,11 @@ Lean 4 (`v4.36.0`) formalization of Yuichi Akaoka, Kazuki Okamura, and Yoshiki O
 
 ## Formalization Notes
 
-Compiled source checked: `3-confidence_disc-revised.tex` (and `integral1.tex`), `arXiv:2104.06124` (Yuichi Akaoka, Kazuki Okamura, Yoshiki Otobe, *"Confidence disc and square for Cauchy distributions"*, *Ukrains'kyi Matematychnyi Zhurnal*, Vol. 75, no. 3, (2023) pp. 305–318).
+Compiled source checked: `3-confidence_disc-revised.tex` (and `integral1.tex`), `arXiv:2104.06124v1` (Yuichi Akaoka, Kazuki Okamura, Yoshiki Otobe, *"Confidence disc and square for Cauchy distributions"*, *Ukrains'kyi Matematychnyi Zhurnal*, Vol. 75, no. 3, (2023) pp. 305–318).
 
-All counterexamples and amended statements below are formally verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv-2104.06124/Errata.lean`.
+All counterexamples and amended statements below are formally verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv_2104_06124/Errata.lean`.
 
-### 1. Finite-Sample Bias of `V_N` (Lemma 3.4, eq. (2), lines 518–520)
+### 1. Finite-Sample Bias of `V_N` (Lemma 3.4, Eq. (3), lines 518–520)
 
 - **Compiled statement**: Lemma 3.4 defines
   `V_N := \frac{1}{N-1} \sum_{j=1}^N |\log X_j|^2 - |\frac{1}{N} \sum_{j=1}^N \log X_j|^2`
@@ -44,10 +44,11 @@ All counterexamples and amended statements below are formally verified under sta
 - **Compiled statement**: Section 2 allows choosing any branch `k \in \mathbb{Z}` of `\log` (`Remark 2.1`, lines 229–231: *"It does not affect any result while we keep arbitrariness to choose a branch"*), and Proposition 2.4 writes (1) `\mathbb{E}[X^p, X > 0] = \frac{\gamma^p - \bar{\gamma}^p}{1 - e^{2p\pi i}} = |\gamma|^p \frac{\sin p(\pi - \arg \gamma)}{\sin p\pi}` and (2) `\mathbb{E}[|X|^p] = \frac{\gamma^p + (-\bar{\gamma})^p}{1 + e^{p\pi i}}`.
 - **Note**: On branch `k \in \mathbb{Z}`, switching from the primary branch `k = 0` multiplies every `z^p` by `e^{2k p \pi i}`, so the left-hand side of (1) and the right-hand side complex ratio of (2) scale by `e^{2k p \pi i}` whereas the real-valued expressions `|\gamma|^p \frac{\sin p(\pi - \arg \gamma)}{\sin p\pi}` and `\mathbb{E}[|X|^p]` do not. Thus the complex-ratio vs. real-trigonometric equality in (1)–(2) holds on the primary branch `k = 0` (and when `kp \in \mathbb{Z}`), but fails for general branches `k \neq 0`.
 - **Counterexample**: At `\mu = 0, \sigma = 1, k = 1, p = 1/2` (`exists_cauchy_branchPow_discrepancy_branch_one`), `e^{2 \cdot 1 \cdot (1/2) \pi i} = -1`, so `\mathbb{E}[X^{1/2}, X > 0] = -\sqrt{2}/2 \neq \sqrt{2}/2` (`cauchy_branchPow_pos_expectation_ne_trig_branch_one`) and `\mathbb{E}[|X|^{1/2}] = \sqrt{2} \neq -\sqrt{2}` (`cauchy_abs_rpow_ne_branchPow_ratio_branch_one`).
-- **Formalization**: `cauchy_branchPow_pos_expectation` holds for all `k` with the complex ratio, `cauchy_rpow_pos_expectation` and `cauchy_abs_rpow_expectation` hold for all branches via real powers, and `cauchy_branchPow_pos_expectation_trig` and `cauchy_abs_rpow_expectation_branchPow` supply the general-branch identities including the explicit `e^{2k p \pi i}` factor.
+- **Formalization**: `cauchy_branchPow_pos_expectation` holds for all `k` with the complex ratio (`p ≠ 0`), `cauchy_rpow_pos_expectation` (`p ≠ 0`) and `cauchy_abs_rpow_expectation` hold for all branches via real powers, `measureReal_Ioi_zero_cauchy` covers the `p = 0` case `\mathbb{P}(X > 0) = 1 - \arg\gamma / \pi`, and `cauchy_branchPow_pos_expectation_trig` and `cauchy_abs_rpow_expectation_branchPow` supply the general-branch identities including the explicit `e^{2k p \pi i}` factor.
 
-### 5. Minor Typographical & Asymptotic Notes in Section 3 (Formalized Directly in Lean)
+### 5. Minor Guards & Typographical Notes (Formalized Directly in Lean)
 
+- In Proposition 2.4(1) (`lines 307–309`), `|p| < 1` requires `p ≠ 0` because both `1 - e^{2p\pi i}` and `\sin(p\pi)` vanish at `p = 0` (where `\mathbb{E}[X^0, X > 0] = \mathbb{P}(X > 0) = 1 - \arg\gamma / \pi`, formalized as `measureReal_Ioi_zero_cauchy`).
 - In Corollary 3.6 (`lines 635–637`), the square `Q(p, r)` is described in prose as having center `r` and coordinate intervals `[p-r, p+r] \times i[p-r, p+r]` (an obvious slip for center `p` and `[\mathrm{Re}(p)-r, \mathrm{Re}(p)+r] \times i[\mathrm{Im}(p)-r, \mathrm{Im}(p)+r]`), and `V_N` in Lemma 3.4 is positive a.s. only for `N \ge 2` (while the asymptotic limit as `N \to \infty` holds regardless of finite-`N` values). Both are handled transparently in `Defs.lean` (`confidenceSquare`) and `ConfidenceRegions.lean`.
 
 ## Source & Attribution
@@ -55,7 +56,7 @@ All counterexamples and amended statements below are formally verified under sta
 - **Title**: *Confidence disc and square for Cauchy distributions*
 - **Author(s)**: Yuichi Akaoka, Kazuki Okamura, Yoshiki Otobe
 - **Copyright**: Copyright © 2021 Yuichi Akaoka, Kazuki Okamura, Yoshiki Otobe (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2104.06124 (`arXiv:2104.06124`); DOI: https://doi.org/10.37863/umzh.v75i3.6797; Ukrains'kyi Matematychnyi Zhurnal, Vol. 75, no. 3, (2023) pp. 305-318
+- **Source**: https://arxiv.org/abs/2104.06124 (`arXiv:2104.06124v1`); DOI: https://doi.org/10.37863/umzh.v75i3.6797; Ukrains'kyi Matematychnyi Zhurnal, Vol. 75, no. 3, (2023) pp. 305-318
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -65,11 +66,10 @@ All counterexamples and amended statements below are formally verified under sta
 - Every formalizable mathematical definition, remark, lemma, proposition, theorem, and corollary in Sections 2, 3, and 4.6 of `3-confidence_disc-revised.tex` is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` and zero extra axioms (`#print axioms`).
 - The formalization uses canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers: `ProbabilityTheory.cauchyMeasure`, `ProbabilityTheory.HasLaw`, `ProbabilityTheory.iIndepFun`, `MeasureTheory.TendstoInDistribution`, `MeasureTheory.UniformIntegrable`, `TauCeti.Probability.properComplexGaussianMeasure`, `ProbabilityTheory.stdComplexGaussianMeasure`, `ProbabilityTheory.gaussianReal`, `ProbabilityTheory.stdNormalUpperQuantile`, `MeasureTheory.Measure.quantile`, and `TauCeti.orderStatistic`.
 - Four statement discrepancies found during formalization (finite-sample bias of `V_N`, the unguarded `I`-containment assumption in Section 4.6, `N = 1` non-integrability in Proposition 4.1, and the branch phase factor `e^{2k p \pi i}` in Proposition 2.4(1)–(2)) are documented with verified counterexamples on `cauchyMeasure` and sharp amended statements in `## Formalization Notes` and [`Errata.lean`](Papers/arxiv_2104_06124/Errata.lean).
-- **Out of scope (numerical Monte Carlo simulations)**: Sections 4.1–4.5 report floating-point Monte Carlo simulation tables and plots (`Figures 1–5`, `Tables 1–2`) generated externally and omitted from theorem statements; the conjecture on even-sample average-median subtraction in Section 4.6 is explicitly left unproved by the paper and not asserted.
+- **Out of scope (numerical Monte Carlo simulations)**: Sections 4.1–4.5 report floating-point Monte Carlo simulation tables and plots (`Figures 2–6`, `Tables 1–2`) generated externally and omitted from theorem statements; the conjecture on even-sample average-median subtraction in Section 4.6 is explicitly left unproved by the paper and not asserted.
 
 ## Module Map
 
-- [`Papers/arxiv_2104_06124.lean`](Papers/arxiv_2104_06124/): public umbrella exporting all modules of the paper.
 - [`BranchLog.lean`](Papers/arxiv_2104_06124/BranchLog.lean): `[0, 2π)` argument branch `cauchyBranchArg`, indexed logarithms `cauchyBranchLog k`, complex fractional powers `cauchyBranchPow k`, holomorphicity on `ℂ \ [0, ∞)` and the open upper half-plane, and Section 2 branch remarks (`remark_branch_one_third_table`, `remark_branch_one_third_not_simul`, `remark_geometricMean_ne_pow_prod`).
 - [`Defs.lean`](Papers/arxiv_2104_06124/Defs.lean): complex parameter `cauchyComplexParam`, log-variance `cauchyLogVar`, estimators `cauchyGeometricMean`, `cauchySampleLogVar`, `cauchySampleLogVarCorrected`, complex variance/pseudo-variance/properness (`IsProperComplexRV`), standard complex normal equivalence (`IsStdComplexNormal`) and rotation invariance for `ProbabilityTheory.stdComplexGaussianMeasure`, `confidenceSquare`, and `orderStatMedian`.
 - [`CauchyContourExpectations.lean`](Papers/arxiv_2104_06124/CauchyContourExpectations.lean): Cauchy density partial-fraction formula, fractional-power and log `MemLp` integrability, upper-half-plane and punctured-plane contour expectation theorems (Proposition 2.1), unbiasedness of the geometric mean (Corollary 2.2), properness of `X^p - γ^p` and `log X - log γ` (Corollary 2.3), and shifted upper-half-plane expectations.

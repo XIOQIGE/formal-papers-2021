@@ -54,11 +54,11 @@ mismatches are preserved faithfully rather than collapsed by totalized real arit
 ## Source correspondence
 
 * `bare_jrnl.tex` (`arXiv:2112.09651v1`):
-  - Section III-A, Eqs. (1)–(6) (`\label{eq_delta}`, lines 582–628): logarithmic loss
+  - Section III-A, Eqs. (1)–(6) (lines 582–628): logarithmic loss
     $C(S, q) = -\log_2 q(S)$, optimal prior belief $q_0^* = P_S$, Shannon entropy $H(S)$, optimal
     posterior belief $q_y^* = P_{S \mid Y = y}$, conditional entropy $H(S \mid Y)$, and expected
     inference cost gain $\Delta C = H(S) - H(S \mid Y) = I(S; Y)$.
-  - Section III-B, Eqs. (7)–(8) (`\label{Eq.2}`, lines 632–646): base-2 KL
+  - Section III-B, Eqs. (7)–(8) (lines 632–646): base-2 KL
     divergence and mutual information identities.
 
 ## Formalization Notes
@@ -432,7 +432,7 @@ lemma inferenceCostGainRV_def [MeasurableSpace Ω] [Fintype S] [Fintype Y] [Meas
     [MeasurableSpace Y] (U : Ω → S) (V : Ω → Y) (P : Measure Ω) :
     inferenceCostGainRV U V P = shannonEntropyRVReal U P - condEntropyRVReal U V P := by rfl
 
-/-- **Eq. (5)–(6) (`\label{eq_delta}`, nats)**: the expected inference cost gain
+/-- **Eq. (5)–(6) (nats)**: the expected inference cost gain
 $\Delta C = H(S) - H(S \mid Y)$ equals the mutual information $(I(\rho))_{\mathbb{R}}$. -/
 theorem inferenceCostGain_eq_toReal_mutualInfo [Fintype S] [Fintype Y] [MeasurableSpace S]
     [MeasurableSingletonClass S] [MeasurableSpace Y] [MeasurableSingletonClass Y]
@@ -441,7 +441,7 @@ theorem inferenceCostGain_eq_toReal_mutualInfo [Fintype S] [Fintype Y] [Measurab
   rw [inferenceCostGain_def, toReal_mutualInfo_eq ρ,
     shannonEntropyReal_eq_snd_add_condEntropyReal ρ]; ring
 
-/-- **Eq. (6) (`\label{eq_delta}`, nats)**: the expected inference cost gain equals the KL
+/-- **Eq. (6) (nats)**: the expected inference cost gain equals the KL
 divergence $(D_{\mathrm{KL}}(\rho \parallel \rho_S \otimes \rho_Y))_{\mathbb{R}}$. -/
 theorem inferenceCostGain_eq_toReal_klDiv [Fintype S] [Fintype Y] [MeasurableSpace S]
     [MeasurableSingletonClass S] [MeasurableSpace Y] [MeasurableSingletonClass Y]
@@ -668,7 +668,7 @@ theorem toReal_mutualInfoBits_withDensity_eq_integral {μS : Measure S} {μY : M
     toReal_klDivBits_withDensity_eq_integral hp_meas hq_meas hp_ne hq_ne hkl]
   simp only [q, ENNReal.toReal_mul]
 
-/-- **Eq. (5)–(6) (`\label{eq_delta}`, bits)**: on finite alphabets, base-2 expected inference cost
+/-- **Eq. (5)–(6) (bits)**: on finite alphabets, base-2 expected inference cost
 gain equals `(mutualInfoBits ρ).toReal`. -/
 theorem inferenceCostGainBits_eq_toReal_mutualInfoBits [Fintype S] [Fintype Y]
     [MeasurableSingletonClass S] [MeasurableSingletonClass Y]
@@ -676,7 +676,7 @@ theorem inferenceCostGainBits_eq_toReal_mutualInfoBits [Fintype S] [Fintype Y]
     inferenceCostGainBits ρ = (mutualInfoBits ρ).toReal := by
   rw [inferenceCostGainBits_def, inferenceCostGain_eq_toReal_mutualInfo, toReal_mutualInfoBits]
 
-/-- **Eq. (6) (`\label{eq_delta}`, bits)**: on finite alphabets, base-2 expected inference cost
+/-- **Eq. (6) (bits)**: on finite alphabets, base-2 expected inference cost
 gain equals `(klDivBits ρ (ρ.fst.prod ρ.snd)).toReal`. -/
 theorem inferenceCostGainBits_eq_toReal_klDivBits [Fintype S] [Fintype Y]
     [MeasurableSingletonClass S] [MeasurableSingletonClass Y]

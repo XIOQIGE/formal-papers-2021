@@ -24,18 +24,18 @@ Formalization of Section 5 (`paper.ltx`, lines 715–837) of
 William W. Symes, *Error Bounds for Extended Source Inversion applied to an Acoustic Transmission
 Inverse Problem* (`arXiv:2110.15494`):
 - strict interiority `|t - (m - m_*) r| < τ` on `[-λ, λ]` under `FullRecordCondition` and the
-  resulting exact ramp-annihilator derivative formula `\label{eqn:gradfinal}`
+  resulting exact ramp-annihilator derivative formula eq. (39)
   (`hasDerivAt_vpmObj_ramp_noiseFree`, `gradfinal_ramp_eq`) over `ℝ`, `(-λ)..λ`, and shifted
   intervals;
-- gradient lower bounds `\label{thm:rampgood}` / `\label{eqn:gradbndnonoise}`:
+- gradient lower bounds Proposition 4 / eq. (38):
   pointwise-distance lower bound (`abs_deriv_vpmObj_ramp_gt`), uniform domain lower bound
   (`abs_deriv_vpmObj_ramp_gt_of_mem_Icc`), small-`α` validation of the `(λ + μ)²` denominator
   (`abs_deriv_vpmObj_ramp_symes_denom_of_small_alpha`), and compiling disproof
   (`rampgood_symes_false`);
-- strict stationary-point slowness localization `\label{thm:rampreallygood}`
+- strict stationary-point slowness localization Theorem 4
   (`abs_sub_lt_of_deriv_vpmObj_ramp_eq_zero`, `isLocalMinOn_vpmObj_imp_abs_sub_lt`) including the
   boundary case `|(m - m_*) r| = λ`;
-- noise-free inverse-problem sufficiency `\label{thm:ipnonoisesuf}` / `\label{eqn:estresidnorm}`
+- noise-free inverse-problem sufficiency Proposition 5 / eq. (40)
   (`waveletCutoffL_normalSol_eq_of_stationary`, `relError_normalSol_cutoff_le_of_stationary`,
   `norm_forwardOp_normalSol_cutoff_sub_le_of_stationary`,
   `isInverseProblemSolution_of_stationary_vpmObj_ramp`,
@@ -66,15 +66,15 @@ Inverse Problem* (`arXiv:2110.15494`):
 ## Source correspondence
 
 `paper.ltx`:
-- `\label{eqn:gradfinal}` (lines 744–756): `hasDerivAt_vpmObj_ramp_noiseFree`,
+- eq. (39) (lines 744–756): `hasDerivAt_vpmObj_ramp_noiseFree`,
   `hasDerivAt_vpmObj_ramp_noiseFree_intervalIntegral`, `gradfinal_ramp_eq`,
   `gradfinal_ramp_eq_intervalIntegral`, `gradfinal_ramp_eq_shifted_intervalIntegral`.
-- `\label{thm:rampgood}`, `\label{eqn:gradbndnonoise}` (lines 717–766):
+- Proposition 4, eq. (38) (lines 717–766):
   `abs_deriv_vpmObj_ramp_gt_of_mu_lt`, `abs_deriv_vpmObj_ramp_gt`,
   `abs_deriv_vpmObj_ramp_gt_of_mem_Icc`, `abs_deriv_vpmObj_ramp_symes_denom_of_small_alpha`.
-- `\label{thm:rampreallygood}` (lines 768–785):
+- Theorem 4 (lines 768–785):
   `abs_sub_lt_of_deriv_vpmObj_ramp_eq_zero`, `isLocalMinOn_vpmObj_imp_abs_sub_lt`.
-- `\label{thm:ipnonoisesuf}`, `\label{eqn:estresidnorm}` (lines 800–836):
+- Proposition 5, eq. (40) (lines 800–836):
   `normalSol_mem_waveletSuppSubmodule_of_stationary`,
   `waveletCutoffL_normalSol_eq_of_stationary`, `relError_normalSol_cutoff_le_of_stationary`,
   `norm_forwardOp_normalSol_cutoff_sub_le_of_stationary`,
@@ -89,17 +89,17 @@ Inverse Problem* (`arXiv:2110.15494`):
 - `paper.ltx`, lines 717–766: line 759 falsely deduces `-μ - λ < t` from
   `t + (m - m_*) r ∈ supp w_*` and `m > m_* + λ / r`; in reality
   `|t| ≤ |m - m_*| r + μ ≤ (mMax - mMin) r + μ`, which exceeds `λ + μ`. Hence the `(λ + μ)²`
-  denominator in `\label{eqn:gradbndnonoise}` is false for large `|m - m_*| r` or large `α`
+  denominator in eq. (38) is false for large `|m - m_*| r` or large `α`
   (`rampgood_symes_false`), repaired by `abs_deriv_vpmObj_ramp_gt` and
   `abs_deriv_vpmObj_ramp_gt_of_mem_Icc`, and validated under the small-`α` regime
   `4πrα (|m - m_*| r + μ) ≤ 1 / √3` (`abs_deriv_vpmObj_ramp_symes_denom_of_small_alpha`). Also
   `μ ∈ (0, λ_max]` suffices without needing `λ ≤ λ_max` (and standing `w_* ≠ 0` is kept explicit).
 - `paper.ltx`, lines 768–785: the
-  proof appeals only to `\label{thm:rampgood}`, which gives `|m - m_*| ≤ λ / r` rather than strict
+  proof appeals only to Proposition 4, which gives `|m - m_*| ≤ λ / r` rather than strict
   `<`; `abs_sub_lt_of_deriv_vpmObj_ramp_eq_zero` handles the boundary `|(m - m_*) r| = λ` via a.e.
   strict positivity on `[-λ, λ]`.
 - `paper.ltx`, lines 800–836:
-  1. Omits `> 0` after `α` on line 802 (while appealing to `\label{thm:rampreallygood}`); at
+  1. Omits `> 0` after `α` on line 802 (while appealing to Theorem 4); at
      `α = 0`, `vpmObj` vanishes identically so any `m ∈ M` with `|(m - m_*) r| > 3 μ` is
      stationary while both `w_0[m; d]` and `E_λ w_0[m; d]` fail `IsInverseProblemSolution`
      (`ipnonoisesuf_zero_alpha_false`). Formalized with `0 < α` (generalized to `m ∈ [mMin, mMax]`
@@ -261,7 +261,7 @@ theorem hasDerivAt_vpmObj_ramp_noiseFree_intervalIntegral
       (4 * Real.pi * r * alpha) ^ 2 * rampFun tau (t - (m - mStar) * r) ^ 2 by ring, hsq]; ring
   rw [ha_eq, hmul, hden]
 
-/-- Exact noise-free ramp derivative formula over `ℝ` (`\label{eqn:gradfinal}`, with the missing
+/-- Exact noise-free ramp derivative formula over `ℝ` (eq. (39), with the missing
 factor `r` inside `w_*(t + (m - m_*) r)²` restored). -/
 theorem hasDerivAt_vpmObj_ramp_noiseFree
     {tMin tMax r mMin mMax lamMax lam mStar m : ℝ}
@@ -295,7 +295,7 @@ theorem hasDerivAt_vpmObj_ramp_noiseFree
   rw [hint_eq, ← integral_add_right_eq_self _ ((m - mStar) * r)]
   exact integral_congr_ae (Filter.Eventually.of_forall fun u ↦ by simp only [add_sub_cancel_right])
 
-/-- `deriv` form of `\label{eqn:gradfinal}` over `ℝ`. -/
+/-- `deriv` form of eq. (39) over `ℝ`. -/
 theorem gradfinal_ramp_eq
     {tMin tMax r mMin mMax lamMax lam mStar m : ℝ}
     {wStar : Lp ℝ 2 (volume : Measure ℝ)}
@@ -312,7 +312,7 @@ theorem gradfinal_ramp_eq
           wStar (u + (m - mStar) * r) ^ 2 :=
   (hasDerivAt_vpmObj_ramp_noiseFree hrec hr hlam hmStar hm hwStar hwStar_ne hd alpha).deriv
 
-/-- `deriv` form of `\label{eqn:gradfinal}` over `(-λ)..λ`. -/
+/-- `deriv` form of eq. (39) over `(-λ)..λ`. -/
 theorem gradfinal_ramp_eq_intervalIntegral
     {tMin tMax r mMin mMax lamMax lam mStar m : ℝ}
     {wStar : Lp ℝ 2 (volume : Measure ℝ)}
@@ -332,7 +332,7 @@ theorem gradfinal_ramp_eq_intervalIntegral
   (hasDerivAt_vpmObj_ramp_noiseFree_intervalIntegral hrec hr hlam hmStar hm hwStar hwStar_ne hd
     alpha).deriv
 
-/-- `deriv` form of `\label{eqn:gradfinal}` over the shifted support interval
+/-- `deriv` form of eq. (39) over the shifted support interval
 `(-(m - m_*) r - λ)..(-(m - m_*) r + λ)`. -/
 theorem gradfinal_ramp_eq_shifted_intervalIntegral
     {tMin tMax r mMin mMax lamMax lam mStar m : ℝ}
@@ -397,7 +397,7 @@ private lemma grad_integrand_gt_of_Ioo {mu c s : ℝ} (hc : 0 < c) (hlt : mu < |
       (by positivity : 0 < (1 + (c * (t - s)) ^ 2) ^ 2)
     simpa only [one_mul] using h1.trans h2
 
-/-- Pointwise-distance gradient lower bound for `\label{thm:rampgood}` whenever
+/-- Pointwise-distance gradient lower bound for Proposition 4 whenever
 `μ < |m - m_*| r`, without requiring `λ ≤ λ_max`. -/
 theorem abs_deriv_vpmObj_ramp_gt_of_mu_lt
     {tMin tMax r mMin mMax lamMax mu mStar m alpha : ℝ}
@@ -471,7 +471,7 @@ theorem abs_deriv_vpmObj_ramp_gt_of_mu_lt
           abs_of_pos (by positivity : 0 < r * (4 * Real.pi * r * alpha) ^ 2),
           abs_of_pos hw_sq_pos]
 
-/-- Repaired Proposition `\label{thm:rampgood}` with pointwise-distance denominator
+/-- Repaired Proposition 4 with pointwise-distance denominator
 `(|m - m_*| r + μ)²` under `μ ≤ λ < |m - m_*| r`, `w_* ∈ W_μ`, `w_* ≠ 0`, and `μ ∈ (0, λ_max]`. -/
 theorem abs_deriv_vpmObj_ramp_gt
     {tMin tMax r mMin mMax lamMax lam mu mStar m alpha : ℝ}
@@ -494,7 +494,7 @@ theorem abs_deriv_vpmObj_ramp_gt
   refine lt_of_le_of_lt ?_ hgt
   gcongr
 
-/-- Uniform slowness-domain lower bound for `\label{thm:rampgood}` with denominator
+/-- Uniform slowness-domain lower bound for Proposition 4 with denominator
 `((mMax - mMin) r + μ)²` for all `m ∈ [mMin, mMax]`. -/
 theorem abs_deriv_vpmObj_ramp_gt_of_mem_Icc
     {tMin tMax r mMin mMax lamMax lam mu mStar m alpha : ℝ}
@@ -528,7 +528,7 @@ theorem abs_deriv_vpmObj_ramp_gt_of_mem_Icc
       (1 + (4 * Real.pi * r * alpha * ((mMax - mMin) * r + mu)) ^ 2) ^ 2 := by gcongr
   exact div_le_div_of_nonneg_left hnum (by positivity) hden_le
 
-/-- Validation of Symes's `(λ + μ)²` denominator `\label{eqn:gradbndnonoise}` under the small-`α`
+/-- Validation of Symes's `(λ + μ)²` denominator eq. (38) under the small-`α`
 condition `4πrα (|m - m_*| r + μ) ≤ 1 / √3`. -/
 theorem abs_deriv_vpmObj_ramp_symes_denom_of_small_alpha
     {tMin tMax r mMin mMax lamMax lam mu mStar m alpha : ℝ}
@@ -605,7 +605,7 @@ theorem abs_deriv_vpmObj_ramp_symes_denom_of_small_alpha
           (1 + (4 * Real.pi * r * alpha * (|m - mStar| * r + mu)) ^ 2) ^ 2 := by
       dsimp only [c, b, x]; ring
 
-/-- Compiling erratum disproof for `\label{eqn:gradbndnonoise}` (lines 717–734): even when
+/-- Compiling erratum disproof for eq. (38) (lines 717–734): even when
 repaired with `w_* ≠ 0` and `0 < mMin`, the `(λ + μ)²` denominator fails for large `|m - m_*| r`
 (for example at `tMin = -5`, `tMax = 25`, `r = 1`, `mMin = 1`, `mMax = 20`, `λ_max = 2`,
 `λ = 1`, `μ = 1 / 2`, `m_* = 2`, `m = 10`, `α = 1`, and `w_* = 1_{[-1/2, 1/2]}`). -/
@@ -718,7 +718,7 @@ theorem rampgood_symes_false :
 
 /-! ### 3. Stationary-Point Localization and Erratum -/
 
-/-- Theorem `\label{thm:rampreallygood}` repaired with `w_* ≠ 0` and generalized to
+/-- Theorem 4 repaired with `w_* ≠ 0` and generalized to
 `m ∈ [mMin, mMax]`: every stationary point of `\tilde{J}_α[·; F[m_*] w_*]` satisfies the strict
 bound `|m - m_*| < λ / r` (including ruling out the boundary `|m - m_*| = λ / r`). -/
 theorem abs_sub_lt_of_deriv_vpmObj_ramp_eq_zero
@@ -783,7 +783,7 @@ theorem abs_sub_lt_of_deriv_vpmObj_ramp_eq_zero
     rw [hint0] at h_pos_int
     exact lt_irrefl 0 h_pos_int
 
-/-- Local-minimizer specialization of `\label{thm:rampreallygood}` on `(mMin, mMax)`. -/
+/-- Local-minimizer specialization of Theorem 4 on `(mMin, mMax)`. -/
 theorem isLocalMinOn_vpmObj_imp_abs_sub_lt
     {tMin tMax r mMin mMax lamMax lam mStar m alpha : ℝ}
     {wStar : Lp ℝ 2 (volume : Measure ℝ)}
@@ -861,7 +861,7 @@ theorem waveletCutoffL_normalSol_eq_of_stationary
     (normalSol_mem_waveletSuppSubmodule_of_stationary hrec hr hmu hmStar hm hwStar hwStar_ne hd
       halpha hstat hlam)
 
-/-- Tightened noise-free relative error bound (`\label{eqn:estresidnorm}`, normalized) at a
+/-- Tightened noise-free relative error bound (eq. (40), normalized) at a
 stationary point for `E_λ w_α[m; d]` (and `w_α[m; d]`). -/
 theorem relError_normalSol_cutoff_le_of_stationary
     {tMin tMax r mMin mMax lamMax mu lam mStar m alpha : ℝ}
@@ -984,7 +984,7 @@ theorem relError_normalSol_cutoff_le_of_stationary
       mul_le_mul_of_nonneg_left hmono (by positivity)
     _ = (1 / 2) * B := by field_simp [hw_ne, hpi]
 
-/-- Relative RMS residual bound `\label{eqn:estresidnorm}` at a stationary point for
+/-- Relative RMS residual bound eq. (40) at a stationary point for
 `E_λ w_α[m; d]`. -/
 theorem norm_forwardOp_normalSol_cutoff_sub_le_of_stationary
     {tMin tMax r mMin mMax lamMax mu lam mStar m alpha : ℝ}
@@ -1023,10 +1023,10 @@ theorem norm_forwardOp_normalSol_cutoff_sub_le_of_stationary
     linarith
   exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).1 hsq
 
-/-- Repaired Proposition `\label{thm:ipnonoisesuf}`: at any stationary point `m ∈ (mMin, mMax)`
+/-- Repaired Proposition 5: at any stationary point `m ∈ (mMin, mMax)`
 of `\tilde{J}_α[·; d]` with `0 < α`, `w_* ≠ 0`, `λ ≥ 2 μ`, and
 `ε ≥ (8πrμα)² / (1 + (8πrμα)²)`, both `(m, w_α[m; d])` and `(m, E_λ w_α[m; d])` solve the
-inverse problem `\label{eqn:probstat0}`. -/
+inverse problem eq. (5). -/
 theorem isInverseProblemSolution_of_stationary_vpmObj_ramp
     {tMin tMax r mMin mMax lamMax mu lam mStar m alpha eps : ℝ}
     {wStar : Lp ℝ 2 (volume : Measure ℝ)}
@@ -1063,7 +1063,7 @@ theorem isInverseProblemSolution_of_stationary_vpmObj_ramp
   refine ⟨⟨hm, hmem, ?_⟩, ⟨hm, waveletCutoffL_mem_waveletSuppSubmodule lam _, hnorm_eps⟩⟩
   rwa [← hcut]
 
-/-- Local-minimizer corollary of `\label{thm:ipnonoisesuf}` on `(mMin, mMax)`. -/
+/-- Local-minimizer corollary of Proposition 5 on `(mMin, mMax)`. -/
 theorem isInverseProblemSolution_of_isLocalMinOn_vpmObj_ramp
     {tMin tMax r mMin mMax lamMax mu lam mStar m alpha eps : ℝ}
     {wStar : Lp ℝ 2 (volume : Measure ℝ)}
@@ -1087,7 +1087,7 @@ theorem isInverseProblemSolution_of_isLocalMinOn_vpmObj_ramp
     hrec hr hmu hmStar hm hwStar hwStar_ne hd halpha
     (hmin.isLocalMin (isOpen_Ioo.mem_nhds hm)).deriv_eq_zero hlam heps
 
-/-- Compiling erratum disproof for `\label{thm:ipnonoisesuf}` when `α = 0` is permitted: even
+/-- Compiling erratum disproof for Proposition 5 when `α = 0` is permitted: even
 with `w_* ≠ 0`, `0 < mMin`, `λ ≤ λ_max`, and `0 < ε < 1`, both `(m, w_0[m; d])` and
 `(m, E_λ w_0[m; d])` fail `IsInverseProblemSolution`. -/
 theorem ipnonoisesuf_zero_alpha_false :

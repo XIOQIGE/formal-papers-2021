@@ -24,16 +24,16 @@ import TauCeti.Analysis.Sobolev.WeakDeriv.Lipschitz
 # Differentiability of the VPM Objective and Noise-Free Formulas (`arXiv:2110.15494`)
 
 Formalization of Section 4b (`paper.ltx`, lines 641–715) and the
-high-`α` limit `\label{eqn:elimit}` (lines 843–857) of William W. Symes, *Error Bounds for Extended
+high-`α` limit eq. (41) (lines 843–857) of William W. Symes, *Error Bounds for Extended
 Source Inversion applied to an Acoustic Transmission Inverse Problem* (`arXiv:2110.15494`):
 - canonical `W^{1,∞}_{loc}(ℝ)` and `W^{1,∞}(ℝ)` predicates (`MemW1InftyLoc`, `MemW1Infty`) built
   on `TauCeti.HasWeakLineDerivOn` and `MemLp ... ⊤`, together with locally Lipschitz and `C¹`
   constructors and the ramp annihilator weak derivative `rampDerivFun`;
 - continuous differentiability `ContDiff ℝ 1` of `m ↦ \tilde{J}_α[m; d]`
-  and the exact derivative formula `hasDerivAt_vpmObj` (`\label{eqn:dexpjgen}`, repaired with the
+  and the exact derivative formula `hasDerivAt_vpmObj` (eq. (31), repaired with the
   missing factor `r`), plus the counterexample `dexpjgen_missing_r_false`;
 - noise-free explicit formulas: `relError_normalSol_noiseFree_eq`
-  (`\label{eqn:residnorm}`, repaired with `(4πr)^4`), `extPenalty_normalSol_noiseFree_eq`,
+  (eq. (32), repaired with `(4πr)^4`), `extPenalty_normalSol_noiseFree_eq`,
   `vpmObj_noiseFree_eq`, and
   `hasDerivAt_vpmObj_noiseFree`, with whole-line and `(-λ)..λ`
   forms plus counterexample `residnorm_missing_four_pi_r_pow_four_false`;
@@ -50,7 +50,7 @@ Source Inversion applied to an Acoustic Transmission Inverse Problem* (`arXiv:21
   `MemW1Infty.congr_ae_left`, `rampDerivFun`, `rampDerivFun_def`, `abs_rampDerivFun_le_one`,
   `rampFun_mul_rampDerivFun`, `memW1InftyLoc_rampFun`, `memW1Infty_rampFun`,
   `memW1InftyLoc_rampLInfty`, `memW1Infty_rampLInfty`.
-- **Differentiability & `\label{thm:diffobj}`**: `integrableOn_deriv_vpmObj`, `hasDerivAt_vpmObj`,
+- **Differentiability & Theorem 3**: `integrableOn_deriv_vpmObj`, `hasDerivAt_vpmObj`,
   `continuous_deriv_vpmObj`, `contDiff_vpmObj`, `contDiffOn_vpmObj`,
   `contDiffOn_vpmObj_of_normInv`, `dexpjgen_missing_r_false`.
 - **Noise-free formulas**: `relError_normalSol_noiseFree_eq`,
@@ -66,20 +66,20 @@ Source Inversion applied to an Acoustic Transmission Inverse Problem* (`arXiv:21
 ## Source correspondence
 
 `paper.ltx`:
-- `\label{thm:diffobj}`, `\label{eqn:dexpjgen}` (lines 641–659): `hasDerivAt_vpmObj`,
+- Theorem 3, eq. (31) (lines 641–659): `hasDerivAt_vpmObj`,
   `continuous_deriv_vpmObj`, `contDiff_vpmObj`, `contDiffOn_vpmObj`,
   `contDiffOn_vpmObj_of_normInv`.
-- `\label{thm:epjnonoise}` (lines 664–693):
-  - `\label{eqn:residnorm}`: `relError_normalSol_noiseFree_eq`,
+- Corollary 1 (lines 664–693):
+  - eq. (32): `relError_normalSol_noiseFree_eq`,
     `relError_normalSol_noiseFree_eq_intervalIntegral`;
-  - `\label{eqn:anninorm}`: `extPenalty_normalSol_noiseFree_eq`,
+  - eq. (33): `extPenalty_normalSol_noiseFree_eq`,
     `extPenalty_normalSol_noiseFree_eq_intervalIntegral`;
-  - `\label{eqn:expjnonoise}`: `vpmObj_noiseFree_eq`, `vpmObj_noiseFree_eq_intervalIntegral`;
-  - `\label{eqn:dexpjnonoise}`: `hasDerivAt_vpmObj_noiseFree`,
+  - eq. (34): `vpmObj_noiseFree_eq`, `vpmObj_noiseFree_eq_intervalIntegral`;
+  - eq. (35): `hasDerivAt_vpmObj_noiseFree`,
     `hasDerivAt_vpmObj_noiseFree_intervalIntegral`, `hasDerivAt_vpmObj_noiseFree_of_memW1Infty`.
-- `\label{eqn:ann}`, `\label{eqn:taudef}` (lines 699–702): `rampDerivFun`, `memW1InftyLoc_rampFun`,
+- eqs. (36), (37) (lines 699–702): `rampDerivFun`, `memW1InftyLoc_rampFun`,
   `memW1Infty_rampFun`, `memW1InftyLoc_rampLInfty`, `memW1Infty_rampLInfty`.
-- `\label{eqn:elimit}` (lines 843–857): `tendsto_relError_normalSol_atTop`,
+- eq. (41) (lines 843–857): `tendsto_relError_normalSol_atTop`,
   `tendsto_relError_normalSol_ramp_atTop`, `tendsto_relError_normalSol_noiseFree_atTop`.
 
 ## Formalization Notes
@@ -95,8 +95,8 @@ Source Inversion applied to an Acoustic Transmission Inverse Problem* (`arXiv:21
   `lim_{α → ∞} e[m, w_α[m; d]; d]` to `(1/2) (4πr)⁻² ‖w_*‖² = (1/2) ‖d‖²`, whereas `e` is
   normalized by `‖d‖²` and therefore converges to `1/2` (and for general `a` requires `a ≠ 0`
   a.e.). Refuted in `elimit_unnormalized_false` and repaired in `tendsto_relError_normalSol_atTop`.
-- Generality: `contDiff_vpmObj` and `contDiffOn_vpmObj` generalize `\label{thm:diffobj}` from
-  `M = (mMin, mMax)` to all of `ℝ` without the redundant `\label{thm:norminv}` coercivity
+- Generality: `contDiff_vpmObj` and `contDiffOn_vpmObj` generalize Theorem 3 from
+  `M = (mMin, mMax)` to all of `ℝ` without the redundant Theorem 2 coercivity
   hypotheses; `hasDerivAt_vpmObj_noiseFree` weakens `W^{1,∞}(ℝ)` to `W^{1,∞}_{loc}(ℝ)`.
 -/
 
@@ -367,7 +367,7 @@ private lemma aeStronglyMeasurable_shift_on_Icc (a : Lp ℝ ⊤ (volume : Measur
     (Lp.aestronglyMeasurable a).comp_quasiMeasurePreserving
       (measurePreserving_add_right (volume : Measure ℝ) (-(m * r))).quasiMeasurePreserving
 
-/-- `IntegrableOn` verification for the integrand in `\label{eqn:dexpjgen}`. -/
+/-- `IntegrableOn` verification for the integrand in eq. (31). -/
 theorem integrableOn_deriv_vpmObj {tMin tMax r : ℝ}
     {a : Lp ℝ ⊤ (volume : Measure ℝ)} {a' : ℝ → ℝ}
     (ha : MemW1InftyLoc (a : ℝ → ℝ) a') (alpha m : ℝ)
@@ -634,7 +634,7 @@ private lemma vpmObj_deriv_hasDerivAt_aux {tMin tMax r : ℝ} (hr : 0 < r)
   exact hmain.congr_of_eventuallyEq hev_int
 
 /-- Exact derivative formula for `\tilde{J}_α[·; d]` at any `m : ℝ` under `a ∈ W^{1,∞}_{loc}(ℝ)`
-(`\label{eqn:dexpjgen}`, repaired with the missing chain-rule factor `r`). -/
+(eq. (31), repaired with the missing chain-rule factor `r`). -/
 theorem hasDerivAt_vpmObj {tMin tMax r : ℝ} (hr : 0 < r)
     {a : Lp ℝ ⊤ (volume : Measure ℝ)} {a' : ℝ → ℝ}
     (ha : MemW1InftyLoc (a : ℝ → ℝ) a') (alpha m : ℝ)
@@ -788,7 +788,7 @@ theorem continuous_deriv_vpmObj {tMin tMax r : ℝ} (hr : 0 < r)
   dsimp only
   rw [hI_eq m₀ (Metric.mem_ball_self zero_lt_one)]
 
-/-- Global `C¹` regularity of `m ↦ \tilde{J}_α[m; d]` on `ℝ` (`\label{thm:diffobj}` generalized
+/-- Global `C¹` regularity of `m ↦ \tilde{J}_α[m; d]` on `ℝ` (Theorem 3 generalized
 from `(mMin, mMax)` to `ℝ` without redundant coercivity hypotheses). -/
 theorem contDiff_vpmObj {tMin tMax r : ℝ} (hr : 0 < r)
     {a : Lp ℝ ⊤ (volume : Measure ℝ)} {a' : ℝ → ℝ}
@@ -807,7 +807,7 @@ theorem contDiffOn_vpmObj {tMin tMax r : ℝ} (hr : 0 < r)
     ContDiffOn ℝ 1 (fun m ↦ vpmObj tMin tMax r (multOp a) alpha m d) (Set.Ioo mMin mMax) :=
   (contDiff_vpmObj hr ha alpha hd).contDiffOn
 
-/-- Specialization of `\label{thm:diffobj}` under the full hypotheses of `\label{thm:norminv}`,
+/-- Specialization of Theorem 3 under the full hypotheses of Theorem 2,
 combining `C¹` regularity of `\tilde{J}_α[·; d]` on `M = (mMin, mMax)` with uniqueness of the
 inner minimizer of `J_α[m, ·; d]`. -/
 theorem contDiffOn_vpmObj_of_normInv {tMin tMax r mMin mMax lamMax C alpha : ℝ}
@@ -824,8 +824,8 @@ theorem contDiffOn_vpmObj_of_normInv {tMin tMax r mMin mMax lamMax C alpha : ℝ
   ⟨contDiffOn_vpmObj hr ha alpha hd mMin mMax, fun _ hm ↦
     unique_minimizer_extObj hrec hr (Set.Ioo_subset_Icc_self hm) halpha hC ha_bdd hd⟩
 
-/-- Compiling erratum disproof for `\label{eqn:dexpjgen}` (line 653): the source formula omits
-the chain-rule factor `r`, which fails even when all hypotheses of Theorem `\ref{thm:diffobj}`
+/-- Compiling erratum disproof for eq. (31) (line 653): the source formula omits
+the chain-rule factor `r`, which fails even when all hypotheses of Theorem 3
 and `0 < mMin` hold (for instance at `tMin = 0`, `tMax = 8`, `r = 2`, `mMin = 1`, `mMax = 3`,
 `α = 1`, `a = rampLInfty 10`, `m = 2`, and `d = 1_{[5, 6]}`). -/
 theorem dexpjgen_missing_r_false :
@@ -1013,7 +1013,7 @@ private lemma integral_mul_sq_waveletSupp_eq_intervalIntegral {lam : ℝ} (hlam 
   · simp [hmem]
   · simp [hmem, hu hmem]
 
-/-- Noise-free formula for `e[m, w_α[m; d]; d]` on `ℝ` (`\label{eqn:residnorm}`, repaired with
+/-- Noise-free formula for `e[m, w_α[m; d]; d]` on `ℝ` (eq. (32), repaired with
 the missing `(4πr)⁴` factor and guarded by `w_* ≠ 0`). -/
 theorem relError_normalSol_noiseFree_eq {tMin tMax r mMin mMax lamMax lam mStar : ℝ}
     {a : Lp ℝ ⊤ (volume : Measure ℝ)} {wStar : Lp ℝ 2 (volume : Measure ℝ)}
@@ -1129,7 +1129,7 @@ theorem vpmObj_noiseFree_eq_intervalIntegral {tMin tMax r mMin mMax lamMax lam m
   rw [vpmObj_noiseFree_eq hrec hr hlam hmStar hwStar hwStar_ne hd alpha m,
     integral_mul_sq_waveletSupp_eq_intervalIntegral hlam.1 hwStar]
 
-/-- Noise-free derivative formula for `\tilde{J}_α[·; d]` on `ℝ` (`\label{eqn:dexpjnonoise}`,
+/-- Noise-free derivative formula for `\tilde{J}_α[·; d]` on `ℝ` (eq. (35),
 generalized from `W^{1,∞}(ℝ)` to `W^{1,∞}_{loc}(ℝ)`). -/
 theorem hasDerivAt_vpmObj_noiseFree {tMin tMax r mMin mMax lamMax lam mStar : ℝ}
     {a : Lp ℝ ⊤ (volume : Measure ℝ)} {a' : ℝ → ℝ} {wStar : Lp ℝ 2 (volume : Measure ℝ)}
@@ -1176,7 +1176,7 @@ theorem hasDerivAt_vpmObj_noiseFree_intervalIntegral
   simpa only [integral_mul_sq_waveletSupp_eq_intervalIntegral hlam.1 hwStar] using
     hasDerivAt_vpmObj_noiseFree hrec hr hlam hmStar hwStar hwStar_ne hd ha alpha m
 
-/-- Noise-free derivative formula under `a ∈ W^{1,∞}(ℝ)` as stated in `\label{thm:epjnonoise}`. -/
+/-- Noise-free derivative formula under `a ∈ W^{1,∞}(ℝ)` as stated in Corollary 1. -/
 theorem hasDerivAt_vpmObj_noiseFree_of_memW1Infty
     {tMin tMax r mMin mMax lamMax lam mStar : ℝ}
     {a : Lp ℝ ⊤ (volume : Measure ℝ)} {a' : ℝ → ℝ} {wStar : Lp ℝ 2 (volume : Measure ℝ)}
@@ -1195,8 +1195,8 @@ theorem hasDerivAt_vpmObj_noiseFree_of_memW1Infty
       m :=
   hasDerivAt_vpmObj_noiseFree hrec hr hlam hmStar hwStar hwStar_ne hd ha.memW1InftyLoc alpha m
 
-/-- Compiling erratum disproof for `\label{eqn:residnorm}` (line 671): omitting the factor
-`(4πr)⁴` produces a false equality even when all hypotheses of `\label{thm:epjnonoise}` hold. -/
+/-- Compiling erratum disproof for eq. (32) (line 671): omitting the factor
+`(4πr)⁴` produces a false equality even when all hypotheses of Corollary 1 hold. -/
 theorem residnorm_missing_four_pi_r_pow_four_false :
     ¬ ∀ (tMin tMax r mMin mMax lamMax lam mStar C alpha m : ℝ)
         (a : Lp ℝ ⊤ (volume : Measure ℝ)) (wStar : Lp ℝ 2 (volume : Measure ℝ))
@@ -1309,7 +1309,7 @@ theorem residnorm_missing_four_pi_r_pow_four_false :
 /-! ### 4. High-`α` Limit -/
 
 /-- Asymptotic high-`α` limit `lim_{α → ∞} e[m, w_α[m; d]; d] = 1 / 2` for any `r > 0`, `d ≠ 0`,
-and `a ≠ 0` almost everywhere (`\label{eqn:elimit}`, normalized). -/
+and `a ≠ 0` almost everywhere (eq. (41), normalized). -/
 theorem tendsto_relError_normalSol_atTop {tMin tMax r : ℝ} (hr : 0 < r)
     {a : Lp ℝ ⊤ (volume : Measure ℝ)} (ha_nz : ∀ᵐ u ∂volume, a u ≠ 0) (m : ℝ)
     {d : Lp ℝ 2 ((volume : Measure ℝ).restrict (Set.Icc tMin tMax))} (hd : d ≠ 0) :
@@ -1419,7 +1419,7 @@ theorem tendsto_relError_normalSol_noiseFree_atTop
   tendsto_relError_normalSol_atTop hr ha_nz m
     (noiseFree_data_norm_and_ne_zero hrec hr hlam hmStar hwStar hwStar_ne hd).2
 
-/-- Compiling erratum disproof for `\label{eqn:elimit}` (lines 853–857): `e[m, w_α[m; d]; d]` is
+/-- Compiling erratum disproof for eq. (41) (lines 853–857): `e[m, w_α[m; d]; d]` is
 normalized by `‖d‖²`, so it converges to `1 / 2` rather than `(1 / 2) * ‖d‖²` whenever
 `‖d‖ ≠ 1`. -/
 theorem elimit_unnormalized_false :

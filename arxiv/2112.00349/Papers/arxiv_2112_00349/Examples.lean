@@ -40,22 +40,22 @@ $L^p$ instantiations (`1 ≤ p < ∞`), under standard Lean axioms:
 
 ## Main declarations
 
-* `Papers.«arxiv-2112.00349».MeasurableBanachFunctionSpace`,
-  `Papers.«arxiv-2112.00349».IsOrderContinuousBFS`,
-  `Papers.«arxiv-2112.00349».instMeasurableBFSOfSymmetric`,
-  `Papers.«arxiv-2112.00349».tendsto_measure_of_tendsto_indicator_symmetric`: Banach function spaces
+* `Papers.arxiv_2112_00349.MeasurableBanachFunctionSpace`,
+  `Papers.arxiv_2112_00349.IsOrderContinuousBFS`,
+  `Papers.arxiv_2112_00349.instMeasurableBFSOfSymmetric`,
+  `Papers.arxiv_2112_00349.tendsto_measure_of_tendsto_indicator_symmetric`: Banach function spaces
   over general measure spaces and symmetric-space specialization.
-* `Papers.«arxiv-2112.00349».kotheBochnerSubmodule`,
-  `Papers.«arxiv-2112.00349».kotheBochnerFNorm`,
-  `Papers.«arxiv-2112.00349».isFrechetFSpace_kotheBochner`,
-  `Papers.«arxiv-2112.00349».isFAdmissible_kotheBochner`,
-  `Papers.«arxiv-2112.00349».isAdmissibleSpace_kotheBochner`,
-  `Papers.«arxiv-2112.00349».isFAdmissible_measurableBFS`: repaired Examples 3.7 and 3.8.
-* `Papers.«arxiv-2112.00349».instMeasurableBFSLp`,
-  `Papers.«arxiv-2112.00349».isOrderContinuousBFS_lp`,
-  `Papers.«arxiv-2112.00349».isFAdmissible_bochnerLp`,
-  `Papers.«arxiv-2112.00349».isAdmissibleSpace_bochnerLp`,
-  `Papers.«arxiv-2112.00349».isAdmissibleSpace_scalarLp`: unconditional Bochner and scalar
+* `Papers.arxiv_2112_00349.kotheBochnerSubmodule`,
+  `Papers.arxiv_2112_00349.kotheBochnerFNorm`,
+  `Papers.arxiv_2112_00349.isFrechetFSpace_kotheBochner`,
+  `Papers.arxiv_2112_00349.isFAdmissible_kotheBochner`,
+  `Papers.arxiv_2112_00349.isAdmissibleSpace_kotheBochner`,
+  `Papers.arxiv_2112_00349.isFAdmissible_measurableBFS`: repaired Examples 3.7 and 3.8.
+* `Papers.arxiv_2112_00349.instMeasurableBFSLp`,
+  `Papers.arxiv_2112_00349.isOrderContinuousBFS_lp`,
+  `Papers.arxiv_2112_00349.isFAdmissible_bochnerLp`,
+  `Papers.arxiv_2112_00349.isAdmissibleSpace_bochnerLp`,
+  `Papers.arxiv_2112_00349.isAdmissibleSpace_scalarLp`: unconditional Bochner and scalar
   $L^p(T, \mu; W)$ admissibility for `1 ≤ p < ∞`.
 
 ## Source correspondence
@@ -80,7 +80,7 @@ $\mu(T) < \infty$ or indicator norms in $E$ detect measure convergence to zero
 (`isFAdmissible_measurableBFS`, `isFAdmissible_kotheBochner`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology ENNReal NNReal
@@ -262,6 +262,7 @@ end GeneralAPI
 end MeasurableBanachFunctionSpace
 
 /-- Order continuity (`E ∈ (OC)`) of a `MeasurableBanachFunctionSpace μ E`. -/
+@[expose]
 def IsOrderContinuousBFS {T : Type*} [MeasurableSpace T] (μ : Measure T)
     (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     [MeasurableBanachFunctionSpace μ E] : Prop :=
@@ -283,7 +284,7 @@ theorem isOrderContinuousBFS_def {T : Type*} [MeasurableSpace T] (μ : Measure T
             |MeasurableBanachFunctionSpace.toL0 (μ := μ) x t|) →
         (∀ᵐ t ∂μ, Tendsto (fun n ↦ MeasurableBanachFunctionSpace.toL0 (μ := μ) (xn n) t)
           atTop (𝓝 0)) →
-        Tendsto (fun n ↦ ‖xn n‖) atTop (𝓝 0) :=
+        Tendsto (fun n ↦ ‖xn n‖) atTop (𝓝 0) := by
   rfl
 
 @[simp, grind =]
@@ -297,8 +298,8 @@ theorem isOrderContinuousBFS_iff {T : Type*} [MeasurableSpace T] (μ : Measure T
             |MeasurableBanachFunctionSpace.toL0 (μ := μ) x t|) →
         (∀ᵐ t ∂μ, Tendsto (fun n ↦ MeasurableBanachFunctionSpace.toL0 (μ := μ) (xn n) t)
           atTop (𝓝 0)) →
-        Tendsto (fun n ↦ ‖xn n‖) atTop (𝓝 0) :=
-  Iff.rfl
+        Tendsto (fun n ↦ ‖xn n‖) atTop (𝓝 0) := by
+  exact Iff.rfl
 
 /-- Every symmetric Banach function space `E` on $I = [0, \alpha)$ (`MetricApproximation.lean`)
 induces a `MeasurableBanachFunctionSpace α.measure E`. -/
@@ -457,8 +458,8 @@ theorem mem_kotheBochnerSubmodule_iff {T : Type*} [MeasurableSpace T] (μ : Meas
     (f : T →ₘ[μ] W) :
     f ∈ kotheBochnerSubmodule μ E 𝕜 W ↔
       AEEqFun.mk (fun t ↦ ‖f t‖) f.aestronglyMeasurable.norm ∈
-        LinearMap.range (MeasurableBanachFunctionSpace.toL0 (μ := μ) (E := E)) :=
-  Iff.rfl
+        LinearMap.range (MeasurableBanachFunctionSpace.toL0 (μ := μ) (E := E)) := by
+  exact Iff.rfl
 
 /-- The Köthe–Bochner norm functional $\|f\|_{E(W)} = \|\|f(\cdot)\|_W\|_E$ viewed as an `FNorm`
 on `kotheBochnerSubmodule μ E 𝕜 W`. -/
@@ -545,7 +546,7 @@ theorem kotheBochnerFNorm_apply {T : Type*} [MeasurableSpace T] (μ : Measure T)
     (f : kotheBochnerSubmodule μ E 𝕜 W) :
     kotheBochnerFNorm μ E 𝕜 W f =
       ‖MeasurableBanachFunctionSpace.ofMemRange (μ := μ) (E := E)
-        ((mem_kotheBochnerSubmodule_iff μ E 𝕜 W f.1).mp f.2)‖ :=
+        ((mem_kotheBochnerSubmodule_iff μ E 𝕜 W f.1).mp f.2)‖ := by
   rfl
 
 /-- Riesz–Fischer completeness (`IsFrechetFSpace`) of any Köthe–Bochner space $E(W)$ for a
@@ -574,8 +575,7 @@ theorem isFrechetFSpace_kotheBochner {T : Type*} [MeasurableSpace T] (μ : Measu
   have hgk_le : ∀ k, ‖gk k‖ ≤ (1 / 2 : ℝ) ^ k := fun k ↦ by
     have hd := hM k (φ (k + 1)) ((hφ_ge k).trans (hφ_strict (Nat.lt_succ_self k)).le)
       (φ k) (hφ_ge k)
-    rw [WithFNorm.dist_eq] at hd
-    dsimp [N] at hd
+    rw [WithFNorm.dist_eq, kotheBochnerFNorm_apply] at hd
     exact hd.le
   have hgk_nn : ∀ k, ∀ᵐ t ∂μ, 0 ≤ MeasurableBanachFunctionSpace.toL0 (μ := μ) (gk k) t := by
     intro k
@@ -680,14 +680,14 @@ theorem isFrechetFSpace_kotheBochner {T : Type*} [MeasurableSpace T] (μ : Measu
       (by simpa using (tendsto_const_nhds (x := (2 : ℝ))).mul (tendsto_pow_atTop_nhds_zero_of_lt_one
         (by positivity) (by norm_num : (1 / 2 : ℝ) < 1)))
     obtain ⟨vK, hvK_norm, hvK_dom⟩ := htail K
-    dsimp [N]
+    rw [kotheBochnerFNorm_apply]
     refine (MeasurableBanachFunctionSpace.norm_le_of_abs_le_ae (μ := μ) (y := vK) ?_).trans
       (by simpa only [one_div, inv_pow] using hvK_norm)
     rw [MeasurableBanachFunctionSpace.toL0_ofMemRange]
     filter_upwards [AEEqFun.coeFn_mk
-        (fun t ↦ ‖(((xseq (φ K)).val : T →ₘ[μ] W) - (x_lim.val : T →ₘ[μ] W)) t‖) _,
+        (fun t ↦ ‖(((xseq (φ K)).val - x_lim.val : kotheBochnerSubmodule μ E 𝕜 W).1 : T → W) t‖) _,
       AEEqFun.coeFn_sub (xseq (φ K)).val.1 f, hvK_dom] with t hmk hsub hle
-    rw [hmk, hsub, Pi.sub_apply, abs_of_nonneg (norm_nonneg _)]
+    rw [hmk, Submodule.coe_sub, hsub, Pi.sub_apply, abs_of_nonneg (norm_nonneg _)]
     exact hle
   exact ⟨x_lim, tendsto_nhds_of_cauchySeq_of_subseq hcauchy hφ_strict.tendsto_atTop hsubseq_lim⟩
 

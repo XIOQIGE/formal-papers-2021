@@ -19,13 +19,15 @@ import Mathlib.Data.Fin.Tuple.Sort
 /-!
 # The Van Kampen–Flores Polytope and Balanced Van Kampen–Flores Theorem
 
-Formalization of Section 2, Part 3 (`` and ``, lines 384–408)
+Formalization of Section 2, Part 3 (Corollary 6 and Theorem 7, lines 384–408)
 of `arXiv:2108.00618v1` (`bier_fans-3.tex`) under standard Lean
 axioms: the Van Kampen–Flores polytope equals every balanced Bier starshaped body
 (`starBody_eq_vkfPolytope_of_isBalancedComplex`, `iUnion_starBody_eq_vkfPolytope`) and the
 Balanced Van Kampen–Flores theorem of Jojić–Panina–Živaljević (`balanced_van_kampen_flores`).
 
-Errata in this module: none.
+## Formalization Notes
+
+None in this module (see `README.md#formalization-notes`).
 -/
 
 public section

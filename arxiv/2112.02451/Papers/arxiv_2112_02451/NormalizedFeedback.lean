@@ -81,8 +81,7 @@ Corresponds to `main.tex` (`arXiv:2112.02451v2`):
   `hasSCP_hyperboxGauge_iff_hasHyperboxSmallControl`, `sInf_hyperbox_le_sInf_cvsSublevel`,
   `isCLF_hyperbox_of_cvsSublevel_subset`, `hasSCP_hyperboxGauge_of_cvsSublevel_subset`,
   `hasHyperboxSmallControl_of_cvsSublevel_subset`.
-- Section 3, `\label{equation:M_affine_system}` and
-  `\label{equation:M_feedback}`, lines 266–322: `normalizedFeedback`,
+- Section 3, Eqs. (6)–(7), lines 266–322: `normalizedFeedback`,
   `normalizedFeedback_of_le_one`, `normalizedFeedback_of_ge_one`,
   `normalizedFeedback_eq_inv_max_smul`, `normalizedFeedback_apply_of_le_one`,
   `normalizedFeedback_apply_of_ge_one`, `normalizedFeedback_apply`, `normalizedFeedback_zero`,
@@ -101,7 +100,7 @@ Corresponds to `main.tex` (`arXiv:2112.02451v2`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2112_02451
 
@@ -243,7 +242,7 @@ theorem normalizedFeedback_def {n m : ℕ} (rNeg rPos : Fin m → ℝ)
     (V : EuclideanSpace ℝ (Fin n) → ℝ) (ε : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :
     normalizedFeedback rNeg rPos φ f G V ε x =
-      gaugeNormalize φ (leyvaHyperboxControl rNeg rPos f G V ε x) := rfl
+      gaugeNormalize φ (leyvaHyperboxControl rNeg rPos f G V ε x) := by rfl
 
 /-- When `φ (leyvaHyperboxControl rNeg rPos f G V ε x) ≤ 1`, `normalizedFeedback` leaves
 `leyvaHyperboxControl` unchanged. -/

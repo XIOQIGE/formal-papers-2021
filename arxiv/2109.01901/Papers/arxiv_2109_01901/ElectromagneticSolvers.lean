@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Electromagnetic Boris Solvers `EB1A`, `EB1B`, `EBLF`, and `EB2B`
 
 Formalizes the electromagnetic Boris integrators and exact constant-field trajectory theorem of
-Section 6 (`\label{seceb}`, Eqs. (6.17)–(6.22)) of Chin and Cator (`arXiv:2109.01901v1`) under
+Section 6 (Eqs. (6.17)–(6.22)) of Chin and Cator (`arXiv:2109.01901v1`) under
 standard Lean axioms:
 - Electromagnetic solvers `EB1A`, `EB1B`, `EBLF`, and `EB2B` built from `vEBBoris = vBBoris +
   vFBoris`, and their exact phase-space `MeasurePreserving` and
@@ -47,8 +47,7 @@ standard Lean axioms:
   `he2015Accel`, `he2015_supercircle_params`
 
 ## Source correspondence
-- `ManyborRevisedFinal.tex`, Section 6 (`\label{seceb}`, Eqs.
-  `\label{eb2b}`--`\label{he2015}`).
+- `ManyborRevisedFinal.tex`, Section 6, Eqs. (6.17)–(6.22).
 
 ## Formalization Notes
 - None in this module.
@@ -67,6 +66,7 @@ section ElectromagneticBorisSolvers
 
 /-- Generalized electromagnetic velocity update with effective angle $\phi$ and Boris electric
 impulse $\mathbf{v}_F^B$. -/
+@[nolint defsWithUnderscore]
 noncomputable def vEBGen (ϕ : ℝ → ℝ) (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (r v : EuclideanSpace ℝ (Fin 3)) (dt : ℝ) : EuclideanSpace ℝ (Fin 3) :=
@@ -86,6 +86,7 @@ theorem vEBGen_def :
 
 /-- Combined Boris electromagnetic velocity update $\mathbf{v}_B^B + \mathbf{v}_F^B$
 (Eqs. (6.20)–(6.21)). -/
+@[nolint defsWithUnderscore]
 noncomputable def vEBBoris (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (r v : EuclideanSpace ℝ (Fin 3)) (dt : ℝ) : EuclideanSpace ℝ (Fin 3) :=
@@ -107,6 +108,7 @@ theorem vEBGen_borisAngle : vEBGen borisAngle = vEBBoris := by
 
 /-- Phase-space Boris electromagnetic velocity flow map $(\mathbf{r}, \mathbf{v}) \mapsto
 (\mathbf{r}, \mathbf{v}_B^B + \mathbf{v}_F^B)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def flowEBBoris (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) (dt : ℝ)
     (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
@@ -124,6 +126,7 @@ theorem flowEBBoris_def :
   rw [flowEBBoris]
 
 /-- First-order velocity-first electromagnetic Boris integrator `EB1A` (Section 6). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepEB1A (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) (dt : ℝ) :
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) →
@@ -144,6 +147,7 @@ theorem stepEB1A_def :
   simp only [Function.comp_apply, flowEBBoris_apply, flowT_apply]
 
 /-- First-order position-first electromagnetic Boris integrator `EB1B` (Section 6). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepEB1B (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) (dt : ℝ) :
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) →
@@ -165,6 +169,7 @@ theorem stepEB1B_def :
 
 /-- Staggered leap-frog electromagnetic Boris integrator `EBLF` (Section 6, initialized from
 `initMagLF dt`). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepEBLF (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) (dt : ℝ)
     (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
@@ -191,6 +196,7 @@ theorem stepEBLF_eq_stepEB1B (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
   ext ⟨r, v⟩ <;> simp
 
 /-- Second-order symmetric electromagnetic Boris integrator `EB2B` (Eqs. (6.17)–(6.18)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepEB2B (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) (dt : ℝ) :
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) →
@@ -674,6 +680,7 @@ theorem parkerBirdsall_fig4_pol_params (t : ℝ) :
 
 /-- Radial magnetic gyrofrequency $\omega(\mathbf{r}) = \sqrt{x^2 + y^2}$ for the 2D He et al.
 (2015) supercircle benchmark $\mathbf{B}(\mathbf{r}) = r\hat{\mathbf{z}}$ (Eq. (6.22)). -/
+@[nolint defsWithUnderscore]
 noncomputable def he2015Gyrofreq (r : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   Real.sqrt (r 0 ^ 2 + r 1 ^ 2)
 
@@ -687,6 +694,7 @@ theorem he2015Gyrofreq_def :
 
 /-- Radial electric acceleration $\mathbf{a}(\mathbf{r}) = \frac{10^{-1}}{r^3}(x\hat{\mathbf{x}} +
 y\hat{\mathbf{y}})$ for the 2D He et al. (2015) supercircle benchmark (Eq. (6.22)). -/
+@[nolint defsWithUnderscore]
 noncomputable def he2015Accel (r : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   let rad := Real.sqrt (r 0 ^ 2 + r 1 ^ 2)
   ((1 / 10 : ℝ) / rad ^ 3) • !₂[r 0, r 1, 0]

@@ -10,10 +10,13 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2106_02589.LeastSquaresHighDimLemmas
+import Papers.arxiv_2106_02589.LeastSquaresHighDimLemmas
+public import Papers.arxiv_2106_02589.Defs
 public import PaperLib.Probability.RandomMatrix.GaussianComparison
 public import PaperLib.Probability.SpikedSampleCovariance.QuadraticMoment
+public import PaperLib.Statistics.LinearModel.MultipleOLS
 
+import Papers.arxiv_2106_02589.LeastSquaresHighDimLemma2
 import PaperLib.Probability.SpikedSampleCovariance.IsotropicResolventEquivalent
 import PaperLib.Probability.SpikedSampleCovariance.ResolventTraceLimits
 import Mathlib.Analysis.Matrix.PosDef
@@ -27,7 +30,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 # High-Dimensional OLS Helpers for Theorem 1 (`arXiv:2106.02589`)
 
 Deterministic spectral/rank bounds and probabilistic resolvent/quadratic-form convergence helpers
-supporting Theorem 1 (``) of Section 2.2 / Appendix A.2 of
+supporting Theorem 1 (`main.tex:228--234`) of Section 2.2 / Appendix A.2 of
 `arXiv:2106.02589` across the entire regime `γ ∈ [0, 1 / 2)`:
 
 * Deterministic matrix bounds: `posDef_of_le_rayleigh`, `l2_opNorm_inv_le_of_rayleigh`,
@@ -44,11 +47,10 @@ supporting Theorem 1 (``) of Section 2.2 / Appendix A.2 of
 
 ## Source correspondence
 
-* `main.tex` (lines 228--234, 510--577):
-  Theorem 1 (``).
+* `main.tex` (lines 228--234, 510--577): Theorem 1.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -367,6 +369,7 @@ end DeterministicMatrixBounds
 section GaussianMatrixHelpers
 
 /-- Vertically stack an `m₀ × p` matrix on top of an `m₁ × p` matrix into `(m₀ + m₁) × p`. -/
+@[nolint defsWithUnderscore]
 def unsplitRows {m₀ m₁ p : ℕ} (A : Matrix (Fin m₀) (Fin p) ℝ) (B : Matrix (Fin m₁) (Fin p) ℝ) :
     Matrix (Fin (m₀ + m₁)) (Fin p) ℝ :=
   Matrix.of fun i j ↦ Sum.elim (fun i₀ ↦ A i₀ j) (fun i₁ ↦ B i₁ j) (finSumFinEquiv.symm i)
@@ -375,7 +378,7 @@ def unsplitRows {m₀ m₁ p : ℕ} (A : Matrix (Fin m₀) (Fin p) ℝ) (B : Mat
 lemma unsplitRows_apply {m₀ m₁ p : ℕ} (A : Matrix (Fin m₀) (Fin p) ℝ)
     (B : Matrix (Fin m₁) (Fin p) ℝ) (i : Fin (m₀ + m₁)) (j : Fin p) :
     unsplitRows A B i j =
-      Sum.elim (fun i₀ ↦ A i₀ j) (fun i₁ ↦ B i₁ j) (finSumFinEquiv.symm i) := rfl
+      Sum.elim (fun i₀ ↦ A i₀ j) (fun i₁ ↦ B i₁ j) (finSumFinEquiv.symm i) := by rfl
 
 lemma gramMatrix_unsplitRows {m₀ m₁ p : ℕ} (A : Matrix (Fin m₀) (Fin p) ℝ)
     (B : Matrix (Fin m₁) (Fin p) ℝ) :
@@ -1247,6 +1250,7 @@ section ConvergenceInProbCombinators
 
 /-- Convergence in probability on varying spaces `(Ω k, P k)`:
 `∀ ε > 0, (P k).real {ω | ε ≤ |Y k ω - L|} → 0`. -/
+@[nolint defsWithUnderscore]
 def TendstoInProbSeq {Ω : ℕ → Type*} [∀ k, MeasurableSpace (Ω k)]
     (P : ∀ k, Measure (Ω k)) (Y : ∀ k, Ω k → ℝ) (L : ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → Tendsto (fun k ↦ (P k).real {ω | ε ≤ |Y k ω - L|}) atTop (𝓝 0)

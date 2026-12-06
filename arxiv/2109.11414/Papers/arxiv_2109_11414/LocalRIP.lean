@@ -41,7 +41,7 @@ Matrix Bernstein inequality.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -59,6 +59,7 @@ private lemma continuous_matrix_entry {m n R : Type*} [TopologicalSpace R] (i : 
   (continuous_apply j).comp (continuous_apply i : Continuous (fun A : m → n → R ↦ A i))
 
 /-- Matrix with `v` in column `j` and zeros elsewhere. -/
+@[expose, nolint defsWithUnderscore]
 def colMatrix {s n : ℕ} (j : Fin n) (v : Fin s → ℂ) : Matrix (Fin s) (Fin n) ℂ :=
   fun ℓ i ↦ if i = j then v ℓ else 0
 

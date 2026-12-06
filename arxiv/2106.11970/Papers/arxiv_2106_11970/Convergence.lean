@@ -18,11 +18,11 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # Linear Convergence Analysis for ELISTA (`Theorem 1`)
 
 Proves the one-step $\ell_1$ contraction bounds, small-sparsity / small-coherence uniform
-contraction threshold, main linear convergence theorem (`Theorem 1`, ``, Eq.
-`\eqref{thlinear}`), schedule-existence specialization, and strict-inequality refinement for
-Extragradient-Based LISTA (`ELISTA`) of Kong–Sun–Shang–Liu–Liu (`arXiv:2106.11970v1`) under
-standard Lean axioms. This module uses a non-`@[expose]` `public section` with explicit `_def`
-unfolding lemmas.
+contraction threshold, main linear convergence theorem (`Theorem 1`,
+`ELISTA_ICMLworkshop.tex:392`, `Eq. (8)`), schedule-existence specialization, and
+strict-inequality refinement for Extragradient-Based LISTA (`ELISTA`) of
+Kong–Sun–Shang–Liu–Liu (`arXiv:2106.11970v1`) under standard Lean axioms. This module uses a
+non-`@[expose]` `public section` with explicit `_def` unfolding lemmas.
 
 ## Main declarations
 
@@ -37,34 +37,38 @@ unfolding lemmas.
   bound $\rho \le (1 + \eta_0) / 2 < 1$ when $|1 - \alpha_2(1 - \alpha_1)| \le \eta_0 < 1$ and
   $s \cdot \mu$ is sufficiently small.
 * `Papers.arxiv_2106_11970.elista_linear_convergence`: main linear convergence theorem
-  (`Theorem 1`, ``) establishing a single trajectory-wide negative rate sequence
-  $c_i^* < 0$ ($i \in \mathbb{N}$) such that for every depth $t \ge 1$ there exist uniform
-  false-positive bounds $0 < k_t, k_{t+\frac{1}{2}} < s$ across all $x^* \in \mathcal{X}(B, s)$
-  and $\|x^t - x^*\|_2 \le s B \exp\bigl(\sum_{i=0}^{t-1} c_i^*\bigr) \le s B \exp(c t)$ with
-  $c = \max_{0 \le i < t} c_i^* < 0$ under `IsElistaThresholdSchedule` and
+  (`Theorem 1`, `ELISTA_ICMLworkshop.tex:392`) establishing a trajectory-wide rate sequence
+  `cSeq` and uniform negative rate bound $c_{\max} \le \log((1 + \eta_0)/2) < 0$ such that
+  $c_i^* \le c_{\max} < 0$ for all $i \in \mathbb{N}$ and, for every depth $t \ge 1$, there exist
+  uniform false-positive bounds $0 < k_t, k_{t+\frac{1}{2}} < s$ across all
+  $x^* \in \mathcal{X}(B, s)$ with $c = \max_{0 \le i < t} c_i^* \le c_{\max} < 0$ and
+  $\|x^t - x^*\|_2 \le s B \exp\bigl(\sum_{i=0}^{t-1} c_i^*\bigr) \le s B \exp(c t)
+  \le s B \exp(c_{\max} t)$ under `IsElistaThresholdSchedule` and
   `Matrix.generalizedMutualCoherence`.
 * `Papers.arxiv_2106_11970.elista_linear_convergence_exists_schedule`: existential specialization
-  constructing trajectory-wide `θ₁, θ₂, k₁, k₂, cSeq` via `exists_elistaThresholdSchedule` for any
-  `2 ≤ s`, yielding linear convergence simultaneously for all `t ≥ 1`.
+  constructing trajectory-wide `θ₁, θ₂, k₁, k₂, cSeq, cMax` via `exists_elistaThresholdSchedule`
+  for any `2 ≤ s`, yielding linear convergence simultaneously for all `t ≥ 1`.
 * `Papers.arxiv_2106_11970.elista_linear_convergence_tied`: tied-weight specialization for a
   layer-invariant optimal quasi-inverse weight matrix $W \in \mathcal{W}(A)$, yielding a single
-  schedule and rate sequence for all `t ≥ 1`.
+  schedule and uniform negative rate bound for all `t ≥ 1`.
 * `Papers.arxiv_2106_11970.elista_linear_convergence_of_unit_cols`: unit-column dictionary
   specialization obtaining $W \in \mathcal{W}(A)$ via `Matrix.nonempty_optimalCoherenceWeights`
-  together with a trajectory-wide schedule and rate sequence for all `t ≥ 1`.
+  together with a trajectory-wide schedule and uniform negative rate bound for all `t ≥ 1`.
 * `Papers.arxiv_2106_11970.elista_exp_sum_lt_exp_mul`: strict-inequality refinement
   `< s B \exp(c t)` when $0 < B$, $1 \le s$, and $c_i^* < c$ for some $i < t$.
+* `Papers.arxiv_2106_11970.elista_linear_convergence_tendsto_zero`: genuine geometric $\ell_2$
+  convergence `‖x^t - x^*‖_2 → 0` as `t → ∞` deduced from `elista_linear_convergence`.
 
 ## Source correspondence
 
 Corresponds to `ELISTA_ICMLworkshop.tex` (`arXiv:2106.11970v1`):
-* `` & ``: `elistaMidStep_l1_error_le`, `elistaStep_l1_error_le`.
-* ``, `` & ``: `elistaFullStepRate_lt_one_of_small_coherence`,
+* `Assumption 1` & `Eq. (7)`: `elistaMidStep_l1_error_le`, `elistaStep_l1_error_le`.
+* `Theorem 1`, `Eq. (7)` & `Eq. (8)`: `elistaFullStepRate_lt_one_of_small_coherence`,
   `elista_linear_convergence`, `elista_linear_convergence_exists_schedule`,
   `elista_linear_convergence_tied`, `elista_linear_convergence_of_unit_cols`,
-  `elista_exp_sum_lt_exp_mul`.
-* See `Papers/arxiv_2106_11970/README.md` (`## Formalization Notes`) for the diagonal
-  contraction condition and non-strict vs. strict inequality refinement in Eq. `\eqref{thlinear}`.
+  `elista_exp_sum_lt_exp_mul`, `elista_linear_convergence_tendsto_zero`.
+* See `README.md` (`## Formalization Notes`) for the diagonal contraction condition and
+  non-strict vs. strict inequality refinement in `Eq. (8)` (`ELISTA_ICMLworkshop.tex:410`).
 -/
 
 public section
@@ -81,6 +85,7 @@ section OneStepContraction
 
 /-- Half-step $\ell_1$ error contraction factor $\rho_1(\alpha_1, \omega_1, \mu, s, k_1) =
 |1 - \alpha_1| + (s + k_1) |\alpha_1| \mu (1 + \omega_1)$. -/
+@[nolint defsWithUnderscore]
 def elistaHalfStepRate (α₁ ω₁ μ : ℝ) (s k₁ : ℕ) : ℝ :=
   |1 - α₁| + ((s + k₁ : ℕ) : ℝ) * |α₁| * μ * (1 + ω₁)
 
@@ -100,6 +105,7 @@ lemma elistaHalfStepRate_nonneg (α₁ : ℝ) {ω₁ μ : ℝ} (hω₁ : 0 ≤ �
 $\rho(\alpha_1, \alpha_2, \omega_1, \omega_2, \mu, s, k_1, k_2) =
 |1 - \alpha_2(1 - \alpha_1)| + (s + k_2)|\alpha_2|\mu\bigl(|\alpha_1|(1 + \omega_1) +
 (1 + \omega_2)\rho_1\bigr)$. -/
+@[nolint defsWithUnderscore]
 def elistaFullStepRate (α₁ α₂ ω₁ ω₂ μ : ℝ) (s k₁ k₂ : ℕ) : ℝ :=
   |1 - α₂ * (1 - α₁)| +
     ((s + k₂ : ℕ) : ℝ) * |α₂| * μ *
@@ -403,7 +409,7 @@ private theorem elistaStep_l1_error_le_of_schedule_bounds {A : Matrix m n ℝ} {
 
 end OneStepContraction
 
-/-! ### 2. Small-sparsity / small-coherence uniform contraction and `Theorem 1` (``) -/
+/-! ### 2. Small-coherence contraction and `Theorem 1` (`ELISTA_ICMLworkshop.tex:392`) -/
 
 section LinearConvergence
 
@@ -685,19 +691,22 @@ private lemma elista_rhoStep_le {α₁ α₂ μ η₀ : ℝ} {s k₁ k₂ : ℕ}
     linarith
   linarith
 
-/-- **Theorem 1 (``, Linear Convergence for ELISTA, Eq. `\eqref{thlinear}`)**:
+/-- **Theorem 1 (`ELISTA_ICMLworkshop.tex:392`, Linear Convergence for ELISTA, `Eq. (8)`)**:
 Let $W^t \in \mathcal{W}(A)$ be optimal quasi-inverse weights (`Matrix.optimalCoherenceWeights`),
 let $(\theta_1^t, \theta_2^t)$ follow the non-circular ELISTA threshold schedule
 (`IsElistaThresholdSchedule`) with monotone false-positive budgets $k_2^t \le k_1^{t+1}, k_2^{t+1}$,
 and let step sizes $\alpha_1^t, \alpha_2^t \in (0, \frac{2}{1 + (2s-1)\tilde{\mu}(A)})$ satisfy
 $|1 - \alpha_2^t(1 - \alpha_1^t)| \le \eta_0 < 1$ and
 $s \cdot \tilde{\mu}(A) \le (1 - \eta_0) / 80$.
-Then starting from $x^0 = 0$ with $0 \le B$, there exists a trajectory-wide negative rate sequence
-$c_i^* < 0$ ($i \in \mathbb{N}$) such that for every depth $t \ge 1$:
+Then starting from $x^0 = 0$ with $0 \le B$, there exist a trajectory-wide rate sequence
+$c_i^*$ ($i \in \mathbb{N}$) and a uniform negative rate bound
+$c_{\max} \le \log((1 + \eta_0)/2) < 0$ with $c_i^* \le c_{\max} < 0$ for all
+$i \in \mathbb{N}$ such that for every depth $t \ge 1$:
 1. There exist uniform false-positive bounds $0 < k_t, k_{t+\frac{1}{2}} < s$ holding
    simultaneously for all $x^* \in \mathcal{X}(B, s)$;
-2. With $c = \max_{0 \le i < t} c_i^* < 0$, every $x^* \in \mathcal{X}(B, s)$ satisfies
-   $$\|x^t - x^*\|_2 \le s B \exp\Bigl(\sum_{i=0}^{t-1} c_i^*\Bigr) \le s B \exp(c t).$$ -/
+2. With $c = \max_{0 \le i < t} c_i^* \le c_{\max} < 0$, every $x^* \in \mathcal{X}(B, s)$ satisfies
+   $$\|x^t - x^*\|_2 \le s B \exp\Bigl(\sum_{i=0}^{t-1} c_i^*\Bigr) \le s B \exp(c t)
+   \le s B \exp(c_{\max} t).$$ -/
 theorem elista_linear_convergence
     {A : Matrix m n ℝ}
     {W : ℕ → Matrix n m ℝ} (hW : ∀ t : ℕ, W t ∈ A.optimalCoherenceWeights)
@@ -708,10 +717,13 @@ theorem elista_linear_convergence
     (hα_range : ∀ t : ℕ,
       0 < α₁ t ∧ α₁ t < 2 / (1 + (2 * (s : ℝ) - 1) * A.generalizedMutualCoherence) ∧
       0 < α₂ t ∧ α₂ t < 2 / (1 + (2 * (s : ℝ) - 1) * A.generalizedMutualCoherence))
-    (hη₀_nonneg : 0 ≤ η₀) (hη₀_lt : η₀ < 1)
+    (hη₀_lt : η₀ < 1)
     (hcontr_diag : ∀ t : ℕ, |1 - α₂ t * (1 - α₁ t)| ≤ η₀)
     (hsmall : (s : ℝ) * A.generalizedMutualCoherence ≤ (1 - η₀) / 80) :
-    ∃ cSeq : ℕ → ℝ, (∀ i : ℕ, cSeq i < 0) ∧
+    ∃ (cSeq : ℕ → ℝ) (cMax : ℝ),
+      cMax < 0 ∧
+      cMax ≤ Real.log ((1 + η₀) / 2) ∧
+      (∀ i : ℕ, cSeq i ≤ cMax) ∧
       ∀ (t : ℕ) (ht : 1 ≤ t),
         (∃ kt ktMid : ℕ, 0 < kt ∧ kt < s ∧ 0 < ktMid ∧ ktMid < s ∧
           ∀ xStar ∈ boundedSparseSet B s,
@@ -721,22 +733,24 @@ theorem elista_linear_convergence
               (elistaMidSeq A W α₁ α₂ θ₁ θ₂ (noiselessObservation A xStar) 0 t)
               xStar ≤ ktMid) ∧
         let c := (Finset.range t).sup' ⟨0, Finset.mem_range.mpr ht⟩ cSeq
-        c < 0 ∧
+        c ≤ cMax ∧ c < 0 ∧
         ∀ xStar ∈ boundedSparseSet B s,
           Real.sqrt (∑ j : n,
               (elistaSeq A W α₁ α₂ θ₁ θ₂ (noiselessObservation A xStar) 0 t j -
-                xStar j) ^ 2) ≤
-            (s : ℝ) * B * Real.exp (∑ i ∈ Finset.range t, cSeq i) ∧
+                xStar j) ^ 2) ≤ (s : ℝ) * B * Real.exp (∑ i ∈ Finset.range t, cSeq i) ∧
           (s : ℝ) * B * Real.exp (∑ i ∈ Finset.range t, cSeq i) ≤
-            (s : ℝ) * B * Real.exp (c * (t : ℝ)) := by
+            (s : ℝ) * B * Real.exp (c * (t : ℝ)) ∧
+          (s : ℝ) * B * Real.exp (c * (t : ℝ)) ≤ (s : ℝ) * B * Real.exp (cMax * (t : ℝ)) := by
   rw [isElistaThresholdSchedule_def] at hsched
   have hs1 : 1 ≤ s := by
     have h0 := (hsched.1 0).1
     have h1 := (hsched.1 0).2.1
     omega
+  have hη₀_nonneg : 0 ≤ η₀ := (abs_nonneg _).trans (hcontr_diag 0)
   let μ : ℝ := A.generalizedMutualCoherence
   have hμ : 0 ≤ μ := Matrix.generalizedMutualCoherence_nonneg A
   let η : ℝ := (1 + η₀) / 2
+  have hη_pos : 0 < η := by dsimp [η]; linarith
   have hη_lt : η < 1 := by dsimp [η]; linarith
   let ρStep : ℕ → ℝ := fun r ↦
     |1 - α₂ r * (1 - α₁ r)| +
@@ -751,7 +765,6 @@ theorem elista_linear_convergence
     rcases hα_range r with ⟨hα₁0, hα₁_lt, hα₂0, hα₂_lt⟩
     exact elista_rhoStep_le hs1 hα₁0 hα₁_lt hα₂0 hα₂_lt hμ
       (hsched.1 r).2.1 (hsched.1 r).2.2.2 hη₀_nonneg (hcontr_diag r) hsmall
-  have hρEff_lt_one : ∀ r : ℕ, ρEff r < 1 := fun r ↦ (hρEff_le r).trans_lt hη_lt
   have hind : ∀ r : ℕ,
       (∀ xStar ∈ boundedSparseSet B s,
         ∑ j : n, |elistaSeq A W α₁ α₂ θ₁ θ₂ (noiselessObservation A xStar) 0 r j - xStar j| ≤
@@ -826,9 +839,11 @@ theorem elista_linear_convergence
               dsimp [M_r]; rw [Finset.prod_range_succ]; ring
       · simpa using hfp_next xStar hxStar
   let cSeq : ℕ → ℝ := fun i ↦ Real.log (ρEff i)
-  have hcSeq_neg : ∀ i : ℕ, cSeq i < 0 := fun i ↦
-    Real.log_neg (hρEff_pos i) (hρEff_lt_one i)
-  refine ⟨cSeq, hcSeq_neg, fun t ht ↦ ?_⟩
+  let cMax : ℝ := Real.log η
+  have hcMax_neg : cMax < 0 := Real.log_neg hη_pos hη_lt
+  have hcSeq_le : ∀ i : ℕ, cSeq i ≤ cMax := fun i ↦
+    Real.log_le_log (hρEff_pos i) (hρEff_le i)
+  refine ⟨cSeq, cMax, hcMax_neg, le_rfl, hcSeq_le, fun t ht ↦ ?_⟩
   refine ⟨?_, ?_⟩
   · rcases Nat.exists_eq_succ_of_ne_zero (by omega : t ≠ 0) with ⟨t₀, rfl⟩
     have hfp_prev : ∀ z ∈ boundedSparseSet B s,
@@ -843,8 +858,9 @@ theorem elista_linear_convergence
     exact ⟨by simpa using (hind (t₀ + 1)).2 xStar hxStar, hfp_mid xStar hxStar⟩
   · have hne : (Finset.range t).Nonempty := ⟨0, Finset.mem_range.mpr (by omega)⟩
     let c : ℝ := (Finset.range t).sup' hne cSeq
-    have hc_neg : c < 0 := (Finset.sup'_lt_iff hne).mpr fun i _ ↦ hcSeq_neg i
-    refine ⟨hc_neg, fun xStar hxStar ↦ ?_⟩
+    have hc_le : c ≤ cMax := Finset.sup'_le hne cSeq fun i _ ↦ hcSeq_le i
+    have hc_neg : c < 0 := hc_le.trans_lt hcMax_neg
+    refine ⟨hc_le, hc_neg, fun xStar hxStar ↦ ?_⟩
     have hexp_prod : Real.exp (∑ i ∈ Finset.range t, cSeq i) = ∏ i ∈ Finset.range t, ρEff i := by
       rw [Real.exp_sum]
       exact Finset.prod_congr rfl fun i _ ↦ Real.exp_log (hρEff_pos i)
@@ -859,14 +875,18 @@ theorem elista_linear_convergence
           ≤ ∑ _i ∈ Finset.range t, c := Finset.sum_le_sum fun i hi ↦ Finset.le_sup' cSeq hi
         _ = (t : ℝ) * c := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
         _ = c * (t : ℝ) := by ring
-    refine ⟨hl2, mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hsum_le) (by positivity)⟩
+    have hc_mul_le : c * (t : ℝ) ≤ cMax * (t : ℝ) :=
+      mul_le_mul_of_nonneg_right hc_le (Nat.cast_nonneg t)
+    refine ⟨hl2, mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hsum_le) (by positivity),
+      mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hc_mul_le) (by positivity)⟩
 
 /-- Constructive schedule-existence specialization of `elista_linear_convergence`:
 for any sparsity `2 ≤ s`, amplitude bound `0 ≤ B`, optimal quasi-inverse weights `W t ∈ W(A)`,
 and step sizes `α₁ t, α₂ t` satisfying the small-coherence and diagonal contraction conditions,
 there exist trajectory-wide threshold sequences `θ₁, θ₂`, false-positive budgets `k₁, k₂` forming
-an `IsElistaThresholdSchedule`, and a negative rate sequence `cSeq` yielding uniform false-positive
-bounds and geometric $\ell_2$ convergence simultaneously for all depths `t ≥ 1`. -/
+an `IsElistaThresholdSchedule`, a rate sequence `cSeq`, and a uniform negative rate bound
+`cMax ≤ Real.log ((1 + η₀) / 2) < 0` yielding uniform false-positive bounds and genuine geometric
+$\ell_2$ convergence simultaneously for all depths `t ≥ 1`. -/
 theorem elista_linear_convergence_exists_schedule
     {A : Matrix m n ℝ}
     {W : ℕ → Matrix n m ℝ} (hW : ∀ t : ℕ, W t ∈ A.optimalCoherenceWeights)
@@ -875,12 +895,14 @@ theorem elista_linear_convergence_exists_schedule
     (hα_range : ∀ t : ℕ,
       0 < α₁ t ∧ α₁ t < 2 / (1 + (2 * (s : ℝ) - 1) * A.generalizedMutualCoherence) ∧
       0 < α₂ t ∧ α₂ t < 2 / (1 + (2 * (s : ℝ) - 1) * A.generalizedMutualCoherence))
-    (hη₀_nonneg : 0 ≤ η₀) (hη₀_lt : η₀ < 1)
+    (hη₀_lt : η₀ < 1)
     (hcontr_diag : ∀ t : ℕ, |1 - α₂ t * (1 - α₁ t)| ≤ η₀)
     (hsmall : (s : ℝ) * A.generalizedMutualCoherence ≤ (1 - η₀) / 80) :
-    ∃ (θ₁ θ₂ : ℕ → ℝ) (k₁ k₂ : ℕ → ℕ) (cSeq : ℕ → ℝ),
+    ∃ (θ₁ θ₂ : ℕ → ℝ) (k₁ k₂ : ℕ → ℕ) (cSeq : ℕ → ℝ) (cMax : ℝ),
       IsElistaThresholdSchedule A W α₁ α₂ θ₁ θ₂ k₁ k₂ B s 0 ∧
-      (∀ i : ℕ, cSeq i < 0) ∧
+      cMax < 0 ∧
+      cMax ≤ Real.log ((1 + η₀) / 2) ∧
+      (∀ i : ℕ, cSeq i ≤ cMax) ∧
       ∀ (t : ℕ) (ht : 1 ≤ t),
         (∃ kt ktMid : ℕ, 0 < kt ∧ kt < s ∧ 0 < ktMid ∧ ktMid < s ∧
           ∀ xStar ∈ boundedSparseSet B s,
@@ -890,14 +912,14 @@ theorem elista_linear_convergence_exists_schedule
               (elistaMidSeq A W α₁ α₂ θ₁ θ₂ (noiselessObservation A xStar) 0 t)
               xStar ≤ ktMid) ∧
         let c := (Finset.range t).sup' ⟨0, Finset.mem_range.mpr ht⟩ cSeq
-        c < 0 ∧
+        c ≤ cMax ∧ c < 0 ∧
         ∀ xStar ∈ boundedSparseSet B s,
           Real.sqrt (∑ j : n,
               (elistaSeq A W α₁ α₂ θ₁ θ₂ (noiselessObservation A xStar) 0 t j -
-                xStar j) ^ 2) ≤
-            (s : ℝ) * B * Real.exp (∑ i ∈ Finset.range t, cSeq i) ∧
+                xStar j) ^ 2) ≤ (s : ℝ) * B * Real.exp (∑ i ∈ Finset.range t, cSeq i) ∧
           (s : ℝ) * B * Real.exp (∑ i ∈ Finset.range t, cSeq i) ≤
-            (s : ℝ) * B * Real.exp (c * (t : ℝ)) := by
+            (s : ℝ) * B * Real.exp (c * (t : ℝ)) ∧
+          (s : ℝ) * B * Real.exp (c * (t : ℝ)) ≤ (s : ℝ) * B * Real.exp (cMax * (t : ℝ)) := by
   let k₁ : ℕ → ℕ := fun _ ↦ 1
   let k₂ : ℕ → ℕ := fun _ ↦ 1
   have hk : ∀ r : ℕ, 0 < k₁ r ∧ k₁ r < s ∧ 0 < k₂ r ∧ k₂ r < s :=
@@ -905,17 +927,18 @@ theorem elista_linear_convergence_exists_schedule
   obtain ⟨θ₁, θ₂, hsched⟩ := exists_elistaThresholdSchedule A W α₁ α₂ k₁ k₂ B s 0 hk
   have hk_mono : ∀ r : ℕ, k₂ r ≤ k₁ (r + 1) ∧ k₂ r ≤ k₂ (r + 1) :=
     fun _ ↦ ⟨le_rfl, le_rfl⟩
-  obtain ⟨cSeq, hcSeq, hconv⟩ := elista_linear_convergence hW hB hsched hk_mono
-    hα_range hη₀_nonneg hη₀_lt hcontr_diag hsmall
-  exact ⟨θ₁, θ₂, k₁, k₂, cSeq, hsched, hcSeq, hconv⟩
+  obtain ⟨cSeq, cMax, hcMax0, hcMax_log, hcSeq, hconv⟩ := elista_linear_convergence hW hB hsched
+    hk_mono hα_range hη₀_lt hcontr_diag hsmall
+  exact ⟨θ₁, θ₂, k₁, k₂, cSeq, cMax, hsched, hcMax0, hcMax_log, hcSeq, hconv⟩
 
 /-- Tied-weight specialization of `elista_linear_convergence_exists_schedule`:
 for a single layer-invariant optimal quasi-inverse weight matrix $W \in \mathcal{W}(A)$,
 sparsity `2 ≤ s`, amplitude bound `0 ≤ B`, and step sizes `α₁ t, α₂ t` satisfying the
 small-coherence and diagonal contraction conditions, there exist trajectory-wide threshold sequences
 `θ₁, θ₂`, false-positive budgets `k₁, k₂` forming an `IsElistaThresholdSchedule` for the tied
-weight sequence `fun _ ↦ W`, and a negative rate sequence `cSeq` yielding uniform false-positive
-bounds and geometric $\ell_2$ convergence simultaneously for all depths `t ≥ 1`. -/
+weight sequence `fun _ ↦ W`, a rate sequence `cSeq`, and a uniform negative rate bound
+`cMax ≤ Real.log ((1 + η₀) / 2) < 0` yielding uniform false-positive bounds and genuine geometric
+$\ell_2$ convergence simultaneously for all depths `t ≥ 1`. -/
 theorem elista_linear_convergence_tied
     {A : Matrix m n ℝ}
     {W : Matrix n m ℝ} (hW : W ∈ A.optimalCoherenceWeights)
@@ -924,12 +947,14 @@ theorem elista_linear_convergence_tied
     (hα_range : ∀ t : ℕ,
       0 < α₁ t ∧ α₁ t < 2 / (1 + (2 * (s : ℝ) - 1) * A.generalizedMutualCoherence) ∧
       0 < α₂ t ∧ α₂ t < 2 / (1 + (2 * (s : ℝ) - 1) * A.generalizedMutualCoherence))
-    (hη₀_nonneg : 0 ≤ η₀) (hη₀_lt : η₀ < 1)
+    (hη₀_lt : η₀ < 1)
     (hcontr_diag : ∀ t : ℕ, |1 - α₂ t * (1 - α₁ t)| ≤ η₀)
     (hsmall : (s : ℝ) * A.generalizedMutualCoherence ≤ (1 - η₀) / 80) :
-    ∃ (θ₁ θ₂ : ℕ → ℝ) (k₁ k₂ : ℕ → ℕ) (cSeq : ℕ → ℝ),
+    ∃ (θ₁ θ₂ : ℕ → ℝ) (k₁ k₂ : ℕ → ℕ) (cSeq : ℕ → ℝ) (cMax : ℝ),
       IsElistaThresholdSchedule A (fun _ ↦ W) α₁ α₂ θ₁ θ₂ k₁ k₂ B s 0 ∧
-      (∀ i : ℕ, cSeq i < 0) ∧
+      cMax < 0 ∧
+      cMax ≤ Real.log ((1 + η₀) / 2) ∧
+      (∀ i : ℕ, cSeq i ≤ cMax) ∧
       ∀ (t : ℕ) (ht : 1 ≤ t),
         (∃ kt ktMid : ℕ, 0 < kt ∧ kt < s ∧ 0 < ktMid ∧ ktMid < s ∧
           ∀ xStar ∈ boundedSparseSet B s,
@@ -940,24 +965,24 @@ theorem elista_linear_convergence_tied
               (elistaMidSeq A (fun _ ↦ W) α₁ α₂ θ₁ θ₂ (noiselessObservation A xStar) 0 t)
               xStar ≤ ktMid) ∧
         let c := (Finset.range t).sup' ⟨0, Finset.mem_range.mpr ht⟩ cSeq
-        c < 0 ∧
+        c ≤ cMax ∧ c < 0 ∧
         ∀ xStar ∈ boundedSparseSet B s,
           Real.sqrt (∑ j : n,
               (elistaSeq A (fun _ ↦ W) α₁ α₂ θ₁ θ₂ (noiselessObservation A xStar) 0 t j -
-                xStar j) ^ 2) ≤
-            (s : ℝ) * B * Real.exp (∑ i ∈ Finset.range t, cSeq i) ∧
+                xStar j) ^ 2) ≤ (s : ℝ) * B * Real.exp (∑ i ∈ Finset.range t, cSeq i) ∧
           (s : ℝ) * B * Real.exp (∑ i ∈ Finset.range t, cSeq i) ≤
-            (s : ℝ) * B * Real.exp (c * (t : ℝ)) :=
-  elista_linear_convergence_exists_schedule (fun _ ↦ hW) hs hB hα_range hη₀_nonneg hη₀_lt
-    hcontr_diag hsmall
+            (s : ℝ) * B * Real.exp (c * (t : ℝ)) ∧
+          (s : ℝ) * B * Real.exp (c * (t : ℝ)) ≤ (s : ℝ) * B * Real.exp (cMax * (t : ℝ)) :=
+  elista_linear_convergence_exists_schedule (fun _ ↦ hW) hs hB hα_range hη₀_lt hcontr_diag hsmall
 
 /-- Unit-column dictionary specialization of `elista_linear_convergence_tied`:
 whenever every column of `A` has unit Euclidean norm, the optimal coherence weight set
 $\mathcal{W}(A)$ is nonempty (`Matrix.nonempty_optimalCoherenceWeights`), so there exist a tied
 optimal weight matrix `W ∈ A.optimalCoherenceWeights`, trajectory-wide threshold sequences
-`θ₁, θ₂`, false-positive budgets `k₁, k₂` forming an `IsElistaThresholdSchedule`, and a negative
-rate sequence `cSeq` yielding uniform false-positive bounds and geometric $\ell_2$ convergence
-simultaneously for all depths `t ≥ 1`. -/
+`θ₁, θ₂`, false-positive budgets `k₁, k₂` forming an `IsElistaThresholdSchedule`, a rate sequence
+`cSeq`, and a uniform negative rate bound `cMax ≤ Real.log ((1 + η₀) / 2) < 0` yielding uniform
+false-positive bounds and genuine geometric $\ell_2$ convergence simultaneously for all depths
+`t ≥ 1`. -/
 theorem elista_linear_convergence_of_unit_cols
     {A : Matrix m n ℝ}
     (hcol : ∀ j : n, ‖A.colEuclidean j‖ = 1)
@@ -966,13 +991,15 @@ theorem elista_linear_convergence_of_unit_cols
     (hα_range : ∀ t : ℕ,
       0 < α₁ t ∧ α₁ t < 2 / (1 + (2 * (s : ℝ) - 1) * A.generalizedMutualCoherence) ∧
       0 < α₂ t ∧ α₂ t < 2 / (1 + (2 * (s : ℝ) - 1) * A.generalizedMutualCoherence))
-    (hη₀_nonneg : 0 ≤ η₀) (hη₀_lt : η₀ < 1)
+    (hη₀_lt : η₀ < 1)
     (hcontr_diag : ∀ t : ℕ, |1 - α₂ t * (1 - α₁ t)| ≤ η₀)
     (hsmall : (s : ℝ) * A.generalizedMutualCoherence ≤ (1 - η₀) / 80) :
-    ∃ (W : Matrix n m ℝ) (θ₁ θ₂ : ℕ → ℝ) (k₁ k₂ : ℕ → ℕ) (cSeq : ℕ → ℝ),
+    ∃ (W : Matrix n m ℝ) (θ₁ θ₂ : ℕ → ℝ) (k₁ k₂ : ℕ → ℕ) (cSeq : ℕ → ℝ) (cMax : ℝ),
       W ∈ A.optimalCoherenceWeights ∧
       IsElistaThresholdSchedule A (fun _ ↦ W) α₁ α₂ θ₁ θ₂ k₁ k₂ B s 0 ∧
-      (∀ i : ℕ, cSeq i < 0) ∧
+      cMax < 0 ∧
+      cMax ≤ Real.log ((1 + η₀) / 2) ∧
+      (∀ i : ℕ, cSeq i ≤ cMax) ∧
       ∀ (t : ℕ) (ht : 1 ≤ t),
         (∃ kt ktMid : ℕ, 0 < kt ∧ kt < s ∧ 0 < ktMid ∧ ktMid < s ∧
           ∀ xStar ∈ boundedSparseSet B s,
@@ -983,22 +1010,22 @@ theorem elista_linear_convergence_of_unit_cols
               (elistaMidSeq A (fun _ ↦ W) α₁ α₂ θ₁ θ₂ (noiselessObservation A xStar) 0 t)
               xStar ≤ ktMid) ∧
         let c := (Finset.range t).sup' ⟨0, Finset.mem_range.mpr ht⟩ cSeq
-        c < 0 ∧
+        c ≤ cMax ∧ c < 0 ∧
         ∀ xStar ∈ boundedSparseSet B s,
           Real.sqrt (∑ j : n,
               (elistaSeq A (fun _ ↦ W) α₁ α₂ θ₁ θ₂ (noiselessObservation A xStar) 0 t j -
-                xStar j) ^ 2) ≤
-            (s : ℝ) * B * Real.exp (∑ i ∈ Finset.range t, cSeq i) ∧
+                xStar j) ^ 2) ≤ (s : ℝ) * B * Real.exp (∑ i ∈ Finset.range t, cSeq i) ∧
           (s : ℝ) * B * Real.exp (∑ i ∈ Finset.range t, cSeq i) ≤
-            (s : ℝ) * B * Real.exp (c * (t : ℝ)) := by
+            (s : ℝ) * B * Real.exp (c * (t : ℝ)) ∧
+          (s : ℝ) * B * Real.exp (c * (t : ℝ)) ≤ (s : ℝ) * B * Real.exp (cMax * (t : ℝ)) := by
   obtain ⟨W, hW⟩ := Matrix.nonempty_optimalCoherenceWeights hcol
-  obtain ⟨θ₁, θ₂, k₁, k₂, cSeq, hrest⟩ :=
-    elista_linear_convergence_tied hW hs hB hα_range hη₀_nonneg hη₀_lt hcontr_diag hsmall
-  exact ⟨W, θ₁, θ₂, k₁, k₂, cSeq, hW, hrest⟩
+  obtain ⟨θ₁, θ₂, k₁, k₂, cSeq, cMax, hrest⟩ :=
+    elista_linear_convergence_tied hW hs hB hα_range hη₀_lt hcontr_diag hsmall
+  exact ⟨W, θ₁, θ₂, k₁, k₂, cSeq, cMax, hW, hrest⟩
 
-/-- Strict-inequality refinement of `elista_linear_convergence` (``): when
-$0 < B$, $1 \le s$, and there exists $i < t$ with $c_i^* < c$, the second inequality in
-Eq. `\eqref{thlinear}` is strict:
+/-- Strict-inequality refinement of `elista_linear_convergence` (`ELISTA_ICMLworkshop.tex:392`):
+when $0 < B$, $1 \le s$, and there exists $i < t$ with $c_i^* < c$, the second inequality in
+`Eq. (8)` is strict:
 $s B \exp\bigl(\sum_{i=0}^{t-1} c_i^*\bigr) < s B \exp(c t)$. -/
 theorem elista_exp_sum_lt_exp_mul {B c : ℝ} {cSeq : ℕ → ℝ} {t : ℕ}
     (hB : 0 < B) {s : ℕ} (hs : 1 ≤ s)
@@ -1013,6 +1040,44 @@ theorem elista_exp_sum_lt_exp_mul {B c : ℝ} {cSeq : ℕ → ℝ} {t : ℕ}
       _ = c * (t : ℝ) := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_comm]
   have hsB : 0 < (s : ℝ) * B := mul_pos (Nat.cast_pos.mpr hs) hB
   exact mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr hsum_lt) hsB
+
+/-- Genuine $\ell_2$ convergence (`‖x^t - x^*‖_2 → 0` as `t → ∞`) deduced directly from
+`elista_linear_convergence` via the uniform negative rate bound `cMax < 0`. -/
+theorem elista_linear_convergence_tendsto_zero
+    {A : Matrix m n ℝ}
+    {W : ℕ → Matrix n m ℝ} (hW : ∀ t : ℕ, W t ∈ A.optimalCoherenceWeights)
+    {α₁ α₂ θ₁ θ₂ : ℕ → ℝ} {k₁ k₂ : ℕ → ℕ} {B η₀ : ℝ} {s : ℕ}
+    (hB : 0 ≤ B)
+    (hsched : IsElistaThresholdSchedule A W α₁ α₂ θ₁ θ₂ k₁ k₂ B s 0)
+    (hk_mono : ∀ t : ℕ, k₂ t ≤ k₁ (t + 1) ∧ k₂ t ≤ k₂ (t + 1))
+    (hα_range : ∀ t : ℕ,
+      0 < α₁ t ∧ α₁ t < 2 / (1 + (2 * (s : ℝ) - 1) * A.generalizedMutualCoherence) ∧
+      0 < α₂ t ∧ α₂ t < 2 / (1 + (2 * (s : ℝ) - 1) * A.generalizedMutualCoherence))
+    (hη₀_lt : η₀ < 1)
+    (hcontr_diag : ∀ t : ℕ, |1 - α₂ t * (1 - α₁ t)| ≤ η₀)
+    (hsmall : (s : ℝ) * A.generalizedMutualCoherence ≤ (1 - η₀) / 80)
+    {xStar : n → ℝ} (hxStar : xStar ∈ boundedSparseSet B s) :
+    Filter.Tendsto
+      (fun t : ℕ ↦ Real.sqrt (∑ j : n,
+        (elistaSeq A W α₁ α₂ θ₁ θ₂ (noiselessObservation A xStar) 0 t j - xStar j) ^ 2))
+      Filter.atTop (nhds 0) := by
+  obtain ⟨cSeq, cMax, hcMax_neg, _, _, hconv⟩ :=
+    elista_linear_convergence hW hB hsched hk_mono hα_range hη₀_lt hcontr_diag hsmall
+  have hbound : ∀ᶠ t : ℕ in Filter.atTop,
+      Real.sqrt (∑ j : n,
+        (elistaSeq A W α₁ α₂ θ₁ θ₂ (noiselessObservation A xStar) 0 t j - xStar j) ^ 2) ≤
+        (s : ℝ) * B * Real.exp (cMax * (t : ℝ)) := by
+    refine Filter.eventually_atTop.mpr ⟨1, fun t ht ↦ ?_⟩
+    rcases (hconv t ht).2.2.2 xStar hxStar with ⟨h1, h2, h3⟩
+    exact h1.trans (h2.trans h3)
+  have htend_exp : Filter.Tendsto (fun t : ℕ ↦ (s : ℝ) * B * Real.exp (cMax * (t : ℝ)))
+      Filter.atTop (nhds 0) := by
+    have hmul : Filter.Tendsto (fun t : ℕ ↦ cMax * (t : ℝ)) Filter.atTop Filter.atBot :=
+      Filter.Tendsto.const_mul_atTop_of_neg hcMax_neg tendsto_natCast_atTop_atTop
+    simpa only [Function.comp_def, mul_zero] using
+      (Real.tendsto_exp_atBot.comp hmul).const_mul ((s : ℝ) * B)
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds htend_exp
+    (Filter.Eventually.of_forall fun _ ↦ Real.sqrt_nonneg _) hbound
 
 end LinearConvergence
 

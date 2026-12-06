@@ -23,7 +23,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Two-Link Manipulator Equations of Motion, Descriptor Reformulation, and Passivity
 
-Mechanical application model from Section 2 (``, lines 232–258) of
+Mechanical application model from Section 2 (*Problem formulation*, lines 232–258) of
 Jonas Nicodemus, Jonas Kneifl, Jörg Fehr, and Benjamin Unger, *Physics-informed Neural
 Networks-based Model Predictive Control for Multi-link Manipulators* (`arXiv:2109.10793v1`):
 
@@ -67,7 +67,7 @@ Networks-based Model Predictive Control for Multi-link Manipulators* (`arXiv:210
 ## Source correspondence
 
 In `NicKFU21.tex` (`arXiv:2109.10793v1`):
-- Section 2 (``, lines 245–258): `packManipState`, `manipPos`,
+- Section 2 (*Problem formulation*, lines 245–258): `packManipState`, `manipPos`,
   `manipVel`, `ManipulatorEquation`, `ManipulatorEquation.secondOrderResidual`,
   `ManipulatorEquation.descriptorMatrix`, `ManipulatorEquation.descriptorResidual`,
   `ManipulatorEquation.vectorField`,
@@ -76,12 +76,15 @@ In `NicKFU21.tex` (`arXiv:2109.10793v1`):
 
 ## Formalization Notes
 
-None (energy-based passivity in `isCaratheodorySolutionOn_powerCubeManipulator_const` establishes
-global constant-control Carathéodory existence on `[0, τ]` for `powerCubeManipulator`, whose
-quadratic Coriolis terms are only locally Lipschitz in the velocity coordinates).
+- `powerCubeManipulator` instantiates `ManipulatorEquation` with representative synthetic 2-DOF
+  planar robot parameters (`NicKFU21.tex` cites external references without tabulating explicit
+  numerical PowerCube model coefficients). Energy-based passivity in
+  `isCaratheodorySolutionOn_powerCubeManipulator_const` establishes global constant-control
+  Carathéodory existence on `[0, τ]` for `powerCubeManipulator`, whose quadratic Coriolis terms are
+  only locally Lipschitz in the velocity coordinates.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set intervalIntegral
 open scoped Matrix NNReal Nat Topology
@@ -93,16 +96,16 @@ namespace Papers.arxiv_2109_10793
 section Manipulator
 
 /-- Packs generalized joint coordinates `q ∈ ℝ²` and velocities `dq ∈ ℝ²` into `[q, dq]ᵀ ∈ ℝ⁴`. -/
-def packManipState (q dq : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 4) :=
+@[expose] def packManipState (q dq : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 4) :=
   WithLp.toLp 2 fun i : Fin 4 ↦ match i with
     | ⟨0, _⟩ => q.ofLp 0 | ⟨1, _⟩ => q.ofLp 1 | ⟨2, _⟩ => dq.ofLp 0 | ⟨3, _⟩ => dq.ofLp 1
 
 /-- Extracts generalized joint coordinates `q = [x₀, x₁]ᵀ ∈ ℝ²` from `x ∈ ℝ⁴`. -/
-def manipPos (x : EuclideanSpace ℝ (Fin 4)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def manipPos (x : EuclideanSpace ℝ (Fin 4)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 fun i : Fin 2 ↦ match i with | ⟨0, _⟩ => x.ofLp 0 | ⟨1, _⟩ => x.ofLp 1
 
 /-- Extracts generalized joint velocities `dq = [x₂, x₃]ᵀ ∈ ℝ²` from `x ∈ ℝ⁴`. -/
-def manipVel (x : EuclideanSpace ℝ (Fin 4)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def manipVel (x : EuclideanSpace ℝ (Fin 4)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 fun i : Fin 2 ↦ match i with | ⟨0, _⟩ => x.ofLp 2 | ⟨1, _⟩ => x.ofLp 3
 
 @[simp, grind =] theorem manipPos_packManipState (q dq : EuclideanSpace ℝ (Fin 2)) :
@@ -141,17 +144,17 @@ structure ManipulatorEquation where
 namespace ManipulatorEquation
 
 /-- Nonsingularity of the configuration-dependent mass matrix `M(q)` for all `q ∈ ℝ²`. -/
-def IsNonsingular (M : ManipulatorEquation) : Prop :=
+@[expose] def IsNonsingular (M : ManipulatorEquation) : Prop :=
   ∀ q : EuclideanSpace ℝ (Fin 2), IsUnit (M.massMatrix q).det
 
 /-- Second-order residual `M(q) q̈ + k(q, q̇) - h(q, q̇) - B u ∈ ℝ²` of the equations of motion. -/
-def secondOrderResidual (M : ManipulatorEquation)
+@[expose] def secondOrderResidual (M : ManipulatorEquation)
     (q dq ddq u : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ((M.massMatrix q).mulVec ddq.ofLp) + M.coriolisForces q dq -
     M.appliedForces q dq - WithLp.toLp 2 (M.inputMatrix.mulVec u.ofLp)
 
 /-- Block-diagonal 4×4 descriptor matrix `diag(I₂, M(q))` of the first-order reformulation. -/
-def descriptorMatrix (M : ManipulatorEquation) (q : EuclideanSpace ℝ (Fin 2)) :
+@[expose] def descriptorMatrix (M : ManipulatorEquation) (q : EuclideanSpace ℝ (Fin 2)) :
     Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of fun i j : Fin 4 ↦ match i, j with
     | ⟨0, _⟩, ⟨0, _⟩ => 1 | ⟨1, _⟩, ⟨1, _⟩ => 1
@@ -161,7 +164,7 @@ def descriptorMatrix (M : ManipulatorEquation) (q : EuclideanSpace ℝ (Fin 2)) 
 
 /-- First-order descriptor residual
 `diag(I₂, M(q)) dx - [q̇, h(q, q̇) - k(q, q̇)]ᵀ - [0, B u]ᵀ ∈ ℝ⁴`. -/
-def descriptorResidual (M : ManipulatorEquation)
+@[expose] def descriptorResidual (M : ManipulatorEquation)
     (x dx : EuclideanSpace ℝ (Fin 4)) (u : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 4) :=
   let q := manipPos x; let dq := manipVel x
   WithLp.toLp 2 ((M.descriptorMatrix q).mulVec dx.ofLp) -
@@ -170,7 +173,7 @@ def descriptorResidual (M : ManipulatorEquation)
 
 /-- Explicit first-order vector field `f([q, q̇], u) = [q̇, M(q)⁻¹ (h(q, q̇) - k(q, q̇) + B u)]ᵀ`.
 -/
-noncomputable def vectorField (M : ManipulatorEquation)
+@[expose] noncomputable def vectorField (M : ManipulatorEquation)
     (x : EuclideanSpace ℝ (Fin 4)) (u : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 4) :=
   let q := manipPos x; let dq := manipVel x
   let rhs := M.appliedForces q dq - M.coriolisForces q dq +
@@ -256,7 +259,7 @@ end ManipulatorEquation
 matrix `M(α, β) = [[3 + 2 cos β, 1 + cos β], [1 + cos β, 1]]`, centrifugal/Coriolis forces
 `k(q, q̇) = [-sin β · β̇ (2 α̇ + β̇), sin β · α̇²]ᵀ`, gravitational plus smooth `tanh`/viscous joint
 friction forces `h`, and identity input matrix `B = I₂`. -/
-noncomputable def powerCubeManipulator : ManipulatorEquation where
+@[expose] noncomputable def powerCubeManipulator : ManipulatorEquation where
   massMatrix q := Matrix.of fun i j : Fin 2 ↦ match i, j with
     | ⟨0, _⟩, ⟨0, _⟩ => 3 + 2 * Real.cos (q.ofLp 1) | ⟨0, _⟩, ⟨1, _⟩ => 1 + Real.cos (q.ofLp 1)
     | ⟨1, _⟩, ⟨0, _⟩ => 1 + Real.cos (q.ofLp 1)     | ⟨1, _⟩, ⟨1, _⟩ => 1
@@ -399,7 +402,7 @@ theorem contDiff_powerCubeManipulator_vectorField {k : WithTop ℕ∞} :
       hdet hdet_ne
 
 /-- Configuration-dependent kinetic energy `½ q̇ᵀ M(q) q̇` of `powerCubeManipulator`. -/
-noncomputable def manipKineticEnergy (x : EuclideanSpace ℝ (Fin 4)) : ℝ :=
+@[expose] noncomputable def manipKineticEnergy (x : EuclideanSpace ℝ (Fin 4)) : ℝ :=
   (1 / 2) * dotProduct (manipVel x).ofLp
     ((powerCubeManipulator.massMatrix (manipPos x)).mulVec (manipVel x).ofLp)
 
@@ -415,7 +418,7 @@ theorem manipKineticEnergy_nonneg (x : EuclideanSpace ℝ (Fin 4)) : 0 ≤ manip
 /-- Explicit a priori Euclidean norm bound for constant-control trajectories of
 `powerCubeManipulator.vectorField` on `[0, τ]` starting in `Metric.closedBall 0 Rx` with control in
 `Metric.closedBall 0 Ru`. -/
-noncomputable def powerCubeAprioriRadius (Rx Ru τ : ℝ) : ℝ :=
+@[expose] noncomputable def powerCubeAprioriRadius (Rx Ru τ : ℝ) : ℝ :=
   2 * Rx + (2 * τ + 1) * Real.sqrt (18 * (4 * Rx ^ 2 + 3 * (4 + Ru) ^ 2 * τ))
 
 theorem powerCubeAprioriRadius_def (Rx Ru τ : ℝ) :

@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Second-Order Electromagnetic Integrators `EM2` and Buneman–Boris Equivalence
 
-Formalizes the first half of Section 6 (`\label{seceb}`, Eqs. (6.1)–(6.21)) of Chin and Cator
+Formalizes the first half of Section 6 (Eqs. (6.1)–(6.21)) of Chin and Cator
 (`arXiv:2109.01901v1`) under standard Lean axioms:
 - Second-order symmetric Lie-splitting electromagnetic integrators `EM2A` and `EM2B`
   (Eqs. (6.1)–(6.2)) and their exact phase-space `MeasurePreserving` and
@@ -46,11 +46,12 @@ Formalizes the first half of Section 6 (`\label{seceb}`, Eqs. (6.1)–(6.21)) of
   `borisImplicitLHS`, `borisImplicitRHS`, `borisImplicitInv`,
   `borisImplicitInv_comp_LHS`, `borisImplicitLHS_comp_Inv`,
   `borisImplicitInv_borisImplicitRHS_eq_rotVec`, `existsUnique_borisImplicitMidpoint`
-- `vBorisEBSplit`, `boris_three_way_equivalence`, `generalEBSplit_taylor_bound`
+- `vBorisEBSplit`, `boris_three_way_equivalence`, `generalEBSplit_taylor_bound`,
+  `generalEBSplit_eq619_taylor_bound`, `generalEBSplit_discrepancy_lower_bound`,
+  `generalEBSplit_ne_exact`
 
 ## Source correspondence
-- `ManyborRevisedFinal.tex`, Section 6 (`\label{seceb}`, Eqs.
-  `\label{vtil}`--`\label{vfb}`).
+- `ManyborRevisedFinal.tex`, Section 6, Eqs. (6.1)–(6.21).
 
 ## Formalization Notes
 - None in this module.
@@ -70,6 +71,7 @@ section EM2Solvers
 /-- Second-order velocity-first symmetric electromagnetic Lie integrator
 $\mathcal{T}_{2A} = \exp(\frac{\Delta t}{2} V_{BF}) \exp(\Delta t T)
 \exp(\frac{\Delta t}{2} V_{BF})$ (Eq. (6.1)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepEM2A (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) (dt : ℝ) :
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) →
@@ -79,6 +81,7 @@ noncomputable def stepEM2A (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
 /-- Second-order position-first symmetric electromagnetic Lie integrator
 $\mathcal{T}_{2B} = \exp(\frac{\Delta t}{2} T) \exp(\Delta t V_{BF})
 \exp(\frac{\Delta t}{2} T)$ (Eq. (6.2)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepEM2B (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) (dt : ℝ) :
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) →
@@ -166,6 +169,7 @@ section BunemanDrift
 /-- The $\mathbf{E} \times \mathbf{B}$ drift velocity
 $\mathbf{u}(\mathbf{r}) = \frac{1}{\omega(\mathbf{r})} \hat{\mathbf{B}}(\mathbf{r}) \times
 \mathbf{a}(\mathbf{r})$ (Eq. (6.3)). -/
+@[nolint defsWithUnderscore]
 noncomputable def exbDrift (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (r : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
@@ -184,6 +188,7 @@ theorem exbDrift_def :
 /-- Buneman's drift-subtracting perpendicular velocity update
 $\mathbf{v}_1 = R(\hat{\mathbf{B}}, \psi)[\mathbf{v}_0 - \mathbf{u}_D] + \mathbf{u}_D$
 (Eqs. (6.5)–(6.6)). -/
+@[nolint defsWithUnderscore]
 noncomputable def vBuneman (ψ : ℝ) (bHat uD v : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) :=
   rotVec bHat ψ (v - uD) + uD
@@ -198,6 +203,7 @@ theorem vBuneman_def :
 
 /-- Full Buneman velocity update including the parallel acceleration impulse
 $\Delta t\,\mathbf{a}_\parallel$ (Eqs. (6.7)–(6.8)). -/
+@[nolint defsWithUnderscore]
 noncomputable def vBunemanFull (ψ : ℝ) (bHat a uD : EuclideanSpace ℝ (Fin 3)) (dt : ℝ)
     (v : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   dt • parComp bHat a + rotVec bHat ψ (v - uD) + uD
@@ -463,6 +469,7 @@ section BorisImplicitAndEquivalence
 
 /-- Boris's explicit rational magnetic velocity update $\mathbf{v}_B^B(\mathbf{r}, \mathbf{v},
 \Delta t)$ (Eq. (6.20)). -/
+@[nolint defsWithUnderscore]
 noncomputable def vBBoris (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (r v : EuclideanSpace ℝ (Fin 3)) (dt : ℝ) : EuclideanSpace ℝ (Fin 3) :=
@@ -488,6 +495,7 @@ theorem vBBoris_def :
 
 /-- Boris's explicit rational electric impulse update $\mathbf{v}_F^B(\mathbf{r}, \Delta t)$
 (Eq. (6.21)). -/
+@[nolint defsWithUnderscore]
 noncomputable def vFBoris (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (r : EuclideanSpace ℝ (Fin 3)) (dt : ℝ) : EuclideanSpace ℝ (Fin 3) :=
@@ -528,6 +536,7 @@ theorem vBBoris_eq_vBGen_borisAngle (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
 /-- Boris's implicit midpoint velocity relation
 $\mathbf{v}_1 - \mathbf{v}_0 = \frac{1}{2}\theta \hat{\mathbf{B}} \times (\mathbf{v}_1 +
 \mathbf{v}_0) + \Delta t\,\mathbf{a}$ (Eq. (6.12)). -/
+@[nolint defsWithUnderscore]
 def IsBorisImplicitMidpoint (bHat a : EuclideanSpace ℝ (Fin 3)) (θ dt : ℝ)
     (v₀ v₁ : EuclideanSpace ℝ (Fin 3)) : Prop :=
   v₁ - v₀ = (θ / 2) • cross3 bHat (v₁ + v₀) + dt • a
@@ -545,6 +554,7 @@ theorem isBorisImplicitMidpoint_def (bHat a : EuclideanSpace ℝ (Fin 3)) (θ dt
   Iff.rfl
 
 /-- Left-hand-side Boris operator $(I - \frac{1}{2}\theta \mathcal{C})\mathbf{v}$ (Eq. (6.13)). -/
+@[nolint defsWithUnderscore]
 noncomputable def borisImplicitLHS (bHat : EuclideanSpace ℝ (Fin 3)) (θ : ℝ) :
     EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpace ℝ (Fin 3) where
   toFun v := v - (θ / 2) • cross3 bHat v
@@ -568,6 +578,7 @@ theorem borisImplicitLHS_def (bHat : EuclideanSpace ℝ (Fin 3)) (θ : ℝ) :
   rw [borisImplicitLHS]; rfl
 
 /-- Right-hand-side Boris operator $(I + \frac{1}{2}\theta \mathcal{C})\mathbf{v}$ (Eq. (6.13)). -/
+@[nolint defsWithUnderscore]
 noncomputable def borisImplicitRHS (bHat : EuclideanSpace ℝ (Fin 3)) (θ : ℝ) :
     EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpace ℝ (Fin 3) where
   toFun v := v + (θ / 2) • cross3 bHat v
@@ -592,6 +603,7 @@ theorem borisImplicitRHS_def (bHat : EuclideanSpace ℝ (Fin 3)) (θ : ℝ) :
 
 /-- Explicit inverse $(I - \frac{1}{2}\theta \mathcal{C})^{-1}$ on all of $\mathbb{R}^3$ via
 $\mathcal{C}^3 = -\mathcal{C}$ (Eq. (6.14)). -/
+@[nolint defsWithUnderscore]
 noncomputable def borisImplicitInv (bHat : EuclideanSpace ℝ (Fin 3)) (θ : ℝ) :
     EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpace ℝ (Fin 3) where
   toFun w := (1 / (1 + θ ^ 2 / 4)) •
@@ -783,6 +795,7 @@ theorem existsUnique_borisImplicitMidpoint {ω : EuclideanSpace ℝ (Fin 3) → 
 /-- Boris's symmetric $\mathbf{E}$-$\mathbf{B}$ half-kick splitting velocity update
 $\mathbf{v}_1 = R(\hat{\mathbf{B}}, \theta_B)[\mathbf{v}_0 + \frac{1}{2}\Delta t\,\mathbf{a}] +
 \frac{1}{2}\Delta t\,\mathbf{a}$ (Eqs. (6.16)–(6.18)). -/
+@[nolint defsWithUnderscore]
 noncomputable def vBorisEBSplit (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (r v₀ : EuclideanSpace ℝ (Fin 3)) (dt : ℝ) : EuclideanSpace ℝ (Fin 3) :=
@@ -874,6 +887,68 @@ theorem boris_three_way_equivalence {ω : EuclideanSpace ℝ (Fin 3) → ℝ}
       field_simp [hpos]; ring
     rw [hpar_split, hcoeff, sub_smul]; abel
 
+private lemma half_rotVec_add_accel_eq {bHat a : EuclideanSpace ℝ (Fin 3)}
+    (hb : ‖bHat‖ = 1) (θ dt : ℝ) :
+    let aPerp := perpComp bHat a
+    (dt / 2) • rotVec bHat θ a + (dt / 2) • a =
+      dt • parComp bHat a + (dt * ((1 + Real.cos θ) / 2)) • aPerp +
+        (dt * (Real.sin θ / 2)) • cross3 bHat aPerp := by
+  dsimp only
+  set aPerp := perpComp bHat a
+  rw [rotVec_eq_par_perp hb]
+  have ha_split : (dt / 2) • a = (dt / 2) • parComp bHat a + (dt / 2) • aPerp := by
+    rw [← smul_add, parComp_add_perpComp]
+  have hpar_add : (dt / 2) • parComp bHat a + (dt / 2) • parComp bHat a = dt • parComp bHat a := by
+    rw [← add_smul]; ring_nf
+  have h1 : ((dt / 2) * Real.cos θ) • aPerp + (dt / 2) • aPerp =
+      (dt * ((1 + Real.cos θ) / 2)) • aPerp := by
+    rw [← add_smul]; congr 1; ring
+  rw [ha_split, smul_add, smul_add, smul_smul, smul_smul,
+    show (dt / 2) * Real.sin θ = dt * (Real.sin θ / 2) by ring]
+  dsimp [aPerp] at h1 ⊢
+  calc _ = ((dt / 2) • parComp bHat a + (dt / 2) • parComp bHat a) +
+          (((dt / 2) * Real.cos θ) • perpComp bHat a + (dt / 2) • perpComp bHat a) +
+          (dt * (Real.sin θ / 2)) • cross3 bHat (perpComp bHat a) := by abel
+    _ = _ := by rw [hpar_add, h1]
+
+private lemma norm_cross3_perpComp_eq {bHat a : EuclideanSpace ℝ (Fin 3)} (hb : ‖bHat‖ = 1) :
+    ‖cross3 bHat (perpComp bHat a)‖ = ‖perpComp bHat a‖ := by
+  rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_cross3_perp hb, perpComp_def,
+    parComp_def, inner_b_perpComp hb, zero_smul, sub_zero]
+
+private lemma generalEBSplit_diff_eq {ω : EuclideanSpace ℝ (Fin 3) → ℝ}
+    {bHat : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
+    (a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
+    {r : EuclideanSpace ℝ (Fin 3)} (hb : ‖bHat r‖ = 1) (hω : ω r ≠ 0)
+    (v₀ : EuclideanSpace ℝ (Fin 3)) {dt : ℝ} (hθ_ne : ω r * dt ≠ 0) :
+    let θ := ω r * dt
+    let aPerp := perpComp (bHat r) (a r)
+    (rotVec (bHat r) θ (v₀ + (dt / 2) • a r) + (dt / 2) • a r) -
+      (vB ω bHat r v₀ dt + vF ω bHat a r dt) =
+      (dt * (Real.sin θ / 2 - (1 - Real.cos θ) / θ)) • cross3 (bHat r) aPerp +
+        (dt * ((1 + Real.cos θ) / 2 - Real.sin θ / θ)) • aPerp := by
+  dsimp only
+  set θ := ω r * dt
+  set aPerp := perpComp (bHat r) (a r)
+  have hdt_ne : dt ≠ 0 := right_ne_zero_of_mul hθ_ne
+  have hrot_a := half_rotVec_add_accel_eq (a := a r) hb θ dt
+  dsimp only at hrot_a
+  have hvF_rew : vF ω bHat a r dt =
+      dt • parComp (bHat r) (a r) +
+        (dt * (Real.sin θ / θ)) • aPerp +
+        (dt * ((1 - Real.cos θ) / θ)) • cross3 (bHat r) aPerp := by
+    rw [vF_eq_par_perp hb hω dt, smul_add, smul_smul, smul_smul,
+      show (1 / ω r) * (1 - Real.cos θ) = dt * ((1 - Real.cos θ) / θ) by
+        dsimp [θ]; field_simp [hω, hdt_ne],
+      show (1 / ω r) * Real.sin θ = dt * (Real.sin θ / θ) by
+        dsimp [θ]; field_simp [hω, hdt_ne]]
+    dsimp [aPerp, θ]; abel
+  rw [rotVec_add_vec, rotVec_smul_vec, ← vB_def, add_assoc, hrot_a, hvF_rew]
+  calc _ = ((dt * (Real.sin θ / 2)) • cross3 (bHat r) aPerp -
+            (dt * ((1 - Real.cos θ) / θ)) • cross3 (bHat r) aPerp) +
+          ((dt * ((1 + Real.cos θ) / 2)) • aPerp - (dt * (Real.sin θ / θ)) • aPerp) := by abel
+    _ = _ := by rw [← sub_smul, ← sub_smul, ← mul_sub, ← mul_sub]
+
 /-- Second-order splitting discrepancy for a general rotation angle $\theta = \omega(\mathbf{r})
 \Delta t \ne 0$ (Eq. (6.19)): local $O(|\Delta t|\theta^2) = O(\Delta t^3)$ discrepancy. -/
 theorem generalEBSplit_taylor_bound {ω : EuclideanSpace ℝ (Fin 3) → ℝ}
@@ -889,48 +964,9 @@ theorem generalEBSplit_taylor_bound {ω : EuclideanSpace ℝ (Fin 3) → ℝ}
   set θ := ω r * dt
   set aPerp := perpComp (bHat r) (a r)
   have hθ_abs_pos : 0 < |θ| := abs_pos.mpr hθ_ne
-  have hdt_ne : dt ≠ 0 := right_ne_zero_of_mul hθ_ne
-  have hrot_a : (dt / 2) • rotVec (bHat r) θ (a r) + (dt / 2) • a r =
-      dt • parComp (bHat r) (a r) +
-        (dt * ((1 + Real.cos θ) / 2)) • aPerp +
-        (dt * (Real.sin θ / 2)) • cross3 (bHat r) aPerp := by
-    rw [rotVec_eq_par_perp hb]
-    have ha_split : (dt / 2) • a r = (dt / 2) • parComp (bHat r) (a r) + (dt / 2) • aPerp := by
-      rw [← smul_add, parComp_add_perpComp]
-    have hpar_add : (dt / 2) • parComp (bHat r) (a r) + (dt / 2) • parComp (bHat r) (a r) =
-        dt • parComp (bHat r) (a r) := by rw [← add_smul]; ring_nf
-    have h1 : ((dt / 2) * Real.cos θ) • aPerp + (dt / 2) • aPerp =
-        (dt * ((1 + Real.cos θ) / 2)) • aPerp := by rw [← add_smul]; congr 1; ring
-    rw [ha_split, smul_add, smul_add, smul_smul, smul_smul,
-      show (dt / 2) * Real.sin θ = dt * (Real.sin θ / 2) by ring]
-    dsimp [aPerp] at h1 ⊢
-    calc _ = ((dt / 2) • parComp (bHat r) (a r) + (dt / 2) • parComp (bHat r) (a r)) +
-            (((dt / 2) * Real.cos θ) • perpComp (bHat r) (a r) +
-              (dt / 2) • perpComp (bHat r) (a r)) +
-            (dt * (Real.sin θ / 2)) • cross3 (bHat r) (perpComp (bHat r) (a r)) := by abel
-      _ = _ := by rw [hpar_add, h1]
-  have hvF_rew : vF ω bHat a r dt =
-      dt • parComp (bHat r) (a r) +
-        (dt * (Real.sin θ / θ)) • aPerp +
-        (dt * ((1 - Real.cos θ) / θ)) • cross3 (bHat r) aPerp := by
-    rw [vF_eq_par_perp hb hω dt, smul_add, smul_smul, smul_smul,
-      show (1 / ω r) * (1 - Real.cos θ) = dt * ((1 - Real.cos θ) / θ) by
-        dsimp [θ]; field_simp [hω, hdt_ne],
-      show (1 / ω r) * Real.sin θ = dt * (Real.sin θ / θ) by
-        dsimp [θ]; field_simp [hω, hdt_ne]]
-    dsimp [aPerp, θ]; abel
-  have hdiff : (rotVec (bHat r) θ (v₀ + (dt / 2) • a r) + (dt / 2) • a r) -
-      (vB ω bHat r v₀ dt + vF ω bHat a r dt) =
-      (dt * (Real.sin θ / 2 - (1 - Real.cos θ) / θ)) • cross3 (bHat r) aPerp +
-        (dt * ((1 + Real.cos θ) / 2 - Real.sin θ / θ)) • aPerp := by
-    rw [rotVec_add_vec, rotVec_smul_vec, ← vB_def, add_assoc, hrot_a, hvF_rew]
-    calc _ = ((dt * (Real.sin θ / 2)) • cross3 (bHat r) aPerp -
-              (dt * ((1 - Real.cos θ) / θ)) • cross3 (bHat r) aPerp) +
-            ((dt * ((1 + Real.cos θ) / 2)) • aPerp - (dt * (Real.sin θ / θ)) • aPerp) := by abel
-      _ = _ := by rw [← sub_smul, ← sub_smul, ← mul_sub, ← mul_sub]
-  have hnorm_cross : ‖cross3 (bHat r) aPerp‖ = ‖aPerp‖ := by
-    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_cross3_perp hb]
-    dsimp [aPerp]; rw [perpComp_def, parComp_def, inner_b_perpComp hb, zero_smul, sub_zero]
+  have hdiff := generalEBSplit_diff_eq a hb hω v₀ hθ_ne
+  dsimp only at hdiff
+  have hnorm_cross : ‖cross3 (bHat r) aPerp‖ = ‖aPerp‖ := norm_cross3_perpComp_eq hb
   have hsin_b : |Real.sin θ / 2 - (1 - Real.cos θ) / θ| ≤ |θ| ^ 3 / 8 := by
     have hc1 : |(1 - Real.cos θ) / θ - θ / 2| ≤ |θ| ^ 3 / 24 := by
       rw [show (1 - Real.cos θ) / θ - θ / 2 = ((1 - Real.cos θ) - θ ^ 2 / 2) / θ by
@@ -977,6 +1013,142 @@ theorem generalEBSplit_taylor_bound {ω : EuclideanSpace ℝ (Fin 3) → ℝ}
           hnorm_cross]
     _ ≤ |dt| * (|θ| ^ 3 / 8) * ‖aPerp‖ + |dt| * (5 * θ ^ 2 / 12) * ‖aPerp‖ := by gcongr
     _ = |dt| * (|θ| ^ 3 / 8 + 5 * θ ^ 2 / 12) * ‖aPerp‖ := by ring
+
+/-- Explicit Eq. (6.19) Taylor expansion for the general-angle $\mathbf{E}$-$\mathbf{B}$
+splitting force term $\frac{\Delta t}{2}(R(\hat{\mathbf{B}}(\mathbf{r}), \theta) +
+I)[\mathbf{a}]$, showing the coefficients $\theta(1/2 - \theta^2/12)$ and $1 - \theta^2/4$
+(vs. $1/2 - \theta^2/24$ and $1 - \theta^2/6$ in Eq. (6.10)). -/
+theorem generalEBSplit_eq619_taylor_bound {ω : EuclideanSpace ℝ (Fin 3) → ℝ}
+    {bHat a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
+    {r : EuclideanSpace ℝ (Fin 3)} (hb : ‖bHat r‖ = 1) (dt : ℝ) :
+    let θ := ω r * dt
+    let aPerp := perpComp (bHat r) (a r)
+    ‖(dt / 2) • (rotVec (bHat r) θ (a r) + a r) -
+      (dt • parComp (bHat r) (a r) +
+        dt • ((θ * (1 / 2 - θ ^ 2 / 12)) • cross3 (bHat r) aPerp +
+          (1 - θ ^ 2 / 4) • aPerp))‖ ≤
+      |dt| * (|θ| ^ 5 / 240 + θ ^ 4 / 48) * ‖aPerp‖ := by
+  dsimp only
+  set θ := ω r * dt
+  set aPerp := perpComp (bHat r) (a r)
+  have hrot_a := half_rotVec_add_accel_eq (a := a r) hb θ dt
+  dsimp only at hrot_a
+  have hdiff : (dt / 2) • (rotVec (bHat r) θ (a r) + a r) -
+      (dt • parComp (bHat r) (a r) +
+        dt • ((θ * (1 / 2 - θ ^ 2 / 12)) • cross3 (bHat r) aPerp +
+          (1 - θ ^ 2 / 4) • aPerp)) =
+      (dt * (Real.sin θ / 2 - θ * (1 / 2 - θ ^ 2 / 12))) • cross3 (bHat r) aPerp +
+        (dt * ((1 + Real.cos θ) / 2 - (1 - θ ^ 2 / 4))) • aPerp := by
+    rw [smul_add, hrot_a, smul_add, smul_smul, smul_smul]
+    calc _ = ((dt * (Real.sin θ / 2)) • cross3 (bHat r) aPerp -
+              (dt * (θ * (1 / 2 - θ ^ 2 / 12))) • cross3 (bHat r) aPerp) +
+            ((dt * ((1 + Real.cos θ) / 2)) • aPerp -
+              (dt * (1 - θ ^ 2 / 4)) • aPerp) := by abel
+      _ = _ := by rw [← sub_smul, ← sub_smul, ← mul_sub, ← mul_sub]
+  have hsin_b : |Real.sin θ / 2 - θ * (1 / 2 - θ ^ 2 / 12)| ≤ |θ| ^ 5 / 240 := by
+    rw [show Real.sin θ / 2 - θ * (1 / 2 - θ ^ 2 / 12) =
+      (Real.sin θ - (θ - θ ^ 3 / 6)) / 2 by ring, abs_div,
+      abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+    linarith [sin_taylor_five θ]
+  have hcos_b : |(1 + Real.cos θ) / 2 - (1 - θ ^ 2 / 4)| ≤ θ ^ 4 / 48 := by
+    have hlow : 0 ≤ Real.cos θ - (1 - θ ^ 2 / 2) := sub_nonneg.mpr (cos_ge_one_sub_sq_div_two θ)
+    have hup : Real.cos θ - (1 - θ ^ 2 / 2) ≤ θ ^ 4 / 24 := by linarith [(cos_taylor_four θ).1]
+    rw [show (1 + Real.cos θ) / 2 - (1 - θ ^ 2 / 4) =
+      (Real.cos θ - (1 - θ ^ 2 / 2)) / 2 by ring,
+      abs_of_nonneg (div_nonneg hlow (by norm_num))]
+    linarith
+  have hnorm_cross : ‖cross3 (bHat r) aPerp‖ = ‖aPerp‖ := norm_cross3_perpComp_eq hb
+  rw [hdiff]
+  calc ‖(dt * (Real.sin θ / 2 - θ * (1 / 2 - θ ^ 2 / 12))) • cross3 (bHat r) aPerp +
+        (dt * ((1 + Real.cos θ) / 2 - (1 - θ ^ 2 / 4))) • aPerp‖
+      ≤ ‖(dt * (Real.sin θ / 2 - θ * (1 / 2 - θ ^ 2 / 12))) • cross3 (bHat r) aPerp‖ +
+          ‖(dt * ((1 + Real.cos θ) / 2 - (1 - θ ^ 2 / 4))) • aPerp‖ := norm_add_le _ _
+    _ = |dt| * |Real.sin θ / 2 - θ * (1 / 2 - θ ^ 2 / 12)| * ‖aPerp‖ +
+          |dt| * |(1 + Real.cos θ) / 2 - (1 - θ ^ 2 / 4)| * ‖aPerp‖ := by
+        rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul,
+          hnorm_cross]
+    _ ≤ |dt| * (|θ| ^ 5 / 240) * ‖aPerp‖ + |dt| * (θ ^ 4 / 48) * ‖aPerp‖ := by gcongr
+    _ = |dt| * (|θ| ^ 5 / 240 + θ ^ 4 / 48) * ‖aPerp‖ := by ring
+
+/-- Quantitative lower bound on the third-order splitting discrepancy of general-angle
+$\mathbf{E}$-$\mathbf{B}$ half-kick splitting (Section 6, Eq. (6.19)): for
+$0 < |\theta| \le 1$, the discrepancy is bounded below by $\frac{1}{16}|\Delta t|\theta^2
+\|\mathbf{a}_\perp\|$. -/
+theorem generalEBSplit_discrepancy_lower_bound {ω : EuclideanSpace ℝ (Fin 3) → ℝ}
+    {bHat a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
+    {r : EuclideanSpace ℝ (Fin 3)} (hb : ‖bHat r‖ = 1) (hω : ω r ≠ 0)
+    (v₀ : EuclideanSpace ℝ (Fin 3)) {dt : ℝ} (hθ_ne : ω r * dt ≠ 0)
+    (hθ_le : |ω r * dt| ≤ 1) :
+    let θ := ω r * dt
+    let aPerp := perpComp (bHat r) (a r)
+    |dt| * θ ^ 2 / 16 * ‖aPerp‖ ≤
+      ‖(rotVec (bHat r) θ (v₀ + (dt / 2) • a r) + (dt / 2) • a r) -
+        (vB ω bHat r v₀ dt + vF ω bHat a r dt)‖ := by
+  dsimp only
+  set θ := ω r * dt
+  set aPerp := perpComp (bHat r) (a r)
+  have hdiff := generalEBSplit_diff_eq a hb hω v₀ hθ_ne
+  dsimp only at hdiff
+  set c₁ := dt * (Real.sin θ / 2 - (1 - Real.cos θ) / θ)
+  set c₂ := dt * ((1 + Real.cos θ) / 2 - Real.sin θ / θ)
+  have hsin_div : 1 - θ ^ 2 / 6 ≤ Real.sin θ / θ := by
+    have hsin_abs : |θ| - |θ| ^ 3 / 6 ≤ Real.sin |θ| := by
+      linarith [sin_sub_cubic_nonneg (abs_nonneg θ)]
+    have hθ_abs_pos : 0 < |θ| := abs_pos.mpr hθ_ne
+    have hdiv : 1 - |θ| ^ 2 / 6 ≤ Real.sin |θ| / |θ| := by
+      rw [le_div_iff₀ hθ_abs_pos]
+      calc (1 - |θ| ^ 2 / 6) * |θ| = |θ| - |θ| ^ 3 / 6 := by ring
+        _ ≤ Real.sin |θ| := hsin_abs
+    have hsym : Real.sin |θ| / |θ| = Real.sin θ / θ := by
+      rcases le_or_gt 0 θ with h | h
+      · rw [abs_of_nonneg h]
+      · rw [abs_of_neg h, Real.sin_neg, neg_div_neg_eq]
+    rw [sq_abs] at hdiv
+    rw [← hsym]; exact hdiv
+  have hcos_half : (1 + Real.cos θ) / 2 ≤ 1 - θ ^ 2 / 4 + θ ^ 4 / 48 := by
+    linarith [(cos_taylor_four θ).1]
+  have hθ_sq_le : θ ^ 2 ≤ 1 := by nlinarith [abs_le.mp hθ_le]
+  have hgap : θ ^ 2 / 16 ≤ Real.sin θ / θ - (1 + Real.cos θ) / 2 := by
+    nlinarith [sq_nonneg θ]
+  have hc₂_lb : |dt| * θ ^ 2 / 16 ≤ |c₂| := by
+    have habs_gap : θ ^ 2 / 16 ≤ |(1 + Real.cos θ) / 2 - Real.sin θ / θ| :=
+      le_trans hgap (by simpa [neg_sub] using neg_le_abs ((1 + Real.cos θ) / 2 - Real.sin θ / θ))
+    calc |dt| * θ ^ 2 / 16 = |dt| * (θ ^ 2 / 16) := by ring
+      _ ≤ |dt| * |(1 + Real.cos θ) / 2 - Real.sin θ / θ| :=
+          mul_le_mul_of_nonneg_left habs_gap (abs_nonneg dt)
+      _ = |c₂| := (abs_mul dt _).symm
+  have hsq : (|c₂| * ‖aPerp‖) ^ 2 ≤ ‖c₁ • cross3 (bHat r) aPerp + c₂ • aPerp‖ ^ 2 := by
+    rw [norm_add_sq_real, real_inner_smul_left, real_inner_smul_right, inner_cross3_right_self,
+      mul_zero, mul_zero, mul_zero, add_zero, norm_smul, norm_smul, Real.norm_eq_abs,
+      Real.norm_eq_abs, mul_pow, sq_abs]
+    nlinarith [sq_nonneg (|c₁| * ‖cross3 (bHat r) aPerp‖)]
+  have hnorm_lb : |c₂| * ‖aPerp‖ ≤ ‖c₁ • cross3 (bHat r) aPerp + c₂ • aPerp‖ :=
+    (sq_le_sq₀ (mul_nonneg (abs_nonneg c₂) (norm_nonneg aPerp)) (norm_nonneg _)).mp hsq
+  rw [hdiff]
+  exact le_trans (mul_le_mul_of_nonneg_right hc₂_lb (norm_nonneg aPerp)) hnorm_lb
+
+/-- Non-exactness of general-angle $\mathbf{E}$-$\mathbf{B}$ half-kick splitting (Section 6,
+lines 1156–1164): whenever $0 < |\omega(\mathbf{r})\Delta t| \le 1$ and
+$\mathbf{a}_\perp(\mathbf{r}) \neq 0$, the splitting with angle $\theta = \omega(\mathbf{r})
+\Delta t$ does not equal the exact update $\mathbf{v}_B + \mathbf{v}_F$. -/
+theorem generalEBSplit_ne_exact {ω : EuclideanSpace ℝ (Fin 3) → ℝ}
+    {bHat a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
+    {r : EuclideanSpace ℝ (Fin 3)} (hb : ‖bHat r‖ = 1) (hω : ω r ≠ 0)
+    (v₀ : EuclideanSpace ℝ (Fin 3)) {dt : ℝ} (hθ_ne : ω r * dt ≠ 0)
+    (hθ_le : |ω r * dt| ≤ 1) (haPerp : perpComp (bHat r) (a r) ≠ 0) :
+    rotVec (bHat r) (ω r * dt) (v₀ + (dt / 2) • a r) + (dt / 2) • a r ≠
+      vB ω bHat r v₀ dt + vF ω bHat a r dt := by
+  have hlb := generalEBSplit_discrepancy_lower_bound (a := a) hb hω v₀ hθ_ne hθ_le
+  dsimp only at hlb
+  have hdt_ne : dt ≠ 0 := right_ne_zero_of_mul hθ_ne
+  have hpos : 0 < |dt| * (ω r * dt) ^ 2 / 16 * ‖perpComp (bHat r) (a r)‖ :=
+    mul_pos (div_pos (mul_pos (abs_pos.mpr hdt_ne) (sq_pos_of_ne_zero hθ_ne)) (by norm_num))
+      (norm_pos_iff.mpr haPerp)
+  intro heq
+  have hzero : ‖(rotVec (bHat r) (ω r * dt) (v₀ + (dt / 2) • a r) + (dt / 2) • a r) -
+      (vB ω bHat r v₀ dt + vF ω bHat a r dt)‖ = 0 := by
+    rw [heq, sub_self, norm_zero]
+  linarith
 
 end BorisImplicitAndEquivalence
 

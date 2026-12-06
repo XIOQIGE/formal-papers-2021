@@ -48,8 +48,7 @@ All declarations live under `Papers.arxiv_2104_06186.AttributedGraph`:
 
 ## Source correspondence
 
-- `elsarticle-template-1-num.tex` (Section 5,
-  ``):
+- `elsarticle-template-1-num.tex` (Section 5, Proposition 1):
   - Strict-subadditive solution bijections between optimal `GMM` solutions and `F2`/`F1`/edit-path
     optima: `liftF2_y_eq_of_isF2Optimal`, `isF2Optimal_iff_isMatchingOptimal_and_eq_liftF2`,
     `optimalMatchingEquivOptimalF2`, `optimalMatchingEquivOptimalF1`,
@@ -64,7 +63,7 @@ All declarations live under `Papers.arxiv_2104_06186.AttributedGraph`:
 ## Formalization notes
 
 - In `elsarticle-template-1-num.tex` (Section 5,
-  ``), the source asserts an unconditional equivalence between
+  Proposition 1), the source asserts an unconditional equivalence between
   optimal solutions of `F2` (and `F2'`) and `GMM'` / `GMM` under `inducedSimilarity c`. In fact:
   1. **Strict edge subadditivity (`EditCost.IsStrictEdgeSubadditive`)** is required for a 1-to-1
      bijection between optimal solutions (`optimalMatchingEquivOptimalF2`,
@@ -77,7 +76,7 @@ All declarations live under `Papers.arxiv_2104_06186.AttributedGraph`:
      when `0 < s.edgeSim e₁ e₂` everywhere.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_06186
 
@@ -149,7 +148,7 @@ theorem isF2Optimal_iff_isMatchingOptimal_and_eq_liftF2 {c : EditCost G₁ G₂}
 
 /-- Under strict edge subadditivity, `liftF2` and `y`-projection restrict to a bijection between
 optimal GMM solutions for `inducedSimilarity c` and F2-optimal assignments for `c`. -/
-noncomputable def optimalMatchingEquivOptimalF2
+@[expose] noncomputable def optimalMatchingEquivOptimalF2
     (G₁ : AttributedGraph V₁ L_V L_E) (G₂ : AttributedGraph V₂ L_V L_E)
     (c : EditCost G₁ G₂) (hc : c.IsStrictEdgeSubadditive) :
     {Y : Matrix V₁ V₂ ℝ // IsMatchingOptimal (inducedSimilarity c) Y} ≃
@@ -177,7 +176,7 @@ theorem optimalMatchingEquivOptimalF2_symm_apply
 
 /-- Under strict edge subadditivity, there is a canonical bijection between optimal GMM solutions
 for `inducedSimilarity c` and F1-optimal assignments for `c`. -/
-noncomputable def optimalMatchingEquivOptimalF1
+@[expose] noncomputable def optimalMatchingEquivOptimalF1
     (G₁ : AttributedGraph V₁ L_V L_E) (G₂ : AttributedGraph V₂ L_V L_E)
     (c : EditCost G₁ G₂) (hc : c.IsStrictEdgeSubadditive) :
     {Y : Matrix V₁ V₂ ℝ // IsMatchingOptimal (inducedSimilarity c) Y} ≃
@@ -229,7 +228,7 @@ theorem optimalMatchingEquivOptimalF1_symm_apply
 
 /-- Under strict edge subadditivity, there is a canonical bijection between optimal GMM solutions
 for `inducedSimilarity c` and optimal complete edit paths for `c`. -/
-noncomputable def optimalMatchingEquivOptimalEditPath
+@[expose] noncomputable def optimalMatchingEquivOptimalEditPath
     (G₁ : AttributedGraph V₁ L_V L_E) (G₂ : AttributedGraph V₂ L_V L_E)
     (c : EditCost G₁ G₂) (hc : c.IsStrictEdgeSubadditive) :
     {Y : Matrix V₁ V₂ ℝ // IsMatchingOptimal (inducedSimilarity c) Y} ≃
@@ -371,13 +370,13 @@ theorem isMatchingOptimal_of_isOptimalEditPath_ofSimilarity {s : GraphSimilarity
 `s` are strictly positive. -/
 theorem isStrictEdgeSubadditive_ofSimilarity_iff (s : GraphSimilarity G₁ G₂) :
     (EditCost.ofSimilarity s).IsStrictEdgeSubadditive ↔ ∀ e₁ e₂, 0 < s.edgeSim e₁ e₂ := by
-  simp only [EditCost.isStrictEdgeSubadditive_iff, EditCost.ofSimilarity_edgeSubst,
-    EditCost.ofSimilarity_edgeDel, EditCost.ofSimilarity_edgeIns]
+  simp only [EditCost.isStrictEdgeSubadditive_iff, EditCost.ofSimilarity_edgeSubst s,
+    EditCost.ofSimilarity_edgeDel s, EditCost.ofSimilarity_edgeIns s]
   constructor <;> intro h e₁ e₂ <;> linarith [h e₁ e₂]
 
 /-- Under strictly positive edge similarities, there is a canonical bijection between optimal
 matching matrices for `s` and optimal edit paths for `EditCost.ofSimilarity s`. -/
-noncomputable def optimalMatchingEquivOptimalEditPathOfSimilarity
+@[expose] noncomputable def optimalMatchingEquivOptimalEditPathOfSimilarity
     (G₁ : AttributedGraph V₁ L_V L_E) (G₂ : AttributedGraph V₂ L_V L_E)
     (s : GraphSimilarity G₁ G₂) (hs : ∀ e₁ e₂, 0 < s.edgeSim e₁ e₂) :
     {Y : Matrix V₁ V₂ ℝ // IsMatchingOptimal s Y} ≃

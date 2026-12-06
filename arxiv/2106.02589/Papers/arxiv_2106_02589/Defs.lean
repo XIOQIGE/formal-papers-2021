@@ -59,11 +59,9 @@ forest regression.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2106.02589`, lines 1--1370):
-  - Section 2.1 (``, ``, lines 141--160)
-  - Section 2.2 (``, Eqs. (1)--(2), lines 189--225;
-    ``, ``, lines 469--474)
-  - Section 2.4 & Appendix A.6 (``, ``,
-    ``, ``, lines 363--396, 818--897, 1157--1177)
+  - Section 2.1 (lines 141--160)
+  - Section 2.2 (Eqs. (1)--(2), lines 189--225; lines 469--474)
+  - Section 2.4 & Appendix A.6 (lines 363--396, 818--897, 1157--1177)
 
 ## Formalization Notes
 
@@ -71,7 +69,7 @@ None in the foundational setup; equation-level and theorem-level discrepancies a
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,30 +86,32 @@ variable {K p : ℕ} {m : Fin K → ℕ}
 
 /-- Vertically stacked merged design matrix over all `K` clusters, indexed by
 `Σ t : Fin K, Fin (m t)`. -/
+@[nolint defsWithUnderscore]
 def mergedDesign (X : ∀ t : Fin K, Matrix (Fin (m t)) (Fin p) ℝ) :
     Matrix (Σ t : Fin K, Fin (m t)) (Fin p) ℝ :=
   Matrix.of fun i j ↦ X i.1 i.2 j
 
 lemma mergedDesign_def (X : ∀ t : Fin K, Matrix (Fin (m t)) (Fin p) ℝ) :
-    mergedDesign X = Matrix.of fun i j ↦ X i.1 i.2 j := rfl
+    mergedDesign X = Matrix.of fun i j ↦ X i.1 i.2 j := by rfl
 
 @[simp, grind =]
 lemma mergedDesign_apply (X : ∀ t : Fin K, Matrix (Fin (m t)) (Fin p) ℝ)
     (i : Σ t : Fin K, Fin (m t)) (j : Fin p) :
-    mergedDesign X i j = X i.1 i.2 j := rfl
+    mergedDesign X i j = X i.1 i.2 j := by rfl
 
 /-- Vertically stacked response vector across all `K` clusters. -/
+@[nolint defsWithUnderscore]
 def mergedResponse (y : ∀ t : Fin K, Fin (m t) → ℝ) :
     (Σ t : Fin K, Fin (m t)) → ℝ :=
   fun i ↦ y i.1 i.2
 
 lemma mergedResponse_def (y : ∀ t : Fin K, Fin (m t) → ℝ) :
-    mergedResponse y = fun i ↦ y i.1 i.2 := rfl
+    mergedResponse y = fun i ↦ y i.1 i.2 := by rfl
 
 @[simp, grind =]
 lemma mergedResponse_apply (y : ∀ t : Fin K, Fin (m t) → ℝ)
     (i : Σ t : Fin K, Fin (m t)) :
-    mergedResponse y i = y i.1 i.2 := rfl
+    mergedResponse y i = y i.1 i.2 := by rfl
 
 /-- The Gram matrix of the stacked merged design equals the sum of cluster Gram matrices:
 `Xᵀ * X = ∑ t, X_tᵀ * X_t`. -/
@@ -144,29 +144,32 @@ end ClusteredDesign
 section OLSPredictors
 
 /-- Single-cluster OLS coefficient estimator `(Xᵀ X)⁻¹ Xᵀ y`. -/
+@[nolint defsWithUnderscore]
 def olsClusterEstimate {ι : Type*} [Fintype ι] {p : ℕ} (X : Matrix ι (Fin p) ℝ)
     (y : ι → ℝ) : Fin p → ℝ :=
   ProbabilityTheory.multipleOlsEstimate X y
 
 lemma olsClusterEstimate_def {ι : Type*} [Fintype ι] {p : ℕ} (X : Matrix ι (Fin p) ℝ)
     (y : ι → ℝ) :
-    olsClusterEstimate X y = ProbabilityTheory.multipleOlsEstimate X y := rfl
+    olsClusterEstimate X y = ProbabilityTheory.multipleOlsEstimate X y := by rfl
 
 @[simp, grind =]
 lemma olsClusterEstimate_apply {ι : Type*} [Fintype ι] {p : ℕ} (X : Matrix ι (Fin p) ℝ)
     (y : ι → ℝ) (j : Fin p) :
-    olsClusterEstimate X y j = ProbabilityTheory.multipleOlsEstimate X y j := rfl
+    olsClusterEstimate X y j = ProbabilityTheory.multipleOlsEstimate X y j := by rfl
 
 /-- Single-cluster OLS prediction `x_*^T β̂` at a test covariate vector `x_*`. -/
+@[nolint defsWithUnderscore]
 def olsClusterPrediction {ι : Type*} [Fintype ι] {p : ℕ} (X : Matrix ι (Fin p) ℝ)
     (y : ι → ℝ) (xStar : Fin p → ℝ) : ℝ :=
   xStar ⬝ᵥ olsClusterEstimate X y
 
 lemma olsClusterPrediction_def {ι : Type*} [Fintype ι] {p : ℕ} (X : Matrix ι (Fin p) ℝ)
     (y : ι → ℝ) (xStar : Fin p → ℝ) :
-    olsClusterPrediction X y xStar = xStar ⬝ᵥ olsClusterEstimate X y := rfl
+    olsClusterPrediction X y xStar = xStar ⬝ᵥ olsClusterEstimate X y := by rfl
 
 /-- Merged OLS prediction `x_*^T (X^T X)⁻¹ X^T Y` trained on all clusters combined. -/
+@[nolint defsWithUnderscore]
 def olsMergedPrediction {K p : ℕ} {m : Fin K → ℕ}
     (X : ∀ t : Fin K, Matrix (Fin (m t)) (Fin p) ℝ)
     (y : ∀ t : Fin K, Fin (m t) → ℝ) (xStar : Fin p → ℝ) : ℝ :=
@@ -176,9 +179,10 @@ lemma olsMergedPrediction_def {K p : ℕ} {m : Fin K → ℕ}
     (X : ∀ t : Fin K, Matrix (Fin (m t)) (Fin p) ℝ)
     (y : ∀ t : Fin K, Fin (m t) → ℝ) (xStar : Fin p → ℝ) :
     olsMergedPrediction X y xStar =
-      xStar ⬝ᵥ ProbabilityTheory.multipleOlsEstimate (mergedDesign X) (mergedResponse y) := rfl
+      xStar ⬝ᵥ ProbabilityTheory.multipleOlsEstimate (mergedDesign X) (mergedResponse y) := by rfl
 
 /-- Weighted ensemble OLS prediction `∑ t, w_t * Ŷ_t(x_*)`. -/
+@[nolint defsWithUnderscore]
 def olsEnsemblePrediction {K p : ℕ} {m : Fin K → ℕ} (w : Fin K → ℝ)
     (X : ∀ t : Fin K, Matrix (Fin (m t)) (Fin p) ℝ)
     (y : ∀ t : Fin K, Fin (m t) → ℝ) (xStar : Fin p → ℝ) : ℝ :=
@@ -188,7 +192,7 @@ lemma olsEnsemblePrediction_def {K p : ℕ} {m : Fin K → ℕ} (w : Fin K → �
     (X : ∀ t : Fin K, Matrix (Fin (m t)) (Fin p) ℝ)
     (y : ∀ t : Fin K, Fin (m t) → ℝ) (xStar : Fin p → ℝ) :
     olsEnsemblePrediction w X y xStar =
-      ∑ t : Fin K, w t * olsClusterPrediction (X t) (y t) xStar := rfl
+      ∑ t : Fin K, w t * olsClusterPrediction (X t) (y t) xStar := by rfl
 
 private lemma olsClusterPrediction_expansion {ι : Type*} [Fintype ι] {p : ℕ}
     {X : Matrix ι (Fin p) ℝ} (hX : (ProbabilityTheory.gramMatrix X).PosDef) (β : Fin p → ℝ)
@@ -435,13 +439,14 @@ section ConditionalVariances
 
 /-- Normalized single-cluster OLS conditional prediction variance `x_*^T (X^T X)⁻¹ x_*`
 (Eqs. (1)--(2) with `σ^2 = 1`). -/
+@[nolint defsWithUnderscore]
 def clusterCondVar {ι : Type*} [Fintype ι] {p : ℕ} (X : Matrix ι (Fin p) ℝ)
     (xStar : Fin p → ℝ) : ℝ :=
   xStar ⬝ᵥ ((ProbabilityTheory.gramMatrix X)⁻¹ *ᵥ xStar)
 
 lemma clusterCondVar_def {ι : Type*} [Fintype ι] {p : ℕ} (X : Matrix ι (Fin p) ℝ)
     (xStar : Fin p → ℝ) :
-    clusterCondVar X xStar = xStar ⬝ᵥ ((ProbabilityTheory.gramMatrix X)⁻¹ *ᵥ xStar) := rfl
+    clusterCondVar X xStar = xStar ⬝ᵥ ((ProbabilityTheory.gramMatrix X)⁻¹ *ᵥ xStar) := by rfl
 
 lemma clusterCondVar_nonneg {ι : Type*} [Fintype ι] {p : ℕ} {X : Matrix ι (Fin p) ℝ}
     (hX : (ProbabilityTheory.gramMatrix X).PosDef) (xStar : Fin p → ℝ) :
@@ -456,6 +461,7 @@ lemma clusterCondVar_pos {ι : Type*} [Fintype ι] {p : ℕ} {X : Matrix ι (Fin
   exact hX.inv.dotProduct_mulVec_pos hx
 
 /-- Inverse-variance weights `w_t^opt(x_*) = (∑_s σ_s⁻²)⁻¹ σ_t⁻²` for predicting at `x_*`. -/
+@[nolint defsWithUnderscore]
 def ivwWeight {K p : ℕ} {m : Fin K → ℕ}
     (X : ∀ t : Fin K, Matrix (Fin (m t)) (Fin p) ℝ) (xStar : Fin p → ℝ) (t : Fin K) : ℝ :=
   (∑ s : Fin K, (clusterCondVar (X s) xStar)⁻¹)⁻¹ * (clusterCondVar (X t) xStar)⁻¹
@@ -463,19 +469,21 @@ def ivwWeight {K p : ℕ} {m : Fin K → ℕ}
 lemma ivwWeight_def {K p : ℕ} {m : Fin K → ℕ}
     (X : ∀ t : Fin K, Matrix (Fin (m t)) (Fin p) ℝ) (xStar : Fin p → ℝ) (t : Fin K) :
     ivwWeight X xStar t =
-      (∑ s : Fin K, (clusterCondVar (X s) xStar)⁻¹)⁻¹ * (clusterCondVar (X t) xStar)⁻¹ := rfl
+      (∑ s : Fin K, (clusterCondVar (X s) xStar)⁻¹)⁻¹ * (clusterCondVar (X t) xStar)⁻¹ := by rfl
 
 /-- Optimal IVW ensemble conditional variance `[∑_{t=1}^K (x_*^T (X_t^T X_t)⁻¹ x_*)⁻¹]⁻¹`
 (Eq. (1)). -/
+@[nolint defsWithUnderscore]
 def ensembleOptCondVar {K p : ℕ} {m : Fin K → ℕ}
     (X : ∀ t : Fin K, Matrix (Fin (m t)) (Fin p) ℝ) (xStar : Fin p → ℝ) : ℝ :=
   (∑ t : Fin K, (clusterCondVar (X t) xStar)⁻¹)⁻¹
 
 lemma ensembleOptCondVar_def {K p : ℕ} {m : Fin K → ℕ}
     (X : ∀ t : Fin K, Matrix (Fin (m t)) (Fin p) ℝ) (xStar : Fin p → ℝ) :
-    ensembleOptCondVar X xStar = (∑ t : Fin K, (clusterCondVar (X t) xStar)⁻¹)⁻¹ := rfl
+    ensembleOptCondVar X xStar = (∑ t : Fin K, (clusterCondVar (X t) xStar)⁻¹)⁻¹ := by rfl
 
 /-- Merged OLS conditional variance `x_*^T (∑_{t=1}^K X_t^T X_t)⁻¹ x_*` (Eq. (2)). -/
+@[nolint defsWithUnderscore]
 def mergedCondVar {K p : ℕ} {m : Fin K → ℕ}
     (X : ∀ t : Fin K, Matrix (Fin (m t)) (Fin p) ℝ) (xStar : Fin p → ℝ) : ℝ :=
   xStar ⬝ᵥ ((∑ t : Fin K, ProbabilityTheory.gramMatrix (X t))⁻¹ *ᵥ xStar)
@@ -483,7 +491,7 @@ def mergedCondVar {K p : ℕ} {m : Fin K → ℕ}
 lemma mergedCondVar_def {K p : ℕ} {m : Fin K → ℕ}
     (X : ∀ t : Fin K, Matrix (Fin (m t)) (Fin p) ℝ) (xStar : Fin p → ℝ) :
     mergedCondVar X xStar =
-      xStar ⬝ᵥ ((∑ t : Fin K, ProbabilityTheory.gramMatrix (X t))⁻¹ *ᵥ xStar) := rfl
+      xStar ⬝ᵥ ((∑ t : Fin K, ProbabilityTheory.gramMatrix (X t))⁻¹ *ᵥ xStar) := by rfl
 
 lemma mergedCondVar_eq_clusterCondVar {K p : ℕ} {m : Fin K → ℕ}
     (X : ∀ t : Fin K, Matrix (Fin (m t)) (Fin p) ℝ) (xStar : Fin p → ℝ) :
@@ -580,29 +588,32 @@ theorem mergedCondVar_le_ensembleOptCondVar {K p : ℕ} {m : Fin K → ℕ} (hK 
   exact (mul_le_mul_iff_right₀ hm_pos).mp (by linarith [hbound])
 
 /-- Trace-averaged single-cluster variance `tr((X^T X)⁻¹)` (expectation over `x_* ~ N(0, I)`). -/
+@[nolint defsWithUnderscore]
 def clusterAvgVar {ι : Type*} [Fintype ι] {p : ℕ} (X : Matrix ι (Fin p) ℝ) : ℝ :=
   (ProbabilityTheory.gramMatrix X)⁻¹.trace
 
 lemma clusterAvgVar_def {ι : Type*} [Fintype ι] {p : ℕ} (X : Matrix ι (Fin p) ℝ) :
-    clusterAvgVar X = (ProbabilityTheory.gramMatrix X)⁻¹.trace := rfl
+    clusterAvgVar X = (ProbabilityTheory.gramMatrix X)⁻¹.trace := by rfl
 
 /-- Trace-averaged optimal ensemble variance `[∑_{t=1}^K (tr((X_t^T X_t)⁻¹))⁻¹]⁻¹`. -/
+@[nolint defsWithUnderscore]
 def ensembleAvgCondVar {K p : ℕ} {m : Fin K → ℕ}
     (X : ∀ t : Fin K, Matrix (Fin (m t)) (Fin p) ℝ) : ℝ :=
   (∑ t : Fin K, (clusterAvgVar (X t))⁻¹)⁻¹
 
 lemma ensembleAvgCondVar_def {K p : ℕ} {m : Fin K → ℕ}
     (X : ∀ t : Fin K, Matrix (Fin (m t)) (Fin p) ℝ) :
-    ensembleAvgCondVar X = (∑ t : Fin K, (clusterAvgVar (X t))⁻¹)⁻¹ := rfl
+    ensembleAvgCondVar X = (∑ t : Fin K, (clusterAvgVar (X t))⁻¹)⁻¹ := by rfl
 
 /-- Trace-averaged merged variance `tr((∑_{t=1}^K X_t^T X_t)⁻¹)`. -/
+@[nolint defsWithUnderscore]
 def mergedAvgCondVar {K p : ℕ} {m : Fin K → ℕ}
     (X : ∀ t : Fin K, Matrix (Fin (m t)) (Fin p) ℝ) : ℝ :=
   (∑ t : Fin K, ProbabilityTheory.gramMatrix (X t))⁻¹.trace
 
 lemma mergedAvgCondVar_def {K p : ℕ} {m : Fin K → ℕ}
     (X : ∀ t : Fin K, Matrix (Fin (m t)) (Fin p) ℝ) :
-    mergedAvgCondVar X = (∑ t : Fin K, ProbabilityTheory.gramMatrix (X t))⁻¹.trace := rfl
+    mergedAvgCondVar X = (∑ t : Fin K, ProbabilityTheory.gramMatrix (X t))⁻¹.trace := by rfl
 
 end ConditionalVariances
 
@@ -611,19 +622,21 @@ end ConditionalVariances
 section CenteredRandomForest
 
 /-- Tree split depth `⌈log₂ k_n⌉` for leaf budget parameter `k_n`. -/
+@[nolint defsWithUnderscore]
 def treeDepth (k_n : ℝ) : ℕ :=
   Nat.ceil (Real.logb 2 k_n)
 
-lemma treeDepth_def (k_n : ℝ) : treeDepth k_n = Nat.ceil (Real.logb 2 k_n) := rfl
+lemma treeDepth_def (k_n : ℝ) : treeDepth k_n = Nat.ceil (Real.logb 2 k_n) := by rfl
 
 /-- Number of times coordinate `j : Fin p` is chosen across `L` random splits
 `θ : Fin L → Fin p`. -/
+@[nolint defsWithUnderscore]
 def splitCount {L p : ℕ} (θ : Fin L → Fin p) (j : Fin p) : ℕ :=
   by classical exact (Finset.univ.filter fun ℓ : Fin L ↦ θ ℓ = j).card
 
 lemma splitCount_def {L p : ℕ} (θ : Fin L → Fin p) (j : Fin p) :
     splitCount θ j =
-      by classical exact (Finset.univ.filter fun ℓ : Fin L ↦ θ ℓ = j).card := rfl
+      by classical exact (Finset.univ.filter fun ℓ : Fin L ↦ θ ℓ = j).card := by rfl
 
 lemma sum_splitCount {L p : ℕ} (θ : Fin L → Fin p) :
     ∑ j : Fin p, splitCount θ j = L := by
@@ -640,11 +653,12 @@ lemma sum_splitCount {L p : ℕ} (θ : Fin L → Fin p) :
       hab ((Finset.mem_filter.mp h1).2.symm.trans (Finset.mem_filter.mp h2).2)
 
 /-- Discrete categorical probability measure on `Fin p` with coordinate weights `prob`. -/
+@[nolint defsWithUnderscore]
 def splitMeasure {p : ℕ} (prob : Fin p → unitInterval) : Measure (Fin p) :=
   ∑ j : Fin p, ENNReal.ofReal (prob j : ℝ) • Measure.dirac j
 
 lemma splitMeasure_def {p : ℕ} (prob : Fin p → unitInterval) :
-    splitMeasure prob = ∑ j : Fin p, ENNReal.ofReal (prob j : ℝ) • Measure.dirac j := rfl
+    splitMeasure prob = ∑ j : Fin p, ENNReal.ofReal (prob j : ℝ) • Measure.dirac j := by rfl
 
 lemma isProbabilityMeasure_splitMeasure {p : ℕ} (prob : Fin p → unitInterval)
     (hsum : ∑ j : Fin p, (prob j : ℝ) = 1) :
@@ -663,29 +677,32 @@ lemma isProbabilityMeasure_splitMeasure {p : ℕ} (prob : Fin p → unitInterval
     ← ENNReal.ofReal_sum_of_nonneg (fun j _ ↦ (prob j).2.1), hsum, ENNReal.ofReal_one]
 
 /-- Dyadic bin index in `{0, ..., 2^K - 1}` for a point `u ∈ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 def dyadicIndex (K : ℕ) (u : ℝ) : ℕ :=
   min (2 ^ K - 1) (Nat.floor (u * (2 : ℝ) ^ K))
 
 lemma dyadicIndex_def (K : ℕ) (u : ℝ) :
-    dyadicIndex K u = min (2 ^ K - 1) (Nat.floor (u * (2 : ℝ) ^ K)) := rfl
+    dyadicIndex K u = min (2 ^ K - 1) (Nat.floor (u * (2 : ℝ) ^ K)) := by rfl
 
 lemma dyadicIndex_lt (K : ℕ) (u : ℝ) : dyadicIndex K u < 2 ^ K := by
   rw [dyadicIndex_def]
   exact Nat.lt_of_le_of_lt (min_le_left _ _) (Nat.sub_lt (Nat.one_le_two_pow) Nat.one_pos)
 
 /-- Left endpoint of the `K`-split dyadic cell on `[a, a + ω]` containing `a + ω * u`. -/
+@[nolint defsWithUnderscore]
 def dyadicLeftEndpoint (a ω : ℝ) (K : ℕ) (u : ℝ) : ℝ :=
   a + ω * ((dyadicIndex K u : ℝ) / (2 : ℝ) ^ K)
 
 lemma dyadicLeftEndpoint_def (a ω : ℝ) (K : ℕ) (u : ℝ) :
-    dyadicLeftEndpoint a ω K u = a + ω * ((dyadicIndex K u : ℝ) / (2 : ℝ) ^ K) := rfl
+    dyadicLeftEndpoint a ω K u = a + ω * ((dyadicIndex K u : ℝ) / (2 : ℝ) ^ K) := by rfl
 
 /-- Right endpoint of the `K`-split dyadic cell on `[a, a + ω]` containing `a + ω * u`. -/
+@[nolint defsWithUnderscore]
 def dyadicRightEndpoint (a ω : ℝ) (K : ℕ) (u : ℝ) : ℝ :=
   a + ω * (((dyadicIndex K u : ℝ) + 1) / (2 : ℝ) ^ K)
 
 lemma dyadicRightEndpoint_def (a ω : ℝ) (K : ℕ) (u : ℝ) :
-    dyadicRightEndpoint a ω K u = a + ω * (((dyadicIndex K u : ℝ) + 1) / (2 : ℝ) ^ K) := rfl
+    dyadicRightEndpoint a ω K u = a + ω * (((dyadicIndex K u : ℝ) + 1) / (2 : ℝ) ^ K) := by rfl
 
 lemma dyadicRightEndpoint_sub_left (a ω : ℝ) (K : ℕ) (u : ℝ) :
     dyadicRightEndpoint a ω K u - dyadicLeftEndpoint a ω K u = ω * (2 : ℝ) ^ (-(K : ℤ)) := by
@@ -694,6 +711,7 @@ lemma dyadicRightEndpoint_sub_left (a ω : ℝ) (K : ℕ) (u : ℝ) :
 
 /-- Dyadic rectangular cell `∏_j (a_{nj}, b_{nj}]` containing `xStar` inside
 `∏_j [a j, a j + ω j]`. -/
+@[nolint defsWithUnderscore]
 def dyadicCell {p : ℕ} (a ω : Fin p → ℝ) (K : Fin p → ℕ) (xStar : Fin p → ℝ) :
     Set (Fin p → ℝ) :=
   Set.univ.pi fun j ↦
@@ -704,18 +722,20 @@ lemma dyadicCell_def {p : ℕ} (a ω : Fin p → ℝ) (K : Fin p → ℕ) (xStar
     dyadicCell a ω K xStar =
       Set.univ.pi fun j ↦
         Set.Ioc (dyadicLeftEndpoint (a j) (ω j) (K j) ((xStar j - a j) / ω j))
-          (dyadicRightEndpoint (a j) (ω j) (K j) ((xStar j - a j) / ω j)) := rfl
+          (dyadicRightEndpoint (a j) (ω j) (K j) ((xStar j - a j) / ω j)) := by rfl
 
 /-- Number of training points `x_i` falling in `cell` (`N_n(x_*, θ)`). -/
+@[nolint defsWithUnderscore]
 def rfCellCount {n p : ℕ} (x : Fin n → Fin p → ℝ) (cell : Set (Fin p → ℝ)) : ℕ :=
   by classical exact (Finset.univ.filter fun i : Fin n ↦ x i ∈ cell).card
 
 lemma rfCellCount_def {n p : ℕ} (x : Fin n → Fin p → ℝ) (cell : Set (Fin p → ℝ)) :
     rfCellCount x cell =
-      by classical exact (Finset.univ.filter fun i : Fin n ↦ x i ∈ cell).card := rfl
+      by classical exact (Finset.univ.filter fun i : Fin n ↦ x i ∈ cell).card := by rfl
 
 /-- Number of cluster training points falling in `cell` when `x_*` also belongs to `clusterBox`
 (`N_t(x_*, θ)`). -/
+@[nolint defsWithUnderscore]
 def rfClusterCellCount {n p : ℕ} (x : Fin n → Fin p → ℝ) (inCluster : Fin n → Bool)
     (clusterBox cell : Set (Fin p → ℝ)) (xStar : Fin p → ℝ) : ℕ :=
   by classical exact
@@ -727,9 +747,10 @@ lemma rfClusterCellCount_def {n p : ℕ} (x : Fin n → Fin p → ℝ) (inCluste
     rfClusterCellCount x inCluster clusterBox cell xStar =
       by classical exact
         (Finset.univ.filter fun i : Fin n ↦
-          inCluster i = true ∧ xStar ∈ clusterBox ∧ x i ∈ clusterBox ∧ x i ∈ cell).card := rfl
+          inCluster i = true ∧ xStar ∈ clusterBox ∧ x i ∈ clusterBox ∧ x i ∈ cell).card := by rfl
 
 /-- Merged centered-tree weight `H_i(x_*, θ)` (`1_{x_i ∈ cell} / N_n`, `0` when `N_n = 0`). -/
+@[nolint defsWithUnderscore]
 def rfMergedWeight {n p : ℕ} (x : Fin n → Fin p → ℝ) (cell : Set (Fin p → ℝ))
     (i : Fin n) : ℝ :=
   by classical exact if x i ∈ cell then ((rfCellCount x cell : ℝ))⁻¹ else 0
@@ -737,9 +758,10 @@ def rfMergedWeight {n p : ℕ} (x : Fin n → Fin p → ℝ) (cell : Set (Fin p 
 lemma rfMergedWeight_def {n p : ℕ} (x : Fin n → Fin p → ℝ) (cell : Set (Fin p → ℝ))
     (i : Fin n) :
     rfMergedWeight x cell i =
-      by classical exact if x i ∈ cell then ((rfCellCount x cell : ℝ))⁻¹ else 0 := rfl
+      by classical exact if x i ∈ cell then ((rfCellCount x cell : ℝ))⁻¹ else 0 := by rfl
 
 /-- Cluster-level centered-tree weight `W_{it}(x_*, θ)`. -/
+@[nolint defsWithUnderscore]
 def rfClusterWeight {n p : ℕ} (x : Fin n → Fin p → ℝ) (inCluster : Fin n → Bool)
     (clusterBox cell : Set (Fin p → ℝ)) (xStar : Fin p → ℝ) (i : Fin n) : ℝ :=
   by classical exact
@@ -753,9 +775,10 @@ lemma rfClusterWeight_def {n p : ℕ} (x : Fin n → Fin p → ℝ) (inCluster :
       by classical exact
         if inCluster i = true ∧ xStar ∈ clusterBox ∧ x i ∈ clusterBox ∧ x i ∈ cell
         then ((rfClusterCellCount x inCluster clusterBox cell xStar : ℝ))⁻¹
-        else 0 := rfl
+        else 0 := by rfl
 
 /-- Total ensemble weight `W_i(x_*, θ) = ∑_{t=1}^K W_{it}(x_*, θ)`. -/
+@[nolint defsWithUnderscore]
 def rfEnsembleWeight {K n p : ℕ} (x : Fin n → Fin p → ℝ) (clusterOf : Fin n → Fin K)
     (clusterBox : Fin K → Set (Fin p → ℝ)) (cell : Fin K → Set (Fin p → ℝ))
     (xStar : Fin p → ℝ) (i : Fin n) : ℝ :=
@@ -767,30 +790,34 @@ lemma rfEnsembleWeight_def {K n p : ℕ} (x : Fin n → Fin p → ℝ)
     (cell : Fin K → Set (Fin p → ℝ)) (xStar : Fin p → ℝ) (i : Fin n) :
     rfEnsembleWeight x clusterOf clusterBox cell xStar i =
       ∑ t : Fin K,
-        rfClusterWeight x (fun k ↦ decide (clusterOf k = t)) (clusterBox t) (cell t) xStar i := rfl
+        rfClusterWeight x (fun k ↦ decide (clusterOf k = t)) (clusterBox t) (cell t) xStar i := by
+  rfl
 
 /-- Single-tree weighted average prediction `∑_{i=1}^n Y_i W_i`. -/
+@[nolint defsWithUnderscore]
 def rfTreePrediction {n : ℕ} (W Y : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, Y i * W i
 
 lemma rfTreePrediction_def {n : ℕ} (W Y : Fin n → ℝ) :
-    rfTreePrediction W Y = ∑ i : Fin n, Y i * W i := rfl
+    rfTreePrediction W Y = ∑ i : Fin n, Y i * W i := by rfl
 
 /-- Forest prediction `∑_{i=1}^n Y_i E_θ[W_i(θ)]` obtained by averaging tree weights over `Pθ`. -/
+@[nolint defsWithUnderscore]
 def rfForestPrediction {Ωθ : Type*} [MeasurableSpace Ωθ] (Pθ : Measure Ωθ) {n : ℕ}
     (W : Ωθ → Fin n → ℝ) (Y : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, Y i * ∫ θ, W θ i ∂Pθ
 
 lemma rfForestPrediction_def {Ωθ : Type*} [MeasurableSpace Ωθ] (Pθ : Measure Ωθ) {n : ℕ}
     (W : Ωθ → Fin n → ℝ) (Y : Fin n → ℝ) :
-    rfForestPrediction Pθ W Y = ∑ i : Fin n, Y i * ∫ θ, W θ i ∂Pθ := rfl
+    rfForestPrediction Pθ W Y = ∑ i : Fin n, Y i * ∫ θ, W θ i ∂Pθ := by rfl
 
 /-- Sparse linear regression function `f(x) = x_S^T β_S = ∑_{j ∈ S} β_j x_j`. -/
+@[nolint defsWithUnderscore]
 def linearRegFun {p : ℕ} (S : Finset (Fin p)) (β x : Fin p → ℝ) : ℝ :=
   ∑ j ∈ S, β j * x j
 
 lemma linearRegFun_def {p : ℕ} (S : Finset (Fin p)) (β x : Fin p → ℝ) :
-    linearRegFun S β x = ∑ j ∈ S, β j * x j := rfl
+    linearRegFun S β x = ∑ j ∈ S, β j * x j := by rfl
 
 end CenteredRandomForest
 

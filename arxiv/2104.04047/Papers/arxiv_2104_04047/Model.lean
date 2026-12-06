@@ -108,18 +108,18 @@ Zuofeng Shang, *Heterogeneous Dense Subhypergraph Detection* (`arXiv:2104.04047v
 ## Source correspondence
 
 - `main.tex`:
-  - Section 1 (``, lines 151–158): `Hyperedge`, `card_hyperedge`, `HypergraphSample`,
+  - Section 1 (`main.tex:151–158`): `Hyperedge`, `card_hyperedge`, `HypergraphSample`,
     `toUniformHypergraph`, `mem_edges_toUniformHypergraph_iff`, `adjacencyTensor`,
     `adjacencyTensor_eq_one_iff`, `adjacencyTensor_eq_zero_of_not_injective`,
     `adjacencyTensor_comp_equiv`.
-  - Section 1 (``, lines 158–181, equations ``,
-    ``, ``): `nullMeasure`, `iIndepFun_eval_nullMeasure`,
-    `nullMeasure_real_eval_eq_one`, `nullMeasure_real_eval_eq_zero`, `plantedProb`,
-    `plantedMeasure`, `iIndepFun_eval_plantedMeasure`, `plantedMeasure_real_eval_eq_one`.
-  - Section 1 (``, lines 187–194): `maxTypeIIError`, `testRisk`,
+  - Section 1 (`main.tex:158–181`, Eqs. (1), (2), (3)): `nullMeasure`,
+    `iIndepFun_eval_nullMeasure`, `nullMeasure_real_eval_eq_one`, `nullMeasure_real_eval_eq_zero`,
+    `plantedProb`, `plantedMeasure`, `iIndepFun_eval_plantedMeasure`,
+    `plantedMeasure_real_eval_eq_one`.
+  - Section 1 (`main.tex:187–194`): `maxTypeIIError`, `testRisk`,
     `exists_card_eq_and_plantedMeasure_eq_maxTypeIIError`, `IsAsymptoticallyPowerful`,
     `IsAsymptoticallyPowerless`.
-  - Section 2 (``, lines 218–223): `subHyperedges`, `card_subHyperedges`,
+  - Section 2 (`main.tex:218–223`): `subHyperedges`, `card_subHyperedges`,
     `subEdgeCount`, `sum_adjacencyTensor_eq_factorial_mul_card_edges_filter`, `nullExpectedEdges`,
     `integral_subEdgeCount_nullMeasure`, `integral_subEdgeCount_plantedMeasure_of_subset`,
     `edgeRate`, `klRate`.
@@ -144,6 +144,7 @@ section HypergraphCarrier
 
 /-- An undirected `m`-uniform hyperedge on the vertex set `[N] = Fin N`, represented as an
 `m`-element finite subset of `Fin N`. -/
+@[nolint defsWithUnderscore]
 abbrev Hyperedge (m N : ℕ) : Type :=
   {e : Finset (Fin N) // e.card = m}
 
@@ -166,11 +167,13 @@ theorem card_hyperedge (m N : ℕ) :
 
 /-- Sample space of edge-indicator configurations on `m`-uniform hyperedges over `Fin N`. Under
 Bernoulli product measures each coordinate takes values in `{0, 1} ⊆ ℕ`. -/
+@[nolint defsWithUnderscore]
 abbrev HypergraphSample (m N : ℕ) : Type :=
   Hyperedge m N → ℕ
 
 /-- Bridge from an edge-indicator sample `ω : HypergraphSample m N` to `TauCeti.UniformHypergraph`:
 the active edges are the `m`-subsets `e` with `ω e = 1`. -/
+@[nolint defsWithUnderscore]
 def toUniformHypergraph {m N : ℕ} (ω : HypergraphSample m N) :
     TauCeti.UniformHypergraph m (Fin N) where
   edges := (Finset.univ.filter fun e : Hyperedge m N ↦ ω e = 1).map
@@ -199,6 +202,7 @@ theorem coe_mem_edges_toUniformHypergraph_iff {m N : ℕ} (ω : HypergraphSample
 /-- The `m`-dimensional `0`–`1` symmetric adjacency tensor $A_{i_1 \dots i_m}$ associated to a
 hypergraph sample `ω`: equal to `1` when `{i_1, ..., i_m}` has `m` distinct vertices and
 `ω ⟨{i_1, ..., i_m}, h⟩ = 1`, and `0` otherwise. -/
+@[nolint defsWithUnderscore]
 def adjacencyTensor {m N : ℕ} (ω : HypergraphSample m N) (idx : Fin m → Fin N) : ℕ :=
   if h : (Finset.univ.image idx).card = m then
     if ω ⟨Finset.univ.image idx, h⟩ = 1 then 1 else 0
@@ -283,6 +287,7 @@ end HypergraphCarrier
 section SubhypergraphCounts
 
 /-- The finset of `m`-uniform hyperedges whose vertices are contained in `D : Finset (Fin N)`. -/
+@[nolint defsWithUnderscore]
 def subHyperedges (m : ℕ) {N : ℕ} (D : Finset (Fin N)) : Finset (Hyperedge m N) :=
   Finset.univ.filter fun e ↦ (e : Finset (Fin N)) ⊆ D
 
@@ -329,6 +334,7 @@ theorem subHyperedges_eq_empty_of_card_lt {m N : ℕ} {D : Finset (Fin N)} (hD :
 
 /-- Real-valued subhypergraph edge count $A_D(\omega) = \sum_{e \subseteq D} \omega(e)$ on a vertex
 subset `D : Finset (Fin N)`. -/
+@[nolint defsWithUnderscore]
 def subEdgeCount {m N : ℕ} (D : Finset (Fin N)) (ω : HypergraphSample m N) : ℝ :=
   ∑ e ∈ subHyperedges m D, (ω e : ℝ)
 
@@ -496,6 +502,7 @@ section ProbabilityModels
 /-- The heterogeneous Erdős–Rényi null probability measure $\mathbb{P}_0$ on
 `HypergraphSample m N` for the model $\mathcal{H}_m(N, p)$, given by the product of independent
 Bernoulli laws $\mathrm{Ber}(p_e)$ over all `e : Hyperedge m N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nullMeasure {m N : ℕ} (p : Hyperedge m N → unitInterval) :
     Measure (HypergraphSample m N) :=
   Measure.pi fun e ↦ Ber((1 : ℕ), 0, p e)
@@ -549,6 +556,7 @@ theorem nullMeasure_real_eval_eq_zero {m N : ℕ} (p : Hyperedge m N → unitInt
 /-- Edge probability profile for the planted dense subhypergraph model
 $\mathcal{H}_m(N, p; n, \rho_S)$ with planted vertex set `S : Finset (Fin N)` and multiplier
 `ρ : ℝ`: equal to `ρ * p_e` (clamped to `[0, 1]`) when `e ⊆ S`, and `p_e` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def plantedProb {m N : ℕ} (p : Hyperedge m N → unitInterval)
     (S : Finset (Fin N)) (ρ : ℝ) (e : Hyperedge m N) : unitInterval :=
   if (e : Finset (Fin N)) ⊆ S then
@@ -598,6 +606,7 @@ theorem plantedProb_one {m N : ℕ} (p : Hyperedge m N → unitInterval) (S : Fi
 /-- The alternative probability measure $\mathbb{P}_S$ on `HypergraphSample m N` for the planted
 dense subhypergraph model $\mathcal{H}_m(N, p; n, \rho_S)$ with planted vertex set `S` and
 enhancement parameter `ρ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def plantedMeasure {m N : ℕ} (p : Hyperedge m N → unitInterval)
     (S : Finset (Fin N)) (ρ : ℝ) : Measure (HypergraphSample m N) :=
   nullMeasure (plantedProb p S ρ)
@@ -673,6 +682,7 @@ section ExpectationsAndEdgeRate
 
 /-- Expected subhypergraph edge count $\mathbb{E}_0[A_D] = \sum_{e \subseteq D} p_e$ on a vertex
 subset `D : Finset (Fin N)` under the null model $\mathcal{H}_m(N, p)$. -/
+@[nolint defsWithUnderscore]
 def nullExpectedEdges {m N : ℕ} (p : Hyperedge m N → unitInterval) (D : Finset (Fin N)) : ℝ :=
   ∑ e ∈ subHyperedges m D, (p e : ℝ)
 
@@ -787,6 +797,7 @@ theorem integral_subEdgeCount_plantedMeasure_of_subset {m N : ℕ}
 
 /-- The null edge rate $\mu_{D, m} = \mathbb{E}_0[A_D] / \binom{|D|}{m}$ of a vertex subset
 `D : Finset (Fin N)`. When `D.card < m`, `D.card.choose m = 0` and `edgeRate p D = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def edgeRate {m N : ℕ} (p : Hyperedge m N → unitInterval)
     (D : Finset (Fin N)) : ℝ :=
   nullExpectedEdges p D / (D.card.choose m : ℝ)
@@ -828,6 +839,7 @@ section TestingRisk
 /-- Worst-case Type II error $\max_{|S| = n} \mathbb{P}_S(T = 0)$ of a test
 `T : HypergraphSample m N → ℕ` across all `n`-element candidate vertex subsets
 `S : Finset (Fin N)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def maxTypeIIError {m N : ℕ} (p : Hyperedge m N → unitInterval) (n : ℕ)
     (ρ : Finset (Fin N) → ℝ) (T : HypergraphSample m N → ℕ) : ℝ :=
   sSup ((fun S ↦ (plantedMeasure p S (ρ S)).real {ω | T ω = 0}) ''
@@ -844,6 +856,7 @@ theorem maxTypeIIError_def {m N : ℕ} (p : Hyperedge m N → unitInterval) (n :
 /-- Total hypothesis testing risk
 $\phi_N(T) = \mathbb{P}_0(T = 1) + \max_{|S| = n} \mathbb{P}_S(T = 0)$ of a test
 `T : HypergraphSample m N → ℕ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def testRisk {m N : ℕ} (p : Hyperedge m N → unitInterval) (n : ℕ)
     (ρ : Finset (Fin N) → ℝ) (T : HypergraphSample m N → ℕ) : ℝ :=
   (nullMeasure p).real {ω | T ω = 1} + maxTypeIIError p n ρ T
@@ -922,6 +935,7 @@ theorem exists_card_eq_and_plantedMeasure_eq_maxTypeIIError {m N : ℕ}
 
 /-- A sequence of tests `T k` is **asymptotically powerful** if its risk
 $\phi_{N_k}(T_k) \to 0$ as $k \to \infty$. -/
+@[nolint defsWithUnderscore]
 def IsAsymptoticallyPowerful {m : ℕ} {N : ℕ → ℕ}
     (p : ∀ k, Hyperedge m (N k) → unitInterval) (n : ℕ → ℕ)
     (ρ : ∀ k, Finset (Fin (N k)) → ℝ)
@@ -949,6 +963,7 @@ theorem isAsymptoticallyPowerful_iff {m : ℕ} {N : ℕ → ℕ}
 
 /-- A sequence of tests `T k` is **asymptotically powerless** if its risk
 $\phi_{N_k}(T_k) \to 1$ as $k \to \infty$. -/
+@[nolint defsWithUnderscore]
 def IsAsymptoticallyPowerless {m : ℕ} {N : ℕ → ℕ}
     (p : ∀ k, Hyperedge m (N k) → unitInterval) (n : ℕ → ℕ)
     (ρ : ∀ k, Finset (Fin (N k)) → ℝ)
@@ -982,6 +997,7 @@ section KLRateFunction
 
 /-- The paper's Kullback–Leibler / Poissonian rate function $h(x) = (x + 1)\log(x + 1) - x$,
 defined as `ProbabilityTheory.bennettRate x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def klRate (x : ℝ) : ℝ :=
   ProbabilityTheory.bennettRate x
 

@@ -37,43 +37,43 @@ necessity of the local Bessel bound in Theorem 3.4(iii).
 
 ## Main declarations
 
-* `Papers.«arxiv-2109.10846».abpe`, `Papers.«arxiv-2109.10846».isOpen_abpe`,
-  `Papers.«arxiv-2109.10846».abpe_subset_bpe`, `Papers.«arxiv-2109.10846».subset_abpe_iff`,
-  `Papers.«arxiv-2109.10846».subset_abpe_iff_bddAbove_norm_adjoint_modelBpeEval`,
-  `Papers.«arxiv-2109.10846».mem_abpe_iff_exists_conjAnalytic_adjoint_modelBpeEval`,
-  `Papers.«arxiv-2109.10846».mem_abpe_iff_exists_conjAnalytic_biorthogonal`,
-  `Papers.«arxiv-2109.10846».mem_abpe_iff_exists_conjAnalytic_biorthogonal_of_fintype`
-* `Papers.«arxiv-2109.10846».IsLeftInvertible`
+* `Papers.arxiv_2109_10846.abpe`, `Papers.arxiv_2109_10846.isOpen_abpe`,
+  `Papers.arxiv_2109_10846.abpe_subset_bpe`, `Papers.arxiv_2109_10846.subset_abpe_iff`,
+  `Papers.arxiv_2109_10846.subset_abpe_iff_bddAbove_norm_adjoint_modelBpeEval`,
+  `Papers.arxiv_2109_10846.mem_abpe_iff_exists_conjAnalytic_adjoint_modelBpeEval`,
+  `Papers.arxiv_2109_10846.mem_abpe_iff_exists_conjAnalytic_biorthogonal`,
+  `Papers.arxiv_2109_10846.mem_abpe_iff_exists_conjAnalytic_biorthogonal_of_fintype`
+* `Papers.arxiv_2109_10846.IsLeftInvertible`
   `.mem_abpe_iff_exists_open_bddAbove_iSup_norm_projCauchyDualPartialSum`,
-  `Papers.«arxiv-2109.10846».IsLeftInvertible.eball_invLocalSpectralRadiusInf_subset_abpe`,
-  `Papers.«arxiv-2109.10846».IsLeftInvertible.eball_inv_spectralRadius_subset_abpe`,
-  `Papers.«arxiv-2109.10846».IsLeftInvertible.hasSum_adjoint_modelBpeEval_apply`,
-  `Papers.«arxiv-2109.10846».IsLeftInvertible.shimorinModelToOfKernelEquiv`,
-  `Papers.«arxiv-2109.10846».IsLeftInvertible.shimorinDiscToOfKernelEquiv`,
-  `Papers.«arxiv-2109.10846».IsLeftInvertible.inner_modelKernel_eq_of_isAnalyticOperator`,
-  `Papers.«arxiv-2109.10846».IsLeftInvertible`
+  `Papers.arxiv_2109_10846.IsLeftInvertible.eball_invLocalSpectralRadiusInf_subset_abpe`,
+  `Papers.arxiv_2109_10846.IsLeftInvertible.eball_inv_spectralRadius_subset_abpe`,
+  `Papers.arxiv_2109_10846.IsLeftInvertible.hasSum_adjoint_modelBpeEval_apply`,
+  `Papers.arxiv_2109_10846.IsLeftInvertible.shimorinModelToOfKernelEquiv`,
+  `Papers.arxiv_2109_10846.IsLeftInvertible.shimorinDiscToOfKernelEquiv`,
+  `Papers.arxiv_2109_10846.IsLeftInvertible.inner_modelKernel_eq_of_isAnalyticOperator`,
+  `Papers.arxiv_2109_10846.IsLeftInvertible`
   `.modelKernel_eq_orthogonalProjectionOnto_comp_ringInverse`,
-  `Papers.«arxiv-2109.10846».IsLeftInvertible.ringInverse_one_sub_smul_cauchyDual_notMem_ker`
-* `Papers.«arxiv-2109.10846».abpeCounterexampleOp`,
-  `Papers.«arxiv-2109.10846».isLeftInvertible_abpeCounterexampleOp`,
-  `Papers.«arxiv-2109.10846».hasWanderingSubspaceProperty_abpeCounterexampleOp`,
-  `Papers.«arxiv-2109.10846».interior_bpe_abpeCounterexampleOp_nonempty`,
-  `Papers.«arxiv-2109.10846».abpeCounterexampleKerBasis`,
-  `Papers.«arxiv-2109.10846».one_notMem_abpe_abpeCounterexampleOp`,
-  `Papers.«arxiv-2109.10846».exists_conjAnalytic_biorthogonal_and_notMem_abpe_abpeCounterexampleOp`
+  `Papers.arxiv_2109_10846.IsLeftInvertible.ringInverse_one_sub_smul_cauchyDual_notMem_ker`
+* `Papers.arxiv_2109_10846.abpeCounterexampleOp`,
+  `Papers.arxiv_2109_10846.isLeftInvertible_abpeCounterexampleOp`,
+  `Papers.arxiv_2109_10846.hasWanderingSubspaceProperty_abpeCounterexampleOp`,
+  `Papers.arxiv_2109_10846.interior_bpe_abpeCounterexampleOp_nonempty`,
+  `Papers.arxiv_2109_10846.abpeCounterexampleKerBasis`,
+  `Papers.arxiv_2109_10846.one_notMem_abpe_abpeCounterexampleOp`,
+  `Papers.arxiv_2109_10846.exists_conjAnalytic_biorthogonal_and_notMem_abpe_abpeCounterexampleOp`
 
 ## Source correspondence
 
 * Definition of $\mathrm{abpe}(T)$ (`arXiv:2109.10846v1`, `main.tex`, line 764):
   `abpe`, `isOpen_abpe`, `abpe_subset_bpe`, `subset_abpe_iff`, `mem_abpe_iff`.
-* Theorem 3.4 (`\label{apbe-thm-old}`, `arXiv:2109.10846v1`, `main.tex`, lines 768–775):
+* Theorem 3.4 (`arXiv:2109.10846v1`, `main.tex`, lines 768–775):
   `subset_abpe_iff_bddAbove_norm_adjoint_modelBpeEval`,
   `mem_abpe_iff_exists_conjAnalytic_adjoint_modelBpeEval`,
   `mem_abpe_iff_exists_conjAnalytic_biorthogonal`,
   `mem_abpe_iff_exists_conjAnalytic_biorthogonal_of_fintype`.
-* Theorem 3.5 (`\label{abpe-left-thm}`, `arXiv:2109.10846v1`, `main.tex`, lines 779–785):
+* Theorem 3.5 (`arXiv:2109.10846v1`, `main.tex`, lines 779–785):
   `IsLeftInvertible.mem_abpe_iff_exists_open_bddAbove_iSup_norm_projCauchyDualPartialSum`.
-* Corollary 3.6 (`\label{cor3.6}`, `arXiv:2109.10846v1`, `main.tex`, lines 789–791) and
+* Corollary 3.6 (`arXiv:2109.10846v1`, `main.tex`, lines 789–791) and
   Shimorin's analytic model (`main.tex`, lines 793–797):
   `IsLeftInvertible.eball_invLocalSpectralRadiusInf_subset_abpe`,
   `IsLeftInvertible.eball_inv_spectralRadius_subset_abpe`,
@@ -85,7 +85,7 @@ necessity of the local Bessel bound in Theorem 3.4(iii).
 
 ## Formalization Notes
 
-* Theorem 3.4(iii) (`\label{apbe-thm-old}`, `main.tex`, line 773) requires a uniform local Bessel
+* Theorem 3.4(iii) (`main.tex`, line 773) requires a uniform local Bessel
   bound for $\{\psi_j(\lambda)\}_{j \in \iota}$ on compact subsets when $\dim \ker T^* = \infty$
   (`mem_abpe_iff_exists_conjAnalytic_biorthogonal`), which holds automatically when `[Finite ι]`
   (`mem_abpe_iff_exists_conjAnalytic_biorthogonal_of_fintype`); on
@@ -375,7 +375,7 @@ section AnalyticBpeChar
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- **Theorem 3.4(i) (`\label{apbe-thm-old}`).** For an open set $O \subseteq \mathrm{bpe}(T)$,
+/-- **Theorem 3.4(i) (`arXiv:2109.10846v1`).** For an open set $O \subseteq \mathrm{bpe}(T)$,
 $O \subseteq \mathrm{abpe}(T)$ if and only if $w \mapsto \|\mathscr{E}_w^*\|$ is bounded on
 every compact subset of $O$. -/
 theorem subset_abpe_iff_bddAbove_norm_adjoint_modelBpeEval
@@ -434,7 +434,7 @@ theorem subset_abpe_iff_bddAbove_norm_adjoint_modelBpeEval
           ((mul_lt_mul_of_pos_left hdist hM_pos).trans_eq (mul_div_cancel₀ ε hM_pos.ne')))
     exact hunif.differentiableOn (Eventually.of_forall hF_diff) hO
 
-/-- **Theorem 3.4(ii) (`\label{apbe-thm-old}`).** $w \in \mathrm{abpe}(T)$ if and only if there
+/-- **Theorem 3.4(ii) (`arXiv:2109.10846v1`).** $w \in \mathrm{abpe}(T)$ if and only if there
 exists an open neighborhood $O \subseteq \mathrm{bpe}(T)$ of $w$ such that $\lambda \mapsto
 \mathscr{E}_\lambda^* x$ is conjugate analytic on $O$ for every $x \in \ker T^*$. -/
 theorem mem_abpe_iff_exists_conjAnalytic_adjoint_modelBpeEval
@@ -557,7 +557,7 @@ private lemma eq_adjoint_modelBpeEval_of_inner_evalOpKerPoly
     exact starRingEnd_self_apply _
   exact congr_fun heq f
 
-/-- **Theorem 3.4(iii) (`\label{apbe-thm-old}`, general orthonormal basis).** Given a Hilbert
+/-- **Theorem 3.4(iii) (general orthonormal basis).** Given a Hilbert
 basis $\{x_j\}_{j \in \iota}$ of $\ker T^*$, $w \in \mathrm{abpe}(T)$ if and only if there exist
 an open neighborhood $O$ of $w$ and conjugate analytic maps $\psi_j : O \to \mathscr{H}$ satisfying
 $\psi_j(\lambda) \in \ker(\mathscr{M}_z^* - \overline{\lambda} I)$,
@@ -682,7 +682,7 @@ theorem mem_abpe_iff_exists_conjAnalytic_biorthogonal
     rw [tsum_congr hterm2]
     exact (hC lam hlamK f).2.trans_eq (by rw [mul_pow, Real.sq_sqrt hC0])
 
-/-- **Theorem 3.4(iii) (`\label{apbe-thm-old}`, finite-dimensional $\ker T^*$).** When
+/-- **Theorem 3.4(iii) (finite-dimensional $\ker T^*$).** When
 $\ker T^*$ has a finite orthonormal basis $\{x_1, \dots, x_d\}$, the local Bessel bound is
 automatic. -/
 theorem mem_abpe_iff_exists_conjAnalytic_biorthogonal_of_fintype
@@ -729,7 +729,7 @@ section LeftInvertibleAnalyticBpe
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- **Theorem 3.5 (`\label{abpe-left-thm}`).** For a left-invertible operator $T$ with the
+/-- **Theorem 3.5 (`arXiv:2109.10846v1`).** For a left-invertible operator $T$ with the
 wandering subspace property, $u \in \mathrm{abpe}(T)$ if and only if there exists an open
 neighborhood $O \subseteq \mathrm{bpe}(T)$ of $u$ such that
 $w \mapsto \sup_{n \in \mathbb{N}} \|P_{\mathcal{M}_n} S_n(w)|_{\ker T^*}\|$ is bounded on
@@ -758,7 +758,7 @@ theorem IsLeftInvertible.mem_abpe_iff_exists_open_bddAbove_iSup_norm_projCauchyD
       hleft.norm_adjoint_bpeEval_eq_iSup hT (hObpe (hKO hwK))]
     exact hM ⟨w, hwK, rfl⟩
 
-/-- **Corollary 3.6 (`\label{cor3.6}`, first part).** For a left-invertible operator $T$ with the
+/-- **Corollary 3.6 (first part).** For a left-invertible operator $T$ with the
 wandering subspace property, $\mathbb{D}(0, r) \subseteq \mathrm{abpe}(T)$ where
 $r = \inf_{x \in \ker T^*} r_{T'}(x)^{-1}$. -/
 theorem IsLeftInvertible.eball_invLocalSpectralRadiusInf_subset_abpe
@@ -797,7 +797,7 @@ theorem IsLeftInvertible.eball_invLocalSpectralRadiusInf_subset_abpe
     exact hC ⟨u, huK⟩
   · rw [Set.not_nonempty_iff_eq_empty] at hKne; subst hKne; simp
 
-/-- **Corollary 3.6 (`\label{cor3.6}`, second part).** In particular,
+/-- **Corollary 3.6 (second part).** In particular,
 $\mathbb{D}(0, r(T')^{-1}) \subseteq \mathrm{abpe}(T)$. -/
 theorem IsLeftInvertible.eball_inv_spectralRadius_subset_abpe
     {T : H →L[ℂ] H} (hleft : IsLeftInvertible T) (hT : HasWanderingSubspaceProperty T) :
@@ -808,7 +808,7 @@ theorem IsLeftInvertible.eball_inv_spectralRadius_subset_abpe
   exact le_iInf fun x ↦ ENNReal.inv_le_inv.mpr
     (localSpectralRadius_le_spectralRadius (cauchyDual T) (x : H))
 
-/-- **Corollary 3.6 (`\label{cor3.6}`, power-series expansion on $\mathscr{H}$).** For every
+/-- **Corollary 3.6 (power-series expansion on $\mathscr{H}$).** For every
 $w \in \mathbb{D}(0, r)$ and $x \in \ker T^*$,
 $\mathscr{E}_w^* x = \sum_{n=0}^\infty \overline{w}^n U(T'^n x)$. -/
 theorem IsLeftInvertible.hasSum_adjoint_modelBpeEval_apply

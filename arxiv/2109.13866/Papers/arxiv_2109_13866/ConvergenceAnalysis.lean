@@ -57,19 +57,19 @@ with residual feedback (Section 3 Theorem 1).
 
 ## Source correspondence
 
-Formalizes Section 3 Lemma 5 (``) and Theorem 1 (``) of
-Yi Shen, Yan Zhang, Scott Nivison, Zachary I. Bell, and Michael M. Zavlanos, "Asynchronous
+Formalizes Section 3 Lemma 5 (`root.tex`, lines 590–614) and Theorem 1 (`root.tex`, lines 619–621)
+of Yi Shen, Yan Zhang, Scott Nivison, Zachary I. Bell, and Michael M. Zavlanos, "Asynchronous
 Zeroth-Order Distributed Optimization with Residual Feedback" (`arXiv:2109.13866v1`,
 `root.tex`, lines 590–749):
 
-* Lemma 5 (``): `lemma_5_recursive_G`, `lemma_5_recursive_G_nonneg`.
-* Theorem 1 (``): `asyncUniformMeasure`, `uniformIterate`,
+* Lemma 5 (`root.tex`, lines 590–614): `lemma_5_recursive_G`, `lemma_5_recursive_G_nonneg`.
+* Theorem 1 (`root.tex`, lines 619–621): `asyncUniformMeasure`, `uniformIterate`,
   `integral_norm_sq_grad_uniformIterate_eq`, `theorem_1_general_bound`,
   `theorem_1_schedule_bound`, `theorem_1`, `theorem_1_uniform_dim`, `theorem_1_proof_schedule`.
 
 ## Formalization Notes
 
-* Section 3 Lemma 5 (``, `root.tex` lines 607–614) omits the finite-horizon
+* Section 3 Lemma 5 (`root.tex`, lines 607–614) omits the finite-horizon
   damping factor `1 - (γ + β) ^ (T - 1)` from the subtracted `M`-term; `lemma_5_recursive_G`
   proves the repaired bound, while `Errata.lean` (`lemma_5_counterexample`,
   `not_forall_lemma_5_unrepaired`) proves that the unrepaired inequality fails for `T ≥ 2`.
@@ -79,7 +79,7 @@ Zeroth-Order Distributed Optimization with Residual Feedback" (`arXiv:2109.13866
   `lemma_3_inner_grad_eq`, establishing Theorem 1 cleanly for all `N ≥ 1`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -245,6 +245,7 @@ end CumulativeSecondMoments
 section ConvergenceAnalysis
 
 /-- Uniform probability mass function on `Fin T` for `0 < T`. -/
+@[expose]
 noncomputable def uniformFinPMF (T : ℕ) (hT : 0 < T) : PMF (Fin T) :=
   PMF.ofFintype (fun _ : Fin T ↦ (1 : ℝ≥0∞) / (T : ℝ≥0∞)) (by
     have hT0 : (T : ℝ≥0∞) ≠ 0 := Nat.cast_ne_zero.2 hT.ne'
@@ -268,6 +269,7 @@ theorem toReal_uniformFinPMF_apply (T : ℕ) (hT : 0 < T) (k : Fin T) :
 /-- Joint probability measure `(uniformFinPMF T hT).toMeasure ⊗ asyncMeasure p (fun _ ↦ d)`
 sampling an iteration index `k : Fin T` uniformly at random independently of the algorithm
 trajectory `ω : AsyncSampleSpace N (fun _ ↦ d)`. -/
+@[expose]
 noncomputable def asyncUniformMeasure {N : ℕ} (p : PMF (Fin N)) (d T : ℕ) (hT : 0 < T) :
     Measure (Fin T × AsyncSampleSpace N (fun _ ↦ d)) :=
   (uniformFinPMF T hT).toMeasure.prod (asyncMeasure p (fun _ ↦ d))
@@ -285,6 +287,7 @@ instance instIsProbabilityMeasureAsyncUniformMeasure {N : ℕ} (p : PMF (Fin N))
 
 /-- Uniformly randomly selected iterate `x̃ = x_k` where `k` is drawn uniformly from
 `{0, ..., T - 1}`. -/
+@[expose]
 noncomputable def uniformIterate {N d : ℕ} (f : UniformBlockEuclidean N d → ℝ)
     (μ α : Fin N → ℝ) (x₀ : UniformBlockEuclidean N d) (T : ℕ)
     (z : Fin T × AsyncSampleSpace N (fun _ ↦ d)) : UniformBlockEuclidean N d :=

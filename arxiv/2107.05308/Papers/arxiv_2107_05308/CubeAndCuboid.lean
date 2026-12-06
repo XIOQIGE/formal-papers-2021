@@ -43,16 +43,19 @@ under standard Lean axioms.
   at both regime boundaries and `cube_eq27_prefactor_counterexample`.
 - `cuboidEffectiveSide`, `cuboidZeroScatteringMeanPath`: cuboid rescaling
   $a \mapsto 3abc / (ab + bc + ca)$.
-- `trappingProbSquareRod`, `squareRodZeroScatteringMeanPath`: transverse trapping probability
-  and exact $\langle L_{\mathrm{square\,rod}}^0(a, s) \rangle$ across $1 \le s < \sqrt{2}$ and
+- `isTrappedSquareRodDir`, `trappingProbSquareRod`, `squareRodZeroScatteringMeanPath`:
+  transverse trapping condition and solid-angle trapping probability $P_T(s)$, and exact
+  $\langle L_{\mathrm{square\,rod}}^0(a, s) \rangle$ across $1 \le s < \sqrt{2}$ and
   $s \ge \sqrt{2}$, with continuity at $s = \sqrt{2}$ and counterexamples for Eqs. (31)–(32).
 
 ## Source correspondence
 - `arXiv:2107.05308v1` (Phys. Rev. A 103, L031502, 2021), Main text Eqs. (8)–(11) (lines
-  239–264), Sec. S.IV (`AppCube`, Eqs. (17)–(26)), Sec. S.V (`AppCubeSimple`, Eqs. (27)–(28)),
-  and Sec. S.VII (`AppRod`, Eqs. (31)–(32)).
+  239–264), Sec. S.V (`AppCubeSimple`, Eqs. (27)–(28)), and Sec. S.VII (`AppRod`, Eqs. (31)–(32)).
 
 ## Formalization Notes
+- Sec. S.IV (`AppCube`, Eqs. (17)–(26)) writes an unevaluated 50-piece 4D integral decomposition
+  and defers the derivation to the equivalent solid-angle trapping-probability method of Sec. S.V
+  (`AppCubeSimple`, Eqs. (27)–(28)), which is formalized here.
 - In Sec. S.V, Eq. (27) writes $P_T = \frac{2}{\pi} \int_{\cos^{-1}\cot\theta_c}^{\pi/4}
   \mathrm{d}\phi \int_{\theta_c}^{\sin^{-1}(\cos\theta_c/\cos\phi)} \sin\theta\,\mathrm{d}\theta$,
   missing a factor of $2$ because there are $16$ congruent half-octant regions on the unit
@@ -102,7 +105,6 @@ def isTrappedCubeDir (s θ φ : ℝ) : Prop :=
   Real.sin θ * |Real.cos φ| ≤ Real.cos (criticalAngle s) ∧
   Real.sin θ * |Real.sin φ| ≤ Real.cos (criticalAngle s)
 
-@[simp]
 theorem isTrappedCubeDir_iff (s θ φ : ℝ) :
     isTrappedCubeDir s θ φ ↔
       |Real.cos θ| ≤ Real.cos (criticalAngle s) ∧
@@ -372,6 +374,44 @@ private lemma outer_trig_to_alg {c r φ₀ : ℝ}
       _ = Real.sqrt (r ^ 2 - c ^ 2) / r := by rw [Real.sqrt_div hdiff, Real.sqrt_sq hr0.le]
   rw [hsin_pi4, hsin_φ₀]
 
+private lemma trig_to_alg_from_zero {c r φ₁ : ℝ}
+    (hc_sq : c ^ 2 + r ^ 2 = 1) (hφ₁0 : 0 ≤ φ₁) (hφ₁_le : φ₁ ≤ Real.pi / 4) :
+    (∫ φ in (0 : ℝ)..φ₁, Real.sqrt ((Real.cos φ) ^ 2 - c ^ 2) / Real.cos φ) =
+      ∫ u in (0 : ℝ)..(Real.sin φ₁), Real.sqrt (r ^ 2 - u ^ 2) / (1 - u ^ 2) := by
+  let g : ℝ → ℝ := fun u ↦ Real.sqrt (r ^ 2 - u ^ 2) / (1 - u ^ 2)
+  have hsin_deriv : ∀ x ∈ Ioo (min (0 : ℝ) φ₁) (max (0 : ℝ) φ₁),
+      HasDerivWithinAt Real.sin (Real.cos x) (Ioi x) x := fun x _ ↦
+    (Real.hasDerivAt_sin x).hasDerivWithinAt
+  have hcont_g : ContinuousOn g (Real.sin '' uIcc 0 φ₁) := by
+    rintro _ ⟨φ, hφ, rfl⟩
+    rw [uIcc_of_le hφ₁0] at hφ
+    have hsin0 : 0 ≤ Real.sin φ :=
+      Real.sin_nonneg_of_nonneg_of_le_pi hφ.1 (by linarith [hφ.2, hφ₁_le, Real.pi_pos])
+    have hsin_le : Real.sin φ ≤ 1 / Real.sqrt 2 := by
+      calc Real.sin φ ≤ Real.sin (Real.pi / 4) :=
+            Real.sin_le_sin_of_le_of_le_pi_div_two (by linarith [hφ.1, Real.pi_pos])
+              (by linarith [Real.pi_pos]) (hφ.2.trans hφ₁_le)
+        _ = 1 / Real.sqrt 2 := by rw [Real.sin_pi_div_four, Real.sqrt_div_self, one_div]
+    have hden_ne : 1 - (Real.sin φ) ^ 2 ≠ 0 := by
+      have h1 : (Real.sin φ) ^ 2 ≤ (1 / Real.sqrt 2) ^ 2 := pow_le_pow_left₀ hsin0 hsin_le 2
+      rw [div_pow, one_pow, Real.sq_sqrt (by norm_num)] at h1
+      linarith
+    exact (Continuous.continuousAt (by fun_prop)).continuousWithinAt.div
+      (Continuous.continuousAt (by fun_prop)).continuousWithinAt hden_ne
+  have hchg := integral_comp_mul_deriv'' Real.continuous_sin.continuousOn hsin_deriv
+    Real.continuous_cos.continuousOn hcont_g
+  have heq_on : EqOn (fun φ ↦ Real.sqrt ((Real.cos φ) ^ 2 - c ^ 2) / Real.cos φ)
+      (fun φ ↦ (g ∘ Real.sin) φ * Real.cos φ) (uIcc 0 φ₁) := by
+    intro φ hφ
+    rw [uIcc_of_le hφ₁0] at hφ
+    have hcos_pos : 0 < Real.cos φ := Real.cos_pos_of_mem_Ioo
+      ⟨by linarith [hφ.1, Real.pi_pos], by linarith [hφ.2, hφ₁_le, Real.pi_pos]⟩
+    have hdiff : (Real.cos φ) ^ 2 - c ^ 2 = r ^ 2 - (Real.sin φ) ^ 2 := by
+      linarith [Real.cos_sq' φ]
+    simp only [Function.comp_apply, g, hdiff, ← Real.cos_sq' φ]
+    field_simp [hcos_pos.ne']
+  rw [integral_congr heq_on, hchg, Real.sin_zero]
+
 private lemma s_bounds_of_intermediate {s : ℝ}
     (hs_lo : Real.sqrt (3 / 2) < s) (hs_hi : s < Real.sqrt 2) :
     0 < s ∧ 1 ≤ s ∧ 3 / 2 < s ^ 2 ∧ s ^ 2 < 2 := by
@@ -384,17 +424,20 @@ private lemma s_bounds_of_intermediate {s : ℝ}
     rwa [Real.sq_sqrt (by norm_num)] at h
   exact ⟨hs_pos, by nlinarith, hs_sq_lo, hs_sq_hi⟩
 
-private lemma eval_cubeAntideriv_u₁ {s : ℝ}
-    (hs_lo : Real.sqrt (3 / 2) < s) (hs_hi : s < Real.sqrt 2) :
+private lemma eval_cubeAntideriv_u₁ {s : ℝ} (hs1 : 1 < s) (hs2 : s < Real.sqrt 2) :
     cubeAntideriv (1 / s) (1 / Real.sqrt 2) =
       (Real.pi / 4 + (1 / 2) * Real.arcsin (s ^ 2 - 1)) -
         Real.sqrt (1 - 1 / s ^ 2) * (Real.pi / 4 + (1 / 2) * Real.arcsin (2 * s ^ 2 - 3)) := by
-  obtain ⟨hs_pos, _, hs_sq_lo, hs_sq_hi⟩ := s_bounds_of_intermediate hs_lo hs_hi
+  have hs_pos : 0 < s := by positivity
+  have hs_sq_lo : 1 < s ^ 2 := by nlinarith
+  have hs_sq_hi : s ^ 2 < 2 := by
+    have h := pow_lt_pow_left₀ hs2 hs_pos.le (by norm_num : 2 ≠ 0)
+    rwa [Real.sq_sqrt (by norm_num)] at h
   have h1 : Real.arcsin ((1 / Real.sqrt 2) / (1 / s)) =
       Real.pi / 4 + (1 / 2) * Real.arcsin (s ^ 2 - 1) := by
     have harg : (1 / Real.sqrt 2) / (1 / s) = s / Real.sqrt 2 := by field_simp [hs_pos.ne']
     rw [harg]
-    have hle1 : s / Real.sqrt 2 ≤ 1 := (div_le_one (by positivity)).mpr hs_hi.le
+    have hle1 : s / Real.sqrt 2 ≤ 1 := (div_le_one (by positivity)).mpr hs2.le
     have hsin_sq : (Real.sin (Real.arcsin (s / Real.sqrt 2))) ^ 2 = s ^ 2 / 2 := by
       rw [Real.sin_arcsin (by linarith [div_nonneg hs_pos.le (Real.sqrt_nonneg 2)]) hle1,
         div_pow, Real.sq_sqrt (by norm_num)]
@@ -519,6 +562,67 @@ private lemma eval_cubeAntideriv_u₀ {s : ℝ}
   have hinv : Real.sqrt (1 - r ^ 2) = c := by dsimp only [r, c]; rw [one_div_pow]
   rw [hinv, hφ₀_val]
   ring
+
+private lemma integral_cubeAntideriv_full {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
+    (∫ u in (0 : ℝ)..r, Real.sqrt (r ^ 2 - u ^ 2) / (1 - u ^ 2)) =
+      Real.pi / 2 - Real.sqrt (1 - r ^ 2) * (Real.pi / 2) := by
+  have hderiv : ∀ u ∈ Ioo 0 r,
+      HasDerivAt (cubeAntideriv r) (Real.sqrt (r ^ 2 - u ^ 2) / (1 - u ^ 2)) u := by
+    intro u hu
+    have habs : |u| < r := by rw [abs_of_pos hu.1]; exact hu.2
+    exact hasDerivAt_cubeAntideriv hr0 hr1 habs
+  have hint : IntervalIntegrable (fun u ↦ Real.sqrt (r ^ 2 - u ^ 2) / (1 - u ^ 2))
+      volume 0 r := by
+    refine ContinuousOn.intervalIntegrable fun u hu ↦ ?_
+    rw [uIcc_of_le hr0.le] at hu
+    have hden_ne : 1 - u ^ 2 ≠ 0 := by nlinarith [hu.1, hu.2]
+    exact (Continuous.continuousAt (by fun_prop)).continuousWithinAt.div
+      (Continuous.continuousAt (by fun_prop)).continuousWithinAt hden_ne
+  have ha : Tendsto (cubeAntideriv r) (nhdsWithin 0 (Ioi 0)) (nhds 0) := by
+    have hcont0 : ContinuousAt (cubeAntideriv r) 0 :=
+      (hasDerivAt_cubeAntideriv hr0 hr1 (by simpa using hr0)).continuousAt
+    have h0 : cubeAntideriv r 0 = 0 := by simp [cubeAntideriv]
+    simpa [h0] using hcont0.continuousWithinAt.tendsto
+  have hb : Tendsto (cubeAntideriv r) (nhdsWithin r (Iio r))
+      (nhds (Real.pi / 2 - Real.sqrt (1 - r ^ 2) * (Real.pi / 2))) := by
+    have h1 : Tendsto (fun x : ℝ ↦ Real.arcsin (x / r)) (nhdsWithin r (Iio r))
+        (nhds (Real.pi / 2)) := by
+      have hdiv : Tendsto (fun x : ℝ ↦ x / r) (nhdsWithin r (Iio r)) (nhds 1) := by
+        have hc : Continuous (fun x : ℝ ↦ x / r) := continuous_id.div_const r
+        simpa [div_self hr0.ne'] using (hc.continuousWithinAt (x := r) (s := Iio r)).tendsto
+      have harc := Real.continuous_arcsin.continuousAt.tendsto.comp hdiv
+      simpa [Function.comp_def, Real.arcsin_one] using harc
+    have h2 : Tendsto
+        (fun x : ℝ ↦ Real.sqrt (1 - r ^ 2) * x / Real.sqrt (r ^ 2 - x ^ 2))
+        (nhdsWithin r (Iio r)) atTop := by
+      have hnum_lim : Tendsto (fun x : ℝ ↦ Real.sqrt (1 - r ^ 2) * x)
+          (nhdsWithin r (Iio r)) (nhds (Real.sqrt (1 - r ^ 2) * r)) :=
+        ((continuous_const.mul continuous_id).continuousWithinAt (x := r) (s := Iio r)).tendsto
+      have hnum_pos : 0 < Real.sqrt (1 - r ^ 2) * r :=
+        mul_pos (Real.sqrt_pos.mpr (by nlinarith)) hr0
+      have hden_lim : Tendsto (fun x : ℝ ↦ Real.sqrt (r ^ 2 - x ^ 2))
+          (nhdsWithin r (Iio r)) (nhds 0) := by
+        have hc : Continuous (fun x : ℝ ↦ Real.sqrt (r ^ 2 - x ^ 2)) := by fun_prop
+        simpa using (hc.continuousWithinAt (x := r) (s := Iio r)).tendsto
+      have hden_pos : ∀ᶠ x in nhdsWithin r (Iio r), 0 < Real.sqrt (r ^ 2 - x ^ 2) := by
+        filter_upwards [self_mem_nhdsWithin,
+          nhdsWithin_le_nhds (Ioi_mem_nhds (by linarith : (0 : ℝ) < r))] with x hx1 hx2
+        rw [mem_Iio] at hx1; rw [mem_Ioi] at hx2
+        exact Real.sqrt_pos.mpr (by nlinarith)
+      exact Tendsto.pos_mul_atTop hnum_pos hnum_lim
+        (Tendsto.inv_tendsto_nhdsGT_zero
+          (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hden_lim hden_pos))
+    have h3 : Tendsto
+        (fun x : ℝ ↦ Real.sqrt (1 - r ^ 2) *
+          Real.arctan (Real.sqrt (1 - r ^ 2) * x / Real.sqrt (r ^ 2 - x ^ 2)))
+        (nhdsWithin r (Iio r)) (nhds (Real.sqrt (1 - r ^ 2) * (Real.pi / 2))) := by
+      have hatan : Tendsto
+          (fun x : ℝ ↦ Real.arctan (Real.sqrt (1 - r ^ 2) * x / Real.sqrt (r ^ 2 - x ^ 2)))
+          (nhdsWithin r (Iio r)) (nhds (Real.pi / 2)) :=
+        tendsto_nhds_of_tendsto_nhdsWithin (Real.tendsto_arctan_atTop.comp h2)
+      exact (tendsto_const_nhds (x := Real.sqrt (1 - r ^ 2))).mul hatan
+    exact h1.sub h3
+  simpa using integral_eq_sub_of_hasDerivAt_of_tendsto hr0 hderiv hint ha hb
 
 /-! ### 3. Trapping Probability and Zero-Scattering Mean Path Length of a Cube -/
 
@@ -664,7 +768,9 @@ theorem trappingProbCube_intermediate {s : ℝ}
       exact (Continuous.continuousAt (by fun_prop)).continuousWithinAt.div
         (Continuous.continuousAt (by fun_prop)).continuousWithinAt hden_ne
   rw [hftc]
-  have hu₁_eval := eval_cubeAntideriv_u₁ hs_lo hs_hi
+  have hs1_gt : 1 < s := lt_of_lt_of_le (by
+    rw [← Real.sqrt_one]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)) hs_lo.le
+  have hu₁_eval := eval_cubeAntideriv_u₁ hs1_gt hs_hi
   have hu₀_eval := eval_cubeAntideriv_u₀ hs_lo hs_hi
   dsimp only [u₁, u₀]
   rw [hc_eq]
@@ -909,67 +1015,10 @@ theorem cube_eq27_prefactor_counterexample :
       (∫ u in (0 : ℝ)..r, Real.sqrt (r ^ 2 - u ^ 2) / (1 - u ^ 2)) =
         Real.pi / 2 - r * (Real.pi / 2) := by
     have hr_lt1 : r < 1 := by nlinarith [hr_sq, hr_pos]
-    have hderiv : ∀ u ∈ Ioo 0 r,
-        HasDerivAt (cubeAntideriv r) (Real.sqrt (r ^ 2 - u ^ 2) / (1 - u ^ 2)) u := by
-      intro u hu
-      have habs : |u| < r := by rw [abs_of_pos hu.1]; exact hu.2
-      exact hasDerivAt_cubeAntideriv hr_pos hr_lt1 habs
-    have hint : IntervalIntegrable (fun u ↦ Real.sqrt (r ^ 2 - u ^ 2) / (1 - u ^ 2))
-        volume 0 r := by
-      refine ContinuousOn.intervalIntegrable fun u hu ↦ ?_
-      rw [uIcc_of_le hr_pos.le] at hu
-      have hden_ne : 1 - u ^ 2 ≠ 0 := by nlinarith [hu.1, hu.2, hr_sq]
-      exact (Continuous.continuousAt (by fun_prop)).continuousWithinAt.div
-        (Continuous.continuousAt (by fun_prop)).continuousWithinAt hden_ne
-    have ha : Tendsto (cubeAntideriv r) (nhdsWithin 0 (Ioi 0)) (nhds 0) := by
-      have hcont0 : ContinuousAt (cubeAntideriv r) 0 :=
-        (hasDerivAt_cubeAntideriv hr_pos hr_lt1 (by simpa using hr_pos)).continuousAt
-      have h0 : cubeAntideriv r 0 = 0 := by simp [cubeAntideriv]
-      simpa [h0] using hcont0.continuousWithinAt.tendsto
-    have hb : Tendsto (cubeAntideriv r) (nhdsWithin r (Iio r))
-        (nhds (Real.pi / 2 - r * (Real.pi / 2))) := by
-      have h1 : Tendsto (fun x : ℝ ↦ Real.arcsin (x / r)) (nhdsWithin r (Iio r))
-          (nhds (Real.pi / 2)) := by
-        have hdiv : Tendsto (fun x : ℝ ↦ x / r) (nhdsWithin r (Iio r)) (nhds 1) := by
-          have hc : Continuous (fun x : ℝ ↦ x / r) := continuous_id.div_const r
-          simpa [div_self hr_pos.ne'] using (hc.continuousWithinAt (x := r) (s := Iio r)).tendsto
-        have harc := Real.continuous_arcsin.continuousAt.tendsto.comp hdiv
-        simpa [Function.comp_def, Real.arcsin_one] using harc
-      have h2 : Tendsto
-          (fun x : ℝ ↦ Real.sqrt (1 - r ^ 2) * x / Real.sqrt (r ^ 2 - x ^ 2))
-          (nhdsWithin r (Iio r)) atTop := by
-        have hnum_lim : Tendsto (fun x : ℝ ↦ Real.sqrt (1 - r ^ 2) * x)
-            (nhdsWithin r (Iio r)) (nhds (Real.sqrt (1 - r ^ 2) * r)) :=
-          ((continuous_const.mul continuous_id).continuousWithinAt (x := r) (s := Iio r)).tendsto
-        have hnum_pos : 0 < Real.sqrt (1 - r ^ 2) * r :=
-          mul_pos (Real.sqrt_pos.mpr (by linarith [hr_sq])) hr_pos
-        have hden_lim : Tendsto (fun x : ℝ ↦ Real.sqrt (r ^ 2 - x ^ 2))
-            (nhdsWithin r (Iio r)) (nhds 0) := by
-          have hc : Continuous (fun x : ℝ ↦ Real.sqrt (r ^ 2 - x ^ 2)) := by fun_prop
-          simpa using (hc.continuousWithinAt (x := r) (s := Iio r)).tendsto
-        have hden_pos : ∀ᶠ x in nhdsWithin r (Iio r), 0 < Real.sqrt (r ^ 2 - x ^ 2) := by
-          filter_upwards [self_mem_nhdsWithin,
-            nhdsWithin_le_nhds (Ioi_mem_nhds (by linarith : (0 : ℝ) < r))] with x hx1 hx2
-          rw [mem_Iio] at hx1; rw [mem_Ioi] at hx2
-          exact Real.sqrt_pos.mpr (by nlinarith)
-        exact Tendsto.pos_mul_atTop hnum_pos hnum_lim
-          (Tendsto.inv_tendsto_nhdsGT_zero
-            (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hden_lim hden_pos))
-      have hsqrt_eq : Real.sqrt (1 - r ^ 2) = r := by
-        have : 1 - r ^ 2 = r ^ 2 := by linarith [hr_sq]
-        rw [this, Real.sqrt_sq hr_pos.le]
-      have h3 : Tendsto
-          (fun x : ℝ ↦ Real.sqrt (1 - r ^ 2) *
-            Real.arctan (Real.sqrt (1 - r ^ 2) * x / Real.sqrt (r ^ 2 - x ^ 2)))
-          (nhdsWithin r (Iio r)) (nhds (r * (Real.pi / 2))) := by
-        have hatan : Tendsto
-            (fun x : ℝ ↦ Real.arctan (Real.sqrt (1 - r ^ 2) * x / Real.sqrt (r ^ 2 - x ^ 2)))
-            (nhdsWithin r (Iio r)) (nhds (Real.pi / 2)) :=
-          tendsto_nhds_of_tendsto_nhdsWithin (Real.tendsto_arctan_atTop.comp h2)
-        have hmul := (tendsto_const_nhds (x := Real.sqrt (1 - r ^ 2))).mul hatan
-        simpa [hsqrt_eq] using hmul
-      exact h1.sub h3
-    simpa using integral_eq_sub_of_hasDerivAt_of_tendsto hr_pos hderiv hint ha hb
+    have hsqrt_eq : Real.sqrt (1 - r ^ 2) = r := by
+      have : 1 - r ^ 2 = r ^ 2 := by linarith [hr_sq]
+      rw [this, Real.sqrt_sq hr_pos.le]
+    simpa [hsqrt_eq] using integral_cubeAntideriv_full hr_pos hr_lt1
   have hI_simp : I = (Real.pi / 4) * (3 / Real.sqrt 2 - 2) := by
     rw [hI_eq, hJ_val]; dsimp only [r]; ring
   have h4 : (4 / Real.pi) * I = 3 / Real.sqrt 2 - 2 := by
@@ -1057,22 +1106,237 @@ theorem cuboidZeroScatteringMeanPath_sqrt_two_le {a b c s : ℝ} (hs : Real.sqrt
 
 /-! ### 5. Infinite Square Rod (Sec. S.VII, Eqs. (31)–(32)) -/
 
+/-- Transverse total-internal-reflection condition for a direction $(\alpha, \psi)$
+($\alpha$ measured from the rod axis, $\psi$ azimuthal in the cross-sectional plane) inside an
+infinite 3D square rod: total internal reflection occurs simultaneously off all four lateral faces
+($|\sin\alpha \cos\psi| \le \cos\theta_c$ and $|\sin\alpha \sin\psi| \le \cos\theta_c$). -/
+def isTrappedSquareRodDir (s α ψ : ℝ) : Prop :=
+  |Real.sin α * Real.cos ψ| ≤ Real.cos (criticalAngle s) ∧
+  |Real.sin α * Real.sin ψ| ≤ Real.cos (criticalAngle s)
+
+theorem isTrappedSquareRodDir_iff (s α ψ : ℝ) :
+    isTrappedSquareRodDir s α ψ ↔
+      |Real.sin α * Real.cos ψ| ≤ Real.cos (criticalAngle s) ∧
+      |Real.sin α * Real.sin ψ| ≤ Real.cos (criticalAngle s) := by rfl
+
+theorem isTrappedSquareRodDir_octant_iff {s α ψ : ℝ}
+    (hα0 : 0 ≤ α) (hαπ : α ≤ Real.pi / 2) (hψ0 : 0 ≤ ψ) (hψπ : ψ ≤ Real.pi / 4) :
+    isTrappedSquareRodDir s α ψ ↔
+      α ≤ Real.arcsin (min 1 (Real.cos (criticalAngle s) / Real.cos ψ)) := by
+  have hsin_α : 0 ≤ Real.sin α := Real.sin_nonneg_of_nonneg_of_le_pi hα0 (by linarith [Real.pi_pos])
+  have hcos_ψ : 0 < Real.cos ψ :=
+    Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
+  have hsin_ψ : 0 ≤ Real.sin ψ := Real.sin_nonneg_of_nonneg_of_le_pi hψ0 (by linarith [Real.pi_pos])
+  have hsin_le_cos : Real.sin ψ ≤ Real.cos ψ := by
+    have hcos_sub : Real.cos ψ = Real.sin (Real.pi / 2 - ψ) := (Real.sin_pi_div_two_sub ψ).symm
+    rw [hcos_sub]
+    exact Real.sin_le_sin_of_le_of_le_pi_div_two (by linarith [Real.pi_pos])
+      (by linarith [Real.pi_pos]) (by linarith)
+  rw [isTrappedSquareRodDir_iff, abs_of_nonneg (mul_nonneg hsin_α hcos_ψ.le),
+    abs_of_nonneg (mul_nonneg hsin_α hsin_ψ)]
+  constructor
+  · intro ⟨h1, _⟩
+    have hsin_le : Real.sin α ≤ min 1 (Real.cos (criticalAngle s) / Real.cos ψ) :=
+      le_min (Real.sin_le_one α) ((le_div_iff₀ hcos_ψ).mpr h1)
+    have harc := Real.arcsin_le_arcsin hsin_le
+    rwa [Real.arcsin_sin (by linarith [Real.pi_pos]) hαπ] at harc
+  · intro hα_le
+    have hle1 : min 1 (Real.cos (criticalAngle s) / Real.cos ψ) ≤ 1 := min_le_left _ _
+    have hle_neg1 : -1 ≤ min 1 (Real.cos (criticalAngle s) / Real.cos ψ) := by
+      have h0 : 0 ≤ Real.cos (criticalAngle s) := by
+        rw [criticalAngle_def]; split_ifs
+        · exact Real.cos_arcsin_nonneg _
+        · simp [Real.cos_pi_div_two]
+      linarith [le_min (by norm_num : (0 : ℝ) ≤ 1) (div_nonneg h0 hcos_ψ.le)]
+    have hsin_le : Real.sin α ≤ min 1 (Real.cos (criticalAngle s) / Real.cos ψ) := by
+      calc Real.sin α ≤ Real.sin (Real.arcsin (min 1 (Real.cos (criticalAngle s) / Real.cos ψ))) :=
+            Real.sin_le_sin_of_le_of_le_pi_div_two (by linarith [Real.pi_pos])
+              (Real.arcsin_le_pi_div_two _) hα_le
+        _ = min 1 (Real.cos (criticalAngle s) / Real.cos ψ) := Real.sin_arcsin hle_neg1 hle1
+    have h1 : Real.sin α * Real.cos ψ ≤ Real.cos (criticalAngle s) :=
+      (le_div_iff₀ hcos_ψ).mp (hsin_le.trans (min_le_right _ _))
+    exact ⟨h1, (mul_le_mul_of_nonneg_left hsin_le_cos hsin_α).trans h1⟩
+
 /-- Transverse total-internal-reflection trapping probability $P_T(s)$ in an infinite 3D square
-rod of cross-section $a \times a$. -/
+rod of cross-section $a \times a$, computed from the solid-angle fraction of directions
+undergoing TIR off all four lateral faces ($16 / (4\pi) = 4/\pi$ times the octant integral over
+$\psi \in [0, \pi/4]$, $\sin\alpha \le \min(1, \cos\theta_c(s) / \cos\psi)$). -/
 noncomputable def trappingProbSquareRod (s : ℝ) : ℝ :=
   if s < 1 then 0
-  else if Real.sqrt 2 ≤ s then 1 - 2 * (1 - Real.cos (criticalAngle s))
-  else 1 - (2 / Real.pi) *
-    (Real.arccos (1 - s ^ 2) - Real.sqrt (1 - 1 / s ^ 2) * Real.arccos (3 - 2 * s ^ 2))
+  else (4 / Real.pi) *
+    ∫ ψ in (0 : ℝ)..(Real.pi / 4),
+      ∫ α in (0 : ℝ)..(Real.arcsin (min 1 (Real.cos (criticalAngle s) / Real.cos ψ))),
+        Real.sin α
 
 @[simp]
 theorem trappingProbSquareRod_apply (s : ℝ) :
     trappingProbSquareRod s =
       if s < 1 then 0
-      else if Real.sqrt 2 ≤ s then 1 - 2 * (1 - Real.cos (criticalAngle s))
-      else 1 - (2 / Real.pi) *
-        (Real.arccos (1 - s ^ 2) -
-          Real.sqrt (1 - 1 / s ^ 2) * Real.arccos (3 - 2 * s ^ 2)) := by rfl
+      else (4 / Real.pi) *
+        ∫ ψ in (0 : ℝ)..(Real.pi / 4),
+          ∫ α in (0 : ℝ)..(Real.arcsin (min 1 (Real.cos (criticalAngle s) / Real.cos ψ))),
+            Real.sin α := by rfl
+
+private lemma squareRod_sub_integral {c r φ₁ : ℝ} (hc0 : 0 ≤ c) (hc_sq : c ^ 2 + r ^ 2 = 1)
+    (hφ₁0 : 0 ≤ φ₁) (hφ₁_le : φ₁ ≤ Real.pi / 4) (hc_le : c ≤ Real.cos φ₁) :
+    IntervalIntegrable
+        (fun ψ ↦ ∫ α in (0 : ℝ)..(Real.arcsin (min 1 (c / Real.cos ψ))), Real.sin α) volume 0 φ₁ ∧
+      (∫ ψ in (0 : ℝ)..φ₁,
+          ∫ α in (0 : ℝ)..(Real.arcsin (min 1 (c / Real.cos ψ))), Real.sin α) =
+        φ₁ - ∫ u in (0 : ℝ)..(Real.sin φ₁), Real.sqrt (r ^ 2 - u ^ 2) / (1 - u ^ 2) := by
+  have heq : EqOn
+      (fun ψ ↦ ∫ α in (0 : ℝ)..(Real.arcsin (min 1 (c / Real.cos ψ))), Real.sin α)
+      (fun ψ ↦ 1 - Real.sqrt ((Real.cos ψ) ^ 2 - c ^ 2) / Real.cos ψ) (uIcc 0 φ₁) := by
+    intro ψ hψ
+    rw [uIcc_of_le hφ₁0] at hψ
+    have hcos_pos : 0 < Real.cos ψ := Real.cos_pos_of_mem_Ioo
+      ⟨by linarith [hψ.1, Real.pi_pos], by linarith [hψ.2, hφ₁_le, Real.pi_pos]⟩
+    have hcos_ge : c ≤ Real.cos ψ := hc_le.trans
+      (Real.cos_le_cos_of_nonneg_of_le_pi hψ.1 (by linarith [hφ₁_le, Real.pi_pos]) hψ.2)
+    have hle1 : c / Real.cos ψ ≤ 1 := (div_le_one hcos_pos).mpr hcos_ge
+    have hsub : 1 - (c / Real.cos ψ) ^ 2 = ((Real.cos ψ) ^ 2 - c ^ 2) / (Real.cos ψ) ^ 2 := by
+      field_simp [hcos_pos.ne']
+    dsimp only
+    rw [min_eq_right hle1, integral_sin_eq_sub, Real.cos_zero, Real.cos_arcsin, hsub,
+      Real.sqrt_div (by nlinarith), Real.sqrt_sq hcos_pos.le]
+  have hcont_sub : ContinuousOn (fun ψ ↦ Real.sqrt ((Real.cos ψ) ^ 2 - c ^ 2) / Real.cos ψ)
+      (uIcc 0 φ₁) := by
+    intro ψ hψ
+    rw [uIcc_of_le hφ₁0] at hψ
+    have hcos_pos : 0 < Real.cos ψ := Real.cos_pos_of_mem_Ioo
+      ⟨by linarith [hψ.1, Real.pi_pos], by linarith [hψ.2, hφ₁_le, Real.pi_pos]⟩
+    exact (Continuous.continuousAt (by fun_prop)).continuousWithinAt.div
+      (Continuous.continuousAt (by fun_prop)).continuousWithinAt hcos_pos.ne'
+  have hint_sub : IntervalIntegrable
+      (fun ψ ↦ 1 - Real.sqrt ((Real.cos ψ) ^ 2 - c ^ 2) / Real.cos ψ) volume 0 φ₁ :=
+    intervalIntegrable_const.sub hcont_sub.intervalIntegrable
+  refine ⟨hint_sub.congr (fun ψ hψ ↦ (heq (uIoc_subset_uIcc hψ)).symm), ?_⟩
+  rw [intervalIntegral.integral_congr heq,
+    integral_sub intervalIntegrable_const hcont_sub.intervalIntegrable,
+    intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_one,
+    trig_to_alg_from_zero hc_sq hφ₁0 hφ₁_le]
+
+/-- Exact evaluation of `trappingProbSquareRod s` for $1 \le s < \sqrt{2}$ from the solid-angle
+trapping integral via the fundamental theorem of calculus. -/
+theorem trappingProbSquareRod_intermediate {s : ℝ} (hs1 : 1 ≤ s) (hs2 : s < Real.sqrt 2) :
+    trappingProbSquareRod s =
+      1 - (2 / Real.pi) *
+        (Real.arccos (1 - s ^ 2) - Real.sqrt (1 - 1 / s ^ 2) * Real.arccos (3 - 2 * s ^ 2)) := by
+  have hnot : ¬ s < 1 := not_lt.mpr hs1
+  rw [trappingProbSquareRod_apply, ite_eq_right_iff.mpr fun h ↦ absurd h hnot]
+  rcases eq_or_lt_of_le hs1 with rfl | hs1_gt
+  · have heq : EqOn
+        (fun ψ ↦ ∫ α in (0 : ℝ)..(Real.arcsin (min 1 (Real.cos (criticalAngle 1) / Real.cos ψ))),
+          Real.sin α) (fun _ ↦ 0) (uIcc 0 (Real.pi / 4)) := fun ψ _ ↦ by
+      simp [criticalAngle_one]
+    rw [intervalIntegral.integral_congr heq, intervalIntegral.integral_zero]
+    simp [Real.pi_ne_zero]
+  · set r := 1 / s
+    set c := Real.cos (criticalAngle s)
+    have hs_pos : 0 < s := by positivity
+    have hc_eq : c = Real.sqrt (1 - 1 / s ^ 2) := cos_criticalAngle hs1
+    have hc0 : 0 ≤ c := by rw [hc_eq]; exact Real.sqrt_nonneg _
+    have h1s_nonneg : 0 ≤ 1 - 1 / s ^ 2 := by
+      have : 1 / s ^ 2 ≤ 1 := (div_le_one (by positivity)).mpr (by nlinarith)
+      linarith
+    have hc_sq : c ^ 2 + r ^ 2 = 1 := by
+      rw [hc_eq, Real.sq_sqrt h1s_nonneg]; dsimp only [r]; ring
+    have hs_sq_hi : s ^ 2 < 2 := by
+      have h := pow_lt_pow_left₀ hs2 hs_pos.le (by norm_num : 2 ≠ 0)
+      rwa [Real.sq_sqrt (by norm_num)] at h
+    have hc_le : c ≤ Real.cos (Real.pi / 4) := by
+      rw [Real.cos_pi_div_four, Real.sqrt_div_self, ← one_div, hc_eq]
+      have : 1 / Real.sqrt 2 = Real.sqrt (1 / 2) := by
+        rw [Real.sqrt_div (by norm_num), Real.sqrt_one]
+      rw [this]
+      refine Real.sqrt_le_sqrt ?_
+      have : 1 / 2 < 1 / s ^ 2 := (div_lt_div_iff₀ (by norm_num) (by positivity)).mpr (by linarith)
+      linarith
+    rw [(squareRod_sub_integral hc0 hc_sq (by linarith [Real.pi_pos]) le_rfl hc_le).2,
+      Real.sin_pi_div_four, Real.sqrt_div_self, ← one_div]
+    have hr_pos : 0 < r := by positivity
+    have hr_lt1 : r < 1 := (div_lt_one hs_pos).mpr hs1_gt
+    have hu₁_lt_r : 1 / Real.sqrt 2 < r := by
+      dsimp only [r]; rw [div_lt_div_iff₀ (by positivity) hs_pos, one_mul, one_mul]; exact hs2
+    have hftc :
+        (∫ u in (0 : ℝ)..(1 / Real.sqrt 2), Real.sqrt (r ^ 2 - u ^ 2) / (1 - u ^ 2)) =
+          cubeAntideriv r (1 / Real.sqrt 2) - cubeAntideriv r 0 := by
+      refine integral_eq_sub_of_hasDerivAt (fun u hu ↦ ?_) (ContinuousOn.intervalIntegrable ?_)
+      · rw [uIcc_of_le (by positivity)] at hu
+        have habs : |u| < r := by rw [abs_of_nonneg hu.1]; exact hu.2.trans_lt hu₁_lt_r
+        exact hasDerivAt_cubeAntideriv hr_pos hr_lt1 habs
+      · intro u hu
+        rw [uIcc_of_le (by positivity)] at hu
+        have hu_lt1 : u < 1 := (hu.2.trans_lt hu₁_lt_r).trans hr_lt1
+        have hden_ne : 1 - u ^ 2 ≠ 0 := by nlinarith [hu.1]
+        exact (Continuous.continuousAt (by fun_prop)).continuousWithinAt.div
+          (Continuous.continuousAt (by fun_prop)).continuousWithinAt hden_ne
+    have h0 : cubeAntideriv r 0 = 0 := by simp [cubeAntideriv]
+    rw [hftc, h0, sub_zero]
+    dsimp only [r]
+    rw [eval_cubeAntideriv_u₁ hs1_gt hs2]
+    have ha1 : Real.arccos (1 - s ^ 2) = Real.pi / 2 + Real.arcsin (s ^ 2 - 1) := by
+      rw [Real.arccos_eq_pi_div_two_sub_arcsin]
+      have hneg : 1 - s ^ 2 = -(s ^ 2 - 1) := by ring
+      rw [hneg, Real.arcsin_neg]; ring
+    have ha2 : Real.arccos (3 - 2 * s ^ 2) = Real.pi / 2 + Real.arcsin (2 * s ^ 2 - 3) := by
+      rw [Real.arccos_eq_pi_div_two_sub_arcsin]
+      have hneg : 3 - 2 * s ^ 2 = -(2 * s ^ 2 - 3) := by ring
+      rw [hneg, Real.arcsin_neg]; ring
+    rw [ha1, ha2]
+    field_simp [Real.pi_ne_zero]; ring
+
+/-- Exact evaluation of `trappingProbSquareRod s` for $s \ge \sqrt{2}$ from the solid-angle
+trapping integral via the fundamental theorem of calculus. -/
+theorem trappingProbSquareRod_of_sqrt_two_le {s : ℝ} (hs : Real.sqrt 2 ≤ s) :
+    trappingProbSquareRod s = 1 - 2 * (1 - Real.cos (criticalAngle s)) := by
+  have h1_sqrt2 : 1 < Real.sqrt 2 := by
+    rw [← Real.sqrt_one]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  have hs1 : 1 ≤ s := h1_sqrt2.le.trans hs
+  have hs1_gt : 1 < s := h1_sqrt2.trans_le hs
+  have hnot : ¬ s < 1 := not_lt.mpr hs1
+  rw [trappingProbSquareRod_apply, ite_eq_right_iff.mpr fun h ↦ absurd h hnot]
+  set θc := criticalAngle s
+  set r := 1 / s
+  set c := Real.cos θc
+  have hs_pos : 0 < s := by positivity
+  have hθc_pos : 0 < θc := criticalAngle_pos hs1
+  have hθc_le : θc ≤ Real.pi / 4 := criticalAngle_le_pi_div_four hs
+  have hc_eq : c = Real.sqrt (1 - 1 / s ^ 2) := cos_criticalAngle hs1
+  have hc0 : 0 ≤ c := by rw [hc_eq]; exact Real.sqrt_nonneg _
+  have hr_eq : Real.sin θc = r := sin_criticalAngle hs1
+  have h1s_nonneg : 0 ≤ 1 - 1 / s ^ 2 := by
+    have : 1 / s ^ 2 ≤ 1 := (div_le_one (by positivity)).mpr (by nlinarith)
+    linarith
+  have hc_sq : c ^ 2 + r ^ 2 = 1 := by
+    rw [hc_eq, Real.sq_sqrt h1s_nonneg]; dsimp only [r]; ring
+  obtain ⟨hint1, hval1⟩ := squareRod_sub_integral hc0 hc_sq hθc_pos.le hθc_le le_rfl
+  have heq2 : EqOn
+      (fun ψ ↦ ∫ α in (0 : ℝ)..(Real.arcsin (min 1 (c / Real.cos ψ))), Real.sin α)
+      (fun _ ↦ 1) (uIcc θc (Real.pi / 4)) := by
+    intro ψ hψ
+    rw [uIcc_of_le hθc_le] at hψ
+    have hcos_pos : 0 < Real.cos ψ := Real.cos_pos_of_mem_Ioo
+      ⟨by linarith [hθc_pos, hψ.1, Real.pi_pos], by linarith [hψ.2, Real.pi_pos]⟩
+    have hcos_le : Real.cos ψ ≤ c :=
+      Real.cos_le_cos_of_nonneg_of_le_pi hθc_pos.le (by linarith [hψ.2, Real.pi_pos]) hψ.1
+    have hge1 : 1 ≤ c / Real.cos ψ := (one_le_div hcos_pos).mpr hcos_le
+    dsimp only
+    rw [min_eq_left hge1, Real.arcsin_one, integral_sin_eq_sub, Real.cos_zero, Real.cos_pi_div_two,
+      sub_zero]
+  have hint2 : IntervalIntegrable
+      (fun ψ ↦ ∫ α in (0 : ℝ)..(Real.arcsin (min 1 (c / Real.cos ψ))), Real.sin α)
+      volume θc (Real.pi / 4) :=
+    (intervalIntegrable_const (c := (1 : ℝ))).congr (fun ψ hψ ↦ (heq2 (uIoc_subset_uIcc hψ)).symm)
+  rw [← integral_add_adjacent_intervals hint1 hint2, hval1,
+    intervalIntegral.integral_congr heq2, intervalIntegral.integral_const, smul_eq_mul, mul_one,
+    hr_eq]
+  have hr_pos : 0 < r := by positivity
+  have hr_lt1 : r < 1 := (div_lt_one hs_pos).mpr hs1_gt
+  rw [integral_cubeAntideriv_full hr_pos hr_lt1]
+  have hsqrt_c : Real.sqrt (1 - r ^ 2) = c := by rw [hc_eq]; dsimp only [r]; rw [one_div_pow]
+  rw [hsqrt_c]
+  field_simp [Real.pi_ne_zero]; ring
 
 /-- Zero-scattering mean path length $\langle L_{\mathrm{square\,rod}}^0(a, s) \rangle =
 (1 - P_T(s)) a s^2$ inside an infinite 3D square rod of base $a \times a$ and relative
@@ -1095,10 +1359,7 @@ theorem squareRodZeroScatteringMeanPath_intermediate {a s : ℝ}
     squareRodZeroScatteringMeanPath a s =
       (2 * a * s ^ 2 / Real.pi) *
         (Real.arccos (1 - s ^ 2) - Real.sqrt (1 - 1 / s ^ 2) * Real.arccos (3 - 2 * s ^ 2)) := by
-  have h1 : ¬ s < 1 := not_lt.mpr hs1
-  have h2 : ¬ Real.sqrt 2 ≤ s := not_le.mpr hs2
-  rw [squareRodZeroScatteringMeanPath_apply, trappingProbSquareRod_apply,
-    ite_eq_right_iff.mpr fun h ↦ absurd h h1, ite_eq_right_iff.mpr fun h ↦ absurd h h2]
+  rw [squareRodZeroScatteringMeanPath_apply, trappingProbSquareRod_intermediate hs1 hs2]
   field_simp [Real.pi_ne_zero]; ring
 
 /-- Regime 2 ($s \ge \sqrt{2}$, repaired Eq. (32)): every entering ray undergoes TIR off the
@@ -1108,9 +1369,7 @@ theorem squareRodZeroScatteringMeanPath_sqrt_two_le {a s : ℝ} (hs : Real.sqrt 
   have h1_sqrt2 : 1 ≤ Real.sqrt 2 := by
     rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt (by norm_num)
   have hs1 : 1 ≤ s := h1_sqrt2.trans hs
-  have h1 : ¬ s < 1 := not_lt.mpr hs1
-  rw [squareRodZeroScatteringMeanPath_apply, trappingProbSquareRod_apply,
-    ite_eq_right_iff.mpr fun h ↦ absurd h h1, ite_eq_left_iff.mpr fun h ↦ absurd hs h,
+  rw [squareRodZeroScatteringMeanPath_apply, trappingProbSquareRod_of_sqrt_two_le hs,
     cos_criticalAngle hs1]
   ring
 

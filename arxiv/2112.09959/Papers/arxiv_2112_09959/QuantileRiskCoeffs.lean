@@ -78,7 +78,8 @@ variable {n : ℕ}
 
 /-- Value-at-Risk family `Q ↦ Q-VaR_β` at tail level `β ∈ (0, 1)` (`arxiv.tex:699`), matching
 `ProbabilityTheory.rvValueAtRisk Q (1 - β) ℓ`. -/
-@[expose] def varRiskFamily (β : ℝ) :
+@[expose]
+def varRiskFamily (β : ℝ) :
     Measure (EuclideanSpace ℝ (Fin n)) → (EuclideanSpace ℝ (Fin n) → ℝ) → ℝ :=
   lawInvariantFamilyOfRealRisk fun ν ↦ ProbabilityTheory.valueAtRisk ν (1 - β)
 
@@ -156,7 +157,8 @@ theorem isMonotoneRisk_varRiskFamily {β : ℝ} (hβ : β ∈ Set.Ioo 0 1)
 
 /-- Conditional Value-at-Risk family `Q ↦ Q-CVaR_β` at level `β ∈ (0, 1)` (`arxiv.tex:719`),
 matching `ProbabilityTheory.rvExpectedShortfall Q (1 - β) ℓ`. -/
-@[expose] def cvarRiskFamily (β : ℝ) :
+@[expose]
+def cvarRiskFamily (β : ℝ) :
     Measure (EuclideanSpace ℝ (Fin n)) → (EuclideanSpace ℝ (Fin n) → ℝ) → ℝ :=
   lawInvariantFamilyOfRealRisk fun ν ↦ ProbabilityTheory.expectedShortfall ν (1 - β)
 
@@ -269,7 +271,8 @@ theorem isCoherentRisk_cvarRiskFamily {β : ℝ} (hβ : β ∈ Set.Ioo 0 1)
     isMonotoneRisk_cvarRiskFamily hβ Q, isConvexRisk_cvarRiskFamily hβ Q⟩
 
 /-- Mean–standard deviation risk family `Q ↦ E_Q[ℓ] + β √Var_Q(ℓ)` (`arxiv.tex:737`). -/
-@[expose] def meanStdRiskFamily (β : ℝ) :
+@[expose]
+def meanStdRiskFamily (β : ℝ) :
     Measure (EuclideanSpace ℝ (Fin n)) → (EuclideanSpace ℝ (Fin n) → ℝ) → ℝ :=
   fun Q ℓ ↦ (∫ ξ, ℓ ξ ∂Q) + β * Real.sqrt (Var[ℓ; Q])
 

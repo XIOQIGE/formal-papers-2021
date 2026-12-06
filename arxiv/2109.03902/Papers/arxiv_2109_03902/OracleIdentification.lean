@@ -17,9 +17,9 @@ import Mathlib.Algebra.Order.Chebyshev
 /-!
 # Oracle Identification Problem: Hegedűs Splitting, Kothari Optimization, and Theorem 1
 
-This module proves **Lemma 3** (``, `OIP-PRA.tex:235-239`) and **Theorem 1**
-(``, `OIP-PRA.tex:88-90`) of Leila Taghavi, *Simplified Quantum Algorithm for the
-Oracle Identification Problem* (`arXiv:2109.03902`), completely constructively under standard Lean
+This module proves **Lemma 3** (`OIP-PRA.tex:235-239`) and **Theorem 1**
+(`OIP-PRA.tex:88-90`) of Leila Taghavi, *Simplified Quantum Algorithm for the
+Oracle Identification Problem* (`arXiv:2109.03902v1`), completely constructively under standard Lean
 axioms:
 
 * **Hegedűs's greedy query ordering (`lem_oip_set`)**: for any candidate set `C ⊆ {0, 1}^n`,
@@ -232,7 +232,7 @@ def hegedusPiece {n : ℕ} (C : Finset (Cslib.BitString n)) (s : Cslib.BitString
     (π : Equiv.Perm (Fin n)) (j : Fin n) : Finset (Cslib.BitString n) :=
   C.filter fun c ↦ c (π j) ≠ s (π j) ∧ ∀ i : Fin n, i < j → c (π i) = s (π i)
 
-/-- **Lemma 3** (``, Hegedűs `[Heg95]`, `OIP-PRA.tex:235-239`): for any
+/-- **Lemma 3** (Hegedűs `[Heg95]`, `OIP-PRA.tex:235-239`): for any
 candidate set `C ⊆ {0, 1}^n`, there exist a prediction string `s ∈ {0, 1}^n` and a query
 permutation `π : Equiv.Perm (Fin n)` such that for every `j : Fin n` (`1`-indexed `j + 1`),
 `|(hegedusPiece C s π j)| ≤ |C| / max 2 (j + 1)`. -/
@@ -739,7 +739,7 @@ theorem oipConstant_pos : 0 < oipConstant := by
   unfold oipConstant
   linarith [gColorWalkConstant_pos]
 
-/-- **Theorem 1** (``, `OIP-PRA.tex:88-90`): given a set `C ⊆ {0, 1}^n` of
+/-- **Theorem 1** (`OIP-PRA.tex:88-90`): given a set `C ⊆ {0, 1}^n` of
 cardinality `|C| = M` with `0 < n` and `n < M ≤ 2 ^ n`, the bounded-error quantum query complexity
 of identifying `x ∈ C` is at most `oipConstant * √(n * log M / (log (n / log M) + 1))`. -/
 theorem thm_OIP {n M : ℕ} (hn : 0 < n) (C : Finset (Cslib.BitString n))
@@ -784,7 +784,7 @@ theorem thm_OIP {n M : ℕ} (hn : 0 < n) (C : Finset (Cslib.BitString n))
       shiftedGColorCost_eq_sum_nat_succ col x
     rw [hcast_eq]
     exact hkoth
-  have hthm2 := thm_binaryClassical2quantumW_shifted hn t col (C : Set (Cslib.BitString n)) id hcomp
+  have hthm2 := thm_binaryClassical2quantumW_shifted t col (C : Set (Cslib.BitString n)) id hcomp
     (by positivity) hshifted_le
   calc
     (quantumQueryComplexity (C : Set (Cslib.BitString n)) id : ℝ)
@@ -803,7 +803,7 @@ theorem thm_OIP_worstCase {n M : ℕ} (hn : 0 < n) (hnM : n < M) (hM2 : M ≤ 2 
   let q := Nat.floor B_real
   have hle_q : oipQueryComplexity M n ≤ q := by
     refine oipQueryComplexity_le_of_forall fun C hcard ↦ ?_
-    rw [← quantumQueryComplexity_le_iff hn]
+    rw [← quantumQueryComplexity_le_iff]
     have hC := thm_OIP hn C hcard hnM hM2
     exact Nat.le_floor hC
   exact (Nat.cast_le.mpr hle_q).trans (Nat.floor_le hB0)

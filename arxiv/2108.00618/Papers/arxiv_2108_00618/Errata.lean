@@ -81,11 +81,11 @@ private lemma mem_bierVertices_inr_singleton_compl {n : ℕ} (hn : 2 ≤ n)
 
 end Helpers
 
-/-! ### 1. `` (`bier_fans-3.tex:166-170`) -/
+/-! ### 1. Section 1.1 Eq. (3) (`bier_fans-3.tex:166-170`) -/
 
 section Erratum1Preposet
 
-/-- **Erratum 1** (``, `bier_fans-3.tex:166-170`): the reflexive closure
+/-- **Discrepancy 1** (Eq. (3), `bier_fans-3.tex:166-170`): the reflexive closure
 `Relation.ReflGen (bierGenRel τ)` is not transitive in general, hence fails `IsPreposet`. -/
 theorem refute_eqn_preposet_reflGen_isPreposet :
     ∃ (K : PreAbstractSimplicialComplex (Fin 3)) (_ : IsProperComplex K)
@@ -125,11 +125,11 @@ theorem refute_eqn_preposet_reflGen_isPreposet :
 
 end Erratum1Preposet
 
-/-! ### 2. `` faithfulness (`bier_fans-3.tex:187, 191`) -/
+/-! ### 2. Theorem 1 faithfulness (`bier_fans-3.tex:187, 191`) -/
 
 section Erratum2Faithfulness
 
-/-- **Erratum 2** (``, `bier_fans-3.tex:187, 191`): faithfulness of `Fan(K)` fails
+/-- **Discrepancy 2** (Theorem 1, `bier_fans-3.tex:187, 191`): faithfulness of `Fan(K)` fails
 at `n = 2` (sharply resolved for `n ≠ 2` in `bierFan_injective`). -/
 theorem refute_thm_star_faithfulness_eq_two :
     ∃ (K₁ K₂ : PreAbstractSimplicialComplex (Fin 2))
@@ -139,11 +139,11 @@ theorem refute_thm_star_faithfulness_eq_two :
 
 end Erratum2Faithfulness
 
-/-! ### 3. `` sign and inclusion (`bier_fans-3.tex:334, 359`) -/
+/-! ### 3. Proposition 4 sign and inclusion (`bier_fans-3.tex:334, 359`) -/
 
 section Erratum3BistellarVolume
 
-/-- **Erratum 3a** (``, `bier_fans-3.tex:334, 359`): inserting `B = {0}`
+/-- **Discrepancy 3a** (Proposition 4, `bier_fans-3.tex:334, 359`): inserting `B = {0}`
 into `⊥` on `Fin 3` (`|B| = 1 < 2 = |C|`) increases `Star(K)` and its volume by `+Vol₀`, refuting
 the printed sign `(|B| - |C|) Vol₀` and the inclusion direction `|B| > |C|`. -/
 theorem refute_prop_vol_3_cases_sign_and_inclusion :
@@ -171,7 +171,7 @@ theorem refute_prop_vol_3_cases_sign_and_inclusion :
   refine ⟨?_, hsub, by decide⟩
   rw [hvol, hcards.1, hcards.2]; linarith
 
-/-- **Erratum 3b** (``, `bier_fans-3.tex:359`): for `K = {{0}, {1}}` and
+/-- **Discrepancy 3b** (Proposition 4, `bier_fans-3.tex:359`): for `K = {{0}, {1}}` and
 `B = {0, 1}` on `Fin 3`, `|B| = 2 > 1 = |C|`, yet `Star(K) ⊂neq Star(K')` fails. -/
 theorem refute_prop_vol_3_cases_gt_direction :
     ∃ (K : PreAbstractSimplicialComplex (Fin 3)) (_ : IsProperComplex K)
@@ -213,11 +213,11 @@ theorem refute_prop_vol_3_cases_gt_direction :
 
 end Erratum3BistellarVolume
 
-/-! ### 4. `` minimal-volume uniqueness (`bier_fans-3.tex:375`) -/
+/-! ### 4. Proposition 5 minimal-volume uniqueness (`bier_fans-3.tex:375`) -/
 
 section Erratum4MaxVol
 
-/-- **Erratum 4** (``, `bier_fans-3.tex:375`): minimal-volume uniqueness fails
+/-- **Discrepancy 4** (Proposition 5, `bier_fans-3.tex:375`): minimal-volume uniqueness fails
 at `n = 2` (sharply repaired for `3 ≤ n` in `volumeReal_starBody_eq_mul_iff_of_three_le`). -/
 theorem refute_prop_max_vol_minimal_uniqueness_eq_two :
     ∃ (K : PreAbstractSimplicialComplex (Fin 2)) (_ : IsProperComplex K),
@@ -232,7 +232,7 @@ end Erratum4MaxVol
 
 section Erratum5Prop8
 
-/-- **Erratum 5** (`bier_fans-3.tex:431-435`): for `n = 4`, `I = {0, 1}`, and `J = ∅`,
+/-- **Discrepancy 5** (`bier_fans-3.tex:431-435`): for `n = 4`, `I = {0, 1}`, and `J = ∅`,
 `I ∩ J = ∅` and `|I|, |J| ≤ 4 / 2` both hold, yet `Conv{u₀, u₁}` is not a face of `vkfPolytope u`
 (because `2 * |I| = 4` forces `J = Iᶜ = {2, 3}`). -/
 theorem refute_prop8_properFace_card_half :
@@ -319,9 +319,10 @@ theorem isEquiangularCircuit_sqrt_smul_stdCircuit {n : ℕ} (hn : 1 ≤ n) :
       ← mul_assoc, Real.mul_self_sqrt hn0.le]
     split_ifs <;> simp [mul_sub, mul_inv_cancel₀ hn0.ne']
 
-/-- **Erratum 6a** (`bier_fans-3.tex:484-541`): for an unnormalized circuit `u = stdCircuit` on
-`Fin 3`, the literal Section 3 / Proposition 9–10 / Corollary 11 claims `Δ° = ∇`, `∇° = Δ`,
-`Ω₃° = Δ ∩ ∇ = Conv(Δ ∩ ∇)`, and `μ_{Ω₃°}(x) = 3 maxᵢ |λᵢ|` all fail. -/
+/-- **Discrepancy 6a** (`bier_fans-3.tex:484-541`): for an unnormalized circuit `u = stdCircuit`
+on `Fin 3`, the literal Section 3 polar identities (`Δ° = ∇`, `∇° = Δ`, `Ω₃° = Δ ∩ ∇`),
+Proposition 10 (`μ_{Ω₃°}(x) = 3 maxᵢ |λᵢ|`), and Corollary 11 (`Ω₃° = Conv(Δ ∩ ∇)`) all fail
+(whereas Proposition 9 `μ_K = h_{K°}` holds unconditionally). -/
 theorem refute_sec3_general_circuit_polar_identities :
     let u := stdCircuit (n := 3)
     let lam : Fin 3 → ℝ := ![1, -1, 0]
@@ -438,7 +439,7 @@ theorem refute_sec3_general_circuit_polar_identities :
     (convex_convexHull ℝ (Set.range u)).inter (convex_convexHull ℝ (Set.range (-u)))
   rw [hconv.convexHull_eq] at hEq; exact hEq ▸ hdiff_pol
 
-/-- **Erratum 6b** (``, `bier_fans-3.tex:539`): the polar description in Corollary
+/-- **Discrepancy 6b** (Corollary 11, `bier_fans-3.tex:539`): the polar description in Corollary
 11 omits the factor `1 / n` from Proposition 10: for `u = √3 • stdCircuit` on `Fin 3` and
 `lam = ![1, -1, 0]`, `∑ lam = 0` and `∀ i, |lam i| ≤ 1`, yet `∑ lamᵢ uᵢ ∉ (vkfPolytope u)°`. -/
 theorem refute_cor11_oneSidedPolar_bound_one :
@@ -467,12 +468,12 @@ theorem refute_cor11_oneSidedPolar_bound_one :
 
 end Erratum6Cor11
 
-/-! ### 7. Section 4 `\eqref{eq:K-2}` (`bier_fans-3.tex:614`) and `\eqref{eq:both}` (`:660-662`) -/
+/-! ### 7. Section 4 Eq. (23) (`bier_fans-3.tex:614`) and Eq. (26) (`:660-662`) -/
 
 section Erratum7KSubmodularAndThreshold
 
-/-- Literal printed `$K$-submodular` predicate from `\eqref{eq:K-1}`–`\eqref{eq:K-3}`
-(`bier_fans-3.tex:613-615`), where `\eqref{eq:K-2}` has `j ∉ X` (`Xᶜ`) instead of `j ∉ Y`. -/
+/-- Literal printed `$K$-submodular` predicate from Eq. (22)–(24)
+(`bier_fans-3.tex:613-615`), where Eq. (23) has `j ∉ X` (`Xᶜ`) instead of `j ∉ Y`. -/
 def LiteralPaperKSubmodular {n : ℕ} (K : PreAbstractSimplicialComplex (Fin n))
     (f : bierVertices K → ℝ) : Prop :=
   (∀ ⦃X : Finset (Fin n)⦄ ⦃c₁ c₂ : Fin n⦄, IsLambdaConfig K X c₁ c₂ →
@@ -497,9 +498,9 @@ theorem literalPaperKSubmodular_def {n : ℕ} (K : PreAbstractSimplicialComplex 
         vertVal f (.inl c₂) + vertVal f (.inr c₂) > 0)) := by
   rfl
 
-/-- **Erratum 7a (necessity)** (`bier_fans-3.tex:614`): on `K = ⊥` (`Fin 3`), the weight vector
+/-- **Discrepancy 7a (necessity)** (`bier_fans-3.tex:614`): on `K = ⊥` (`Fin 3`), the weight vector
 `f(0̄) = -1, f(1̄) = -1, f(2̄) = 3` gives a polytopal realization with `NormalFan(P_f) = Fan(K)`,
-yet fails literal `\eqref{eq:K-2}`. -/
+yet fails literal Eq. (23). -/
 theorem refute_def_K_submodular_literal_not_necessary :
     ∃ (hK : IsProperComplex (⊥ : PreAbstractSimplicialComplex (Fin 3)))
       (f : bierVertices (⊥ : PreAbstractSimplicialComplex (Fin 3)) → ℝ)
@@ -540,9 +541,9 @@ theorem refute_def_K_submodular_literal_not_necessary :
   rw [hinr 0, hinr 1, Finset.sum_congr rfl fun j _ ↦ hinr j, Fin.sum_univ_three] at hineq
   norm_num [g] at hineq
 
-/-- **Erratum 7a (sufficiency)** (`bier_fans-3.tex:614`): on `K = {{2}}` (`Fin 3`), the weight
+/-- **Discrepancy 7a (sufficiency)** (`bier_fans-3.tex:614`): on `K = {{2}}` (`Fin 3`), the weight
 `f(2) = 6, f(0̄) = 2, f(1̄) = 2, f(2̄) = -5` satisfies all literal printed inequalities
-`\eqref{eq:K-1}`–`\eqref{eq:K-3}`, yet fails `IsKSubmodular` and does not realize `bierFan hK` as
+Eq. (22)–(24), yet fails `IsKSubmodular` and does not realize `bierFan hK` as
 the normal fan of `facetPolyhedron bierRayGen f`. -/
 theorem refute_def_K_submodular_literal_not_sufficient :
     ∃ (K : PreAbstractSimplicialComplex (Fin 3)) (hK : IsProperComplex K)
@@ -616,7 +617,7 @@ theorem refute_def_K_submodular_literal_not_sufficient :
   rw [hcompl, Finset.sum_singleton, hinr 0, hinr 1, hinr 2] at hineq
   norm_num [g] at hineq
 
-/-- **Erratum 7b** (Corollary 19, `\eqref{eq:both}`, `bier_fans-3.tex:660-662`): for
+/-- **Discrepancy 7b** (Corollary 19, Eq. (26), `bier_fans-3.tex:660-662`): for
 `L = ![1/2, 1/4, 1/4]`, `ν = 1 / 10`, and `Y = {1, 2} ∉ T_{μ_L < ν}`, the literal printed
 inequality `ν μ_L(Y) > (1 - ν) μ_L(Yᶜ)` fails (the coefficients `ν` and `1 - ν` are swapped). -/
 theorem refute_cor19_literal_both :

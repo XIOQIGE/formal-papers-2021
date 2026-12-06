@@ -85,6 +85,7 @@ theorem finite_riesz_blaschke_on_poleFreeDisc {R : ℝ} (hR : 1 < R) {f : ℂ �
 
 /-- The boundary phase lifting function $\beta = \beta_n : \mathbb{R} \to \mathbb{R}$ from
 Section 1, Eq. (6). -/
+@[nolint defsWithUnderscore]
 noncomputable def boundaryPhase (u : Circle) (A : Multiset ℂ) (t : ℝ) : ℝ :=
   Complex.blaschkeBoundaryPhase u A t
 
@@ -120,6 +121,7 @@ theorem exp_card_mul_boundaryPhase_mul_I (u : Circle) {A : Multiset ℂ}
   Complex.exp_card_mul_blaschkeBoundaryPhase_mul_I u hA hne t
 
 /-- The $k$-th boundary inverse angle $\tau_k(t) := \beta^{-1}((t + 2\pi k) / n)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def boundaryAngle (u : Circle) {A : Multiset ℂ}
     (hA : Complex.IsUnitDiscBlaschkeZeros A) (hne : A ≠ 0) (k : Fin A.card) (t : ℝ) : ℝ :=
   Complex.blaschkeBoundaryAngle u hA hne k t
@@ -133,6 +135,7 @@ theorem boundaryAngle_def (u : Circle) {A : Multiset ℂ}
   Complex.blaschkeBoundaryAngle_def u hA hne k t
 
 /-- The $k$-th boundary inverse branch $\varphi_k(1, t) := e^{i \tau_k(t)}$ on $\mathbb{T}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def boundaryBranch (u : Circle) {A : Multiset ℂ}
     (hA : Complex.IsUnitDiscBlaschkeZeros A) (hne : A ≠ 0) (k : Fin A.card) (t : ℝ) : ℂ :=
   Complex.blaschkeBoundaryBranch u hA hne k t
@@ -722,6 +725,7 @@ theorem existsUnique_radialInverseBranch (u : Circle) {A : Multiset ℂ}
 
 /-- The unique continuous radial inverse branch $\varphi_k(\cdot, t) : [0, 1] \to \mathbb{C}$
 for $t \notin T_0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def radialInverseBranch (u : Circle) {A : Multiset ℂ}
     (hA : Complex.IsUnitDiscBlaschkeZeros A) (hne : A ≠ 0) (k : Fin A.card) {t : ℝ}
     (ht : t ∉ criticalParams u A) : Icc (0 : ℝ) 1 → ℂ :=

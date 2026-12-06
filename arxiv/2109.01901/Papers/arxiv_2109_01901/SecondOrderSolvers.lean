@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Second-Order Magnetic Boris-Type Solvers, BLF vs. B2B, and Exact Solvers
 
-Formalizes Sections 4–5 and Appendix A (`\label{sec}`, Eqs. (4.1)–(4.8),
+Formalizes Sections 4–5 and Appendix A (Eqs. (4.1)–(4.8),
 (5.1)–(5.6), and (A.1)–(A.4)) of Chin and Cator (`arXiv:2109.01901v1`) under standard Lean axioms:
 - Second-order symmetric Strang-split magnetic integrators (Section 4, Eqs. (4.1)–(4.3)):
   - Velocity-centered (`2A`): `stepMag2A`, `stepM2A`, `stepC2A`, `stepB2A` using half-angle
@@ -66,9 +66,8 @@ Formalizes Sections 4–5 and Appendix A (`\label{sec}`, Eqs. (4.1)–(4.8),
   `stepModM2A_asinAngle_eq_stepC2A`, `stepModM2B_borisAngle_eq_stepB2B`
 
 ## Source correspondence
-- `ManyborRevisedFinal.tex`, Section 4 (`\label{sec}`, Eqs.
-  `\label{msec}`--`\label{xca}`), Section 5 (`\label{diff}`, Eqs. `\label{al2b}`--`\label{blfend}`),
-  and Appendix A (Eqs. `\label{m2ap}`--`\label{hf}`).
+- `ManyborRevisedFinal.tex`, Section 4 (Eqs. (4.1)–(4.8)), Section 5 (Eqs. (5.1)–(5.6)),
+  and Appendix A (Eqs. (A.1)–(A.4)).
 
 ## Formalization Notes
 - None in this module.
@@ -88,6 +87,7 @@ section SecondOrderIntegrators
 /-- Half-angle magnetic velocity rotation $(\mathbf{r}, \mathbf{v}) \mapsto
 (\mathbf{r}, R(\hat{\mathbf{B}}(\mathbf{r}), \phi(\omega(\mathbf{r})\Delta t)/2)[\mathbf{v}])$
 used in `2A` Strang-split integrators (Eqs. (4.1)–(4.2)). -/
+@[nolint defsWithUnderscore]
 noncomputable def flowVBHalf (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (ϕ : ℝ → ℝ) (dt : ℝ)
@@ -117,6 +117,7 @@ theorem flowVBHalf_eq_flowVB (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
 /-- Generalized symmetric velocity-centered second-order magnetic integrator
 $\mathcal{T}_{2A}^\phi = \exp(\frac{\Delta t}{2}V_B^\phi)\exp(\Delta t T)
 \exp(\frac{\Delta t}{2}V_B^\phi)$ (Eqs. (4.1)–(4.2)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepMag2A (ϕ : ℝ → ℝ) (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) (dt : ℝ) :
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) →
@@ -140,6 +141,7 @@ theorem stepMag2A_def (ϕ : ℝ → ℝ) (ω : EuclideanSpace ℝ (Fin 3) → �
     flowVBHalf_apply, flowT_apply, flowVBHalf_apply]
 
 /-- Second-order exact-angle velocity-centered magnetic integrator M2A (Eq. (4.2)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepM2A :
     (EuclideanSpace ℝ (Fin 3) → ℝ) → (EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) →
       ℝ → EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) →
@@ -159,6 +161,7 @@ theorem stepM2A_def : stepM2A = stepMag2A id := by rw [stepM2A]
   simp only [stepM2A_def, stepMag2A_apply, id_eq]
 
 /-- Second-order arcsine velocity-centered Boris integrator C2A (Eqs. (4.2), (4.5)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepC2A :
     (EuclideanSpace ℝ (Fin 3) → ℝ) → (EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) →
       ℝ → EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) →
@@ -174,6 +177,7 @@ theorem stepC2A_def : stepC2A = stepMag2A asinAngle := by rw [stepC2A]
   rw [stepC2A_def]
 
 /-- Second-order tangent-angle velocity-centered integrator B2A (Section 4). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepB2A :
     (EuclideanSpace ℝ (Fin 3) → ℝ) → (EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) →
       ℝ → EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) →
@@ -191,6 +195,7 @@ theorem stepB2A_def : stepB2A = stepMag2A borisAngle := by rw [stepB2A]
 /-- Generalized symmetric position-centered second-order magnetic integrator
 $\mathcal{T}_{2B}^\phi = \exp(\frac{\Delta t}{2}T)\exp(\Delta t V_B^\phi)
 \exp(\frac{\Delta t}{2}T)$ (Eqs. (4.1), (4.3)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepMag2B (ϕ : ℝ → ℝ) (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) (dt : ℝ) :
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) →
@@ -212,6 +217,7 @@ theorem stepMag2B_def (ϕ : ℝ → ℝ) (ω : EuclideanSpace ℝ (Fin 3) → �
     flowT_apply, flowVB_apply, flowT_apply]
 
 /-- Second-order exact-angle position-centered magnetic integrator M2B (Eq. (4.3)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepM2B :
     (EuclideanSpace ℝ (Fin 3) → ℝ) → (EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) →
       ℝ → EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) →
@@ -229,6 +235,7 @@ theorem stepM2B_def : stepM2B = stepMag2B id := by rw [stepM2B]
   rw [stepM2B_def, stepMag2B_apply, vBGen_id]
 
 /-- Symmetric second-order Boris integrator B2B (Eqs. (4.3), (4.7)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepB2B :
     (EuclideanSpace ℝ (Fin 3) → ℝ) → (EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) →
       ℝ → EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) →
@@ -244,6 +251,7 @@ theorem stepB2B_def : stepB2B = stepMag2B borisAngle := by rw [stepB2B]
   rw [stepB2B_def]
 
 /-- Second-order arcsine position-centered integrator C2B (Section 4). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepC2B :
     (EuclideanSpace ℝ (Fin 3) → ℝ) → (EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) →
       ℝ → EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) →
@@ -1177,6 +1185,7 @@ section AppendixAExactSolvers
 
 /-- Appendix A modification coefficient $g(\theta) = 1 - \frac{\sin(\theta/2)}{\theta/2}$
 for velocity-centered exact magnetic integration (Eq. (A.3)). -/
+@[nolint defsWithUnderscore]
 noncomputable def modCoeffG (θ : ℝ) : ℝ := 1 - Real.sin (θ / 2) / (θ / 2)
 
 theorem modCoeffG_def (θ : ℝ) : modCoeffG θ = 1 - Real.sin (θ / 2) / (θ / 2) := by rw [modCoeffG]
@@ -1187,6 +1196,7 @@ theorem modCoeffG_def (θ : ℝ) : modCoeffG θ = 1 - Real.sin (θ / 2) / (θ / 
 /-- Decoupled Appendix A velocity-centered coefficient $1 - \frac{\sin(\alpha/2)}{\theta/2}$
 obtained when decoupling the rotation angle $\alpha$ in Eq. (A.3) from the step angle $\theta$
 (Appendix A). -/
+@[nolint defsWithUnderscore]
 noncomputable def decoupledModCoeffG (α θ : ℝ) : ℝ := 1 - Real.sin (α / 2) / (θ / 2)
 
 theorem decoupledModCoeffG_def (α θ : ℝ) :
@@ -1200,6 +1210,7 @@ theorem decoupledModCoeffG_self (θ : ℝ) : decoupledModCoeffG θ θ = modCoeff
 
 /-- Appendix A modification coefficient $h(\theta) = 1 - \frac{\tan(\theta/2)}{\theta/2}$
 for position-centered exact magnetic integration (Eq. (A.4)). -/
+@[nolint defsWithUnderscore]
 noncomputable def modCoeffH (θ : ℝ) : ℝ := 1 - Real.tan (θ / 2) / (θ / 2)
 
 theorem modCoeffH_def (θ : ℝ) : modCoeffH θ = 1 - Real.tan (θ / 2) / (θ / 2) := by rw [modCoeffH]
@@ -1210,6 +1221,7 @@ theorem modCoeffH_def (θ : ℝ) : modCoeffH θ = 1 - Real.tan (θ / 2) / (θ / 
 /-- Decoupled Appendix A position-centered coefficient $1 - \frac{\tan(\alpha/2)}{\theta/2}$
 obtained when decoupling the rotation angle $\alpha$ in Eq. (A.4) from the step angle $\theta$
 (Appendix A). -/
+@[nolint defsWithUnderscore]
 noncomputable def decoupledModCoeffH (α θ : ℝ) : ℝ := 1 - Real.tan (α / 2) / (θ / 2)
 
 theorem decoupledModCoeffH_def (α θ : ℝ) :
@@ -1223,6 +1235,7 @@ theorem decoupledModCoeffH_self (θ : ℝ) : decoupledModCoeffH θ θ = modCoeff
 
 /-- Parameterized Appendix A velocity-centered scheme with rotation angle map $\phi$ and
 double-cross-product modification coefficient $g$ (Eq. (A.1)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepModMag2A (ϕ g : ℝ → ℝ) (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (dt : ℝ) (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
@@ -1248,6 +1261,7 @@ theorem stepModMag2A_def (ϕ g : ℝ → ℝ) (ω : EuclideanSpace ℝ (Fin 3) �
       (r1, rotVec (bHat r1) (ϕ (ω r1 * dt) / 2) v1) := by rw [stepModMag2A_def]
 
 /-- Appendix A modified velocity-centered exact magnetic solver (Eq. (A.1)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepModM2A :
     (EuclideanSpace ℝ (Fin 3) → ℝ) → (EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) →
       ℝ → EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) →
@@ -1264,6 +1278,7 @@ theorem stepModM2A_def : stepModM2A = stepModMag2A id modCoeffG := by rw [stepMo
 
 /-- Parameterized Appendix A position-centered scheme with rotation angle map $\phi$ and
 double-cross-product modification coefficient $h$ (Eq. (A.2)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepModMag2B (ϕ h : ℝ → ℝ) (ω : EuclideanSpace ℝ (Fin 3) → ℝ)
     (bHat : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (dt : ℝ) (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
@@ -1297,6 +1312,7 @@ theorem stepModMag2B_def (ϕ h : ℝ → ℝ) (ω : EuclideanSpace ℝ (Fin 3) �
       (r1, v1) := by rw [stepModMag2B_def]
 
 /-- Appendix A modified position-centered exact magnetic solver (Eq. (A.2)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepModM2B :
     (EuclideanSpace ℝ (Fin 3) → ℝ) → (EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) →
       ℝ → EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) →

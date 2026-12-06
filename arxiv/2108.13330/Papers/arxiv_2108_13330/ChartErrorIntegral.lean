@@ -11,8 +11,10 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2108_13330.ChartAmplitudeTaylor
+public import PaperLib.Analysis.StokesBoundaryIntegral.TangentAlignedChart
 
+import Papers.arxiv_2108_13330.ChartAmplitudeTaylor
+import Papers.arxiv_2108_13330.RayTaylorPolar
 import TauCeti.MeasureTheory.Integral.NormRpow
 
 /-!
@@ -33,10 +35,9 @@ and proves the local tangent-aligned chart $O(\delta^5)$ error bound
 
 ## Source correspondence
 
-- `Higher_regularization_revised.tex`, Section 3
-  (`\label{sec:new_regularization}`, Eqs. (11)–(13)): local coordinate error estimate showing that
-  the $O(\delta^3)$ and $O(\delta^4)$ contributions vanish by odd parity and the second-moment
-  condition, leaving $O(\delta^5)$ accuracy.
+- `Higher_regularization_revised.tex`, Section 3 (Eqs. (11)–(13)): local coordinate error estimate
+  showing that the $O(\delta^3)$ and $O(\delta^4)$ contributions vanish by odd parity and the
+  second-moment condition, leaving $O(\delta^5)$ accuracy.
 
 -/
 

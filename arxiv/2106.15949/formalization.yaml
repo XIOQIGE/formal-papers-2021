@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2106.15949"
+  description: "Lean 4 formalization of \"On zeroes and poles of Helson zeta functions\" (arXiv:2106.15949)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On zeroes and poles of Helson zeta functions"
+    authors:
+      - "I. Bochkov"
+      - "R. Romanov"
+    id: "https://arxiv.org/abs/2106.15949"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2106.15949"
+    source_category: "arxiv"
+    arxiv: "2106.15949"
+    arxiv_version: "v1"
+    doi: "10.1016/j.jfa.2022.109398"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - PaperLib.Nat.baker_harman_pintz_short_interval_primes
+    - PaperLib.RiemannZeta.re_eq_half_of_eq_zero
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

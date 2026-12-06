@@ -33,9 +33,10 @@ Piotrowski, *Relaxed Zero-Forcing Beamformer under Temporally-Correlated Interfe
   `realTwoDimMmseDr_eq_mmseDrBeamformer`, `realTwoDimMvdr_eq_mvdrBeamformer`,
   `realTwoDimMvdr_eq_sub`.
 - **Main Theorems (Theorems 1 & 2, Lemma 2)**: `realRzfMseFormula_eq_mmseDr_add_sq`,
-  `realRzfMseFormula_isMinOn`, `beamformerMSE_rzf_real_eq`, `achieved_mse_real_eq`,
+  `realRzfMseFormula_isMinOn`, `beamformerMSE_rzf_real_eq`, `beamformerMSE_mvdr_real_eq`,
+  `beamformerMSE_mmseDr_real_eq`, `beamformerMSE_zf_real_eq`, `achieved_mse_real_eq`,
   `singleInterfMmseDrMse_eq_mvdr_sub`, `singleInterfMmseDrMse_eq_zf_sub`.
-- **Sign and Norm Suppression Analysis (Remark 3)**: `realTwoDimRzf_coordZero_sign_uncorr`,
+- **Sign and Norm Suppression Analysis (Remark 4)**: `realTwoDimRzf_coordZero_sign_uncorr`,
   `realTwoDimRzf_norm_sq_lt_mvdr_and_zf`.
 
 ## Source correspondence
@@ -45,11 +46,12 @@ Anchored to `yukawa_correctionSept11.tex`:
   `realOptimalLambda`, `realRzfMseFormula`, `realRzfMseFormula_isMinOn`,
   `beamformerMSE_rzf_real_eq`.
 - Section 4.2, Theorem 2 (eqs. (19)--(24)): `singleInterfMvdrMse`, `singleInterfZfMse`,
-  `singleInterfMmseDrMse`, `achieved_mse_real_eq`, `singleInterfMmseDrMse_eq_mvdr_sub`,
+  `singleInterfMmseDrMse`, `beamformerMSE_mvdr_real_eq`, `beamformerMSE_mmseDr_real_eq`,
+  `beamformerMSE_zf_real_eq`, `achieved_mse_real_eq`, `singleInterfMmseDrMse_eq_mvdr_sub`,
   `singleInterfMmseDrMse_eq_zf_sub`.
-- Section 4.4.1, Lemma 2 (eqs. (25)--(29)): `realTwoDimRzf`,
+- Section 4.4.1, Lemma 2 (eqs. (31)--(35)): `realTwoDimRzf`,
   `realTwoDimRzf_eq_rzfBeamformerOfLambda`.
-- Section 4.4.2, Proposition 1 (eqs. (32)--(34)) & Remark 3: `realTwoDimMmseDr`,
+- Section 4.4.2, Proposition 1 (eqs. (38)--(41)) & Remark 4: `realTwoDimMmseDr`,
   `realTwoDimMvdr`, `realTwoDimMmseDr_eq_mmseDrBeamformer`, `realTwoDimMvdr_eq_mvdrBeamformer`,
   `realTwoDimMvdr_eq_sub`, `realTwoDimRzf_coordZero_sign_uncorr`,
   `realTwoDimRzf_norm_sq_lt_mvdr_and_zf`.
@@ -59,7 +61,7 @@ Anchored to `yukawa_correctionSept11.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped InnerProductSpace Matrix ComplexOrder Topology
@@ -69,10 +71,12 @@ namespace Papers.arxiv_2109_05342
 section RealDefinitions
 
 /-- Auxiliary parameter `δ = σₙ² tan τ - c₁ cos τ` in the real single-interference case. -/
+@[expose]
 noncomputable def realDelta (σnSq τ c₁ : ℝ) : ℝ :=
   σnSq * Real.tan τ - c₁ * Real.cos τ
 
 /-- Denominator `g(λ) = cos² τ * λ + σ₁² cos² τ + σₙ²` in the single-interference MSE formula. -/
+@[expose]
 noncomputable def singleInterfDenom (σ₁Sq σnSq τ lam : ℝ) : ℝ :=
   Real.cos τ ^ 2 * lam + σ₁Sq * Real.cos τ ^ 2 + σnSq
 
@@ -83,11 +87,13 @@ theorem singleInterfDenom_def (σ₁Sq σnSq τ lam : ℝ) :
   rfl
 
 /-- Regime ratio `γ = (σₙ² tan τ) / δ` for `δ ≠ 0` in the real single-interference case. -/
+@[expose]
 noncomputable def realGamma (σnSq τ c₁ : ℝ) : ℝ :=
   σnSq * Real.tan τ / realDelta σnSq τ c₁
 
 /-- Optimal Lagrange multiplier `λ_ε` in the real single-interference case when `γ > 0`:
 `-c₁ (σ₁² cos² τ + σₙ²) / (σₙ² sin τ)` for `γ ∈ (0, 1)` and `0` for `γ ≥ 1`. -/
+@[expose]
 noncomputable def realOptimalLambda (σ₁Sq σnSq τ c₁ : ℝ) : ℝ :=
   if realGamma σnSq τ c₁ ∈ Set.Ioo 0 1 then
     -(c₁ * (σ₁Sq * Real.cos τ ^ 2 + σnSq)) / (σnSq * Real.sin τ)
@@ -95,6 +101,7 @@ noncomputable def realOptimalLambda (σ₁Sq σnSq τ c₁ : ℝ) : ℝ :=
 
 /-- Closed-form MSE `MSE(λ)` as a function of the Lagrange multiplier `λ` in the real
 single-interference case. -/
+@[expose]
 noncomputable def realRzfMseFormula (σ₁Sq σnSq τ c₁ lam : ℝ) : ℝ :=
   (realDelta σnSq τ c₁) ^ 2 * (σ₁Sq * Real.cos τ ^ 2 + σnSq) /
     (singleInterfDenom σ₁Sq σnSq τ lam) ^ 2 -
@@ -102,6 +109,7 @@ noncomputable def realRzfMseFormula (σ₁Sq σnSq τ c₁ lam : ℝ) : ℝ :=
     σnSq * (Real.tan τ ^ 2 + 1)
 
 /-- Achieved MSE of the MVDR beamformer in the single-interference case. -/
+@[expose]
 noncomputable def singleInterfMvdrMse (σ₁Sq σnSq τ c₁NormSq : ℝ) : ℝ :=
   (σnSq * (σ₁Sq + σnSq) + c₁NormSq * Real.cos τ ^ 2) / (σ₁Sq * Real.cos τ ^ 2 + σnSq)
 
@@ -112,6 +120,7 @@ theorem singleInterfMvdrMse_def (σ₁Sq σnSq τ c₁NormSq : ℝ) :
   rfl
 
 /-- Achieved MSE of the ZF beamformer in the single-interference case. -/
+@[expose]
 noncomputable def singleInterfZfMse (σnSq τ : ℝ) : ℝ :=
   σnSq * (Real.tan τ ^ 2 + 1)
 
@@ -121,6 +130,7 @@ theorem singleInterfZfMse_def (σnSq τ : ℝ) :
   rfl
 
 /-- Achieved MSE of the MMSE-DR beamformer in the single-interference case. -/
+@[expose]
 noncomputable def singleInterfMmseDrMse (σ₁Sq σnSq τ : ℝ) : ℝ :=
   σnSq * (σ₁Sq + σnSq) / (σ₁Sq * Real.cos τ ^ 2 + σnSq)
 
@@ -131,16 +141,19 @@ theorem singleInterfMmseDrMse_def (σ₁Sq σnSq τ : ℝ) :
   rfl
 
 /-- Closed-form 2D real RZF beamformer `w_RZF(λ)` for `h₀ = [0, 1]ᵀ`, `h₁ = [cos τ, sin τ]ᵀ`. -/
+@[expose]
 noncomputable def realTwoDimRzf (σ₁Sq σnSq τ c₁ lam : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2
     ![-(Real.cos τ * ((σ₁Sq + lam) * Real.sin τ + c₁)) /
       ((σ₁Sq + lam) * Real.cos τ ^ 2 + σnSq), 1]
 
 /-- Closed-form 2D real MMSE-DR beamformer for `h₀ = [0, 1]ᵀ`, `h₁ = [cos τ, sin τ]ᵀ`. -/
+@[expose]
 noncomputable def realTwoDimMmseDr (σ₁Sq σnSq τ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-(σ₁Sq * Real.sin τ * Real.cos τ) / (σ₁Sq * Real.cos τ ^ 2 + σnSq), 1]
 
 /-- Closed-form 2D real MVDR beamformer for `h₀ = [0, 1]ᵀ`, `h₁ = [cos τ, sin τ]ᵀ`. -/
+@[expose]
 noncomputable def realTwoDimMvdr (σ₁Sq σnSq τ c₁ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2
     ![-(Real.cos τ * (σ₁Sq * Real.sin τ + c₁)) / (σ₁Sq * Real.cos τ ^ 2 + σnSq), 1]
@@ -782,30 +795,23 @@ theorem realRzfMseFormula_isMinOn {σ₁Sq σnSq τ c₁ : ℝ}
       simp only [realOptimalLambda, hnot, ↓reduceIte]
       exact realRzfMseFormula_zero hcos.ne' hden0.ne'
 
-/-- Theorem 1 (`theorem:rzf_real_Nd`): for any `N`-sensor real single-interference model `m` with
-`⟪m.h₀, m.hI 0⟫_ℝ = sin τ` and `τ ∈ (-π / 2, π / 2)`, the MSE of `rzfBeamformerOfLambda` equals
-`realRzfMseFormula` for all `lam ≥ 0`. -/
-theorem beamformerMSE_rzf_real_eq {Ω : Type*} [MeasureSpace Ω] {N : ℕ}
-    (m : CorrelatedSignalModel ℝ Ω N 1) {σ₁Sq τ : ℝ}
-    (hτ : τ ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2))
-    (hC : m.C_I = Matrix.of ![![σ₁Sq]])
-    (hz : ⟪m.h₀, m.hI 0⟫_ℝ = Real.sin τ)
-    {lam : ℝ} (hlam : 0 ≤ lam) :
-    beamformerMSE m.σnSq m.hI m.C_I
-      (rzfBeamformerOfLambda (signalCovMatrix m) m.h₀ (interferenceMatrix m.hI) lam) =
-      realRzfMseFormula σ₁Sq m.σnSq τ (m.c 0) lam := by
+private lemma canonicalTwoDir₁Real_eq_sqrt {τ : ℝ}
+    (hτ : τ ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2)) :
+    (WithLp.toLp 2 ![Real.sqrt (1 - ‖Real.sin τ‖ ^ 2), Real.sin τ] :
+      EuclideanSpace ℝ (Fin 2)) = canonicalTwoDir₁Real τ := by
   have hcos : 0 < Real.cos τ := cos_pos_of_mem_Ioo_pi_half hτ
-  have hsin_lt : ‖Real.sin τ‖ < 1 := by
-    rw [Real.norm_eq_abs]; exact abs_sin_lt_one_of_mem_Ioo_pi_half hτ
   have hsqrt : Real.sqrt (1 - Real.sin τ ^ 2) = Real.cos τ := by
     have h1 : 1 - Real.sin τ ^ 2 = Real.cos τ ^ 2 := by
       linarith [Real.sin_sq_add_cos_sq τ]
     rw [h1, Real.sqrt_sq hcos.le]
-  have hdir1 : (WithLp.toLp 2 ![Real.sqrt (1 - ‖Real.sin τ‖ ^ 2), Real.sin τ] :
-      EuclideanSpace ℝ (Fin 2)) = canonicalTwoDir₁Real τ := by
-    ext i; fin_cases i
-    · simp [canonicalTwoDir₁Real_def, hsqrt]
-    · rfl
+  ext i; fin_cases i
+  · simp [canonicalTwoDir₁Real_def, hsqrt]
+  · rfl
+
+private lemma singleInterf_real_c₁_bound {Ω : Type*} [MeasureSpace Ω] {N : ℕ}
+    (m : CorrelatedSignalModel ℝ Ω N 1) {σ₁Sq : ℝ}
+    (hC : m.cI = Matrix.of ![![σ₁Sq]]) :
+    0 ≤ σ₁Sq ∧ (m.c 0) ^ 2 ≤ m.σ₀Sq * σ₁Sq := by
   have hσ₁_nonneg : 0 ≤ σ₁Sq := by
     have hpsd := m.C_I_posSemidef
     rw [hC, Matrix.posSemidef_iff_dotProduct_mulVec] at hpsd
@@ -813,33 +819,56 @@ theorem beamformerMSE_rzf_real_eq {Ω : Type*} [MeasureSpace Ω] {N : ℕ}
     simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_one, Matrix.of_apply,
       Matrix.cons_val_zero, star_trivial, mul_one, one_mul] at h0
     exact h0
-  have hc₁_bound : (m.c 0) ^ 2 ≤ m.σ₀Sq * σ₁Sq := by
-    have hS := sourceCovMatrix_posSemidef m
-    rw [Matrix.posSemidef_iff_dotProduct_mulVec] at hS
-    have hq := hS.2 (Fin.cases (-(m.c 0)) (fun _ => m.σ₀Sq))
-    simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_succ, Finset.univ_unique,
-      Fin.default_eq_zero, Finset.sum_singleton, Fin.cases_zero, Fin.cases_succ,
-      sourceCovMatrix_zero_zero, sourceCovMatrix_zero_succ, sourceCovMatrix_succ_zero,
-      sourceCovMatrix_succ_succ, hC, Matrix.of_apply, Matrix.cons_val_zero, star_trivial,
-      RCLike.ofReal_real_eq_id, id_eq] at hq
-    have hid : -(m.c 0) * (m.σ₀Sq * -(m.c 0) + m.c 0 * m.σ₀Sq) +
-        m.σ₀Sq * (m.c 0 * -(m.c 0) + σ₁Sq * m.σ₀Sq) =
-        m.σ₀Sq * (m.σ₀Sq * σ₁Sq - (m.c 0) ^ 2) := by ring
-    rw [hid] at hq
-    have hsub : 0 ≤ m.σ₀Sq * σ₁Sq - (m.c 0) ^ 2 :=
-      nonneg_of_mul_nonneg_right hq m.σ₀Sq_pos
-    linarith
+  refine ⟨hσ₁_nonneg, ?_⟩
+  have hS := sourceCovMatrix_posSemidef m
+  rw [Matrix.posSemidef_iff_dotProduct_mulVec] at hS
+  have hq := hS.2 (Fin.cases (-(m.c 0)) (fun _ => m.σ₀Sq))
+  simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_succ, Finset.univ_unique,
+    Fin.default_eq_zero, Finset.sum_singleton, Fin.cases_zero, Fin.cases_succ,
+    sourceCovMatrix_zero_zero, sourceCovMatrix_zero_succ, sourceCovMatrix_succ_zero,
+    sourceCovMatrix_succ_succ, hC, Matrix.of_apply, Matrix.cons_val_zero, star_trivial,
+    RCLike.ofReal_real_eq_id, id_eq] at hq
+  have hid : -(m.c 0) * (m.σ₀Sq * -(m.c 0) + m.c 0 * m.σ₀Sq) +
+      m.σ₀Sq * (m.c 0 * -(m.c 0) + σ₁Sq * m.σ₀Sq) =
+      m.σ₀Sq * (m.σ₀Sq * σ₁Sq - (m.c 0) ^ 2) := by ring
+  rw [hid] at hq
+  have hsub : 0 ≤ m.σ₀Sq * σ₁Sq - (m.c 0) ^ 2 :=
+    nonneg_of_mul_nonneg_right hq m.σ₀Sq_pos
+  linarith
+
+private lemma twoDimRealCovMatrix_posDef_of_model {Ω : Type*} [MeasureSpace Ω] {N : ℕ}
+    (m : CorrelatedSignalModel ℝ Ω N 1) (τ : ℝ) :
+    (twoDimSignalCovMatrix m.σ₀Sq m.σnSq (m.c 0) m.cI
+      (canonicalTwoDir₀ ℝ) (canonicalTwoDir₁Real τ)).PosDef := by
+  have hS_psd : (sourceCovMatrix m.σ₀Sq (fun _ : Fin 1 => m.c 0) m.cI).PosSemidef := by
+    have hc_eq : (fun _ : Fin 1 => m.c 0) = m.c := funext fun j => by fin_cases j; rfl
+    rw [hc_eq]
+    exact sourceCovMatrix_posSemidef m
+  exact ((Matrix.PosDef.one (n := Fin 2) (R := ℝ)).smul
+    m.σnSq_pos).add_mul_posSemidef_mul_conjTranspose
+    hS_psd (channelMatrix (canonicalTwoDir₀ ℝ) (fun _ : Fin 1 => canonicalTwoDir₁Real τ))
+
+/-- Theorem 1 (`theorem:rzf_real_Nd`): for any `N`-sensor real single-interference model `m` with
+`⟪m.h₀, m.hI 0⟫_ℝ = sin τ` and `τ ∈ (-π / 2, π / 2)`, the MSE of `rzfBeamformerOfLambda` equals
+`realRzfMseFormula` for all `lam ≥ 0`. -/
+theorem beamformerMSE_rzf_real_eq {Ω : Type*} [MeasureSpace Ω] {N : ℕ}
+    (m : CorrelatedSignalModel ℝ Ω N 1) {σ₁Sq τ : ℝ}
+    (hτ : τ ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2))
+    (hC : m.cI = Matrix.of ![![σ₁Sq]])
+    (hz : ⟪m.h₀, m.hI 0⟫_ℝ = Real.sin τ)
+    {lam : ℝ} (hlam : 0 ≤ lam) :
+    beamformerMSE m.σnSq m.hI m.cI
+      (rzfBeamformerOfLambda (signalCovMatrix m) m.h₀ (interferenceMatrix m.hI) lam) =
+      realRzfMseFormula σ₁Sq m.σnSq τ (m.c 0) lam := by
+  have hcos : 0 < Real.cos τ := cos_pos_of_mem_Ioo_pi_half hτ
+  have hsin_lt : ‖Real.sin τ‖ < 1 := by
+    rw [Real.norm_eq_abs]; exact abs_sin_lt_one_of_mem_Ioo_pi_half hτ
+  have hdir1 := canonicalTwoDir₁Real_eq_sqrt hτ
+  obtain ⟨hσ₁_nonneg, hc₁_bound⟩ := singleInterf_real_c₁_bound m hC
   let h₀' := canonicalTwoDir₀ ℝ
   let h₁' := canonicalTwoDir₁Real τ
-  let R₂ := twoDimSignalCovMatrix m.σ₀Sq m.σnSq (m.c 0) m.C_I h₀' h₁'
-  have hR₂_pos : R₂.PosDef := by
-    have hS_psd : (sourceCovMatrix m.σ₀Sq (fun _ : Fin 1 => m.c 0) m.C_I).PosSemidef := by
-      have hc_eq : (fun _ : Fin 1 => m.c 0) = m.c := funext fun j => by fin_cases j; rfl
-      rw [hc_eq]
-      exact sourceCovMatrix_posSemidef m
-    exact ((Matrix.PosDef.one (n := Fin 2) (R := ℝ)).smul
-      m.σnSq_pos).add_mul_posSemidef_mul_conjTranspose
-      hS_psd (channelMatrix h₀' (fun _ : Fin 1 => h₁'))
+  let R₂ := twoDimSignalCovMatrix m.σ₀Sq m.σnSq (m.c 0) m.cI h₀' h₁'
+  have hR₂_pos : R₂.PosDef := twoDimRealCovMatrix_posDef_of_model m τ
   have hw_iso := rzfBeamformerOfLambda_eq_twoDimIso m hz hsin_lt hlam hR₂_pos
     (by dsimp only [R₂, h₀', h₁']; simp only [RCLike.ofReal_real_eq_id, id_eq, hdir1])
   rw [hw_iso, beamformerMSE_twoDimIso_eq m hz hsin_lt]
@@ -854,8 +883,113 @@ theorem beamformerMSE_rzf_real_eq {Ω : Type*} [MeasureSpace Ω] {N : ℕ}
   exact beamformerMSE_realTwoDimRzf_eq hcos.ne'
     (singleInterfDenom_pos hσ₁_nonneg m.σnSq_pos hlam).ne'
 
+/-- Theorem 2 (`theorem:real_mse`, eq. (20)): for any `N`-sensor real single-interference model `m`
+with `⟪m.h₀, m.hI 0⟫_ℝ = sin τ` and `τ ∈ (-π / 2, π / 2)`, the MSE of `mvdrBeamformer` equals
+`singleInterfMvdrMse`. -/
+theorem beamformerMSE_mvdr_real_eq {Ω : Type*} [MeasureSpace Ω] {N : ℕ}
+    (m : CorrelatedSignalModel ℝ Ω N 1) {σ₁Sq τ : ℝ}
+    (hτ : τ ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2))
+    (hC : m.cI = Matrix.of ![![σ₁Sq]])
+    (hz : ⟪m.h₀, m.hI 0⟫_ℝ = Real.sin τ) :
+    beamformerMSE m.σnSq m.hI m.cI (mvdrBeamformer (signalCovMatrix m) m.h₀) =
+      singleInterfMvdrMse σ₁Sq m.σnSq τ (m.c 0 ^ 2) := by
+  have hcos : 0 < Real.cos τ := cos_pos_of_mem_Ioo_pi_half hτ
+  have hσ₁_nonneg := (singleInterf_real_c₁_bound m hC).1
+  have hden0 : σ₁Sq * Real.cos τ ^ 2 + m.σnSq ≠ 0 := by
+    have : 0 ≤ σ₁Sq * Real.cos τ ^ 2 := mul_nonneg hσ₁_nonneg (sq_nonneg _)
+    linarith [m.σnSq_pos]
+  simpa only [rzfBeamformerOfLambda_zero, realRzfMseFormula_zero hcos.ne' hden0] using
+    beamformerMSE_rzf_real_eq m hτ hC hz le_rfl
+
+/-- Theorem 2 (`theorem:real_mse`, eq. (22)): for any `N`-sensor real single-interference model `m`
+with `⟪m.h₀, m.hI 0⟫_ℝ = sin τ`, `τ ∈ (-π / 2, π / 2)`, and `0 < σ₁Sq`, the MSE of
+`mmseDrBeamformer` equals `singleInterfMmseDrMse`. -/
+theorem beamformerMSE_mmseDr_real_eq {Ω : Type*} [MeasureSpace Ω] {N : ℕ}
+    (m : CorrelatedSignalModel ℝ Ω N 1) {σ₁Sq τ : ℝ}
+    (hτ : τ ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2))
+    (hσ₁ : 0 < σ₁Sq) (hC : m.cI = Matrix.of ![![σ₁Sq]])
+    (hz : ⟪m.h₀, m.hI 0⟫_ℝ = Real.sin τ) :
+    beamformerMSE m.σnSq m.hI m.cI
+      (mmseDrBeamformer (distortionlessMseMatrix m.σnSq m.hI m.cI) m.h₀) =
+      singleInterfMmseDrMse σ₁Sq m.σnSq τ := by
+  have hcos : 0 < Real.cos τ := cos_pos_of_mem_Ioo_pi_half hτ
+  have hsin_lt : ‖Real.sin τ‖ < 1 := by
+    rw [Real.norm_eq_abs]; exact abs_sin_lt_one_of_mem_Ioo_pi_half hτ
+  have hdir1 := canonicalTwoDir₁Real_eq_sqrt hτ
+  let h₀' := canonicalTwoDir₀ ℝ
+  let h₁' := canonicalTwoDir₁Real τ
+  let Rtilde₂ := twoDimDistortionlessMseMatrix m.σnSq h₁' m.cI
+  have hRtilde₂_pos : Rtilde₂.PosDef := by
+    have hCI_psd : m.cI.PosSemidef := m.C_I_posSemidef
+    exact ((Matrix.PosDef.one (n := Fin 2) (R := ℝ)).smul
+      m.σnSq_pos).add_mul_posSemidef_mul_conjTranspose
+      hCI_psd.transpose (interferenceMatrix (fun _ : Fin 1 => h₁'))
+  have hw_iso := mmseDrBeamformer_eq_twoDimIso m hz hsin_lt hRtilde₂_pos
+    (by dsimp only [Rtilde₂, h₁']; simp only [RCLike.ofReal_real_eq_id, id_eq, hdir1])
+  rw [hw_iso, beamformerMSE_twoDimIso_eq m hz hsin_lt]
+  simp only [RCLike.ofReal_real_eq_id, id_eq, hdir1]
+  have hw2 : mmseDrBeamformer Rtilde₂ h₀' = realTwoDimMmseDr σ₁Sq m.σnSq τ := by
+    dsimp only [Rtilde₂, h₀', h₁']
+    rw [hC]
+    exact realTwoDimMmseDr_eq_mmseDrBeamformer hτ hσ₁ m.σnSq_pos
+  have hw2_eq : realTwoDimMmseDr σ₁Sq m.σnSq τ = realTwoDimRzf σ₁Sq m.σnSq τ 0 0 := by
+    ext i; fin_cases i
+    · simp [realTwoDimMmseDr, realTwoDimRzf]; ring
+    · simp [realTwoDimMmseDr, realTwoDimRzf]
+  have hden0 : σ₁Sq * Real.cos τ ^ 2 + m.σnSq ≠ 0 := by
+    have : 0 ≤ σ₁Sq * Real.cos τ ^ 2 := mul_nonneg hσ₁.le (sq_nonneg _)
+    linarith [m.σnSq_pos]
+  rw [hw2, hw2_eq, hC, beamformerMSE_realTwoDimRzf_eq hcos.ne'
+    (singleInterfDenom_pos hσ₁.le m.σnSq_pos le_rfl).ne',
+    realRzfMseFormula_zero hcos.ne' hden0]
+  simp [singleInterfMvdrMse_def, singleInterfMmseDrMse_def]
+
+/-- Theorem 2 (`theorem:real_mse`, eq. (21)): for any `N`-sensor real single-interference model `m`
+with `⟪m.h₀, m.hI 0⟫_ℝ = sin τ`, `τ ∈ (-π / 2, π / 2)`, and `0 < σ₁Sq`, the MSE of `zfBeamformer`
+equals `singleInterfZfMse`. -/
+theorem beamformerMSE_zf_real_eq {Ω : Type*} [MeasureSpace Ω] {N : ℕ}
+    (m : CorrelatedSignalModel ℝ Ω N 1) {σ₁Sq τ : ℝ}
+    (hτ : τ ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2))
+    (hσ₁ : 0 < σ₁Sq) (hC : m.cI = Matrix.of ![![σ₁Sq]])
+    (hz : ⟪m.h₀, m.hI 0⟫_ℝ = Real.sin τ) :
+    beamformerMSE m.σnSq m.hI m.cI
+      (zfBeamformer (signalCovMatrix m) m.h₀ (interferenceMatrix m.hI)) =
+      singleInterfZfMse m.σnSq τ := by
+  have hcos : 0 < Real.cos τ := cos_pos_of_mem_Ioo_pi_half hτ
+  have hsin_lt : ‖Real.sin τ‖ < 1 := by
+    rw [Real.norm_eq_abs]; exact abs_sin_lt_one_of_mem_Ioo_pi_half hτ
+  have hdir1 := canonicalTwoDir₁Real_eq_sqrt hτ
+  have hc₁_bound := (singleInterf_real_c₁_bound m hC).2
+  let h₀' := canonicalTwoDir₀ ℝ
+  let h₁' := canonicalTwoDir₁Real τ
+  let R₂ := twoDimSignalCovMatrix m.σ₀Sq m.σnSq (m.c 0) m.cI h₀' h₁'
+  have hR₂_pos : R₂.PosDef := twoDimRealCovMatrix_posDef_of_model m τ
+  have hw_iso := zfBeamformer_eq_twoDimIso m hz hsin_lt hR₂_pos
+    (by dsimp only [R₂, h₀', h₁']; simp only [RCLike.ofReal_real_eq_id, id_eq, hdir1])
+  rw [hw_iso, beamformerMSE_twoDimIso_eq m hz hsin_lt]
+  simp only [RCLike.ofReal_real_eq_id, id_eq, hdir1]
+  have hw2 : zfBeamformer R₂ h₀' (interferenceMatrix (fun _ : Fin 1 => h₁')) =
+      WithLp.toLp 2 ![-Real.tan τ, 1] := by
+    dsimp only [R₂, h₀', h₁']
+    rw [hC]
+    exact realTwoDimZf_eq_zfBeamformer hτ m.σ₀Sq_pos hσ₁ m.σnSq_pos hc₁_bound
+  rw [hw2, hC]
+  have hinner0 : ⟪canonicalTwoDir₁Real τ, (WithLp.toLp 2 ![-Real.tan τ, 1] :
+      EuclideanSpace ℝ (Fin 2))⟫_ℝ = 0 := by
+    simp only [PiLp.inner_apply, RCLike.inner_apply, starRingEnd_apply, star_trivial,
+      Fin.sum_univ_two, canonicalTwoDir₁Real_zero, canonicalTwoDir₁Real_one,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
+      Real.tan_eq_sin_div_cos]
+    field_simp [hcos.ne']
+    ring
+  have hnorm_sq : ‖(WithLp.toLp 2 ![-Real.tan τ, 1] : EuclideanSpace ℝ (Fin 2))‖ ^ 2 =
+      Real.tan τ ^ 2 + 1 := by
+    rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]
+    simp
+  simp [beamformerMSE_def, singleInterfZfMse_def, hinner0, hnorm_sq]
+
 /-- Theorem 2 (`theorem:real_mse`): achieved MSE of RZF in the real single-interference case
-across `δ = 0`, `γ ≤ 0`, `γ ∈ (0, 1)`, and `γ ≥ 1`. -/
+across `δ = 0`, `γ ∈ (0, 1)`, `γ ≥ 1`, and the limiting branch `γ ≤ 0` (`λ → ∞`). -/
 theorem achieved_mse_real_eq {σ₁Sq σnSq τ c₁ : ℝ}
     (hτ : τ ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2))
     (hσ₁ : 0 < σ₁Sq) (hσn : 0 < σnSq) :
@@ -869,14 +1003,17 @@ theorem achieved_mse_real_eq {σ₁Sq σnSq τ c₁ : ℝ}
         singleInterfMmseDrMse σ₁Sq σnSq τ) ∧
     (δ ≠ 0 → 1 ≤ γ →
       realRzfMseFormula σ₁Sq σnSq τ c₁ (realOptimalLambda σ₁Sq σnSq τ c₁) =
-        singleInterfMvdrMse σ₁Sq σnSq τ (c₁ ^ 2)) := by
+        singleInterfMvdrMse σ₁Sq σnSq τ (c₁ ^ 2)) ∧
+    (δ ≠ 0 → γ ≤ 0 →
+      Tendsto (realRzfMseFormula σ₁Sq σnSq τ c₁) atTop (𝓝 (singleInterfZfMse σnSq τ)) ∧
+      sInf (realRzfMseFormula σ₁Sq σnSq τ c₁ '' Set.Ici 0) = singleInterfZfMse σnSq τ) := by
   intro δ γ
   have hcos : 0 < Real.cos τ := cos_pos_of_mem_Ioo_pi_half hτ
   have hden0 : 0 < σ₁Sq * Real.cos τ ^ 2 + σnSq := by
     have : 0 ≤ σ₁Sq * Real.cos τ ^ 2 := mul_nonneg hσ₁.le (sq_nonneg _)
     linarith
-  obtain ⟨hcase1, _, hcase2⟩ := realRzfMseFormula_isMinOn (σ₁Sq := σ₁Sq) hτ hσ₁ hσn
-  refine ⟨?_, ?_, ?_⟩
+  obtain ⟨hcase1, hcase2le, hcase2⟩ := realRzfMseFormula_isMinOn (σ₁Sq := σ₁Sq) hτ hσ₁ hσn
+  refine ⟨?_, ?_, ?_, ?_⟩
   · intro hδ0 lam _
     refine ⟨hcase1 hδ0 lam, ?_⟩
     rw [← hcase1 hδ0 0, realRzfMseFormula_zero hcos.ne' hden0.ne']
@@ -884,19 +1021,38 @@ theorem achieved_mse_real_eq {σ₁Sq σnSq τ c₁ : ℝ}
     exact (hcase2 hδne hγIoo.1).2.2.2.2.1 hγIoo
   · intro hδne hγge1
     exact (hcase2 hδne (by linarith)).2.2.2.2.2 hγge1
+  · intro hδne hγle0
+    have htend : Tendsto (realRzfMseFormula σ₁Sq σnSq τ c₁) atTop
+        (𝓝 (singleInterfZfMse σnSq τ)) :=
+      tendsto_realRzfMseFormula_atTop hcos.ne'
+    refine ⟨htend, ?_⟩
+    have hlb : ∀ lam ∈ Set.Ici (0 : ℝ),
+        singleInterfZfMse σnSq τ ≤ realRzfMseFormula σ₁Sq σnSq τ c₁ lam :=
+      fun lam hlam => ((hcase2le hδne hγle0).2 lam hlam).le
+    have hne : (realRzfMseFormula σ₁Sq σnSq τ c₁ '' Set.Ici (0 : ℝ)).Nonempty :=
+      ⟨realRzfMseFormula σ₁Sq σnSq τ c₁ 0, 0, le_rfl, rfl⟩
+    have hbdd : BddBelow (realRzfMseFormula σ₁Sq σnSq τ c₁ '' Set.Ici (0 : ℝ)) :=
+      ⟨singleInterfZfMse σnSq τ, by rintro y ⟨lam, hlam, rfl⟩; exact hlb lam hlam⟩
+    refine le_antisymm ?_ (le_csInf hne (by rintro y ⟨lam, hlam, rfl⟩; exact hlb lam hlam))
+    exact ge_of_tendsto htend (by
+      filter_upwards [eventually_ge_atTop (0 : ℝ)] with lam hlam
+      exact csInf_le hbdd ⟨lam, hlam, rfl⟩)
 
-/-- Remark 3 (sign of `w₁` in the real case): when `c₁ = 0`, the first coordinates of MVDR, ZF,
-RZF (`lam ≥ 0`), and MMSE-DR all have the same sign as `-sin τ`; when `γ ∈ (0, 1)`, the optimal
-RZF beamformer coincides with MMSE-DR and has `w₁ = -(σ₁² sin τ cos τ) / (σ₁² cos² τ + σₙ²)`,
-which can have the opposite sign from MVDR's `w₁` when `c₁` and `σ₁² sin τ` have opposite signs.
--/
+/-- Remark 4 (sign of `w₁` in the real case): when `c₁ = 0`, for all `τ ∈ (-π / 2, π / 2)`
+(so `cos τ > 0`), the first coordinates of RZF (`lam ≥ 0`), MVDR, MMSE-DR, and ZF are all positive
+real multiples of `-sin τ` (hence strictly negative when `sin τ > 0`, zero when `sin τ = 0`, and
+strictly positive when `sin τ < 0`). -/
 theorem realTwoDimRzf_coordZero_sign_uncorr {σ₁Sq σnSq τ lam : ℝ}
     (hτ : τ ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2))
-    (hσ₁ : 0 < σ₁Sq) (hσn : 0 < σnSq) (hlam : 0 ≤ lam) (hsin : 0 < Real.sin τ) :
-    realTwoDimRzf σ₁Sq σnSq τ 0 lam 0 < 0 ∧
-      realTwoDimMvdr σ₁Sq σnSq τ 0 0 < 0 ∧
-      realTwoDimMmseDr σ₁Sq σnSq τ 0 < 0 ∧
-      -Real.tan τ < 0 := by
+    (hσ₁ : 0 < σ₁Sq) (hσn : 0 < σnSq) (hlam : 0 ≤ lam) :
+    let aRzf := (σ₁Sq + lam) * Real.cos τ / ((σ₁Sq + lam) * Real.cos τ ^ 2 + σnSq)
+    let aMvdr := σ₁Sq * Real.cos τ / (σ₁Sq * Real.cos τ ^ 2 + σnSq)
+    let aZf := (Real.cos τ)⁻¹
+    (0 < aRzf ∧ 0 < aMvdr ∧ 0 < aZf) ∧
+      realTwoDimRzf σ₁Sq σnSq τ 0 lam 0 = aRzf * (-Real.sin τ) ∧
+      realTwoDimMvdr σ₁Sq σnSq τ 0 0 = aMvdr * (-Real.sin τ) ∧
+      realTwoDimMmseDr σ₁Sq σnSq τ 0 = aMvdr * (-Real.sin τ) ∧
+      -Real.tan τ = aZf * (-Real.sin τ) := by
   have hcos : 0 < Real.cos τ := cos_pos_of_mem_Ioo_pi_half hτ
   have hden_lam : 0 < (σ₁Sq + lam) * Real.cos τ ^ 2 + σnSq := by
     have : 0 ≤ (σ₁Sq + lam) * Real.cos τ ^ 2 := mul_nonneg (by linarith) (sq_nonneg _)
@@ -904,19 +1060,13 @@ theorem realTwoDimRzf_coordZero_sign_uncorr {σ₁Sq σnSq τ lam : ℝ}
   have hden0 : 0 < σ₁Sq * Real.cos τ ^ 2 + σnSq := by
     have : 0 ≤ σ₁Sq * Real.cos τ ^ 2 := mul_nonneg hσ₁.le (sq_nonneg _)
     linarith
-  simp only [realTwoDimRzf, realTwoDimMvdr, realTwoDimMmseDr, PiLp.toLp_apply,
-    Matrix.cons_val_zero, add_zero, Real.tan_eq_sin_div_cos]
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [neg_div, neg_lt_zero]
-    exact div_pos (mul_pos hcos (mul_pos (by linarith) hsin)) hden_lam
-  · rw [neg_div, neg_lt_zero]
-    exact div_pos (mul_pos hcos (mul_pos hσ₁ hsin)) hden0
-  · rw [neg_div, neg_lt_zero]
-    exact div_pos (mul_pos (mul_pos hσ₁ hsin) hcos) hden0
-  · rw [neg_lt_zero]
-    exact div_pos hsin hcos
+  refine ⟨⟨div_pos (mul_pos (by linarith) hcos) hden_lam,
+      div_pos (mul_pos hσ₁ hcos) hden0, inv_pos.mpr hcos⟩, ?_, ?_, ?_, ?_⟩ <;>
+    simp only [realTwoDimRzf, realTwoDimMvdr, realTwoDimMmseDr, PiLp.toLp_apply,
+      Matrix.cons_val_zero, add_zero, Real.tan_eq_sin_div_cos] <;>
+    ring
 
-/-- Remark 3 (norm suppression): in the real single-interference case with `γ ∈ (0, 1)` and
+/-- Remark 4 (norm suppression): in the real single-interference case with `γ ∈ (0, 1)` and
 `c₁ ≠ 0`, the optimal RZF beamformer `realTwoDimRzf` at `λ_ε` always has strictly smaller squared
 Euclidean norm than the ZF beamformer `[-tan τ, 1]ᵀ`, and has strictly smaller squared norm than
 `realTwoDimMvdr` if and only if `(σ₁² sin τ)² < (σ₁² sin τ + c₁)²` (in particular whenever
@@ -1019,7 +1169,7 @@ theorem realTwoDimRzf_norm_sq_lt_mvdr_and_zf {σ₁Sq σnSq τ c₁ : ℝ}
   · intro h; exact hiff_mvdr.mp (by linarith)
   · intro h; linarith [hiff_mvdr.mpr h]
 
-/-- Remark 3 concrete witness (`τ = π / 6`, `σ₁² = 1 / 10`, `σₙ² = 1`, `c₁ = -1 / 5`):
+/-- Remark 4 concrete witness (`τ = π / 6`, `σ₁² = 1 / 10`, `σₙ² = 1`, `c₁ = -1 / 5`):
 `γ ∈ (0, 1)` holds and the optimal RZF beamformer has strictly smaller squared norm than both
 MVDR and ZF. -/
 theorem realTwoDimRzf_norm_sq_lt_mvdr_and_zf_exists :

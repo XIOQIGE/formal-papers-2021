@@ -29,7 +29,7 @@ theory for Section 5 ("metric approximation property") of Maciej Ciesielski and 
   space $E$ on $I = [0, \alpha)$ (`isSymmetricSpace_of_isAssociateSpace`).
 
 Order-continuous duality ($E' \simeq E^*$ iff $E$ is order continuous) and transfer of the metric
-approximation property to $E^*$ are proved in `Papers/arxiv-2112.00349/AssociateDuality.lean`.
+approximation property to $E^*$ are proved in `Papers/arxiv_2112_00349/AssociateDuality.lean`.
 
 ## Main declarations
 
@@ -46,17 +46,17 @@ approximation property to $E^*$ are proved in `Papers/arxiv-2112.00349/Associate
 
 * Section 5 definitions (line 929): `associateENorm`, `IsAssociateSpace`, `AssociateSpace`,
   `associateToDual`.
-* Section 5, Corollary 5.2 (`\label{coro:approx:1}`, lines 972–978, associate-space symmetry):
+* Section 5, Corollary 5.2 (`main.tex:972-978`, associate-space symmetry):
   `associateENorm_eq_of_areEquimeasurable`, `isSymmetricSpace_of_isAssociateSpace`,
   `instIsSymmetricSpaceAssociateSpace`.
 
 ## Formalization notes
 
-None in this module (see `Papers/arxiv-2112.00349/AssociateDuality.lean` and
+None in this module (see `Papers/arxiv_2112_00349/AssociateDuality.lean` and
 `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set NormedSpace
 open scoped ENNReal NNReal Topology MeasureTheory
@@ -81,6 +81,7 @@ theorem associateENorm_def (α : IntervalEndpoint) (E : Type*) [NormedAddCommGro
 
 /-- A Banach function space $E'$ on $I$ is an associate space (Köthe dual) of $E$ if its elements
 are precisely those $g \in L^0(I)$ of finite associate gauge and its norm equals that gauge. -/
+@[expose]
 def IsAssociateSpace (α : IntervalEndpoint) (E E' : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [CompleteSpace E] [BanachFunctionSpace α E] [NormedAddCommGroup E'] [NormedSpace ℝ E']
     [CompleteSpace E'] [BanachFunctionSpace α E'] : Prop :=
@@ -310,7 +311,7 @@ noncomputable def associateToCLM (hAssoc : IsAssociateSpace α E E') (y : E') :
 
 theorem associateToCLM_apply (hAssoc : IsAssociateSpace α E E') (y : E') (x : E) :
     associateToCLM hAssoc y x =
-      ∫ t, BanachFunctionSpace.toL0 x t * BanachFunctionSpace.toL0 y t ∂α.measure := rfl
+      ∫ t, BanachFunctionSpace.toL0 x t * BanachFunctionSpace.toL0 y t ∂α.measure := by rfl
 
 theorem norm_associateToCLM_le (hAssoc : IsAssociateSpace α E E') (y : E') :
     ‖associateToCLM hAssoc y‖ ≤ ‖y‖ := by
@@ -668,7 +669,7 @@ noncomputable def unitCell (α : IntervalEndpoint) (n : ℕ) : Set α.Elem :=
   Subtype.val ⁻¹' Set.Ico (n : ℝ) ((n : ℝ) + 1)
 
 theorem unitCell_def (α : IntervalEndpoint) (n : ℕ) :
-    unitCell α n = Subtype.val ⁻¹' Set.Ico (n : ℝ) ((n : ℝ) + 1) := rfl
+    unitCell α n = Subtype.val ⁻¹' Set.Ico (n : ℝ) ((n : ℝ) + 1) := by rfl
 
 theorem measurableSet_unitCell (α : IntervalEndpoint) (n : ℕ) :
     MeasurableSet (unitCell α n) :=

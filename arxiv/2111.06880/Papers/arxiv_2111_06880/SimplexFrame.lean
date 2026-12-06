@@ -27,21 +27,21 @@ standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2111.06880».IsUnitRegularSimplexFrame`,
-  `Papers.«arxiv-2111.06880».isUnitRegularSimplexFrame_iff_inner`: unit regular $n$-simplex frames,
+* `Papers.arxiv_2111_06880.IsUnitRegularSimplexFrame`,
+  `Papers.arxiv_2111_06880.isUnitRegularSimplexFrame_iff_inner`: unit regular $n$-simplex frames,
   tight-frame/Parseval identities, and inner-product characterization.
-* `Papers.«arxiv-2111.06880».IsUnitRegularSimplexFrame.rank_eq`,
-  `Papers.«arxiv-2111.06880».IsUnitRegularSimplexFrame.mulVec_eq_zero_iff_const`: rank $n$ and
+* `Papers.arxiv_2111_06880.IsUnitRegularSimplexFrame.rank_eq`,
+  `Papers.arxiv_2111_06880.IsUnitRegularSimplexFrame.mulVec_eq_zero_iff_const`: rank $n$ and
   kernel $\ker(\mathbf{V}) = \mathbb{R} \cdot (1, \dots, 1)^\top$.
-* `Papers.«arxiv-2111.06880».canonicalRegularSimplexMatrix`,
-  `Papers.«arxiv-2111.06880».isUnitRegularSimplexFrame_canonicalRegularSimplexMatrix`: systematic
+* `Papers.arxiv_2111_06880.canonicalRegularSimplexMatrix`,
+  `Papers.arxiv_2111_06880.isUnitRegularSimplexFrame_canonicalRegularSimplexMatrix`: systematic
   regular $n$-simplex frame construction in $\mathbb{R}^n$ for $n \ge 1$, plus `mercedesBenzMatrix`.
-* `Papers.«arxiv-2111.06880».regularSimplexTensor`, `Papers.«arxiv-2111.06880».signedSimplexSet`,
-  `Papers.«arxiv-2111.06880».simplexSectorBoundary`, `Papers.«arxiv-2111.06880».convergenceRegion`:
+* `Papers.arxiv_2111_06880.regularSimplexTensor`, `Papers.arxiv_2111_06880.signedSimplexSet`,
+  `Papers.arxiv_2111_06880.simplexSectorBoundary`, `Papers.arxiv_2111_06880.convergenceRegion`:
   regular simplex tensors, signed vertices, sector boundaries, and frame-column eigenpairs.
-* `Papers.«arxiv-2111.06880».euclidVecContract_regularSimplexTensor_four`,
-  `Papers.«arxiv-2111.06880».tensorPowerMap_regularSimplexTensor_four_fixed_of_norm_eq_one`,
-  `Papers.«arxiv-2111.06880».errata_thm4_6_d4_nonunit_not_fixed`: exact $d = 4$ contraction, unit
+* `Papers.arxiv_2111_06880.euclidVecContract_regularSimplexTensor_four`,
+  `Papers.arxiv_2111_06880.tensorPowerMap_regularSimplexTensor_four_fixed_of_norm_eq_one`,
+  `Papers.arxiv_2111_06880.errata_thm4_6_d4_nonunit_not_fixed`: exact $d = 4$ contraction, unit
   circle fixed points, and non-unit counterexample.
 
 ## Source correspondence
@@ -73,10 +73,10 @@ standard Lean axioms.
   normalized tensor power map satisfies $\varphi(0) = 0$ and $\varphi(\mathbf{x}_0) =
   \|\mathbf{x}_0\|^{-1} \mathbf{x}_0$ for $\mathbf{x}_0 \ne 0$, so every nonzero vector is fixed
   after one step and fixed literally iff $\|\mathbf{x}_0\| = 1$ (or $\mathbf{x}_0 = 0$). Witnessed
-  on the Mercedes-Benz frame by `Papers.«arxiv-2111.06880».errata_thm4_6_d4_nonunit_not_fixed`.
+  on the Mercedes-Benz frame by `Papers.arxiv_2111_06880.errata_thm4_6_d4_nonunit_not_fixed`.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -101,7 +101,7 @@ private lemma sum_sub_sq_eq {m : ℕ} (c : Fin m → ℝ) :
 /-- A matrix `Φ : Matrix (Fin n) (Fin (n + 1)) ℝ` forms a unit regular `n`-simplex frame if
 `1 ≤ n` and `Φ` is a regular simplex ETF with parameters `A = (n + 1) / n`, `b = 1`, and
 `a = 1 / n`. -/
-def IsUnitRegularSimplexFrame (Φ : Matrix (Fin n) (Fin (n + 1)) ℝ) : Prop :=
+@[expose] def IsUnitRegularSimplexFrame (Φ : Matrix (Fin n) (Fin (n + 1)) ℝ) : Prop :=
   1 ≤ n ∧ Φ.IsRegularSimplexETF (((n : ℝ) + 1) / (n : ℝ)) 1 (1 / (n : ℝ))
 /-- Definitional unfolding of `IsUnitRegularSimplexFrame`. -/
 theorem isUnitRegularSimplexFrame_def (Φ : Matrix (Fin n) (Fin (n + 1)) ℝ) :
@@ -375,6 +375,7 @@ section CanonicalAndMercedesBenz
 /-- Systematic regular `n`-simplex frame matrix in `ℝ^n` whose first `n` columns are
 `√(1 + 1 / n) • e_j - (1 / (n * √n)) * (√(n + 1) - 1) • 1_n` and whose last column is
 `-(1 / √n) • 1_n`. -/
+@[expose]
 noncomputable def canonicalRegularSimplexMatrix (n : ℕ) : Matrix (Fin n) (Fin (n + 1)) ℝ :=
   Matrix.of fun (i : Fin n) (j : Fin (n + 1)) ↦
     if (j : ℕ) < n then
@@ -517,7 +518,7 @@ theorem isUnitRegularSimplexFrame_canonicalRegularSimplexMatrix {n : ℕ} (hn : 
 
 /-- The Mercedes-Benz frame matrix in `ℝ^2` with columns `(0, 1)`, `(√3/2, -1/2)`, and
 `(-√3/2, -1/2)`. -/
-noncomputable def mercedesBenzMatrix : Matrix (Fin 2) (Fin 3) ℝ :=
+@[expose] noncomputable def mercedesBenzMatrix : Matrix (Fin 2) (Fin 3) ℝ :=
   Matrix.of ![![0, Real.sqrt 3 / 2, -Real.sqrt 3 / 2], ![1, -1 / 2, -1 / 2]]
 /-- Definitional unfolding of `mercedesBenzMatrix`. -/
 theorem mercedesBenzMatrix_def :
@@ -549,7 +550,7 @@ variable {d n : ℕ}
 
 /-- The regular `n`-simplex tensor `∑ j : Fin (n + 1), (Φ.frameCol j)^{\otimes d}` generated
 by `Φ : Matrix (Fin n) (Fin (n + 1)) ℝ`. -/
-noncomputable def regularSimplexTensor (d : ℕ) {n : ℕ}
+@[expose] noncomputable def regularSimplexTensor (d : ℕ) {n : ℕ}
     (Φ : Matrix (Fin n) (Fin (n + 1)) ℝ) : CubicTensor d n ℝ :=
   symmDecompTensor d (fun _ : Fin (n + 1) ↦ (1 : ℝ)) Φ.frameCol
 /-- Definitional unfolding of `regularSimplexTensor`. -/
@@ -575,7 +576,7 @@ theorem euclidVecContract_regularSimplexTensor (hd : 1 ≤ d)
   rw [regularSimplexTensor_def, euclidVecContract_symmDecompTensor hd]; simp only [one_mul]
 
 /-- The signed vertex set `{Φ.frameCol j | j} ∪ {-Φ.frameCol j | j}` of `Φ`. -/
-noncomputable def signedSimplexSet {n : ℕ} (Φ : Matrix (Fin n) (Fin (n + 1)) ℝ) :
+@[expose] noncomputable def signedSimplexSet {n : ℕ} (Φ : Matrix (Fin n) (Fin (n + 1)) ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   Set.range Φ.frameCol ∪ Set.range (-Φ.frameCol)
 /-- Definitional unfolding of `signedSimplexSet`. -/
@@ -609,7 +610,7 @@ theorem norm_eq_one_of_mem_signedSimplexSet {Φ : Matrix (Fin n) (Fin (n + 1)) �
 
 /-- The sector-boundary set on the unit circle `S¹ ⊆ ℝ^2` for a `2`-simplex frame `Φ`: unit
 vectors orthogonal to at least one frame vector `Φ.frameCol j`. -/
-noncomputable def simplexSectorBoundary (Φ : Matrix (Fin 2) (Fin 3) ℝ) :
+@[expose] noncomputable def simplexSectorBoundary (Φ : Matrix (Fin 2) (Fin 3) ℝ) :
     Set (EuclideanSpace ℝ (Fin 2)) :=
   {u : EuclideanSpace ℝ (Fin 2) | ‖u‖ = 1 ∧ ∃ j : Fin 3, ⟪Φ.frameCol j, u⟫_ℝ = 0}
 /-- Definitional unfolding of `simplexSectorBoundary`. -/
@@ -622,7 +623,7 @@ theorem simplexSectorBoundary_def (Φ : Matrix (Fin 2) (Fin 3) ℝ) :
     u ∈ simplexSectorBoundary Φ ↔ ‖u‖ = 1 ∧ ∃ j : Fin 3, ⟪Φ.frameCol j, u⟫_ℝ = 0 := Iff.rfl
 
 /-- Basin of convergence of a point `w` under iteration of `tensorPowerMap T`. -/
-def convergenceRegion (T : CubicTensor d n ℝ) (w : EuclideanSpace ℝ (Fin n)) :
+@[expose] def convergenceRegion (T : CubicTensor d n ℝ) (w : EuclideanSpace ℝ (Fin n)) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   {x₀ : EuclideanSpace ℝ (Fin n) |
     Tendsto (fun k : ℕ ↦ (tensorPowerMap T)^[k] x₀) atTop (nhds w)}

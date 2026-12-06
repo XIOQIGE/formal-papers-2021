@@ -75,8 +75,8 @@ Multi-link Manipulators* (`arXiv:2109.10793v1`).
 
 Corresponds to `NicKFU21.tex` (`arXiv:2109.10793v1`):
 
-- Section 4.1 (``) and Section 4.2
-  (``): network architecture and training hyperparameters
+- Section 4.1 (*Network topology and training*) and Section 4.2
+  (*PINN in self-loop prediction*): network architecture and training hyperparameters
   (`section4NumLayers`, `section4HiddenWidth`, `section4NumData`, `section4NumPhys`,
   `section4Epochs`, `section4ResampleEpoch`, `section4OpenLoopSteps`), extended training horizon
   $\widetilde{\tau} = 0.25\,\mathrm{s} > 0.2\,\mathrm{s} = \tau$ (`pinnTrainingHorizon`,
@@ -86,7 +86,7 @@ Corresponds to `NicKFU21.tex` (`arXiv:2109.10793v1`):
   Latin Hypercube collocation sampling (`lhsStratum`, `lhsStratumIco`, `IsLatinHypercubeSample`,
   `midpointLHS`, `existsUnique_mem_lhsStratumIco_midpointLHS`,
   `abs_mean_sub_integral_div_le_of_isLatinHypercubeSample`, `section4CollocationSample`).
-- Section 4.3 (``, ``):
+- Section 4.3 (*PINN in closed-loop*, Table 1):
   prediction horizon `section4HorizonWidth`, diagonal stage-cost matrices $\boldsymbol{Q}$ and
   $\boldsymbol{R}$ (`section4Q`, `section4R`, `posSemidef_section4Q`, `not_posDef_section4Q`,
   `posDef_section4R`, `dotProduct_section4Q_mulVec`, `dotProduct_section4R_mulVec`), explicit Euler
@@ -101,10 +101,14 @@ Corresponds to `NicKFU21.tex` (`arXiv:2109.10793v1`):
 
 ## Formalization Notes
 
-None.
+- `not_isSchurStable_eulerJointStepMatrix_mpcSamplingPeriod` and
+  `isSchurStable_eulerJointStepMatrix_eulerStepSize` illustrate the general stability threshold
+  `isSchurStable_eulerJointStepMatrix_iff` on representative synthetic underdamped joint-mode
+  parameters `ζ = 1 / 2`, `ω₀ = 10` (`NicKFU21.tex` discusses explicit Euler instability at
+  `h = τ = 0.2` vs. stability at `h = 0.02` without tabulating linearized modal parameters).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology Matrix
@@ -114,40 +118,40 @@ namespace Papers.arxiv_2109_10793
 /-! ### Section 4.1: Sampling Periods, Hyperparameters, and Euclidean Hyperboxes -/
 
 /-- Nominal Model Predictive Control sampling period $\tau = 1/5 = 0.2\,\mathrm{s}$. -/
-noncomputable def mpcSamplingPeriod : ℝ := 1 / 5
+@[expose] noncomputable def mpcSamplingPeriod : ℝ := 1 / 5
 
 /-- Extended Physics-Informed Neural Network training horizon
 $\widetilde{\tau} = 1/4 = 0.25\,\mathrm{s}$. -/
-noncomputable def pinnTrainingHorizon : ℝ := 1 / 4
+@[expose] noncomputable def pinnTrainingHorizon : ℝ := 1 / 4
 
 /-- Explicit Euler and fourth-order Runge–Kutta integration sub-step size
 $h = 1/50 = 0.02\,\mathrm{s}$. -/
-noncomputable def eulerStepSize : ℝ := 1 / 50
+@[expose] noncomputable def eulerStepSize : ℝ := 1 / 50
 
 /-- Moving-horizon prediction width $H = 5$ in closed-loop tracking. -/
-def section4HorizonWidth : ℕ := 5
+@[expose] def section4HorizonWidth : ℕ := 5
 
 /-- Number of open-loop self-loop prediction iterations ($20$ steps of $\tau = 0.2\,\mathrm{s}$). -/
-def section4OpenLoopSteps : ℕ := 20
+@[expose] def section4OpenLoopSteps : ℕ := 20
 
 /-- Number of initial-value data points $N_{\mathrm{data}} = 100$ in $L_{\mathrm{data}}$. -/
-def section4NumData : ℕ := 100
+@[expose] def section4NumData : ℕ := 100
 
 /-- Number of Latin Hypercube physics collocation points $M_{\mathrm{phys}} = 20000$ in
 $L_{\mathrm{phys}}$. -/
-def section4NumPhys : ℕ := 20000
+@[expose] def section4NumPhys : ℕ := 20000
 
 /-- Number of layers ($4$) in the hyperbolic-tangent feedforward surrogate network. -/
-def section4NumLayers : ℕ := 4
+@[expose] def section4NumLayers : ℕ := 4
 
 /-- Hidden-layer neuron width ($64$) per hidden layer of the surrogate network. -/
-def section4HiddenWidth : ℕ := 64
+@[expose] def section4HiddenWidth : ℕ := 64
 
 /-- Total L-BFGS full-batch optimization iterations ($800000$ epochs). -/
-def section4Epochs : ℕ := 800000
+@[expose] def section4Epochs : ℕ := 800000
 
 /-- Epoch count ($400000$) after which data and collocation points are resampled. -/
-def section4ResampleEpoch : ℕ := 400000
+@[expose] def section4ResampleEpoch : ℕ := 400000
 
 /-- Definitional value of `mpcSamplingPeriod`. -/
 lemma mpcSamplingPeriod_def : mpcSamplingPeriod = 1 / 5 := rfl
@@ -184,14 +188,14 @@ section EuclidBox
 
 /-- Axis-aligned closed hyperrectangle $\prod_{i=0}^{d-1} [\mathrm{lo}_i, \mathrm{hi}_i]$ inside
 `EuclideanSpace ℝ (Fin d)`. -/
-def euclidBox {d : ℕ} (lo hi : Fin d → ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
+@[expose] def euclidBox {d : ℕ} (lo hi : Fin d → ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ i, x.ofLp i ∈ Set.Icc (lo i) (hi i)}
 
 /-- Definitional unfolding of `euclidBox`. -/
 lemma euclidBox_def {d : ℕ} (lo hi : Fin d → ℝ) :
     euclidBox lo hi = {x | ∀ i, x.ofLp i ∈ Set.Icc (lo i) (hi i)} := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_euclidBox_iff {d : ℕ} {lo hi : Fin d → ℝ} {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ euclidBox lo hi ↔ ∀ i, x.ofLp i ∈ Set.Icc (lo i) (hi i) := Iff.rfl
 
@@ -231,50 +235,50 @@ end EuclidBox
 /-! ### Concrete State, Control, and 7D Spatio-Temporal Collocation Domains -/
 
 /-- Lower coordinate bounds $[-\pi, -\pi, -5/2, -5/2]^\top$ of the 4D manipulator state box. -/
-noncomputable def section4StateLo : Fin 4 → ℝ := ![-Real.pi, -Real.pi, -5 / 2, -5 / 2]
+@[expose] noncomputable def section4StateLo : Fin 4 → ℝ := ![-Real.pi, -Real.pi, -5 / 2, -5 / 2]
 
 /-- Upper coordinate bounds $[\pi, \pi, 5/2, 5/2]^\top$ of the 4D manipulator state box. -/
-noncomputable def section4StateHi : Fin 4 → ℝ := ![Real.pi, Real.pi, 5 / 2, 5 / 2]
+@[expose] noncomputable def section4StateHi : Fin 4 → ℝ := ![Real.pi, Real.pi, 5 / 2, 5 / 2]
 
 /-- Compact 4D state domain $\mathcal{X} = [-\pi, \pi]^2 \times [-2.5, 2.5]^2$ in
 `EuclideanSpace ℝ (Fin 4)`. -/
-noncomputable def section4StateBox : Set (EuclideanSpace ℝ (Fin 4)) :=
+@[expose] noncomputable def section4StateBox : Set (EuclideanSpace ℝ (Fin 4)) :=
   euclidBox section4StateLo section4StateHi
 
 /-- Lower coordinate bounds $[-1/2, -1/2]^\top$ of the 2D motor-current control box. -/
-noncomputable def section4ControlLo : Fin 2 → ℝ := ![-1 / 2, -1 / 2]
+@[expose] noncomputable def section4ControlLo : Fin 2 → ℝ := ![-1 / 2, -1 / 2]
 
 /-- Upper coordinate bounds $[1/2, 1/2]^\top$ of the 2D motor-current control box. -/
-noncomputable def section4ControlHi : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+@[expose] noncomputable def section4ControlHi : Fin 2 → ℝ := ![1 / 2, 1 / 2]
 
 /-- Compact 2D admissible control set $\mathcal{U} = [-0.5, 0.5]^2$ in
 `EuclideanSpace ℝ (Fin 2)`. -/
-noncomputable def section4ControlBox : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] noncomputable def section4ControlBox : Set (EuclideanSpace ℝ (Fin 2)) :=
   euclidBox section4ControlLo section4ControlHi
 
 /-- Lower coordinate bounds $[0, -\pi, -\pi, -5/2, -5/2, -1/2, -1/2]^\top$ of the 7D PINN
 spatio-temporal collocation box. -/
-noncomputable def section4SamplingLo : Fin 7 → ℝ :=
+@[expose] noncomputable def section4SamplingLo : Fin 7 → ℝ :=
   ![0, -Real.pi, -Real.pi, -5 / 2, -5 / 2, -1 / 2, -1 / 2]
 
 /-- Upper coordinate bounds $[\widetilde{\tau}, \pi, \pi, 5/2, 5/2, 1/2, 1/2]^\top$ of the 7D PINN
 training collocation box. -/
-noncomputable def section4SamplingHi : Fin 7 → ℝ :=
+@[expose] noncomputable def section4SamplingHi : Fin 7 → ℝ :=
   ![pinnTrainingHorizon, Real.pi, Real.pi, 5 / 2, 5 / 2, 1 / 2, 1 / 2]
 
 /-- Compact 7D PINN training collocation domain $[0, \widetilde{\tau}] \times \mathcal{X} \times
 \mathcal{U}$ in `EuclideanSpace ℝ (Fin 7)`. -/
-noncomputable def section4SamplingBox : Set (EuclideanSpace ℝ (Fin 7)) :=
+@[expose] noncomputable def section4SamplingBox : Set (EuclideanSpace ℝ (Fin 7)) :=
   euclidBox section4SamplingLo section4SamplingHi
 
 /-- Upper coordinate bounds $[\tau, \pi, \pi, 5/2, 5/2, 1/2, 1/2]^\top$ of the 7D MPC evaluation
 domain. -/
-noncomputable def section4EvalHi : Fin 7 → ℝ :=
+@[expose] noncomputable def section4EvalHi : Fin 7 → ℝ :=
   ![mpcSamplingPeriod, Real.pi, Real.pi, 5 / 2, 5 / 2, 1 / 2, 1 / 2]
 
 /-- Compact 7D MPC evaluation domain $[0, \tau] \times \mathcal{X} \times \mathcal{U}$ in
 `EuclideanSpace ℝ (Fin 7)`. -/
-noncomputable def section4EvalBox : Set (EuclideanSpace ℝ (Fin 7)) :=
+@[expose] noncomputable def section4EvalBox : Set (EuclideanSpace ℝ (Fin 7)) :=
   euclidBox section4SamplingLo section4EvalHi
 
 /-- Compactness of the 4D manipulator state box `section4StateBox`. -/
@@ -349,7 +353,7 @@ section LatinHypercube
 $[\mathrm{lo}_j + \frac{m}{M}(\mathrm{hi}_j - \mathrm{lo}_j),
 \mathrm{lo}_j + \frac{m+1}{M}(\mathrm{hi}_j - \mathrm{lo}_j)]$ along axis $j$ of an $M$-point Latin
 Hypercube design. -/
-noncomputable def lhsStratum {d : ℕ} (lo hi : Fin d → ℝ) (M : ℕ) (j : Fin d) (m : Fin M) :
+@[expose] noncomputable def lhsStratum {d : ℕ} (lo hi : Fin d → ℝ) (M : ℕ) (j : Fin d) (m : Fin M) :
     Set ℝ :=
   Set.Icc (lo j + (m.1 : ℝ) / (M : ℝ) * (hi j - lo j))
     (lo j + ((m.1 : ℝ) + 1) / (M : ℝ) * (hi j - lo j))
@@ -358,6 +362,7 @@ noncomputable def lhsStratum {d : ℕ} (lo hi : Fin d → ℝ) (M : ℕ) (j : Fi
 $[\mathrm{lo}_j + \frac{m}{M}(\mathrm{hi}_j - \mathrm{lo}_j),
 \mathrm{lo}_j + \frac{m+1}{M}(\mathrm{hi}_j - \mathrm{lo}_j))$ along axis $j$ of an $M$-point Latin
 Hypercube design, partitioning $[\mathrm{lo}_j, \mathrm{hi}_j)$ into pairwise disjoint strata. -/
+@[expose]
 noncomputable def lhsStratumIco {d : ℕ} (lo hi : Fin d → ℝ) (M : ℕ) (j : Fin d) (m : Fin M) :
     Set ℝ :=
   Set.Ico (lo j + (m.1 : ℝ) / (M : ℝ) * (hi j - lo j))
@@ -378,7 +383,7 @@ lemma lhsStratumIco_def {d : ℕ} (lo hi : Fin d → ℝ) (M : ℕ) (j : Fin d) 
 /-- Predicate stating that `pts : Fin M → EuclideanSpace ℝ (Fin d)` is a Latin Hypercube sample on
 `euclidBox lo hi` (McKay, Beckman, and Conover, 1979): along each coordinate $j$, a permutation
 $\sigma_j \in \mathfrak{S}_M$ assigns point $i$ to stratum $\sigma_j(i)$. -/
-def IsLatinHypercubeSample {d M : ℕ} (lo hi : Fin d → ℝ)
+@[expose] def IsLatinHypercubeSample {d M : ℕ} (lo hi : Fin d → ℝ)
     (pts : Fin M → EuclideanSpace ℝ (Fin d)) : Prop :=
   ∀ j : Fin d, ∃ σ : Equiv.Perm (Fin M), ∀ i : Fin M, (pts i).ofLp j ∈ lhsStratum lo hi M j (σ i)
 
@@ -389,7 +394,7 @@ lemma isLatinHypercubeSample_def {d M : ℕ} (lo hi : Fin d → ℝ)
       (∀ j : Fin d, ∃ σ : Equiv.Perm (Fin M),
         ∀ i : Fin M, (pts i).ofLp j ∈ lhsStratum lo hi M j (σ i)) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isLatinHypercubeSample_iff {d M : ℕ} {lo hi : Fin d → ℝ}
     {pts : Fin M → EuclideanSpace ℝ (Fin d)} :
     IsLatinHypercubeSample lo hi pts ↔
@@ -398,6 +403,7 @@ lemma isLatinHypercubeSample_iff {d M : ℕ} {lo hi : Fin d → ℝ}
 
 /-- Canonical midpoint Latin Hypercube sample placing the $j$-th coordinate of point $i$ at the
 center of stratum $\sigma_j(i)$. -/
+@[expose]
 noncomputable def midpointLHS {d M : ℕ} (lo hi : Fin d → ℝ) (σ : Fin d → Equiv.Perm (Fin M))
     (i : Fin M) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun j ↦ lo j + (((σ j i).1 : ℝ) + 1 / 2) / (M : ℝ) * (hi j - lo j))
@@ -577,7 +583,7 @@ end LatinHypercube
 
 /-- Concrete $M_{\mathrm{phys}} = 20000$-point midpoint Latin Hypercube collocation sample on the
 7D PINN training box $[0, \widetilde{\tau}] \times \mathcal{X} \times \mathcal{U}$. -/
-noncomputable def section4CollocationSample :
+@[expose] noncomputable def section4CollocationSample :
     Fin section4NumPhys → EuclideanSpace ℝ (Fin 7) :=
   midpointLHS section4SamplingLo section4SamplingHi (fun _ ↦ Equiv.refl _)
 
@@ -596,10 +602,10 @@ theorem mem_section4SamplingBox_collocationSample (i : Fin section4NumPhys) :
 
 /-- State stage-cost diagonal matrix $\boldsymbol{Q} = \mathrm{diag}(1, 1, 0, 0)$ penalizing only
 joint-angle tracking errors while leaving angular velocities unpenalized. -/
-noncomputable def section4Q : Matrix (Fin 4) (Fin 4) ℝ := Matrix.diagonal ![1, 1, 0, 0]
+@[expose] noncomputable def section4Q : Matrix (Fin 4) (Fin 4) ℝ := Matrix.diagonal ![1, 1, 0, 0]
 
 /-- Control stage-cost diagonal matrix $\boldsymbol{R} = \mathrm{diag}(10^{-6}, 10^{-6})$. -/
-noncomputable def section4R : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def section4R : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.diagonal ![1 / 1000000, 1 / 1000000]
 
 /-- Definitional unfolding of `section4Q`. -/
@@ -645,7 +651,7 @@ section EulerStability
 
 /-- Multi-step explicit Euler propagator advancing autonomous dynamics `f : E → E` across a
 sampling interval `τ` via `N` uniform sub-steps of size `τ / N`. -/
-noncomputable def eulerSubstepPropagator {E : Type*} [AddCommGroup E] [Module ℝ E]
+@[expose] noncomputable def eulerSubstepPropagator {E : Type*} [AddCommGroup E] [Module ℝ E]
     (f : E → E) (τ : ℝ) (N : ℕ) : E → E :=
   (forwardEulerStep f (τ / (N : ℝ)))^[N]
 
@@ -674,12 +680,12 @@ theorem eulerSubstepPropagator_ten_mpcSamplingPeriod {E : Type*} [AddCommGroup E
 /-- Continuous-time state matrix $\begin{bmatrix} 0 & 1 \\ -\omega_0^2 & -2\zeta\omega_0
 \end{bmatrix}$ of a damped second-order linearized robotic joint mode $\ddot{q} + 2\zeta\omega_0
 \dot{q} + \omega_0^2 q = 0$. -/
-def dampedJointMatrix (ζ ω₀ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def dampedJointMatrix (ζ ω₀ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of (fun i j ↦
     match i.1, j.1 with | 0, 0 => 0 | 0, 1 => 1 | 1, 0 => -ω₀ ^ 2 | _, _ => -2 * ζ * ω₀)
 
 /-- Explicit Euler one-step transition matrix $I + h A(\zeta, \omega_0)$ for step size $h$. -/
-def eulerJointStepMatrix (ζ ω₀ h : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def eulerJointStepMatrix (ζ ω₀ h : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   1 + h • dampedJointMatrix ζ ω₀
 
 /-- Definitional unfolding of `dampedJointMatrix`. -/
@@ -711,7 +717,7 @@ theorem iterate_forwardEulerStep_dampedJointMatrix (ζ ω₀ h : ℝ) (k : ℕ) 
       Matrix.mulVec_mulVec, ← pow_succ]
 
 /-- Mechanical energy $E(q, v) = \frac{1}{2}(\omega_0^2 q^2 + v^2)$ of a linear joint mode. -/
-noncomputable def mechanicalJointEnergy (ω₀ : ℝ) (x : Fin 2 → ℝ) : ℝ :=
+@[expose] noncomputable def mechanicalJointEnergy (ω₀ : ℝ) (x : Fin 2 → ℝ) : ℝ :=
   (1 / 2) * (ω₀ ^ 2 * x 0 ^ 2 + x 1 ^ 2)
 
 /-- Definitional unfolding of `mechanicalJointEnergy`. -/
@@ -756,7 +762,7 @@ theorem det_eulerJointStepMatrix (ζ ω₀ h : ℝ) :
 $V_{\zeta, \omega_0}(x) = \omega_0^2 x_0^2 + 2\zeta\omega_0 x_0 x_1 + x_1 ^ 2$ scaled uniformly by
 the amplification factor $1 - 2 h \zeta \omega_0 + h^2 \omega_0^2$ under every explicit Euler
 step. -/
-def modalEnergy (ζ ω₀ : ℝ) (x : Fin 2 → ℝ) : ℝ :=
+@[expose] def modalEnergy (ζ ω₀ : ℝ) (x : Fin 2 → ℝ) : ℝ :=
   ω₀ ^ 2 * x 0 ^ 2 + 2 * ζ * ω₀ * x 0 * x 1 + x 1 ^ 2
 
 /-- Definitional unfolding of `modalEnergy`. -/

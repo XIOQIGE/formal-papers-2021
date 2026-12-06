@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hannes Salin, Dennis Fokin, "Mission
-   Impossible: Securing Master Keys", arXiv:2107.00580, https://arxiv.org/abs/2107.00580.
+   Impossible: Securing Master Keys", arXiv:2107.00580 (v1), https://arxiv.org/abs/2107.00580.
    Original paper copyright (c) 2021 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,10 +18,10 @@ public import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Abel
 
 /-!
-# Three-Party Replicated Additive Secret Sharing (`arXiv:2107.00580`, Section 3)
+# Three-Party Replicated Additive Secret Sharing (`arXiv:2107.00580v1`, Section 3)
 
 This module formalizes the three-party `(2, 3)`-threshold replicated additive secret sharing
-example from Section 3 of Salin and Fokin (`main.tex:355-360`, `arXiv:2107.00580`), originally
+example from Section 3 of Salin and Fokin (`main.tex:355-360`, `arXiv:2107.00580v1`), originally
 drawn from Cramer–Damgård–Nielsen:
 
 Given a secret `x ∈ ℤ_p` (generalized here to any finite additive commutative group `G` and
@@ -75,6 +75,7 @@ variable {G : Type*} [AddCommGroup G]
 
 /-- The third additive term `r₃ = x - r₁ - r₂` completing `r₁ + r₂ + r₃ = x`
 (`main.tex:358`). -/
+@[nolint defsWithUnderscore]
 def threePartyThirdTerm (r : G × G) (x : G) : G :=
   x - r.1 - r.2
 
@@ -88,6 +89,7 @@ theorem threePartyAdditive_sum_eq (r : G × G) (x : G) :
 - `P₁` receives `(r₂, r₃)`,
 - `P₂` receives `(r₁, r₃)`,
 - `P₃` receives `(r₁, r₂)` (`main.tex:360`). -/
+@[nolint defsWithUnderscore]
 def threePartyShare (r : G × G) (x : G) : Fin 3 → G × G
   | ⟨0, _⟩ => (r.2, threePartyThirdTerm r x)
   | ⟨1, _⟩ => (r.1, threePartyThirdTerm r x)
@@ -110,6 +112,7 @@ theorem threePartyShare_two (r : G × G) (x : G) :
 
 /-- Deterministic reconstruction of `x = r₁ + r₂ + r₃` from any coalition `s ⊆ Fin 3` containing
 at least two parties (`main.tex:360`). -/
+@[nolint defsWithUnderscore]
 def threePartyReconstruct (s : Finset (Fin 3)) (σ : s → G × G) : G :=
   if h0 : (0 : Fin 3) ∈ s then
     if h1 : (1 : Fin 3) ∈ s then
@@ -257,6 +260,7 @@ variable (G : Type*) [AddCommGroup G] [Fintype G]
 /-- The three-party `(2, 3)`-threshold replicated additive secret sharing scheme over any finite
 additive commutative group `G` (`main.tex:355-360`), instantiated as an upstream
 `Cslib.Crypto.Protocols.SecretSharing.Scheme`. -/
+@[nolint defsWithUnderscore]
 noncomputable def threePartyAdditiveScheme :
     Scheme G (G × G) (Fin 3) (G × G) where
   gen := uniformOfFintype (G × G)
@@ -283,6 +287,7 @@ theorem threePartyAdditiveScheme_perfectlyPrivate :
 
 /-- Lift of `threePartyAdditiveScheme` into `CslibFrontier`'s `AccessScheme` interface with
 threshold access structure `2 ≤ s.card`. -/
+@[nolint defsWithUnderscore]
 noncomputable def threePartyAdditiveAccessScheme :
     AccessScheme G (G × G) (Fin 3) (fun _ ↦ G × G) :=
   AccessScheme.ofCslibScheme (threePartyAdditiveScheme G)
@@ -320,7 +325,8 @@ end ImplicitGroup
 section ZModPrime
 
 /-- The three-party `(2, 3)`-threshold replicated additive secret sharing scheme over `ℤ_p`
-for prime `p`, matching Section 3 of `arXiv:2107.00580` (`main.tex:356-360`). -/
+for prime `p`, matching Section 3 of `arXiv:2107.00580v1` (`main.tex:356-360`). -/
+@[nolint defsWithUnderscore]
 noncomputable def threePartyAdditiveModPScheme (p : ℕ) [Fact p.Prime] :
     Scheme (ZMod p) (ZMod p × ZMod p) (Fin 3) (ZMod p × ZMod p) :=
   threePartyAdditiveScheme (ZMod p)

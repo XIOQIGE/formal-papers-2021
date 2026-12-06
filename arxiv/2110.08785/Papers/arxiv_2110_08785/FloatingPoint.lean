@@ -414,14 +414,14 @@ def roundUp (fmt : FloatFormat) (x : ℚ) : ExtVal :=
     .posInf
 
 theorem roundDown_le (fmt : FloatFormat) (x : ℚ) : fmt.roundDown x ≤ .fin x := by
-  unfold roundDown
+  let _ := fmt.prec; unfold roundDown
   split_ifs with h
   · have hmem := Finset.max'_mem _ h
     exact (ExtVal.fin_le_fin_iff _ _).mpr (Finset.mem_filter.mp hmem).2
   · exact ExtVal.negInf_le _
 
 theorem le_roundUp (fmt : FloatFormat) (x : ℚ) : .fin x ≤ fmt.roundUp x := by
-  unfold roundUp
+  let _ := fmt.prec; unfold roundUp
   split_ifs with h
   · have hmem := Finset.min'_mem _ h
     exact (ExtVal.fin_le_fin_iff _ _).mpr (Finset.mem_filter.mp hmem).2
@@ -621,23 +621,26 @@ noncomputable def round (fmt : FloatFormat) (rm : RoundingMode) (x : ℚ) : ExtV
   | .rtp => fmt.roundUp x
   | .rtn => fmt.roundDown x
 
-@[simp] theorem round_rtn (fmt : FloatFormat) (x : ℚ) : fmt.round .rtn x = fmt.roundDown x := (rfl)
-@[simp] theorem round_rtp (fmt : FloatFormat) (x : ℚ) : fmt.round .rtp x = fmt.roundUp x := (rfl)
-@[simp] theorem round_rtz (fmt : FloatFormat) (x : ℚ) : fmt.round .rtz x = fmt.roundZero x := (rfl)
+@[simp] theorem round_rtn (fmt : FloatFormat) (x : ℚ) :
+    fmt.round .rtn x = fmt.roundDown x := by rfl
+@[simp] theorem round_rtp (fmt : FloatFormat) (x : ℚ) :
+    fmt.round .rtp x = fmt.roundUp x := by rfl
+@[simp] theorem round_rtz (fmt : FloatFormat) (x : ℚ) :
+    fmt.round .rtz x = fmt.roundZero x := by rfl
 @[simp] theorem round_rne (fmt : FloatFormat) (x : ℚ) :
-    fmt.round .rne x = fmt.roundNearestEven x := (rfl)
+    fmt.round .rne x = fmt.roundNearestEven x := by rfl
 
 theorem roundNearestEven_eq_of_lt_left (fmt : FloatFormat) {x a b : ℚ}
     (hd : fmt.roundDown x = .fin a) (hu : fmt.roundUp x = .fin b)
     (hlt : x - a < b - x) : fmt.roundNearestEven x = .fin a := by
-  unfold roundNearestEven
+  let _ := fmt.prec; unfold roundNearestEven
   rw [hd, hu]
   simp [hlt]
 
 theorem roundNearestEven_eq_of_lt_right (fmt : FloatFormat) {x a b : ℚ}
     (hd : fmt.roundDown x = .fin a) (hu : fmt.roundUp x = .fin b)
     (hlt : b - x < x - a) : fmt.roundNearestEven x = .fin b := by
-  unfold roundNearestEven
+  let _ := fmt.prec; unfold roundNearestEven
   rw [hd, hu]
   have hnot : ¬(x - a < b - x) := not_lt.mpr hlt.le
   simp [hnot, hlt]
@@ -830,45 +833,45 @@ noncomputable def fpFMA (fmt : FloatFormat) (rm : RoundingMode) :
   | a, b, c => fmt.fpAdd rm (fmt.fpMul rm a b) c
 
 theorem fpAdd_fin (fmt : FloatFormat) (rm : RoundingMode) (a b : ℚ) :
-    fmt.fpAdd rm (.fin a) (.fin b) = fmt.round rm (a + b) := (rfl)
+    fmt.fpAdd rm (.fin a) (.fin b) = fmt.round rm (a + b) := by rfl
 
 theorem fpAdd_posInf_left (fmt : FloatFormat) (rm : RoundingMode) (y : ExtVal) :
-    fmt.fpAdd rm .posInf y = .posInf := (rfl)
+    fmt.fpAdd rm .posInf y = .posInf := by rfl
 
 theorem fpAdd_posInf_right (fmt : FloatFormat) (rm : RoundingMode) {x : ExtVal}
     (hx : .fin 0 ≤ x) : fmt.fpAdd rm x .posInf = .posInf := by
-  cases x with
+  let _ := fmt.prec; cases x with
   | negInf => exact (ExtVal.not_fin_le_negInf 0 hx).elim
   | fin _ => rfl
   | posInf => rfl
 
 theorem fpSub_fin (fmt : FloatFormat) (rm : RoundingMode) (a b : ℚ) :
-    fmt.fpSub rm (.fin a) (.fin b) = fmt.round rm (a - b) := (rfl)
+    fmt.fpSub rm (.fin a) (.fin b) = fmt.round rm (a - b) := by rfl
 
 theorem fpMul_fin (fmt : FloatFormat) (rm : RoundingMode) (a b : ℚ) :
-    fmt.fpMul rm (.fin a) (.fin b) = fmt.round rm (a * b) := (rfl)
+    fmt.fpMul rm (.fin a) (.fin b) = fmt.round rm (a * b) := by rfl
 
 theorem fpMul_posInf_posInf (fmt : FloatFormat) (rm : RoundingMode) :
-    fmt.fpMul rm .posInf .posInf = .posInf := (rfl)
+    fmt.fpMul rm .posInf .posInf = .posInf := by rfl
 
 theorem fpMul_fin_posInf_of_pos (fmt : FloatFormat) (rm : RoundingMode) {a : ℚ} (ha : 0 < a) :
     fmt.fpMul rm (.fin a) .posInf = .posInf := by
-  unfold fpMul; simp only [ha, ↓reduceIte]
+  let _ := fmt.prec; unfold fpMul; simp only [ha, ↓reduceIte]
 
 theorem fpDiv_fin_of_ne_zero (fmt : FloatFormat) (rm : RoundingMode) {a b : ℚ} (hb : b ≠ 0) :
     fmt.fpDiv rm (.fin a) (.fin b) = fmt.round rm (a / b) := by
-  unfold fpDiv; simp only [hb, ↓reduceIte]
+  let _ := fmt.prec; unfold fpDiv; simp only [hb, ↓reduceIte]
 
 theorem fpDiv_fin_zero_of_pos (fmt : FloatFormat) (rm : RoundingMode) {a : ℚ} (ha : 0 < a) :
     fmt.fpDiv rm (.fin a) (.fin 0) = .posInf := by
-  unfold fpDiv; simp only [↓reduceIte, ha]
+  let _ := fmt.prec; unfold fpDiv; simp only [↓reduceIte, ha]
 
 theorem fpDiv_posInf_fin_of_nonneg (fmt : FloatFormat) (rm : RoundingMode) {b : ℚ} (hb : 0 ≤ b) :
     fmt.fpDiv rm .posInf (.fin b) = .posInf := by
-  unfold fpDiv; simp only [hb, ↓reduceIte]
+  let _ := fmt.prec; unfold fpDiv; simp only [hb, ↓reduceIte]
 
 theorem fpFMA_fin (fmt : FloatFormat) (rm : RoundingMode) (a b c : ℚ) :
-    fmt.fpFMA rm (.fin a) (.fin b) (.fin c) = fmt.round rm (a * b + c) := (rfl)
+    fmt.fpFMA rm (.fin a) (.fin b) (.fin c) = fmt.round rm (a * b + c) := by rfl
 
 theorem fpFMA_posInf_right (fmt : FloatFormat) (rm : RoundingMode) {a b : ExtVal}
     (hmul : .fin 0 ≤ fmt.fpMul rm a b) :
@@ -878,7 +881,7 @@ theorem fpFMA_posInf_right (fmt : FloatFormat) (rm : RoundingMode) {a b : ExtVal
 
 theorem fpFMA_of_mid_posInf (fmt : FloatFormat) (rm : RoundingMode) (a c : ExtVal) :
     fmt.fpFMA rm a .posInf c = fmt.fpAdd rm (fmt.fpMul rm a .posInf) c := by
-  cases a <;> cases c <;> rfl
+  let _ := fmt.prec; cases a <;> cases c <;> rfl
 
 theorem fpAdd_rtn_isRepresentable (fmt : FloatFormat) {x y : ExtVal} {r : ℚ}
     (hr : fmt.fpAdd .rtn x y = .fin r) : fmt.IsRepresentable r := by
@@ -1464,9 +1467,7 @@ theorem roundNearestEven_half_add_eq_half_of_lt (fmt : FloatFormat) (he : fmt.em
       (Nat.pow_lt_pow_right (by norm_num) (Nat.sub_lt fmt.prec_pos zero_lt_one))
       (by unfold minSubnormalExp; omega)
       (by unfold maxScaledExp; have := fmt.prec_pos; have := fmt.zero_le_emax; omega)
-      (Or.inl le_rfl)
-      (by rw [hpow_half]; linarith)
-      (by rw [hpow_next]; linarith)
+      (Or.inl le_rfl) (by rw [hpow_half]; linarith) (by rw [hpow_next]; linarith)
     rwa [hpow_half] at h
   rcases hm_succ with hlt2 | hp1
   · have hu : fmt.roundUp (1 / 2 + δ) = .fin (1 / 2 + (2 : ℚ) ^ (-(fmt.prec : ℤ))) := by
@@ -1474,9 +1475,7 @@ theorem roundNearestEven_half_add_eq_half_of_lt (fmt : FloatFormat) (he : fmt.em
         (x := 1 / 2 + δ) hlt2
         (by unfold minSubnormalExp; omega)
         (by unfold maxScaledExp; have := fmt.prec_pos; have := fmt.zero_le_emax; omega)
-        (Or.inl le_rfl)
-        (by rw [hpow_half]; linarith)
-        (by rw [hpow_next]; linarith)
+        (Or.inl le_rfl) (by rw [hpow_half]; linarith) (by rw [hpow_next]; linarith)
       rwa [hpow_next] at h
     exact fmt.roundNearestEven_eq_of_lt_left hd hu (by linarith)
   · have hu : fmt.roundUp (1 / 2 + δ) = .fin (1 : ℚ) := by
@@ -1485,9 +1484,7 @@ theorem roundNearestEven_half_add_eq_half_of_lt (fmt : FloatFormat) (he : fmt.em
       intro y hy hxy
       have hge := fmt.no_representable_between (m := 2 ^ (fmt.prec - 1)) (e := -(fmt.prec : ℤ))
         (Or.inl le_rfl) hy (by rw [hpow_half]; linarith)
-      rw [hpow_next, hp1] at hge
-      norm_num at hge
-      exact hge
+      rw [hpow_next, hp1] at hge; norm_num at hge; exact hge
     exact fmt.roundNearestEven_eq_of_lt_left hd hu (by
       rw [hp1] at hδ₁; norm_num at hδ₁; linarith)
 

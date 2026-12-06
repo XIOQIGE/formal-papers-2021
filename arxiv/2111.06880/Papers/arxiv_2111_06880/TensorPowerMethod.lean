@@ -29,17 +29,17 @@ standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2111.06880».tensorInner`, `Papers.«arxiv-2111.06880».frobeniusNormSq`,
-  `Papers.«arxiv-2111.06880».frobeniusNorm`: entrywise Euclidean inner product and Frobenius norm on
+* `Papers.arxiv_2111_06880.tensorInner`, `Papers.arxiv_2111_06880.frobeniusNormSq`,
+  `Papers.arxiv_2111_06880.frobeniusNorm`: entrywise Euclidean inner product and Frobenius norm on
   `CubicTensor d n ℝ`, Cauchy–Schwarz and triangle inequalities, and rank-one norm identities.
-* `Papers.«arxiv-2111.06880».rankOneApprox_criticalPoint_iff_isEuclidEigenpair`: nonzero-amplitude
+* `Papers.arxiv_2111_06880.rankOneApprox_criticalPoint_iff_isEuclidEigenpair`: nonzero-amplitude
   scalar-and-tangential critical points of $(c, \mathbf{w}) \mapsto
   \|\mathcal{T} - c \mathbf{w}^{\otimes d}\|_F^2$ on $\mathbb{R} \times S^{n-1}$ coincide with unit
   Euclidean eigenpairs $(c, \mathbf{v})$ with $c = \mathcal{T} \cdot \mathbf{v}^d \ne 0$.
-* `Papers.«arxiv-2111.06880».tensorPowerMap`, `Papers.«arxiv-2111.06880».IsRobustEigenvector`,
-  `Papers.«arxiv-2111.06880».IsRobustEigenvectorUpToSign`: tensor power method map, smoothness away
+* `Papers.arxiv_2111_06880.tensorPowerMap`, `Papers.arxiv_2111_06880.IsRobustEigenvector`,
+  `Papers.arxiv_2111_06880.IsRobustEigenvectorUpToSign`: tensor power method map, smoothness away
   from the vanishing locus, fixed-point characterizations, and robust eigenvectors.
-* `Papers.«arxiv-2111.06880».IsOdecoDecomp`, `Papers.«arxiv-2111.06880».IsOdecoTensor`: orthogonally
+* `Papers.arxiv_2111_06880.IsOdecoDecomp`, `Papers.arxiv_2111_06880.IsOdecoTensor`: orthogonally
   decomposable tensors, `OrthonormalBasis` characterization, symmetric-rank bound
   $\mathrm{rk}_S(\mathcal{T}) \le n$, and concrete `Fin 2` witnesses on `identity 3 2`.
 
@@ -60,7 +60,7 @@ standard Lean axioms.
     `isRobustEigenvector_identity_three_two_e0`
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix InnerProductSpace
 
@@ -75,7 +75,7 @@ variable {d n : ℕ}
 private lemma dotProduct_ofLp_eq_inner (x y : EuclideanSpace ℝ (Fin n)) :
     x.ofLp ⬝ᵥ y.ofLp = ⟪x, y⟫_ℝ := by simp [PiLp.inner_apply, dotProduct, mul_comm]
 /-- Entrywise Euclidean inner product `∑ idx, S idx * T idx` of real order-`d` cubic tensors. -/
-def tensorInner (S T : CubicTensor d n ℝ) : ℝ := ∑ idx : Fin d → Fin n, S idx * T idx
+@[expose] def tensorInner (S T : CubicTensor d n ℝ) : ℝ := ∑ idx : Fin d → Fin n, S idx * T idx
 /-- Definitional unfolding of `tensorInner`. -/
 theorem tensorInner_def (S T : CubicTensor d n ℝ) :
     tensorInner S T = ∑ idx : Fin d → Fin n, S idx * T idx := rfl
@@ -93,7 +93,7 @@ theorem tensorInner_symmRankOne_right (T : CubicTensor d n ℝ) (x : Fin n → �
     tensorInner T (symmRankOne d x) = T.homogForm x := by
   simp [tensorInner, homogForm_def, symmRankOne_apply]
 /-- Squared Frobenius norm `∑ idx, T idx ^ 2` of a real order-`d` cubic tensor `T`. -/
-def frobeniusNormSq (T : CubicTensor d n ℝ) : ℝ := ∑ idx : Fin d → Fin n, T idx ^ 2
+@[expose] def frobeniusNormSq (T : CubicTensor d n ℝ) : ℝ := ∑ idx : Fin d → Fin n, T idx ^ 2
 /-- Definitional unfolding of `frobeniusNormSq`. -/
 theorem frobeniusNormSq_def (T : CubicTensor d n ℝ) :
     frobeniusNormSq T = ∑ idx : Fin d → Fin n, T idx ^ 2 := rfl
@@ -151,7 +151,7 @@ theorem frobeniusNormSq_sub_smul_symmRankOne (T : CubicTensor d n ℝ) (c : ℝ)
     exact Finset.sum_congr rfl fun _ _ ↦ by ring
   rw [frobeniusNormSq_sub, hinner, frobeniusNormSq_smul, frobeniusNormSq_symmRankOne]; ring
 /-- Frobenius norm `√(frobeniusNormSq T)` of a real order-`d` cubic tensor `T`. -/
-noncomputable def frobeniusNorm (T : CubicTensor d n ℝ) : ℝ := √(frobeniusNormSq T)
+@[expose] noncomputable def frobeniusNorm (T : CubicTensor d n ℝ) : ℝ := √(frobeniusNormSq T)
 /-- Definitional unfolding of `frobeniusNorm`. -/
 theorem frobeniusNorm_def (T : CubicTensor d n ℝ) : frobeniusNorm T = √(frobeniusNormSq T) := rfl
 /-- Identification of `frobeniusNorm T` with the Euclidean `ℓ²` norm `‖WithLp.toLp 2 T‖`. -/
@@ -272,7 +272,7 @@ variable {d n : ℕ}
 
 /-- One iteration step `x ↦ ‖T · x^{d-1}‖⁻¹ • (T · x^{d-1})` of the tensor power method on
 `EuclideanSpace ℝ (Fin n)`. -/
-noncomputable def tensorPowerMap (T : CubicTensor d n ℝ)
+@[expose] noncomputable def tensorPowerMap (T : CubicTensor d n ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   ‖euclidVecContract T x‖⁻¹ • euclidVecContract T x
 /-- Definitional unfolding of `tensorPowerMap`. -/
@@ -401,7 +401,7 @@ theorem tensorPowerMap_eq_self_or_neg_iff {T : CubicTensor d n ℝ} {x : Euclide
 `v` is an eigenvector of `T` with nonzero eigenvalue and is an attracting fixed point of
 `tensorPowerMap T`, i.e., there exists `ε > 0` such that `(tensorPowerMap T)^[k] x₀ → v` as
 `k → ∞` for every initializing vector `x₀ ∈ Metric.ball v ε`. -/
-def IsRobustEigenvector (T : CubicTensor d n ℝ) (v : EuclideanSpace ℝ (Fin n)) : Prop :=
+@[expose] def IsRobustEigenvector (T : CubicTensor d n ℝ) (v : EuclideanSpace ℝ (Fin n)) : Prop :=
   (∃ mu ≠ 0, IsEuclidEigenpair T mu v) ∧
     ∃ ε > 0, ∀ x₀ ∈ Metric.ball v ε,
       Filter.Tendsto (fun k : ℕ ↦ (tensorPowerMap T)^[k] x₀) Filter.atTop (nhds v)
@@ -481,7 +481,7 @@ theorem IsRobustEigenvector.euclidVecContract_iterate_ne_zero (hd : 2 ≤ d) {T 
 /-- A unit-norm eigenvector `v` of `T` with nonzero eigenvalue is robust up to sign if there exists
 `ε > 0` such that for every initializing vector `x₀ ∈ Metric.ball v ε`, there exist unit signs
 `s : ℕ → ℝ` (`|s k| = 1`) with `s k • (tensorPowerMap T)^[k] x₀ → v` as `k → ∞`. -/
-def IsRobustEigenvectorUpToSign (T : CubicTensor d n ℝ)
+@[expose] def IsRobustEigenvectorUpToSign (T : CubicTensor d n ℝ)
     (v : EuclideanSpace ℝ (Fin n)) : Prop :=
   (∃ mu ≠ 0, IsEuclidEigenpair T mu v) ∧ ‖v‖ = 1 ∧
     ∃ ε > 0, ∀ x₀ ∈ Metric.ball v ε, ∃ s : ℕ → ℝ,
@@ -547,7 +547,7 @@ variable {d n : ℕ}
 /-- `(lam, v)` is an orthogonal decomposition (`odeco` decomposition) of `T : CubicTensor d n ℝ` if
 `v : Fin n → EuclideanSpace ℝ (Fin n)` is an orthonormal family in `ℝ^n` and
 `T = symmDecompTensor d lam v`. -/
-def IsOdecoDecomp (T : CubicTensor d n ℝ) (lam : Fin n → ℝ)
+@[expose] def IsOdecoDecomp (T : CubicTensor d n ℝ) (lam : Fin n → ℝ)
     (v : Fin n → EuclideanSpace ℝ (Fin n)) : Prop :=
   Orthonormal ℝ v ∧ T = symmDecompTensor d lam v
 /-- Definitional unfolding of `IsOdecoDecomp`. -/
@@ -592,7 +592,7 @@ theorem IsOdecoDecomp.isEuclidEigenpair (hd : 2 ≤ d) {T : CubicTensor d n ℝ}
 /-- A real tensor `T : CubicTensor d n ℝ` is orthogonally decomposable (`odeco`) if there exist
 scalars `lam : Fin n → ℝ` and an orthonormal family `v : Fin n → EuclideanSpace ℝ (Fin n)` such
 that `T = symmDecompTensor d lam v`. -/
-def IsOdecoTensor (T : CubicTensor d n ℝ) : Prop :=
+@[expose] def IsOdecoTensor (T : CubicTensor d n ℝ) : Prop :=
   ∃ (lam : Fin n → ℝ) (v : Fin n → EuclideanSpace ℝ (Fin n)), IsOdecoDecomp T lam v
 /-- Definitional unfolding of `IsOdecoTensor`. -/
 theorem isOdecoTensor_def (T : CubicTensor d n ℝ) :

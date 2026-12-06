@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hannes Salin, Dennis Fokin, "Mission
-   Impossible: Securing Master Keys", arXiv:2107.00580, https://arxiv.org/abs/2107.00580.
+   Impossible: Securing Master Keys", arXiv:2107.00580 (v1), https://arxiv.org/abs/2107.00580.
    Original paper copyright (c) 2021 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,11 +21,11 @@ public import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.Data.Rat.Defs
 
 /-!
-# Shamir Threshold Secret Sharing and Polynomial Interpolation (`arXiv:2107.00580`, §§3.1, 6.2)
+# Shamir Threshold Secret Sharing and Polynomial Interpolation (`arXiv:2107.00580v1`, §§3.1, 6.2)
 
 This module formalizes the threshold secret-sharing definitions, polynomial interpolation theorem,
 `(k, 2k - 1)` fault-tolerance property, and concrete `ℤ_p` Shamir construction from Section 3.1
-(`main.tex:362-380`) of Salin and Fokin (`arXiv:2107.00580`), together with the `(n - 1)`-party
+(`main.tex:362-380`) of Salin and Fokin (`arXiv:2107.00580v1`), together with the `(n - 1)`-party
 access-key sharing instantiation referenced in Section 6.2 (`main.tex:479`).
 
 Every construction reuses the canonical upstream `Mathlib.LinearAlgebra.Lagrange`,
@@ -79,6 +79,7 @@ variable {Secret Randomness Share : Type*} {n k : ℕ}
 
 /-- A `(k, n)`-threshold secret sharing scheme over `n` parties (`Fin n`): a coalition is
 authorized if and only if it holds at least `k` shares (`main.tex:363-368`). -/
+@[nolint defsWithUnderscore]
 def IsThresholdScheme (k : ℕ)
     (scheme : Scheme Secret Randomness (Fin n) Share) : Prop :=
   ∀ s : Finset (Fin n), scheme.authorized s ↔ k ≤ s.card
@@ -213,7 +214,8 @@ section ShamirOverPrimeField
 
 /-- Shamir public parameters over `ℤ_p` (`p` prime) for `n` parties `Fin n` with threshold `k`
 (`1 ≤ k ≤ n < p`) and concrete evaluation points `1, 2, ..., n ∈ ℤ_p` (`main.tex:374-378`). -/
-@[expose] def shamirEvalParams (p k n : ℕ) [Fact p.Prime]
+@[expose, nolint defsWithUnderscore]
+def shamirEvalParams (p k n : ℕ) [Fact p.Prime]
     (hk : 1 ≤ k) (hkn : k ≤ n) (hnp : n < p) :
     Shamir.Params (ZMod p) (Fin n) where
   threshold := k - 1
@@ -237,6 +239,7 @@ section ShamirOverPrimeField
 
 /-- The Shamir sharing polynomial `q(x) = D + a₁ x + ... + a_{k-1} x^{k-1}` over `ℤ_p` with
 constant term `D` (`main.tex:374`). -/
+@[nolint defsWithUnderscore]
 noncomputable def shamirPoly (p k : ℕ) [Fact p.Prime]
     (D : ZMod p) (coeffs : Fin (k - 1) → ZMod p) : Polynomial (ZMod p) :=
   Shamir.Polynomial.sharingPolynomial D (Shamir.Polynomial.tailPolynomial (k - 1) coeffs)
@@ -269,6 +272,7 @@ theorem shamirPoly_degree_lt (p k : ℕ) [Fact p.Prime] (hk : 1 ≤ k)
 /-- Canonical Shamir `(k, n)`-threshold secret sharing scheme over `ℤ_p` (`p` prime,
 `1 ≤ k ≤ n < p`) evaluated at `1, ..., n` (`main.tex:374-380`), constructed via
 `Cslib.Crypto.Protocols.SecretSharing.Shamir.scheme`. -/
+@[nolint defsWithUnderscore]
 noncomputable def shamirPrimeScheme (p k n : ℕ) [Fact p.Prime]
     (hk : 1 ≤ k) (hkn : k ≤ n) (hnp : n < p) :
     Scheme (ZMod p) (Shamir.Randomness (shamirEvalParams p k n hk hkn hnp))
@@ -348,6 +352,7 @@ theorem shamirPrimeScheme_viewDist_eq_uniform (p k n : ℕ) [Fact p.Prime]
 
 /-- Shamir's robust `(k, 2k - 1)` key management scheme over `ℤ_p` (`1 ≤ k`, `2k - 1 < p`)
 (`main.tex:370`). -/
+@[nolint defsWithUnderscore]
 noncomputable def shamirRobustPrimeScheme (p k : ℕ) [Fact p.Prime]
     (hk : 1 ≤ k) (hkp : 2 * k - 1 < p) :
     Scheme (ZMod p)
@@ -373,6 +378,7 @@ theorem shamirRobustPrimeScheme_faultTolerant (p k : ℕ) [Fact p.Prime]
 
 /-- Section 6.2 (`main.tex:479`) `(k, n - 1)` threshold access-key sharing across `n - 1`
 segmented subnetworks holding shares `k_1, ..., k_{n-1}` of the HSM access key `k_n ∈ ℤ_p`. -/
+@[nolint defsWithUnderscore]
 noncomputable def subnetAccessKeyScheme (p k n : ℕ) [Fact p.Prime]
     (hk : 1 ≤ k) (hkn : k ≤ n - 1) (hnp : n - 1 < p) :
     Scheme (ZMod p)

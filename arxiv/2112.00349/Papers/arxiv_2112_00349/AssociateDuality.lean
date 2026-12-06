@@ -47,7 +47,7 @@ Fréchet spaces* (`arXiv:2112.00349v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-* Section 5, Corollary 5.2 (`\label{coro:approx:1}`, lines 972–978):
+* Section 5, Corollary 5.2 (`main.tex:972-978`):
   `surjective_associateToDual_iff`, `associateDualEquiv`,
   `hasMetricApproximationProperty_strongDual_of_isAssociateSpace`.
 
@@ -59,7 +59,7 @@ Fréchet spaces* (`arXiv:2112.00349v1`), under standard Lean axioms:
   $E$ is order continuous (see `README.md#formalization-notes`, Section 4).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set NormedSpace
 open scoped ENNReal NNReal Topology MeasureTheory
@@ -821,7 +821,9 @@ noncomputable def associateDualEquiv (hAssoc : IsAssociateSpace α E E')
 theorem associateDualEquiv_apply (hAssoc : IsAssociateSpace α E E') (hOC : IsOrderContinuous α E)
     (y : E') (x : E) :
     associateDualEquiv hAssoc hOC y x =
-      ∫ t, BanachFunctionSpace.toL0 x t * BanachFunctionSpace.toL0 y t ∂α.measure := by rfl
+      ∫ t, BanachFunctionSpace.toL0 x t * BanachFunctionSpace.toL0 y t ∂α.measure := by
+  change associateToDual hAssoc y x = _
+  exact associateToDual_apply hAssoc y x
 
 /-- When $E$ is an order-continuous symmetric Banach function space on $I$ and an associate space
 $E'$ of $E$ is order continuous, the continuous dual $E^*$ has the metric approximation property

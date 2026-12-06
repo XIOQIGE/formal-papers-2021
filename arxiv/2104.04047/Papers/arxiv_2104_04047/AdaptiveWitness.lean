@@ -54,6 +54,7 @@ section AdaptiveWitnessPoly34
 /-- `1 / 2`-rescaled polynomial weight profile $W_{k, i} = \frac{1}{2}((i + 1) / N)^{1 / 16}$ at
 $m = 3$, $k_w = 4$, preserving `(wMax / wMin)^3 = N^(3 / 16)` while bounding edge probabilities
 by $1 / 8$. -/
+@[nolint defsWithUnderscore]
 noncomputable def scaledPolyWeight34 (N : ℕ) (i : Fin N) : unitInterval :=
   ⟨(1 / 2 : ℝ) * (polyWeightExample 3 4 N i : ℝ),
     ⟨mul_nonneg (by norm_num) (unitInterval.nonneg _),

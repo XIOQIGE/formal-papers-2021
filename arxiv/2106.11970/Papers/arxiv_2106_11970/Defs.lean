@@ -46,16 +46,18 @@ cardinality, and worst-case $\ell_1$ estimation error of Kong–Sun–Shang–Li
 ## Source correspondence
 
 Corresponds to `ELISTA_ICMLworkshop.tex` (`arXiv:2106.11970v1`):
-* ``: `noisyObservation`, `noiselessObservation`.
-* ``: `lassoObjective`.
-* ``: `istaStep`, `istaSeq`.
-* ``: `listaStep`, `listaSeq`.
-* ``: `eegMidStep`, `eegStep`, `eegSeq`.
-* ``: `untiedElistaMidStep`, `untiedElistaStep`, `untiedElistaSeq`.
-* ``: `elistaMidStep`, `elistaStep`, `elistaSeq`, `elistaMidSeq`.
-* ``: `l0Norm`, `boundedSparseSet`.
-* ``: `falsePositiveCard`, `supErrorL1` (see `ThresholdSchedule.lean` for the
-  GLISTA Definition 2 threshold-scaling schedule).
+* `Eq. (1)` (`ELISTA_ICMLworkshop.tex:111`): `noisyObservation`, `noiselessObservation`.
+* `Eq. (2)` (`ELISTA_ICMLworkshop.tex:120`): `lassoObjective`.
+* Unnumbered ISTA (`ELISTA_ICMLworkshop.tex:128`): `istaStep`, `istaSeq`.
+* `Eq. (3)` (`ELISTA_ICMLworkshop.tex:148`): `listaStep`, `listaSeq`.
+* `Eq. (4)` (`ELISTA_ICMLworkshop.tex:261`): `eegMidStep`, `eegStep`, `eegSeq`.
+* `Eq. (5)` (`ELISTA_ICMLworkshop.tex:292`): `untiedElistaMidStep`, `untiedElistaStep`,
+  `untiedElistaSeq`.
+* `Eq. (6)` (`ELISTA_ICMLworkshop.tex:313`): `elistaMidStep`, `elistaStep`, `elistaSeq`,
+  `elistaMidSeq`.
+* `Assumption 1` (`ELISTA_ICMLworkshop.tex:376`): `l0Norm`, `boundedSparseSet`.
+* `Theorem 1` & `Eq. (7)` (`ELISTA_ICMLworkshop.tex:392-406`): `falsePositiveCard`, `supErrorL1`
+  (see `ThresholdSchedule.lean` for the GLISTA Definition 2 threshold-scaling schedule).
 -/
 
 public section
@@ -72,13 +74,15 @@ section SparseModel
 
 variable {m n : Type*} [Fintype n]
 
-/-- Sparse linear observation model $y = A x^* + \varepsilon$ (``). -/
+/-- Sparse linear observation model $y = A x^* + \varepsilon$ (`Eq. (1)`). -/
+@[nolint defsWithUnderscore]
 def noisyObservation (A : Matrix m n ℝ) (xStar : n → ℝ) (ε : m → ℝ) : m → ℝ :=
   A.mulVec xStar + ε
 /-- Definitional unfolding of `noisyObservation`. -/
 lemma noisyObservation_def (A : Matrix m n ℝ) (xStar : n → ℝ) (ε : m → ℝ) :
     noisyObservation A xStar ε = A.mulVec xStar + ε := by rfl
-/-- Noiseless linear observation $y = A x^*$ ($\varepsilon = 0$ in ``). -/
+/-- Noiseless linear observation $y = A x^*$ ($\varepsilon = 0$ in `Eq. (1)`). -/
+@[nolint defsWithUnderscore]
 def noiselessObservation (A : Matrix m n ℝ) (xStar : n → ℝ) : m → ℝ :=
   A.mulVec xStar
 /-- Definitional unfolding of `noiselessObservation`. -/
@@ -90,7 +94,8 @@ lemma noisyObservation_zero (A : Matrix m n ℝ) (xStar : n → ℝ) :
     noisyObservation A xStar 0 = noiselessObservation A xStar := by
   simp [noisyObservation_def, noiselessObservation_def]
 
-/-- The Lasso objective $P(x) = \frac{1}{2}\|y - A x\|_2^2 + \lambda \|x\|_1$ (``). -/
+/-- The Lasso objective $P(x) = \frac{1}{2}\|y - A x\|_2^2 + \lambda \|x\|_1$ (`Eq. (2)`). -/
+@[nolint defsWithUnderscore]
 def lassoObjective [Fintype m] (A : Matrix m n ℝ) (y : m → ℝ) (lam : ℝ) (x : n → ℝ) : ℝ :=
   (1 / 2 : ℝ) * PaperLib.Matrix.vecL2NormSq (y - A.mulVec x) + lam * ∑ i : n, |x i|
 /-- Definitional unfolding of `lassoObjective`. -/
@@ -122,6 +127,7 @@ variable {m n : Type*}
 
 /-- Coordinatewise scalar soft-thresholding operator $\mathrm{ST}(u, \theta)$ on `n → ℝ`, applying
 `Real.softThreshold θ` to each coordinate. -/
+@[nolint defsWithUnderscore]
 def scalarSoftThreshold (θ : ℝ) (u : n → ℝ) : n → ℝ :=
   fun i ↦ Real.softThreshold θ (u i)
 /-- Definitional unfolding of `scalarSoftThreshold`. -/
@@ -163,7 +169,8 @@ lemma abs_scalarSoftThreshold_apply_sub_apply_le {θ : ℝ} (hθ : 0 ≤ θ) (u 
 variable [Fintype m] [Fintype n]
 
 /-- Single ISTA iteration $x^{t+1} = \mathrm{ST}(x^t + \frac{1}{L} A^\top(y - A x^t),
-\frac{\lambda}{L})$ (``). -/
+\frac{\lambda}{L})$ (`ELISTA_ICMLworkshop.tex:128`). -/
+@[nolint defsWithUnderscore]
 def istaStep (A : Matrix m n ℝ) (y : m → ℝ) (L lam : ℝ) (x : n → ℝ) : n → ℝ :=
   scalarSoftThreshold (lam / L) (x + (1 / L) • Aᵀ.mulVec (y - A.mulVec x))
 /-- Definitional unfolding of `istaStep`. -/
@@ -171,6 +178,7 @@ lemma istaStep_def (A : Matrix m n ℝ) (y : m → ℝ) (L lam : ℝ) (x : n →
     istaStep A y L lam x =
       scalarSoftThreshold (lam / L) (x + (1 / L) • Aᵀ.mulVec (y - A.mulVec x)) := by rfl
 /-- ISTA iterate sequence starting from `x₀`. -/
+@[nolint defsWithUnderscore]
 def istaSeq (A : Matrix m n ℝ) (y : m → ℝ) (L lam : ℝ) (x₀ : n → ℝ) : ℕ → n → ℝ
   | 0 => x₀
   | t + 1 => istaStep A y L lam (istaSeq A y L lam x₀ t)
@@ -183,13 +191,15 @@ lemma istaSeq_zero (A : Matrix m n ℝ) (y : m → ℝ) (L lam : ℝ) (x₀ : n 
 lemma istaSeq_succ (A : Matrix m n ℝ) (y : m → ℝ) (L lam : ℝ) (x₀ : n → ℝ) (t : ℕ) :
     istaSeq A y L lam x₀ (t + 1) = istaStep A y L lam (istaSeq A y L lam x₀ t) := by rfl
 
-/-- Single LISTA layer $x^{t+1} = \mathrm{ST}(W_1^t y + W_2^t x^t, \theta^t)$ (``). -/
+/-- Single LISTA layer $x^{t+1} = \mathrm{ST}(W_1^t y + W_2^t x^t, \theta^t)$ (`Eq. (3)`). -/
+@[nolint defsWithUnderscore]
 def listaStep (W₁ : Matrix n m ℝ) (W₂ : Matrix n n ℝ) (θ : ℝ) (y : m → ℝ) (x : n → ℝ) : n → ℝ :=
   scalarSoftThreshold θ (W₁.mulVec y + W₂.mulVec x)
 /-- Definitional unfolding of `listaStep`. -/
 lemma listaStep_def (W₁ : Matrix n m ℝ) (W₂ : Matrix n n ℝ) (θ : ℝ) (y : m → ℝ) (x : n → ℝ) :
     listaStep W₁ W₂ θ y x = scalarSoftThreshold θ (W₁.mulVec y + W₂.mulVec x) := by rfl
 /-- LISTA iterate sequence starting from `x₀`. -/
+@[nolint defsWithUnderscore]
 def listaSeq (W₁ : ℕ → Matrix n m ℝ) (W₂ : ℕ → Matrix n n ℝ) (θ : ℕ → ℝ)
     (y : m → ℝ) (x₀ : n → ℝ) : ℕ → n → ℝ
   | 0 => x₀
@@ -206,7 +216,8 @@ lemma listaSeq_succ (W₁ : ℕ → Matrix n m ℝ) (W₂ : ℕ → Matrix n n �
       listaStep (W₁ t) (W₂ t) (θ t) y (listaSeq W₁ W₂ θ y x₀ t) := by rfl
 
 /-- Extended Extragradient (EEG) intermediate predictor $x^{t+\frac{1}{2}} =
-\mathrm{ST}(x^t - \frac{1}{L} A^\top(A x^t - y), \frac{\lambda}{L})$ (``). -/
+\mathrm{ST}(x^t - \frac{1}{L} A^\top(A x^t - y), \frac{\lambda}{L})$ (`Eq. (4)`). -/
+@[nolint defsWithUnderscore]
 def eegMidStep (A : Matrix m n ℝ) (y : m → ℝ) (L lam : ℝ) (x : n → ℝ) : n → ℝ :=
   scalarSoftThreshold (lam / L) (x - (1 / L) • Aᵀ.mulVec (A.mulVec x - y))
 /-- Definitional unfolding of `eegMidStep`. -/
@@ -215,7 +226,8 @@ lemma eegMidStep_def (A : Matrix m n ℝ) (y : m → ℝ) (L lam : ℝ) (x : n �
       scalarSoftThreshold (lam / L) (x - (1 / L) • Aᵀ.mulVec (A.mulVec x - y)) := by rfl
 /-- Extended Extragradient (EEG) full step $x^{t+1} =
 \mathrm{ST}(x^t - \frac{1}{L} A^\top(A x^{t+\frac{1}{2}} - y), \frac{\lambda}{L})$
-(``). -/
+(`Eq. (4)`). -/
+@[nolint defsWithUnderscore]
 def eegStep (A : Matrix m n ℝ) (y : m → ℝ) (L lam : ℝ) (x : n → ℝ) : n → ℝ :=
   scalarSoftThreshold (lam / L) (x - (1 / L) • Aᵀ.mulVec (A.mulVec (eegMidStep A y L lam x) - y))
 /-- Definitional unfolding of `eegStep`. -/
@@ -224,6 +236,7 @@ lemma eegStep_def (A : Matrix m n ℝ) (y : m → ℝ) (L lam : ℝ) (x : n → 
       scalarSoftThreshold (lam / L)
         (x - (1 / L) • Aᵀ.mulVec (A.mulVec (eegMidStep A y L lam x) - y)) := by rfl
 /-- EEG iterate sequence starting from `x₀`. -/
+@[nolint defsWithUnderscore]
 def eegSeq (A : Matrix m n ℝ) (y : m → ℝ) (L lam : ℝ) (x₀ : n → ℝ) : ℕ → n → ℝ
   | 0 => x₀
   | t + 1 => eegStep A y L lam (eegSeq A y L lam x₀ t)
@@ -237,7 +250,8 @@ lemma eegSeq_succ (A : Matrix m n ℝ) (y : m → ℝ) (L lam : ℝ) (x₀ : n �
     eegSeq A y L lam x₀ (t + 1) = eegStep A y L lam (eegSeq A y L lam x₀ t) := by rfl
 
 /-- Untied extragradient LISTA intermediate step $x^{t+\frac{1}{2}} =
-\mathrm{ST}(x^t - W_1^t(A x^t - y), \theta_1^t)$ (``). -/
+\mathrm{ST}(x^t - W_1^t(A x^t - y), \theta_1^t)$ (`Eq. (5)`). -/
+@[nolint defsWithUnderscore]
 def untiedElistaMidStep (A : Matrix m n ℝ) (W₁ : Matrix n m ℝ) (θ₁ : ℝ)
     (y : m → ℝ) (x : n → ℝ) : n → ℝ :=
   scalarSoftThreshold θ₁ (x - W₁.mulVec (A.mulVec x - y))
@@ -247,7 +261,8 @@ lemma untiedElistaMidStep_def (A : Matrix m n ℝ) (W₁ : Matrix n m ℝ) (θ�
     untiedElistaMidStep A W₁ θ₁ y x =
       scalarSoftThreshold θ₁ (x - W₁.mulVec (A.mulVec x - y)) := by rfl
 /-- Untied extragradient LISTA full step $x^{t+1} =
-\mathrm{ST}(x^t - W_2^t(A x^{t+\frac{1}{2}} - y), \theta_2^t)$ (``). -/
+\mathrm{ST}(x^t - W_2^t(A x^{t+\frac{1}{2}} - y), \theta_2^t)$ (`Eq. (5)`). -/
+@[nolint defsWithUnderscore]
 def untiedElistaStep (A : Matrix m n ℝ) (W₁ W₂ : Matrix n m ℝ) (θ₁ θ₂ : ℝ)
     (y : m → ℝ) (x : n → ℝ) : n → ℝ :=
   scalarSoftThreshold θ₂
@@ -259,6 +274,7 @@ lemma untiedElistaStep_def (A : Matrix m n ℝ) (W₁ W₂ : Matrix n m ℝ) (θ
       scalarSoftThreshold θ₂
         (x - W₂.mulVec (A.mulVec (untiedElistaMidStep A W₁ θ₁ y x) - y)) := by rfl
 /-- Untied extragradient LISTA sequence starting from `x₀`. -/
+@[nolint defsWithUnderscore]
 def untiedElistaSeq (A : Matrix m n ℝ) (W₁ W₂ : ℕ → Matrix n m ℝ) (θ₁ θ₂ : ℕ → ℝ)
     (y : m → ℝ) (x₀ : n → ℝ) : ℕ → n → ℝ
   | 0 => x₀
@@ -277,7 +293,8 @@ lemma untiedElistaSeq_succ (A : Matrix m n ℝ) (W₁ W₂ : ℕ → Matrix n m 
         (untiedElistaSeq A W₁ W₂ θ₁ θ₂ y x₀ t) := by rfl
 
 /-- ELISTA intermediate predictor $x^{t+\frac{1}{2}} =
-\mathrm{ST}(x^t - \alpha_1^t W(A x^t - y), \theta_1^t)$ (``). -/
+\mathrm{ST}(x^t - \alpha_1^t W(A x^t - y), \theta_1^t)$ (`Eq. (6)`). -/
+@[nolint defsWithUnderscore]
 def elistaMidStep (A : Matrix m n ℝ) (W : Matrix n m ℝ) (α₁ θ₁ : ℝ)
     (y : m → ℝ) (x : n → ℝ) : n → ℝ :=
   scalarSoftThreshold θ₁ (x - (α₁ • W).mulVec (A.mulVec x - y))
@@ -287,7 +304,8 @@ lemma elistaMidStep_def (A : Matrix m n ℝ) (W : Matrix n m ℝ) (α₁ θ₁ :
     elistaMidStep A W α₁ θ₁ y x =
       scalarSoftThreshold θ₁ (x - (α₁ • W).mulVec (A.mulVec x - y)) := by rfl
 /-- ELISTA full step $x^{t+1} =
-\mathrm{ST}(x^t - \alpha_2^t W(A x^{t+\frac{1}{2}} - y), \theta_2^t)$ (``). -/
+\mathrm{ST}(x^t - \alpha_2^t W(A x^{t+\frac{1}{2}} - y), \theta_2^t)$ (`Eq. (6)`). -/
+@[nolint defsWithUnderscore]
 def elistaStep (A : Matrix m n ℝ) (W : Matrix n m ℝ) (α₁ α₂ θ₁ θ₂ : ℝ)
     (y : m → ℝ) (x : n → ℝ) : n → ℝ :=
   scalarSoftThreshold θ₂
@@ -300,6 +318,7 @@ lemma elistaStep_def (A : Matrix m n ℝ) (W : Matrix n m ℝ) (α₁ α₂ θ�
         (x - (α₂ • W).mulVec (A.mulVec (elistaMidStep A W α₁ θ₁ y x) - y)) := by rfl
 /-- ELISTA iterate sequence $x^t$ for layer matrices `W t`, step sizes `α₁ t, α₂ t`, and
 thresholds `θ₁ t, θ₂ t` starting from `x₀`. -/
+@[nolint defsWithUnderscore]
 def elistaSeq (A : Matrix m n ℝ) (W : ℕ → Matrix n m ℝ) (α₁ α₂ θ₁ θ₂ : ℕ → ℝ)
     (y : m → ℝ) (x₀ : n → ℝ) : ℕ → n → ℝ
   | 0 => x₀
@@ -317,6 +336,7 @@ lemma elistaSeq_succ (A : Matrix m n ℝ) (W : ℕ → Matrix n m ℝ) (α₁ α
       elistaStep A (W t) (α₁ t) (α₂ t) (θ₁ t) (θ₂ t) y
         (elistaSeq A W α₁ α₂ θ₁ θ₂ y x₀ t) := by rfl
 /-- ELISTA intermediate half-step sequence $x^{t+\frac{1}{2}}$ at layer `t`. -/
+@[nolint defsWithUnderscore]
 def elistaMidSeq (A : Matrix m n ℝ) (W : ℕ → Matrix n m ℝ) (α₁ α₂ θ₁ θ₂ : ℕ → ℝ)
     (y : m → ℝ) (x₀ : n → ℝ) (t : ℕ) : n → ℝ :=
   elistaMidStep A (W t) (α₁ t) (θ₁ t) y (elistaSeq A W α₁ α₂ θ₁ θ₂ y x₀ t)
@@ -335,6 +355,7 @@ section SignalClassAndSchedule
 variable {m n : Type*} [Fintype n]
 
 /-- Support cardinality $\|x\|_0 = |\{i \in n : x_i \ne 0\}|$. -/
+@[nolint defsWithUnderscore]
 def l0Norm (x : n → ℝ) : ℕ := by
   classical
   exact (Finset.univ.filter fun i : n ↦ x i ≠ 0).card
@@ -348,7 +369,8 @@ lemma l0Norm_zero : l0Norm (0 : n → ℝ) = 0 := by
   simp [l0Norm_def]
 
 /-- The bounded $s$-sparse signal class $\mathcal{X}(B, s) = \{x^* \in \mathbb{R}^n :
-(\forall i, |x_i^*| \le B) \land \|x^*\|_0 \le s\}$ (``). -/
+(\forall i, |x_i^*| \le B) \land \|x^*\|_0 \le s\}$ (`Assumption 1`). -/
+@[nolint defsWithUnderscore]
 def boundedSparseSet (B : ℝ) (s : ℕ) : Set (n → ℝ) :=
   {x : n → ℝ | (∀ i : n, |x i| ≤ B) ∧ l0Norm x ≤ s}
 /-- Membership characterization for `boundedSparseSet`. -/
@@ -391,6 +413,7 @@ lemma l2Norm_le_l1Norm (v : n → ℝ) :
 
 /-- Number of false-positive coordinates $|\mathrm{supp}(x) \setminus \mathrm{supp}(x^*)|$ of an
 estimate `x` relative to a ground-truth sparse signal `xStar`. -/
+@[nolint defsWithUnderscore]
 def falsePositiveCard (x xStar : n → ℝ) : ℕ := by
   classical
   exact (Finset.univ.filter fun i : n ↦ x i ≠ 0 ∧ xStar i = 0).card
@@ -427,7 +450,8 @@ lemma card_support_union_le {B : ℝ} {s k : ℕ} {x xStar : n → ℝ}
     _ ≤ s + k := Nat.add_le_add hxStar.2 hfp
 
 /-- Worst-case $\ell_1$ estimation error $\sup_{x^* \in \mathcal{X}(B, s)} \|x(x^*) - x^*\|_1$
-(`sup_{x^*}` in ``). -/
+(`sup_{x^*}` in `Eq. (7)`). -/
+@[nolint defsWithUnderscore]
 def supErrorL1 (B : ℝ) (s : ℕ) (est : (n → ℝ) → n → ℝ) : ℝ :=
   sSup (insert (0 : ℝ)
     {e : ℝ | ∃ xStar ∈ boundedSparseSet B s, e = ∑ i : n, |est xStar i - xStar i|})
@@ -439,10 +463,11 @@ lemma supErrorL1_def (B : ℝ) (s : ℕ) (est : (n → ℝ) → n → ℝ) :
 /-- `supErrorL1` is always nonnegative. -/
 lemma supErrorL1_nonneg (B : ℝ) (s : ℕ) (est : (n → ℝ) → n → ℝ) :
     0 ≤ supErrorL1 B s est := by
-  by_cases hbdd : BddAbove (insert (0 : ℝ)
-      {e : ℝ | ∃ xStar ∈ boundedSparseSet B s, e = ∑ i : n, |est xStar i - xStar i|})
-  · exact le_csSup hbdd (Set.mem_insert 0 _)
-  · rw [supErrorL1_def, Real.sSup_of_not_bddAbove hbdd]
+  rw [supErrorL1_def]
+  refine Real.sSup_nonneg ?_
+  rintro e (rfl | ⟨_, _, rfl⟩)
+  · exact le_rfl
+  · exact Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
 
 /-- Whenever every $x^* \in \mathcal{X}(B, s)$ satisfies
 $\sum_i |\mathrm{est}(x^*)_i - x_i^*| \le M$ with `0 ≤ M`, `supErrorL1 B s est ≤ M`. -/

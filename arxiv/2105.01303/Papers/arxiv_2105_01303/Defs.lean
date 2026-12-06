@@ -51,12 +51,12 @@ Ioannis G. Kevrekidis, and Qianxiao Li (`method.tex`,
 
 ## Source correspondence
 
-- `method.tex` (``, ``,
-  `method.tex:12–53, 381–386`): `RKNNWeights`, `rknn_param_count_eq`, `finrank_rknnWeights`,
-  `RKNNWeights.readoutWeights`, `RKNNWeights.sum_readoutWeights`, `mem_range_softmax_iff`,
-  `spikeLogits`, `tendsto_softmax_spikeLogits_self`, `RKNNWeights.submodelLayer`,
-  `RKNNWeights.combinedLayer`, `RKNNWeights.toButcherTableau`,
-  `exists_rknnWeights_with_tableau_iff`, `RKNNWeights.stageIncrements`, `RKNNWeights.step`.
+- `method.tex` (Section 3.1, Figure 1, `method.tex:12–53, 381–386`): `RKNNWeights`,
+  `rknn_param_count_eq`, `finrank_rknnWeights`, `RKNNWeights.readoutWeights`,
+  `RKNNWeights.sum_readoutWeights`, `mem_range_softmax_iff`, `spikeLogits`,
+  `tendsto_softmax_spikeLogits_self`, `RKNNWeights.submodelLayer`, `RKNNWeights.combinedLayer`,
+  `RKNNWeights.toButcherTableau`, `exists_rknnWeights_with_tableau_iff`,
+  `RKNNWeights.stageIncrements`, `RKNNWeights.step`.
 
 ## Formalization Notes
 
@@ -69,7 +69,7 @@ Ioannis G. Kevrekidis, and Qianxiao Li (`method.tex`,
   `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_01303
 
@@ -117,30 +117,31 @@ instance instSMulInt : SMul ℤ (RKNNWeights m) := ⟨fun z θ ↦ ⟨z • θ.s
 /-- Coordinatewise `ℝ`-scalar multiplication on `RKNNWeights m`. -/
 instance instSMulReal : SMul ℝ (RKNNWeights m) := ⟨fun c θ ↦ ⟨c • θ.stageCoeff, c • θ.logits⟩⟩
 
-@[simp, grind =] lemma zero_stageCoeff : (0 : RKNNWeights m).stageCoeff = 0 := rfl
-@[simp, grind =] lemma zero_logits : (0 : RKNNWeights m).logits = 0 := rfl
+@[simp, grind =] lemma zero_stageCoeff : (0 : RKNNWeights m).stageCoeff = 0 := by rfl
+@[simp, grind =] lemma zero_logits : (0 : RKNNWeights m).logits = 0 := by rfl
 @[simp, grind =] lemma add_stageCoeff (θ₁ θ₂ : RKNNWeights m) :
-    (θ₁ + θ₂).stageCoeff = θ₁.stageCoeff + θ₂.stageCoeff := rfl
+    (θ₁ + θ₂).stageCoeff = θ₁.stageCoeff + θ₂.stageCoeff := by rfl
 @[simp, grind =] lemma add_logits (θ₁ θ₂ : RKNNWeights m) :
-    (θ₁ + θ₂).logits = θ₁.logits + θ₂.logits := rfl
-@[simp, grind =] lemma neg_stageCoeff (θ : RKNNWeights m) : (-θ).stageCoeff = -θ.stageCoeff := rfl
-@[simp, grind =] lemma neg_logits (θ : RKNNWeights m) : (-θ).logits = -θ.logits := rfl
+    (θ₁ + θ₂).logits = θ₁.logits + θ₂.logits := by rfl
+@[simp, grind =] lemma neg_stageCoeff (θ : RKNNWeights m) : (-θ).stageCoeff = -θ.stageCoeff := by
+  rfl
+@[simp, grind =] lemma neg_logits (θ : RKNNWeights m) : (-θ).logits = -θ.logits := by rfl
 @[simp, grind =] lemma sub_stageCoeff (θ₁ θ₂ : RKNNWeights m) :
-    (θ₁ - θ₂).stageCoeff = θ₁.stageCoeff - θ₂.stageCoeff := rfl
+    (θ₁ - θ₂).stageCoeff = θ₁.stageCoeff - θ₂.stageCoeff := by rfl
 @[simp, grind =] lemma sub_logits (θ₁ θ₂ : RKNNWeights m) :
-    (θ₁ - θ₂).logits = θ₁.logits - θ₂.logits := rfl
+    (θ₁ - θ₂).logits = θ₁.logits - θ₂.logits := by rfl
 @[simp, grind =] lemma nsmul_stageCoeff (n : ℕ) (θ : RKNNWeights m) :
-    (n • θ).stageCoeff = n • θ.stageCoeff := rfl
+    (n • θ).stageCoeff = n • θ.stageCoeff := by rfl
 @[simp, grind =] lemma nsmul_logits (n : ℕ) (θ : RKNNWeights m) :
-    (n • θ).logits = n • θ.logits := rfl
+    (n • θ).logits = n • θ.logits := by rfl
 @[simp, grind =] lemma zsmul_stageCoeff (z : ℤ) (θ : RKNNWeights m) :
-    (z • θ).stageCoeff = z • θ.stageCoeff := rfl
+    (z • θ).stageCoeff = z • θ.stageCoeff := by rfl
 @[simp, grind =] lemma zsmul_logits (z : ℤ) (θ : RKNNWeights m) :
-    (z • θ).logits = z • θ.logits := rfl
+    (z • θ).logits = z • θ.logits := by rfl
 @[simp, grind =] lemma smul_stageCoeff (c : ℝ) (θ : RKNNWeights m) :
-    (c • θ).stageCoeff = c • θ.stageCoeff := rfl
+    (c • θ).stageCoeff = c • θ.stageCoeff := by rfl
 @[simp, grind =] lemma smul_logits (c : ℝ) (θ : RKNNWeights m) :
-    (c • θ).logits = c • θ.logits := rfl
+    (c • θ).logits = c • θ.logits := by rfl
 
 /-- Coordinatewise additive commutative group structure on `RKNNWeights m`. -/
 instance instAddCommGroup : AddCommGroup (RKNNWeights m) where
@@ -178,10 +179,10 @@ def linearEquivProd (m : ℕ) :
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 @[simp, grind =] lemma linearEquivProd_apply (θ : RKNNWeights m) :
-    linearEquivProd m θ = (fun p ↦ θ.stageCoeff p.1 p.2, θ.logits) := rfl
+    linearEquivProd m θ = (fun p ↦ θ.stageCoeff p.1 p.2, θ.logits) := by rfl
 @[simp, grind =] lemma linearEquivProd_symm_apply
     (q : ((Σ i : Fin m, {j : Fin m // j < i}) → ℝ) × (Fin m → ℝ)) :
-    (linearEquivProd m).symm q = ⟨fun i j ↦ q.1 ⟨i, j⟩, q.2⟩ := rfl
+    (linearEquivProd m).symm q = ⟨fun i j ↦ q.1 ⟨i, j⟩, q.2⟩ := by rfl
 
 /-- `ℝ`-linear coordinate isomorphism between `RKNNWeights m` and scalar functions on
 `(Σ i : Fin m, {j : Fin m // j < i}) ⊕ Fin m`. -/
@@ -261,9 +262,9 @@ variable {m : ℕ}
 noncomputable def readoutWeights (θ : RKNNWeights m) : Fin m → ℝ :=
   (Finset.univ : Finset (Fin m)).softmax θ.logits
 lemma readoutWeights_def (θ : RKNNWeights m) :
-    θ.readoutWeights = (Finset.univ : Finset (Fin m)).softmax θ.logits := rfl
+    θ.readoutWeights = (Finset.univ : Finset (Fin m)).softmax θ.logits := by rfl
 @[simp, grind =] lemma readoutWeights_apply (θ : RKNNWeights m) (i : Fin m) :
-    θ.readoutWeights i = (Finset.univ : Finset (Fin m)).softmax θ.logits i := rfl
+    θ.readoutWeights i = (Finset.univ : Finset (Fin m)).softmax θ.logits i := by rfl
 /-- Explicit exponential ratio formula for `RKNNWeights.readoutWeights`. -/
 theorem readoutWeights_eq_exp_div (θ : RKNNWeights m) (i : Fin m) :
     θ.readoutWeights i = Real.exp (θ.logits i) / ∑ j : Fin m, Real.exp (θ.logits j) :=
@@ -349,9 +350,9 @@ theorem RKNNWeights.exists_readoutWeights_eq_iff {m : ℕ} [NeZero m] {w : Fin m
 stage `i₀` as `t → +∞`. -/
 def spikeLogits {m : ℕ} (i₀ : Fin m) (t : ℝ) (j : Fin m) : ℝ := if j = i₀ then t else 0
 lemma spikeLogits_def {m : ℕ} (i₀ : Fin m) (t : ℝ) :
-    spikeLogits i₀ t = fun j ↦ if j = i₀ then t else 0 := rfl
+    spikeLogits i₀ t = fun j ↦ if j = i₀ then t else 0 := by rfl
 @[simp, grind =] lemma spikeLogits_apply {m : ℕ} (i₀ : Fin m) (t : ℝ) (j : Fin m) :
-    spikeLogits i₀ t j = if j = i₀ then t else 0 := rfl
+    spikeLogits i₀ t j = if j = i₀ then t else 0 := by rfl
 
 /-- Exponential tail bound `softmax (spikeLogits i₀ t) j ≤ exp (-t)` for every `j ≠ i₀`. -/
 theorem softmax_spikeLogits_le_exp_neg {m : ℕ} (i₀ : Fin m) (t : ℝ) {j : Fin m} (hj : j ≠ i₀) :
@@ -436,10 +437,10 @@ def submodelLayer (θ : RKNNWeights m) (i : Fin m) (y_n : E) (k : Fin m → E) :
   y_n + ∑ j : {j : Fin m // j < i}, θ.stageCoeff i j • k j.1
 lemma submodelLayer_def (θ : RKNNWeights m) (i : Fin m) :
     θ.submodelLayer (E := E) i =
-      fun y_n k ↦ y_n + ∑ j : {j : Fin m // j < i}, θ.stageCoeff i j • k j.1 := rfl
+      fun y_n k ↦ y_n + ∑ j : {j : Fin m // j < i}, θ.stageCoeff i j • k j.1 := by rfl
 @[simp, grind =] lemma submodelLayer_apply (θ : RKNNWeights m) (i : Fin m) (y_n : E)
     (k : Fin m → E) :
-    θ.submodelLayer i y_n k = y_n + ∑ j : {j : Fin m // j < i}, θ.stageCoeff i j • k j.1 := rfl
+    θ.submodelLayer i y_n k = y_n + ∑ j : {j : Fin m // j < i}, θ.stageCoeff i j • k j.1 := by rfl
 /-- At stage `0` (`[NeZero m]`), `submodelLayer` reduces to `y_n`. -/
 theorem submodelLayer_zero [NeZero m] (θ : RKNNWeights m) (y_n : E) (k : Fin m → E) :
     θ.submodelLayer 0 y_n k = y_n := by
@@ -458,15 +459,15 @@ def submodelLinearMap (θ : RKNNWeights m) (i : Fin m) : (E × (Fin m → E)) �
       smul_add, Finset.smul_sum]
     exact congrArg (c • p.1 + ·) (Finset.sum_congr rfl fun j _ ↦ smul_comm _ c _)
 @[simp, grind =] lemma submodelLinearMap_apply (θ : RKNNWeights m) (i : Fin m)
-    (p : E × (Fin m → E)) : θ.submodelLinearMap i p = θ.submodelLayer i p.1 p.2 := rfl
+    (p : E × (Fin m → E)) : θ.submodelLinearMap i p = θ.submodelLayer i p.1 p.2 := by rfl
 
 /-- Final combination layer `N_c(y_n, k; θ_c) = y_n + ∑_{i = 1}^m θ_{ci} • k_i`. -/
 noncomputable def combinedLayer (θ : RKNNWeights m) (y_n : E) (k : Fin m → E) : E :=
   y_n + ∑ i : Fin m, θ.readoutWeights i • k i
 lemma combinedLayer_def (θ : RKNNWeights m) :
-    θ.combinedLayer (E := E) = fun y_n k ↦ y_n + ∑ i : Fin m, θ.readoutWeights i • k i := rfl
+    θ.combinedLayer (E := E) = fun y_n k ↦ y_n + ∑ i : Fin m, θ.readoutWeights i • k i := by rfl
 @[simp, grind =] lemma combinedLayer_apply (θ : RKNNWeights m) (y_n : E) (k : Fin m → E) :
-    θ.combinedLayer y_n k = y_n + ∑ i : Fin m, θ.readoutWeights i • k i := rfl
+    θ.combinedLayer y_n k = y_n + ∑ i : Fin m, θ.readoutWeights i • k i := by rfl
 
 /-- Bundled `ℝ`-linear map `(y_n, k) ↦ θ.combinedLayer p.1 p.2` on `E × (Fin m → E)`. -/
 noncomputable def combinedLinearMap (θ : RKNNWeights m) : (E × (Fin m → E)) →ₗ[ℝ] E where
@@ -480,7 +481,7 @@ noncomputable def combinedLinearMap (θ : RKNNWeights m) : (E × (Fin m → E)) 
       smul_add, Finset.smul_sum]
     exact congrArg (c • p.1 + ·) (Finset.sum_congr rfl fun i _ ↦ smul_comm _ c _)
 @[simp, grind =] lemma combinedLinearMap_apply (θ : RKNNWeights m) (p : E × (Fin m → E)) :
-    θ.combinedLinearMap p = θ.combinedLayer p.1 p.2 := rfl
+    θ.combinedLinearMap p = θ.combinedLayer p.1 p.2 := by rfl
 
 end ModuleLayers
 
@@ -493,16 +494,16 @@ lemma toButcherTableau_def (θ : RKNNWeights m) :
     θ.toButcherTableau =
       { matrix := Matrix.of fun i j ↦ if hji : j < i then θ.stageCoeff i ⟨j, hji⟩ else 0
         weights := θ.readoutWeights
-        nodes := fun i ↦ ∑ j : Fin m, if hji : j < i then θ.stageCoeff i ⟨j, hji⟩ else 0 } := rfl
+        nodes := fun i ↦ ∑ j : Fin m, if hji : j < i then θ.stageCoeff i ⟨j, hji⟩ else 0 } := by rfl
 @[simp, grind =] lemma toButcherTableau_matrix_apply (θ : RKNNWeights m) (i j : Fin m) :
-    θ.toButcherTableau.matrix i j = if hji : j < i then θ.stageCoeff i ⟨j, hji⟩ else 0 := rfl
+    θ.toButcherTableau.matrix i j = if hji : j < i then θ.stageCoeff i ⟨j, hji⟩ else 0 := by rfl
 lemma toButcherTableau_weights (θ : RKNNWeights m) :
-    θ.toButcherTableau.weights = θ.readoutWeights := rfl
+    θ.toButcherTableau.weights = θ.readoutWeights := by rfl
 @[simp, grind =] lemma toButcherTableau_weights_apply (θ : RKNNWeights m) (i : Fin m) :
-    θ.toButcherTableau.weights i = (Finset.univ : Finset (Fin m)).softmax θ.logits i := rfl
+    θ.toButcherTableau.weights i = (Finset.univ : Finset (Fin m)).softmax θ.logits i := by rfl
 @[simp, grind =] lemma toButcherTableau_nodes_apply (θ : RKNNWeights m) (i : Fin m) :
     θ.toButcherTableau.nodes i =
-      ∑ j : Fin m, if hji : j < i then θ.stageCoeff i ⟨j, hji⟩ else 0 := rfl
+      ∑ j : Fin m, if hji : j < i then θ.stageCoeff i ⟨j, hji⟩ else 0 := by rfl
 /-- Node vector `c_i` of `θ.toButcherTableau` expressed as a sum over `{j : Fin m // j < i}`. -/
 theorem toButcherTableau_nodes_eq_sum_subtype (θ : RKNNWeights m) (i : Fin m) :
     θ.toButcherTableau.nodes i = ∑ j : {j : Fin m // j < i}, θ.stageCoeff i j :=
@@ -529,18 +530,18 @@ noncomputable def stageIncrements (θ : RKNNWeights m) (f : E → E) (h : ℝ) (
   h • f (θ.toButcherTableau.explicitStages f h y_n i)
 lemma stageIncrements_def (θ : RKNNWeights m) (f : E → E) (h : ℝ) (y_n : E) :
     θ.stageIncrements f h y_n =
-      fun i ↦ h • f (θ.toButcherTableau.explicitStages f h y_n i) := rfl
+      fun i ↦ h • f (θ.toButcherTableau.explicitStages f h y_n i) := by rfl
 @[simp, grind =] lemma stageIncrements_apply (θ : RKNNWeights m) (f : E → E) (h : ℝ) (y_n : E)
     (i : Fin m) :
-    θ.stageIncrements f h y_n i = h • f (θ.toButcherTableau.explicitStages f h y_n i) := rfl
+    θ.stageIncrements f h y_n i = h • f (θ.toButcherTableau.explicitStages f h y_n i) := by rfl
 
 /-- One-step RK-NN integrator `ŷ_{n + 1} = θ.toButcherTableau.explicitStep f h y_n`. -/
 noncomputable def step (θ : RKNNWeights m) (f : E → E) (h : ℝ) (y_n : E) : E :=
   θ.toButcherTableau.explicitStep f h y_n
 lemma step_def (θ : RKNNWeights m) (f : E → E) (h : ℝ) :
-    θ.step f h = θ.toButcherTableau.explicitStep f h := rfl
+    θ.step f h = θ.toButcherTableau.explicitStep f h := by rfl
 @[grind =] lemma step_apply (θ : RKNNWeights m) (f : E → E) (h : ℝ) (y_n : E) :
-    θ.step f h y_n = θ.toButcherTableau.explicitStep f h y_n := rfl
+    θ.step f h y_n = θ.toButcherTableau.explicitStep f h y_n := by rfl
 @[simp, grind =] lemma step_zero_step (θ : RKNNWeights m) (f : E → E) (y_n : E) :
     θ.step f 0 y_n = y_n := θ.toButcherTableau.explicitStep_zero_step f y_n
 

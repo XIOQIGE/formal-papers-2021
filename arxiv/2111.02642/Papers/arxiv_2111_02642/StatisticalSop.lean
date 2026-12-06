@@ -125,7 +125,7 @@ theorem eveChannelI_legChannel_eq (prob : StatCsiProblem M N) (S : StarRisSurfac
     (hE : Fin N → ℂ) :
     eveChannelI (prob.legChannel hE) S =
       (prob.pathLossE * prob.pathLossI : ℂ) * xiI S prob.hTildeI hE := by
-  rw [eveChannelI_eq_sum, xiI_def, Finset.mul_sum]
+  rw [eveChannelI_eq_sum (prob.legChannel hE) S, xiI_def, Finset.mul_sum]
   refine Finset.sum_congr rfl fun n _ ↦ ?_
   simp only [StatCsiProblem.legChannel_hE, StatCsiProblem.legChannel_hI, Pi.smul_apply,
     smul_eq_mul, star_mul', Complex.star_def, Complex.conj_ofReal, xiElemI_def]; ring
@@ -135,7 +135,7 @@ theorem eveChannelO_legChannel_eq (prob : StatCsiProblem M N) (S : StarRisSurfac
     (hE : Fin N → ℂ) :
     eveChannelO (prob.legChannel hE) S =
       (prob.pathLossE * prob.pathLossO : ℂ) * xiO S prob.hTildeO hE := by
-  rw [eveChannelO_eq_sum, xiO_def, Finset.mul_sum]
+  rw [eveChannelO_eq_sum (prob.legChannel hE) S, xiO_def, Finset.mul_sum]
   refine Finset.sum_congr rfl fun n _ ↦ ?_
   simp only [StatCsiProblem.legChannel_hE, StatCsiProblem.legChannel_hO, Pi.smul_apply,
     smul_eq_mul, star_mul', Complex.star_def, Complex.conj_ofReal]; ring
@@ -151,8 +151,8 @@ theorem eveSnrI_legChannel_eq (prob : StatCsiProblem M N) (S : StarRisSurface N)
     eveSnrI (prob.legChannel hE) S pI =
       (pI * prob.pathLossE ^ 2 * prob.pathLossI ^ 2 * ‖xiI S prob.hTildeI hE‖ ^ 2) /
         prob.noiseVar := by
-  rw [eveSnrI_def, eveGainI_def, eveChannelI_legChannel_eq, StatCsiProblem.legChannel_noiseVar,
-    normSq_real_prod_mul]; ring
+  rw [eveSnrI_def, eveGainI_def, eveChannelI_legChannel_eq prob S hE,
+    StatCsiProblem.legChannel_noiseVar, normSq_real_prod_mul]; ring
 
 /-- Expression of `eveSnrO` in terms of $\|\xi_{\mathrm{E},\mathrm{O}}\|^2$. -/
 theorem eveSnrO_legChannel_eq (prob : StatCsiProblem M N) (S : StarRisSurface N)
@@ -160,8 +160,8 @@ theorem eveSnrO_legChannel_eq (prob : StatCsiProblem M N) (S : StarRisSurface N)
     eveSnrO (prob.legChannel hE) S pO =
       (pO * prob.pathLossE ^ 2 * prob.pathLossO ^ 2 * ‖xiO S prob.hTildeO hE‖ ^ 2) /
         prob.noiseVar := by
-  rw [eveSnrO_def, eveGainO_def, eveChannelO_legChannel_eq, StatCsiProblem.legChannel_noiseVar,
-    normSq_real_prod_mul]; ring
+  rw [eveSnrO_def, eveGainO_def, eveChannelO_legChannel_eq prob S hE,
+    StatCsiProblem.legChannel_noiseVar, normSq_real_prod_mul]; ring
 
 end WiretapVariables
 
@@ -253,15 +253,63 @@ private lemma quarterTurn_map_prod_gaussian (v : ℝ≥0) :
 /-- Zero cross-correlation $\mathbb{E}[a \, b] = 0$ under independent $\mathcal{N}(0, 1/2)$
 coordinates. -/
 theorem integral_gaussA_mul_gaussB (θ p q : ℝ) :
-    ∫ z : ℝ × ℝ, gaussA θ p q z.1 z.2 * gaussB θ p q z.1 z.2
-      ∂((gaussianReal 0 (1 / 2)).prod (gaussianReal 0 (1 / 2))) = 0 := by
+    Integrable (fun z : ℝ × ℝ ↦ gaussA θ p q z.1 z.2 * gaussB θ p q z.1 z.2)
+        ((gaussianReal 0 (1 / 2)).prod (gaussianReal 0 (1 / 2))) ∧
+      ∫ z : ℝ × ℝ, gaussA θ p q z.1 z.2 * gaussB θ p q z.1 z.2
+        ∂((gaussianReal 0 (1 / 2)).prod (gaussianReal 0 (1 / 2))) = 0 := by
   set μ := (gaussianReal 0 (1 / 2)).prod (gaussianReal 0 (1 / 2))
   set f : ℝ × ℝ → ℝ := fun z ↦ gaussA θ p q z.1 z.2 * gaussB θ p q z.1 z.2
+  have hf_cont : Continuous f := by simp only [f, gaussA_def, gaussB_def]; fun_prop
+  have hf_int : Integrable f μ := by
+    have h_exp_p : Integrable (fun x : ℝ ↦ Real.exp x) (gaussianReal 0 (1 / 2)) := by
+      simpa using integrable_exp_mul_gaussianReal (μ := 0) (v := 1 / 2) 1
+    have h_exp_n : Integrable (fun x : ℝ ↦ Real.exp (-x)) (gaussianReal 0 (1 / 2)) := by
+      simpa using integrable_exp_mul_gaussianReal (μ := 0) (v := 1 / 2) (-1)
+    have h_sq_bound : ∀ x : ℝ, ‖x ^ 2‖ ≤ 4 * (Real.exp x + Real.exp (-x)) := fun x ↦ by
+      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg x)]
+      have h1 : (|x| / 2 + 1) ^ 2 ≤ Real.exp |x| := by
+        have hlin : |x| / 2 + 1 ≤ Real.exp (|x| / 2) := by
+          linarith [Real.add_one_le_exp (|x| / 2)]
+        have hsq := pow_le_pow_left₀ (by positivity) hlin 2
+        rwa [← Real.exp_nat_mul, Nat.cast_ofNat, mul_div_cancel₀ _ two_ne_zero] at hsq
+      have h2 : x ^ 2 ≤ 4 * Real.exp |x| := by
+        have : x ^ 2 ≤ 4 * (|x| / 2 + 1) ^ 2 := by
+          rw [← sq_abs x]
+          nlinarith [abs_nonneg x]
+        linarith
+      have h3 : Real.exp |x| ≤ Real.exp x + Real.exp (-x) := by
+        rcases le_total 0 x with hx | hx
+        · rw [abs_of_nonneg hx]; linarith [Real.exp_pos (-x)]
+        · rw [abs_of_nonpos hx]; linarith [Real.exp_pos x]
+      linarith
+    have h_sq : Integrable (fun x : ℝ ↦ x ^ 2) (gaussianReal 0 (1 / 2)) :=
+      ((h_exp_p.add h_exp_n).const_mul 4).mono' (by fun_prop) (ae_of_all _ h_sq_bound)
+    have h_sum_sq : Integrable (fun z : ℝ × ℝ ↦ z.1 ^ 2 + z.2 ^ 2) μ :=
+      (h_sq.comp_fst (gaussianReal 0 (1 / 2))).add (h_sq.comp_snd (gaussianReal 0 (1 / 2)))
+    refine (h_sum_sq.const_mul (p ^ 2 + q ^ 2)).mono' hf_cont.aestronglyMeasurable
+      (ae_of_all _ fun z ↦ ?_)
+    rw [Real.norm_eq_abs]
+    have hmul : |gaussA θ p q z.1 z.2 * gaussB θ p q z.1 z.2| ≤
+        gaussA θ p q z.1 z.2 ^ 2 + gaussB θ p q z.1 z.2 ^ 2 := by
+      have hab : 2 * |gaussA θ p q z.1 z.2| * |gaussB θ p q z.1 z.2| ≤
+          |gaussA θ p q z.1 z.2| ^ 2 + |gaussB θ p q z.1 z.2| ^ 2 :=
+        two_mul_le_add_sq _ _
+      rw [sq_abs, sq_abs] at hab
+      rw [abs_mul]
+      linarith [mul_nonneg (abs_nonneg (gaussA θ p q z.1 z.2)) (abs_nonneg (gaussB θ p q z.1 z.2))]
+    have hid : gaussA θ p q z.1 z.2 ^ 2 + gaussB θ p q z.1 z.2 ^ 2 =
+        (p ^ 2 + q ^ 2) * (z.1 ^ 2 + z.2 ^ 2) := by
+      calc
+        gaussA θ p q z.1 z.2 ^ 2 + gaussB θ p q z.1 z.2 ^ 2
+            = (tildeP θ p q ^ 2 + tildeQ θ p q ^ 2) * (z.1 ^ 2 + z.2 ^ 2) := by
+                simp only [gaussA_def, gaussB_def]; ring
+        _ = (p ^ 2 + q ^ 2) * (z.1 ^ 2 + z.2 ^ 2) := by rw [tildeP_sq_add_tildeQ_sq]
+    linarith
+  refine ⟨hf_int, ?_⟩
   let rot : ℝ × ℝ → ℝ × ℝ := fun z ↦ (-z.2, z.1)
   have hanti : ∀ z : ℝ × ℝ, f (rot z) = -f z := fun ⟨_, _⟩ ↦ by
     simp only [f, rot, gaussA_def, gaussB_def]; ring
   have hmap : μ.map rot = μ := quarterTurn_map_prod_gaussian (1 / 2)
-  have hf_cont : Continuous f := by simp only [f, gaussA_def, gaussB_def]; fun_prop
   have heq : ∫ z, f z ∂μ = -∫ z, f z ∂μ := by
     calc
       ∫ z, f z ∂μ = ∫ z, f z ∂(μ.map rot) := by rw [hmap]
@@ -617,7 +665,7 @@ theorem sopSurrogateI_def (prob : StatCsiProblem M N) (S : StarRisSurface N) (pI
 theorem sopSurrogateI_pos (prob : StatCsiProblem M N) (S : StarRisSurface N) {pI : ℝ}
     (hpI : 0 < pI) (hw : 0 < fadingWeightI S prob.hTildeI) :
     0 < sopSurrogateI prob S pI := by
-  rw [sopSurrogateI_def]
+  rw [sopSurrogateI_def prob S pI]
   exact mul_pos (div_pos
     (mul_pos (mul_pos hpI (sq_pos_of_pos prob.pathLossE_pos)) (sq_pos_of_pos prob.pathLossI_pos))
     (two_rpow_sub_one_pos prob.rsI_lt_rcI)) hw
@@ -648,7 +696,7 @@ theorem sopSurrogateO_def (prob : StatCsiProblem M N) (S : StarRisSurface N) (pO
 theorem sopSurrogateO_pos (prob : StatCsiProblem M N) (S : StarRisSurface N) {pO : ℝ}
     (hpO : 0 < pO) (hw : 0 < fadingWeightO S prob.hTildeO) :
     0 < sopSurrogateO prob S pO := by
-  rw [sopSurrogateO_def]
+  rw [sopSurrogateO_def prob S pO]
   exact mul_pos (div_pos
     (mul_pos (mul_pos hpO (sq_pos_of_pos prob.pathLossE_pos)) (sq_pos_of_pos prob.pathLossO_pos))
     (two_rpow_sub_one_pos prob.rsO_lt_rcO)) hw

@@ -14,7 +14,12 @@ module
 
 public import Papers.arxiv_2111_12471.ExactPITE
 public import Papers.arxiv_2111_12471.FirstQuantized
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import PaperLib.Analysis.ODE.LinearAsymptotics
 
 /-!
 # Probabilistic Evolution for Non-Hermitian Generators (Appendix B)
@@ -32,6 +37,9 @@ of Kosugi, Nishiya, Nishi, and Matsushita, `arXiv:2111.12471`, under standard Le
   `m₀ |0⟩ + √(1 - m₀²) |1⟩` from `|0⟩` via `W† R_z(-2 θ_s) W H`.
 * `Papers.arxiv_2111_12471.nonHermitianCircuit`: Explicit `(n + 2)`-qubit unitary LCU circuit
   `C_L` on `(ι × Bool) × Bool` (Fig. 10, lines 1635–1658).
+* `Papers.arxiv_2111_12471.nonHermitianEnd`, `jordanSubspaceEq`, `jordanSubspaceLt`,
+  `jordanSubspaceGt`, `eigenspaceRealPartEq`: Generalized-eigenspace (Jordan-block) and
+  eigenspace subspaces for arbitrary square complex matrices `L`.
 
 ## Main results
 
@@ -43,14 +51,18 @@ of Kosugi, Nishiya, Nishi, and Matsushita, `arXiv:2111.12471`, under standard Le
 * `nonHermitian_half_sum_isBigO_sq`, `nonHermitian_half_sum_vs_exp_isBigO_sq`: First-order
   accuracy `(1 / 2) (M + m₀ U) = m₀ (1 + L Δt) + O(Δt²) = m₀ exp(L Δt) + O(Δt²)`
   (lines 1665–1679).
-* `nonHermitian_lowest_realPart_counterexample`: Case-1 counterexample refuting the claim at
+* `nonHermitian_lowest_realPart_counterexample`: Disproof counterexample refuting the claim at
   `main.tex:1683–1685` that repeated `e^{+L Δt}` (`Δt > 0`) steps converge to the lowest real
   part of eigenvalue.
-* `nonHermitian_largest_realPart_convergence`, `nonHermitian_neg_lowest_realPart_convergence`:
-  Repaired convergence theorem proving concentration onto the largest-real-part eigenspace under
-  `e^{+L Δt}` (and lowest-real-part eigenspace under `e^{-L Δt}`).
-* `nonHermitianCircuit_nonvacuous_witness`: Joint non-vacuity witness on the non-Hermitian,
-  non-anti-Hermitian, non-normal Jordan block `L = |0⟩⟨1|`.
+* `nonHermitian_jordan_largest_realPart_convergence`,
+  `nonHermitian_jordan_neg_lowest_realPart_convergence`,
+  `nonHermitian_jordan_convergence_of_ne_zero`: Repaired Appendix B Jordan-block convergence
+  theorems for arbitrary square matrices `L`, proving concentration onto the largest-real-part
+  Jordan-block subspace under `e^{+L Δt}` (and lowest-real-part under `e^{-L Δt}`), plus the
+  diagonal specializations `nonHermitian_largest_realPart_convergence` and
+  `nonHermitian_neg_lowest_realPart_convergence`.
+* `nonHermitian_jordan_witness`, `nonHermitianCircuit_nonvacuous_witness`: Joint non-vacuity
+  witnesses on genuine non-diagonalizable Jordan-block matrices.
 -/
 
 public section
@@ -395,18 +407,20 @@ theorem nonHermitian_half_sum_vs_exp_isBigO_sq (L : Matrix ι ι ℂ) (m₀ : �
 
 end NonHermitianCircuit
 
-/-! ### Asymptotic convergence under `exp(k Δt L)` and Case-1 counterexample (`main.tex:1683`) -/
+/-! ### Asymptotic convergence under `exp(k Δt L)` and counterexample (`main.tex:1683–1685`) -/
 
 section NonHermitianAsymptotics
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- **Repaired Appendix B asymptotic convergence theorem (`main.tex:1683–1685`)**:
+/-- **Repaired Appendix B asymptotic convergence (diagonal specialization, `main.tex:1683–1685`)**:
 For a diagonal generator `L = diag d` with a unique eigenvalue `d i₀` of strictly **largest**
 real part (`∀ j ≠ i₀, (d j).re < (d i₀).re`), any `Δt > 0`, and any initial state `ψ₀` with
 `ψ₀ i₀ ≠ 0`, the normalized evolved state `v_k / ‖v_k‖` (`v_k = exp(k Δt L) ψ₀`) concentrates
 onto the **largest**-real-part eigenspace `i₀`:
-`‖v_k j‖ / ‖v_k‖ → 0` for all `j ≠ i₀`, and `‖v_k i₀‖ / ‖v_k‖ → 1`. -/
+`‖v_k j‖ / ‖v_k‖ → 0` for all `j ≠ i₀`, and `‖v_k i₀‖ / ‖v_k‖ → 1`.
+See `nonHermitian_jordan_largest_realPart_convergence` for arbitrary non-Hermitian matrices and
+Jordan blocks. -/
 theorem nonHermitian_largest_realPart_convergence (d : ι → ℂ) (i₀ : ι)
     (hmax : ∀ j : ι, j ≠ i₀ → (d j).re < (d i₀).re)
     {Δt : ℝ} (hΔt : 0 < Δt) (ψ₀ : EuclideanSpace ℂ ι) (hψ₀ : ψ₀.ofLp i₀ ≠ 0) :
@@ -527,7 +541,7 @@ theorem nonHermitian_neg_lowest_realPart_convergence (d : ι → ℂ) (i₀ : ι
     · simp [hab]
   simpa only [hneg] using h
 
-/-- **Case-1 counterexample (`main.tex:1683–1685`)**:
+/-- **Disproof counterexample (`main.tex:1683–1685`)**:
 For the formal solution `|ψ(t + Δt)⟩ = exp(L Δt) |ψ(t)⟩` (`Δt > 0`) stated in Appendix B,
 take `L = diag(1, 2)` on `Bool` (`|0⟩` has the lowest real part `1`, `|1⟩` has the largest
 real part `2`) and `|ψ₀⟩ = (|0⟩ + |1⟩) / √2`. Under repeated `exp(L Δt)` steps, the normalized
@@ -555,6 +569,839 @@ theorem nonHermitian_lowest_realPart_counterexample {Δt : ℝ} (hΔt : 0 < Δt)
     exact ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
   have hconv := nonHermitian_largest_realPart_convergence d true hmax hΔt ψ₀ hψ₀
   exact ⟨hlt, hconv.1 false (by decide), hconv.2⟩
+
+/-! ### General Jordan-block asymptotic convergence for arbitrary square matrices `L` -/
+
+/-- Linear endomorphism on `EuclideanSpace ℂ ι` induced by a square complex matrix `L`. -/
+def nonHermitianEnd (L : Matrix ι ι ℂ) : Module.End ℂ (EuclideanSpace ℂ ι) :=
+  Matrix.toEuclideanLin L
+
+/-- Subspace spanned by all Jordan blocks (generalized eigenspaces) of `L` whose eigenvalues
+have real part equal to `α`. -/
+def jordanSubspaceEq (L : Matrix ι ι ℂ) (α : ℝ) : Submodule ℂ (EuclideanSpace ℂ ι) :=
+  ⨆ (μ : ℂ) (_ : μ.re = α), Module.End.maxGenEigenspace (nonHermitianEnd L) μ
+
+/-- Subspace spanned by all Jordan blocks (generalized eigenspaces) of `L` whose eigenvalues
+have real part strictly less than `α`. -/
+def jordanSubspaceLt (L : Matrix ι ι ℂ) (α : ℝ) : Submodule ℂ (EuclideanSpace ℂ ι) :=
+  ⨆ (μ : ℂ) (_ : μ.re < α), Module.End.maxGenEigenspace (nonHermitianEnd L) μ
+
+/-- Subspace spanned by all Jordan blocks (generalized eigenspaces) of `L` whose eigenvalues
+have real part strictly greater than `α`. -/
+def jordanSubspaceGt (L : Matrix ι ι ℂ) (α : ℝ) : Submodule ℂ (EuclideanSpace ℂ ι) :=
+  ⨆ (μ : ℂ) (_ : α < μ.re), Module.End.maxGenEigenspace (nonHermitianEnd L) μ
+
+/-- Subspace spanned by all eigenvectors of `L` whose eigenvalues have real part equal to `α`. -/
+def eigenspaceRealPartEq (L : Matrix ι ι ℂ) (α : ℝ) : Submodule ℂ (EuclideanSpace ℂ ι) :=
+  ⨆ (μ : ℂ) (_ : μ.re = α), Module.End.eigenspace (nonHermitianEnd L) μ
+
+/-- The eigenspace subspace `eigenspaceRealPartEq L α` lies inside the Jordan-block subspace
+`jordanSubspaceEq L α`. -/
+theorem eigenspaceRealPartEq_le_jordanSubspaceEq (L : Matrix ι ι ℂ) (α : ℝ) :
+    eigenspaceRealPartEq L α ≤ jordanSubspaceEq L α := by
+  refine iSup₂_mono fun μ _ v hv ↦ ?_
+  rw [Module.End.mem_eigenspace_iff] at hv
+  rw [Module.End.mem_maxGenEigenspace]
+  refine ⟨1, ?_⟩
+  simpa [sub_eq_zero] using hv
+
+private def nonHermitianCLM (L : Matrix ι ι ℂ) :
+    EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι :=
+  LinearMap.toContinuousLinearMap (nonHermitianEnd L)
+
+private lemma nonHermitianCLM_apply (L : Matrix ι ι ℂ) (ψ : EuclideanSpace ℂ ι) :
+    nonHermitianCLM L ψ = WithLp.toLp 2 (L *ᵥ ψ.ofLp) := by
+  ext i; simp [nonHermitianCLM, nonHermitianEnd, Matrix.toLpLin_apply]
+
+private lemma nonHermitianCLM_exp (L : Matrix ι ι ℂ) (z : ℂ) (ψ : EuclideanSpace ℂ ι) :
+    NormedSpace.exp (z • nonHermitianCLM L) ψ =
+      WithLp.toLp 2 (NormedSpace.exp (z • L) *ᵥ ψ.ofLp) := by
+  let Φ : Matrix ι ι ℂ →ₐ[ℂ] (EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι) :=
+    { toFun := nonHermitianCLM
+      map_one' := by ext x i; simp [nonHermitianCLM_apply]
+      map_mul' := fun A B ↦ by ext x i; simp [nonHermitianCLM_apply, Matrix.mulVec_mulVec]
+      map_zero' := by ext x i; simp [nonHermitianCLM_apply]
+      map_add' := fun A B ↦ by ext x i; simp [nonHermitianCLM_apply, Matrix.add_mulVec]
+      commutes' := fun c ↦ by
+        ext x i; simp [nonHermitianCLM_apply, Algebra.algebraMap_eq_smul_one, Matrix.smul_mulVec] }
+  let ΦCLM : Matrix ι ι ℂ →L[ℂ] (EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι) :=
+    LinearMap.toContinuousLinearMap Φ.toLinearMap
+  have hmap := (NormedSpace.exp_series_hasSum_exp' (𝕂 := ℂ) (z • L)).mapL ΦCLM
+  have hmap' : HasSum (fun n : ℕ ↦ (n.factorial : ℂ)⁻¹ • (z • nonHermitianCLM L) ^ n)
+      (Φ (NormedSpace.exp (z • L))) := by
+    refine hmap.congr_fun fun n ↦ ?_
+    symm
+    dsimp only [ΦCLM]
+    rw [LinearMap.coe_toContinuousLinearMap']
+    change Φ ((n.factorial : ℂ)⁻¹ • (z • L) ^ n) = _
+    rw [map_smul, map_pow, map_smul]; rfl
+  have hexp_eq :
+      NormedSpace.exp (z • nonHermitianCLM L) = nonHermitianCLM (NormedSpace.exp (z • L)) :=
+    (NormedSpace.exp_series_hasSum_exp' (𝕂 := ℂ) (z • nonHermitianCLM L)).unique hmap'
+  rw [hexp_eq, nonHermitianCLM_apply]
+
+private lemma nonHermitianCLM_sub_pow (L : Matrix ι ι ℂ) (μ : ℂ) (k : ℕ) :
+    ((nonHermitianCLM L -
+        μ • (1 : EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι)) ^ k).toLinearMap =
+      (nonHermitianEnd L - μ • (1 : Module.End ℂ (EuclideanSpace ℂ ι))) ^ k := by
+  induction k with
+  | zero => ext; simp
+  | succ k ih => rw [pow_succ', pow_succ', ContinuousLinearMap.toLinearMap_mul, ih]; rfl
+
+private lemma mem_iSup₂_induction {L : Matrix ι ι ℂ} {q : ℂ → Prop}
+    (C : EuclideanSpace ℂ ι → Prop) {v : EuclideanSpace ℂ ι}
+    (hv : v ∈ ⨆ (μ : ℂ) (_ : q μ), Module.End.maxGenEigenspace (nonHermitianEnd L) μ)
+    (h0 : C 0) (hadd : ∀ x y, C x → C y → C (x + y))
+    (hgen : ∀ μ, q μ → ∀ w ∈ Module.End.maxGenEigenspace (nonHermitianEnd L) μ, C w) :
+    C v := by
+  classical
+  obtain ⟨f, hf, hsum⟩ := (Submodule.mem_iSup_iff_exists_finsupp _ v).mp hv
+  rw [← hsum, Finsupp.sum]
+  induction f.support using Finset.induction_on with
+  | empty => simpa using h0
+  | @insert a s ha ih =>
+    rw [Finset.sum_insert ha]
+    refine hadd _ _ ?_ ih
+    by_cases hqa : q a
+    · exact hgen a hqa (f a) (by simpa [hqa] using hf a)
+    · have hbot : f a = 0 := by simpa [hqa] using hf a
+      simpa [hbot] using h0
+
+private lemma mem_genEigenspace_succ_of_max (L : Matrix ι ι ℂ) {μ : ℂ} {m : ℕ}
+    {w : EuclideanSpace ℂ ι}
+    (hm : ((nonHermitianEnd L - μ • (1 : Module.End ℂ (EuclideanSpace ℂ ι))) ^ m) w = 0) :
+    w ∈ Module.End.genEigenspace (nonHermitianCLM L).toLinearMap μ (m + 1) := by
+  rw [show ((m : ℕ∞) + 1) = ((m + 1 : ℕ) : ℕ∞) from rfl,
+    Module.End.mem_genEigenspace_nat, LinearMap.mem_ker]
+  change ((nonHermitianEnd L - μ • (1 : Module.End ℂ (EuclideanSpace ℂ ι))) ^ (m + 1)) w = 0
+  rw [pow_succ', mul_apply_eq_comp, hm, map_zero]
+
+private lemma exp_smul_mem_maxGenEigenspace (L : Matrix ι ι ℂ) (μ z : ℂ)
+    {v : EuclideanSpace ℂ ι} (hv : v ∈ Module.End.maxGenEigenspace (nonHermitianEnd L) μ) :
+    NormedSpace.exp (z • nonHermitianCLM L) v ∈
+      Module.End.maxGenEigenspace (nonHermitianEnd L) μ := by
+  obtain ⟨n, hn⟩ := (Module.End.mem_maxGenEigenspace (nonHermitianEnd L) μ v).mp hv
+  let A := nonHermitianCLM L
+  let N := A - μ • (1 : EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι)
+  have hNn : (N ^ n) v = 0 := by
+    have h0 := hn
+    rw [← nonHermitianCLM_sub_pow L μ n] at h0
+    exact h0
+  have hkill : (N ^ (n + 1)) v = 0 := by
+    rw [pow_succ', mul_apply_eq_comp, hNn, map_zero]
+  rw [ContinuousLinearMap.exp_smul_apply_of_sub_smul_pow_apply_eq_zero A hkill z]
+  refine Submodule.smul_mem _ _ (Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _ ?_)
+  rw [Module.End.mem_maxGenEigenspace]
+  refine ⟨n, ?_⟩
+  rw [← nonHermitianCLM_sub_pow L μ n]
+  change (N ^ n) ((N ^ j) v) = 0
+  rw [← mul_apply_eq_comp, ← pow_add, add_comm, pow_add, mul_apply_eq_comp, hNn, map_zero]
+
+private lemma exp_smul_mem_jordanSubspaceEq (L : Matrix ι ι ℂ) (α : ℝ) (z : ℂ)
+    {v : EuclideanSpace ℂ ι} (hv : v ∈ jordanSubspaceEq L α) :
+    NormedSpace.exp (z • nonHermitianCLM L) v ∈ jordanSubspaceEq L α := by
+  refine mem_iSup₂_induction (fun x ↦ NormedSpace.exp (z • nonHermitianCLM L) x ∈
+      jordanSubspaceEq L α) hv (by simp) (fun x y hx hy ↦ ?_) fun μ hμ w hw ↦ ?_
+  · rw [map_add]; exact Submodule.add_mem _ hx hy
+  · exact Submodule.mem_iSup_of_mem μ
+      (Submodule.mem_iSup_of_mem hμ (exp_smul_mem_maxGenEigenspace L μ z hw))
+
+private lemma exp_smul_mem_jordanSubspaceLt (L : Matrix ι ι ℂ) (α : ℝ) (z : ℂ)
+    {v : EuclideanSpace ℂ ι} (hv : v ∈ jordanSubspaceLt L α) :
+    NormedSpace.exp (z • nonHermitianCLM L) v ∈ jordanSubspaceLt L α := by
+  refine mem_iSup₂_induction (fun x ↦ NormedSpace.exp (z • nonHermitianCLM L) x ∈
+      jordanSubspaceLt L α) hv (by simp) (fun x y hx hy ↦ ?_) fun μ hμ w hw ↦ ?_
+  · rw [map_add]; exact Submodule.add_mem _ hx hy
+  · exact Submodule.mem_iSup_of_mem μ
+      (Submodule.mem_iSup_of_mem hμ (exp_smul_mem_maxGenEigenspace L μ z hw))
+
+private lemma exp_smul_mem_jordanSubspaceGt (L : Matrix ι ι ℂ) (α : ℝ) (z : ℂ)
+    {v : EuclideanSpace ℂ ι} (hv : v ∈ jordanSubspaceGt L α) :
+    NormedSpace.exp (z • nonHermitianCLM L) v ∈ jordanSubspaceGt L α := by
+  refine mem_iSup₂_induction (fun x ↦ NormedSpace.exp (z • nonHermitianCLM L) x ∈
+      jordanSubspaceGt L α) hv (by simp) (fun x y hx hy ↦ ?_) fun μ hμ w hw ↦ ?_
+  · rw [map_add]; exact Submodule.add_mem _ hx hy
+  · exact Submodule.mem_iSup_of_mem μ
+      (Submodule.mem_iSup_of_mem hμ (exp_smul_mem_maxGenEigenspace L μ z hw))
+
+private lemma maxGenEigenspace_neg (L : Matrix ι ι ℂ) (μ : ℂ) :
+    Module.End.maxGenEigenspace (nonHermitianEnd (-L)) (-μ) =
+      Module.End.maxGenEigenspace (nonHermitianEnd L) μ := by
+  have hnegEnd : nonHermitianEnd (-L) = -(nonHermitianEnd L) := by
+    ext x i; simp [nonHermitianEnd, Matrix.toLpLin_apply]
+  have hsub : -(nonHermitianEnd L) - (-μ) • (1 : Module.End ℂ (EuclideanSpace ℂ ι)) =
+      -(nonHermitianEnd L - μ • (1 : Module.End ℂ (EuclideanSpace ℂ ι))) := by
+    ext x i; simp [sub_eq_add_neg, add_comm]
+  rw [hnegEnd]; ext v; simp only [Module.End.mem_maxGenEigenspace]
+  constructor <;> rintro ⟨n, hn⟩ <;> refine ⟨n, ?_⟩
+  · rw [hsub, neg_pow, mul_apply_eq_comp] at hn
+    rcases neg_one_pow_eq_or (Module.End ℂ (EuclideanSpace ℂ ι)) n with hp | hp
+    · simpa [hp] using hn
+    · simpa [hp] using hn
+  · rw [hsub, neg_pow, mul_apply_eq_comp, hn, map_zero]
+
+private lemma jordanSubspace_neg (L : Matrix ι ι ℂ) {p q : ℝ → Prop}
+    (hpq : ∀ r : ℝ, p (-r) ↔ q r) :
+    (⨆ (μ : ℂ) (_ : p μ.re), Module.End.maxGenEigenspace (nonHermitianEnd (-L)) μ) =
+      ⨆ (μ : ℂ) (_ : q μ.re), Module.End.maxGenEigenspace (nonHermitianEnd L) μ := by
+  apply le_antisymm
+  · intro x hx
+    refine mem_iSup₂_induction (fun y ↦ y ∈ ⨆ (μ : ℂ) (_ : q μ.re),
+        Module.End.maxGenEigenspace (nonHermitianEnd L) μ) hx (Submodule.zero_mem _)
+      (fun a b ha hb ↦ Submodule.add_mem _ ha hb) fun μ hμ w hw ↦ ?_
+    have hw' : w ∈ Module.End.maxGenEigenspace (nonHermitianEnd L) (-μ) := by
+      rw [← maxGenEigenspace_neg L (-μ), neg_neg]; exact hw
+    exact Submodule.mem_iSup_of_mem (-μ)
+      (Submodule.mem_iSup_of_mem ((hpq (-μ.re)).mp (by simpa using hμ)) hw')
+  · intro x hx
+    refine mem_iSup₂_induction (fun y ↦ y ∈ ⨆ (μ : ℂ) (_ : p μ.re),
+        Module.End.maxGenEigenspace (nonHermitianEnd (-L)) μ) hx (Submodule.zero_mem _)
+      (fun a b ha hb ↦ Submodule.add_mem _ ha hb) fun μ hμ w hw ↦ ?_
+    have hw' : w ∈ Module.End.maxGenEigenspace (nonHermitianEnd (-L)) (-μ) := by
+      rw [maxGenEigenspace_neg]; exact hw
+    exact Submodule.mem_iSup_of_mem (-μ)
+      (Submodule.mem_iSup_of_mem (by simpa using (hpq μ.re).mpr hμ) hw')
+
+private lemma jordanSubspaceEq_neg (L : Matrix ι ι ℂ) (α : ℝ) :
+    jordanSubspaceEq (-L) (-α) = jordanSubspaceEq L α := by
+  dsimp [jordanSubspaceEq]
+  exact jordanSubspace_neg L (p := fun r ↦ r = -α) (q := fun r ↦ r = α) fun _ ↦ neg_inj
+
+private lemma jordanSubspaceLt_neg (L : Matrix ι ι ℂ) (α : ℝ) :
+    jordanSubspaceLt (-L) (-α) = jordanSubspaceGt L α := by
+  dsimp [jordanSubspaceLt, jordanSubspaceGt]
+  exact jordanSubspace_neg L (p := fun r ↦ r < -α) (q := fun r ↦ α < r) fun _ ↦ by
+    rw [neg_lt, neg_neg]
+
+private lemma eigenspaceRealPartEq_neg (L : Matrix ι ι ℂ) (α : ℝ) :
+    eigenspaceRealPartEq (-L) (-α) = eigenspaceRealPartEq L α := by
+  have hnegEnd : nonHermitianEnd (-L) = -(nonHermitianEnd L) := by
+    ext x i; simp [nonHermitianEnd, Matrix.toLpLin_apply]
+  have heig : ∀ μ : ℂ, Module.End.eigenspace (-(nonHermitianEnd L)) (-μ) =
+      Module.End.eigenspace (nonHermitianEnd L) μ := fun μ ↦ by
+    ext v; simp only [Module.End.mem_eigenspace_iff, LinearMap.neg_apply, neg_smul, neg_inj]
+  apply le_antisymm
+  · refine iSup₂_mono' fun μ hμ ↦ ⟨-μ, by simp [hμ], ?_⟩; rw [hnegEnd, ← heig (-μ), neg_neg]
+  · refine iSup₂_mono' fun μ hμ ↦ ⟨-μ, by simp [hμ], ?_⟩; rw [hnegEnd, heig]
+
+/-- **Universal Jordan-block dominant decomposition**: Every nonzero state `ψ₀` splits as
+`ψ₀ = ψ_dom + ψ_lt`, where `ψ_dom ≠ 0` lies in the Jordan-block subspace `jordanSubspaceEq L α`
+of the largest active eigenvalue real part `α` and `ψ_lt` lies in `jordanSubspaceLt L α`. -/
+theorem exists_jordan_dominant_decomposition (L : Matrix ι ι ℂ)
+    {ψ₀ : EuclideanSpace ℂ ι} (hψ₀ : ψ₀ ≠ 0) :
+    ∃ (α : ℝ) (ψdom : EuclideanSpace ℂ ι) (ψlt : EuclideanSpace ℂ ι),
+      ψdom ∈ jordanSubspaceEq L α ∧ ψlt ∈ jordanSubspaceLt L α ∧
+      ψdom ≠ 0 ∧ ψ₀ = ψdom + ψlt := by
+  classical
+  have hmem_top : ψ₀ ∈ ⨆ μ : ℂ, Module.End.maxGenEigenspace (nonHermitianEnd L) μ := by
+    rw [Module.End.iSup_maxGenEigenspace_eq_top (nonHermitianEnd L)]; trivial
+  obtain ⟨f, hf_mem, hf_sum⟩ := (Submodule.mem_iSup_iff_exists_finsupp
+    (fun μ : ℂ ↦ Module.End.maxGenEigenspace (nonHermitianEnd L) μ) ψ₀).mp hmem_top
+  let s : Finset ℂ := f.support
+  have hs_sum : ∑ μ ∈ s, f μ = ψ₀ := by simpa [s, Finsupp.sum] using hf_sum
+  have hs_ne : s.Nonempty := by
+    by_contra h; rw [Finset.not_nonempty_iff_eq_empty] at h
+    rw [h, Finset.sum_empty] at hs_sum; exact hψ₀ hs_sum.symm
+  let α : ℝ := s.sup' hs_ne fun μ ↦ μ.re
+  let sdom : Finset ℂ := s.filter fun μ ↦ μ.re = α
+  let slt : Finset ℂ := s.filter fun μ ↦ μ.re < α
+  have hsdom_ne : sdom.Nonempty := by
+    obtain ⟨μ, hμ, hμeq⟩ := Finset.exists_mem_eq_sup' hs_ne fun μ : ℂ ↦ μ.re
+    exact ⟨μ, Finset.mem_filter.mpr ⟨hμ, hμeq.symm⟩⟩
+  let ψdom : EuclideanSpace ℂ ι := ∑ μ ∈ sdom, f μ
+  let ψlt : EuclideanSpace ℂ ι := ∑ μ ∈ slt, f μ
+  have hdom_mem : ψdom ∈ jordanSubspaceEq L α := Submodule.sum_mem _ fun μ hμ ↦
+    Submodule.mem_iSup_of_mem μ (Submodule.mem_iSup_of_mem (Finset.mem_filter.mp hμ).2 (hf_mem μ))
+  have hlt_mem : ψlt ∈ jordanSubspaceLt L α := Submodule.sum_mem _ fun μ hμ ↦
+    Submodule.mem_iSup_of_mem μ (Submodule.mem_iSup_of_mem (Finset.mem_filter.mp hμ).2 (hf_mem μ))
+  have hindep := Module.End.independent_maxGenEigenspace (nonHermitianEnd L)
+  have hdom_ne : ψdom ≠ 0 := by
+    intro h0; obtain ⟨μ₀, hμ₀⟩ := hsdom_ne
+    have hneg_eq : f μ₀ = -(∑ μ ∈ sdom.erase μ₀, f μ) :=
+      eq_neg_of_add_eq_zero_left (by rw [Finset.add_sum_erase sdom f hμ₀]; exact h0)
+    have hmem2 : f μ₀ ∈ ⨆ μ ∈ (↑(sdom.erase μ₀) : Set ℂ),
+        Module.End.maxGenEigenspace (nonHermitianEnd L) μ := by
+      rw [hneg_eq]
+      exact Submodule.neg_mem _ (Submodule.sum_mem _ fun μ hμ ↦
+        Submodule.mem_iSup_of_mem μ (Submodule.mem_iSup_of_mem hμ (hf_mem μ)))
+    have hdisj := hindep.disjoint_biSup
+      (show μ₀ ∉ (↑(sdom.erase μ₀) : Set ℂ) from Finset.notMem_erase μ₀ sdom)
+    exact (Finsupp.mem_support_iff.mp (Finset.mem_filter.mp hμ₀).1)
+      ((Submodule.disjoint_def.mp hdisj) (f μ₀) (hf_mem μ₀) hmem2)
+  have hsplit : ψ₀ = ψdom + ψlt := by
+    rw [← hs_sum]
+    have hdisj : Disjoint sdom slt := Finset.disjoint_filter.mpr fun μ _ h1 h2 ↦ by linarith
+    have hunion : sdom ∪ slt = s := by
+      ext μ; simp only [sdom, slt, Finset.mem_union, Finset.mem_filter]
+      refine ⟨by rintro (⟨h, _⟩ | ⟨h, _⟩) <;> exact h, fun h ↦ ?_⟩
+      rcases eq_or_lt_of_le (Finset.le_sup' (f := fun z : ℂ ↦ z.re) h) with heq | hlt
+      · exact Or.inl ⟨h, heq⟩
+      · exact Or.inr ⟨h, hlt⟩
+    rw [← hunion, Finset.sum_union hdisj]
+  exact ⟨α, ψdom, ψlt, hdom_mem, hlt_mem, hdom_ne, hsplit⟩
+
+/-- **Universal Jordan-block lowest-real-part decomposition** (for `-L` evolution): Every nonzero
+state `ψ₀` splits as `ψ₀ = ψ_dom + ψ_gt` with `0 ≠ ψ_dom ∈ jordanSubspaceEq L α` and
+`ψ_gt ∈ jordanSubspaceGt L α`. -/
+theorem exists_jordan_lowest_decomposition (L : Matrix ι ι ℂ)
+    {ψ₀ : EuclideanSpace ℂ ι} (hψ₀ : ψ₀ ≠ 0) :
+    ∃ (α : ℝ) (ψdom : EuclideanSpace ℂ ι) (ψgt : EuclideanSpace ℂ ι),
+      ψdom ∈ jordanSubspaceEq L α ∧ ψgt ∈ jordanSubspaceGt L α ∧
+      ψdom ≠ 0 ∧ ψ₀ = ψdom + ψgt := by
+  obtain ⟨α, ψdom, ψlt, hdom, hlt, hne, hsplit⟩ := exists_jordan_dominant_decomposition (-L) hψ₀
+  exact ⟨-α, ψdom, ψlt, by rwa [← jordanSubspaceEq_neg, neg_neg],
+    by rwa [← jordanSubspaceLt_neg, neg_neg], hne, hsplit⟩
+
+private lemma exists_pos_le_norm_sum_exp_I_smul {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] {k : ℕ} (hk : 0 < k) (β : Fin k → ℝ) {w : Fin k → E}
+    (hw : LinearIndependent ℂ w) :
+    ∃ c : ℝ, 0 < c ∧
+      ∀ t : ℝ, c ≤ ‖∑ i : Fin k, Complex.exp (Complex.I * (β i : ℂ) * (t : ℂ)) • w i‖ := by
+  let F : (Fin k → Circle) → ℝ := fun z ↦ ‖∑ i : Fin k, (z i : ℂ) • w i‖
+  have hsum_cont : Continuous fun z : Fin k → Circle ↦ ∑ i : Fin k, (z i : ℂ) • w i := by
+    classical
+    suffices h : ∀ s : Finset (Fin k),
+        Continuous fun z : Fin k → Circle ↦ ∑ i ∈ s, (z i : ℂ) • w i from h Finset.univ
+    intro s
+    induction s using Finset.induction_on with
+    | empty => simpa using continuous_const
+    | @insert a s ha ih =>
+      simp_rw [Finset.sum_insert ha]
+      exact ((continuous_subtype_val.comp (continuous_apply a)).smul continuous_const).add ih
+  obtain ⟨z₀, _, hz₀_min⟩ := isCompact_univ.exists_isMinOn
+    (Set.univ_nonempty (α := Fin k → Circle)) (continuous_norm.comp hsum_cont).continuousOn
+  have hne : ∑ i : Fin k, (z₀ i : ℂ) • w i ≠ 0 := fun h0 ↦
+    Circle.coe_ne_zero (z₀ ⟨0, hk⟩)
+      ((Fintype.linearIndependent_iff.mp hw) (fun i ↦ (z₀ i : ℂ)) h0 ⟨0, hk⟩)
+  refine ⟨F z₀, norm_pos_iff.mpr hne, fun t ↦
+    (hz₀_min (Set.mem_univ fun i ↦ Circle.exp (β i * t))).trans_eq ?_⟩
+  change ‖∑ i : Fin k, (↑(Circle.exp (β i * t)) : ℂ) • w i‖ = _
+  congr 1; refine Finset.sum_congr rfl fun i _ ↦ ?_
+  congr 1; rw [Circle.coe_exp]; push_cast; ring_nf
+
+private lemma poly_bound_exp_jordanSubspaceEq (L : Matrix ι ι ℂ) (α : ℝ)
+    {v : EuclideanSpace ℂ ι} (hv : v ∈ jordanSubspaceEq L α) :
+    ∃ C : ℝ, ∃ N : ℕ, 0 ≤ C ∧
+      ∀ t : ℝ, 1 ≤ t →
+        ‖Real.exp (-α * t) • NormedSpace.exp ((t : ℂ) • nonHermitianCLM L) v‖ ≤ C * t ^ N := by
+  let P : EuclideanSpace ℂ ι → Prop := fun x ↦ ∃ C N, 0 ≤ C ∧
+    ∀ t : ℝ, 1 ≤ t →
+      ‖Real.exp (-α * t) • NormedSpace.exp ((t : ℂ) • nonHermitianCLM L) x‖ ≤ C * t ^ N
+  have hP0 : P 0 := ⟨0, 0, le_rfl, fun _ _ ↦ by simp⟩
+  have hPadd : ∀ x y, P x → P y → P (x + y) := by
+    rintro x y ⟨C₁, N₁, hC₁, hx⟩ ⟨C₂, N₂, hC₂, hy⟩
+    refine ⟨C₁ + C₂, max N₁ N₂, add_nonneg hC₁ hC₂, fun t ht ↦ ?_⟩
+    have hpow1 : t ^ N₁ ≤ t ^ max N₁ N₂ := pow_le_pow_right₀ ht (le_max_left _ _)
+    have hpow2 : t ^ N₂ ≤ t ^ max N₁ N₂ := pow_le_pow_right₀ ht (le_max_right _ _)
+    rw [map_add, smul_add]
+    calc ‖Real.exp (-α * t) • NormedSpace.exp ((t : ℂ) • nonHermitianCLM L) x +
+          Real.exp (-α * t) • NormedSpace.exp ((t : ℂ) • nonHermitianCLM L) y‖
+        ≤ ‖Real.exp (-α * t) • NormedSpace.exp ((t : ℂ) • nonHermitianCLM L) x‖ +
+          ‖Real.exp (-α * t) • NormedSpace.exp ((t : ℂ) • nonHermitianCLM L) y‖ := norm_add_le _ _
+      _ ≤ C₁ * t ^ N₁ + C₂ * t ^ N₂ := add_le_add (hx t ht) (hy t ht)
+      _ ≤ C₁ * t ^ max N₁ N₂ + C₂ * t ^ max N₁ N₂ := by gcongr
+      _ = (C₁ + C₂) * t ^ max N₁ N₂ := by ring
+  refine mem_iSup₂_induction P hv hP0 hPadd fun μ hμ w hw ↦ ?_
+  obtain ⟨m, hm⟩ := (Module.End.mem_maxGenEigenspace (nonHermitianEnd L) μ w).mp hw
+  have hw_gen := mem_genEigenspace_succ_of_max L hm
+  let Nop := nonHermitianCLM L - μ • (1 : EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι)
+  let C : ℝ := ∑ j ∈ Finset.range (m + 1), ‖(Nop ^ j) w‖ / (j.factorial : ℝ)
+  refine ⟨C, m, Finset.sum_nonneg fun j _ ↦ by positivity, fun t ht ↦ ?_⟩
+  rw [ContinuousLinearMap.exp_smul_apply_of_mem_genEigenspace (nonHermitianCLM L) hw_gen t,
+    ← Complex.coe_smul, smul_smul, norm_smul, norm_mul, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Complex.norm_exp]
+  have hre : (μ * (t : ℂ)).re = α * t := by simp [hμ]
+  rw [hre, ← Real.exp_add, neg_mul, neg_add_cancel, Real.exp_zero, one_mul]
+  calc ‖∑ j ∈ Finset.range (m + 1), ((t : ℂ) ^ j / (j.factorial : ℂ)) • (Nop ^ j) w‖
+      ≤ ∑ j ∈ Finset.range (m + 1), ‖((t : ℂ) ^ j / (j.factorial : ℂ)) • (Nop ^ j) w‖ :=
+        norm_sum_le _ _
+    _ ≤ ∑ j ∈ Finset.range (m + 1), (‖(Nop ^ j) w‖ / (j.factorial : ℝ)) * t ^ m := by
+        refine Finset.sum_le_sum fun j hj ↦ ?_
+        have hpow : t ^ j ≤ t ^ m :=
+          pow_le_pow_right₀ ht (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))
+        simp only [norm_smul, norm_div, norm_pow, Complex.norm_real, Real.norm_eq_abs,
+          abs_of_nonneg (by linarith : 0 ≤ t), Complex.norm_natCast]
+        calc (t ^ j / (j.factorial : ℝ)) * ‖(Nop ^ j) w‖
+            = (‖(Nop ^ j) w‖ / (j.factorial : ℝ)) * t ^ j := by ring
+          _ ≤ (‖(Nop ^ j) w‖ / (j.factorial : ℝ)) * t ^ m := by gcongr
+    _ = C * t ^ m := by rw [← Finset.sum_mul]
+
+private lemma poly_bound_exp_neg_jordanSubspaceEq (L : Matrix ι ι ℂ) (α : ℝ) :
+    ∃ C : ℝ, ∃ N : ℕ, 0 ≤ C ∧
+      ∀ (v : EuclideanSpace ℂ ι), v ∈ jordanSubspaceEq L α →
+        ∀ t : ℝ, 1 ≤ t →
+          ‖Real.exp (α * t) • NormedSpace.exp ((-t : ℂ) • nonHermitianCLM L) v‖ ≤
+            C * t ^ N * ‖v‖ := by
+  classical
+  let V := jordanSubspaceEq L α
+  let b := Module.Basis.ofVectorSpace ℂ V
+  let ι' := Module.Basis.ofVectorSpaceIndex ℂ V
+  let +nondep : Fintype ι' := Fintype.ofFinite ι'
+  have hbasis_bound : ∀ i : ι', ∃ Cᵢ Nᵢ, 0 ≤ Cᵢ ∧
+      ∀ t : ℝ, 1 ≤ t →
+        ‖Real.exp (α * t) •
+            NormedSpace.exp ((-t : ℂ) • nonHermitianCLM L) (b i : EuclideanSpace ℂ ι)‖ ≤
+          Cᵢ * t ^ Nᵢ := fun i ↦ by
+    have hmem_neg : (b i : EuclideanSpace ℂ ι) ∈ jordanSubspaceEq (-L) (-α) := by
+      rw [jordanSubspaceEq_neg]; exact (b i).2
+    obtain ⟨Cᵢ, Nᵢ, hCᵢ, hb⟩ := poly_bound_exp_jordanSubspaceEq (-L) (-α) hmem_neg
+    refine ⟨Cᵢ, Nᵢ, hCᵢ, fun t ht ↦ ?_⟩
+    have hexp_neg : NormedSpace.exp ((t : ℂ) • nonHermitianCLM (-L)) =
+        NormedSpace.exp ((-t : ℂ) • nonHermitianCLM L) := by
+      congr 1; ext x j; simp [nonHermitianCLM_apply, Matrix.neg_mulVec]
+    rw [← hexp_neg]; simpa only [neg_neg] using hb t ht
+  choose C_fun N_fun hC_nn h_bound using hbasis_bound
+  let Nmax : ℕ := Finset.univ.sup N_fun
+  have hcoord_bound : ∀ i : ι', ∃ Kᵢ : ℝ, 0 ≤ Kᵢ ∧
+      ∀ v : V, ‖b.equivFun v i‖ ≤ Kᵢ * ‖(v : EuclideanSpace ℂ ι)‖ := fun i ↦ by
+    let Lᵢ : V →L[ℂ] ℂ :=
+      (LinearMap.proj i |>.comp b.equivFun.toLinearMap).toContinuousLinearMap
+    exact ⟨‖Lᵢ‖, norm_nonneg Lᵢ, fun v ↦ Lᵢ.le_opNorm v⟩
+  choose K_fun hK_nn hK_bound using hcoord_bound
+  let Ctot : ℝ := ∑ i : ι', C_fun i * K_fun i
+  refine ⟨Ctot, Nmax, Finset.sum_nonneg fun i _ ↦ mul_nonneg (hC_nn i) (hK_nn i), ?_⟩
+  intro v hv t ht
+  let vV : V := ⟨v, hv⟩
+  have hdecomp : v = ∑ i : ι', b.equivFun vV i • (b i : EuclideanSpace ℂ ι) := by
+    simpa only [map_sum, map_smul, Submodule.coe_subtype] using
+      congrArg (Submodule.subtype V) (b.sum_equivFun vV).symm
+  conv_lhs => rw [hdecomp, map_sum, Finset.smul_sum]
+  calc ‖∑ i : ι', Real.exp (α * t) • NormedSpace.exp ((-t : ℂ) • nonHermitianCLM L)
+          (b.equivFun vV i • (b i : EuclideanSpace ℂ ι))‖
+      ≤ ∑ i : ι', ‖Real.exp (α * t) • NormedSpace.exp ((-t : ℂ) • nonHermitianCLM L)
+          (b.equivFun vV i • (b i : EuclideanSpace ℂ ι))‖ := norm_sum_le _ _
+    _ ≤ ∑ i : ι', (C_fun i * K_fun i) * t ^ Nmax * ‖v‖ := by
+      refine Finset.sum_le_sum fun i _ ↦ ?_
+      rw [map_smul, smul_comm, norm_smul]
+      have hpow : t ^ N_fun i ≤ t ^ Nmax :=
+        pow_le_pow_right₀ ht (Finset.le_sup (Finset.mem_univ i))
+      have h1 : ‖Real.exp (α * t) • NormedSpace.exp ((-t : ℂ) • nonHermitianCLM L)
+            (b i : EuclideanSpace ℂ ι)‖ ≤ C_fun i * t ^ Nmax :=
+        (h_bound i t ht).trans (by gcongr; exact hC_nn i)
+      calc ‖b.equivFun vV i‖ * ‖Real.exp (α * t) • NormedSpace.exp ((-t : ℂ) • nonHermitianCLM L)
+              (b i : EuclideanSpace ℂ ι)‖
+          ≤ (K_fun i * ‖v‖) * (C_fun i * t ^ Nmax) :=
+            mul_le_mul (hK_bound i vV) h1 (norm_nonneg _) (mul_nonneg (hK_nn i) (norm_nonneg _))
+        _ = (C_fun i * K_fun i) * t ^ Nmax * ‖v‖ := by ring
+    _ = Ctot * t ^ Nmax * ‖v‖ := by rw [← Finset.sum_mul, ← Finset.sum_mul]
+
+private lemma tendsto_pow_mul_exp_neg_zero {c : ℝ} (hc : 0 < c) (j : ℕ) :
+    Tendsto (fun t : ℝ ↦ t ^ j * Real.exp (-c * t)) atTop (𝓝 0) := by
+  have hcomp := (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero j).comp
+    (tendsto_id.const_mul_atTop hc)
+  have hscaled := hcomp.const_mul (c ^ j)⁻¹
+  rw [mul_zero] at hscaled
+  refine hscaled.congr fun t ↦ ?_
+  dsimp only [Function.comp_def, id_eq]
+  rw [mul_pow, ← mul_assoc, ← mul_assoc, inv_mul_cancel₀ (pow_ne_zero j hc.ne'), one_mul, neg_mul]
+
+private lemma tendsto_scaled_jordanSubspaceLt_zero (L : Matrix ι ι ℂ) (α : ℝ) (ν : ℕ)
+    {v : EuclideanSpace ℂ ι} (hv : v ∈ jordanSubspaceLt L α) :
+    Tendsto (fun t : ℝ ↦ (Real.exp (-α * t) * (t ^ ν)⁻¹) •
+      NormedSpace.exp ((t : ℂ) • nonHermitianCLM L) v) atTop (𝓝 0) := by
+  let P : EuclideanSpace ℂ ι → Prop := fun x ↦ Tendsto
+    (fun t : ℝ ↦ (Real.exp (-α * t) * (t ^ ν)⁻¹) •
+      NormedSpace.exp ((t : ℂ) • nonHermitianCLM L) x) atTop (𝓝 0)
+  have hP0 : P 0 := by simp [P]
+  have hPadd : ∀ x y, P x → P y → P (x + y) := fun x y hx hy ↦ by
+    simpa [P, map_add, smul_add] using hx.add hy
+  refine mem_iSup₂_induction P hv hP0 hPadd fun μ hμ w hw ↦ ?_
+  obtain ⟨m, hm⟩ := (Module.End.mem_maxGenEigenspace (nonHermitianEnd L) μ w).mp hw
+  have hw_gen := mem_genEigenspace_succ_of_max L hm
+  let Nop := nonHermitianCLM L - μ • (1 : EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι)
+  have hterm : ∀ j : ℕ, Tendsto (fun t : ℝ ↦
+      ((Real.exp (-α * t) * (t ^ ν)⁻¹ : ℝ) : ℂ) • (Complex.exp (μ * (t : ℂ)) •
+        (((t : ℂ) ^ j / (j.factorial : ℂ)) • ((Nop ^ j) w)))) atTop (𝓝 0) := by
+    intro j; set u := (Nop ^ j) w; rw [tendsto_zero_iff_norm_tendsto_zero]
+    have hbound : ∀ᶠ t : ℝ in atTop,
+        ‖((Real.exp (-α * t) * (t ^ ν)⁻¹ : ℝ) : ℂ) • (Complex.exp (μ * (t : ℂ)) •
+            (((t : ℂ) ^ j / (j.factorial : ℂ)) • u))‖ ≤
+          (‖u‖ / (j.factorial : ℝ)) * (t ^ j * Real.exp (-(α - μ.re) * t)) := by
+      filter_upwards [eventually_ge_atTop (1 : ℝ)] with t ht
+      have hinv : (t ^ ν)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ ht)
+      have hre : (μ * (t : ℂ)).re = μ.re * t := by simp
+      simp only [norm_smul, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg (by positivity : 0 ≤ Real.exp (-α * t) * (t ^ ν)⁻¹), Complex.norm_exp,
+        hre, norm_div, norm_pow, Complex.norm_natCast, abs_of_nonneg (by linarith : 0 ≤ t)]
+      have hexp : Real.exp (-α * t) * Real.exp (μ.re * t) = Real.exp (-(α - μ.re) * t) := by
+        rw [← Real.exp_add]; congr 1; ring
+      calc Real.exp (-α * t) * (t ^ ν)⁻¹ *
+            (Real.exp (μ.re * t) * (t ^ j / (j.factorial : ℝ) * ‖u‖))
+          = (t ^ ν)⁻¹ * ((‖u‖ / (j.factorial : ℝ)) *
+              (t ^ j * (Real.exp (-α * t) * Real.exp (μ.re * t)))) := by ring
+        _ = (t ^ ν)⁻¹ * ((‖u‖ / (j.factorial : ℝ)) * (t ^ j * Real.exp (-(α - μ.re) * t))) := by
+            rw [hexp]
+        _ ≤ 1 * ((‖u‖ / (j.factorial : ℝ)) * (t ^ j * Real.exp (-(α - μ.re) * t))) := by gcongr
+        _ = (‖u‖ / (j.factorial : ℝ)) * (t ^ j * Real.exp (-(α - μ.re) * t)) := one_mul _
+    have hlim : Tendsto
+        (fun t : ℝ ↦ (‖u‖ / (j.factorial : ℝ)) * (t ^ j * Real.exp (-(α - μ.re) * t)))
+        atTop (𝓝 0) :=
+      (tendsto_pow_mul_exp_neg_zero (sub_pos.mpr hμ) j).const_mul (‖u‖ / (j.factorial : ℝ))
+      |> fun h ↦ by simpa only [mul_zero] using h
+    exact squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) hbound hlim
+  have hs := tendsto_finsetSum (Finset.range (m + 1)) fun j _ ↦ hterm j
+  rw [Finset.sum_const_zero] at hs
+  refine hs.congr fun t ↦ ?_
+  rw [ContinuousLinearMap.exp_smul_apply_of_mem_genEigenspace (nonHermitianCLM L) hw_gen t,
+    ← Complex.coe_smul, Finset.smul_sum, Finset.smul_sum]
+
+/-- **Repaired Appendix B asymptotic convergence theorem for arbitrary non-Hermitian Jordan
+blocks (`main.tex:1683–1685`)**:
+For **any** square matrix `L : Matrix ι ι ℂ`, any `Δt > 0`, and any decomposition
+`ψ₀ = ψ_dom + ψ_lt` with `0 ≠ ψ_dom ∈ jordanSubspaceEq L α` (Jordan blocks with largest active
+eigenvalue real part `α`) and `ψ_lt ∈ jordanSubspaceLt L α` (Jordan blocks with strictly smaller
+real part `< α`), the evolved state `v k = exp(k Δt L) ψ₀` satisfies:
+1. `v k = v_dom k + v_lt k` with `v_dom k ∈ jordanSubspaceEq L α` and
+   `v_lt k ∈ jordanSubspaceLt L α` for every `k : ℕ`,
+2. `‖v_lt k‖ / ‖v k‖ → 0` and `‖v_dom k‖ / ‖v k‖ → 1` as `k → ∞`,
+3. the normalized state `‖v k‖⁻¹ • v k` converges in distance (`Metric.infDist`) to the
+   dominant eigenspace `eigenspaceRealPartEq L α` (and hence to `jordanSubspaceEq L α`). -/
+theorem nonHermitian_jordan_largest_realPart_convergence (L : Matrix ι ι ℂ) (α : ℝ)
+    {ψdom ψlt : EuclideanSpace ℂ ι}
+    (hdom_mem : ψdom ∈ jordanSubspaceEq L α) (hlt_mem : ψlt ∈ jordanSubspaceLt L α)
+    (hdom_ne : ψdom ≠ 0) {Δt : ℝ} (hΔt : 0 < Δt) :
+    let ψ₀ := ψdom + ψlt
+    let v : ℕ → EuclideanSpace ℂ ι :=
+      fun k ↦ WithLp.toLp 2 (NormedSpace.exp ((((k : ℝ) * Δt) : ℝ) • L) *ᵥ ψ₀.ofLp)
+    let vdom : ℕ → EuclideanSpace ℂ ι :=
+      fun k ↦ WithLp.toLp 2 (NormedSpace.exp ((((k : ℝ) * Δt) : ℝ) • L) *ᵥ ψdom.ofLp)
+    let vlt : ℕ → EuclideanSpace ℂ ι :=
+      fun k ↦ WithLp.toLp 2 (NormedSpace.exp ((((k : ℝ) * Δt) : ℝ) • L) *ᵥ ψlt.ofLp)
+    (∀ k : ℕ, v k = vdom k + vlt k ∧ vdom k ∈ jordanSubspaceEq L α ∧ vlt k ∈ jordanSubspaceLt L α) ∧
+    Tendsto (fun k : ℕ ↦ ‖vlt k‖ / ‖v k‖) atTop (𝓝 0) ∧
+    Tendsto (fun k : ℕ ↦ ‖vdom k‖ / ‖v k‖) atTop (𝓝 1) ∧
+    Tendsto (fun k : ℕ ↦
+      Metric.infDist (((‖v k‖⁻¹ : ℝ) : ℂ) • v k)
+        (eigenspaceRealPartEq L α : Set (EuclideanSpace ℂ ι))) atTop (𝓝 0) ∧
+    Tendsto (fun k : ℕ ↦
+      Metric.infDist (((‖v k‖⁻¹ : ℝ) : ℂ) • v k)
+        (jordanSubspaceEq L α : Set (EuclideanSpace ℂ ι))) atTop (𝓝 0) := by
+  intro ψ₀ v vdom vlt
+  let A := nonHermitianCLM L
+  have hv_eq : ∀ (k : ℕ) (x : EuclideanSpace ℂ ι),
+      WithLp.toLp 2 (NormedSpace.exp ((((k : ℝ) * Δt) : ℝ) • L) *ᵥ x.ofLp) =
+        NormedSpace.exp (((((k : ℝ) * Δt) : ℝ) : ℂ) • A) x := fun k x ↦ by
+    rw [nonHermitianCLM_exp]; congr 2
+  have hsplit_inv : ∀ k : ℕ,
+      v k = vdom k + vlt k ∧ vdom k ∈ jordanSubspaceEq L α ∧ vlt k ∈ jordanSubspaceLt L α :=
+    fun k ↦ ⟨by ext i; simp [v, vdom, vlt, ψ₀, Matrix.mulVec_add],
+      by simp only [vdom, hv_eq]; exact exp_smul_mem_jordanSubspaceEq L α _ hdom_mem,
+      by simp only [vlt, hv_eq]; exact exp_smul_mem_jordanSubspaceLt L α _ hlt_mem⟩
+  obtain ⟨α', ν, kfreq, β, w, hkfreq, hβ, hw_ne, hw_eig, hw_lin, h_tend⟩ :=
+    ContinuousLinearMap.exists_dominant_oscillatory_asymptotic A hdom_ne
+  obtain ⟨c, hc_pos, hc_le⟩ := exists_pos_le_norm_sum_exp_I_smul hkfreq β hw_lin
+  have hα_eq : α' = α := by
+    have hle : α' ≤ α := by
+      by_contra hlt; have hgt : α < α' := lt_of_not_ge hlt
+      obtain ⟨C, N, hC, hpoly⟩ := poly_bound_exp_jordanSubspaceEq L α hdom_mem
+      have hto0 : Tendsto (fun t : ℝ ↦
+          (Real.exp (-α' * t) * (t ^ ν)⁻¹) • NormedSpace.exp ((t : ℂ) • A) ψdom) atTop (𝓝 0) := by
+        rw [tendsto_zero_iff_norm_tendsto_zero]
+        have hbd : ∀ᶠ t : ℝ in atTop,
+            ‖(Real.exp (-α' * t) * (t ^ ν)⁻¹) • NormedSpace.exp ((t : ℂ) • A) ψdom‖ ≤
+              C * (t ^ N * Real.exp (-(α' - α) * t)) := by
+          filter_upwards [eventually_ge_atTop (1 : ℝ)] with t ht
+          have hinv : (t ^ ν)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ ht)
+          have hexp : Real.exp (-(α' - α) * t) * Real.exp (-α * t) = Real.exp (-α' * t) := by
+            rw [← Real.exp_add]; congr 1; ring
+          have hscale : (Real.exp (-α' * t) * (t ^ ν)⁻¹) • NormedSpace.exp ((t : ℂ) • A) ψdom =
+              (Real.exp (-(α' - α) * t) * (t ^ ν)⁻¹) •
+                (Real.exp (-α * t) • NormedSpace.exp ((t : ℂ) • A) ψdom) := by
+            rw [smul_smul]; congr 1; rw [← hexp]; ring
+          rw [hscale, norm_smul, Real.norm_eq_abs,
+            abs_of_nonneg (by positivity : 0 ≤ Real.exp (-(α' - α) * t) * (t ^ ν)⁻¹)]
+          calc Real.exp (-(α' - α) * t) * (t ^ ν)⁻¹ *
+                ‖Real.exp (-α * t) • NormedSpace.exp ((t : ℂ) • A) ψdom‖
+              ≤ (Real.exp (-(α' - α) * t) * 1) * (C * t ^ N) := by gcongr; exact hpoly t ht
+            _ = C * (t ^ N * Real.exp (-(α' - α) * t)) := by ring
+        exact squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) hbd (by
+          simpa using (tendsto_pow_mul_exp_neg_zero (sub_pos.mpr hgt) N).const_mul C)
+      have hΓ0 : Tendsto (fun t : ℝ ↦
+          ∑ i : Fin kfreq, Complex.exp (Complex.I * (β i : ℂ) * (t : ℂ)) • w i) atTop (𝓝 0) := by
+        simpa using (hto0.sub h_tend).congr fun t ↦ by abel
+      rw [tendsto_zero_iff_norm_tendsto_zero] at hΓ0
+      obtain ⟨t, ht⟩ := (hΓ0.eventually (gt_mem_nhds hc_pos)).exists
+      exact absurd (hc_le t) (not_le.mpr ht)
+    have hge : α ≤ α' := by
+      by_contra hlt; have hgt : α' < α := lt_of_not_ge hlt
+      obtain ⟨C₁, N₁, hC₁, hneg⟩ := poly_bound_exp_neg_jordanSubspaceEq L α
+      let C₂ : ℝ := (∑ i : Fin kfreq, ‖w i‖) + 1
+      have hupper : ∀ᶠ t : ℝ in atTop,
+          ‖(Real.exp (-α' * t) * (t ^ ν)⁻¹) • NormedSpace.exp ((t : ℂ) • A) ψdom‖ ≤ C₂ := by
+        filter_upwards
+          [h_tend.eventually (Metric.ball_mem_nhds (0 : EuclideanSpace ℂ ι) zero_lt_one)]
+          with t ht
+        rw [dist_zero_right] at ht
+        have hΓ_le : ‖∑ i : Fin kfreq, Complex.exp (Complex.I * (β i : ℂ) * (t : ℂ)) • w i‖ ≤
+            ∑ i : Fin kfreq, ‖w i‖ :=
+          (norm_sum_le _ _).trans_eq (Finset.sum_congr rfl fun i _ ↦ by
+            rw [norm_smul, Complex.norm_exp]
+            have him : (Complex.I * (β i : ℂ) * (t : ℂ)).re = 0 := by simp
+            simp [him])
+        calc ‖(Real.exp (-α' * t) * (t ^ ν)⁻¹) • NormedSpace.exp ((t : ℂ) • A) ψdom‖
+            ≤ ‖(Real.exp (-α' * t) * (t ^ ν)⁻¹) • NormedSpace.exp ((t : ℂ) • A) ψdom -
+                  ∑ i : Fin kfreq, Complex.exp (Complex.I * (β i : ℂ) * (t : ℂ)) • w i‖ +
+                ‖∑ i : Fin kfreq, Complex.exp (Complex.I * (β i : ℂ) * (t : ℂ)) • w i‖ :=
+              norm_le_norm_sub_add _ _
+          _ ≤ 1 + ∑ i : Fin kfreq, ‖w i‖ := add_le_add ht.le hΓ_le
+          _ = C₂ := by ring
+      have hψ_bound : ∀ᶠ t : ℝ in atTop,
+          ‖ψdom‖ ≤ (C₁ * C₂) * (t ^ (N₁ + ν) * Real.exp (-(α - α') * t)) := by
+        filter_upwards [eventually_ge_atTop (1 : ℝ), hupper] with t ht hup
+        have hback :
+            NormedSpace.exp ((-t : ℂ) • A) (NormedSpace.exp ((t : ℂ) • A) ψdom) = ψdom := by
+          let +nondep : NormedAlgebra ℚ (EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι) :=
+            .restrictScalars ℚ ℂ _
+          have hadd : ((-t : ℂ) • A) + ((t : ℂ) • A) = 0 := by ext x i; simp
+          have hcomm : Commute ((-t : ℂ) • A) ((t : ℂ) • A) := by
+            rw [eq_neg_iff_add_eq_zero.mpr hadd]
+            exact Commute.neg_left (Commute.refl ((t : ℂ) • A))
+          rw [← mul_apply_eq_comp, ← NormedSpace.exp_add_of_commute hcomm, hadd,
+            NormedSpace.exp_zero]; rfl
+        have h1 := hneg _ (exp_smul_mem_jordanSubspaceEq L α (t : ℂ) hdom_mem) t ht
+        rw [norm_smul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), hback] at h1
+        have h2 : ‖NormedSpace.exp ((t : ℂ) • A) ψdom‖ ≤ C₂ * Real.exp (α' * t) * t ^ ν := by
+          rw [norm_smul, Real.norm_eq_abs,
+            abs_of_pos (by positivity : 0 < Real.exp (-α' * t) * (t ^ ν)⁻¹)] at hup
+          calc ‖NormedSpace.exp ((t : ℂ) • A) ψdom‖
+              = (Real.exp (α' * t) * t ^ ν) * ((Real.exp (-α' * t) * (t ^ ν)⁻¹) *
+                  ‖NormedSpace.exp ((t : ℂ) • A) ψdom‖) := by
+                rw [← mul_assoc, mul_mul_mul_comm, ← Real.exp_add, neg_mul, add_neg_cancel,
+                  Real.exp_zero, mul_inv_cancel₀ (pow_ne_zero ν (by linarith)), one_mul, one_mul]
+            _ ≤ (Real.exp (α' * t) * t ^ ν) * C₂ := mul_le_mul_of_nonneg_left hup (by positivity)
+            _ = C₂ * Real.exp (α' * t) * t ^ ν := by ring
+        calc ‖ψdom‖ = Real.exp (-α * t) * (Real.exp (α * t) * ‖ψdom‖) := by
+              rw [← mul_assoc, ← Real.exp_add, neg_mul, neg_add_cancel, Real.exp_zero, one_mul]
+          _ ≤ Real.exp (-α * t) * (C₁ * t ^ N₁ * (C₂ * Real.exp (α' * t) * t ^ ν)) :=
+              mul_le_mul_of_nonneg_left (h1.trans (mul_le_mul_of_nonneg_left h2 (by positivity)))
+                (Real.exp_pos _).le
+          _ = (C₁ * C₂) * (t ^ (N₁ + ν) * Real.exp (-(α - α') * t)) := by
+              rw [pow_add, show -(α - α') * t = -α * t + α' * t by ring, Real.exp_add]; ring
+      have hlim : Tendsto
+          (fun t : ℝ ↦ (C₁ * C₂) * (t ^ (N₁ + ν) * Real.exp (-(α - α') * t))) atTop (𝓝 0) := by
+        simpa using (tendsto_pow_mul_exp_neg_zero (sub_pos.mpr hgt) (N₁ + ν)).const_mul (C₁ * C₂)
+      exact hdom_ne (norm_le_zero_iff.mp
+        (le_of_tendsto_of_tendsto tendsto_const_nhds hlim hψ_bound))
+    exact le_antisymm hle hge
+  subst hα_eq
+  let tk : ℕ → ℝ := fun k ↦ (k : ℝ) * Δt
+  have htk_tend : Tendsto tk atTop atTop := tendsto_natCast_atTop_atTop.atTop_mul_const hΔt
+  let s : ℝ → ℝ := fun t ↦ Real.exp (-α' * t) * (t ^ ν)⁻¹
+  let Γ : ℝ → EuclideanSpace ℂ ι :=
+    fun t ↦ ∑ i : Fin kfreq, Complex.exp (Complex.I * (β i : ℂ) * (t : ℂ)) • w i
+  have hΓ_mem : ∀ t : ℝ, Γ t ∈ eigenspaceRealPartEq L α' := fun t ↦
+    Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _
+      (Submodule.mem_iSup_of_mem ((α' : ℂ) + (β i : ℂ) * Complex.I)
+        (Submodule.mem_iSup_of_mem (by simp) (Module.End.mem_eigenspace_iff.mpr (hw_eig i))))
+  have h_dom_k : Tendsto (fun k : ℕ ↦ s (tk k) • vdom k - Γ (tk k)) atTop (𝓝 0) := by
+    refine (h_tend.comp htk_tend).congr fun k ↦ ?_
+    dsimp only [Function.comp_def, s, Γ, vdom, tk]; rw [hv_eq]
+  have h_lt_k : Tendsto (fun k : ℕ ↦ s (tk k) • vlt k) atTop (𝓝 0) := by
+    refine ((tendsto_scaled_jordanSubspaceLt_zero L α' ν hlt_mem).comp htk_tend).congr fun k ↦ ?_
+    dsimp only [Function.comp_def, s, vlt, tk]; rw [hv_eq]
+  have h_tot_k : Tendsto (fun k : ℕ ↦ s (tk k) • v k - Γ (tk k)) atTop (𝓝 0) := by
+    have hsum := h_dom_k.add h_lt_k
+    rw [add_zero] at hsum
+    exact hsum.congr fun k ↦ by rw [(hsplit_inv k).1, smul_add]; abel
+  have hc2_pos : 0 < c / 2 := half_pos hc_pos
+  have hy_lower : ∀ᶠ k : ℕ in atTop, c / 2 ≤ ‖s (tk k) • v k‖ := by
+    filter_upwards [(tendsto_zero_iff_norm_tendsto_zero.mp h_tot_k).eventually
+      (gt_mem_nhds hc2_pos)] with k hk
+    have htri : ‖Γ (tk k)‖ ≤ ‖s (tk k) • v k‖ + ‖s (tk k) • v k - Γ (tk k)‖ := by
+      calc ‖Γ (tk k)‖ = ‖s (tk k) • v k - (s (tk k) • v k - Γ (tk k))‖ := by congr 1; abel
+        _ ≤ ‖s (tk k) • v k‖ + ‖s (tk k) • v k - Γ (tk k)‖ := norm_sub_le _ _
+    linarith [hc_le (tk k)]
+  have hs_pos : ∀ᶠ k : ℕ in atTop, 0 < s (tk k) := by
+    filter_upwards [eventually_ge_atTop (1 : ℕ)] with k hk
+    have htk_pos : 0 < tk k := mul_pos (Nat.cast_pos.mpr (by omega)) hΔt
+    dsimp only [s]; positivity
+  have hv_lt_ratio : Tendsto (fun k : ℕ ↦ ‖vlt k‖ / ‖v k‖) atTop (𝓝 0) := by
+    have hbd : ∀ᶠ k : ℕ in atTop, ‖vlt k‖ / ‖v k‖ ≤ (c / 2)⁻¹ * ‖s (tk k) • vlt k‖ := by
+      filter_upwards [hy_lower, hs_pos] with k hlo hs
+      have hscale_num : ‖s (tk k) • vlt k‖ = s (tk k) * ‖vlt k‖ := by
+        rw [norm_smul, Real.norm_eq_abs, abs_of_pos hs]
+      have hscale_den : ‖s (tk k) • v k‖ = s (tk k) * ‖v k‖ := by
+        rw [norm_smul, Real.norm_eq_abs, abs_of_pos hs]
+      rw [show ‖vlt k‖ / ‖v k‖ = ‖s (tk k) • vlt k‖ / ‖s (tk k) • v k‖ by
+        rw [hscale_num, hscale_den, mul_div_mul_left _ _ hs.ne'], div_eq_mul_inv, mul_comm]
+      exact mul_le_mul_of_nonneg_right (inv_anti₀ hc2_pos hlo) (norm_nonneg _)
+    exact squeeze_zero' (Eventually.of_forall fun _ ↦ div_nonneg (norm_nonneg _) (norm_nonneg _))
+      hbd (by simpa using (tendsto_zero_iff_norm_tendsto_zero.mp h_lt_k).const_mul (c / 2)⁻¹)
+  have hv_dom_ratio : Tendsto (fun k : ℕ ↦ ‖vdom k‖ / ‖v k‖) atTop (𝓝 1) := by
+    rw [tendsto_iff_norm_sub_tendsto_zero]
+    have hbd : ∀ᶠ k : ℕ in atTop, ‖‖vdom k‖ / ‖v k‖ - 1‖ ≤ ‖vlt k‖ / ‖v k‖ := by
+      filter_upwards [hy_lower, hs_pos] with k hlo hs
+      have hden_pos : 0 < ‖s (tk k) • v k‖ := lt_of_lt_of_le hc2_pos hlo
+      have hv_pos : 0 < ‖v k‖ := by
+        rw [norm_smul, Real.norm_eq_abs, abs_of_pos hs] at hden_pos
+        exact pos_of_mul_pos_right hden_pos hs.le
+      have hdiff : |‖vdom k‖ - ‖v k‖| ≤ ‖vlt k‖ :=
+        (abs_norm_sub_norm_le _ _).trans_eq (by rw [show vdom k - v k = -vlt k by
+          rw [(hsplit_inv k).1]; abel, norm_neg])
+      rw [Real.norm_eq_abs, div_sub_one hv_pos.ne', abs_div, abs_of_pos hv_pos]
+      exact div_le_div_of_nonneg_right hdiff hv_pos.le
+    exact squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) hbd hv_lt_ratio
+  have hinf_eig : Tendsto (fun k : ℕ ↦
+      Metric.infDist (((‖v k‖⁻¹ : ℝ) : ℂ) • v k)
+        (eigenspaceRealPartEq L α' : Set (EuclideanSpace ℂ ι))) atTop (𝓝 0) := by
+    have hbd : ∀ᶠ k : ℕ in atTop,
+        Metric.infDist (((‖v k‖⁻¹ : ℝ) : ℂ) • v k)
+          (eigenspaceRealPartEq L α' : Set (EuclideanSpace ℂ ι)) ≤
+          (c / 2)⁻¹ * ‖s (tk k) • v k - Γ (tk k)‖ := by
+      filter_upwards [hy_lower, hs_pos] with k hlo hs
+      let y := s (tk k) • v k
+      have hy_pos : 0 < ‖y‖ := lt_of_lt_of_le hc2_pos hlo
+      have hunit_eq : (((‖v k‖⁻¹ : ℝ) : ℂ) • v k) = (((‖y‖⁻¹ : ℝ) : ℂ) • y) := by
+        have hynorm : ‖y‖ = s (tk k) * ‖v k‖ := by
+          rw [norm_smul, Real.norm_eq_abs, abs_of_pos hs]
+        change ‖v k‖⁻¹ • v k = ‖y‖⁻¹ • (s (tk k) • v k)
+        rw [hynorm, smul_smul, mul_inv, mul_right_comm, inv_mul_cancel₀ hs.ne', one_mul]
+      have hu_mem : (((‖y‖⁻¹ : ℝ) : ℂ) • Γ (tk k)) ∈
+          (eigenspaceRealPartEq L α' : Set (EuclideanSpace ℂ ι)) :=
+        Submodule.smul_mem _ _ (hΓ_mem (tk k))
+      calc Metric.infDist (((‖v k‖⁻¹ : ℝ) : ℂ) • v k)
+              (eigenspaceRealPartEq L α' : Set (EuclideanSpace ℂ ι))
+          ≤ dist (((‖v k‖⁻¹ : ℝ) : ℂ) • v k) (((‖y‖⁻¹ : ℝ) : ℂ) • Γ (tk k)) :=
+            Metric.infDist_le_dist_of_mem hu_mem
+        _ = ‖(((‖y‖⁻¹ : ℝ) : ℂ) • y) - (((‖y‖⁻¹ : ℝ) : ℂ) • Γ (tk k))‖ := by
+            rw [hunit_eq, dist_eq_norm]
+        _ = ‖y‖⁻¹ * ‖y - Γ (tk k)‖ := by
+            rw [← smul_sub, norm_smul, Complex.norm_real, Real.norm_eq_abs,
+              abs_of_pos (inv_pos.mpr hy_pos)]
+        _ ≤ (c / 2)⁻¹ * ‖y - Γ (tk k)‖ := by gcongr
+    exact squeeze_zero' (Eventually.of_forall fun _ ↦ Metric.infDist_nonneg) hbd (by
+      simpa using (tendsto_zero_iff_norm_tendsto_zero.mp h_tot_k).const_mul (c / 2)⁻¹)
+  have hinf_jor : Tendsto (fun k : ℕ ↦
+      Metric.infDist (((‖v k‖⁻¹ : ℝ) : ℂ) • v k)
+        (jordanSubspaceEq L α' : Set (EuclideanSpace ℂ ι))) atTop (𝓝 0) :=
+    squeeze_zero' (Eventually.of_forall fun _ ↦ Metric.infDist_nonneg)
+      (Eventually.of_forall fun k ↦ Metric.infDist_le_infDist_of_subset
+        (eigenspaceRealPartEq_le_jordanSubspaceEq L α') ⟨0, Submodule.zero_mem _⟩) hinf_eig
+  exact ⟨hsplit_inv, hv_lt_ratio, hv_dom_ratio, hinf_eig, hinf_jor⟩
+
+/-- **Negated-generator Jordan-block corollary (`exp(-k Δt L)`)**:
+For any square matrix `L : Matrix ι ι ℂ`, any `Δt > 0`, and any decomposition `ψ₀ = ψ_dom + ψ_gt`
+with `0 ≠ ψ_dom ∈ jordanSubspaceEq L α` (Jordan blocks with lowest active eigenvalue real part
+`α`) and `ψ_gt ∈ jordanSubspaceGt L α` (Jordan blocks with strictly larger real part `> α`),
+under `exp(-k Δt L)` the state converges to `eigenspaceRealPartEq L α ⊆ jordanSubspaceEq L α`. -/
+theorem nonHermitian_jordan_neg_lowest_realPart_convergence (L : Matrix ι ι ℂ) (α : ℝ)
+    {ψdom ψgt : EuclideanSpace ℂ ι}
+    (hdom_mem : ψdom ∈ jordanSubspaceEq L α) (hgt_mem : ψgt ∈ jordanSubspaceGt L α)
+    (hdom_ne : ψdom ≠ 0) {Δt : ℝ} (hΔt : 0 < Δt) :
+    let ψ₀ := ψdom + ψgt
+    let v : ℕ → EuclideanSpace ℂ ι :=
+      fun k ↦ WithLp.toLp 2 (NormedSpace.exp (-((((k : ℝ) * Δt) : ℝ) • L)) *ᵥ ψ₀.ofLp)
+    let vdom : ℕ → EuclideanSpace ℂ ι :=
+      fun k ↦ WithLp.toLp 2 (NormedSpace.exp (-((((k : ℝ) * Δt) : ℝ) • L)) *ᵥ ψdom.ofLp)
+    let vgt : ℕ → EuclideanSpace ℂ ι :=
+      fun k ↦ WithLp.toLp 2 (NormedSpace.exp (-((((k : ℝ) * Δt) : ℝ) • L)) *ᵥ ψgt.ofLp)
+    (∀ k : ℕ, v k = vdom k + vgt k ∧ vdom k ∈ jordanSubspaceEq L α ∧ vgt k ∈ jordanSubspaceGt L α) ∧
+    Tendsto (fun k : ℕ ↦ ‖vgt k‖ / ‖v k‖) atTop (𝓝 0) ∧
+    Tendsto (fun k : ℕ ↦ ‖vdom k‖ / ‖v k‖) atTop (𝓝 1) ∧
+    Tendsto (fun k : ℕ ↦
+      Metric.infDist (((‖v k‖⁻¹ : ℝ) : ℂ) • v k)
+        (eigenspaceRealPartEq L α : Set (EuclideanSpace ℂ ι))) atTop (𝓝 0) ∧
+    Tendsto (fun k : ℕ ↦
+      Metric.infDist (((‖v k‖⁻¹ : ℝ) : ℂ) • v k)
+        (jordanSubspaceEq L α : Set (EuclideanSpace ℂ ι))) atTop (𝓝 0) := by
+  have hdom' : ψdom ∈ jordanSubspaceEq (-L) (-α) := by rw [jordanSubspaceEq_neg]; exact hdom_mem
+  have hlt' : ψgt ∈ jordanSubspaceLt (-L) (-α) := by rw [jordanSubspaceLt_neg]; exact hgt_mem
+  have h := nonHermitian_jordan_largest_realPart_convergence (-L) (-α) hdom' hlt' hdom_ne hΔt
+  have hneg_smul : ∀ k : ℕ, (((k : ℝ) * Δt : ℝ) • (-L)) = -(((k : ℝ) * Δt : ℝ) • L) := fun k ↦ by
+    rw [smul_neg]
+  simpa only [hneg_smul, jordanSubspaceEq_neg, jordanSubspaceLt_neg, eigenspaceRealPartEq_neg]
+    using h
+
+/-- **Universal nonzero-state Jordan-block convergence theorem**: For every square matrix
+`L : Matrix ι ι ℂ`, every nonzero initial state `ψ₀ ≠ 0`, and every `Δt > 0`, there exists a
+canonical dominant decomposition `ψ₀ = ψ_dom + ψ_lt` satisfying all conclusions of
+`nonHermitian_jordan_largest_realPart_convergence`. -/
+theorem nonHermitian_jordan_convergence_of_ne_zero (L : Matrix ι ι ℂ)
+    {ψ₀ : EuclideanSpace ℂ ι} (hψ₀ : ψ₀ ≠ 0) {Δt : ℝ} (hΔt : 0 < Δt) :
+    ∃ (α : ℝ) (ψdom ψlt : EuclideanSpace ℂ ι),
+      ψdom ∈ jordanSubspaceEq L α ∧ ψlt ∈ jordanSubspaceLt L α ∧
+      ψdom ≠ 0 ∧ ψ₀ = ψdom + ψlt ∧
+      let v : ℕ → EuclideanSpace ℂ ι :=
+        fun k ↦ WithLp.toLp 2 (NormedSpace.exp ((((k : ℝ) * Δt) : ℝ) • L) *ᵥ ψ₀.ofLp)
+      let vdom : ℕ → EuclideanSpace ℂ ι :=
+        fun k ↦ WithLp.toLp 2 (NormedSpace.exp ((((k : ℝ) * Δt) : ℝ) • L) *ᵥ ψdom.ofLp)
+      let vlt : ℕ → EuclideanSpace ℂ ι :=
+        fun k ↦ WithLp.toLp 2 (NormedSpace.exp ((((k : ℝ) * Δt) : ℝ) • L) *ᵥ ψlt.ofLp)
+      (∀ k : ℕ,
+        v k = vdom k + vlt k ∧ vdom k ∈ jordanSubspaceEq L α ∧ vlt k ∈ jordanSubspaceLt L α) ∧
+      Tendsto (fun k : ℕ ↦ ‖vlt k‖ / ‖v k‖) atTop (𝓝 0) ∧
+      Tendsto (fun k : ℕ ↦ ‖vdom k‖ / ‖v k‖) atTop (𝓝 1) ∧
+      Tendsto (fun k : ℕ ↦
+        Metric.infDist (((‖v k‖⁻¹ : ℝ) : ℂ) • v k)
+          (eigenspaceRealPartEq L α : Set (EuclideanSpace ℂ ι)))
+        atTop (𝓝 0) ∧
+      Tendsto (fun k : ℕ ↦
+        Metric.infDist (((‖v k‖⁻¹ : ℝ) : ℂ) • v k)
+          (jordanSubspaceEq L α : Set (EuclideanSpace ℂ ι)))
+        atTop (𝓝 0) := by
+  obtain ⟨α, ψdom, ψlt, hdom_mem, hlt_mem, hdom_ne, hsplit⟩ :=
+    exists_jordan_dominant_decomposition L hψ₀
+  refine ⟨α, ψdom, ψlt, hdom_mem, hlt_mem, hdom_ne, hsplit, ?_⟩
+  simpa only [← hsplit] using
+    nonHermitian_jordan_largest_realPart_convergence L α hdom_mem hlt_mem hdom_ne hΔt
+
+/-- **Nontrivial `3 × 3` Jordan-block asymptotic convergence witness**:
+For the non-diagonalizable matrix `L = !![2, 1, 0; 0, 2, 0; 0, 0, 1]` and initial state
+`ψ₀ = ![0, 1, 1] = ψ_dom + ψ_lt` with rank-2 generalized eigenvector `ψ_dom = ![0, 1, 0]`
+(for `μ = 2`) and subdominant eigenvector `ψ_lt = ![0, 0, 1]` (for `μ = 1`),
+`ψ_dom ∉ eigenspaceRealPartEq L 2` (it lies in a nontrivial Jordan block of size `2`), yet
+`nonHermitian_jordan_largest_realPart_convergence` yields `‖v_lt k‖ / ‖v k‖ → 0`,
+`‖v_dom k‖ / ‖v k‖ → 1`, and `Metric.infDist (‖v k‖⁻¹ • v k) (eigenspaceRealPartEq L 2) → 0`. -/
+theorem nonHermitian_jordan_witness {Δt : ℝ} (hΔt : 0 < Δt) :
+    let L : Matrix (Fin 3) (Fin 3) ℂ := !![2, 1, 0; 0, 2, 0; 0, 0, 1]
+    let ψdom : EuclideanSpace ℂ (Fin 3) := WithLp.toLp 2 ![0, 1, 0]
+    let ψlt : EuclideanSpace ℂ (Fin 3) := WithLp.toLp 2 ![0, 0, 1]
+    let ψ₀ : EuclideanSpace ℂ (Fin 3) := ψdom + ψlt
+    let v : ℕ → EuclideanSpace ℂ (Fin 3) :=
+      fun k ↦ WithLp.toLp 2 (NormedSpace.exp ((((k : ℝ) * Δt) : ℝ) • L) *ᵥ ψ₀.ofLp)
+    let vdom : ℕ → EuclideanSpace ℂ (Fin 3) :=
+      fun k ↦ WithLp.toLp 2 (NormedSpace.exp ((((k : ℝ) * Δt) : ℝ) • L) *ᵥ ψdom.ofLp)
+    let vlt : ℕ → EuclideanSpace ℂ (Fin 3) :=
+      fun k ↦ WithLp.toLp 2 (NormedSpace.exp ((((k : ℝ) * Δt) : ℝ) • L) *ᵥ ψlt.ofLp)
+    ψdom ∈ jordanSubspaceEq L 2 ∧
+    ψdom ∉ Module.End.eigenspace (nonHermitianEnd L) 2 ∧
+    ψlt ∈ jordanSubspaceLt L 2 ∧
+    Tendsto (fun k : ℕ ↦ ‖vlt k‖ / ‖v k‖) atTop (𝓝 0) ∧
+    Tendsto (fun k : ℕ ↦ ‖vdom k‖ / ‖v k‖) atTop (𝓝 1) ∧
+    Tendsto (fun k : ℕ ↦
+      Metric.infDist (((‖v k‖⁻¹ : ℝ) : ℂ) • v k)
+        (eigenspaceRealPartEq L 2 : Set (EuclideanSpace ℂ (Fin 3)))) atTop (𝓝 0) := by
+  intro L ψdom ψlt ψ₀ v vdom vlt
+  have hdom_mem : ψdom ∈ jordanSubspaceEq L 2 := by
+    refine Submodule.mem_iSup_of_mem (2 : ℂ) (Submodule.mem_iSup_of_mem (by simp) ?_)
+    rw [Module.End.mem_maxGenEigenspace]
+    refine ⟨2, ?_⟩
+    rw [sq, mul_apply_eq_comp]
+    have h1 : (nonHermitianEnd L - (2 : ℂ) • (1 : Module.End ℂ (EuclideanSpace ℂ (Fin 3)))) ψdom =
+        WithLp.toLp 2 ![1, 0, 0] := by
+      ext i
+      fin_cases i <;> simp [nonHermitianEnd, Matrix.toLpLin_apply, L, ψdom]
+    rw [h1]
+    ext i
+    fin_cases i <;> simp [nonHermitianEnd, Matrix.toLpLin_apply, L]
+  have hdom_not_eig : ψdom ∉ Module.End.eigenspace (nonHermitianEnd L) 2 := by
+    intro h
+    rw [Module.End.mem_eigenspace_iff] at h
+    have h0 := congrArg (fun x : EuclideanSpace ℂ (Fin 3) ↦ x.ofLp 0) h
+    simp [nonHermitianEnd, Matrix.toLpLin_apply, L, ψdom] at h0
+  have hlt_mem : ψlt ∈ jordanSubspaceLt L 2 := by
+    refine Submodule.mem_iSup_of_mem (1 : ℂ) (Submodule.mem_iSup_of_mem (by norm_num) ?_)
+    rw [Module.End.mem_maxGenEigenspace]
+    refine ⟨1, ?_⟩
+    rw [pow_one]
+    ext i
+    fin_cases i <;> simp [nonHermitianEnd, Matrix.toLpLin_apply, L, ψlt]
+  have hdom_ne : ψdom ≠ 0 := by
+    intro h0
+    have h1 := congrArg (fun x : EuclideanSpace ℂ (Fin 3) ↦ x.ofLp 1) h0
+    simp [ψdom] at h1
+  have hconv := nonHermitian_jordan_largest_realPart_convergence L 2 hdom_mem hlt_mem hdom_ne hΔt
+  exact ⟨hdom_mem, hdom_not_eig, hlt_mem, hconv.2.1, hconv.2.2.1, hconv.2.2.2.1⟩
 
 end NonHermitianAsymptotics
 

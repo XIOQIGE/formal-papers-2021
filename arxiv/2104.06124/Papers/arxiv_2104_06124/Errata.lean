@@ -25,7 +25,7 @@ standard Lean axioms for the four statement discrepancies in Yuichi Akaoka, Kazu
 Yoshiki Otobe, *"Confidence disc and square for Cauchy distributions"*, `arXiv:2104.06124`
 (`3-confidence_disc-revised.tex`):
 
-1. **Finite-sample bias of `V_N`** (Lemma 3.4, eq. (2)):
+1. **Finite-sample bias of `V_N`** (Lemma 3.4, Eq. (3), `lines 518–520`):
    `cauchySampleLogVar` has strictly positive finite-sample bias relative to `cauchyLogVar μ σ`
    for every `2 ≤ N`, whereas `cauchySampleLogVarCorrected` is unbiased.
 2. **Interval supremum lower bound off `{∃ j < N, X_j ∈ I}`** (Section 4.6):

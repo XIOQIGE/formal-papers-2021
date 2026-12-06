@@ -27,8 +27,8 @@ import Mathlib.Tactic.FinCases
 /-!
 # Phase-Space Measure and Volume Preservation for Lorentz Flows
 
-Formalizes the volume-preservation theorems of Section 2 (`\label{om}`, Eqs.
-`\label{expt}`--`\label{embf}`) of Chin and Cator (`arXiv:2109.01901v1`), proving both:
+Formalizes the volume-preservation theorems of Section 2 (Eqs. (2.7)–(2.14)) of Chin and
+Cator (`arXiv:2109.01901v1`), proving both:
 - exact Lebesgue `MeasurePreserving` on `EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)`
   for $\exp(\Delta t T)$, $\exp(\Delta t V_F)$, $\exp(\Delta t V_B^\phi)$, $\exp(\Delta t V_{BF})$,
   and any finite sequential composition;
@@ -43,8 +43,7 @@ Formalizes the volume-preservation theorems of Section 2 (`\label{om}`, Eqs.
   `isVolumePreservingMap_flowVB`, `isVolumePreservingMap_flowVBF`
 
 ## Source correspondence
-- `ManyborRevisedFinal.tex`, Section 2 (`\label{om}`, Eqs.
-  `\label{expt}`--`\label{embf}`).
+- `ManyborRevisedFinal.tex`, Section 2, Eqs. (2.7)–(2.14).
 
 ## Formalization Notes
 - None in this module.
@@ -226,6 +225,7 @@ section CoordinateJacobianVolume
 
 /-- Coordinate equivalence between phase space `EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)`
 and `(Fin 3 ⊕ Fin 3) → ℝ`, connecting to `NumericalAnalysis.IsVolumePreservingMap`. -/
+@[nolint defsWithUnderscore]
 noncomputable def phaseSpaceEquiv :
     (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) ≃L[ℝ] ((Fin 3 ⊕ Fin 3) → ℝ) where
   toFun z := Sum.elim z.1.ofLp z.2.ofLp
@@ -256,6 +256,7 @@ noncomputable def phaseSpaceEquiv :
   rw [phaseSpaceEquiv]; rfl
 
 /-- Coordinate lift of a phase-space map to `(Fin 3 ⊕ Fin 3) → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def liftToCoords (Φ : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) →
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
     ((Fin 3 ⊕ Fin 3) → ℝ) → ((Fin 3 ⊕ Fin 3) → ℝ) :=

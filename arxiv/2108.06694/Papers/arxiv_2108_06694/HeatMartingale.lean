@@ -39,30 +39,30 @@ filtered Brownian motion `W`, supporting Section 4 of M. Mania and R. Tevzadze,
    identity `H_{k+1}(t, W_t) = ∫_0^t (k + 1) H_k(s, W_s) dW_s` and its linear extension to
    `Q(t, W_t) - E[Q(t, W_t)] = ∫_0^t (∂_x Q)(s, W_s) dW_s` up to indistinguishability.
 3. **Brownian martingale and predictable quadratic variation theorems**:
-   `Papers.«arxiv-2108.06694».exists_isPredictableQuadVar_of_isHeatPolynomialOfDegreeLE`,
-   `Papers.«arxiv-2108.06694».martingale_and_isPredictableQuadVar_of_isHeatPolynomialOfDegreeLE`,
+   `Papers.arxiv_2108_06694.exists_isPredictableQuadVar_of_isHeatPolynomialOfDegreeLE`,
+   `Papers.arxiv_2108_06694.martingale_and_isPredictableQuadVar_of_isHeatPolynomialOfDegreeLE`,
    and
-   `Papers.«arxiv-2108.06694».martingale_and_isPredictableQuadVar_of_continuous`.
+   `Papers.arxiv_2108_06694.martingale_and_isPredictableQuadVar_of_continuous`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2108.06694».exists_isPredictableQuadVar_of_isHeatPolynomialOfDegreeLE`,
-  `Papers.«arxiv-2108.06694».martingale_and_isPredictableQuadVar_of_isHeatPolynomialOfDegreeLE`,
-  `Papers.«arxiv-2108.06694».martingale_and_isPredictableQuadVar_of_continuous`.
+* `Papers.arxiv_2108_06694.exists_isPredictableQuadVar_of_isHeatPolynomialOfDegreeLE`,
+  `Papers.arxiv_2108_06694.martingale_and_isPredictableQuadVar_of_isHeatPolynomialOfDegreeLE`,
+  `Papers.arxiv_2108_06694.martingale_and_isPredictableQuadVar_of_continuous`.
 
 ## Source correspondence
 
 * Section 4 (Theorem 5, Eq. (45); Corollary 2, Eq. (47); Remark 4):
-  `Papers.«arxiv-2108.06694».exists_isPredictableQuadVar_of_isHeatPolynomialOfDegreeLE`,
-  `Papers.«arxiv-2108.06694».martingale_and_isPredictableQuadVar_of_isHeatPolynomialOfDegreeLE`,
-  `Papers.«arxiv-2108.06694».martingale_and_isPredictableQuadVar_of_continuous`.
+  `Papers.arxiv_2108_06694.exists_isPredictableQuadVar_of_isHeatPolynomialOfDegreeLE`,
+  `Papers.arxiv_2108_06694.martingale_and_isPredictableQuadVar_of_isHeatPolynomialOfDegreeLE`,
+  `Papers.arxiv_2108_06694.martingale_and_isPredictableQuadVar_of_continuous`.
 
 ## Formalization notes
 
-See `Papers/arxiv-2108.06694/HeatPolynomial.lean` for the Remark 4 degree convention note.
+See `Papers/arxiv_2108_06694/HeatPolynomial.lean` for the Remark 4 degree convention note.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

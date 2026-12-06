@@ -72,7 +72,7 @@ Svetlana Tlupova, *"A Novel Regularization for Higher Accuracy in the Solution o
 ## Source correspondence
 
 * `Higher_regularization_revised.tex`:
-  - Section 2 (`\label{sec:numerical_method}`, `\label{StressletHH}`):
+  - Section 2 (Eq. (6)):
     `Papers.«arxiv-2108.13330».stokesBaseProfile`,
     `Papers.«arxiv-2108.13330».stokesSurfaceProfileNew`,
     `Papers.«arxiv-2108.13330».stokesSurfaceProfileOrig`,
@@ -91,12 +91,12 @@ Svetlana Tlupova, *"A Novel Regularization for Higher Accuracy in the Solution o
     `Papers.«arxiv-2108.13330».tendsto_stokesBaseSmoothing_atTop`,
     `Papers.«arxiv-2108.13330».tendsto_stokesSurfaceSmoothingNew_atTop`,
     `Papers.«arxiv-2108.13330».tendsto_stokesSurfaceSmoothingOrig_atTop`.
-  - Section 2 (`\label{s3_high}`):
+  - Section 2 (Eq. (7)):
     `Papers.«arxiv-2108.13330».stokesSurfaceSmoothingOrig`,
     `Papers.«arxiv-2108.13330».stokesSurfaceSmoothingOrig_def`,
     `Papers.«arxiv-2108.13330».stokesSurfaceSmoothingOrig_eq_ansatz`,
     `Papers.«arxiv-2108.13330».contDiff_stokesSurfaceSmoothingOrig`.
-  - Section 3 (`\label{sec:new_regularization}`, Eqs. (9)–(10)):
+  - Section 3 (Eqs. (9)–(10)):
     `Papers.«arxiv-2108.13330».stokesBaseSmoothing`,
     `Papers.«arxiv-2108.13330».stokesBaseSmoothing_def`,
     `Papers.«arxiv-2108.13330».hasDerivAt_stokesBaseSmoothing`,
@@ -104,7 +104,7 @@ Svetlana Tlupova, *"A Novel Regularization for Higher Accuracy in the Solution o
     `Papers.«arxiv-2108.13330».mul_deriv_stokesBaseSmoothing`,
     `Papers.«arxiv-2108.13330».deriv_deriv_stokesBaseSmoothing`,
     `Papers.«arxiv-2108.13330».contDiff_stokesBaseSmoothing`.
-  - Section 3 (`\label{Integral_condition}`, `\label{s3_high_new}`, Eqs. (11)–(15)):
+  - Section 3 (Eqs. (11)–(15)):
     `Papers.«arxiv-2108.13330».stokesSurfaceSmoothingNew`,
     `Papers.«arxiv-2108.13330».stokesSurfaceSmoothingNew_def`,
     `Papers.«arxiv-2108.13330».stokesSurfaceSmoothingNew_eq_ansatz`,
@@ -1315,7 +1315,7 @@ private lemma integral_Ioi_zeroth_two_param_ansatz (a b : ℝ) :
     integral_Ioi_sq_mul_deriv_deriv_stokesBaseSmoothing]
   ring
 
-/-- **Main Moment Theorem (`\label{Integral_condition}`)** for `stokesSurfaceSmoothingNew`:
+/-- **Main Moment Theorem (Eq. (11))** for `stokesSurfaceSmoothingNew`:
 `∫_(0, ∞) r ^ 2 * (stokesSurfaceSmoothingNew r - 1) = 0`. -/
 theorem integral_Ioi_sq_mul_stokesSurfaceSmoothingNew_sub_one :
     ∫ r in Ioi (0 : ℝ), r ^ 2 * (stokesSurfaceSmoothingNew r - 1) = 0 := by

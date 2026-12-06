@@ -22,8 +22,9 @@ recorded below with compiling Lean 4 counterexamples and sharp amended theorems 
 
 1. **Source location (`main.tex`)**:
    - Line 213 (*"By setting $\frac{1}{0} = 0$, the above power mapping can be rewritten as
-     $F(x) = x^{-2}$"*) and line 275 (*"we always assume that $p$ is an odd prime ... $n$ is a
-     positive integer"*): applied without excluding $(p, n) = (3, 1)$ in:
+     $F(x) = x^{-2}$"*), line 136 (*"where $p$ is a prime number and $n$ is a positive integer"*),
+     and line 275 (*"From now on, we always assume that $p$ is an odd prime"*): applied without
+     excluding $(p, n) = (3, 1)$ in:
      - Equation (10) (lines 520–524)
      - Lemma 5 (lines 589–590)
      - Theorem 7 (lines 688–690)
@@ -196,19 +197,45 @@ recorded below with compiling Lean 4 counterexamples and sharp amended theorems 
 ## Scope
 
 - **Formalized prerequisites**: Cited background results — including Lidl–Niederreiter's quadratic
-  polynomial character sum (`[FF, Theorem 5.48]`), Helleseth–Rong–Sandberg's power-mapping
-  uniformity and second-moment collision theorems (`[HRS, Theorems 7 & 10]`), and Silverman's
-  Frobenius eigenvalue power-trace formula, Hasse–Weil bound, and supersingularity trace criterion
-  for $E : y^2 = x(x - 1)(x + 3)$ (`[SilveEC, Chap. V]`) — are proved directly over `Mathlib`,
-  `TauCeti`, and `PaperLib`.
+  polynomial character sum (*Finite Fields*, Theorem 5.48), Helleseth–Rong–Sandberg's power-mapping
+  uniformity and second-moment collision theorems (Theorems 7 and 10), and Silverman's Frobenius
+  eigenvalue power-trace formula, Hasse–Weil bound, and supersingularity trace criterion for
+  $E : y^2 = x(x - 1)(x + 3)$ (*The Arithmetic of Elliptic Curves*, Chap. V) — are proved directly
+  over `Mathlib`, `TauCeti`, and `PaperLib`.
 - **Non-theorem prose/tables**: Table I (literature survey of previously studied exponents) and
   Table II (Magma printout of $\Gamma_{p,1}$ for $p \le 1000$) are expository reference tables;
   the explicit primes $p = 5$ and $p = 7$ from Example 1 and Remark 2 and all three worked cases
-  $(p, n) \in \{(5, 4), (5, 5), (7, 4)\}$ in Section IV.E are proved directly in Lean.
+  $(p, n) \in \{(5, 4), (5, 5), (7, 4)\}$ in Examples 2–4 (Section IV) are proved directly in Lean.
+
+## Theorem Mapping
+
+| Source item (`main.tex`) | Lean module | Key Lean declaration(s) |
+| --- | --- | --- |
+| Definition 1 | `PaperLib` / `CharacterSums.lean` | `FiniteField.diffUniformity`, `FiniteField.diffSpectrumFreq`, `FiniteField.diffSpectrumList` |
+| Theorem 1(i) ($p = 2$) | `CharacterSums.lean` | `diffUniformity_invSqMap_two`, `diffUniformity_powerSubThree_two`, `diffUniformity_powerSubThree_two_of_odd`, `diffUniformity_powerSubThree_two_of_even` |
+| Theorem 1(ii) ($1 \le \delta(F) \le 5$) | `Frequencies.lean` | `diffUniformity_invSqMap_le_five`, `diffUniformity_powerSubThree_le_five`, `one_le_and_le_five_diffUniformity_powerSubThree` |
+| Theorem 1(iii) ($p = 3$, odd $n > 1$) | `Spectrum.lean` | `diffUniformity_powerSubThree_three_of_odd`, `diffSpectrumList_powerSubThree_three_of_odd` |
+| Lemma 2, Eqs. (1)–(3) | `CharacterSums.lean` | `finsum_quadChar_eval_quadratic`, `lambdaOneSum`, `lambdaTwoSum`, `lambdaOneSum_of_char_three`, `lambdaTwoSum_of_char_three` |
+| Theorem 3, Eqs. (4)–(6) | `CharacterSums.lean` | `specEllipticCurve`, `gammaSum`, `lambdaOneSum_eq_gammaSum_sub`, `lambdaTwoSum_eq_gammaSum_sub`, `gammaSum_galoisField_of_frobenius_roots`, `abs_gammaSum_le`, `specCurveDefect_sq_lt` |
+| Remark 1, Example 1, Remark 2 | `CharacterSums.lean` | `gammaSum_and_lambdaSums_galoisField`, `gammaSum_galoisField_five_complex`, `gammaSum_galoisField_seven`, `specCurveDefect_eq_zero_iff_isSupersingular`, `isSupersingular_specEllipticCurve_zmod_seven` |
+| Lemma 4, Remark 3 | `QuarticRoots.lean` | `quarticAuxPoly`, `quarticAuxRootCount_one`, `exists_sq_eq_two_quadChar_eq_one_iff_quartic`, `exists_sq_eq_two_quadChar_galoisField_of_zmod_one`, `exists_sq_eq_two_quadChar_galoisField_of_zmod_neg_one` |
+| Lemma 5, Lemma 6, Theorem 7, Eqs. (9)–(11) | `AlternatingSystem.lean`, `Frequencies.lean` | `alternatingCoordZeroSet`, `alternatingNonzeroSet`, `natCard_inter_alternatingCoordZeroSet_powerSubThree`, `natCard_alternatingCoordZeroSet_powerSubThree`, `natCard_alternatingNonzeroSet_powerSubThree`, `alternatingDiffCount_powerSubThree` |
+| Lemma 8, Eqs. (21)–(22) | `Frequencies.lean` | `sum_diffSpectrumFreq_pow`, `sum_mul_diffSpectrumFreq_pow`, `sum_sq_mul_diffSpectrumFreq_pow_rat`, `sum_range_six_diffSpectrumFreq_powerSubThree` |
+| Eqs. (23)–(26) | `QuarticRoots.lean` | `diffEntry_powerSubThree_one_zero`, `diffEntry_powerSubThree_one_of_ne`, `diffEntry_powerSubThree_one_one`, `quarticAuxRootCount_neg` |
+| Theorem 9 | `Frequencies.lean` | `diffSpectrumFreq_powerSubThree_five`, `diffSpectrumFreq_powerSubThree_five_eq_two_iff`, `diffSpectrumFreq_powerSubThree_five_eq_zero_iff` |
+| Lemma 10, Lemma 11 | `QuarticRoots.lean` | `one_lt_rootMultiplicity_quarticAuxPoly_galoisField_iff`, `exists_one_lt_rootMultiplicity_quarticAuxPoly_iff`, `exists_ne_and_one_lt_rootMultiplicity_quarticAuxPoly_iff`, `quarticAuxRootCount_eq_three_iff` |
+| Theorem 12, Eqs. (28)–(29) | `Frequencies.lean` | `condThreeOne`, `condThreeTwo`, `diffSpectrumFreq_powerSubThree_three`, `diffSpectrumFreq_powerSubThree_three_rat` |
+| Lemma 13, Eqs. (30)–(35) | `QuarticFactorization.lean` | `quarticParamSetA`, `quarticRootTwoSetB`, `depressedQuarticPoly`, `quarticRootTwoEquivParamA`, `pair_quarticRootTwoEquivParamA_one_neg_one` |
+| Theorem 14, Eq. (36) | `QuarticFactorization.lean` | `omegaTwoBase`, `diffSpectrumFreq_powerSubThree_two_three`, `four_mul_diffSpectrumFreq_powerSubThree_two`, `diffSpectrumFreq_powerSubThree_two_rat` |
+| Theorem 15, Remark 4, Eq. (37) | `Frequencies.lean`, `Spectrum.lean` | `diffSpectrumFreq_powerSubThree_zero_one_four_eq_rat`, `diffSpectrum_powerSubThree_master` |
+| Corollary 16, Remark 5 | `Spectrum.lean` | `diffSpectrumFreq_powerSubThree_three_odd`, `diffSpectrumFreq_powerSubThree_three_mod_four_eq_two`, `diffSpectrumFreq_powerSubThree_three_mod_four_eq_zero`, `diffUniformity_powerSubThree_three_mod_four_eq_zero` |
+| Corollary 17 | `Spectrum.lean` | `diffSpectrumFreq_powerSubThree_five_of_odd_rat`, `diffSpectrumFreq_powerSubThree_five_mod_four_eq_two_rat`, `diffSpectrumFreq_powerSubThree_five_mod_four_eq_zero_rat`, `diffUniformity_powerSubThree_five_mod_four_eq_zero` |
+| Corollary 18 | `Spectrum.lean` | `diffSpectrumFreq_powerSubThree_seven_of_odd`, `diffSpectrumFreq_powerSubThree_seven_of_even_rat`, `diffUniformity_powerSubThree_seven`, `isDiffUniform_powerSubThree_seven`, `diffSpectrumList_powerSubThree_seven_of_odd`, `diffSpectrumList_powerSubThree_seven_of_even`, `not_isDiffUniform_powerSubThree_seven_one_four` |
+| Examples 2–4 | `Spectrum.lean` | `diffSpectrumList_powerSubThree_five_four`, `diffSpectrumList_powerSubThree_five_five`, `diffSpectrumList_powerSubThree_seven_four` |
 
 ## Architecture & Module Map
 
-### Shared `PaperLib` Finite-Field Modules
+### Shared `PaperLib` Finite-Field Dependencies
 
 - `PaperLib/FieldTheory/Finite/DifferentialSpectrum.lean`:
   directional discrete derivatives (`FiniteField.discreteDeriv`), difference multiplicities
@@ -256,15 +283,18 @@ recorded below with compiling Lean 4 counterexamples and sharp amended theorems 
   closed-form specializations for $p = 3$ (Corollary 16 & Theorem 1(iii)), $p = 5$ (Corollary 17),
   and $p = 7$ (Corollary 18), boundary counterexamples at $(3, 1)$ and $(7, 1)$, and concrete
   intended-domain witnesses for $(p, n) \in \{(5, 4), (5, 5), (7, 4)\}$ (Examples 2–4).
-- `Papers/arxiv_2108_03088.lean`: top-level umbrella re-exporting all six paper modules.
 
 ## Verification
 
 ```bash
-lake build --no-ansi -q PaperLib.FieldTheory.Finite.DifferentialSpectrum PaperLib.FieldTheory.Finite.QuadraticCharacter Papers.arxiv_2108_03088
-lake exe runLinter --no-build PaperLib.FieldTheory.Finite.DifferentialSpectrum PaperLib.FieldTheory.Finite.QuadraticCharacter Papers.arxiv_2108_03088
-lake exe module-system PaperLib.FieldTheory.Finite.DifferentialSpectrum PaperLib.FieldTheory.Finite.QuadraticCharacter Papers.arxiv_2108_03088
-lake exe axioms --module PaperLib.FieldTheory.Finite.DifferentialSpectrum
-lake exe axioms --module PaperLib.FieldTheory.Finite.QuadraticCharacter
-lake exe axioms --module Papers.arxiv_2108_03088
+lake build --no-ansi -q
+lake exe runLinter --no-build \
+  Papers.arxiv_2108_03088.CharacterSums Papers.arxiv_2108_03088.QuarticRoots \
+  Papers.arxiv_2108_03088.AlternatingSystem Papers.arxiv_2108_03088.Frequencies \
+  Papers.arxiv_2108_03088.QuarticFactorization Papers.arxiv_2108_03088.Spectrum
+lake exe module-system \
+  Papers.arxiv_2108_03088.CharacterSums Papers.arxiv_2108_03088.QuarticRoots \
+  Papers.arxiv_2108_03088.AlternatingSystem Papers.arxiv_2108_03088.Frequencies \
+  Papers.arxiv_2108_03088.QuarticFactorization Papers.arxiv_2108_03088.Spectrum
+lake exe axioms --root Papers
 ```

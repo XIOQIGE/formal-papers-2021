@@ -15,6 +15,7 @@ public import Papers.arxiv_2110_15494.NoisyBounds
 
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Topology.Order.IntermediateValue
+import Papers.arxiv_2110_15494.Rayleigh
 
 /-!
 # Noisy Slowness Resolution, Inverse Problem Sufficiency, and Errata (`arXiv:2110.15494`)
@@ -23,7 +24,7 @@ Formalization of the remaining Section 5 noisy-data theorems
 (`paper.ltx`, ll. 968–1199) of William W. Symes, *Error Bounds
 for Extended Source Inversion applied to an Acoustic Transmission Inverse Problem*
 (`arXiv:2110.15494`):
-- **Noisy slowness resolution (`\label{thm:mnoiseres}`, ll. 968–1028)**:
+- **Noisy slowness resolution (Theorem 5, ll. 968–1028)**:
   - `abs_sub_le_mnoiseres_of_domain_bound`: uniform domain slowness localization bound under
     any peak-matching `δ ≥ 0` and `α > 0`;
   - `exists_alpha_abs_sub_le_mnoiseres`: unconditional existence of `α > 0` (`4πrα D = 1 / √3`)
@@ -32,7 +33,7 @@ for Extended Source Inversion applied to an Acoustic Transmission Inverse Proble
     with `(2 + δ) μ` denominator under `4πrα ((mMax - mMin) r + μ) ≤ 1 / √3`;
   - `mnoiseres_symes_false`: compiling counterexample at `m_* = 2`, `m_\flat = 1000`,
     `w_* = 1_{[-1/25, 1/25]}`, `η = 1/10`, `α = 1` refuting the unguarded theorem.
-- **Noisy inverse-problem sufficiency (`\label{thm:ipnoisesuf}`, ll. 1093–1199)**:
+- **Noisy inverse-problem sufficiency (Theorem 6, ll. 1093–1199)**:
   - `norm_forwardOp_cutoff_normalSol_sub_le_of_abs_sub_le`: structural unconditional residual
     bound `‖F[m](E_λ w_α[m; d]) - d‖ ≤ (p + η) ‖d‖` via `sq_weighted_sum_le_add_mul_sum_sq`;
   - `isInverseProblemSolution_of_abs_sub_le` &
@@ -50,17 +51,17 @@ for Extended Source Inversion applied to an Acoustic Transmission Inverse Proble
 ## Formalization Notes
 
 - `paper.ltx`, ll. 968–1028:
-  1. Inherits the `2 η` vs `η(1 + η)` perturbation factor from `\label{eqn:gradlip}` (`2 η < 1`
+  1. Inherits the `2 η` vs `η(1 + η)` perturbation factor from eq. (46) (`2 η < 1`
      replaces `η < (√5 - 1) / 2` and `4η / (1 - 2η)` replaces `2η(1 + η) / (1 - η(1 + η))`).
   2. Inherits the wide-domain `((mMax - mMin) r + μ)²` denominator discrepancy, and falsely
-     asserts `\label{eqn:mnoisesuff}` holds for *all* `α > 0` without a small-`α` /
+     asserts eq. (49) holds for *all* `α > 0` without a small-`α` /
      peak-matching constraint (`mnoiseres_symes_false`; standing `w_* ≠ 0` is kept explicit).
 - `paper.ltx`, ll. 1093–1199:
-  1. Inherits the unguarded `\label{thm:mnoiseres}` slowness bound, which fails for small `α` on
+  1. Inherits the unguarded Theorem 5 slowness bound, which fails for small `α` on
      wide domains (`ipnoisesuf_symes_false`).
-  2. Bounds the residual in terms of `‖d_*‖` instead of `‖d‖`, whereas `\label{eqn:probstat0}`
+  2. Bounds the residual in terms of `‖d_*‖` instead of `‖d‖`, whereas eq. (5)
      requires `‖F[m]w - d‖ ≤ ε ‖d‖`; repaired via `sq_weighted_sum_le_add_mul_sum_sq`.
-  3. Prints `(8πrαλ)² / (1 + (8πrαλ)²)` in `\label{eqn:ipnoiseeps}` (`(4πrαλ)² / (1 + (4πrαλ)²)`
+  3. Prints `(8πrαλ)² / (1 + (8πrαλ)²)` in eq. (52) (`(4πrαλ)² / (1 + (4πrαλ)²)`
      is already sharp), and `λ ≤ λ_max` is unneeded for the Hilbert-space estimate once
      `μ ∈ (0, λ_max]`.
 -/
@@ -222,7 +223,7 @@ private lemma ae_sq_disjoint_combo {tMin tMax a₁ b₁ a₂ b₂ : ℝ} {μ₀ 
 
 /-! ### 1. Slowness Resolution Theorem and Disproof -/
 
-/-- Uniform slowness-domain resolution bound for `\label{thm:mnoiseres}`: if `δ ≥ 0` and
+/-- Uniform slowness-domain resolution bound for Theorem 5: if `δ ≥ 0` and
 `α > 0` satisfy `2 η ≤ (16 / (3√3)) · 4πrα δ μ / (1 + (4πrα ((mMax - mMin) r + μ))²)²`
 with `‖n‖ < ‖d_*‖` and `w_* ≠ 0`, then any stationary point `m ∈ [mMin, mMax]` of
 `\tilde{J}_α[·; d_* + n]` satisfies `|m - m_*| ≤ (1 + δ) μ / r`. -/
@@ -301,7 +302,7 @@ theorem exists_alpha_abs_sub_le_mnoiseres
     hη hd hdelta_nn halpha_pos hstat hbnd
   exact hres.trans_eq (by dsimp only [delta, D]; ring)
 
-/-- Repaired small-`α` form of `\label{thm:mnoiseres}`: under `4πrα ((mMax - mMin) r + μ) ≤ 1 / √3`
+/-- Repaired small-`α` form of Theorem 5: under `4πrα ((mMax - mMin) r + μ) ≤ 1 / √3`
 and `2 η ≤ (16 / (3√3)) · 4πrα δ μ / (1 + (4πrα (2 + δ) μ)²)²` for any `δ ≥ 0`, every stationary
 point `m ∈ [mMin, mMax]` satisfies `|m - m_*| ≤ (1 + δ) (μ / r)`. Unlike the general domain bound,
 the denominator depends only on `(2 + δ) μ` and coexists with wide domains
@@ -526,7 +527,7 @@ private lemma exists_wide_domain_stationary_of
   exact ⟨m, wStar, dStar, n, hrec, hm_icc, hw_mem, hw_ne, rfl, hn_norm, hn_lt, hd_ae, hn_ae,
     hm_zero⟩
 
-/-- Compiling erratum disproof for Symes's unguarded Theorem `\label{thm:mnoiseres}`: both the
+/-- Compiling erratum disproof for Symes's unguarded Theorem 5: both the
 literal `η < (√5 - 1) / 2` version with
 `(1 + 2η(1 + η) / (1 - η(1 + η))) (μ / r)` and the repaired-threshold `2 η < 1` version with
 `(1 + 4η / (1 - 2η)) (μ / r)` fail on wide domains at `α = 1`, `m_* = 2`, `m_\flat = 1000`,
@@ -636,7 +637,7 @@ private lemma dataIntervalCutoffL_forwardOp_eq_self
       exact hmem ⟨by linarith [(abs_le.1 h2).1], by linarith [(abs_le.1 h2).2]⟩
     rw [Set.indicator_of_notMem hmem, hd, hw hnot, mul_zero]
 
-/-- Structural unconditional noisy residual bound for `\label{thm:ipnoisesuf}`: whenever
+/-- Structural unconditional noisy residual bound for Theorem 6: whenever
 `|m - m_*| r ≤ λ - μ` and `p + η ≤ 1` with `p = (4πrαλ)² / (1 + (4πrαλ)²)` and
 `η = ‖n‖ / ‖d_*‖`, `‖F[m](E_λ w_α[m; d]) - d‖ ≤ (p + η) ‖d‖` holds unconditionally (without
 assuming `d ≠ 0`, `λ ≤ λ_max`, or the factor-of-2 slack in `8πrαλ`). -/
@@ -766,7 +767,7 @@ theorem isInverseProblemSolution_of_abs_sub_le
     hnorm.trans (mul_le_mul_of_nonneg_right heps (norm_nonneg d))⟩
 
 /-- Corollary of `isInverseProblemSolution_of_abs_sub_le` under Symes's looser
-`(8πrαλ)² / (1 + (8πrαλ)²) + η ≤ ε` threshold `\label{eqn:ipnoiseeps}`. -/
+`(8πrαλ)² / (1 + (8πrαλ)²) + η ≤ ε` threshold eq. (52). -/
 theorem isInverseProblemSolution_of_abs_sub_le_symes_eps
     {tMin tMax r mMin mMax lamMax mu lam mStar m alpha eps : ℝ}
     {wStar : Lp ℝ 2 (volume : Measure ℝ)}
@@ -791,10 +792,10 @@ theorem isInverseProblemSolution_of_abs_sub_le_symes_eps
   exact isInverseProblemSolution_of_abs_sub_le hrec hr hmu hmStar hm hwStar hwStar_ne hdStar hd
     halpha hloc (by linarith) heps1
 
-/-- Domain-uniform repaired Theorem `\label{thm:ipnoisesuf}`: at any stationary point
+/-- Domain-uniform repaired Theorem 6: at any stationary point
 `m ∈ (mMin, mMax)` of `\tilde{J}_α[·; d]` satisfying `abs_sub_le_mnoiseres_of_domain_bound`
 with `(2 + δ) μ ≤ λ` and `(4πrαλ)² / (1 + (4πrαλ)²) + η ≤ ε ≤ 1`,
-`(m, E_λ w_α[m; d])` solves the inverse problem `\label{eqn:probstat0}`. -/
+`(m, E_λ w_α[m; d])` solves the inverse problem eq. (5). -/
 theorem isInverseProblemSolution_of_stationary_vpmObj_ramp_noisy
     {tMin tMax r mMin mMax lamMax mu lam mStar m alpha delta eps : ℝ}
     {wStar : Lp ℝ 2 (volume : Measure ℝ)}
@@ -823,7 +824,7 @@ theorem isInverseProblemSolution_of_stationary_vpmObj_ramp_noisy
   exact isInverseProblemSolution_of_abs_sub_le hrec hr hmu hmStar hm hwStar hwStar_ne hdStar hd
     halpha.le hloc heps heps1
 
-/-- Repaired small-`α` form of Theorem `\label{thm:ipnoisesuf}`: for any `δ ≥ 0`, under
+/-- Repaired small-`α` form of Theorem 6: for any `δ ≥ 0`, under
 `4πrα ((mMax - mMin) r + μ) ≤ 1 / √3`, the small-`α` peak-matching inequality with `(2 + δ) μ`
 denominator, `(2 + δ) μ ≤ λ`, and `(4πrαλ)² / (1 + (4πrαλ)²) + η ≤ ε ≤ 1`, any stationary point
 `m ∈ (mMin, mMax)` yields an inverse problem solution `(m, E_λ w_α[m; d])`. -/
@@ -857,10 +858,10 @@ theorem isInverseProblemSolution_of_stationary_vpmObj_ramp_noisy_small_alpha
   exact isInverseProblemSolution_of_abs_sub_le hrec hr hmu hmStar hm hwStar hwStar_ne hdStar hd
     halpha.le hloc heps heps1
 
-/-- Compiling erratum disproof for Symes's unguarded Theorem `\label{thm:ipnoisesuf}`: on a
+/-- Compiling erratum disproof for Symes's unguarded Theorem 6: on a
 wide slowness domain at `α = 1/1000`, `m_* = 2`, `m_\flat = 10^5`, `μ = 1/4`, `λ = 1`, and
-`ε = 1/2`, both the literal `\label{eqn:mnoisecond}` / `\label{eqn:ipnoiselam}` /
-`\label{eqn:ipnoiseeps}` statement and the `2 η < 1` threshold version produce a stationary
+`ε = 1/2`, both the literal eq. (48) / eq. (51) /
+eq. (52) statement and the `2 η < 1` threshold version produce a stationary
 point `m ∈ [99999, 100000]` where `‖F[m](E_λ w_α[m; d]) - d‖ ≥ ‖d_*‖ > (1/2) ‖d‖`, refuting
 `IsInverseProblemSolution`. -/
 theorem ipnoisesuf_symes_false :

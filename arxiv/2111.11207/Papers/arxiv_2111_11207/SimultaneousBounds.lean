@@ -426,7 +426,7 @@ lemma bcPostCutNode_def {n : ℕ} {B : Type*} (u : TreePath (BCNode n))
           match ofLex (a 1) with
           | Sum.inr wave => u.curr.addConstraints wave
           | Sum.inl _ => u.curr := by
-  unfold bcPostCutNode; rfl
+  cases u; unfold bcPostCutNode; rfl
 
 @[simp, grind =] theorem bcPostCutNode_none {n : ℕ} {B : Type*} (u : TreePath (BCNode n)) :
     bcPostCutNode (B := B) u none = u.curr := by
@@ -436,12 +436,12 @@ theorem bcPostCutNode_some_inr {n : ℕ} {B : Type*} (u : TreePath (BCNode n))
     (a : Fin 2 → BCCombinedAction B (CGCutWave n)) (wave : CGCutWave n)
     (ha : ofLex (a 1) = Sum.inr wave) :
     bcPostCutNode u (some a) = u.curr.addConstraints wave := by
-  rw [bcPostCutNode_def]; dsimp only; rw [ha]
+  rw [bcPostCutNode_def u (some a)]; dsimp only; rw [ha]
 
 /-- Post-action LP-relaxation fathoming rule (`arxiv.tex` Section 4.0, line 192): fathoms node `u`
 after applying action `oa` iff the post-cut LP relaxation `(bcPostCutNode u oa).polyhedron` is
 infeasible, admits an integral LP optimal solution, or is bounded above on its LP relaxation by an
-incumbent integer feasible solution in `T.nodes`. -/
+integral LP-relaxation optimum already found at a fathomed node `v ∈ T.fathomed`. -/
 noncomputable def bcPostCutFathom {n : ℕ} {B : Type*} :
     PartialTree (BCNode n) → TreePath (BCNode n) →
       Option (Fin 2 → BCCombinedAction B (CGCutWave n)) → Bool :=
@@ -451,7 +451,8 @@ noncomputable def bcPostCutFathom {n : ℕ} {B : Type*} :
     decide (¬ q.polyhedron.Nonempty ∨
       (∃ x ∈ q.polyhedron, IsMaxOn (fun y ↦ q.obj ⬝ᵥ y) q.polyhedron x ∧
         x ∈ intPoints (Fin n)) ∨
-      (∃ v ∈ T.nodes, ∃ z ∈ v.curr.feasibleIntPoints,
+      (∃ v ∈ T.fathomed, ∃ z ∈ v.curr.polyhedron,
+        IsMaxOn (fun y ↦ v.curr.obj ⬝ᵥ y) v.curr.polyhedron z ∧ z ∈ intPoints (Fin n) ∧
         ∀ y ∈ q.polyhedron, q.obj ⬝ᵥ y ≤ v.curr.obj ⬝ᵥ z))
 
 lemma bcPostCutFathom_def {n : ℕ} {B : Type*} (T : PartialTree (BCNode n))
@@ -462,11 +463,12 @@ lemma bcPostCutFathom_def {n : ℕ} {B : Type*} (T : PartialTree (BCNode n))
       decide (¬ q.polyhedron.Nonempty ∨
         (∃ x ∈ q.polyhedron, IsMaxOn (fun y ↦ q.obj ⬝ᵥ y) q.polyhedron x ∧
           x ∈ intPoints (Fin n)) ∨
-        (∃ v ∈ T.nodes, ∃ z ∈ v.curr.feasibleIntPoints,
+        (∃ v ∈ T.fathomed, ∃ z ∈ v.curr.polyhedron,
+          IsMaxOn (fun y ↦ v.curr.obj ⬝ᵥ y) v.curr.polyhedron z ∧ z ∈ intPoints (Fin n) ∧
           ∀ y ∈ q.polyhedron, q.obj ⬝ᵥ y ≤ v.curr.obj ⬝ᵥ z)) := by
   rw [bcPostCutFathom]
 
-@[simp, grind =] theorem bcPostCutFathom_eq_true_iff {n : ℕ} {B : Type*}
+@[grind =] theorem bcPostCutFathom_eq_true_iff {n : ℕ} {B : Type*}
     (T : PartialTree (BCNode n)) (u : TreePath (BCNode n))
     (oa : Option (Fin 2 → BCCombinedAction B (CGCutWave n))) :
     bcPostCutFathom T u oa = true ↔
@@ -474,7 +476,8 @@ lemma bcPostCutFathom_def {n : ℕ} {B : Type*} (T : PartialTree (BCNode n))
       ¬ q.polyhedron.Nonempty ∨
         (∃ x ∈ q.polyhedron, IsMaxOn (fun y ↦ q.obj ⬝ᵥ y) q.polyhedron x ∧
           x ∈ intPoints (Fin n)) ∨
-        (∃ v ∈ T.nodes, ∃ z ∈ v.curr.feasibleIntPoints,
+        (∃ v ∈ T.fathomed, ∃ z ∈ v.curr.polyhedron,
+          IsMaxOn (fun y ↦ v.curr.obj ⬝ᵥ y) v.curr.polyhedron z ∧ z ∈ intPoints (Fin n) ∧
           ∀ y ∈ q.polyhedron, q.obj ⬝ᵥ y ≤ v.curr.obj ⬝ᵥ z) := by
   let _ := Classical.propDecidable
   rw [bcPostCutFathom_def]
@@ -614,7 +617,7 @@ theorem exists_nontrivial_branchAndCutBounds_witness :
     rw [bcPostCutFathom_eq_true_iff] at htrue
     dsimp only at htrue
     rw [bcPostCutNode_none, TreePath.curr_rootOnly] at htrue
-    rcases htrue with hne | ⟨x, hxP, hmax, hxI⟩ | ⟨v, hv, z, hz, hdom⟩
+    rcases htrue with hne | ⟨x, hxP, hmax, hxI⟩ | ⟨v, hv, _⟩
     · exact hne ⟨xFrac, hxFrac_mem⟩
     · have hx0 : x = 0 := by
         have hmem : x ∈ q₀.feasibleIntPoints := BCNode.mem_feasibleIntPoints_iff.mpr ⟨hxP, hxI⟩
@@ -622,13 +625,7 @@ theorem exists_nontrivial_branchAndCutBounds_witness :
       subst hx0
       have hle : q₀.obj ⬝ᵥ xFrac ≤ q₀.obj ⬝ᵥ (0 : Fin 2 → ℝ) := hmax hxFrac_mem
       linarith [hobj_xFrac, hobj_zero]
-    · simp only [T₀, PartialTree.singleton_nodes, Finset.mem_singleton] at hv
-      subst hv
-      rw [TreePath.curr_rootOnly, hint_eq, Set.mem_singleton_iff] at hz
-      subst hz
-      rw [TreePath.curr_rootOnly] at hdom
-      have hle : q₀.obj ⬝ᵥ xFrac ≤ q₀.obj ⬝ᵥ (0 : Fin 2 → ℝ) := hdom xFrac hxFrac_mem
-      linarith [hobj_xFrac, hobj_zero]
+    · simp [T₀] at hv
   have hA_all : ∀ i : Fin 2, (E.actions i T₀ rootU).Nonempty := by
     intro i; fin_cases i
     · refine ⟨toLex (Sum.inl d₀), ?_⟩

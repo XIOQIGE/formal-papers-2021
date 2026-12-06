@@ -55,7 +55,7 @@ See `README.md#formalization-notes` for the boundary-index correction
 $F_{(t, t-1)} = 0 \to F_{(t-1, t)} = 0$ in Lemma 1 (Eq. (6)).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2109_10666
 
@@ -104,35 +104,35 @@ variable (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z)
 
 /-- Initial-state polyhedron
 $\mathcal{X}_0 = \{x \mid H_{\mathcal{X}_0} x \le h_{\mathcal{X}_0}\}$. -/
-def setX₀ : Set (Fin n_x → ℝ) := matrixPolyhedron sys.initMat sys.initRhs
+@[expose] def setX₀ : Set (Fin n_x → ℝ) := matrixPolyhedron sys.initMat sys.initRhs
 
 /-- Process-noise polyhedron $\mathcal{W} = \{w \mid H_{\mathcal{W}} w \le h_{\mathcal{W}}\}$. -/
-def setW : Set (Fin n_x → ℝ) := matrixPolyhedron sys.procNoiseMat sys.procNoiseRhs
+@[expose] def setW : Set (Fin n_x → ℝ) := matrixPolyhedron sys.procNoiseMat sys.procNoiseRhs
 
 /-- Measurement-noise polyhedron
 $\mathcal{V} = \{v \mid H_{\mathcal{V}} v \le h_{\mathcal{V}}\}$. -/
-def setV : Set (Fin n_y → ℝ) := matrixPolyhedron sys.measNoiseMat sys.measNoiseRhs
+@[expose] def setV : Set (Fin n_y → ℝ) := matrixPolyhedron sys.measNoiseMat sys.measNoiseRhs
 
 /-- Admissible-input polyhedron $\mathcal{U} = \{u \mid H_{\mathcal{U}} u \le h_{\mathcal{U}}\}$. -/
-def setU : Set (Fin n_u → ℝ) := matrixPolyhedron sys.inputMat sys.inputRhs
+@[expose] def setU : Set (Fin n_u → ℝ) := matrixPolyhedron sys.inputMat sys.inputRhs
 
 /-- Safety polyhedron $\mathcal{Z} = \{z \mid H_{\mathcal{Z}} z \le h_{\mathcal{Z}}\}$. -/
-def setZ : Set (Fin n_z → ℝ) := matrixPolyhedron sys.safetyMat sys.safetyRhs
+@[expose] def setZ : Set (Fin n_z → ℝ) := matrixPolyhedron sys.safetyMat sys.safetyRhs
 
 /-- Definitional unfolding of `setX₀`. -/
-lemma setX₀_def : sys.setX₀ = matrixPolyhedron sys.initMat sys.initRhs := rfl
+lemma setX₀_def : sys.setX₀ = matrixPolyhedron sys.initMat sys.initRhs := by rfl
 
 /-- Definitional unfolding of `setW`. -/
-lemma setW_def : sys.setW = matrixPolyhedron sys.procNoiseMat sys.procNoiseRhs := rfl
+lemma setW_def : sys.setW = matrixPolyhedron sys.procNoiseMat sys.procNoiseRhs := by rfl
 
 /-- Definitional unfolding of `setV`. -/
-lemma setV_def : sys.setV = matrixPolyhedron sys.measNoiseMat sys.measNoiseRhs := rfl
+lemma setV_def : sys.setV = matrixPolyhedron sys.measNoiseMat sys.measNoiseRhs := by rfl
 
 /-- Definitional unfolding of `setU`. -/
-lemma setU_def : sys.setU = matrixPolyhedron sys.inputMat sys.inputRhs := rfl
+lemma setU_def : sys.setU = matrixPolyhedron sys.inputMat sys.inputRhs := by rfl
 
 /-- Definitional unfolding of `setZ`. -/
-lemma setZ_def : sys.setZ = matrixPolyhedron sys.safetyMat sys.safetyRhs := rfl
+lemma setZ_def : sys.setZ = matrixPolyhedron sys.safetyMat sys.safetyRhs := by rfl
 
 @[simp, grind =]
 lemma mem_setX₀_iff {x : Fin n_x → ℝ} : x ∈ sys.setX₀ ↔ sys.initMat *ᵥ x ≤ sys.initRhs := Iff.rfl
@@ -154,13 +154,13 @@ lemma mem_setU_iff {u : Fin n_u → ℝ} : u ∈ sys.setU ↔ sys.inputMat *ᵥ 
 lemma mem_setZ_iff {z : Fin n_z → ℝ} : z ∈ sys.setZ ↔ sys.safetyMat *ᵥ z ≤ sys.safetyRhs := Iff.rfl
 
 /-- All uncertainty polyhedra $\mathcal{X}_0, \mathcal{W}, \mathcal{V}$ are nonempty. -/
-def UncertaintyNonempty : Prop :=
+@[expose] def UncertaintyNonempty : Prop :=
   sys.setX₀.Nonempty ∧ sys.setW.Nonempty ∧ sys.setV.Nonempty
 
 /-- Definitional unfolding of `UncertaintyNonempty`. -/
 lemma uncertaintyNonempty_def :
     sys.UncertaintyNonempty = (sys.setX₀.Nonempty ∧ sys.setW.Nonempty ∧ sys.setV.Nonempty) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma uncertaintyNonempty_iff :
@@ -175,13 +175,13 @@ section Schedules
 
 /-- A schedule $\sigma : \mathrm{Fin}\,T \to \mathbb{R}$ is binary if $\sigma_t \in \{0, 1\}$ for
 every $t \in \mathrm{Fin}\,T$. -/
-def IsBinarySchedule {T : ℕ} (σ : Fin T → ℝ) : Prop :=
+@[expose] def IsBinarySchedule {T : ℕ} (σ : Fin T → ℝ) : Prop :=
   ∀ t : Fin T, σ t = 0 ∨ σ t = 1
 
 /-- Definitional unfolding of `IsBinarySchedule`. -/
 lemma isBinarySchedule_def {T : ℕ} (σ : Fin T → ℝ) :
     IsBinarySchedule σ = ∀ t : Fin T, σ t = 0 ∨ σ t = 1 :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma isBinarySchedule_iff {T : ℕ} {σ : Fin T → ℝ} :
@@ -190,14 +190,14 @@ lemma isBinarySchedule_iff {T : ℕ} {σ : Fin T → ℝ} :
 
 /-- Measurement and control budget constraints: $\sum_{t=0}^{T-1} \sigma^m_t \le N_m$ and
 $\sum_{t=0}^{T-1} \sigma^c_t \le N_c$. -/
-def SatisfiesBudget {T : ℕ} (N_m N_c : ℕ) (σ_m σ_c : Fin T → ℝ) : Prop :=
+@[expose] def SatisfiesBudget {T : ℕ} (N_m N_c : ℕ) (σ_m σ_c : Fin T → ℝ) : Prop :=
   (∑ t : Fin T, σ_m t) ≤ (N_m : ℝ) ∧ (∑ t : Fin T, σ_c t) ≤ (N_c : ℝ)
 
 /-- Definitional unfolding of `SatisfiesBudget`. -/
 lemma satisfiesBudget_def {T : ℕ} (N_m N_c : ℕ) (σ_m σ_c : Fin T → ℝ) :
     SatisfiesBudget N_m N_c σ_m σ_c =
       ((∑ t : Fin T, σ_m t) ≤ (N_m : ℝ) ∧ (∑ t : Fin T, σ_c t) ≤ (N_c : ℝ)) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma satisfiesBudget_iff {T : ℕ} {N_m N_c : ℕ} {σ_m σ_c : Fin T → ℝ} :
@@ -228,13 +228,13 @@ def assembleGainMatrix {T : ℕ} (Fblk : Fin T → Fin T → Matrix (Fin n_u) (F
 lemma assembleGainMatrix_def {T : ℕ} (Fblk : Fin T → Fin T → Matrix (Fin n_u) (Fin n_y) ℝ) :
     assembleGainMatrix Fblk =
       Matrix.of fun ⟨t, i⟩ ⟨τ, j⟩ ↦ if τ ≤ t then Fblk t τ i j else 0 :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma assembleGainMatrix_apply {T : ℕ} (Fblk : Fin T → Fin T → Matrix (Fin n_u) (Fin n_y) ℝ)
     (t τ : Fin T) (i : Fin n_u) (j : Fin n_y) :
     assembleGainMatrix Fblk (t, i) (τ, j) = if τ ≤ t then Fblk t τ i j else 0 :=
-  rfl
+  by rfl
 
 /-- `assembleGainMatrix Fblk` is always block lower triangular. -/
 theorem isBlockLowerTriangular_assembleGainMatrix {T : ℕ}
@@ -252,13 +252,13 @@ def gainBlock {T : ℕ} (F : Matrix (Fin T × Fin n_u) (Fin T × Fin n_y) ℝ) (
 /-- Definitional unfolding of `gainBlock`. -/
 lemma gainBlock_def {T : ℕ} (F : Matrix (Fin T × Fin n_u) (Fin T × Fin n_y) ℝ) (t τ : Fin T) :
     gainBlock F t τ = Matrix.of fun i j ↦ F (t, i) (τ, j) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma gainBlock_apply {T : ℕ} (F : Matrix (Fin T × Fin n_u) (Fin T × Fin n_y) ℝ) (t τ : Fin T)
     (i : Fin n_u) (j : Fin n_y) :
     gainBlock F t τ i j = F (t, i) (τ, j) :=
-  rfl
+  by rfl
 
 /-- Assembling the blocks of a block lower-triangular matrix recovers the original matrix. -/
 theorem assembleGainMatrix_gainBlock {T : ℕ}
@@ -315,7 +315,7 @@ lemma scheduledState_def
     (F : Fin T → Fin T → Matrix (Fin n_u) (Fin n_y) ℝ)
     (x₀ : Fin n_x → ℝ) (w : Fin T → Fin n_x → ℝ) (v : Fin T → Fin n_y → ℝ) :
     scheduledState sys σ_m σ_c f F x₀ w v = (scheduledStep sys σ_m σ_c f F x₀ w v T).1 :=
-  rfl
+  by rfl
 
 /-- Input trajectory $\{u_t\}_{t=0}^{T-1}$ generated by the missing-measurement zero-order-hold
 closed-loop dynamics. -/
@@ -334,7 +334,7 @@ lemma scheduledInput_def
     (F : Fin T → Fin T → Matrix (Fin n_u) (Fin n_y) ℝ)
     (x₀ : Fin n_x → ℝ) (w : Fin T → Fin n_x → ℝ) (v : Fin T → Fin n_y → ℝ) :
     scheduledInput sys σ_m σ_c f F x₀ w v = (scheduledStep sys σ_m σ_c f F x₀ w v T).2 :=
-  rfl
+  by rfl
 
 /-- Performance output trajectory $z_t = D x_t + d$ generated by the missing-measurement
 zero-order-hold closed-loop dynamics. -/
@@ -354,7 +354,7 @@ lemma scheduledOutput_def
     (x₀ : Fin n_x → ℝ) (w : Fin T → Fin n_x → ℝ) (v : Fin T → Fin n_y → ℝ) :
     scheduledOutput sys σ_m σ_c f F x₀ w v =
       fun t ↦ sys.D *ᵥ scheduledState sys σ_m σ_c f F x₀ w v t + sys.d :=
-  rfl
+  by rfl
 
 /-- Evaluation of `scheduledOutput` at time `t`. -/
 @[simp, grind =]
@@ -366,7 +366,7 @@ lemma scheduledOutput_apply
     (t : Fin (T + 1)) :
     scheduledOutput sys σ_m σ_c f F x₀ w v t =
       sys.D *ᵥ scheduledState sys σ_m σ_c f F x₀ w v t + sys.d :=
-  rfl
+  by rfl
 
 /-- Simultaneous state and input trajectories generated by the full-observation prohibited-gain
 closed-loop dynamics (where every $y_\tau = C x_\tau + v_\tau$ is available and
@@ -410,7 +410,7 @@ lemma prohibitedState_def
     (f : Fin T → Fin n_u → ℝ) (F : Fin T → Fin T → Matrix (Fin n_u) (Fin n_y) ℝ)
     (x₀ : Fin n_x → ℝ) (w : Fin T → Fin n_x → ℝ) (v : Fin T → Fin n_y → ℝ) :
     prohibitedState sys f F x₀ w v = (prohibitedStep sys f F x₀ w v T).1 :=
-  rfl
+  by rfl
 
 /-- Input trajectory $\{u_t\}_{t=0}^{T-1}$ generated by the full-observation dynamics. -/
 noncomputable def prohibitedInput
@@ -427,7 +427,7 @@ lemma prohibitedInput_def
     (f : Fin T → Fin n_u → ℝ) (F : Fin T → Fin T → Matrix (Fin n_u) (Fin n_y) ℝ)
     (x₀ : Fin n_x → ℝ) (w : Fin T → Fin n_x → ℝ) (v : Fin T → Fin n_y → ℝ) :
     prohibitedInput sys f F x₀ w v = (prohibitedStep sys f F x₀ w v T).2 :=
-  rfl
+  by rfl
 
 /-- Performance output trajectory $z_t = D x_t + d$ generated by the full-observation dynamics. -/
 noncomputable def prohibitedOutput
@@ -445,7 +445,7 @@ lemma prohibitedOutput_def
     (x₀ : Fin n_x → ℝ) (w : Fin T → Fin n_x → ℝ) (v : Fin T → Fin n_y → ℝ) :
     prohibitedOutput sys f F x₀ w v =
       fun t ↦ sys.D *ᵥ prohibitedState sys f F x₀ w v t + sys.d :=
-  rfl
+  by rfl
 
 /-- Evaluation of `prohibitedOutput` at time `t`. -/
 @[simp, grind =]
@@ -456,7 +456,7 @@ lemma prohibitedOutput_apply
     (t : Fin (T + 1)) :
     prohibitedOutput sys f F x₀ w v t =
       sys.D *ᵥ prohibitedState sys f F x₀ w v t + sys.d :=
-  rfl
+  by rfl
 
 /-- `scheduledStep` at `0`. -/
 @[simp, grind =]
@@ -466,7 +466,7 @@ lemma scheduledStep_zero
     (F : Fin T → Fin T → Matrix (Fin n_u) (Fin n_y) ℝ)
     (x₀ : Fin n_x → ℝ) (w : Fin T → Fin n_x → ℝ) (v : Fin T → Fin n_y → ℝ) :
     scheduledStep sys σ_m σ_c f F x₀ w v 0 = (fun _ ↦ x₀, fun i ↦ Fin.elim0 i) :=
-  rfl
+  by rfl
 
 /-- `scheduledStep` at `k + 1`. -/
 lemma scheduledStep_succ
@@ -488,7 +488,7 @@ lemma scheduledStep_succ
       let xNext : Fin n_x → ℝ :=
         if hk : k < T then sys.A *ᵥ prev.1 (Fin.last k) + sys.B *ᵥ uCurr + w ⟨k, hk⟩ else 0
       (Fin.snoc prev.1 xNext, Fin.snoc prev.2 uCurr) :=
-  rfl
+  by rfl
 
 /-- `prohibitedStep` at `0`. -/
 @[simp, grind =]
@@ -497,7 +497,7 @@ lemma prohibitedStep_zero
     (f : Fin T → Fin n_u → ℝ) (F : Fin T → Fin T → Matrix (Fin n_u) (Fin n_y) ℝ)
     (x₀ : Fin n_x → ℝ) (w : Fin T → Fin n_x → ℝ) (v : Fin T → Fin n_y → ℝ) :
     prohibitedStep sys f F x₀ w v 0 = (fun _ ↦ x₀, fun i ↦ Fin.elim0 i) :=
-  rfl
+  by rfl
 
 /-- `prohibitedStep` at `k + 1`. -/
 lemma prohibitedStep_succ
@@ -516,7 +516,7 @@ lemma prohibitedStep_succ
       let xNext : Fin n_x → ℝ :=
         if hk : k < T then sys.A *ᵥ prev.1 (Fin.last k) + sys.B *ᵥ uCurr + w ⟨k, hk⟩ else 0
       (Fin.snoc prev.1 xNext, Fin.snoc prev.2 uCurr) :=
-  rfl
+  by rfl
 
 private lemma scheduledStep_fst_castSucc
     (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) {T : ℕ}
@@ -793,7 +793,7 @@ theorem scheduledState_succ
 
 /-- Forbidden-measurement compatibility constraint in `(F, f)`-coordinates: whenever
 $\sigma^m_\tau = 0$, $F_{(t, \tau)} = 0$ for all $t \ge \tau$. -/
-def MeasCompatibilityF {T : ℕ} (σ_m : Fin T → ℝ)
+@[expose] def MeasCompatibilityF {T : ℕ} (σ_m : Fin T → ℝ)
     (F : Fin T → Fin T → Matrix (Fin n_u) (Fin n_y) ℝ) : Prop :=
   ∀ τ : Fin T, σ_m τ = 0 → ∀ t : Fin T, τ ≤ t → F t τ = 0
 
@@ -801,7 +801,7 @@ def MeasCompatibilityF {T : ℕ} (σ_m : Fin T → ℝ)
 lemma measCompatibilityF_def {T : ℕ} (σ_m : Fin T → ℝ)
     (F : Fin T → Fin T → Matrix (Fin n_u) (Fin n_y) ℝ) :
     MeasCompatibilityF σ_m F = ∀ τ : Fin T, σ_m τ = 0 → ∀ t : Fin T, τ ≤ t → F t τ = 0 :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma measCompatibilityF_iff {T : ℕ} {σ_m : Fin T → ℝ}
@@ -813,7 +813,7 @@ lemma measCompatibilityF_iff {T : ℕ} {σ_m : Fin T → ℝ}
 - for $t = 0$, $f_0 = 0$ and $F_{(0, 0)} = 0$ (matching $f_{-1} = 0$, $F_{(-1, 0)} = 0$);
 - for $t > 0$, $f_t = f_{t-1}$, $F_{(t, \tau)} = F_{(t-1, \tau)}$ for $\tau < t$, and
   $F_{(t, t)} = 0$ (matching the upper-triangular boundary condition $F_{(t-1, t)} = 0$). -/
-def CtrlCompatibilityF {T : ℕ} (σ_c : Fin T → ℝ) (f : Fin T → Fin n_u → ℝ)
+@[expose] def CtrlCompatibilityF {T : ℕ} (σ_c : Fin T → ℝ) (f : Fin T → Fin n_u → ℝ)
     (F : Fin T → Fin T → Matrix (Fin n_u) (Fin n_y) ℝ) : Prop :=
   ∀ t : Fin T, σ_c t = 0 →
     if 0 < t.val then
@@ -832,7 +832,7 @@ lemma ctrlCompatibilityF_def {T : ℕ} (σ_c : Fin T → ℝ) (f : Fin T → Fin
           f t = f tPrev ∧ (∀ τ : Fin T, τ < t → F t τ = F tPrev τ) ∧ F t t = 0
         else
           f t = 0 ∧ F t t = 0 :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma ctrlCompatibilityF_iff {T : ℕ} {σ_c : Fin T → ℝ} {f : Fin T → Fin n_u → ℝ}
@@ -995,7 +995,7 @@ lemma canonicalOffset_def {T : ℕ} (σ_c : Fin T → ℝ) (f : Fin T → Fin n_
           (fun k ih (hk : k + 1 < T) ↦
             if σ_c ⟨k + 1, hk⟩ = 1 then f ⟨k + 1, hk⟩ else ih (Nat.lt_of_succ_lt hk))
           t.isLt :=
-  rfl
+  by rfl
 
 /-- Canonicalized gain blocks enforcing `MeasCompatibilityF` and `CtrlCompatibilityF` without
 altering the scheduled closed-loop trajectories. -/
@@ -1025,27 +1025,27 @@ lemma canonicalGain_def {T : ℕ} (σ_m σ_c : Fin T → ℝ)
               if τ ≤ ⟨k + 1, hk⟩ ∧ σ_m τ = 1 then F ⟨k + 1, hk⟩ τ else 0
             else ih (Nat.lt_of_succ_lt hk))
           t.isLt :=
-  rfl
+  by rfl
 
 /-- Evaluation of `canonicalOffset` at `0`. -/
 @[simp, grind =]
 lemma canonicalOffset_zero {T : ℕ} (σ_c : Fin T → ℝ) (f : Fin T → Fin n_u → ℝ)
     (h0 : 0 < T) :
-    canonicalOffset σ_c f ⟨0, h0⟩ = if σ_c ⟨0, h0⟩ = 1 then f ⟨0, h0⟩ else 0 := rfl
+    canonicalOffset σ_c f ⟨0, h0⟩ = if σ_c ⟨0, h0⟩ = 1 then f ⟨0, h0⟩ else 0 := by rfl
 
 /-- Evaluation of `canonicalOffset` at `k + 1`. -/
 lemma canonicalOffset_succ {T : ℕ} (σ_c : Fin T → ℝ) (f : Fin T → Fin n_u → ℝ)
     {k : ℕ} (hk : k + 1 < T) :
     canonicalOffset σ_c f ⟨k + 1, hk⟩ =
       if σ_c ⟨k + 1, hk⟩ = 1 then f ⟨k + 1, hk⟩
-      else canonicalOffset σ_c f ⟨k, Nat.lt_of_succ_lt hk⟩ := rfl
+      else canonicalOffset σ_c f ⟨k, Nat.lt_of_succ_lt hk⟩ := by rfl
 
 /-- Evaluation of `canonicalGain` at `0`. -/
 @[simp, grind =]
 lemma canonicalGain_zero {T : ℕ} (σ_m σ_c : Fin T → ℝ)
     (F : Fin T → Fin T → Matrix (Fin n_u) (Fin n_y) ℝ) (h0 : 0 < T) (τ : Fin T) :
     canonicalGain σ_m σ_c F ⟨0, h0⟩ τ =
-      if σ_c ⟨0, h0⟩ = 1 ∧ τ ≤ ⟨0, h0⟩ ∧ σ_m τ = 1 then F ⟨0, h0⟩ τ else 0 := rfl
+      if σ_c ⟨0, h0⟩ = 1 ∧ τ ≤ ⟨0, h0⟩ ∧ σ_m τ = 1 then F ⟨0, h0⟩ τ else 0 := by rfl
 
 /-- Evaluation of `canonicalGain` at `k + 1`. -/
 lemma canonicalGain_succ {T : ℕ} (σ_m σ_c : Fin T → ℝ)
@@ -1053,7 +1053,7 @@ lemma canonicalGain_succ {T : ℕ} (σ_m σ_c : Fin T → ℝ)
     canonicalGain σ_m σ_c F ⟨k + 1, hk⟩ τ =
       if σ_c ⟨k + 1, hk⟩ = 1 then
         if τ ≤ ⟨k + 1, hk⟩ ∧ σ_m τ = 1 then F ⟨k + 1, hk⟩ τ else 0
-      else canonicalGain σ_m σ_c F ⟨k, Nat.lt_of_succ_lt hk⟩ τ := rfl
+      else canonicalGain σ_m σ_c F ⟨k, Nat.lt_of_succ_lt hk⟩ τ := by rfl
 
 private lemma canonicalGain_eq_zero_of_lt {T : ℕ} (σ_m σ_c : Fin T → ℝ)
     (F : Fin T → Fin T → Matrix (Fin n_u) (Fin n_y) ℝ) {t τ : Fin T} (hlt : t < τ) :
@@ -1207,7 +1207,7 @@ on horizon `T` with budgets `(N_m, N_c)` if `(σ_m, σ_c)` are binary schedules 
 `SatisfiesBudget N_m N_c σ_m σ_c` and for all $x_0 \in \mathcal{X}_0$, $w_t \in \mathcal{W}$,
 $v_t \in \mathcal{V}$, the closed-loop trajectories satisfy $z_t \in \mathcal{Z}$ for all
 $t \in \mathrm{Fin}\,(T + 1)$ and $u_t \in \mathcal{U}$ for all $t \in \mathrm{Fin}\,T$. -/
-def IsSafetySolution
+@[expose] def IsSafetySolution
     (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) (T N_m N_c : ℕ)
     (σ_m σ_c : Fin T → ℝ) (f : Fin T → Fin n_u → ℝ)
     (F : Fin T → Fin T → Matrix (Fin n_u) (Fin n_y) ℝ) : Prop :=
@@ -1228,7 +1228,7 @@ lemma isSafetySolution_def
           x₀ ∈ sys.setX₀ → (∀ t, w t ∈ sys.setW) → (∀ t, v t ∈ sys.setV) →
             (∀ t : Fin (T + 1), scheduledOutput sys σ_m σ_c f F x₀ w v t ∈ sys.setZ) ∧
             (∀ t : Fin T, scheduledInput sys σ_m σ_c f F x₀ w v t ∈ sys.setU)) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma isSafetySolution_iff
@@ -1245,7 +1245,7 @@ lemma isSafetySolution_iff
 
 /-- Feasibility of the finite-horizon robust safety problem on horizon `T` with budgets
 `(N_m, N_c)`. -/
-def SafetyProblemFeasible
+@[expose] def SafetyProblemFeasible
     (sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z) (T N_m N_c : ℕ) : Prop :=
   ∃ (σ_m σ_c : Fin T → ℝ) (f : Fin T → Fin n_u → ℝ)
     (F : Fin T → Fin T → Matrix (Fin n_u) (Fin n_y) ℝ),
@@ -1258,7 +1258,7 @@ lemma safetyProblemFeasible_def
       ∃ (σ_m σ_c : Fin T → ℝ) (f : Fin T → Fin n_u → ℝ)
         (F : Fin T → Fin T → Matrix (Fin n_u) (Fin n_y) ℝ),
           IsSafetySolution sys T N_m N_c σ_m σ_c f F :=
-  rfl
+  by rfl
 
 lemma safetyProblemFeasible_iff
     {sys : PolyhedralSystem n_x n_u n_y n_z m_X m_W m_V m_U m_Z} {T N_m N_c : ℕ} :

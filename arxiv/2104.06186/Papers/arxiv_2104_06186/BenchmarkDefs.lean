@@ -19,8 +19,8 @@ public import Papers.arxiv_2104_06186.Defs
 
 Concrete attributed-graph benchmark instances and edit-cost properties for the unification of
 Graph Matching (GM) and Graph Edit Distance (GED) (`arXiv:2104.06186v1`), covering the
-Figure 2 (``) comparison instance and the Section 6 GREC-style
-2D Euclidean benchmark.
+Figure 2 (`gmandsubgmproposition3v3.PNG`, compiled Figure 1) comparison instance and the Section 6
+GREC-style 2D Euclidean benchmark.
 
 ## Main declarations
 
@@ -50,7 +50,8 @@ All declarations live in `Papers.arxiv_2104_06186.AttributedGraph`:
 ## Source correspondence
 
 - `elsarticle-template-1-num.tex`:
-  - Section 5 (``): `fig2Graph₁`, `fig2Graph₂`, `fig2Cost`.
+  - Section 5 (Figure 2 / compiled Figure 1, `gmandsubgmproposition3v3.PNG`): `fig2Graph₁`,
+    `fig2Graph₂`, `fig2Cost`.
   - Section 6 (GREC-style 2D Euclidean benchmark): `eucPoint`, `dist_eucPoint`, `eucGraph₁`,
     `eucGraph₂`, `eucCost`.
 
@@ -59,7 +60,7 @@ All declarations live in `Papers.arxiv_2104_06186.AttributedGraph`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_06186
 
@@ -73,21 +74,21 @@ section Figure2Benchmark
 
 /-- First attributed graph `G₁` of the 1-vertex vs. 2-vertex edgeless comparison instance: a single
 vertex `i` (`0 : Fin 1`) and no edges. -/
-def fig2Graph₁ : AttributedGraph (Fin 1) Unit Unit where
+@[expose] def fig2Graph₁ : AttributedGraph (Fin 1) Unit Unit where
   digraph := ⊥
   vertexLabel _ := ()
   edgeLabel _ := ()
 
 /-- Second attributed graph `G₂` of the 1-vertex vs. 2-vertex edgeless comparison instance: two
 vertices `k, l` (`0, 1 : Fin 2`) and no edges. -/
-def fig2Graph₂ : AttributedGraph (Fin 2) Unit Unit where
+@[expose] def fig2Graph₂ : AttributedGraph (Fin 2) Unit Unit where
   digraph := ⊥
   vertexLabel _ := ()
   edgeLabel _ := ()
 
 /-- Edit cost function on `fig2Graph₁` and `fig2Graph₂`: `c(i → k) = 0`, `c(i → l) = 10`,
 `c(i → ε) = 10`, `c(ε → k) = 10`, `c(ε → l) = 30`, and `0` on empty edge sets. -/
-def fig2Cost : EditCost fig2Graph₁ fig2Graph₂ where
+@[expose] def fig2Cost : EditCost fig2Graph₁ fig2Graph₂ where
   vertexSubst _ k := if k = 0 then 0 else 10
   vertexDel _ := 10
   vertexIns k := if k = 0 then 10 else 30
@@ -147,7 +148,7 @@ end Figure2Benchmark
 section EuclideanBenchmark
 
 /-- Embed a planar point `(x, y)` into `EuclideanSpace ℝ (Fin 2)`. -/
-def eucPoint (x y : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def eucPoint (x y : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 (fun i : Fin 2 ↦ if i = 0 then x else y)
 
 /-- Definitional unfolding of `eucPoint`. -/
@@ -168,7 +169,7 @@ theorem dist_eucPoint (x₁ y₁ x₂ y₂ : ℝ) :
 
 /-- First 3-vertex directed planar attributed graph in the GREC-style Euclidean benchmark:
 vertices `(0, 0), (3, 0), (0, 4)` with directed path `(0, 1), (1, 2)` and edge lengths `3, 5`. -/
-def eucGraph₁ : AttributedGraph (Fin 3) (EuclideanSpace ℝ (Fin 2)) ℝ where
+@[expose] def eucGraph₁ : AttributedGraph (Fin 3) (EuclideanSpace ℝ (Fin 2)) ℝ where
   digraph := ⟨fun i j ↦ (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 2)⟩
   vertexLabel i := match i with
     | 0 => eucPoint 0 0
@@ -179,7 +180,7 @@ def eucGraph₁ : AttributedGraph (Fin 3) (EuclideanSpace ℝ (Fin 2)) ℝ where
 /-- Second 3-vertex directed planar attributed graph in the GREC-style Euclidean benchmark:
 vertices `(0, 0), (0, 4), (3, 0)` with directed cycle `(0, 2), (2, 1), (1, 0)` and edge lengths
 `3, 5, 4`. -/
-def eucGraph₂ : AttributedGraph (Fin 3) (EuclideanSpace ℝ (Fin 2)) ℝ where
+@[expose] def eucGraph₂ : AttributedGraph (Fin 3) (EuclideanSpace ℝ (Fin 2)) ℝ where
   digraph := ⟨fun k l ↦ (k = 0 ∧ l = 2) ∨ (k = 2 ∧ l = 1) ∨ (k = 1 ∧ l = 0)⟩
   vertexLabel k := match k with
     | 0 => eucPoint 0 0
@@ -188,7 +189,7 @@ def eucGraph₂ : AttributedGraph (Fin 3) (EuclideanSpace ℝ (Fin 2)) ℝ where
   edgeLabel e := if e.1 = (0, 2) then 3 else if e.1 = (2, 1) then 5 else 4
 
 /-- GREC-style Euclidean edit cost between `eucGraph₁` and `eucGraph₂`. -/
-noncomputable def eucCost : EditCost eucGraph₁ eucGraph₂ where
+@[expose] noncomputable def eucCost : EditCost eucGraph₁ eucGraph₂ where
   vertexSubst i k := dist (eucGraph₁.vertexLabel i) (eucGraph₂.vertexLabel k)
   vertexDel _ := 10
   vertexIns _ := 10

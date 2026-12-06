@@ -36,15 +36,15 @@ wandering subspace property* (`arXiv:2109.10846v1`):
 
 ## Main declarations
 
-* `Papers.«arxiv-2109.10846».IsLeftInvertible.`
+* `Papers.arxiv_2109_10846.IsLeftInvertible.`
   `hasWanderingSubspaceProperty_of_isAnalyticOperator_cauchyDual`
-* `Papers.«arxiv-2109.10846».eball_inv_localSpectralRadius_subset_bpe`
-* `Papers.«arxiv-2109.10846».mkLp2Op`, `Papers.«arxiv-2109.10846».mkDiagLp2Op`,
-  `Papers.«arxiv-2109.10846».isLeftInvertible_and_cauchyDual_of_diag`,
-  `Papers.«arxiv-2109.10846».lp2_norm_sq_eq_tsum`,
-  `Papers.«arxiv-2109.10846».lp2_summable_norm_sq`,
-  `Papers.«arxiv-2109.10846».lp2_norm_le_of_tsum_sq_le`,
-  `Papers.«arxiv-2109.10846».lp2_adjoint_eq_of_inner`
+* `Papers.arxiv_2109_10846.eball_inv_localSpectralRadius_subset_bpe`
+* `Papers.arxiv_2109_10846.mkLp2Op`, `Papers.arxiv_2109_10846.mkDiagLp2Op`,
+  `Papers.arxiv_2109_10846.isLeftInvertible_and_cauchyDual_of_diag`,
+  `Papers.arxiv_2109_10846.lp2_norm_sq_eq_tsum`,
+  `Papers.arxiv_2109_10846.lp2_summable_norm_sq`,
+  `Papers.arxiv_2109_10846.lp2_norm_le_of_tsum_sq_le`,
+  `Papers.arxiv_2109_10846.lp2_adjoint_eq_of_inner`
 
 ## Source correspondence
 
